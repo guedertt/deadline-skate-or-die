@@ -170,6 +170,7 @@ func congelar() -> void:
 		_preparar_planta()
 	_atualizar()
 	congelado = true
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
@@ -187,6 +188,7 @@ func _process(delta: float) -> void:
 	if not _planta_pronta:
 		_preparar_planta()
 	_atualizar()
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 # --- Cena 3D ---------------------------------------------------------------------------------
@@ -197,7 +199,8 @@ func _montar_cena() -> void:
 	_viewport.transparent_bg = true
 	_viewport.own_world_3d = true
 	_viewport.msaa_3d = Viewport.MSAA_4X
-	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	# Só redesenha quando os dados mudam (a cada INTERVALO): ver _process.
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	add_child(_viewport)
 	_camera = Camera3D.new()
 	_camera.fov = ABERTURA_CAMERA

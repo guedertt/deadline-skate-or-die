@@ -18,6 +18,7 @@ const FERRUGEM := Color(0.45, 0.24, 0.12)
 
 
 func _construir() -> void:
+	recheio = RecheioDoMarcoZero.new(self)
 	paleta.merge({
 		"nome": "MARCO ZERO",
 		"concreto": Color(0.5, 0.47, 0.44), "asfalto": Color(0.17, 0.16, 0.17), "calcada": Color(0.48, 0.45, 0.42),
@@ -29,7 +30,7 @@ func _construir() -> void:
 	# cercados, esconderijos e barris pegando fogo.
 	mundo = {"fio": 1, "carro_capotado": 3, "esconderijo": 2, "sobrevivente": 2, "barril": 6, "poste": 2,
 		"refri": 1, "cofre": 2, "hidrante": 3, "sucateiro": 1}
-	iniciar_lugar(Vector2(100, 100), Vector3(0, 0.4, 82), PI)
+	iniciar_lugar(Vector2(87.5, 87.5), Vector3(0, 0.4, 74), PI)
 	fundo_do_lugar(60, Vector2(8, 55))
 	_usina_ao_longe()
 	cercar(5.0, _cor("muro"), MAT_TIJOLO)
@@ -49,12 +50,12 @@ func _chao_e_avenidas() -> void:
 	var buraco := area_do_bowl(CRATERA, Vector2(MEIA_CRATERA, MEIA_CRATERA))
 	chao_com_buraco(limites, buraco, 0.0, Color(0.3, 0.28, 0.27), Color(0.38, 0.34, 0.3), 5.0, MAT_TERRA)
 	var asfalto := _cor("asfalto")
-	faixa(Vector3(0, 0, 20), Vector3(0, 0, 100), 12.0, asfalto)
-	faixa(Vector3(0, 0, -32), Vector3(0, 0, -100), 12.0, asfalto)
-	faixa(Vector3(26, 0, -6), Vector3(100, 0, -6), 12.0, asfalto)
-	faixa(Vector3(-26, 0, -6), Vector3(-100, 0, -6), 12.0, asfalto)
+	faixa(Vector3(0, 0, 20), Vector3(0, 0, 87), 12.0, asfalto)
+	faixa(Vector3(0, 0, -32), Vector3(0, 0, -87), 12.0, asfalto)
+	faixa(Vector3(26, 0, -6), Vector3(87, 0, -6), 12.0, asfalto)
+	faixa(Vector3(-26, 0, -6), Vector3(-87, 0, -6), 12.0, asfalto)
 	# Faixas pintadas interrompidas e rachaduras saindo da cratera.
-	for i in 9:
+	for i in 7:
 		var d := 30.0 + i * 8.0
 		for dir: Vector3 in [Vector3(0, 0, 1), Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(-1, 0, 0)]:
 			if rng.randf() < 0.75:
@@ -102,71 +103,71 @@ func _cratera() -> void:
 
 # --- Noroeste: prédio tombado encostado em outro ---------------------------------------------------------
 func _noroeste() -> void:
-	_ruina(Vector3(-60, 0, -70), Vector3(22, 14, 18), Color(0.55, 0.5, 0.45), true)
-	_predio_caido(Vector3(-60, 0, -32), Vector3(-60, 14, -61.2), 12.0, 6.0, Color(0.62, 0.5, 0.42))
-	gap(Vector3(-60, 14, -62), Vector3(14, 16, 6), 0.0, "TOPO DO TOMBADO", 1500)
-	_ruina(Vector3(-88, 0, -45), Vector3(14, 22, 14), Color(0.45, 0.42, 0.45), true)
-	_ruina(Vector3(-40, 0, -90), Vector3(16, 9, 12), Color(0.5, 0.45, 0.4), false)
-	rampa(Vector3(-36, 0, -46), 90.0, 4.0, 4.5, 1.3, CINZA, CINZA.lightened(0.1), MAT_CONCRETO)
-	for p: Vector3 in [Vector3(-50, 14, -74), Vector3(-30, 0, -90)]:
+	_ruina(Vector3(-51, 0, -61), Vector3(22, 14, 18), Color(0.55, 0.5, 0.45), true)
+	_predio_caido(Vector3(-51, 0, -23), Vector3(-51, 14, -52.2), 12.0, 6.0, Color(0.62, 0.5, 0.42))
+	gap(Vector3(-51, 14, -53), Vector3(14, 16, 6), 0.0, "TOPO DO TOMBADO", 1500)
+	_ruina(Vector3(-79, 0, -36), Vector3(14, 22, 14), Color(0.45, 0.42, 0.45), true)
+	_ruina(Vector3(-31, 0, -81), Vector3(16, 9, 12), Color(0.5, 0.45, 0.4), false)
+	rampa(Vector3(-27, 0, -37), 90.0, 4.0, 4.5, 1.3, CINZA, CINZA.lightened(0.1), MAT_CONCRETO)
+	for p: Vector3 in [Vector3(-41, 14, -65), Vector3(-21, 0, -81)]:
 		_caixas.append(p)
-	_muros.append([Vector3(-97.5, 0, -20), 90.0])
+	_muros.append([Vector3(-85.2, 0, -17), 90.0])
 
 
 # --- Nordeste: viaduto quebrado --------------------------------------------------------------------------
 func _nordeste() -> void:
 	var asfalto := _cor("asfalto")
 	# Ponta que desabou: rampa do chão até o tabuleiro (7 m).
-	rampa_entre(Vector3(62, 0, -34), Vector3(62, 7, -54), 12.0, asfalto, MAT_ASFALTO)
-	for tabuleiro: Array in [[-62.0, 16.0], [-86.0, 20.0]]:
+	rampa_entre(Vector3(53, 0, -25), Vector3(53, 7, -45), 12.0, asfalto, MAT_ASFALTO)
+	for tabuleiro: Array in [[-53.0, 16.0], [-77.0, 20.0]]:
 		var z: float = tabuleiro[0]
 		var comprimento: float = tabuleiro[1]
-		bloco(Vector3(62, 6.7, z), Vector3(12, 0.6, comprimento), asfalto, 0.0, asfalto.lightened(0.05), true, MAT_ASFALTO)
-		planta_chao.append([Rect2(56, z - comprimento * 0.5, 12, comprimento), 7.0, asfalto])
-		for x: float in [57.0, 67.0]:
+		bloco(Vector3(53, 6.7, z), Vector3(12, 0.6, comprimento), asfalto, 0.0, asfalto.lightened(0.05), true, MAT_ASFALTO)
+		planta_chao.append([Rect2(47, z - comprimento * 0.5, 12, comprimento), 7.0, asfalto])
+		for x: float in [48.0, 58.0]:
 			bloco(Vector3(x, 3.2, z), Vector3(1.4, 6.4, 1.4), CINZA, 0.0)
-		faixa(Vector3(62, 7.0, z - comprimento * 0.5), Vector3(62, 7.0, z + comprimento * 0.5), 0.2, Color(0.9, 0.85, 0.75))
+		faixa(Vector3(53, 7.0, z - comprimento * 0.5), Vector3(53, 7.0, z + comprimento * 0.5), 0.2, Color(0.9, 0.85, 0.75))
 	# Muretas (grind) dos dois lados; do lado oeste do segundo trecho a laje caída desce.
-	ledge(Vector3(67.6, 7.0, -54), Vector3(67.6, 7.0, -70), 0.8, 0.5, CINZA)
-	ledge(Vector3(56.4, 7.0, -54), Vector3(56.4, 7.0, -70), 0.8, 0.5, CINZA)
-	ledge(Vector3(67.6, 7.0, -76), Vector3(67.6, 7.0, -96), 0.8, 0.5, CINZA)
-	ledge(Vector3(56.4, 7.0, -76), Vector3(56.4, 7.0, -81), 0.8, 0.5, CINZA)
-	ledge(Vector3(56.4, 7.0, -91), Vector3(56.4, 7.0, -96), 0.8, 0.5, CINZA)
-	rampa_entre(Vector3(40, 0, -86), Vector3(56, 7, -86), 8.0, CINZA, MAT_CONCRETO)
-	gap(Vector3(62, 7, -71), Vector3(12, 8, 8), 0.0, "PULO DO VIADUTO", 1600)
-	carro_kenney(Vector3(64, 7.0, -60), 15.0, "", true)
-	carro_kenney(Vector3(60, 7.0, -92), -160.0, "", true)
-	placa(Vector3(62, 9.4, -55.5), 0.0, "CENTRO ➜", Color(0.1, 0.4, 0.2), Color.WHITE, 6.0)
-	malha.viga(Vector3(58.5, 7.0, -55.5), Vector3(58.5, 9.4, -55.5), Vector2(0.15, 0.15), COR_METAL)
-	_ruina(Vector3(85, 0, -80), Vector3(16, 18, 18), Color(0.5, 0.46, 0.5), true)
-	_ruina(Vector3(30, 0, -80), Vector3(14, 10, 14), Color(0.55, 0.48, 0.42), false)
-	_caixas.append(Vector3(62, 7.0, -86))
-	_caixas.append(Vector3(84, 0, -40))
-	_muros.append([Vector3(30, 0, -97.5), 0.0])
+	ledge(Vector3(58.6, 7.0, -45), Vector3(58.6, 7.0, -61), 0.8, 0.5, CINZA)
+	ledge(Vector3(47.4, 7.0, -45), Vector3(47.4, 7.0, -61), 0.8, 0.5, CINZA)
+	ledge(Vector3(58.6, 7.0, -67), Vector3(58.6, 7.0, -87), 0.8, 0.5, CINZA)
+	ledge(Vector3(47.4, 7.0, -67), Vector3(47.4, 7.0, -72), 0.8, 0.5, CINZA)
+	ledge(Vector3(47.4, 7.0, -82), Vector3(47.4, 7.0, -87), 0.8, 0.5, CINZA)
+	rampa_entre(Vector3(31, 0, -77), Vector3(47, 7, -77), 8.0, CINZA, MAT_CONCRETO)
+	gap(Vector3(53, 7, -62), Vector3(12, 8, 8), 0.0, "PULO DO VIADUTO", 1600)
+	carro_kenney(Vector3(55, 7.0, -51), 15.0, "", true)
+	carro_kenney(Vector3(51, 7.0, -83), -160.0, "", true)
+	placa(Vector3(53, 9.4, -46.5), 0.0, "CENTRO ➜", Color(0.1, 0.4, 0.2), Color.WHITE, 6.0)
+	malha.viga(Vector3(49.5, 7.0, -46.5), Vector3(49.5, 9.4, -46.5), Vector2(0.15, 0.15), COR_METAL)
+	_ruina(Vector3(76, 0, -71), Vector3(16, 18, 18), Color(0.5, 0.46, 0.5), true)
+	_ruina(Vector3(18, 0, -58), Vector3(14, 10, 14), Color(0.55, 0.48, 0.42), false)
+	_caixas.append(Vector3(53, 7.0, -77))
+	_caixas.append(Vector3(75, 0, -31))
+	_muros.append([Vector3(22, 0, -85.2), 0.0])
 
 
 # --- Sudeste: acampamento dos sobreviventes ----------------------------------------------------------------
 func _sudeste() -> void:
 	var lona := [Color(0.2, 0.4, 0.7), Color(0.75, 0.55, 0.2), Color(0.3, 0.55, 0.3), Color(0.7, 0.25, 0.2)]
 	var i := 0
-	for x: float in [50.0, 60.0]:
-		for z: float in [40.0, 52.0]:
+	for x: float in [41.0, 51.0]:
+		for z: float in [30.0, 42.0]:
 			_barraca(Vector3(x, 0, z), lona[i % lona.size()])
 			i += 1
-	fogueira(Vector3(55, 0.1, 46), 0.9)
-	luz(Vector3(55, 2.5, 46), Color(1.0, 0.6, 0.3), 14.0, 1.4)
+	fogueira(Vector3(46, 0.1, 36), 0.9)
+	luz(Vector3(46, 2.5, 36), Color(1.0, 0.6, 0.3), 14.0, 1.4)
 	# Sacos de areia em volta (ledges baixas), abertos no meio.
 	var areia := Color(0.62, 0.55, 0.4)
-	for z: float in [32.0, 60.0]:
-		ledge(Vector3(40, 0, z), Vector3(50, 0, z), 0.7, 1.0, areia)
-		ledge(Vector3(60, 0, z), Vector3(70, 0, z), 0.7, 1.0, areia)
-	ledge(Vector3(72, 0, 34), Vector3(72, 0, 58), 0.7, 1.0, areia)
-	for x: float in [36.0, 76.0]:
-		barreira(Vector3(x, 0, 28), 0.0)
+	for z: float in [22.0, 50.0]:
+		ledge(Vector3(31, 0, z), Vector3(41, 0, z), 0.7, 1.0, areia)
+		ledge(Vector3(51, 0, z), Vector3(61, 0, z), 0.7, 1.0, areia)
+	ledge(Vector3(63, 0, 24), Vector3(63, 0, 48), 0.7, 1.0, areia)
+	for x: float in [27.0, 67.0]:
+		barreira(Vector3(x, 0, 18), 0.0)
 	# Caminhão da Glub queimado e o outdoor caído (rampa).
-	caminhao_glub(Vector3(84, 0, 40), 20.0, true)
-	fogueira(Vector3(84, 1.5, 40), 0.8)
-	rampa(Vector3(78, 0, 76), 180.0, 9.0, 10.0, 3.5, Color(0.2, 0.2, 0.22), VERDE_GLUB.darkened(0.45), MAT_CHAPA)
+	caminhao_glub(Vector3(75, 0, 30), 20.0, true)
+	fogueira(Vector3(75, 1.5, 30), 0.8)
+	rampa(Vector3(69, 0, 66), 180.0, 9.0, 10.0, 3.5, Color(0.2, 0.2, 0.22), VERDE_GLUB.darkened(0.45), MAT_CHAPA)
 	var rotulo := Label3D.new()
 	rotulo.text = MARCA
 	rotulo.font = TemaDaInterface.fonte_titulo()
@@ -176,14 +177,14 @@ func _sudeste() -> void:
 	rotulo.double_sided = false
 	rotulo.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	_objetos.add_child(rotulo)
-	rotulo.global_transform = Transform3D(Basis(Vector3.RIGHT, -deg_to_rad(90.0 - rad_to_deg(atan2(3.5, 10.0)))), Vector3(78, 1.8, 71))
-	gap(Vector3(78, 3.5, 62), Vector3(10, 8, 6), 0.0, "OUTDOOR VOADOR", 1000)
-	_ruina(Vector3(90, 0, 90), Vector3(12, 12, 12), Color(0.48, 0.42, 0.4), true)
-	_caixas.append(Vector3(55, 0, 56))
-	_caixas.append(Vector3(30, 0, 88))
-	_muros.append([Vector3(97.5, 0, 60), -90.0])
-	vaga(Vector3(64, 0, 36), 180.0)
-	vaga_de_trecho(Vector3(80, 0, 92), Vector3.LEFT)
+	rotulo.global_transform = Transform3D(Basis(Vector3.RIGHT, -deg_to_rad(90.0 - rad_to_deg(atan2(3.5, 10.0)))), Vector3(69, 1.8, 61))
+	gap(Vector3(69, 3.5, 52), Vector3(10, 8, 6), 0.0, "OUTDOOR VOADOR", 1000)
+	_ruina(Vector3(79, 0, 79), Vector3(12, 12, 12), Color(0.48, 0.42, 0.4), true)
+	_caixas.append(Vector3(46, 0, 46))
+	_caixas.append(Vector3(21, 0, 78))
+	_muros.append([Vector3(85.2, 0, 50), -90.0])
+	vaga(Vector3(55, 0, 26), 180.0)
+	vaga_de_trecho(Vector3(71, 0, 82), Vector3.LEFT)
 
 
 ## Barraca de lona (prisma) com colisão.
@@ -204,7 +205,7 @@ func _barraca(centro: Vector3, cor: Color) -> void:
 
 # --- Sudoeste: a torre deitada --------------------------------------------------------------------------------
 func _sudoeste() -> void:
-	var centro := Vector3(-60, 0, 60)
+	var centro := Vector3(-53, 0, 42)
 	var rotacao := 35.0
 	var cor := Color(0.58, 0.6, 0.66)
 	bloco(centro + Vector3(0, 4, 0), Vector3(10, 8, 50), cor, rotacao, cor.lightened(0.08), true, MAT_REBOCO)
@@ -223,39 +224,43 @@ func _sudoeste() -> void:
 	var topo := centro + direcao * 24.5 + Vector3(0, 8, 0)
 	rampa_entre(topo + direcao * 20.0 - Vector3(0, 8, 0), topo, 8.0, CINZA, MAT_CONCRETO)
 	gap(centro - direcao * 27.0 + Vector3(0, 8, 0), Vector3(10, 10, 6), rotacao, "QUEDA DA TORRE", 1200)
-	_ruina(Vector3(-85, 0, 85), Vector3(14, 18, 14), Color(0.5, 0.44, 0.42), true)
+	_ruina(Vector3(-78, 0, 77), Vector3(14, 18, 14), Color(0.5, 0.44, 0.42), true)
 	_caixas.append(centro + Vector3(0, 8, 0))
 	_caixas.append(Vector3(-80, 0, 10))
-	_muros.append([Vector3(-60, 0, 97.5), 180.0])
-	vaga_de_trecho(Vector3(-90, 0, 22), Vector3.BACK)
+	_muros.append([Vector3(-55, 0, 85.2), 180.0])
+	vaga_de_trecho(Vector3(-80, 0, 16), Vector3.BACK)
 
 
 # --- Carros, fogo e as vagas das avenidas ------------------------------------------------------------------
 func _espalhados() -> void:
+	comodo("LOJA DE SKATE", Vector3(28, 0, 68), 0.0, Vector3(14, 4.6, 12), Color(0.5, 0.36, 0.44), [[3, 0.0, 4.6], [2, 3.0, 4.0]], Color(0.4, 0.36, 0.34))
+	placa(Vector3(28, 3.9, 61.65), 180.0, "SKATE SHOP (FOI)", Color(0.12, 0.1, 0.1), Constantes.COR_VERDE_ACIDO, 9.0, true)
+	comodo("ÔNIBUS TOMBADO", Vector3(26, 0, -42), 90.0, Vector3(5.4, 4.2, 14), Color(0.62, 0.48, 0.16), [[0, 0.0, 3.8], [2, 0.0, 3.8], [3, 0.0, 3.6]], Color(0.2, 0.2, 0.2), MAT_CHAPA)
+	comodo("METRÔ EXPOSTO", Vector3(-44, 0, 6), 0.0, Vector3(16, 4.4, 6), Color(0.56, 0.6, 0.64), [[1, 0.0, 4.2], [3, 0.0, 4.2], [0, 4.0, 3.6]], Color(0.36, 0.36, 0.38), MAT_AZULEJO)
 	for dados: Array in [[Vector3(12, 0, 60), 30.0], [Vector3(-12, 0, 44), -70.0], [Vector3(14, 0, -60), 100.0],
-			[Vector3(-14, 0, -80), 10.0], [Vector3(40, 0, 8), 80.0], [Vector3(-46, 0, -20), -20.0],
-			[Vector3(84, 0, 6), 170.0], [Vector3(-84, 0, -18), 95.0], [Vector3(12, 0, 30), -10.0]]:
+			[Vector3(-14, 0, -72), 10.0], [Vector3(40, 0, 8), 80.0], [Vector3(-46, 0, -20), -20.0],
+			[Vector3(76, 0, 6), 170.0], [Vector3(-78, 0, -18), 95.0], [Vector3(12, 0, 30), -10.0]]:
 		carro_kenney(dados[0], dados[1], "", true)
-	for p: Vector3 in [Vector3(-40, 0, 30), Vector3(40, 0, -40), Vector3(-70, 0, -20), Vector3(85, 0, 16)]:
+	for p: Vector3 in [Vector3(-40, 0, 30), Vector3(40, 0, -40), Vector3(-70, 0, -20), Vector3(78, 0, 14)]:
 		perigo(p, 2.2, 14.0, "fogo")
 		fogueira(p + Vector3(0, 0.1, 0), 1.0)
 	# Vagas dos pontos pequenos (beira das avenidas).
-	for z: float in [28.0, 50.0, 74.0]:
+	for z: float in [28.0, 46.0, 66.0]:
 		vaga(Vector3(9, 0, z), -90.0)
 		vaga(Vector3(-9, 0, z + 6.0), 90.0)
-	for z: float in [-40.0, -62.0, -84.0]:
+	for z: float in [-40.0, -58.0, -76.0]:
 		vaga(Vector3(9, 0, z), -90.0)
 		vaga(Vector3(-9, 0, z - 6.0), 90.0)
-	for x: float in [40.0, 72.0]:
+	for x: float in [40.0, 66.0]:
 		vaga(Vector3(x, 0, 3), 180.0)
-	for x: float in [-40.0, -72.0]:
+	for x: float in [-40.0, -66.0]:
 		vaga(Vector3(x, 0, -15), 0.0)
-	for p: Vector3 in [Vector3(-20, 0, 92), Vector3(20, 0, 94), Vector3(-94, 0, 0), Vector3(94, 0, -20)]:
+	for p: Vector3 in [Vector3(-20, 0, 82), Vector3(20, 0, 83), Vector3(-83, 0, 0), Vector3(83, 0, -20)]:
 		vaga(p, rad_to_deg(atan2(-p.x, -p.z)))
 	vaga_de_trecho(Vector3(0, 0, 30), Vector3.BACK)
-	vaga_de_trecho(Vector3(0, 0, 52), Vector3.BACK)
+	vaga_de_trecho(Vector3(0, 0, 49), Vector3.BACK)
 	vaga_de_trecho(Vector3(0, 0, -40), Vector3.FORWARD)
-	vaga_de_trecho(Vector3(0, 0, -64), Vector3.FORWARD)
+	vaga_de_trecho(Vector3(0, 0, -61), Vector3.FORWARD)
 	vaga_de_trecho(Vector3(34, 0, -6), Vector3.RIGHT)
 	vaga_de_trecho(Vector3(58, 0, -6), Vector3.RIGHT)
 	vaga_de_trecho(Vector3(-34, 0, -6), Vector3.LEFT)

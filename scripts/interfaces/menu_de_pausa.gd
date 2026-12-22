@@ -139,6 +139,7 @@ func _preencher_relatorio() -> void:
 	var linhas := [
 		["SKATISTA", dados.nome if dados else Corrida.personagem_id],
 		["PARADA", Corrida.nome_da_fase_atual()],
+		["METAS", " / ".join(Array(Corrida.dados_da_fase().metas_de_pontos).map(func(m: int) -> String: return FuncoesAuxiliares.formatar_numero(m)))],
 		["DIFICULDADE", Corrida.dificuldade().nome],
 		["CICLO", str(Corrida.ciclo + 1)],
 		["NÍVEL", str(Corrida.nivel)],

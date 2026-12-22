@@ -12,6 +12,8 @@ const JANELA_DAS_TECLAS := 1.2
 var tutorial: CartaoDoTutorial
 var _teclas: HBoxContainer
 var _adesivo: PanelContainer
+## Coluna dos avisos da direita: o adesivo para antes dela.
+var coluna_da_direita: Control
 var _tempo_teclas := 0.0
 var _tempo_adesivo := 0.0
 var _duracao_adesivo := 1.0
@@ -121,5 +123,7 @@ func _posicionar(peso: float) -> void:
 func _levar(peca: Control, corpo: Rect2, direita: bool, altura: float, peso: float) -> void:
 	var x := corpo.end.x + MARGEM if direita else corpo.position.x - MARGEM - peca.size.x
 	var alvo := Vector2(x, corpo.position.y + altura)
+	if coluna_da_direita and direita:
+		alvo.x = minf(alvo.x, coluna_da_direita.global_position.x - global_position.x - peca.size.x - 8.0)
 	alvo = alvo.clamp(Vector2(8, 8), size - peca.size - Vector2(8, 8))
 	peca.position = peca.position.lerp(alvo, peso)

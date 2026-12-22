@@ -24,7 +24,7 @@ const PASSOS := [
 		"texto": "O TEMPO corre do fim de tarde à madrugada. De noite chega um MINICHEFE; de madrugada, o CHEFE. Derrubou o chefe? Vem o SUFOCO: 3 minutos, baús cada vez melhores e um PORTÃO pra quem quiser sair com tudo. E não cruze a LINHA VERMELHA: a polícia vigia a avenida!"},
 ]
 const TEMPO_MAXIMO_GRIND := 60.0
-const ATRASO_INICIAL := 3.2
+const ATRASO_INICIAL := 0.8
 
 var jogador: Jogador
 var passo := -1

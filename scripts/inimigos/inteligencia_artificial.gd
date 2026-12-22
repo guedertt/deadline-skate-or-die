@@ -45,11 +45,14 @@ var _tempo_gemido := 0.0
 var ancora := Vector3.ZERO
 var _alvo_vagar := Vector3.ZERO
 var _espera_vagar := 0.0
+## Pose em que o vagante foi pego (SituacoesDeZumbi); vazia = zanzando normal.
+var situacao := ""
 
 
 func reiniciar(dono: Inimigo) -> void:
 	inimigo = dono
 	estado = Estado.PERSEGUINDO
+	situacao = ""
 	velocidade_desejada = Vector3.ZERO
 	preparo = 0.0
 	_emendou = false
@@ -115,10 +118,18 @@ func _mudar(novo: Estado) -> void:
 ## Passa a vagar em volta de `ponto` (zumbis espalhados pelo bairro).
 func vagar_em(ponto: Vector3) -> void:
 	_mudar(Estado.VAGANDO)
+	situacao = ""
 	ancora = ponto
 	_alvo_vagar = ponto
 	_espera_vagar = randf_range(0.0, 2.5)
 	_caminho = PackedVector3Array()
+
+
+## Vagante parado numa situação (sentado, preso na catraca...) até perceber alguém.
+func ficar_em(ponto: Vector3, rumo: float, nome: String) -> void:
+	vagar_em(ponto)
+	situacao = nome
+	inimigo.rumo = rumo
 
 
 ## Percebeu o jogador (perto, dano ou aviso de outro zumbi): começa a perseguir.
@@ -126,6 +137,7 @@ func alertar() -> void:
 	if estado != Estado.VAGANDO:
 		return
 	_mudar(Estado.PERSEGUINDO)
+	situacao = ""
 	_tempo_caminho = 0.0
 	_recarga = maxf(_recarga, 0.4)
 
@@ -135,7 +147,7 @@ func esta_vagando() -> bool:
 
 
 func _vagando(jogador: Jogador, distancia: float, delta: float) -> void:
-	var percepcao := RAIO_PERCEPCAO
+	var percepcao := RAIO_PERCEPCAO if situacao == "" else SituacoesDeZumbi.PERCEPCAO
 	if jogador.no_skate and jogador.velocidade_horizontal() > 9.0:
 		percepcao += BONUS_BARULHO
 	if distancia < percepcao and absf(jogador.global_position.y - inimigo.global_position.y) < 6.0:
@@ -143,6 +155,9 @@ func _vagando(jogador: Jogador, distancia: float, delta: float) -> void:
 		inimigo.gerenciador.alertar_proximos(inimigo.global_position, RAIO_ALERTA_GRUPO)
 		if distancia < 24.0:
 			Audio.tocar_em("zumbi_gemido", inimigo.global_position, -8.0, 0.2)
+		return
+	if situacao != "":
+		velocidade_desejada = Vector3.ZERO
 		return
 	var ate := FuncoesAuxiliares.achatar(_alvo_vagar - inimigo.global_position)
 	if ate.length() < 0.7 or _tempo_estado > 10.0:

@@ -95,78 +95,6 @@ func piso_xadrez(area: Rect2, y: float, cor_a: Color, cor_b: Color, ladrilho := 
 	colisao_caixa(Vector3(area.get_center().x, y - 0.5, area.get_center().y), Vector3(area.size.x, 1.0, area.size.y))
 
 
-## Parede reta de `de` a `ate` (pontos no chão) com vãos [início, fim] em metros a partir de
-## `de`. Acima de cada vão fica uma verga a partir de `altura_vao`.
-func parede(de: Vector3, ate: Vector3, altura: float, cor: Color, vaos: Array = [], altura_vao := 3.6,
-		espessura := 0.6, material := MAT_REBOCO) -> void:
-	var direcao := ate - de
-	var comprimento := direcao.length()
-	direcao /= comprimento
-	var rotacao := rad_to_deg(atan2(direcao.x, direcao.z)) + 90.0
-	var cortes: Array[float] = [0.0]
-	for v: Vector2 in vaos:
-		cortes.append(v.x)
-		cortes.append(v.y)
-	cortes.append(comprimento)
-	for i in range(0, cortes.size(), 2):
-		var a := cortes[i]
-		var b := cortes[i + 1]
-		if b - a > 0.05:
-			var meio := de + direcao * (a + b) * 0.5
-			bloco(meio + Vector3(0, altura * 0.5, 0), Vector3(b - a, altura, espessura), cor, rotacao, cor.lightened(0.1), true, material)
-	for v: Vector2 in vaos:
-		var meio := de + direcao * (v.x + v.y) * 0.5
-		bloco(meio + Vector3(0, (altura + altura_vao) * 0.5, 0), Vector3(v.y - v.x, altura - altura_vao, espessura), cor,
-			rotacao, cor.lightened(0.1), true, material)
-
-
-## Balcão comprido (inox, concreto...) com as duas bordas grindáveis.
-func balcao(de: Vector3, ate: Vector3, altura := 0.8, largura := 1.0, cor := Color(0.7, 0.72, 0.75), nome := "Balcão de inox") -> void:
-	var meio := (de + ate) * 0.5
-	var direcao := ate - de
-	var comprimento := Vector2(direcao.x, direcao.z).length()
-	var rotacao := rad_to_deg(atan2(direcao.x, direcao.z)) + 90.0
-	bloco(meio + Vector3(0, altura * 0.5, 0), Vector3(comprimento, altura, largura), cor.darkened(0.25), rotacao, cor, true, MAT_CHAPA)
-	var t := _transformacao(meio, rotacao)
-	for lado: float in [-1.0, 1.0]:
-		var a := t * Vector3(-comprimento * 0.5, altura + 0.02, lado * (largura * 0.5 - 0.03))
-		var b := t * Vector3(comprimento * 0.5, altura + 0.02, lado * (largura * 0.5 - 0.03))
-		malha.viga(a, b, Vector2(0.05, 0.05), cor.lightened(0.2))
-		trilho(a + Vector3(0, 0.04, 0), b + Vector3(0, 0.04, 0), nome)
-
-
-## Rampa (kicker comprido) de `de` (chão, y de `de`) até `ate` (topo), com largura; serve de
-## acesso a plataformas para o skatista e para os zumbis (a navegação passa por ela).
-func rampa_entre(de: Vector3, ate: Vector3, largura: float, cor := COR_CONCRETO, material := MAT_CONCRETO) -> void:
-	var horizontal := Vector3(ate.x - de.x, 0, ate.z - de.z)
-	var rotacao := rad_to_deg(atan2(horizontal.x, horizontal.z))
-	var base := Vector3(de.x, de.y, de.z)
-	var t := _transformacao(base, rotacao)
-	var comprimento := horizontal.length()
-	var altura := ate.y - de.y
-	var perfil := PackedVector2Array([Vector2(0, 0), Vector2(comprimento, 0), Vector2(comprimento, altura)])
-	var anterior := _mat(material)
-	malha.prisma(perfil, largura, cor, t, cor.lightened(0.08))
-	malha.material = anterior
-	var pontos := PackedVector3Array()
-	for p in perfil:
-		pontos.append(t * Vector3(-largura * 0.5, p.y, p.x))
-		pontos.append(t * Vector3(largura * 0.5, p.y, p.x))
-	colisao_convexa(pontos)
-
-
-## Guarda-corpo grindável na borda de uma plataforma (postes + cano).
-func guarda_corpo(de: Vector3, ate: Vector3, altura := 0.95, cor := Color(0.95, 0.78, 0.12)) -> void:
-	var a := de + Vector3(0, altura, 0)
-	var b := ate + Vector3(0, altura, 0)
-	malha.viga(a, b, Vector2(0.06, 0.06), cor)
-	var passos := maxi(1, int(de.distance_to(ate) / 2.5))
-	for i in passos + 1:
-		var p := de.lerp(ate, float(i) / passos)
-		malha.viga(p, p + Vector3(0, altura, 0), Vector2(0.05, 0.05), COR_METAL.darkened(0.2))
-	trilho(a + Vector3(0, 0.05, 0), b + Vector3(0, 0.05, 0), "Guarda-corpo")
-
-
 ## Guarda-corpo ao longo de X (de x0 a x1, em `z` e altura `y`) com vãos [início, fim] em X.
 func guarda_corpo_com_vaos(x0: float, x1: float, z: float, y: float, vaos: Array, cor := Color(0.95, 0.78, 0.12)) -> void:
 	var cortes: Array[float] = [x0]
@@ -254,6 +182,7 @@ func trilho_curvo(pontos: PackedVector3Array, nome: String) -> TrilhoCurvo:
 ## "ate": Vector2} (pontos da borda do retângulo, em x/z a partir do centro) e "h" (fundura da boca).
 func piscina(centro: Vector3, meia: Vector2, prof: float, forma: Callable, aberturas: Array, cor_parede: Color,
 		cor_fundo: Color, cor_borda: Color, angulo_max := 42.0) -> void:
+	manobraveis.append(["bowl", centro - Vector3(0, prof, 0)])
 	var th := deg_to_rad(angulo_max)
 	var r := prof / (1.0 - cos(th))
 	var transicao := r * sin(th)

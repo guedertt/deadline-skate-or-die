@@ -4,6 +4,7 @@ extends SceneTree
 ## Nunca grava o salvamento do jogador (Salvamento.gravacao_ativa = false).
 
 const ARENA_DE_FOTO := Vector3(0, 0.3, 14)
+var _cam_recheio: Camera3D
 var passos: Array = []
 var indice := 0
 var espera := 0.0
@@ -264,6 +265,29 @@ func _initialize() -> void:
 				["camera", Vector3(60, 8, 40), Vector3(75, 1, 70)], ["esperar", 0.5], ["foto", "p%d_sudeste" % fase],
 				["camera", Vector3(-40, 3, 36), Vector3(40, 1, 32)], ["esperar", 0.5], ["foto", "p%d_rua" % fase],
 				["camera", Vector3(20, 4, 88), Vector3(0, 2, 120)], ["esperar", 0.5], ["foto", "p%d_borda" % fase], ["sair"]]
+		"vista_de_cima":  # a fase inteira vista de cima (FASE=n), sem interface nem zumbis
+			passos = [["tutorial_visto"], ["fase", int(OS.get_environment("FASE"))], ["esperar", 4.0], ["sem_ondas"], ["limpar_zumbis"],
+				["vista_de_cima"], ["esperar", 0.6], ["foto", "cima_%s" % OS.get_environment("FASE")], ["sair"]]
+		"entrada":  # a entrada da fase em quatro quadros (FASE=n ou BONUS=id)
+			var qual_e := OS.get_environment("BONUS")
+			passos = [["tutorial_visto"], ["com_entrada"]]
+			passos += [["bonus", qual_e]] if qual_e != "" else [["fase", int(OS.get_environment("FASE"))]]
+			var prefixo_e := "entrada_%s" % (qual_e if qual_e != "" else OS.get_environment("FASE"))
+			var marcas := [0.1, 0.7, 1.1, 9.0] if qual_e != "" else [0.6, 1.7, 2.6, 9.0]
+			for i_e in marcas.size():
+				passos += [["entrada_ate", marcas[i_e]], ["foto", "%s_%d" % [prefixo_e, i_e]]]
+			passos += [["sair"]]
+		"recheio":  # passeia pelo recheio da fase (FASE=n): imagem forte, lugares, linhas, atalhos e acontecimentos
+			var fase_r := int(OS.get_environment("FASE"))
+			passos = [["tutorial_visto"], ["fase", fase_r], ["esperar", 4.0], ["sem_ondas"], ["sem_xp"], ["olhar_recheio", "forte", 0], ["esperar", 0.5], ["foto", "r%d_forte" % fase_r]]
+			for tipo_r in [["lugar", 5], ["linha", 5], ["atalho", 2], ["cartaz", 2], ["acontece", 5]] if OS.get_environment("SO") == "" else [[OS.get_environment("SO"), 4]]:
+				for i_r in tipo_r[1]:
+					passos += [["olhar_recheio", tipo_r[0], i_r], ["esperar", 0.45 if tipo_r[0] != "acontece" else 2.2], ["foto", "r%d_%s%d" % [fase_r, tipo_r[0], i_r]]]
+			passos += [["sair"]]
+		"peso_da_fase":  # quadros por segundo na qualidade média, lotação cheia, em quatro lugares (FASE=n)
+			passos = [["tutorial_visto"], ["qualidade", 1], ["fase", int(OS.get_environment("FASE"))], ["esperar", 4.0], ["sem_ondas"], ["lotar"], ["esperar", 2.5],
+				["medir", "inicio"], ["passear", 0], ["esperar", 1.0], ["medir", "arena"], ["passear", 1], ["esperar", 1.0], ["medir", "canto a"],
+				["passear", 2], ["esperar", 1.0], ["medir", "canto b"], ["sair"]]
 		"tutorial":
 			passos = [["sem_tutorial_visto"], ["fase", 0], ["esperar", 5.0], ["foto", "tut_1"],
 				["tutorial_avancar", 1], ["esperar", 1.2], ["foto", "tut_2_carimbo"],
@@ -426,6 +450,7 @@ func _quadro() -> void:
 			return
 		pronto = true
 		root.get_node("Salvamento").set("gravacao_ativa", false)
+		load("res://scripts/fases/entrada_da_fase.gd").ativa = false
 	if has_meta("cam_lado") and current_scene and current_scene.get("jogador"):
 		var jc = current_scene.jogador
 		var camc: Camera3D = get_meta("cam_lado")
@@ -461,6 +486,17 @@ func _executar(p: Array) -> void:
 			root.get_node("Corrida").indice_fase = p[1]
 			change_scene_to_file("res://cenas/principal/jogo.tscn")
 			espera = 0.5
+		"com_entrada":
+			load("res://scripts/fases/entrada_da_fase.gd").ativa = true
+		"entrada_ate":
+			var limite_e := Time.get_ticks_msec() + 15000
+			while Time.get_ticks_msec() < limite_e:
+				await process_frame
+				if current_scene == null or not "entrada" in current_scene or current_scene.jogador == null:
+					continue
+				if current_scene.entrada == null or current_scene.entrada._tempo >= p[1]:
+					break
+			await process_frame
 		"esperar":
 			espera = p[1]
 		"foto":
@@ -692,6 +728,73 @@ func _executar(p: Array) -> void:
 			var q0 := Engine.get_frames_drawn()
 			await create_timer(2.0, true, false, true).timeout
 			print("medida %s: %d qps, %d desenhos" % [p[1], (Engine.get_frames_drawn() - q0) / 2, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
+		"qualidade":
+			root.get_node("Configuracoes").qualidade = p[1]
+		"lotar":
+			var g_l = current_scene.inimigos
+			var tipos_l := ["comum", "corredor", "tanque", "cuspidor", "mutante"]
+			for i_l in g_l.limite:
+				var ang_l: float = TAU * i_l / g_l.limite
+				var onde_l: Vector3 = g_l.ponto_navegavel(current_scene.jogador.global_position + Vector3(cos(ang_l), 0, sin(ang_l)) * (8.0 + (i_l % 7) * 5.0))
+				g_l.gerar(load("res://dados/inimigos/%s.tres" % tipos_l[i_l % 5]), onde_l + Vector3(0, 0.3, 0), false, 50.0, 0.0)
+		"passear":
+			var lim_p: Rect2 = current_scene.pista.limites
+			var c_p := lim_p.get_center()
+			var alvos_p := [current_scene.pista.ponto_arena, Vector3(c_p.x - lim_p.size.x * 0.3, 0, c_p.y - lim_p.size.y * 0.3), Vector3(c_p.x + lim_p.size.x * 0.3, 0, c_p.y + lim_p.size.y * 0.3)]
+			current_scene.jogador.global_position = current_scene.inimigos.ponto_navegavel(alvos_p[p[1]]) + Vector3(0, 0.5, 0)
+		"olhar_recheio":
+			var rec = current_scene.pista.recheio
+			var de_r := Vector3(0, 6, 10)
+			var alvo_r := Vector3.ZERO
+			var n_r: int = p[2]
+			match p[1]:
+				"forte":
+					de_r = rec.vista_forte[0]
+					alvo_r = rec.vista_forte[1]
+				"lugar":
+					var l_r: Dictionary = current_scene.pista.lugares[n_r % current_scene.pista.lugares.size()]
+					var porta_r: Vector3 = l_r["portas"][0]
+					var centro_r: Vector3 = l_r["centro"]
+					alvo_r = centro_r + Vector3(0, 1.2, 0)
+					de_r = porta_r.lerp(Vector3(centro_r.x, porta_r.y, centro_r.z), 0.25) + Vector3(0, 2.6, 0)
+				"linha":
+					var li_r = rec.linhas[n_r % rec.linhas.size()]
+					var a_r: Vector3 = li_r.passos[0][1]
+					var b_r: Vector3 = li_r.passos[2][2]
+					de_r = a_r - (b_r - a_r).normalized() * 7.0 + Vector3(0, 5.5, 0)
+					alvo_r = b_r
+				"atalho":
+					if not rec.atalhos.is_empty():
+						alvo_r = rec.atalhos[n_r % rec.atalhos.size()] - Vector3(0, 1.5, 0)
+						de_r = alvo_r + Vector3(13, 6, 13)
+				"cartaz":
+					var ct_r: Array = rec.onde_ha_cartaz[n_r % rec.onde_ha_cartaz.size()]
+					alvo_r = ct_r[0] + Vector3(0, 1.7, 0)
+					de_r = alvo_r + Vector3(sin(deg_to_rad(ct_r[1])), 0.1, cos(deg_to_rad(ct_r[1]))) * 4.0
+				"acontece":
+					var ac_r: Dictionary = rec.acontecimentos.lista[n_r % rec.acontecimentos.lista.size()]
+					alvo_r = ac_r["no"].global_position + Vector3(0, 1.0, 0)
+					de_r = alvo_r + ac_r["no"].global_basis.z.normalized() * 7.5 + Vector3(2.0, 2.5, 0)
+					rec.acontecimentos.disparar(ac_r)
+			if not is_instance_valid(_cam_recheio):
+				_cam_recheio = Camera3D.new()
+				_cam_recheio.far = 600.0
+				current_scene.add_child(_cam_recheio)
+				current_scene.find_child("HUD", true, false).visible = false
+			_cam_recheio.global_position = de_r
+			_cam_recheio.look_at(alvo_r, Vector3.UP)
+			_cam_recheio.current = true
+		"vista_de_cima":
+			var cam_v := Camera3D.new()
+			cam_v.projection = Camera3D.PROJECTION_ORTHOGONAL
+			var lim_v: Rect2 = current_scene.pista.limites
+			cam_v.size = maxf(lim_v.size.y, lim_v.size.x * 9.0 / 16.0) + 6.0
+			cam_v.far = 400.0
+			current_scene.add_child(cam_v)
+			cam_v.global_position = Vector3(lim_v.get_center().x, 150, lim_v.get_center().y)
+			cam_v.rotation_degrees = Vector3(-90, 0, 0)
+			cam_v.current = true
+			current_scene.find_child("HUD", true, false).visible = false
 		"mapa_alto":
 			Input.action_press("ver_mapa") if p[1] else Input.action_release("ver_mapa")
 		"mapa_no":  # id, na porta (true) ou no canto de baixo da ilha

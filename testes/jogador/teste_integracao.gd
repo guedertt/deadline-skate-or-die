@@ -18,7 +18,9 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_cutscenes_e_primeira_vez",
 	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga", "_marcos_no_tres", "_marcos_no_maximo",
 	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_selecao", "_cartas_de_verdade", "_mochila",
-	"_loja_sete_pontos", "_selecao_na_calcada", "_atuacoes_dos_skatistas"]
+	"_loja_sete_pontos", "_selecao_na_calcada", "_atuacoes_dos_skatistas",
+	"_fase_cheia_pista_velha", "_fase_cheia_pizzaria", "_fase_cheia_metro", "_fase_cheia_glub_park", "_fase_cheia_usina", "_fase_cheia_marco_zero",
+	"_acontecimentos_da_fase", "_entrada_da_fase", "_metas_na_pausa", "_partida_robo_1", "_partida_robo_2", "_partida_robo_3", "_partida_robo_4", "_partida_robo_5", "_partida_robo_6"]
 
 
 func executar(no_executor: Node, cenarios: Array = CENARIOS + ["_desempenho_com_horda"]) -> void:
@@ -1323,7 +1325,8 @@ func _medir_horda(lugar: String) -> void:
 	for i in quantidade:
 		var angulo := TAU * i / quantidade
 		var raio := 14.0 + (i % 6) * 5.0
-		var posicao := jogo.jogador.global_position + Vector3(cos(angulo) * raio, 0.5, sin(angulo) * raio)
+		# Sempre em chão de verdade: fora do limite do mapa o zumbi cairia no vazio.
+		var posicao := jogo.inimigos.ponto_navegavel(jogo.jogador.global_position + Vector3(cos(angulo) * raio, 0.0, sin(angulo) * raio)) + Vector3(0, 0.5, 0)
 		jogo.inimigos.gerar(BancoDeDados.inimigo(StringName(tipos[i % tipos.size()])), posicao, i % 15 == 0, 1.0, 0.0)
 	jogo.jogador.atributos.reducao_dano = 1.0
 	# Os monitores do Godot reportam o pior quadro do último segundo: espera o pico de criar
@@ -3168,3 +3171,362 @@ func _atuacoes_dos_skatistas() -> void:
 		fila.queue_free()
 		await raiz.get_tree().process_frame
 	Salvamento.dados["personagens"] = guardados
+
+
+# --- Etapa 12: fases cheias e a entrada -------------------------------------------------------------------
+func _fase_cheia_pista_velha() -> void:
+	await _fase_cheia(0)
+
+
+func _fase_cheia_pizzaria() -> void:
+	await _fase_cheia(1)
+
+
+func _fase_cheia_metro() -> void:
+	await _fase_cheia(2)
+
+
+func _fase_cheia_glub_park() -> void:
+	await _fase_cheia(3)
+
+
+func _fase_cheia_usina() -> void:
+	await _fase_cheia(4)
+
+
+func _fase_cheia_marco_zero() -> void:
+	await _fase_cheia(5)
+
+
+## Vazios, linhas, atalhos, lugares para entrar, coisas que quebram, acontecimentos, cartazes e
+## varredura de pontos que prendem o skate, tudo na cena real da fase.
+func _fase_cheia(indice: int) -> void:
+	_teste_atual = "fase_cheia_%d" % (indice + 1)
+	var jogo := _novo_jogo(indice)
+	await _esperar(1.0)
+	jogo.ondas.ativo = false
+	jogo.recompensas.process_mode = Node.PROCESS_MODE_DISABLED
+	var pista := jogo.pista
+	var r := pista.recheio
+	verificar(r != null, "A fase tem recheio")
+	if r == null:
+		jogo.queue_free()
+		return
+	var mapa := MapaDeVazios.medir(pista)
+	verificar(mapa.fracao_vazia() < 0.03, "Menos de 3%% do chão a mais de 3 s de uma manobra (deu %.1f%%)" % (mapa.fracao_vazia() * 100.0))
+	_conferir_linhas(r)
+	# Atalhos: altos demais para o ollie e com um trilho que chega lá.
+	verificar(r.atalhos.size() >= 2, "Dois atalhos ou mais (tem %d)" % r.atalhos.size())
+	var trilhos := pista.find_children("*", "Trilho", true, false)
+	for topo in r.atalhos:
+		verificar(topo.y > 3.0, "O atalho é alto demais para um ollie (%.1f m)" % topo.y)
+		verificar(trilhos.any(func(t: Trilho) -> bool: return t.ponto_em(1.0).distance_to(topo) < 4.5 or t.ponto_em(0.0).distance_to(topo) < 4.5), "Um corrimão chega ao atalho")
+	# Lugares para entrar.
+	verificar(pista.lugares.size() >= 3, "Três lugares ou mais para entrar (tem %d)" % pista.lugares.size())
+	for l: Dictionary in pista.lugares:
+		verificar((l["portas"] as Array).size() >= 1, "%s tem saída" % l["nome"])
+		var caminho := jogo.inimigos.calcular_caminho(pista.ponto_inicial, l["centro"])
+		var fim := caminho[caminho.size() - 1] if caminho.size() > 0 else Vector3.INF
+		verificar(fim.distance_to(l["centro"]) < 2.5, "Zumbi entra em %s (parou em %s, centro %s)" % [l["nome"], fim, l["centro"]])
+		var volta := jogo.inimigos.calcular_caminho(l["centro"], pista.ponto_inicial)
+		verificar(volta.size() > 0 and volta[volta.size() - 1].distance_to(pista.ponto_inicial) < 2.5, "Zumbi sai de %s" % l["nome"])
+	verificar(r.quebraveis.quantidade() >= 60, "Bastante coisa que quebra (%d)" % r.quebraveis.quantidade())
+	var tipos := {}
+	for a in r.acontecimentos.lista:
+		tipos[a["nome"]] = true
+		if float(a["dano"]) > 0.0:
+			verificar(Acontecimentos.AVISO >= 1.0, "%s avisa antes" % a["nome"])
+	verificar(tipos.size() >= 3, "Três acontecimentos ou mais (tem %d)" % tipos.size())
+	verificar(r.aderecos.size() >= 12, "Doze adereços do lugar (tem %d)" % r.aderecos.size())
+	verificar(r.cartazes >= 1, "Cartaz da Glub na fase")
+	verificar(r.situacoes.size() >= 3, "Zumbis em situação (%d)" % r.situacoes.size())
+	await _varrer_presos(jogo, mapa)
+	jogo.queue_free()
+	await _esperar(0.3)
+
+
+## Cada linha: 5 a 8 peças, vãos que cabem no prazo, degraus que um ollie vence, e completa nos dois
+## sentidos percorrendo o traçado a 8 m/s.
+func _conferir_linhas(r: RecheioDaFase) -> void:
+	verificar(r.linhas.size() >= 4, "Quatro linhas de combo (tem %d)" % r.linhas.size())
+	var nomes := {}
+	for linha in r.linhas:
+		nomes[linha.nome] = true
+		verificar(linha.passos.size() >= 5 and linha.passos.size() <= 8, "%s tem de 5 a 8 peças" % linha.nome)
+		var trajeto := PackedVector3Array()
+		for i in linha.passos.size():
+			var a: Vector3 = linha.passos[i][1]
+			var b: Vector3 = linha.passos[i][2]
+			if i > 0:
+				var de: Vector3 = linha.passos[i - 1][2]
+				var vao := Vector2(a.x - de.x, a.z - de.z).length()
+				verificar(vao <= 9.0, "%s: vão de %.1f m entre a peça %d e a %d" % [linha.nome, vao, i, i + 1])
+				verificar(absf(a.y - de.y) <= 1.6, "%s: degrau de %.1f m" % [linha.nome, a.y - de.y])
+			trajeto.append_array([a, b])
+		for ida: bool in [true, false]:
+			var antes := linha.vezes
+			var pontos := trajeto.duplicate()
+			if not ida:
+				pontos.reverse()
+			for i in pontos.size() - 1:
+				var passos := maxi(1, ceili(pontos[i].distance_to(pontos[i + 1]) / 0.4))
+				for k in passos:
+					linha.acompanhar(pontos[i].lerp(pontos[i + 1], float(k) / passos), true, 0.05)
+			linha.acompanhar(pontos[-1], true, 0.05)
+			verificar_igual(linha.vezes, antes + 1, "%s completa %s" % [linha.nome, "na ida" if ida else "na volta"])
+		linha.acompanhar(trajeto[0], true, 0.05)
+		linha.acompanhar(trajeto[2], false, 0.05)
+		verificar_igual(linha.progresso(), 0, "%s zera quando o combo cai" % linha.nome)
+	verificar_igual(nomes.size(), r.linhas.size(), "Linhas com nomes diferentes")
+
+
+## O skatista é solto nos cantos mais apertados do chão alcançável (a conta de espaço livre varre a
+## fase inteira de 2 em 2 m) e tem de conseguir sair remando ou pulando.
+func _varrer_presos(jogo: GerenciadorDeFases, mapa: MapaDeVazios) -> void:
+	var j := jogo.jogador
+	var espaco := j.get_world_3d().direct_space_state
+	var forma := CapsuleShape3D.new()
+	forma.radius = 0.4
+	forma.height = 1.5
+	var pedido := PhysicsShapeQueryParameters3D.new()
+	pedido.shape = forma
+	pedido.collision_mask = Constantes.CAMADA_MUNDO
+	var apertados: Array = []
+	var varridos := 0
+	for z in range(0, mapa.fundura, 2):
+		for x in range(0, mapa.largura, 2):
+			if mapa.chao[z * mapa.largura + x] == 0:
+				continue
+			varridos += 1
+			var p := jogo.inimigos.ponto_navegavel(Vector3(mapa.origem.x + x + 0.5, 0.0, mapa.origem.y + z + 0.5))
+			pedido.transform = Transform3D(Basis.IDENTITY, p + Vector3(0, 1.35, 0))
+			var livres := 0.0
+			for k in 8:
+				pedido.motion = Vector3(sin(TAU * k / 8.0), 0, cos(TAU * k / 8.0)) * 2.0
+				livres += espaco.cast_motion(pedido)[0]
+			if livres < 5.0:
+				apertados.append([livres, p])
+	apertados.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	verificar(varridos > 400, "Varredura cobriu a fase (%d pontos)" % varridos)
+	var passos_antes := Engine.physics_ticks_per_second
+	var maximo_antes := Engine.max_physics_steps_per_frame
+	Engine.physics_ticks_per_second = 480
+	Engine.max_physics_steps_per_frame = 64
+	Engine.time_scale = 8.0
+	for i in mini(40, apertados.size()):
+		var p: Vector3 = apertados[i][1]
+		var melhor := 0.0
+		for k in 8:
+			j.vida = j.atributos.vida_maxima
+			j.global_position = p + Vector3(0, 0.15, 0)
+			j.rumo = TAU * (k * 3 % 8) / 8.0
+			j.velocity = FuncoesAuxiliares.direcao_do_rumo(j.rumo) * 6.0 + Vector3(0, 0.0 if k < 4 else 6.5, 0)
+			for passo in 36:
+				await raiz.get_tree().physics_frame
+				melhor = maxf(melhor, FuncoesAuxiliares.distancia_horizontal(j.global_position, p))
+			if melhor > 1.8:
+				break
+		verificar(melhor > 1.8, "O skate sai de %s (andou %.1f m)" % [p.snappedf(0.1), melhor])
+	Engine.time_scale = 1.0
+	Engine.physics_ticks_per_second = passos_antes
+	Engine.max_physics_steps_per_frame = maximo_antes
+
+
+## Um acontecimento de cada tipo: avisa, acontece e volta; o que machuca só machuca depois do aviso.
+func _acontecimentos_da_fase() -> void:
+	_teste_atual = "acontecimentos"
+	var jogo := _novo_jogo(1)
+	await _esperar(1.0)
+	jogo.ondas.ativo = false
+	var j := jogo.jogador
+	j.atributos.regeneracao = 0.0
+	var a := jogo.pista.recheio.acontecimentos
+	verificar(Acontecimentos.INTERVALO == Vector2(20, 40), "Um acontecimento a cada 20 a 40 s")
+	for item in a.lista:
+		if float(item["dano"]) <= 0.0:
+			a.disparar(item)
+			continue
+		j.global_position = (item["no"] as Node3D).global_position + Vector3(0, 0.2, 0.6)
+		j.velocity = Vector3.ZERO
+		j._invencivel_ate = 0.0
+		j.vida = j.atributos.vida_maxima
+		a.disparar(item)
+		await _esperar(Acontecimentos.AVISO * 0.6)
+		verificar(j.vida >= j.atributos.vida_maxima - 0.01, "%s: o aviso não machuca" % item["nome"])
+		await _esperar(Acontecimentos.AVISO)
+	verificar(a.total >= a.lista.size(), "Todos dispararam")
+	# Coisas que quebram: passar por cima quebra e conta.
+	var q := jogo.pista.recheio.quebraveis
+	var antes := q.quebrados
+	var ponto: Vector3 = q.pontos()[0]
+	j.global_position = ponto + Vector3(0, 0.1, 0)
+	j.velocity = Vector3(5, 0, 0)
+	await _esperar(0.4)
+	verificar(q.quebrados > antes, "O skate quebra o que está no caminho")
+	jogo.queue_free()
+	await _esperar(0.3)
+
+
+func _entrada_da_fase() -> void:
+	_teste_atual = "entrada_da_fase"
+	EntradaDaFase.ativa = true
+	for caso: Array in [[0, "inteira"], [3, "pulada"], [2, "reduzida"]]:
+		Configuracoes.reduzir_efeitos = caso[1] == "reduzida"
+		var jogo := _novo_jogo(caso[0])
+		var hud := jogo.get_node("Interface/HUD") as HUD
+		var entrada := jogo.entrada
+		verificar(entrada != null and raiz.get_tree().paused, "A entrada segura o jogo")
+		if entrada == null:
+			continue
+		verificar(not hud.visible, "Sem HUD durante a entrada")
+		var nome := jogo.find_child("NomeDaFase", true, false) as NomeDaFase
+		verificar(nome != null and nome.find_children("*", "Label3D", true, false).size() == 2, "O nome é um objeto 3D só com número e nome")
+		verificar(is_equal_approx(entrada.duracao(), {"inteira": 3.05, "pulada": 3.05, "reduzida": 1.9}[caso[1]]), "Duração da entrada (%.2f s)" % entrada.duracao())
+		await _esperar(0.5)
+		verificar_igual(jogo.tempo, 0.0, "Relógio parado")
+		verificar_igual(jogo.inimigos.quantidade_viva(), 0, "Nenhum zumbi antes da hora")
+		var lugar := jogo.jogador.global_position
+		if caso[1] == "pulada":
+			var tecla := InputEventKey.new()
+			tecla.keycode = KEY_ESCAPE
+			tecla.physical_keycode = KEY_ESCAPE
+			tecla.pressed = true
+			raiz.get_viewport().push_input(tecla)
+			verificar(entrada.pulada, "Qualquer tecla pula")
+		var ultima := Transform3D.IDENTITY
+		var maior_salto := 0.0
+		var inicio := Time.get_ticks_msec()
+		var fov := 0.0
+		while is_instance_valid(entrada) and not entrada._acabou and Time.get_ticks_msec() - inicio < 8000:
+			ultima = entrada.camera.global_transform
+			fov = entrada.camera.fov
+			await raiz.get_tree().process_frame
+		var c := jogo.jogador.camera.camera
+		maior_salto = ultima.origin.distance_to(c.global_position)
+		verificar(maior_salto < 0.6, "%s: a câmera pousa na do jogador (%.2f m)" % [caso[1], maior_salto])
+		verificar(ultima.basis.z.angle_to(c.global_basis.z) < 0.06, "%s: olhando para o mesmo lado" % caso[1])
+		verificar(absf(fov - c.fov) < 2.0, "%s: mesma abertura (%.1f e %.1f)" % [caso[1], fov, c.fov])
+		if caso[1] == "pulada":
+			verificar(Time.get_ticks_msec() - inicio < 900, "O pulo é rápido")
+			verificar(not jogo.menu_pausa.visible, "A tecla do pulo não abre a pausa")
+		await raiz.get_tree().process_frame
+		await raiz.get_tree().process_frame
+		verificar(c.current and hud.visible and not raiz.get_tree().paused, "Depois dela: câmera do jogador, HUD e jogo andando")
+		verificar(jogo.jogador.global_position.distance_to(lugar) < 0.5, "O skatista não saiu do lugar")
+		verificar(hud.find_child("Cartao", true, false) == null and not "_cartao" in hud, "O painel antigo da entrada não existe mais")
+		await _esperar(0.4)
+		verificar(jogo.tempo > 0.0, "O relógio anda depois da entrada")
+		jogo.queue_free()
+		await _esperar(0.3)
+	Configuracoes.reduzir_efeitos = false
+	# Pista bônus: um plano só, 1,5 s.
+	Corrida.nova_corrida("bode")
+	Corrida.entrar_no("corrimao_sem_fim")
+	var bonus := (load(Constantes.CENA_JOGO) as PackedScene).instantiate() as GerenciadorDeFases
+	raiz.add_child(bonus)
+	verificar(bonus.entrada != null and bonus.entrada.duracao() < 1.6, "Entrada curta na pista bônus")
+	verificar(bonus.bonus == null, "O bônus espera a entrada")
+	await _esperar(2.2)
+	verificar(bonus.entrada == null and bonus.bonus != null, "Depois dela o bônus começa")
+	bonus.queue_free()
+	EntradaDaFase.ativa = false
+	await _esperar(0.3)
+
+
+## A pausa mostra as metas de pontos (que saíram da entrada da fase).
+func _metas_na_pausa() -> void:
+	_teste_atual = "metas_na_pausa"
+	var jogo := _novo_jogo(1)
+	await _esperar(0.6)
+	jogo.menu_pausa.abrir()
+	await _esperar(0.5)
+	var achou := false
+	var meta := FuncoesAuxiliares.formatar_numero(jogo.fase.metas_de_pontos[0])
+	for rotulo: Label in jogo.menu_pausa.find_children("*", "Label", true, false):
+		achou = achou or rotulo.text.contains(meta)
+	verificar(achou, "A pausa mostra as metas (%s)" % meta)
+	raiz.get_tree().paused = false
+	jogo.queue_free()
+	await _esperar(0.3)
+
+
+func _partida_robo_1() -> void:
+	await _partida_inteira(0)
+
+
+func _partida_robo_2() -> void:
+	await _partida_inteira(1)
+
+
+func _partida_robo_3() -> void:
+	await _partida_inteira(2)
+
+
+func _partida_robo_4() -> void:
+	await _partida_inteira(3)
+
+
+func _partida_robo_5() -> void:
+	await _partida_inteira(4)
+
+
+func _partida_robo_6() -> void:
+	await _partida_inteira(5)
+
+
+## Fase inteira com o robô: hordas, minichefe, chefe, Sufoco e amanhecer, acelerada. O relógio
+## salta os trechos iguais; o chefe entra com pouca vida (o combate longo é medido na régua).
+func _partida_inteira(indice: int) -> void:
+	_teste_atual = "partida_na_fase_%d" % (indice + 1)
+	var robo := PartidaSimulada.new()
+	raiz.add_child(robo)
+	robo.limite = 1.0e9
+	Engine.physics_ticks_per_second = 30
+	Engine.max_physics_steps_per_frame = 64
+	Engine.time_scale = 10.0
+	robo.iniciar(indice, {}, 12 + indice * 4)
+	var jogo := robo.jogo
+	await _ate_que(func() -> bool: return jogo.tempo > 28.0, 25.0)
+	verificar(int(robo.medidas["abates"]) > 5, "O robô derruba zumbis (%d)" % robo.medidas["abates"])
+	jogo.tempo = maxf(jogo.tempo, jogo.fase.duracao * jogo.fase.fracao_minichefe - 1.0)
+	await _ate_que(func() -> bool: return not jogo.chefes.chefes_vivos.is_empty(), 10.0)
+	verificar(not jogo.chefes.chefes_vivos.is_empty(), "O minichefe aparece")
+	var perto := INF
+	for i in 100:
+		await _esperar(0.05)
+		for c in jogo.chefes.chefes_vivos:
+			if is_instance_valid(c):
+				perto = minf(perto, FuncoesAuxiliares.distancia_horizontal(c.global_position, jogo.jogador.global_position))
+	verificar(perto < 9.0, "O minichefe chega perto do skatista (%.1f m)" % perto)
+	jogo.tempo = jogo.fase.duracao - 0.5
+	await _ate_que(func() -> bool: return jogo.etapa == GerenciadorDeFases.Etapa.CHEFE, 10.0)
+	verificar(jogo.etapa == GerenciadorDeFases.Etapa.CHEFE, "O chefe é chamado")
+	var fim_do_chefe := Time.get_ticks_msec() + 80000
+	while not jogo.chefes.chefe_final_morto and Time.get_ticks_msec() < fim_do_chefe:
+		for c in jogo.chefes.chefes_vivos:
+			if is_instance_valid(c) and not c.invulneravel:
+				c.vida = minf(c.vida, c.vida_maxima * 0.02)
+		await raiz.get_tree().process_frame
+	verificar(jogo.chefes.chefe_final_morto, "O robô derruba o chefe")
+	await _ate_que(func() -> bool: return jogo.etapa == GerenciadorDeFases.Etapa.SUFOCO, 12.0)
+	verificar(jogo.etapa == GerenciadorDeFases.Etapa.SUFOCO, "Vem o Sufoco")
+	jogo.tempo_sufoco = GerenciadorDeFases.DURACAO_SUFOCO - 6.0
+	await _ate_que(func() -> bool: return jogo.saida_do_sufoco != null or jogo.tela_fase_concluida.visible, 10.0)
+	if jogo.saida_do_sufoco:
+		var centro := Vector3(jogo._arena.x, 0.0, jogo._arena.z)
+		verificar(jogo._aberto_para_o_portao(jogo.saida_do_sufoco.global_position, centro), "O portão do Sufoco abre num lugar plano e livre (%s)" % jogo.saida_do_sufoco.global_position)
+	await _ate_que(func() -> bool: return jogo.tela_fase_concluida.visible, 30.0)
+	verificar(jogo.tela_fase_concluida.visible, "Amanhece e a fase termina")
+	Engine.time_scale = 1.0
+	Engine.physics_ticks_per_second = 60
+	Engine.max_physics_steps_per_frame = 8
+	raiz.get_tree().paused = false
+	robo.queue_free()
+	await _esperar(0.3)
+
+
+## Espera a condição por até `limite` segundos reais.
+func _ate_que(condicao: Callable, limite: float) -> void:
+	var fim := Time.get_ticks_msec() + int(limite * 1000.0)
+	while not condicao.call() and Time.get_ticks_msec() < fim:
+		await raiz.get_tree().process_frame

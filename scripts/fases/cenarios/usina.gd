@@ -2,8 +2,8 @@ extends ConstrutorDeLugar
 ## Fase 5 — Usina Nuclear: a usina da Glub Química, onde se fazia o "ingrediente secreto" do
 ## refrigerante. Um mapa vertical, para ir pulando de um lugar para outro:
 ##  - Portão no sul (o skatista começa aqui), com a guarita e os caminhões da Glub.
-##  - Circuito alto: rampa até a casa de bombas → passarela → três tanques (pule de um para
-##    o outro) → passarela até o galpão → esteira subindo até a sala de controle (8 m) → o cano
+##  - Circuito alto: rampa até o telhado do vestiário → passarela → três tanques (pule de um para
+##    o outro) → passarela até o laboratório → esteira subindo até a sala de controle (8 m) → o cano
 ##    comprido que desce grindando até a torre de resfriamento.
 ##  - Torre de resfriamento (nordeste): base aberta em colunas e, dentro, um bowl redondo gigante.
 ##  - Reator com cúpula (oeste), chaminés listradas, piscinas verdes (tóxicas), contêineres,
@@ -16,6 +16,7 @@ const TORRE := Vector3(40, 0, -40)
 
 
 func _construir() -> void:
+	recheio = RecheioDaUsina.new(self)
 	paleta.merge({
 		"nome": "USINA NUCLEAR",
 		"concreto": CONCRETO, "asfalto": Color(0.26, 0.27, 0.26), "calcada": Color(0.6, 0.6, 0.56),
@@ -82,7 +83,7 @@ func _circuito_alto() -> void:
 	rampa_entre(Vector3(52, 0, 56), Vector3(52, 4, 38), 5.0, CONCRETO.darkened(0.1))
 	for lado: float in [-1.0, 1.0]:
 		guarda_corpo(Vector3(52 + lado * 2.4, 0, 56), Vector3(52 + lado * 2.4, 4, 38.2))
-	_casa(Vector3(52, 0, 32), Vector3(16, 4, 12), Color(0.5, 0.55, 0.6), "CASA DE BOMBAS", "nl")
+	_casa(Vector3(52, 0, 32), Vector3(16, 4, 12), Color(0.5, 0.55, 0.6), "VESTIÁRIO", "nl", [[3, -3.0, 4.0], [2, -4.0, 4.0]])
 	# Passarela até o primeiro tanque.
 	_passarela(Vector3(44, 4, 32), Vector3(26, 4, 32))
 	# Três tanques (topo andável a 4 m) com vãos de 4 m entre eles.
@@ -92,7 +93,7 @@ func _circuito_alto() -> void:
 	gap(Vector3(-4, 4, 32), Vector3(10, 6, 4.5), 90.0, "PULO RADIOATIVO", 1000)
 	# Passarela até o galpão das esteiras (também tem rampa do chão, pelo oeste).
 	_passarela(Vector3(-12, 4, 26), Vector3(-12, 4, 8))
-	_casa(Vector3(-12, 0, 2), Vector3(16, 4, 12), Color(0.62, 0.5, 0.38), "ESTEIRAS", "l")
+	_casa(Vector3(-12, 0, 2), Vector3(16, 4, 12), Color(0.62, 0.5, 0.38), "LABORATÓRIO", "l", [[0, 4.6, 4.0], [1, 0.0, 4.0]])
 	rampa_entre(Vector3(-38, 0, 2), Vector3(-20, 4, 2), 4.0, CONCRETO.darkened(0.1))
 	# Esteira subindo até a sala de controle (8 m), com pernas e corrimãos.
 	rampa_entre(Vector3(-12, 4, -4), Vector3(-12, 8, -22), 3.0, Color(0.12, 0.12, 0.13), MAT_LISO)
@@ -106,7 +107,7 @@ func _circuito_alto() -> void:
 		colisao_caixa(Vector3(-12, y * 0.5, z), Vector3(2.8, y, 0.3))
 	for lado: float in [-1.0, 1.0]:
 		guarda_corpo(Vector3(-12 + lado * 1.45, 4, -4), Vector3(-12 + lado * 1.45, 8, -22), 0.9)
-	_casa(Vector3(-12, 0, -28), Vector3(20, 8, 12), Color(0.82, 0.82, 0.78), "SALA DE CONTROLE", "no")
+	_casa(Vector3(-12, 0, -28), Vector3(20, 8, 12), Color(0.82, 0.82, 0.78), "SALA DE CONTROLE", "no", [[0, -6.0, 4.0], [3, 0.0, 4.0]])
 	for x in range(-20, -3, 3):
 		_malha_brilho(VERDE_GLUB, 1.8).caixa(Vector3(x, 5.5, -21.95), Vector3(2.0, 1.2, 0.05), Color.WHITE)
 	malha.viga(Vector3(-18, 8, -30), Vector3(-18, 14, -30), Vector2(0.12, 0.12), COR_METAL)
@@ -137,12 +138,12 @@ func _circuito_alto() -> void:
 	vaga_de_trecho(Vector3(-40, 0, 16), Vector3.RIGHT)
 
 
-## Prédio baixo de teto andável, com o nome pintado na frente (+Z) e guarda-corpo nas bordas
+## Prédio baixo de teto andável, com portas para entrar, com o nome pintado na frente (+Z) e guarda-corpo nas bordas
 ## pedidas ("n", "s", "l", "o"); as outras ficam livres para as rampas e passarelas.
-func _casa(centro_base: Vector3, tamanho: Vector3, cor: Color, nome: String, bordas := "") -> void:
-	bloco(centro_base + Vector3(0, tamanho.y * 0.5, 0), tamanho, cor, 0.0, Color(0.45, 0.46, 0.44), true, MAT_REBOCO)
-	malha.caixa(centro_base + Vector3(0, tamanho.y * 0.35, tamanho.z * 0.5 + 0.02), Vector3(tamanho.x, 0.4, 0.04), AMARELO)
-	placa(centro_base + Vector3(0, tamanho.y * 0.62, tamanho.z * 0.5 + 0.08), 0.0, nome, Color(0.12, 0.12, 0.13), AMARELO, minf(tamanho.x - 2.0, 10.0))
+func _casa(centro_base: Vector3, tamanho: Vector3, cor: Color, nome: String, bordas := "", portas: Array = []) -> void:
+	comodo(nome, centro_base, 0.0, tamanho, cor, portas, Color(0.56, 0.6, 0.56))
+	malha.caixa(centro_base + Vector3(0, tamanho.y - 0.25, tamanho.z * 0.5 + 0.27), Vector3(tamanho.x, 0.3, 0.04), AMARELO)
+	placa(centro_base + Vector3(0, tamanho.y * 0.62 if portas[0][0] != 0 or tamanho.y > 6.0 else tamanho.y - 0.45, tamanho.z * 0.5 + 0.34), 0.0, nome, Color(0.12, 0.12, 0.13), AMARELO, minf(tamanho.x - 2.0, 10.0))
 	var mx := tamanho.x * 0.5 - 0.15
 	var mz := tamanho.z * 0.5 - 0.15
 	var y := tamanho.y
@@ -319,6 +320,7 @@ func _patio() -> void:
 		conteiner(base, 0.0, i)
 		if i % 3 == 0:
 			conteiner(base + Vector3(0, 2.6, 0), 0.0, i + 2)
+	comodo("DUTO", Vector3(-10, 0, -66), 90.0, Vector3(5.4, 4.0, 18), Color(0.55, 0.58, 0.6), [[0, 0.0, 4.2], [2, 0.0, 4.2]], Color(0.34, 0.36, 0.36), MAT_CHAPA)
 	cano(Vector3(-62, 0.6, -44), Vector3(-62, 0.6, 18), 0.45)
 	cano(Vector3(26, 0.6, -10), Vector3(60, 0.6, -10), 0.45, Color(0.2, 0.45, 0.25))
 	for p: Vector3 in [Vector3(-74, 0, -74), Vector3(74, 0, 74), Vector3(-74, 0, 74), Vector3(74, 0, -20)]:

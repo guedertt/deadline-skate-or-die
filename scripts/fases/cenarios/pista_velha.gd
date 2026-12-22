@@ -6,6 +6,7 @@ extends ConstrutorDeBairro
 
 func _construir() -> void:
 	paleta["nome"] = "PISTA VELHA"
+	recheio = RecheioDaPistaVelha.new(self)
 	zonas = ["praca", "comercio", "quadra", "terreno", "skatepark", "half", "estacionamento", "telhados", "obras"]
 	# Bairro de casa: colchões velhos, hidrantes e uma linha de fio para aprender a subir.
 	mundo = {"fio": 1, "colchao": 3, "hidrante": 5, "vitrine": 2, "refri": 2, "cofre": 1, "esconderijo": 1,

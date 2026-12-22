@@ -29,6 +29,7 @@ var esqueleto: Skeleton3D
 var tocador: AnimationPlayer
 var pose: PoseProcedural
 var malhas: Array[GeometryInstance3D] = []
+var _com_sombra := true
 var aparencia: Dictionary = {}
 var animacao_atual: StringName = &""
 var altura_topo := 1.8
@@ -194,6 +195,9 @@ func definir_brilho(valor: float) -> void:
 
 
 func definir_sombras(ativas: bool) -> void:
+	if ativas == _com_sombra:
+		return
+	_com_sombra = ativas
 	for m in malhas:
 		if is_instance_valid(m):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ativas else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

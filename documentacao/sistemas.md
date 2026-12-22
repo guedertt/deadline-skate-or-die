@@ -317,8 +317,8 @@ sem a grade de quarteirões: `iniciar_lugar(meio, inicio, rumo)`, `cercar`, `fun
 | **Pizzaria 24h** (`pizzaria.gd`) | 150 × 130 m | estacionamento com motos de entrega (PULO DO DELIVERY), salão de piso xadrez sem teto com balcão de inox, **cozinha com 3 fornos** que lançam o skatista (`Lancador.Tipo.FORNO`, "FUUUM!"), estoque com telhado andável e a pizza gigante, beco de carga, terraço com half-pipe e o drive-thru |
 | **Metrô Linha Final** (`metro.gd`) | 180 × 110 m | estação a céu aberto em dois andares: vala com plataformas, trem parado (teto grindável), **trem que não para** (`TremDaLinha`: luz vermelha e buzina 3,2 s antes; atropela zumbis e empurra o skatista), terceiro trilho eletrificado, 4 escadas rolantes com gap, passarelas e as praças de cima (catracas, banca, ônibus, o caminhão da Glub caído na vala) |
 | **Glub Park** (`glub_park.gd`, v6) | 170 × 140 m | parque aquático abandonado: portal na boca do mascote, **quatro piscinas secas** (rim, redonda, gota e raia) ligadas por canaletas, **rio lento** seco em anel com boias que empurram, palco (arena do chefe), piscina de ondas, praça de quiosques com telhado andável, parquinho com balde gigante e cogumelos, e a **torre com quatro tobogãs** — o mais alto é a **Goela do Glubão**, a linha de grind mais longa do jogo |
-| **Usina Nuclear** (`usina.gd`) | 160 × 160 m | vertical: casa de bombas, passarelas, 3 tanques (PULO RADIOATIVO), esteiras, sala de controle no alto, cano inclinado comprido para grind, **torre de resfriamento** que é um bowl, cúpula do reator, chaminés listradas e piscinas verdes |
-| **Marco Zero** (`marco_zero.gd`) | 200 × 200 m | a cidade destruída: a **cratera** no meio é um bowl redondo de 6 m (arena do Pro Morto), prédio tombado que vira rampa de 14 m, viaduto quebrado com vão, torre deitada (50 m de grind), acampamento dos sobreviventes, outdoor caído da Glub, fogo e carros amassados; ao longe, a torre da usina partida |
+| **Usina Nuclear** (`usina.gd`) | 160 × 160 m | vertical: vestiário, passarelas, 3 tanques (PULO RADIOATIVO), esteiras, sala de controle no alto, cano inclinado comprido para grind, **torre de resfriamento** que é um bowl, cúpula do reator, chaminés listradas e piscinas verdes |
+| **Marco Zero** (`marco_zero.gd`) | 175 × 175 m | a cidade destruída: a **cratera** no meio é um bowl redondo de 6 m (arena do Pro Morto), prédio tombado que vira rampa de 14 m, viaduto quebrado com vão, torre deitada (50 m de grind), acampamento dos sobreviventes, outdoor caído da Glub, fogo e carros amassados; ao longe, a torre da usina partida |
 
 **Onda verde** (`mundo/onda_verde.gd`, Glub Park): a cada 40 a 55 s a sirene toca, as luzes amarelas giram e uma marca no chão
 mostra até onde ela vai (3,5 s). Ela carrega zumbis, dá um tranco e dano leve no skatista; quem está **no ar em cima do skate**
@@ -334,7 +334,7 @@ figurino do lugar misturados aos comuns (`AparenciaDeZumbis.FIGURINOS_DO_LUGAR`:
 seguranças do metrô, banhistas de boia de patinho, macacões com máscara de gás, bombeiros) e céu/luz próprios (`dados/fases/*.tres`).
 
 ### Bairro (Pista Velha e pistas bônus) — `construtor_de_bairro.gd`
-- **200 × 200 m** em **3 × 3 quarteirões** de 56 m ligados por ruas, cercados por uma **avenida de
+- **172 × 172 m** em **3 × 3 quarteirões** de 48 m ligados por ruas, cercados por uma **avenida de
   perímetro** (área proibida, isolada com fita) e por prédios de fundo.
 - Cada fase (`scripts/fases/cenarios/*.gd`) escolhe a **paleta** e a **zona** de cada quarteirão, e o
   quarteirão central é a "assinatura" da fase (onde fica a arena dos chefes).
@@ -358,6 +358,26 @@ seguranças do metrô, banhistas de boia de patinho, macacões com máscara de g
   melhoria e latinhas); **esconderijo** trancado (pague ou estoure o cadeado com um FLIP colado no
   portão); **sobrevivente** encurralado em cima de um carro (derrube os zumbis antes do tempo); e o
   **Sucateiro**, que vende tralha em troca das latinhas da corrida e muda de canto de tempos em tempos. Todos aparecem como pinos no mini planeta (`Interativo.cor_no_mapa`).
+
+### Recheio das fases — `scripts/fases/recheio/`
+Depois que a planta da fase está pronta, `RecheioDaFase` (uma subclasse por fase) enche o lugar com semente fixa. A régua é
+`testes/mapa_de_vazios.gd`: menos de 3% do chão pode ficar a mais de 3 s de skate de alguma manobra
+(antes e depois em `documentacao/mapas_de_vazios/`).
+- **Linhas de combo** (`LinhaDeCombo`): 4 por fase, 5 a 8 peças apontando uma para a outra, nome pichado nas pontas. Passar por
+  todas sem o combo cair paga 1.800 pontos e latinhas na primeira vez, um quarto depois. Valem nos dois sentidos.
+- **Atalhos**: 2 lajes a 3,4 m do chão por fase, só alcançáveis deslizando, com uma mochila de prêmio em cima.
+- **Lugares para entrar** (`comodo`, lista `lugares`): 3 a 5 por fase, com teto, luz, algo para achar (`AchadoDoLugar`), coisas
+  para quebrar e zumbis que entram e saem.
+- **Coisas que quebram** (`Quebraveis`): cerca de 60 a 80 por fase, em `MultiMesh`, com estilhaço e som próprios.
+- **Acontecimentos** (`Acontecimentos`): um a cada 20 a 40 s (algo tomba, jato, alarme, revoada, porta batendo, coisa que corre ou
+  afunda). O que machuca avisa 1,5 s antes, com o mesmo desenho no chão dos chefes.
+- **Situações** (`SituacoesDeZumbi`): zumbis sentados, presos, boiando ou fuçando até perceberem o skatista.
+- **Cartazes da Glub** (`CartazDaGlub`): o Pro Morto ainda vivo e sorrindo, mais rasgado a cada fase.
+
+### Entrada da fase — `entrada_da_fase.gd`, `nome_da_fase.gd`
+Três segundos com o jogo parado: a imagem forte do lugar, o **nome da fase como objeto 3D** (muro pichado, neon, placa de
+estação, letreiro do parque, placa de perigo, placa de rua) e a câmera pousa na do skatista, sem corte. Qualquer tecla pula. Nas
+bônus dura 1,5 s; com "Reduzir efeitos" é um plano só. As metas de pontos ficam no tapume do mapa e na pausa.
 
 ### Viatura — `patrulha_policial.gd`, `scripts/interfaces/aviso_de_area_proibida.gd`
 - A viatura dá voltas pela avenida com o giroflex ligado.

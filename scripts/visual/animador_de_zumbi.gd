@@ -89,11 +89,16 @@ func _process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera and not _morto:
 		var distancia := camera.global_position.distance_squared_to(inimigo.global_position)
-		if distancia > 1600.0 and _quadro % 4 != 0:
+		# Sombra só de perto (22 m; volta aos 19 m): de longe ela não se lê e custa um desenho por zumbi.
+		if distancia > 484.0:
+			inimigo.rig.definir_sombras(false)
+		elif distancia < 361.0:
+			inimigo.rig.definir_sombras(true)
+		if distancia > 900.0 and _quadro % 4 != 0:
 			return
-		if distancia > 625.0 and _quadro % 3 != 0:
+		if distancia > 400.0 and _quadro % 3 != 0:
 			return
-		if distancia > 196.0 and _quadro % 2 != 0:
+		if distancia > 144.0 and _quadro % 2 != 0:
 			return
 	var passo := _acumulado
 	_acumulado = 0.0
@@ -146,6 +151,9 @@ func _process(delta: float) -> void:
 				pose = {"braco_e": Vector3(-160.0, 0, 20), "braco_d": Vector3(-160.0, 0, -20), "tronco": Vector3(-10.0, 0, 0)}
 		modelo.aplicar(pose, 14.0)
 		modelo.definir_influencia_pose(preparo)
+	elif inimigo.ia.situacao != "":
+		modelo.aplicar(SituacoesDeZumbi.pose(inimigo.ia.situacao, Time.get_ticks_msec() * 0.001 + _variacao_ritmo * 40.0), 10.0)
+		modelo.definir_influencia_pose(1.0)
 	elif modelo.influencia_pose() > 0.0:
 		modelo.definir_influencia_pose(maxf(modelo.influencia_pose() - passo * 6.0, 0.0))
 	if modelo.tocador:

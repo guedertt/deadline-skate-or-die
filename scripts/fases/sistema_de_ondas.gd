@@ -58,6 +58,8 @@ var ciclo_de_onda := 0
 var surgidos_por_ciclo: Array[int] = [0]
 var _espera_vagantes := 0.0
 var _populou := false
+## Zumbis em situação da fase (RecheioDaFase.situacoes): [posição, rotação, pose].
+var situacoes: Array = []
 var _rng := RandomNumberGenerator.new()
 var _espaco: PhysicsDirectSpaceState3D
 
@@ -91,7 +93,8 @@ func _physics_process(delta: float) -> void:
 	# O bairro já começa com zumbis espalhados (metade dos vagantes de uma vez).
 	if not _populou:
 		_populou = true
-		for i in int(alvo_vagantes * 0.5):
+		var em_situacao := _popular_situacoes(int(alvo_vagantes * 0.5))
+		for i in int(alvo_vagantes * 0.5) - em_situacao:
 			gerar_vagante()
 	_atualizar_ritmo(delta)
 	# Perseguidores: fluxo contínuo, em grupinhos.
@@ -257,6 +260,21 @@ func gerar_horda(tamanho := 1.0) -> void:
 		var dados := BancoDeDados.inimigo(StringName(id))
 		if gerenciador.gerar(dados, ponto, _rng.randf() < _chance_de_elite() * 0.5, dificuldade.mult_vida(), dificuldade.mult_dano()):
 			surgidos_por_ciclo[ciclo_de_onda] += 1
+
+
+## Os primeiros vagantes já estão no lugar, ocupados com alguma coisa.
+func _popular_situacoes(maximo: int) -> int:
+	var postos := 0
+	for s: Array in situacoes:
+		if postos >= maximo or gerenciador.quantidade_viva() >= _limite_atual() or not gerenciador.pode_gerar():
+			break
+		if FuncoesAuxiliares.distancia_horizontal(s[0], jogador.global_position) < DISTANCIA_SEGURA:
+			continue
+		var inimigo := gerenciador.gerar(BancoDeDados.inimigo(&"comum"), (s[0] as Vector3) + Vector3(0, 0.15, 0), false, dificuldade.mult_vida(), dificuldade.mult_dano())
+		if inimigo and inimigo.ia:
+			inimigo.ia.ficar_em(s[0], deg_to_rad(s[1]), s[2])
+			postos += 1
+	return postos
 
 
 ## Vagante: surge num ponto espalhado do bairro e fica zanzando por ali.

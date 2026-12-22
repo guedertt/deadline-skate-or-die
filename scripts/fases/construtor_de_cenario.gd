@@ -68,6 +68,12 @@ var _pecas: Dictionary = {}
 ## grandes (prédios, muros altos, contêineres) [centro, tamanho, rotação em graus].
 var planta_chao: Array = []
 var planta_volumes: Array = []
+## Rampas, quarter pipes e bowls: [tipo, ponto de entrada, rotação, comprimento] (ver MapaDeVazios e OcupacaoDoLugar).
+var manobraveis: Array = []
+## Lugares para entrar: {"nome", "centro", "meia" (x, z), "rotacao", "portas" (pontos do lado de fora)}.
+var lugares: Array = []
+## Tudo que enche a fase (linhas de combo, quebráveis, acontecimentos...). Nulo nas pistas bônus.
+var recheio: RecheioDaFase
 
 
 func _ready() -> void:
@@ -88,6 +94,8 @@ func _ready() -> void:
 	luzes.name = "Luzes"
 	add_child(luzes)
 	_construir()
+	if recheio:
+		recheio.montar()
 	_paredes_invisiveis()
 	_finalizar_malhas()
 	luzes.preparar(_luzes_disponiveis)
@@ -163,6 +171,11 @@ func _malha_brilho(cor: Color, energia: float = 2.0) -> MalhaLowPoly:
 	if not malhas_brilho.has(chave):
 		malhas_brilho[chave] = [MalhaLowPoly.new(), cor, energia]
 	return malhas_brilho[chave][0]
+
+
+## Pontos dos objetos em lote que quebram (ver Quebraveis).
+func pontos_que_quebram() -> PackedVector3Array:
+	return recheio.quebraveis.pontos() if recheio else PackedVector3Array()
 
 
 ## Assa a malha de navegação (chamado pelo GerenciadorDeFases durante o carregamento).
@@ -270,6 +283,7 @@ func _transformacao(posicao: Vector3, rotacao_y: float) -> Transform3D:
 func rampa(posicao: Vector3, rotacao_y: float, largura: float, comprimento: float, altura: float,
 		cor: Color = COR_MADEIRA, cor_superficie := Color(0.32, 0.3, 0.28), material := MAT_MADEIRA) -> void:
 	var t := _transformacao(posicao, rotacao_y)
+	manobraveis.append(["rampa", posicao, rotacao_y, comprimento])
 	var perfil := PackedVector2Array([Vector2(0, 0), Vector2(comprimento, 0), Vector2(comprimento, altura)])
 	var anterior := _mat(material)
 	malha.prisma(perfil, largura, cor, t, cor_superficie)
@@ -288,6 +302,7 @@ func rampa(posicao: Vector3, rotacao_y: float, largura: float, comprimento: floa
 func quarter_pipe(posicao: Vector3, rotacao_y: float, largura: float, raio: float, angulo_max: float = 52.0,
 		deck: float = 2.5, cor: Color = COR_CONCRETO, com_trilho := true, material := MAT_CONCRETO) -> void:
 	var t := _transformacao(posicao, rotacao_y)
+	manobraveis.append(["quarter", posicao, rotacao_y, 0.0])
 	var segmentos := 7
 	var arco: Array[Vector2] = []
 	for i in segmentos + 1:
@@ -735,6 +750,7 @@ static func area_do_bowl(centro: Vector3, meia: Vector2) -> Rect2:
 ## quem chama, com chao_com_buraco(..., area_do_bowl(centro, meia)).
 func bowl(centro: Vector3, meia: Vector2, raio_canto: float, profundidade: float, cor_parede: Color,
 		cor_fundo: Color, cor_borda: Color, angulo_max := 46.0) -> void:
+	manobraveis.append(["bowl", centro - Vector3(0, profundidade, 0)])
 	var th := deg_to_rad(angulo_max)
 	var r := profundidade / (1.0 - cos(th))
 	var largura_transicao := r * sin(th)

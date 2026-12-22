@@ -1,22 +1,27 @@
 class_name ConstrutorDeBairro
 extends ConstrutorDeCenario
-## Mapa grande (200 × 200 m) montado em 3 × 3 quarteirões ligados por ruas, cercado por uma
+## Mapa grande (172 × 172 m) montado em 3 × 3 quarteirões ligados por ruas, cercado por uma
 ## avenida de perímetro (área proibida, isolada com fita e vigiada pela viatura) e por prédios
 ## de fundo. Cada pista define a paleta (tema), a zona de cada quarteirão e o centro (a
 ## "assinatura" da fase, onde fica a arena dos chefes) e chama montar_bairro().
 ##
 ## Biblioteca de zonas (funções zona_*): skatepark com bowl, half-pipe, praça com terraço,
 ## estacionamento com rampa para o terraço, telhados ligados por pontes, quadra, obras,
-## comércio, terreno baldio com acampamento, contêineres, posto, parque com bacia e metrô a céu
-## aberto. Cada zona é escrita em coordenadas locais do quarteirão (-28 a 28) e pode ser girada
-## em múltiplos de 90° (_p converte para o mundo e _r soma a rotação).
+## comércio e terreno baldio com acampamento. Cada zona é escrita em coordenadas locais do
+## quarteirão (-28 a 28), encolhidas para 48 m de lado (_p e _t convertem posições e tamanhos,
+## _e um comprimento só), e pode ser girada em múltiplos de 90° (_r soma a rotação).
 
-const MEIO := 100.0
-const METADE_QUARTEIRAO := 28.0
-const CENTROS := [-68.0, 0.0, 68.0]
-const RUAS := [-34.0, 34.0]
+const MEIO := 86.0
+const METADE_QUARTEIRAO := 24.0
+const CENTROS := [-60.0, 0.0, 60.0]
+const RUAS := [-30.0, 30.0]
+## As zonas foram desenhadas em quarteirões de 56 m.
+const ENCOLHER := METADE_QUARTEIRAO / 28.0
+## Calçada entre o último quarteirão e o limite do mapa.
+const BORDA := MEIO - 84.0
 const LARGURA_ASFALTO := 8.0
 const ANEL := 18.0
+const PASSO_DA_RUA := 21.0
 const NOMES_LOJAS := ["PADARIA", "FARMÁCIA", "BAR DO ZÉ", "LAN HOUSE", "AÇOUGUE", "BORRACHARIA", "SKATE SHOP",
 	"LOTÉRICA", "PASTELARIA", "SALÃO DA RAT", "SORVETERIA", "MERCADINHO", "ELETRÔNICA", "LANCHONETE"]
 
@@ -36,6 +41,7 @@ var paleta := {
 var zonas: Array = []
 var _zc := Vector3.ZERO
 var _zr := 0.0
+var _ze := 1.0
 var _arena := Vector2(0, 12)
 var _caixas: Array = []
 var _muros: Array = []
@@ -56,11 +62,12 @@ func montar_bairro() -> void:
 	malha.tamanho_bloco = 40.0
 	limites = Rect2(-MEIO, -MEIO, MEIO * 2.0, MEIO * 2.0)
 	margem_externa = ANEL
-	ponto_inicial = Vector3(0, 0.4, 34)
+	ponto_inicial = Vector3(0, 0.4, RUAS[1])
 	rumo_inicial = PI
 	_fundo_distante()
 	_ruas()
 	_perimetro()
+	_ze = ENCOLHER
 	for i in 9:
 		var linha := i / 3
 		var coluna := i % 3
@@ -80,6 +87,7 @@ func montar_bairro() -> void:
 			ponto_arena = _p(_arena.x, _arena.y)
 	_zc = Vector3.ZERO
 	_zr = 0.0
+	_ze = 1.0
 	_props_de_rua()
 	_distribuir_interativos()
 	_distribuir_mundo()
@@ -87,7 +95,16 @@ func montar_bairro() -> void:
 
 # --- Coordenadas locais do quarteirão --------------------------------------------------------------
 func _p(x: float, z: float, y := 0.0) -> Vector3:
-	return _zc + Basis(Vector3.UP, deg_to_rad(_zr)) * Vector3(x, y, z)
+	return _zc + Basis(Vector3.UP, deg_to_rad(_zr)) * Vector3(x * _ze, y, z * _ze)
+
+
+## Tamanho e comprimento na escala do quarteirão (a altura não muda).
+func _t(x: float, y: float, z: float) -> Vector3:
+	return Vector3(x * _ze, y, z * _ze)
+
+
+func _e(valor: float) -> float:
+	return valor * _ze
 
 
 func _r(graus: float) -> float:
@@ -102,7 +119,7 @@ func _ret(x: float, z: float, largura: float, profundidade: float) -> Rect2:
 
 ## Tamanho local (x, z) convertido para o mundo (troca os eixos com rotação de 90°/270°).
 func _meia(x: float, z: float) -> Vector2:
-	return Vector2(x, z) if int(round(_zr / 90.0)) % 2 == 0 else Vector2(z, x)
+	return (Vector2(x, z) if int(round(_zr / 90.0)) % 2 == 0 else Vector2(z, x)) * _ze
 
 
 func _area_quarteirao() -> Rect2:
@@ -159,19 +176,21 @@ func _ruas() -> void:
 		colisao_caixa(Vector3(c, -0.5, 0), Vector3(12.0, 1.0, MEIO * 2.0))
 		colisao_caixa(Vector3(0, -0.5, c), Vector3(MEIO * 2.0, 1.0, 12.0))
 	for lado: float in [-1.0, 1.0]:
-		colisao_caixa(Vector3(lado * 98.0, -0.5, 0), Vector3(4.0, 1.0, MEIO * 2.0))
-		colisao_caixa(Vector3(0, -0.5, lado * 98.0), Vector3(MEIO * 2.0, 1.0, 4.0))
-	var trechos := [Vector2(-96, -38), Vector2(-30, 30), Vector2(38, 96)]
-	var trechos_calcada := [Vector2(-96, -40), Vector2(-28, 28), Vector2(40, 96)]
+		colisao_caixa(Vector3(lado * (MEIO - BORDA * 0.5), -0.5, 0), Vector3(BORDA, 1.0, MEIO * 2.0))
+		colisao_caixa(Vector3(0, -0.5, lado * (MEIO - BORDA * 0.5)), Vector3(MEIO * 2.0, 1.0, BORDA))
+	var fim := MEIO - BORDA
+	var cruza: float = RUAS[1]
+	var trechos := [Vector2(-fim, -cruza - 4.0), Vector2(-cruza + 4.0, cruza - 4.0), Vector2(cruza + 4.0, fim)]
+	var trechos_calcada := [Vector2(-fim, -cruza - 6.0), Vector2(-cruza + 6.0, cruza - 6.0), Vector2(cruza + 6.0, fim)]
 	for c: float in RUAS:
 		# Asfalto (as ruas verticais passam direto; as horizontais param nos cruzamentos).
-		chao(Rect2(c - meia_rua, -96, LARGURA_ASFALTO, 192), 0.0, asfalto, asfalto.lightened(0.05), 6.0, 1.0, false, MAT_ASFALTO)
+		chao(Rect2(c - meia_rua, -fim, LARGURA_ASFALTO, fim * 2.0), 0.0, asfalto, asfalto.lightened(0.05), 6.0, 1.0, false, MAT_ASFALTO)
 		for t: Vector2 in trechos:
 			chao(Rect2(t.x, c - meia_rua, t.y - t.x, LARGURA_ASFALTO), 0.0, asfalto, asfalto.lightened(0.05), 6.0, 1.0, false, MAT_ASFALTO)
 		# Calçadas.
 		for lado: float in [-1.0, 1.0]:
 			var x0: float = c + (meia_rua if lado > 0 else -meia_rua - 2.0)
-			for t: Vector2 in [Vector2(-96, -38), Vector2(-30, 30), Vector2(38, 96)]:
+			for t: Vector2 in trechos:
 				chao(Rect2(x0, t.x, 2.0, t.y - t.x), 0.03, calcada, calcada.darkened(0.06), 2.0, 1.0, false, MAT_CALCADA)
 			for t: Vector2 in trechos_calcada:
 				chao(Rect2(t.x, x0, t.y - t.x, 2.0), 0.03, calcada, calcada.darkened(0.06), 2.0, 1.0, false, MAT_CALCADA)
@@ -190,10 +209,9 @@ func _ruas() -> void:
 					faixa(Vector3(c + deslocamento, 0, z0 - 0.7), Vector3(c + deslocamento, 0, z0 + 0.7), 0.5, Color(0.95, 0.95, 0.92))
 					faixa(Vector3(z0 - 0.7, 0, c + deslocamento), Vector3(z0 + 0.7, 0, c + deslocamento), 0.5, Color(0.95, 0.95, 0.92))
 	# Calçada da borda (entre os quarteirões e o limite).
-	chao(Rect2(-100, -100, 200, 4), 0.03, calcada, calcada.darkened(0.06), 2.0, 1.0, false, MAT_CALCADA)
-	chao(Rect2(-100, 96, 200, 4), 0.03, calcada, calcada.darkened(0.06), 2.0, 1.0, false, MAT_CALCADA)
-	chao(Rect2(-100, -96, 4, 192), 0.03, calcada, calcada.darkened(0.06), 2.0, 1.0, false, MAT_CALCADA)
-	chao(Rect2(96, -96, 4, 192), 0.03, calcada, calcada.darkened(0.06), 2.0, 1.0, false, MAT_CALCADA)
+	for area: Rect2 in [Rect2(-MEIO, -MEIO, MEIO * 2.0, BORDA), Rect2(-MEIO, fim, MEIO * 2.0, BORDA),
+			Rect2(-MEIO, -fim, BORDA, fim * 2.0), Rect2(fim, -fim, BORDA, fim * 2.0)]:
+		chao(area, 0.03, calcada, calcada.darkened(0.06), 2.0, 1.0, false, MAT_CALCADA)
 
 
 func _perimetro() -> void:
@@ -223,7 +241,7 @@ func _perimetro() -> void:
 	for i in 4:
 		var angulo := i * 90.0
 		var base := Basis(Vector3.UP, deg_to_rad(angulo))
-		for k: float in [-60.0, 0.0, 60.0]:
+		for k: float in [-52.0, 0.0, 52.0]:
 			var p := base * Vector3(k + 5.0, 2.6, MEIO + 2.4)
 			placa(p, angulo + 180.0, "ÁREA ISOLADA — POLÍCIA", Color(0.08, 0.1, 0.2), Color(1.0, 0.9, 0.3), 12.0, false, 1.25)
 			malha.viga(base * Vector3(k + 2.0, 0, MEIO + 2.45), base * Vector3(k + 2.0, 2.2, MEIO + 2.45), Vector2(0.08, 0.08), COR_METAL)
@@ -284,8 +302,8 @@ func chao_sem_colisao_em_moldura(fora: Rect2, dentro: Rect2) -> void:
 func _props_de_rua() -> void:
 	var asfalto_meio := LARGURA_ASFALTO * 0.5
 	for c: float in RUAS:
-		var pos := -90.0
-		while pos <= 90.0:
+		var pos := -84.0
+		while pos <= 84.0:
 			var perto_do_cruzamento := false
 			for c2: float in RUAS:
 				if absf(pos - c2) < 9.0:
@@ -298,7 +316,9 @@ func _props_de_rua() -> void:
 				poste_urbano(Vector3(pos + 12.0, 0.03, c - asfalto_meio - 1.0), 180.0, _cor("luz"))
 				if paleta["arvores"] != "morta" or rng.randf() < 0.5:
 					arvore(Vector3(c - asfalto_meio - 1.0, 0.03, pos), "urbana" if paleta["arvores"] != "morta" else "morta")
-					arvore(Vector3(pos, 0.03, c - asfalto_meio - 1.0), "urbana" if paleta["arvores"] != "morta" else "morta")
+					# (nunca bem na frente de onde o skatista larga)
+					if Vector2(pos, c).distance_to(Vector2(ponto_inicial.x, ponto_inicial.z)) > 7.0:
+						arvore(Vector3(pos, 0.03, c - asfalto_meio - 1.0), "urbana" if paleta["arvores"] != "morta" else "morta")
 				# Carros estacionados (alguns destruídos), longe do ponto inicial.
 				for lado: float in [-1.0, 1.0]:
 					if rng.randf() < 0.45:
@@ -315,7 +335,7 @@ func _props_de_rua() -> void:
 					3: ponto_de_onibus(Vector3(c + asfalto_meio + 1.0, 0.03, pos + 6.0), -90.0)
 					4: banco(Vector3(pos + 6.0, 0.03, c - asfalto_meio - 1.0), 0.0, 3.0)
 					_: lixeira(Vector3(pos + 6.0, 0.03, c + asfalto_meio + 0.6))
-			pos += 24.0
+			pos += PASSO_DA_RUA
 		# Semáforos nos cruzamentos.
 		for c2: float in RUAS:
 			semaforo(Vector3(c + asfalto_meio + 1.4, 0.03, c2 + asfalto_meio + 1.4), 0.0)
@@ -346,18 +366,18 @@ func _distribuir_interativos() -> void:
 func _trechos_de_rua() -> Array:
 	var trechos: Array = []
 	for c: float in RUAS:
-		var pos := -90.0
-		while pos <= 90.0:
-			var de := pos + 3.0
-			var ate := pos + 21.0
-			var livre := ate < MEIO - 8.0
+		var pos := -84.0
+		while pos <= 84.0:
+			var de := pos + 1.5
+			var ate := pos + 19.5
+			var livre := ate < MEIO - 1.0
 			for c2: float in RUAS:
 				if ate > c2 - 9.0 and de < c2 + 9.0:
 					livre = false
 			if livre:
 				trechos.append([Vector3(c, 0.03, de), Vector3(0, 0, 1)])
 				trechos.append([Vector3(de, 0.03, c), Vector3(1, 0, 0)])
-			pos += 24.0
+			pos += PASSO_DA_RUA
 	trechos = trechos.filter(func(t: Array) -> bool:
 		return ((t[0] as Vector3) + (t[1] as Vector3) * 9.0).distance_to(ponto_inicial) > 16.0)
 	_embaralhar(trechos)
@@ -471,19 +491,129 @@ func _distribuir_mundo(trechos_prontos: Array = [], vagas_prontas: Array = []) -
 			(no as Sucateiro).pontos = lista
 
 
+# --- Peças comuns (paredes, balcões, rampas compridas, guarda-corpos) ---------------------------------
+## Parede reta de `de` a `ate` (pontos no chão) com vãos [início, fim] em metros a partir de
+## `de`. Acima de cada vão fica uma verga a partir de `altura_vao`.
+func parede(de: Vector3, ate: Vector3, altura: float, cor: Color, vaos: Array = [], altura_vao := 3.6,
+		espessura := 0.6, material := MAT_REBOCO) -> void:
+	var direcao := ate - de
+	var comprimento := direcao.length()
+	direcao /= comprimento
+	var rotacao := rad_to_deg(atan2(direcao.x, direcao.z)) + 90.0
+	var cortes: Array[float] = [0.0]
+	for v: Vector2 in vaos:
+		cortes.append(v.x)
+		cortes.append(v.y)
+	cortes.append(comprimento)
+	for i in range(0, cortes.size(), 2):
+		var a := cortes[i]
+		var b := cortes[i + 1]
+		if b - a > 0.05:
+			var meio := de + direcao * (a + b) * 0.5
+			bloco(meio + Vector3(0, altura * 0.5, 0), Vector3(b - a, altura, espessura), cor, rotacao, cor.lightened(0.1), true, material)
+	for v: Vector2 in vaos:
+		var meio := de + direcao * (v.x + v.y) * 0.5
+		bloco(meio + Vector3(0, (altura + altura_vao) * 0.5, 0), Vector3(v.y - v.x, altura - altura_vao, espessura), cor,
+			rotacao, cor.lightened(0.1), true, material)
+
+
+## Balcão comprido (inox, concreto...) com as duas bordas grindáveis.
+func balcao(de: Vector3, ate: Vector3, altura := 0.8, largura := 1.0, cor := Color(0.7, 0.72, 0.75), nome := "Balcão de inox") -> void:
+	var meio := (de + ate) * 0.5
+	var direcao := ate - de
+	var comprimento := Vector2(direcao.x, direcao.z).length()
+	var rotacao := rad_to_deg(atan2(direcao.x, direcao.z)) + 90.0
+	bloco(meio + Vector3(0, altura * 0.5, 0), Vector3(comprimento, altura, largura), cor.darkened(0.25), rotacao, cor, true, MAT_CHAPA)
+	var t := _transformacao(meio, rotacao)
+	for lado: float in [-1.0, 1.0]:
+		var a := t * Vector3(-comprimento * 0.5, altura + 0.02, lado * (largura * 0.5 - 0.03))
+		var b := t * Vector3(comprimento * 0.5, altura + 0.02, lado * (largura * 0.5 - 0.03))
+		malha.viga(a, b, Vector2(0.05, 0.05), cor.lightened(0.2))
+		trilho(a + Vector3(0, 0.04, 0), b + Vector3(0, 0.04, 0), nome)
+
+
+## Rampa (kicker comprido) de `de` (chão, y de `de`) até `ate` (topo), com largura; serve de
+## acesso a plataformas para o skatista e para os zumbis (a navegação passa por ela).
+func rampa_entre(de: Vector3, ate: Vector3, largura: float, cor := COR_CONCRETO, material := MAT_CONCRETO) -> void:
+	var horizontal := Vector3(ate.x - de.x, 0, ate.z - de.z)
+	var rotacao := rad_to_deg(atan2(horizontal.x, horizontal.z))
+	manobraveis.append(["rampa", de, rotacao, horizontal.length()])
+	var base := Vector3(de.x, de.y, de.z)
+	var t := _transformacao(base, rotacao)
+	var comprimento := horizontal.length()
+	var altura := ate.y - de.y
+	var perfil := PackedVector2Array([Vector2(0, 0), Vector2(comprimento, 0), Vector2(comprimento, altura)])
+	var anterior := _mat(material)
+	malha.prisma(perfil, largura, cor, t, cor.lightened(0.08))
+	malha.material = anterior
+	var pontos := PackedVector3Array()
+	for p in perfil:
+		pontos.append(t * Vector3(-largura * 0.5, p.y, p.x))
+		pontos.append(t * Vector3(largura * 0.5, p.y, p.x))
+	colisao_convexa(pontos)
+
+
+## Guarda-corpo grindável na borda de uma plataforma (postes + cano).
+func guarda_corpo(de: Vector3, ate: Vector3, altura := 0.95, cor := Color(0.95, 0.78, 0.12)) -> void:
+	var a := de + Vector3(0, altura, 0)
+	var b := ate + Vector3(0, altura, 0)
+	malha.viga(a, b, Vector2(0.06, 0.06), cor)
+	var passos := maxi(1, int(de.distance_to(ate) / 2.5))
+	for i in passos + 1:
+		var p := de.lerp(ate, float(i) / passos)
+		malha.viga(p, p + Vector3(0, altura, 0), Vector2(0.05, 0.05), COR_METAL.darkened(0.2))
+	trilho(a + Vector3(0, 0.05, 0), b + Vector3(0, 0.05, 0), "Guarda-corpo")
+
+
+## Lugar para entrar: quatro paredes com portas largas, teto (andável) e luz. `portas`: [lado, desvio,
+## largura], com lado 0 = frente (+Z), 1 = +X, 2 = fundos, 3 = −X. O chão é o que já existe embaixo.
+## Pé-direito de 3,5 m para cima: a câmera cabe dentro.
+func comodo(nome: String, centro: Vector3, rotacao_y: float, tamanho: Vector3, cor: Color, portas: Array, piso := Color(0.6, 0.58, 0.54),
+		material := MAT_REBOCO, com_teto := true) -> Transform3D:
+	var t := _transformacao(centro, rotacao_y)
+	var h := Vector2(tamanho.x, tamanho.z) * 0.5
+	var cantos := [[Vector3(-h.x, 0, h.y), Vector3(h.x, 0, h.y)], [Vector3(h.x, 0, h.y), Vector3(h.x, 0, -h.y)],
+		[Vector3(h.x, 0, -h.y), Vector3(-h.x, 0, -h.y)], [Vector3(-h.x, 0, -h.y), Vector3(-h.x, 0, h.y)]]
+	var saidas: Array[Vector3] = []
+	var altura_da_porta := minf(3.1, tamanho.y - 0.4)
+	for lado in 4:
+		var a: Vector3 = cantos[lado][0]
+		var b: Vector3 = cantos[lado][1]
+		var vaos: Array = []
+		for p: Array in portas:
+			if int(p[0]) == lado:
+				var meio: float = a.distance_to(b) * 0.5 + float(p[1])
+				vaos.append(Vector2(meio - float(p[2]) * 0.5, meio + float(p[2]) * 0.5))
+				var fora := (a + b).normalized()
+				saidas.append(t * (a.lerp(b, meio / a.distance_to(b)) + fora * 2.2))
+		vaos.sort_custom(func(v: Vector2, w: Vector2) -> bool: return v.x < w.x)
+		parede(t * a, t * b, tamanho.y, cor, vaos, altura_da_porta, 0.5, material)
+	var antigo := malha.base
+	var anterior := _mat(MAT_AZULEJO)
+	malha.base = t
+	malha.caixa(Vector3(0, 0.02, 0), Vector3(tamanho.x - 0.4, 0.03, tamanho.z - 0.4), piso)
+	malha.base = antigo
+	malha.material = anterior
+	if com_teto:
+		bloco(t * Vector3(0, tamanho.y - 0.15, 0), Vector3(tamanho.x, 0.3, tamanho.z), cor.darkened(0.2), rotacao_y, cor.darkened(0.3), true, MAT_CONCRETO)
+	luz(t * Vector3(0, tamanho.y - 0.9, 0), _cor("luz"), clampf(maxf(tamanho.x, tamanho.z) * 1.1, 9.0, 16.0), 1.5)
+	lugares.append({"nome": nome, "centro": centro, "meia": h, "rotacao": rotacao_y, "portas": saidas})
+	return t
+
+
 # --- Zonas -----------------------------------------------------------------------------------------
 ## Skatepark: bowl rebaixado, quarter pipe com deck, funbox, kickers, corrimãos, ledges e muro pichado.
 func zona_skatepark() -> void:
 	var c1 := _cor("concreto")
 	var centro_bowl := _p(-9, -9)
-	var meia := _meia(10.0, 7.5)
+	var meia := _meia(11.0, 8.4)
 	_chao_quarteirao(MAT_CONCRETO, c1, c1.darkened(0.06), area_do_bowl(centro_bowl, meia))
 	bowl(centro_bowl, meia, 5.5, 1.8, _cor("piscina"), _cor("piscina").darkened(0.25), c1)
-	quarter_pipe(_p(8, -19), _r(180), 16, 5.0, 52.0, 2.5, _destaque())
+	quarter_pipe(_p(8, -19), _r(180), _e(16), 5.0, 52.0, 2.5, _destaque())
 	funbox(_p(12, 4), _r(90), 4.0, 6.0, 0.9, _destaque())
-	rampa(_p(-16, 22), _r(180), 3.0, 3.0, 1.0, _destaque(), _destaque())
-	rampa(_p(-4, 22), _r(180), 3.0, 3.2, 1.2, _destaque(), _destaque())
-	rampa(_p(22, 22), _r(270), 3.0, 3.0, 1.0, _destaque(), _destaque())
+	rampa(_p(-16, 22), _r(180), 3.0, _e(3.0), 1.0, _destaque(), _destaque())
+	rampa(_p(-4, 22), _r(180), 3.0, _e(3.2), 1.2, _destaque(), _destaque())
+	rampa(_p(22, 22), _r(270), 3.0, _e(3.0), 1.0, _destaque(), _destaque())
 	corrimao(_p(-24, 7), _p(-6, 7), 0.6)
 	corrimao(_p(4, 15), _p(20, 15), 0.45)
 	ledge(_p(24, -14), _p(24, 6), 0.45, 0.8, _destaque())
@@ -504,11 +634,11 @@ func zona_skatepark() -> void:
 func zona_half() -> void:
 	var c1 := _cor("concreto")
 	_chao_quarteirao(MAT_CONCRETO, c1, c1.darkened(0.05))
-	half_pipe(_p(0, -8), _r(90), 14.0, 7.0, 5.5, 52.0, 2.5, _destaque())
+	half_pipe(_p(0, -8), _r(90), _e(14.0), 7.0, 5.5, 52.0, 2.5, _destaque())
 	half_pipe(_p(-14, 17), _r(90), 8.0, 4.0, 2.6, 52.0, 1.6, _destaque())
 	ledge(_p(8, 12), _p(24, 12), 0.5, 0.8, _destaque())
 	corrimao(_p(6, 22), _p(24, 22), 0.5)
-	rampa(_p(16, -24), _r(0), 3.0, 3.0, 1.1, _destaque(), _destaque())
+	rampa(_p(16, -24), _r(0), 3.0, _e(3.0), 1.1, _destaque(), _destaque())
 	banco(_p(-24, -2), _r(90), 4.0)
 	muro(_p(27.6, -27), _p(27.6, 4), 3.0, _cor("muro"))
 	grafite(_p(27.3, -12, 1.8), _r(270), "", 140)
@@ -526,16 +656,16 @@ func zona_praca() -> void:
 	var calcada := _cor("calcada")
 	_chao_quarteirao(MAT_CALCADA, calcada, calcada.darkened(0.06))
 	var h := 1.54
-	plataforma(_p(0, -16), Vector3(40, h, 20), _cor("concreto"), _r(0), MAT_BLOQUETE)
+	plataforma(_p(0, -16), _t(40, h, 20), _cor("concreto"), _r(0), MAT_BLOQUETE)
 	escada(_p(-8, -6), _r(0), 6.0, 7)
 	escada(_p(8, -6), _r(0), 6.0, 7)
-	rampa(_p(0, 0.5), _r(180), 4.0, 6.5, h, _cor("concreto").darkened(0.1), _cor("concreto"), MAT_CONCRETO)
-	rampa(_p(26, -16), _r(270), 4.0, 6.0, h, _cor("concreto").darkened(0.1), _cor("concreto"), MAT_CONCRETO)
-	rampa(_p(-26, -16), _r(90), 4.0, 6.0, h, _cor("concreto").darkened(0.1), _cor("concreto"), MAT_CONCRETO)
+	rampa(_p(0, 0.5), _r(180), 4.0, _e(6.5), h, _cor("concreto").darkened(0.1), _cor("concreto"), MAT_CONCRETO)
+	rampa(_p(26, -16), _r(270), 4.0, _e(6.0), h, _cor("concreto").darkened(0.1), _cor("concreto"), MAT_CONCRETO)
+	rampa(_p(-26, -16), _r(90), 4.0, _e(6.0), h, _cor("concreto").darkened(0.1), _cor("concreto"), MAT_CONCRETO)
 	ledge(_p(-17, -24, h), _p(-5, -24, h), 0.45, 0.8, _cor("concreto"))
 	ledge(_p(5, -24, h), _p(17, -24, h), 0.45, 0.8, _cor("concreto"))
 	# Estátua do skatista no terraço.
-	bloco(_p(0, -17, h + 0.6), Vector3(2.4, 1.2, 2.4), _cor("concreto").lightened(0.1), _r(0), Color(0, 0, 0, 0), true, MAT_PEDRA)
+	bloco(_p(0, -17, h + 0.6), _t(2.4, 1.2, 2.4), _cor("concreto").lightened(0.1), _r(0), Color(0, 0, 0, 0), true, MAT_PEDRA)
 	peca(PecasKenney.PASTA_SKATE + "character-skate-boy.glb", _p(0, -17, h + 1.2), _r(180), 3.2)
 	colisao_caixa(_p(0, -17, h + 3.0), Vector3(1.2, 3.6, 1.2), _r(0))
 	grafite(_p(-16, -5.96, 0.8), _r(0), paleta["nome"], 110, _destaque())
@@ -557,11 +687,11 @@ func zona_praca() -> void:
 		canteiro(_p(lado * 21, 22), Vector2(6, 6), _r(0))
 		_poste(lado * 25, 4, 90 if lado > 0 else 270)
 	orelhao(_p(-24, 10), _r(90))
-	bloco(_p(22, 10, 1.2), Vector3(2.4, 2.4, 2.0), Color(0.2, 0.45, 0.3), _r(0))
+	bloco(_p(22, 10, 1.2), _t(2.4, 2.4, 2.0), Color(0.2, 0.45, 0.3), _r(0))
 	placa(_p(22, 11.05, 2.6), _r(0), "BANCA", Color(0.95, 0.85, 0.2), Color(0.1, 0.1, 0.1), 2.2)
 	_caixa(0, -12, h)
 	_caixa(-24, 24)
-	gap(_p(0, -3), Vector3(40, 5.0, 6.0), _r(0), "PULO DA ESCADARIA", 700)
+	gap(_p(0, -3), _t(40, 5.0, 6.0), _r(0), "PULO DA ESCADARIA", 700)
 	_arena = Vector2(10, 3)
 
 
@@ -571,8 +701,18 @@ func zona_estacionamento() -> void:
 	_chao_quarteirao(MAT_ASFALTO, asfalto, asfalto.darkened(0.05))
 	var h := 3.5
 	var cor_deck := _cor("concreto").darkened(0.08)
-	plataforma(_p(-14, -8), Vector3(24, h, 36), cor_deck, _r(0))
-	rampa(_p(-8, 24), _r(180), 6.0, 14.0, h, cor_deck.darkened(0.1), cor_deck, MAT_CONCRETO)
+	# Embaixo do terraço fica a garagem (duas portas para as vagas, uma para a rua).
+	var garagem := comodo("GARAGEM", _p(-14, -8), _r(0), _t(24, h, 36), cor_deck, [[1, -12.4, 4.4], [1, 1.6, 4.4], [3, 2.0, 4.4]], Color(0.4, 0.4, 0.42), MAT_CONCRETO)
+	for z: float in [-8.0, 0.0, 8.0]:
+		bloco(garagem * Vector3(-1.5, h * 0.5 - 0.15, z), Vector3(0.6, h - 0.3, 0.6), Color(0.95, 0.78, 0.2), _r(0), Color(0, 0, 0, 0), true, MAT_LISTRAS)
+	carro_kenney(garagem * Vector3(-6.4, 0, -10.0), _r(90), "", true)
+	carro_kenney(garagem * Vector3(-6.4, 0, 9.6), _r(90))
+	corrimao(garagem * Vector3(2.8, 0, -13.0), garagem * Vector3(2.8, 0, -4.5), 0.5)
+	luz(garagem * Vector3(3.0, 2.6, 9.0), Color(1.0, 0.85, 0.6), 12.0, 1.3)
+	if recheio:
+		recheio.achado(garagem * Vector3(-8.8, 0, 4.0), _r(90), AchadoDoLugar.Tipo.ARMARIO, "ACHADOS E COMIDOS")
+		recheio.situacao(garagem * Vector3(-4.0, 0, -7.6), _r(200), "fucando")
+	rampa(_p(-8, 24), _r(180), 6.0, _e(14.0), h, cor_deck.darkened(0.1), cor_deck, MAT_CONCRETO)
 	escada(_p(-2, -16), _r(90), 3.0, 16)
 	ledge(_p(-2.6, -25, h), _p(-2.6, -18.5, h), 0.6, 0.5, _destaque())
 	ledge(_p(-2.6, -13.5, h), _p(-2.6, 8, h), 0.6, 0.5, _destaque())
@@ -580,7 +720,7 @@ func zona_estacionamento() -> void:
 		carro_kenney(_p(-22, -22 + i * 6.5, h), _r(90), "", rng.randf() < paleta["destruicao"])
 	for i in 3:
 		carro_kenney(_p(-12, -20 + i * 8.0, h), _r(270))
-	rampa(_p(-16, 7.5, h), _r(0), 3.0, 2.4, 0.8, _destaque(), _destaque())
+	rampa(_p(-16, 7.5, h), _r(0), 3.0, _e(2.4), 0.8, _destaque(), _destaque())
 	_poste(-25, -25, 45, h)
 	_poste(-25, 8, 135, h)
 	grafite(_p(-1.95, -5, 1.8), _r(90), "", 120)
@@ -591,13 +731,13 @@ func zona_estacionamento() -> void:
 			faixa(_p(x - 2.0, linha - 2.4), _p(x - 2.0, linha + 2.4), 0.15, Color(0.95, 0.95, 0.9))
 			if rng.randf() < 0.5:
 				carro_kenney(_p(x, linha), _r(0.0 if rng.randf() < 0.5 else 180.0), "", rng.randf() < paleta["destruicao"])
-	bloco(_p(2, 24, 1.3), Vector3(3, 2.6, 3), Color(0.9, 0.85, 0.3), _r(0), Color(0.3, 0.3, 0.3), true, MAT_REBOCO)
+	bloco(_p(2, 24, 1.3), _t(3, 2.6, 3), Color(0.9, 0.85, 0.3), _r(0), Color(0.3, 0.3, 0.3), true, MAT_REBOCO)
 	peca(PecasKenney.PASTA_URBANO + "detail-dumpster-closed.glb", _p(24, -26), _r(0), 3.4, Vector3(2.0, 1.8, 1.5))
 	_poste(4, -12, 90)
 	_poste(4, 12, 90)
 	_caixa(-16, 0, h)
 	_caixa(24, 0)
-	gap(_p(2, -8), Vector3(8, 7.0, 36), _r(0), "SALTO DO TERRAÇO", 1100)
+	gap(_p(2, -8), _t(8, 7.0, 36), _r(0), "SALTO DO TERRAÇO", 1100)
 	_arena = Vector2(14, 0)
 
 
@@ -608,15 +748,15 @@ func zona_telhados() -> void:
 	_chao_quarteirao(MAT_ASFALTO, c1, c1.darkened(0.05))
 	var h := 4.0
 	var janelas: float = paleta["janelas"]
-	predio(_p(-17, -14), Vector3(18, h, 24), _cor_predio(), _r(0), janelas, MAT_TIJOLO)
-	predio(_p(2, -14), Vector3(14, h, 24), _cor_predio(), _r(0), janelas, MAT_REBOCO)
-	predio(_p(20, -10), Vector3(12, h, 32), _cor_predio(), _r(0), janelas, MAT_TIJOLO)
-	bloco(_p(-6.5, -10, h - 0.1), Vector3(3.4, 0.2, 2.4), Color(0.55, 0.4, 0.25), _r(0), Color(0, 0, 0, 0), true, MAT_MADEIRA)
-	bloco(_p(11.5, -19, h - 0.1), Vector3(5.4, 0.2, 2.2), Color(0.55, 0.4, 0.25), _r(0), Color(0, 0, 0, 0), true, MAT_MADEIRA)
-	rampa(_p(-20, 14), _r(180), 5.0, 16.0, h, Color(0.5, 0.36, 0.22), Color(0.6, 0.45, 0.3))
+	predio(_p(-17, -14), _t(18, h, 24), _cor_predio(), _r(0), janelas, MAT_TIJOLO)
+	predio(_p(2, -14), _t(14, h, 24), _cor_predio(), _r(0), janelas, MAT_REBOCO)
+	predio(_p(20, -10), _t(12, h, 32), _cor_predio(), _r(0), janelas, MAT_TIJOLO)
+	bloco(_p(-6.5, -10, h - 0.1), _t(3.4, 0.2, 2.4), Color(0.55, 0.4, 0.25), _r(0), Color(0, 0, 0, 0), true, MAT_MADEIRA)
+	bloco(_p(11.5, -19, h - 0.1), _t(5.4, 0.2, 2.2), Color(0.55, 0.4, 0.25), _r(0), Color(0, 0, 0, 0), true, MAT_MADEIRA)
+	rampa(_p(-20, 14), _r(180), 5.0, _e(16.0), h, Color(0.5, 0.36, 0.22), Color(0.6, 0.45, 0.3))
 	escada(_p(20, 6), _r(0), 4.0, 18)
-	quarter_pipe(_p(2, -21.6, h), _r(180), 10.0, 2.6, 52.0, 0.6, _destaque())
-	rampa(_p(6.2, -6, h), _r(90), 2.6, 2.6, 0.7, _destaque(), _destaque())
+	quarter_pipe(_p(2, -21.6, h), _r(180), _e(10.0), 2.6, 52.0, 0.6, _destaque())
+	rampa(_p(6.2, -6, h), _r(90), 2.6, _e(2.6), 0.7, _destaque(), _destaque())
 	ledge(_p(-25.6, -25.6, h), _p(-25.6, -3, h), 0.5, 0.4, _cor("concreto"))
 	ledge(_p(-24, -25.6, h), _p(-10, -25.6, h), 0.5, 0.4, _cor("concreto"))
 	corrimao(_p(17, -22, h), _p(17, 2, h), 0.5)
@@ -629,8 +769,8 @@ func zona_telhados() -> void:
 	grafite(_p(20, 6.06, 2.0), _r(0), "", 110)
 	_muro_livre(2, -1.2, 0)
 	# Laje baixa ao sul com rampa.
-	plataforma(_p(16, 20), Vector3(16, 2.2, 10), _cor("concreto"), _r(0))
-	rampa(_p(2, 20), _r(90), 4.0, 6.0, 2.2, _cor("concreto").darkened(0.1), _cor("concreto"), MAT_CONCRETO)
+	plataforma(_p(16, 20), _t(16, 2.2, 10), _cor("concreto"), _r(0))
+	rampa(_p(2, 20), _r(90), 4.0, _e(6.0), 2.2, _cor("concreto").darkened(0.1), _cor("concreto"), MAT_CONCRETO)
 	corrimao(_p(9, 15.6, 2.2), _p(23, 15.6, 2.2), 0.45)
 	peca(PecasKenney.PASTA_URBANO + "detail-dumpster-open.glb", _p(-6, 4), _r(90), 3.4, Vector3(2.0, 1.8, 1.6))
 	peca(PecasKenney.PASTA_URBANO + "detail-dumpster-closed.glb", _p(-2, 4), _r(90), 3.4, Vector3(2.0, 1.8, 1.6))
@@ -639,8 +779,8 @@ func zona_telhados() -> void:
 	_caixa(22, -20, h)
 	_caixa(-20, -12, h)
 	_caixa(18, 22, 2.2)
-	gap(_p(-6.5, -16, h - 1.0), Vector3(4.0, 5.0, 20.0), _r(0), "ENTRE TELHADOS", 900)
-	gap(_p(11.5, -12, h - 1.0), Vector3(6.0, 5.0, 20.0), _r(0), "PULO DO PRÉDIO", 1000)
+	gap(_p(-6.5, -16, h - 1.0), _t(4.0, 5.0, 20.0), _r(0), "ENTRE TELHADOS", 900)
+	gap(_p(11.5, -12, h - 1.0), _t(6.0, 5.0, 20.0), _r(0), "PULO DO PRÉDIO", 1000)
 	_arena = Vector2(0, 14)
 
 
@@ -657,7 +797,7 @@ func zona_quadra() -> void:
 		# Tabelas.
 		var base := _p(0, lado * 22.5)
 		malha.viga(base, base + Vector3(0, 3.6, 0), Vector2(0.15, 0.15), Color(0.3, 0.3, 0.32))
-		bloco(_p(0, lado * 21.8, 3.6), Vector3(2.0, 1.2, 0.1), branco, _r(0), Color(0, 0, 0, 0), true)
+		bloco(_p(0, lado * 21.8, 3.6), _t(2.0, 1.2, 0.1), branco, _r(0), Color(0, 0, 0, 0), true)
 		malha.cilindro(_p(0, lado * 21.2, 3.1), 0.25, 0.04, 8, Color(1.0, 0.4, 0.1))
 		colisao_caixa(base + Vector3(0, 1.8, 0), Vector3(0.3, 3.6, 0.3))
 	faixa(_p(-13.5, 0), _p(13.5, 0), 0.15, branco)
@@ -669,13 +809,31 @@ func zona_quadra() -> void:
 	alambrado(_p(-15, 6), _p(-15, 24))
 	alambrado(_p(15, -24), _p(15, -6))
 	alambrado(_p(15, 6), _p(15, 24))
-	rampa(_p(-6, 10), _r(0), 3.0, 3.0, 1.0, _destaque(), _destaque())
-	rampa(_p(6, -10), _r(180), 3.0, 3.0, 1.0, _destaque(), _destaque())
+	# Cobertura de zinco com uma telha faltando.
+	var zinco := _mat(MAT_ONDULADO)
+	for lado: float in [-1.0, 1.0]:
+		for k in 6:
+			if lado > 0 and k == 3:
+				continue
+			malha.caixa(_p(lado * 8.4, -20.0 + k * 8.0, 8.6), _t(17.4, 0.12, 7.9), Color(0.62, 0.7, 0.74).darkened(0.08 * (k % 2)), Vector3(0, _r(0), lado * -8.0))
+		for z: float in [-23.0, -8.0, 8.0, 23.0]:
+			malha.viga(_p(lado * 16.6, z), _p(lado * 16.6, z, 7.6), Vector2(0.26, 0.26), COR_METAL)
+			malha.viga(_p(lado * 16.6, z, 7.5), _p(0, z, 9.6), Vector2(0.18, 0.18), COR_METAL)
+			colisao_caixa(_p(lado * 16.6, z, 2.0), Vector3(0.35, 4.0, 0.35), _r(0))
+	malha.material = zinco
+	luz(_p(0, 0, 6.5), Color(1.0, 0.95, 0.8), 18.0, 1.4)
+	lugares.append({"nome": "QUADRA COBERTA", "centro": _p(0, 6), "meia": Vector2(11, 17), "rotacao": _r(0), "portas": [_p(-17.5, 0), _p(17.5, 0)]})
+	if recheio:
+		recheio.situacao(_p(-24.6, 5, 1.5), _r(90), "sentado")
+		recheio.situacao(_p(-22.4, -6, 1.0), _r(90), "sentado")
+		recheio.achado(_p(-16.2, 3.6), _r(90), AchadoDoLugar.Tipo.MOCHILA, "WO POR FALTA DE VIVOS")
+	rampa(_p(-6, 10), _r(0), 3.0, _e(3.0), 1.0, _destaque(), _destaque())
+	rampa(_p(6, -10), _r(180), 3.0, _e(3.0), 1.0, _destaque(), _destaque())
 	funbox(_p(0, 0), _r(90), 3.0, 4.0, 0.6, _destaque())
 	# Arquibancada (oeste): três degraus com bordas grindáveis.
 	for i in 3:
 		var altura := 0.5 * (3 - i)
-		bloco(_p(-25.5 + i * 2.2, 0, altura * 0.5), Vector3(2.2, altura, 30), _cor("concreto").darkened(0.05 * i), _r(0),
+		bloco(_p(-25.5 + i * 2.2, 0, altura * 0.5), _t(2.2, altura, 30), _cor("concreto").darkened(0.05 * i), _r(0),
 			Color(0, 0, 0, 0), true, MAT_CONCRETO)
 		trilho(_p(-24.42 + i * 2.2, -15, altura + 0.04), _p(-24.42 + i * 2.2, 15, altura + 0.04), "Arquibancada")
 	ledge(_p(20, -20), _p(20, 20), 0.45, 0.8, _destaque())
@@ -699,19 +857,19 @@ func zona_obras() -> void:
 	var concreto := _cor("concreto").darkened(0.05)
 	for x: float in [-25.5, -16.0, -6.5]:
 		for z: float in [-25.5, -10.5]:
-			bloco(_p(x, z, h * 0.5), Vector3(0.6, h, 0.6), concreto, _r(0))
-	bloco(_p(-16, -18, h - 0.15), Vector3(20, 0.3, 16), concreto, _r(0), concreto.lightened(0.05), true, MAT_CONCRETO)
-	rampa(_p(-20, 3), _r(180), 3.0, 13.0, h, Color(0.55, 0.4, 0.25), Color(0.62, 0.46, 0.3))
-	rampa(_p(-10, -21, h), _r(90), 3.0, 2.4, 0.8, Color(0.55, 0.4, 0.25), Color(0.62, 0.46, 0.3))
+			bloco(_p(x, z, h * 0.5), _t(0.6, h, 0.6), concreto, _r(0))
+	bloco(_p(-16, -18, h - 0.15), _t(20, 0.3, 16), concreto, _r(0), concreto.lightened(0.05), true, MAT_CONCRETO)
+	rampa(_p(-20, 3), _r(180), 3.0, _e(13.0), h, Color(0.55, 0.4, 0.25), Color(0.62, 0.46, 0.3))
+	rampa(_p(-10, -21, h), _r(90), 3.0, _e(2.4), 0.8, Color(0.55, 0.4, 0.25), Color(0.62, 0.46, 0.3))
 	for i in 4:
 		peca(PecasKenney.PASTA_URBANO + "scaffolding-structure.glb", _p(-24 + i * 3.6, -27, 0), _r(0), 3.6)
 	for p: Vector2 in [Vector2(-22, -14), Vector2(-12, -22)]:
 		malha.esfera(_p(p.x, p.y, h), Vector3(1.2, 0.6, 1.2), Color(0.85, 0.75, 0.5), 6, 3)
 	# Dirt jumps.
-	rampa(_p(4, -14), _r(90), 4.0, 4.0, 1.4, terra.darkened(0.1), terra, MAT_TERRA)
-	rampa(_p(16, -14), _r(270), 4.0, 4.0, 1.4, terra.darkened(0.1), terra, MAT_TERRA)
-	rampa(_p(4, -4), _r(90), 4.0, 3.5, 1.0, terra.darkened(0.1), terra, MAT_TERRA)
-	rampa(_p(15, -4), _r(270), 4.0, 3.5, 1.0, terra.darkened(0.1), terra, MAT_TERRA)
+	rampa(_p(4, -14), _r(90), 4.0, _e(4.0), 1.4, terra.darkened(0.1), terra, MAT_TERRA)
+	rampa(_p(16, -14), _r(270), 4.0, _e(4.0), 1.4, terra.darkened(0.1), terra, MAT_TERRA)
+	rampa(_p(4, -4), _r(90), 4.0, _e(3.5), 1.0, terra.darkened(0.1), terra, MAT_TERRA)
+	rampa(_p(15, -4), _r(270), 4.0, _e(3.5), 1.0, terra.darkened(0.1), terra, MAT_TERRA)
 	# Manilhas.
 	cano(_p(-22, 14, 1.0), _p(-4, 14, 1.0), 1.0, _cor("concreto"))
 	cano(_p(-22, 21, 1.0), _p(-8, 23, 1.0), 1.0, _cor("concreto").darkened(0.1))
@@ -729,7 +887,7 @@ func zona_obras() -> void:
 	_poste(-2, -26, 0)
 	_caixa(-16, -18, h)
 	_caixa(12, 24)
-	gap(_p(10, -14), Vector3(8.0, 5.0, 4.0), _r(0), "DIRT JUMP DA OBRA", 600)
+	gap(_p(10, -14), _t(8.0, 5.0, 4.0), _r(0), "DIRT JUMP DA OBRA", 600)
 	_arena = Vector2(8, 4)
 
 
@@ -738,17 +896,25 @@ func zona_obras() -> void:
 func zona_comercio() -> void:
 	var calcada := _cor("calcada")
 	_chao_quarteirao(MAT_CALCADA, calcada, calcada.darkened(0.06))
-	var nomes: Array = NOMES_LOJAS.duplicate()
+	var nomes: Array = NOMES_LOJAS.filter(func(n: String) -> bool: return not n in ["PADARIA", "BAR DO ZÉ"])
 	nomes.shuffle()
 	var k := 0
 	for lado: float in [-1.0, 1.0]:
 		for i in 4:
 			var x := -21.0 + i * 14.0
+			if lado < 0 and i == 1:
+				_padaria(x, -21.5)
+				continue
+			if lado > 0 and i == 2:
+				_bar(x, 21.5)
+				continue
 			var altura := rng.randf_range(6.5, 10.0)
 			var cor := _cor_predio()
-			predio(_p(x, lado * 21.5), Vector3(13.2, altura, 11), cor, _r(0), paleta["janelas"], [MAT_REBOCO, MAT_TIJOLO][rng.randi() % 2])
+			predio(_p(x, lado * 21.5), _t(13.2, altura, 11), cor, _r(0), paleta["janelas"], [MAT_REBOCO, MAT_TIJOLO][rng.randi() % 2])
 			var frente: float = lado * 15.98
 			var virada := 180.0 if lado > 0 else 0.0
+			if lado > 0 and i == 3:
+				continue  # a rampa do telhado do bar passa na frente
 			var toldo := _destaque()
 			var anterior := _mat(MAT_LISTRAS)
 			malha.caixa(_p(x, frente - lado * 1.1, 3.0), Vector3(10.0, 0.12, 2.4), toldo, Vector3(-14.0 * lado, _r(0), 0))
@@ -762,13 +928,13 @@ func zona_comercio() -> void:
 	_muro_livre(-28 + 6.6, -15.2, 0)
 	canteiro(_p(-14, 0), Vector2(7, 3), _r(0))
 	canteiro(_p(14, 0), Vector2(7, 3), _r(0))
-	plataforma(_p(0, 9), Vector3(10, 1.1, 4), _cor("concreto"), _r(0))
-	rampa(_p(-8.5, 9), _r(90), 4.0, 3.5, 1.1, _cor("concreto").darkened(0.1), _cor("concreto"), MAT_CONCRETO)
+	plataforma(_p(0, 9), _t(10, 1.1, 4), _cor("concreto"), _r(0))
+	rampa(_p(-8.5, 9), _r(90), 4.0, _e(3.5), 1.1, _cor("concreto").darkened(0.1), _cor("concreto"), MAT_CONCRETO)
 	corrimao(_p(-5, 7.2, 1.1), _p(5, 7.2, 1.1), 0.6)
 	banco(_p(0, -6), _r(0), 5.0)
 	banco(_p(-22, -8), _r(90), 3.5)
 	orelhao(_p(22, -8), _r(270))
-	bloco(_p(8, -9, 1.2), Vector3(2.4, 2.4, 2.0), Color(0.2, 0.45, 0.3), _r(0))
+	bloco(_p(8, -9, 1.2), _t(2.4, 2.4, 2.0), Color(0.2, 0.45, 0.3), _r(0))
 	placa(_p(8, -7.95, 2.6), _r(0), "BANCA", Color(0.95, 0.85, 0.2), Color(0.1, 0.1, 0.1), 2.2)
 	for x: float in [-24.0, 24.0]:
 		_poste(x, 0, 90 if x < 0 else 270)
@@ -777,6 +943,50 @@ func zona_comercio() -> void:
 	_caixa(0, 9, 1.1)
 	_caixa(-22, 12)
 	_arena = Vector2(0, 0)
+
+
+## Padaria: balcão grindável no meio e a porta dos fundos dá na outra rua.
+func _padaria(x: float, z: float) -> void:
+	var cor := Color(0.9, 0.72, 0.46)
+	var t := comodo("PADARIA", _p(x, z), _r(0), _t(13.2, 4.6, 11.0), cor, [[0, 1.6, 4.0], [2, -1.6, 3.4]], Color(0.86, 0.8, 0.68))
+	placa(t * Vector3(0, 3.8, _e(5.5) + 0.32), _r(0), "PADARIA PÃO DE ONTEM", cor.darkened(0.6), Color(1.0, 0.88, 0.5), 9.5, true, 0.8)
+	balcao(t * Vector3(-4.6, 0, 0.4), t * Vector3(-0.8, 0, 0.4), 0.95, 0.9, Color(0.75, 0.5, 0.3), "Balcão da padaria")
+	for i in 5:
+		malha.esfera(t * Vector3(-4.2 + i * 0.75, 1.05, 0.4), Vector3(0.24, 0.13, 0.14), Color(0.78, 0.5, 0.22), 6, 3)
+	bloco(t * Vector3(-3.0, 1.1, -4.0), Vector3(4.6, 2.2, 0.5), Color(0.5, 0.34, 0.2), _r(0), Color(0, 0, 0, 0), true, MAT_MADEIRA)
+	for l in 3:
+		for i in 7:
+			malha.caixa(t * Vector3(-4.9 + i * 0.62, 0.55 + l * 0.65, -3.68), Vector3(0.42, 0.2, 0.18), Color(0.82, 0.56, 0.28).darkened(0.1 * (i % 3)), Vector3(0, _r(0), 0))
+	if recheio:
+		recheio.achado(t * Vector3(4.6, 0, 1.6), _r(-90), AchadoDoLugar.Tipo.CAIXA_REGISTRADORA, "FIADO SÓ AMANHÃ (NÃO TEVE AMANHÃ)")
+		recheio.situacao(t * Vector3(-2.4, 0, 1.5), _r(180), "preso")
+
+
+## Bar do Zé: sinuca dentro, churrasco no telhado. A rampa ao lado sobe na laje.
+func _bar(x: float, z: float) -> void:
+	var cor := Color(0.42, 0.56, 0.5)
+	var h := 4.0
+	var t := comodo("BAR DO ZÉ", _p(x, z), _r(0), _t(13.2, h, 11.0), cor, [[2, 1.8, 4.0], [0, 1.6, 3.4]], Color(0.5, 0.36, 0.26))
+	placa(t * Vector3(-1.8, 3.5, -_e(5.5) - 0.32), _r(180), "BAR DO ZÉ", cor.darkened(0.6), Color(1.0, 0.85, 0.3), 5.0, true)
+	# Mesa de sinuca (as tabelas dão grind) e o balcão.
+	bloco(t * Vector3(-1.5, 0.4, 0.4), Vector3(2.8, 0.8, 1.6), Color(0.4, 0.24, 0.14), _r(0), Color(0.16, 0.5, 0.26))
+	for lado: float in [-0.78, 0.78]:
+		trilho(t * Vector3(-2.9, 0.86, 0.4 + lado), t * Vector3(-0.1, 0.86, 0.4 + lado), "Sinuca")
+	for i in 5:
+		malha.esfera(t * Vector3(-2.4 + i * 0.4, 0.88, 0.2 + 0.3 * (i % 2)), Vector3(0.07, 0.07, 0.07), [Color(0.9, 0.2, 0.15), Color(0.95, 0.8, 0.2), Color(0.95, 0.95, 0.9)][i % 3], 5, 3)
+	# Rampa, patamar e a laje do churrasco.
+	var de := _p(x + 18.0, 13.6)
+	var ate := _p(x + 5.0, 13.6)
+	rampa_entre(de, ate + Vector3(0, h, 0), 2.8, _cor("concreto").darkened(0.1))
+	bloco(_p(x + 2.4, 14.0, h - 0.15), Vector3(5.0, 0.3, 4.0), _cor("concreto"), _r(0), Color(0, 0, 0, 0), true, MAT_CONCRETO)
+	guarda_corpo(_p(x + 0.0, 12.0, h), _p(x + 5.0, 12.0, h), 0.9, Color(0.35, 0.5, 0.4))
+	guarda_corpo(t * Vector3(-5.4, h, 4.5), t * Vector3(5.4, h, 4.5), 0.9, Color(0.35, 0.5, 0.4))
+	lugares.append({"nome": "TELHADO DO BAR", "centro": t * Vector3(0, h, 0), "meia": Vector2(5.0, 4.2), "rotacao": _r(0), "portas": [de]})
+	if recheio:
+		recheio.achado(t * Vector3(-4.8, 0, 2.4), _r(90), AchadoDoLugar.Tipo.GELADEIRA, "A SAIDEIRA")
+		recheio.achado(t * Vector3(-4.4, h, -2.6), _r(90), AchadoDoLugar.Tipo.MOCHILA, "O CHURRASCO ESFRIOU")
+		recheio.situacao(t * Vector3(-1.5, 0, -1.2), _r(0), "preso")
+		recheio.situacao(t * Vector3(2.0, h, 2.0), _r(200), "bobo")
 
 
 ## Terreno baldio: campinho de terra, dirt jumps, acampamento de sobreviventes (barracas,
@@ -791,9 +1001,9 @@ func zona_terreno() -> void:
 		malha.viga(_p(-3, z), _p(-3, z, 2.2), Vector2(0.12, 0.12), branco)
 		malha.viga(_p(3, z), _p(3, z, 2.2), Vector2(0.12, 0.12), branco)
 		malha.viga(_p(-3, z, 2.2), _p(3, z, 2.2), Vector2(0.12, 0.12), branco)
-	rampa(_p(-20, -14), _r(90), 4.0, 4.0, 1.3, terra.darkened(0.1), terra, MAT_TERRA)
-	rampa(_p(-8, -14), _r(270), 4.0, 4.0, 1.3, terra.darkened(0.1), terra, MAT_TERRA)
-	quarter_pipe(_p(18, -20), _r(180), 6.0, 3.0, 52.0, 1.5, Color(0.55, 0.4, 0.25), true, MAT_MADEIRA)
+	rampa(_p(-20, -14), _r(90), 4.0, _e(4.0), 1.3, terra.darkened(0.1), terra, MAT_TERRA)
+	rampa(_p(-8, -14), _r(270), 4.0, _e(4.0), 1.3, terra.darkened(0.1), terra, MAT_TERRA)
+	quarter_pipe(_p(18, -20), _r(180), _e(6.0), 3.0, 52.0, 1.5, Color(0.55, 0.4, 0.25), true, MAT_MADEIRA)
 	for p: Vector2 in [Vector2(-14, 12), Vector2(-20, 18), Vector2(-8, 20)]:
 		peca(PecasKenney.PASTA_SOBREVIVENCIA + "tent-canvas.glb", _p(p.x, p.y), rng.randf() * 360.0, 5.5, Vector3(2.6, 2.4, 2.6))
 	peca(PecasKenney.PASTA_SOBREVIVENCIA + "campfire-pit.glb", _p(-14, 19), 0.0, 4.0)
@@ -814,172 +1024,5 @@ func zona_terreno() -> void:
 	_muro_livre(-26.6, -2, 90)
 	_caixa(-14, 14)
 	_caixa(20, -8)
-	gap(_p(-14, -14), Vector3(8.0, 5.0, 4.0), _r(0), "PULO DO TERRÃO", 600)
+	gap(_p(-14, -14), _t(8.0, 5.0, 4.0), _r(0), "PULO DO TERRÃO", 600)
 	_arena = Vector2(0, 0)
-
-
-## Contêineres empilhados com rampas de tábua, vãos para saltar, cano longo grindável,
-## guindaste, paletes e poças do perigo da fase.
-func zona_conteineres() -> void:
-	var c1 := _cor("concreto").darkened(0.1)
-	_chao_quarteirao(MAT_CONCRETO, c1, c1.darkened(0.05))
-	var madeira := Color(0.55, 0.4, 0.25)
-	for i in 3:
-		conteiner(_p(-20 + i * 7.0, -20), _r(90), i)
-	conteiner(_p(-13, -20, 2.6), _r(90), 4)
-	rampa(_p(-27, -20), _r(90), 2.4, 4.0, 2.6, madeira, madeira.lightened(0.1))
-	rampa(_p(-20, -20, 2.6), _r(90), 2.4, 4.0, 2.6, madeira, madeira.lightened(0.1))
-	for i in 2:
-		conteiner(_p(8 + i * 9.0, -20), _r(90), i + 2)
-	conteiner(_p(22, -8), _r(0), 5)
-	conteiner(_p(22, 0), _r(0), 1)
-	rampa(_p(22, 9), _r(180), 2.4, 6.0, 2.6, madeira, madeira.lightened(0.1))
-	cano(_p(-24, 6, 1.2), _p(14, 6, 1.2), 0.45)
-	cano(_p(-24, 12, 2.4), _p(-4, 12, 2.4), 0.6, Color(0.3, 0.5, 0.3))
-	guindaste(_p(-18, 22))
-	for p: Vector2 in [Vector2(4, 20), Vector2(8, 24), Vector2(14, 18)]:
-		peca(PecasKenney.PASTA_URBANO + "pallet.glb", _p(p.x, p.y), rng.randf() * 90.0, 1.3)
-	for p: Vector2 in [Vector2(-6, 22), Vector2(18, 14)]:
-		barril(_p(p.x, p.y), Color(0.25, 0.55, 0.2))
-	if paleta["perigo"] != "":
-		perigo(_p(-2, 18, 0.02), 2.6, 14.0, paleta["perigo"])
-		perigo(_p(10, -6, 0.02), 2.2, 14.0, paleta["perigo"])
-	_poste(-26, -6, 90)
-	_poste(26, 26, 225)
-	grafite(_p(-20, -18.7, 1.4), _r(0), "", 100)
-	_muro_livre(4, -18.4, 0)
-	_caixa(-13, -20, 5.2)
-	_caixa(22, -8, 2.6)
-	gap(_p(1, -20), Vector3(8.0, 8.0, 5.0), _r(0), "VÃO DOS CONTÊINERES", 1000)
-	_arena = Vector2(0, 0)
-
-
-## Posto de gasolina: cobertura, bombas (ilhas grindáveis), loja de conveniência com rampa para
-## o telhado, lava-rápido e pilhas de pneus.
-func zona_posto() -> void:
-	var c1 := _cor("concreto")
-	_chao_quarteirao(MAT_CONCRETO, c1, c1.darkened(0.05))
-	var destaque := _destaque()
-	for x: float in [-7.0, 7.0]:
-		for z: float in [1.0, 11.0]:
-			bloco(_p(x, z, 2.5), Vector3(0.6, 5.0, 0.6), Color(0.85, 0.85, 0.85), _r(0))
-	bloco(_p(0, 6, 5.25), Vector3(18, 0.5, 13), Color(0.92, 0.92, 0.9), _r(0), Color(0.6, 0.6, 0.62), true, MAT_REBOCO)
-	malha.caixa(_p(0, -0.52, 5.25), Vector3(18.1, 0.52, 0.1), destaque, Vector3(0, _r(0), 0))
-	placa(_p(0, -0.6, 5.25), _r(180), "POSTO " + String(paleta["nome"]).get_slice(" ", 0), destaque.darkened(0.5), Color.WHITE, 8.0, true)
-	for x: float in [-3.0, 3.0]:
-		ledge(_p(x, 2), _p(x, 10), 0.25, 1.2, Color(0.85, 0.85, 0.85))
-		bloco(_p(x, 6, 0.9), Vector3(0.6, 1.3, 0.9), destaque, _r(0))
-	carro_kenney(_p(-5.5, 6), _r(0))
-	predio(_p(5, -21), Vector3(22, 4, 10), _cor_predio(), _r(0), paleta["janelas"], MAT_REBOCO)
-	placa(_p(5, -15.92, 3.2), _r(0), "CONVENIÊNCIA", Color(0.1, 0.2, 0.45), Color(1.0, 0.9, 0.3), 9.0, true)
-	rampa(_p(14, -2), _r(180), 4.0, 14.0, 4.0, _cor("concreto").darkened(0.1), _cor("concreto"), MAT_CONCRETO)
-	ar_condicionado(_p(-2, -22, 4.0), _r(0))
-	ledge(_p(-4, -24.5, 4.0), _p(10, -24.5, 4.0), 0.45, 0.4, _cor("concreto"))
-	# Lava-rápido.
-	for z: float in [16.0, 24.0]:
-		bloco(_p(-20, z, 2.0), Vector3(8, 4, 0.4), Color(0.2, 0.45, 0.8), _r(0), Color(0, 0, 0, 0), true, MAT_LISTRAS)
-	bloco(_p(-20, 20, 4.1), Vector3(8, 0.3, 8.4), Color(0.2, 0.45, 0.8), _r(0))
-	pneus(_p(20, 20), 4)
-	pneus(_p(23, 18), 3)
-	barril(_p(24, 24), Color(0.15, 0.3, 0.6))
-	_poste(-26, -12, 90)
-	_poste(26, 12, 270)
-	_arvores_em([Vector2(24, -4), Vector2(-24, 2)])
-	grafite(_p(-5.9, -21, 2.0), _r(270), "", 100)
-	_muro_livre(-6.8, -18, 270)
-	_caixa(5, -21, 4.0)
-	_caixa(-20, 20)
-	gap(_p(0, -7), Vector3(18.0, 8.0, 16.0), _r(0), "VOO DA CONVENIÊNCIA", 1100)
-	_arena = Vector2(8, 16)
-
-
-## Parque: grama, caminhos de bloquete, árvores, lago, parquinho, quiosque e uma bacia (mini-bowl).
-func zona_parque() -> void:
-	var grama := _cor("grama")
-	var centro_bacia := _p(13, -13)
-	var meia := _meia(7.0, 7.0)
-	_chao_quarteirao(MAT_GRAMA, grama, grama.darkened(0.08), area_do_bowl(centro_bacia, meia))
-	bowl(centro_bacia, meia, 4.5, 1.4, _cor("piscina"), _cor("piscina").darkened(0.25), _cor("concreto"))
-	var caminho := _cor("calcada").darkened(0.05)
-	chao(_ret(-28, -2, 56, 4), 0.02, caminho, caminho.darkened(0.05), 2.0, 1.0, false, MAT_BLOQUETE)
-	chao(_ret(-2, -28, 4, 26), 0.021, caminho, caminho.darkened(0.05), 2.0, 1.0, false, MAT_BLOQUETE)
-	chao(_ret(-2, 2, 4, 26), 0.021, caminho, caminho.darkened(0.05), 2.0, 1.0, false, MAT_BLOQUETE)
-	# Lago com borda de pedra.
-	var centro_lago := _p(-14, 14)
-	malha.cilindro(centro_lago + Vector3(0, 0.03, 0), 7.0, 0.04, 12, _cor("agua"))
-	for i in 10:
-		var a := deg_to_rad(i * 36.0)
-		var b := deg_to_rad((i + 1) * 36.0)
-		var anterior := _mat(MAT_PEDRA)
-		malha.viga(centro_lago + Vector3(cos(a) * 7.2, 0.15, sin(a) * 7.2), centro_lago + Vector3(cos(b) * 7.2, 0.15, sin(b) * 7.2),
-			Vector2(0.6, 0.3), Color(0.6, 0.58, 0.55))
-		malha.material = anterior
-	# Parquinho: escorregador e balanço.
-	plataforma(_p(14, 16), Vector3(2.4, 1.8, 2.4), _destaque(), _r(0))
-	rampa(_p(14, 22.2), _r(180), 1.6, 5.0, 1.8, _destaque(), _destaque(), MAT_LISO)
-	for x: float in [18.0, 22.0]:
-		malha.viga(_p(x, 12), _p(x, 12, 2.6), Vector2(0.1, 0.1), Color(0.8, 0.2, 0.2))
-	malha.viga(_p(18, 12, 2.6), _p(22, 12, 2.6), Vector2(0.1, 0.1), Color(0.8, 0.2, 0.2))
-	# Quiosque.
-	bloco(_p(-18, -14, 1.3), Vector3(4, 2.6, 4), _cor_predio(), _r(0), Color(0, 0, 0, 0), true, MAT_MADEIRA)
-	malha.caixa(_p(-18, -14, 2.8), Vector3(5.6, 0.3, 5.6), _destaque(), Vector3(0, _r(0), 0))
-	for lado: float in [-1.0, 1.0]:
-		banco(_p(lado * 8, 4.8), _r(0), 3.5)
-		banco(_p(4.8, lado * 10), _r(90), 3.5)
-		_poste(lado * 3.5, lado * 14, 90 if lado > 0 else 270)
-	_arvores_em([Vector2(-24, -24), Vector2(-10, -24), Vector2(-24, -6), Vector2(-6, -10), Vector2(6, 8),
-		Vector2(24, 4), Vector2(-24, 26), Vector2(-4, 24), Vector2(24, 26), Vector2(-26, 6)])
-	muro(_p(27.7, 4), _p(27.7, 27), 2.2, _cor("muro"), 0.3, MAT_PEDRA)
-	_muro_livre(26.6, 6, 270)
-	if paleta["perigo"] == "toxico":
-		perigo(_p(-14, 14, 0.04), 4.5, 12.0, "toxico")
-	_caixa(-18, -10)
-	_caixa(13, -13, -1.4)
-	gap(centro_bacia + Vector3(0, -1.4, 0), Vector3(meia.x * 2.0, 6.0, meia.y * 2.0), 0.0, "VOO DA BACIA", 800)
-	_arena = Vector2(4, 4)
-
-
-## Metrô a céu aberto: valeta rebaixada atravessando o quarteirão (rampas nas pontas até as ruas),
-## trilhos grindáveis, plataforma com azulejo, vagão descarrilado, passarela com corrimãos e o
-## terceiro trilho eletrificado (se for o perigo da fase).
-func zona_metro() -> void:
-	var prof := 3.0
-	var buraco := _ret(-28, -7, 56, 14)
-	var c1 := _cor("concreto")
-	_chao_quarteirao(MAT_CONCRETO, c1, c1.darkened(0.06), buraco)
-	chao(buraco, -prof, Color(0.32, 0.3, 0.3), Color(0.38, 0.35, 0.33), 4.0, 1.0, true, MAT_TERRA)
-	for lado: float in [-1.0, 1.0]:
-		bloco(_p(0, lado * 7.2, -prof * 0.5), Vector3(56, prof, 0.4), _cor("muro").darkened(0.15), _r(0), Color(0, 0, 0, 0), true, MAT_PICHADO)
-	rampa(_p(-18, 0, -prof), _r(270), 12.0, 10.0, prof, c1.darkened(0.15), c1, MAT_CONCRETO)
-	rampa(_p(18, 0, -prof), _r(90), 12.0, 10.0, prof, c1.darkened(0.15), c1, MAT_CONCRETO)
-	for z: float in [0.6, 2.0, 4.0, 5.4]:
-		malha.caixa(_p(0, z - 2.5, -prof + 0.1), Vector3(36, 0.2, 0.14), COR_METAL, Vector3(0, _r(0), 0))
-		trilho(_p(-17.5, z - 2.5, -prof + 0.24), _p(17.5, z - 2.5, -prof + 0.24), "Trilho")
-	if paleta["perigo"] == "eletrico":
-		for x: float in [-12.0, 0.0, 12.0]:
-			perigo(_p(x, 0.3, -prof), 1.3, 22.0, "eletrico")
-	plataforma(_p(0, -5, -prof), Vector3(30, 1.2, 3.6), Color(0.62, 0.66, 0.6), _r(0), MAT_AZULEJO)
-	rampa(_p(-19, -5, -prof), _r(90), 3.0, 4.0, 1.2, c1.darkened(0.15), c1, MAT_CONCRETO)
-	malha.caixa(_p(0, -3.4, -prof + 1.22), Vector3(30, 0.02, 0.4), Color(0.95, 0.8, 0.1), Vector3(0, _r(0), 0))
-	trilho(_p(-14.8, -3.25, -prof + 1.26), _p(14.8, -3.25, -prof + 1.26), "Borda da plataforma")
-	banco(_p(-6, -6, -prof + 1.2), _r(0), 3.0)
-	vagao(_p(8, 2.2, -prof), _r(6))
-	# Passarela sobre a valeta.
-	bloco(_p(-6, 0, -0.25), Vector3(4, 0.5, 15), _cor("concreto"), _r(0), Color(0, 0, 0, 0), true, MAT_CONCRETO)
-	corrimao(_p(-8, -7), _p(-8, 7), 1.0)
-	corrimao(_p(-4, -7), _p(-4, 7), 1.0)
-	# Entrada do metrô e entorno.
-	bloco(_p(14, -14, 1.6), Vector3(6, 3.2, 4), Color(0.25, 0.25, 0.3), _r(0), Color(0.15, 0.15, 0.2), true, MAT_AZULEJO)
-	placa(_p(14, -11.92, 3.6), _r(0), "METRÔ", Color(0.1, 0.25, 0.6), Color.WHITE, 4.0, true)
-	for lado: float in [-1.0, 1.0]:
-		ledge(_p(-24, lado * 9.5), _p(-12, lado * 9.5), 0.45, 0.8, _cor("concreto"))
-		_poste(lado * 22, lado * 10, 0 if lado > 0 else 180)
-		banco(_p(4, lado * 12), _r(0), 4.0)
-	_arvores_em([Vector2(-20, -20), Vector2(22, 22), Vector2(-6, 22), Vector2(4, -22)])
-	grafite(_p(-10, -6.98, -1.6), _r(0), "", 110)
-	grafite(_p(12, 6.98, -1.4), _r(180), "", 120)
-	_muro_livre(-4, 9.5, 180)
-	_caixa(0, -5, -prof + 1.2)
-	_caixa(20, 20)
-	gap(_p(10, 0, -prof), Vector3(22.0, prof + 6.0, 14.0), _r(0), "PULO DO METRÔ", 1200)
-	_arena = Vector2(0, 18)

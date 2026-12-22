@@ -83,7 +83,7 @@ func _criar_sol() -> void:
 	sol.shadow_enabled = Configuracoes.valor_de_qualidade("sombras")
 	sol.shadow_bias = 0.18
 	sol.shadow_normal_bias = 3.0
-	sol.directional_shadow_max_distance = 55.0
+	sol.directional_shadow_max_distance = 55.0 if Configuracoes.qualidade >= 2 else 44.0
 	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	add_child(sol)
 

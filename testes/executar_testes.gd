@@ -27,6 +27,9 @@ func _ready() -> void:
 	Salvamento.gravacao_ativa = false
 	# As cutscenes de chefe pausam o jogo por alguns segundos: os testes medem tempo real.
 	ApresentacaoDeChefe.ativa = false
+	EntradaDaFase.ativa = false
+	# Os acontecimentos da fase ferem e matam zumbis: têm teste próprio.
+	Acontecimentos.ativos = false
 	TelaDeMelhorias.instantanea = true
 	Salvamento.dados = Salvamento._dados_padrao()
 	print("\n===== DEADLINE: SKATE OR DIE — testes automatizados =====")

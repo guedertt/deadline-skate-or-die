@@ -37,6 +37,7 @@ var morrendo := false
 var _tempo_morte := 0.0
 ## LOD de física: zumbis distantes movem-se em passos maiores, menos vezes por segundo.
 var _quadro_fisica := 0
+var _onde_parou := Vector3.INF
 var _delta_acumulado := 0.0
 
 
@@ -173,6 +174,9 @@ func _physics_process(delta: float) -> void:
 	velocity.z = horizontal.z
 	if is_on_floor():
 		velocity.y = maxf(velocity.y, -1.0) if velocity.y <= 0.0 else velocity.y
+	# Parado no chão, sem ninguém empurrando: não há o que mover (o chão da fase não sai do lugar).
+	if horizontal.length_squared() < 0.0025 and is_on_floor() and velocity.y <= 0.0 and global_position.is_equal_approx(_onde_parou):
+		return
 	velocity.y -= GRAVIDADE * passo
 	var escala_passo := passo / maxf(delta, 0.0001)
 	if escala_passo > 1.01:
@@ -181,6 +185,7 @@ func _physics_process(delta: float) -> void:
 		velocity /= escala_passo
 	else:
 		move_and_slide()
+	_onde_parou = global_position
 	if global_position.y < -20.0 and gerenciador:
 		gerenciador.devolver(self)
 
@@ -189,9 +194,9 @@ func _intervalo_de_fisica() -> int:
 	if gerenciador == null or gerenciador.jogador == null or repulsao.length_squared() > 1.0:
 		return 1
 	var distancia := FuncoesAuxiliares.distancia_horizontal_quadrada(global_position, gerenciador.jogador.global_position)
-	if distancia > 38.0 * 38.0:
+	if distancia > 30.0 * 30.0:
 		return 3
-	if distancia > 22.0 * 22.0:
+	if distancia > 16.0 * 16.0:
 		return 2
 	return 1
 

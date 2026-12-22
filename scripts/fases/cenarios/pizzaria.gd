@@ -19,6 +19,7 @@ const MADEIRA_MESA := Color(0.62, 0.42, 0.24)
 
 
 func _construir() -> void:
+	recheio = RecheioDaPizzaria.new(self)
 	paleta.merge({
 		"nome": "PIZZARIA 24H",
 		"concreto": Color(0.72, 0.66, 0.58), "asfalto": Color(0.24, 0.23, 0.26), "calcada": Color(0.8, 0.76, 0.68),
@@ -187,9 +188,8 @@ func _cozinha() -> void:
 	# Quarter pipe encostado na parede do estoque.
 	quarter_pipe(Vector3(-33, 0, -18.3), 180.0, 12.0, 3.0, 52.0, 1.0, Color(0.85, 0.85, 0.82), true, MAT_AZULEJO)
 	# Câmara fria com engradados de Glub Cola na porta.
-	bloco(Vector3(41, 2.0, -32), Vector3(10, 4.0, 8), Color(0.82, 0.86, 0.9), 0.0, Color(0.7, 0.74, 0.78), true, MAT_CHAPA)
-	malha.caixa(Vector3(41, 1.3, -27.95), Vector3(2.4, 2.6, 0.1), Color(0.6, 0.64, 0.7))
-	placa(Vector3(41, 3.3, -27.9), 0.0, "CÂMARA FRIA", Color(0.15, 0.35, 0.6), Color.WHITE, 4.0)
+	comodo("CÂMARA FRIA", Vector3(40.6, 0, -31.8), 0.0, Vector3(10, 4.4, 7.6), Color(0.82, 0.86, 0.9), [[0, 0.0, 4.0]], Color(0.7, 0.8, 0.86), MAT_CHAPA)
+	placa(Vector3(40.6, 3.75, -27.7), 0.0, "CÂMARA FRIA", Color(0.15, 0.35, 0.6), Color.WHITE, 4.0)
 	engradados(Vector3(36, 0, -26.5), 0.0, 3, 3)
 	engradados(Vector3(45, 0, -24), -90.0, 2, 3)
 	for p: Vector3 in [Vector3(9, 0, -34.5), Vector3(23, 0, -34.5)]:
@@ -213,7 +213,9 @@ func _estoque() -> void:
 	guarda_corpo(Vector3(-45.6, 5.0, -35.6), Vector3(-33.0, 5.0, -35.6))
 	guarda_corpo(Vector3(-27.0, 5.0, -35.6), Vector3(-10.4, 5.0, -35.6))
 	guarda_corpo(Vector3(-45.6, 5.0, -35.6), Vector3(-45.6, 5.0, -22.4))
-	guarda_corpo(Vector3(-10.4, 5.0, -35.6), Vector3(-10.4, 5.0, -28.0))
+	# Forro em cima da porta dos fundos: só se entra pelo telhado.
+	bloco(Vector3(-6, 4.8, -31.8), Vector3(8, 0.4, 7.6), Color(0.5, 0.4, 0.3), 0.0, Color(0.55, 0.45, 0.34), true, MAT_MADEIRA)
+	comodo("FORRO", Vector3(-6, 5.0, -31.8), 0.0, Vector3(8, 4.0, 7.6), PAREDE.darkened(0.25), [[3, 0.0, 4.2]], Color(0.55, 0.45, 0.34))
 	gap(Vector3(-24, 5.0, -18.5), Vector3(14, 6, 7), 0.0, "TELHADO DA PIZZA", 1000)
 	# A placa: uma pizza gigante de pé, virada para o estacionamento.
 	var centro := Vector3(-28, 12.5, -34.2)
@@ -298,6 +300,7 @@ func _lados() -> void:
 	placa(Vector3(54, 4.2, 10), 0.0, "DRIVE-THRU", VERMELHO, Color(1.0, 0.95, 0.8), 6.0, true)
 	bloco(Vector3(60, 1.5, -6), Vector3(0.4, 3.0, 4.0), Color(0.15, 0.15, 0.17), 0.0)
 	placa(Vector3(59.75, 2.1, -6), -90.0, "PEÇA AQUI", Color(0.15, 0.15, 0.17), Color(1.0, 0.85, 0.3), 3.6, true)
+	comodo("ESCRITÓRIO", Vector3(65, 0, 3), 0.0, Vector3(9, 4.4, 9), PAREDE, [[3, 0.0, 4.0], [2, 0.0, 3.4]], Color(0.5, 0.42, 0.36))
 	grafite(Vector3(74.45, 2.2, -14), -90.0, "", 150)
 	_muros.append([Vector3(-72.5, 0, -40), 90.0])
 	_muros.append([Vector3(72.5, 0, -40), -90.0])

@@ -32,6 +32,7 @@ var _caminho_do_rio: TrilhoCurvo
 
 
 func _construir() -> void:
+	recheio = RecheioDoGlubPark.new(self)
 	paleta.merge({
 		"nome": "GLUB PARK",
 		"concreto": Color(0.76, 0.78, 0.74), "asfalto": Color(0.32, 0.36, 0.37), "calcada": Color(0.8, 0.79, 0.72),
@@ -464,13 +465,19 @@ func _parquinho() -> void:
 
 # --- Enfeites ----------------------------------------------------------------------------------------------------------
 func _enfeites() -> void:
-	for p: Vector3 in [Vector3(-38, 0, -14), Vector3(-38, 0, 46), Vector3(36, 0, -56), Vector3(48, 0, 30), Vector3(-80, 0, -64), Vector3(-48, 0, 64),
+	for p: Vector3 in [Vector3(-38, 0, -14), Vector3(-38, 0, 46), Vector3(31, 0, -53), Vector3(48, 0, 30), Vector3(-80, 0, -64), Vector3(-48, 0, 64),
 			Vector3(80, 0, 34), Vector3(24, 0, 66), Vector3(-24, 0, 46), Vector3(-10, 0, 22), Vector3(12, 0, 31), Vector3(50, 0, -66)]:
 		_palmeira(p)
 	for p: Array in [[Vector3(-40, 0, 6), 90.0], [Vector3(36, 0, -10), -90.0], [Vector3(-14, 0, 44), 0.0], [Vector3(20, 0, 44), 0.0], [Vector3(-40, 0, -40), 90.0], [Vector3(54, 0, 34), 0.0]]:
 		poste_urbano(p[0], p[1], _cor("luz"), true)
-	for p: Vector3 in [Vector3(-40, 0, 20), Vector3(-40, 0, 23), Vector3(44, 0, -62), Vector3(41, 0, -62)]:
+	for p: Vector3 in [Vector3(-40, 0, 20), Vector3(-40, 0, 23)]:
 		_espreguicadeira(p, 90.0)
+	comodo("VESTIÁRIO", Vector3(-68, 0, 62), 0.0, Vector3(14, 4.4, 10), AZUL, [[2, 0.0, 4.0], [1, 0.0, 4.0]], CREME, MAT_AZULEJO)
+	placa(Vector3(-68, 3.8, 56.6), 180.0, "VESTIÁRIO", CREME, Color(0.12, 0.4, 0.44), 7.0)
+	comodo("COZINHA DO QUIOSQUE", Vector3(62, 0, 29), 0.0, Vector3(10, 4.4, 8), CORAL, [[3, 0.0, 4.0], [1, 0.0, 3.6]], CREME, MAT_AZULEJO)
+	placa(Vector3(62, 3.6, 24.7), 180.0, "SÓ FUNCIONÁRIOS (E ZUMBIS)", CREME, Color(0.7, 0.16, 0.12), 8.0)
+	comodo("CASA DE MÁQUINAS", Vector3(38, 0, -61), 0.0, Vector3(10, 4.4, 9), AZUL_ESCURO, [[0, 0.0, 4.0], [1, 0.0, 3.6]], Color(0.4, 0.44, 0.44), MAT_CHAPA)
+	placa(Vector3(38, 3.75, -56.15), 0.0, "CASA DE MÁQUINAS", CREME, Color(0.12, 0.4, 0.44), 8.0)
 	var cabine := Esconderijo.new()
 	cabine.cabine = true
 	ponto_do_mundo(cabine, Vector3(-40, 0, -58), 90.0)

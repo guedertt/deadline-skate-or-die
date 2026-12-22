@@ -1,0 +1,170 @@
+{
+	"glub_park_antes": {
+		"celulas": 935.0,
+		"lentas": 27.0,
+		"media": 0.54,
+		"tipos": {
+			"bowl": 4.0,
+			"gap": 13.0,
+			"lancador": 6.0,
+			"quebra": 14.0,
+			"rampa": 12.0,
+			"trilho": 86.0
+		},
+		"vazias": 0.0
+	},
+	"glub_park_depois": {
+		"celulas": 932,
+		"lentas": 0,
+		"media": 0.36,
+		"tipos": {
+			"bowl": 4,
+			"gap": 13,
+			"lancador": 6,
+			"quebra": 89,
+			"rampa": 42,
+			"trilho": 125
+		},
+		"vazias": 0
+	},
+	"marco_zero_antes": {
+		"celulas": 1542.0,
+		"lentas": 805.0,
+		"media": 1.67,
+		"tipos": {
+			"bowl": 1.0,
+			"gap": 5.0,
+			"lancador": 5.0,
+			"quebra": 11.0,
+			"rampa": 5.0,
+			"trilho": 25.0
+		},
+		"vazias": 164.0
+	},
+	"marco_zero_depois": {
+		"celulas": 1155,
+		"lentas": 39,
+		"media": 0.53,
+		"tipos": {
+			"bowl": 1,
+			"gap": 5,
+			"lancador": 5,
+			"quebra": 87,
+			"rampa": 79,
+			"trilho": 97
+		},
+		"vazias": 0
+	},
+	"metro_antes": {
+		"celulas": 701.0,
+		"lentas": 77.0,
+		"media": 0.72,
+		"tipos": {
+			"gap": 10.0,
+			"lancador": 5.0,
+			"quebra": 6.0,
+			"rampa": 9.0,
+			"trilho": 74.0
+		},
+		"vazias": 11.0
+	},
+	"metro_depois": {
+		"celulas": 705,
+		"lentas": 1,
+		"media": 0.36,
+		"tipos": {
+			"gap": 10,
+			"lancador": 5,
+			"quebra": 67,
+			"rampa": 39,
+			"trilho": 114
+		},
+		"vazias": 0
+	},
+	"pista_velha_antes": {
+		"celulas": 1529.0,
+		"lentas": 318.0,
+		"media": 1.0,
+		"tipos": {
+			"bowl": 1.0,
+			"gap": 7.0,
+			"lancador": 5.0,
+			"quarter": 7.0,
+			"quebra": 7.0,
+			"rampa": 27.0,
+			"trilho": 113.0
+		},
+		"vazias": 27.0
+	},
+	"pista_velha_depois": {
+		"celulas": 1168,
+		"lentas": 4,
+		"media": 0.44,
+		"tipos": {
+			"bowl": 1,
+			"gap": 7,
+			"lancador": 5,
+			"quarter": 7,
+			"quebra": 67,
+			"rampa": 87,
+			"trilho": 177
+		},
+		"vazias": 0
+	},
+	"pizzaria_antes": {
+		"celulas": 757.0,
+		"lentas": 148.0,
+		"media": 0.96,
+		"tipos": {
+			"gap": 5.0,
+			"lancador": 6.0,
+			"quarter": 5.0,
+			"quebra": 9.0,
+			"rampa": 4.0,
+			"trilho": 35.0
+		},
+		"vazias": 9.0
+	},
+	"pizzaria_depois": {
+		"celulas": 758,
+		"lentas": 0,
+		"media": 0.44,
+		"tipos": {
+			"gap": 5,
+			"lancador": 6,
+			"quarter": 5,
+			"quebra": 73,
+			"rampa": 44,
+			"trilho": 75
+		},
+		"vazias": 0
+	},
+	"usina_antes": {
+		"celulas": 991.0,
+		"lentas": 266.0,
+		"media": 1.2,
+		"tipos": {
+			"bowl": 1.0,
+			"gap": 4.0,
+			"lancador": 8.0,
+			"quebra": 8.0,
+			"rampa": 3.0,
+			"trilho": 61.0
+		},
+		"vazias": 68.0
+	},
+	"usina_depois": {
+		"celulas": 991,
+		"lentas": 0,
+		"media": 0.44,
+		"tipos": {
+			"bowl": 1,
+			"gap": 4,
+			"lancador": 8,
+			"quebra": 78,
+			"rampa": 66,
+			"trilho": 125
+		},
+		"vazias": 0
+	}
+}

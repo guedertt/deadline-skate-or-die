@@ -48,6 +48,7 @@ var pista: ConstrutorDeCenario
 var jogador: Jogador
 var mochila: TelaDaMochila
 ## Viatura do perímetro (só nas pistas com avenida isolada em volta).
+var entrada: EntradaDaFase
 var patrulha: PatrulhaPolicial
 var tempo := 0.0
 var etapa := Etapa.ANOITECENDO
@@ -100,11 +101,43 @@ func _ready() -> void:
 	_configurar_sistemas()
 	Audio.tocar_musica(fase.musica, 2.0)
 	Eventos.fase_iniciada.emit(fase)
+	var nome := _por_nome_da_fase()
+	if EntradaDaFase.ativa and pista:
+		entrada = EntradaDaFase.new()
+		entrada.name = "EntradaDaFase"
+		add_child(entrada)
+		entrada.terminou.connect(_comecar)
+		entrada.iniciar(jogador, nome, pista.recheio.vista_forte if pista.recheio else [], $Interface/HUD)
+	else:
+		_comecar()
+
+
+## O jogo solta: pista bônus, tutorial da primeira partida ou a fase normal.
+func _comecar() -> void:
+	entrada = null
 	if Corrida.em_bonus():
 		_iniciar_bonus()
 		return
 	if fase.indice == 0 and Corrida.ciclo == 0 and Configuracoes.mostrar_tutorial and not Salvamento.tutorial_concluido():
 		tutorial.iniciar(jogador)
+
+
+## O nome do lugar como objeto do cenário, no caminho do skatista.
+func _por_nome_da_fase() -> NomeDaFase:
+	if pista == null:
+		return null
+	var lugar := String(MapaDaCorrida.no(Corrida.bonus_atual).get("fase", "pista_velha")) if Corrida.em_bonus() else String(fase.id)
+	var estilo: NomeDaFase.Estilo = NomeDaFase.ESTILOS.get(lugar, NomeDaFase.Estilo.MURO)
+	# O muro taparia a pista bônus: lá a Pista Velha usa a placa de rua.
+	if Corrida.em_bonus() and estilo == NomeDaFase.Estilo.MURO:
+		estilo = NomeDaFase.Estilo.ESTACAO
+	var nome := NomeDaFase.criar(estilo, "B" if Corrida.em_bonus() else str(fase.indice + 1), Corrida.nome_da_fase_atual().trim_prefix("A "))
+	var onde: Array = pista.recheio.nome_em if pista.recheio else [pista.ponto_inicial * Vector3(1, 0, 1)
+		+ Vector3(sin(pista.rumo_inicial), 0, cos(pista.rumo_inicial)) * 11.0, rad_to_deg(pista.rumo_inicial) + 180.0]
+	nome.position = onde[0]
+	nome.rotation.y = deg_to_rad(onde[1])
+	add_child(nome)
+	return nome
 
 
 func _montar_pista() -> void:
@@ -142,6 +175,8 @@ func _configurar_sistemas() -> void:
 	dificuldade.configurar(fase)
 	var limites := pista.limites if pista else Rect2(-50, -50, 100, 100)
 	ondas.configurar(fase, jogador, inimigos, dificuldade, limites)
+	if pista and pista.recheio:
+		ondas.situacoes = pista.recheio.situacoes
 	melhorias.configurar(jogador)
 	xp.configurar(jogador, melhorias)
 	recompensas.configurar(jogador, xp, melhorias)
@@ -374,7 +409,23 @@ func _aberto_para_o_portao(ponto: Vector3, centro: Vector3) -> bool:
 	if para.length() < 0.5:
 		return true
 	para = para.normalized()
+	# Longe dos corrimãos: quem chega de skate engataria no grind e passaria direto.
+	for no in get_tree().get_nodes_in_group(Constantes.GRUPO_TRILHOS):
+		var trilho := no as Trilho
+		var perto := Geometry3D.get_closest_point_to_segment(ponto + para * 1.5, trilho.ponto_em(0.0), trilho.ponto_em(1.0))
+		if perto.distance_to(ponto + para * 1.5) < 4.0:
+			return false
 	var espaco := get_world_3d().direct_space_state
+	# Chão plano na frente: em cima de uma rampa o skate escorre para longe enquanto segura o botão.
+	var lado := para.cross(Vector3.UP)
+	var alturas := PackedFloat32Array()
+	for q: Vector3 in [Vector3.ZERO, para * 1.5, para * 3.5, para * 5.5, para * 1.5 + lado * 2.0, para * 1.5 - lado * 2.0, para * 3.5 + lado * 2.0, para * 3.5 - lado * 2.0]:
+		var raio := PhysicsRayQueryParameters3D.create(ponto + q + Vector3(0, 2.5, 0), ponto + q - Vector3(0, 3.0, 0), Constantes.CAMADA_MUNDO)
+		var bateu := espaco.intersect_ray(raio)
+		alturas.append((bateu["position"] as Vector3).y if not bateu.is_empty() else -99.0)
+	var ordenadas := Array(alturas)
+	if float(ordenadas.max()) - float(ordenadas.min()) > 0.15:
+		return false
 	var caixa := BoxShape3D.new()
 	caixa.size = Vector3(6.0, 3.0, 8.0)
 	var consulta := PhysicsShapeQueryParameters3D.new()

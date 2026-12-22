@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapa 12 em andamento.
+Etapa 13 em andamento.
 
 ## Tarefas
 
@@ -99,11 +99,11 @@ Etapa 12 em andamento.
 - [x] Fluxo e salvamento
 - [x] Testes e capturas
 
-### [ ] 12 — Fases cheias
-- [ ] A. Mapa de vazios
-- [ ] B. Preencher (tamanho, linhas, alturas, lugares, quebráveis, eventos, adereços, cartazes, zumbis em situação)
-- [ ] C. Entrada da fase
-- [ ] Testes e capturas
+### [x] 12 — Fases cheias
+- [x] A. Mapa de vazios
+- [x] B. Preencher (tamanho, linhas, alturas, lugares, quebráveis, eventos, adereços, cartazes, zumbis em situação)
+- [x] C. Entrada da fase
+- [x] Testes e capturas
 
 ### [ ] 13 — História
 - [ ] A. Motor de passos
@@ -182,6 +182,11 @@ Etapa 12 em andamento.
 - **11**: entrar na fase ficou em Enter / X, porque Espaço / A é o ollie. Tab / RB seguram a vista de cima.
 - **11**: quando abrem três ligações juntas, a cena mostra todas ao mesmo tempo para caber em 4 s. No modo de teste (mapa liberado) não há cena.
 - **11**: defeito achado no caminho: perto da beirada o skatista escorregava em vez de voar o vão; corrigido e coberto por teste.
+- **12**: tamanhos: Pista Velha 172 m, Marco Zero 175 m. A rua de saída da Pista Velha perdeu a árvore que ficava bem na frente do skatista.
+- **12**: a primeira volta de cada linha paga 1.800 pontos e 4 latinhas; as seguintes, 450.
+- **12**: nas pistas bônus o nome vem com a letra B no lugar do número; o Corrimão Sem Fim usa a placa de estação (o muro taparia a pista).
+- **12**: para o desempenho não piorar, zumbi a mais de 22 m não faz sombra, zumbi parado não calcula movimento e o mini planeta só redesenha quando os dados mudam. Medido lado a lado com a versão anterior (lotação cheia, qualidade média): 135 a 147 quadros por segundo na largada nas duas.
+- **12**: a partida simulada nas 6 fases salta os trechos iguais do relógio e enfraquece o chefe (2% da vida); o combate inteiro é medido pela régua de força.
 
 ## Travado
 
@@ -200,3 +205,4 @@ Etapa 12 em andamento.
 | 09 | 158 | 31027 | 0 | 85 s | 3,4 / 3,3 ms |
 | 10 | 161 | 32202 | 0 | 90 s | 3,7 / 3,0 ms |
 | 11 | 165 | 33291 | 0 | 99 s | 3,5 / 3,3 ms (mapa: ~300 quadros por segundo) |
+| 12 | 180 | 34059 | 0 | 151 s | 5,31 / 4,01 ms (120 zumbis; antes parte caía no vazio) |

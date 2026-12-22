@@ -39,8 +39,6 @@ var _equilibrio_valor := 0.0
 var _interacao: PanelContainer
 var _interacao_texto: Label
 var _dica: Label
-var _cartao: PanelContainer
-var _cartao_coluna: VBoxContainer
 var _conquistas: Control
 var _viatura: AvisoDeAreaProibida
 var _topo: VBoxContainer
@@ -109,7 +107,6 @@ void fragment() {
 	_montar_canto_direito()
 	_montar_centro()
 	_montar_baixo()
-	_montar_cartao()
 	var tutorial := CartaoDoTutorial.new()
 	add_child(tutorial)
 	_viatura = AvisoDeAreaProibida.new()
@@ -132,6 +129,7 @@ void fragment() {
 	add_child(avisos)
 	_conquistas = _lugar_na_direita(112.0)
 	_conquistas.name = "Conquistas"
+	perto.coluna_da_direita = _direita
 	_montar_lista()
 
 
@@ -301,19 +299,6 @@ func _montar_baixo() -> void:
 	_interacao.add_child(_interacao_texto)
 
 
-func _montar_cartao() -> void:
-	_cartao = PanelContainer.new()
-	_cartao.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	_cartao.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	TemaDaInterface.posicionar_no_centro(_cartao, Vector2(-270, 74), Vector2(540, 0))
-	_cartao.visible = false
-	_cartao.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_cartao)
-	_cartao_coluna = VBoxContainer.new()
-	_cartao_coluna.add_theme_constant_override("separation", 4)
-	_cartao.add_child(_cartao_coluna)
-
-
 func _montar_lista() -> void:
 	_guia = Control.new()
 	_guia.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -429,31 +414,8 @@ func _ao_escolher_melhoria(melhoria: DadosDaMelhoria, nivel_melhoria: int) -> vo
 	Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, melhoria.nome.to_upper(), {"melhoria": melhoria, "nivel": nivel_melhoria})
 
 
-func _ao_iniciar_fase(fase: DadosDaFase) -> void:
+func _ao_iniciar_fase(_fase: DadosDaFase) -> void:
 	(_nome_fase.get_node("Texto") as Label).text = Corrida.nome_da_fase_atual().to_upper()
-	_mostrar_cartao("PISTA BÔNUS" if Corrida.em_bonus() else fase.subtitulo.to_upper(), Corrida.nome_da_fase_atual())
-
-
-## Nome do lugar na entrada da fase: no alto, para o meio da tela ficar livre.
-func _mostrar_cartao(subtitulo: String, nome: String) -> void:
-	for filho in _cartao_coluna.get_children():
-		filho.queue_free()
-	var s := TemaDaInterface.rotulo_marcador(subtitulo, 18, Constantes.COR_VERDE_ACIDO, 5)
-	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_cartao_coluna.add_child(s)
-	var t := TemaDaInterface.titulo_pixo(nome, 54 if nome.length() < 16 else 42, Constantes.COR_PAPEL)
-	t.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_cartao_coluna.add_child(t)
-	_cartao.visible = true
-	_cartao.modulate.a = 0.0
-	_cartao.pivot_offset = Vector2(270, 50)
-	_cartao.scale = Vector2(1.15, 1.15)
-	var tween := create_tween()
-	tween.tween_property(_cartao, "modulate:a", 1.0, 0.3)
-	tween.parallel().tween_property(_cartao, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_interval(2.4)
-	tween.tween_property(_cartao, "modulate:a", 0.0, 0.5)
-	tween.tween_callback(func(): _cartao.visible = false)
 
 
 func _ao_surgir_chefe(chefe: Node, dados: DadosDoChefe) -> void:
@@ -474,7 +436,6 @@ func _ao_surgir_chefe(chefe: Node, dados: DadosDoChefe) -> void:
 	barra.escorridos = false
 	barra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	linha.add_child(barra)
-	_cartao.visible = false
 	_chefes_caixa.add_child(caixa)
 	_barras_chefes[chefe] = caixa
 	# Na luta com chefe a meta de pontos dá lugar às barras (o topo não invade o meio da tela).

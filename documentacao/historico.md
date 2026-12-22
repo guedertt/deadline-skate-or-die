@@ -2,6 +2,15 @@
 
 ## Versão 6.0.0 — em desenvolvimento (ramo `v6`)
 
+### Fases cheias e entrada da fase (etapa 12)
+- As seis fases foram **preenchidas**: 4 linhas de combo com nome, 2 atalhos só para quem desliza, lugares para entrar, o triplo de
+  coisas que quebram, acontecimentos, adereços próprios, cartazes da Glub e zumbis em situações. Nenhum ponto fica a mais de 3 s de
+  uma manobra (no Marco Zero eram 10,6% do chão).
+- Pista Velha e Marco Zero **encolheram**: de 200 para 172 e 175 m de lado.
+- O painel da entrada saiu: agora é um **passeio de câmera de 3 s** e o nome é um objeto do lugar. As metas foram para a pausa.
+- O portão do Sufoco só sobe em chão plano e longe de corrimão; o skatista larga sem árvore na frente.
+- Desempenho igual ao de antes, com a lotação cheia: sombra só nos zumbis de perto, mini planeta redesenhado só quando muda.
+
 ### Mapa da cidade novo (etapa 11)
 - A maquete virou um **mundo de ilhas** num mar de Glub Cola, para andar livre de skate, com ollie, grind e vãos; não dá para cair no mar.
 - As ligações novas **se montam na frente do jogador**; ilha fechada fica apagada e cinza.
