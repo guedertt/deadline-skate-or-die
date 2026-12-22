@@ -69,6 +69,14 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
   acrescente um roteiro com os passos que já existem (`cena`, `fase`, `esperar`, `foto`, `pressionar`,
   `apertar`, `metodo_menu`, `no`, `zumbis`, `melhorias_visuais`...).
 
+## Repositório (git)
+
+- GitHub **privado**: `https://github.com/oudbreno/deadline-skate-or-die`, ramo `main`.
+- Commits com mensagem em PT-BR. Faça commit/push quando o dono pedir (ou ao fechar uma versão que ele aprovou).
+- Fora do git (`.gitignore`): `.godot/` (cache, recriado com `--import`), `executavel/`, `fotos_qa/`.
+  O `.gitattributes` mantém LF (padrão do Godot) e marca os binários.
+- Ao clonar numa máquina nova: instale o Godot 4.8, rode `--import`, depois os testes.
+
 ## Mapa do código
 
 - **Arquitetura, autoloads, fluxo de cenas, pastas**: `documentacao/arquitetura.md`.
