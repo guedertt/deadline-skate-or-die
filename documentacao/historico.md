@@ -19,6 +19,15 @@
 - **Rostos novos** no jogo inteiro: nariz, maçãs, arcada e queixo facetados, feitio próprio para cada skatista, 10 expressões.
 - Retrato em moldura de tábua com quatro estágios de estrago, que a cura desfaz; vira para o lado do golpe, grita, sua.
 
+### Movimento: derrapada e corrimão (etapa 04)
+- **Ctrl no skate virou derrapada**: esquiva para o lado, para trás (meia-volta) e para a frente, no chão e no ar, com 2
+  cargas, marca de roda no chão e desvio perfeito em câmera lenta. Curva mais fechada em baixa velocidade.
+- **Corrimão refeito**: acelera, carrega e explode no pouso; o corpo pende e pede um toque para o lado contrário (saiu a barra
+  com zona verde e o martelar do L); linhas entre trilhos, gemas e latinhas em cima deles e zumbi agarrado para pular.
+- Melhorias novas: **Rastro de Borracha**, **Roda Reserva** e **Freada Brusca**.
+- Chefes: todo ataque dá para desviar. A chuva de destroços caía antes do fim do aviso e o desabamento acendia fogo junto
+  com o aviso; os dois foram corrigidos.
+
 ## Versão 5.0.0 — O caminho da latinha (dezembro de 2026)
 
 ### História e cutscenes

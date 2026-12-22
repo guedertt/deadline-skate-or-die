@@ -8,17 +8,25 @@ extends Node3D
 ## Nome exibido na interface ("Corrimão", "Borda", "Cano").
 @export var nome_superficie := "Corrimão"
 
-## Cada tipo complica o equilíbrio de um jeito (ver ControladorDoSkate._equilibrio_do_grind):
-##  - NORMAL: a zona verde do medidor encolhe quanto mais tempo você fica no trilho.
-##  - ENFERRUJADO: trava; é preciso martelar o botão de Grind (L) para não parar.
-##  - TORTO: a zona verde passeia de um lado para o outro.
+## Cada tipo complica o equilíbrio de um jeito (ver EquilibrioDoCorrimao):
+##  - NORMAL: o corpo pende de tempos em tempos, cada vez mais depressa.
+##  - ENFERRUJADO: pende mais vezes e solta lascas.
+##  - TORTO: às vezes pede dois toques seguidos.
 enum TipoDeTrilho { NORMAL, ENFERRUJADO, TORTO }
+
+## Cosseno mínimo entre dois trilhos da mesma linha (uns 32°).
+const ALINHAMENTO_DA_LINHA := 0.85
 
 const NOME_DO_TIPO := {TipoDeTrilho.NORMAL: "", TipoDeTrilho.ENFERRUJADO: "ENFERRUJADO", TipoDeTrilho.TORTO: "TORTO"}
 const COR_FERRUGEM := Color(0.62, 0.3, 0.12)
 const COR_TORTO := Color(0.85, 0.75, 0.2)
 
 @export var tipo_trilho: TipoDeTrilho = TipoDeTrilho.NORMAL
+
+## Linha: o trilho alinhado que o ollie alcança saindo pela ponta A ou pela ponta B (gravado pelo
+## cenário em ligar_linhas quando a pista fica pronta).
+var proximo_pela_a: Trilho
+var proximo_pela_b: Trilho
 
 var _a := Vector3.ZERO
 var _b := Vector3.ZERO
@@ -59,6 +67,42 @@ func _montar_marcas() -> void:
 	instancia.mesh = m.construir(Materiais.cenario())
 	instancia.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(instancia)
+
+
+## Próximo trilho da linha no sentido do movimento (1 = de A para B). Null se não houver.
+func seguinte(sentido: float) -> Trilho:
+	var proximo := proximo_pela_b if sentido > 0.0 else proximo_pela_a
+	return proximo if is_instance_valid(proximo) else null
+
+
+## Grava em cada trilho qual é o próximo da linha nos dois sentidos.
+static func ligar_linhas(trilhos: Array) -> void:
+	for trilho: Trilho in trilhos:
+		trilho.proximo_pela_a = trilho._procurar_seguinte(trilhos, trilho._a, -trilho.direcao())
+		trilho.proximo_pela_b = trilho._procurar_seguinte(trilhos, trilho._b, trilho.direcao())
+
+
+func _procurar_seguinte(trilhos: Array, ponta: Vector3, sentido: Vector3) -> Trilho:
+	var frente := FuncoesAuxiliares.achatar(sentido).normalized()
+	var melhor: Trilho = null
+	var menor := INF
+	for outro: Trilho in trilhos:
+		if outro == self or outro.comprimento() < 1.5:
+			continue
+		if absf(FuncoesAuxiliares.achatar(outro.direcao()).normalized().dot(frente)) < ALINHAMENTO_DA_LINHA:
+			continue
+		var perto := outro._a if ponta.distance_squared_to(outro._a) < ponta.distance_squared_to(outro._b) else outro._b
+		var ate := FuncoesAuxiliares.achatar(perto - ponta)
+		var ao_longo := ate.dot(frente)
+		var de_lado := (ate - frente * ao_longo).length()
+		var desnivel := perto.y - ponta.y
+		if ao_longo < 0.2 or ate.length() > Corrimao.DISTANCIA_DA_LINHA or de_lado > 1.2 + ao_longo * 0.5 or desnivel > 0.9 or desnivel < -3.0:
+			continue
+		var nota := ao_longo + de_lado * 2.0
+		if nota < menor:
+			menor = nota
+			melhor = outro
+	return melhor
 
 
 func nome_do_tipo() -> String:

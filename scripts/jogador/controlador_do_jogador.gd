@@ -24,6 +24,9 @@ const ALCANCE_INTERACAO := 2.6
 ## Poderes da corrida (v4) e passiva do personagem, criados em _ready.
 var poderes: SistemaDePoderes
 var passiva: PassivaDoPersonagem
+## O dash do skate e o que acontece em cima do trilho (criados em _ready).
+var derrapada: Derrapada
+var corrimao: Corrimao
 
 var dados_personagem: DadosDoPersonagem
 var atributos: AtributosDoJogador
@@ -62,6 +65,12 @@ func _ready() -> void:
 	poderes.name = "SistemaDePoderes"
 	add_child(poderes)
 	recalcular_atributos()
+	corrimao = Corrimao.new()
+	corrimao.name = "Corrimao"
+	add_child(corrimao)
+	derrapada = Derrapada.new()
+	derrapada.name = "Derrapada"
+	add_child(derrapada)
 	vida = Corrida.vida if Corrida.vida > 0.0 else atributos.vida_maxima
 	vida = min(vida, atributos.vida_maxima)
 	animacoes.configurar(self)
@@ -69,6 +78,10 @@ func _ready() -> void:
 	indicador.name = "IndicadorDeTrilho"
 	indicador.jogador = self
 	add_child(indicador)
+	var efeitos := EfeitosDoCorrimao.new()
+	efeitos.name = "EfeitosDoCorrimao"
+	efeitos.jogador = self
+	add_child(efeitos)
 	var visual_melhorias := VisualDasMelhorias.new()
 	visual_melhorias.name = "VisualDasMelhorias"
 	visual_melhorias.jogador = self
@@ -153,6 +166,11 @@ func piscando() -> bool:
 	return tempo < _invencivel_ate
 
 
+## No meio de uma esquiva (rolamento a pé ou derrapada).
+func esquivando() -> bool:
+	return tempo < _esquiva_ate
+
+
 ## Fica invencível por `segundos` sem piscar (esquiva).
 func esquivar(segundos: float) -> void:
 	_esquiva_ate = maxf(_esquiva_ate, tempo + segundos)
@@ -162,6 +180,8 @@ func receber_dano(quantidade: float, origem: Vector3 = Vector3.INF, ignorar_inve
 	if estado == Estado.MORTO or quantidade <= 0.0:
 		return false
 	if esta_invencivel() and not ignorar_invencibilidade:
+		if not piscando():
+			derrapada.ao_evitar_golpe(origem)
 		return false
 	if habilidades.tentar_bloquear(origem):
 		_invencivel_ate = tempo + 0.35

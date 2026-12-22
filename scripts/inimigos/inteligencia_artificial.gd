@@ -297,7 +297,7 @@ func _executar_ataque(jogador: Jogador, distancia: float) -> void:
 
 func _atacando(jogador: Jogador, _delta: float) -> void:
 	# Bote do corredor: avança em linha reta e machuca no contato.
-	if not _acertou_bote:
+	if not _acertou_bote and not jogador.corrimao.no_trilho():
 		var distancia := FuncoesAuxiliares.distancia_horizontal(jogador.global_position, inimigo.global_position)
 		if distancia < 1.1 + inimigo.raio_de_acerto():
 			_acertou_bote = true

@@ -14,7 +14,8 @@ var tempos_medidos: Dictionary = {}
 const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pontos_do_mundo", "_poderes_em_acao",
 	"_grind_e_queda", "_distribuicao_de_zumbis", "_visual_das_melhorias", "_queda_no_sufoco", "_morte_e_fim_de_jogo",
 	"_rolamento_e_interacao", "_todas_as_fases_carregam", "_mapa_da_corrida", "_bonus_grind", "_bonus_manobras", "_bonus_revanche", "_menus_da_partida",
-	"_menus_fora_da_partida", "_guia_de_comandos", "_hud_cheio", "_cutscenes_e_primeira_vez"]
+	"_menus_fora_da_partida", "_guia_de_comandos", "_hud_cheio", "_derrapada", "_corrimao", "_chefes_desviaveis",
+	"_chefes_desviaveis_enfurecidos", "_cutscenes_e_primeira_vez"]
 
 
 func executar(no_executor: Node, cenarios: Array = CENARIOS + ["_desempenho_com_horda"]) -> void:
@@ -363,32 +364,330 @@ func _grind_e_queda() -> void:
 	var pivo := jogador.animacoes.pivo_skate.position
 	verificar(pivo.distance_to(Vector3(0, AnimacoesDoJogador.ALTURA_PIVO_SKATE, 0)) < 0.25,
 		"Depois da queda, o shape volta para os pés (ficou em %s)" % str(pivo))
-	# v4: medidor de desequilíbrio e corrimão enferrujado.
-	var skate := jogador.skate
-	for tipo in [Trilho.TipoDeTrilho.NORMAL, Trilho.TipoDeTrilho.ENFERRUJADO]:
-		await _esperar(BancoDeDados.balanceamento().duracao_queda + 0.3)
-		jogador.global_position = meio + Vector3(0, 0.1, 0)
-		jogador.velocity = trilho.direcao() * 7.0
-		skate._recarga_grind = 0.0
-		var entrou := skate.iniciar_grind(BancoDeDados.manobra(&"fifty_fifty"))
-		verificar(entrou, "Encaixa no corrimão para testar o equilíbrio (%d)" % tipo)
-		if not entrou:
-			continue
-		var tipo_original := trilho.tipo_trilho
-		trilho.tipo_trilho = tipo
-		skate._tempo_na_continua = 3.0
-		if tipo == Trilho.TipoDeTrilho.NORMAL:
-			skate.equilibrio = 1.0
-			skate.desequilibrio = 0.97
-		else:
-			skate.embalo = 0.01
-		var caiu := skate._equilibrio_do_grind(0.1, 0.0, trilho)
-		trilho.tipo_trilho = tipo_original
-		verificar(caiu and skate.estado == ControladorDoSkate.EstadoSkate.CAIDO,
-			"Desequilíbrio cheio derruba do corrimão" if tipo == Trilho.TipoDeTrilho.NORMAL
-			else "Sem martelar o Grind, o corrimão enferrujado trava e derruba")
 	jogo.queue_free()
 	await _esperar(0.3)
+
+
+# --- Derrapada e corrimão (pista de ensaio, sem a fase) -------------------------------------------
+func _montar_ensaio() -> PistaDeEnsaio:
+	Corrimao.sortear_zumbis = false
+	var pista := PistaDeEnsaio.new()
+	raiz.add_child(pista)
+	pista.montar()
+	await pista.passos(10)
+	return pista
+
+
+func _desmontar_ensaio(pista: PistaDeEnsaio) -> void:
+	PistaDeEnsaio.soltar_teclas()
+	Corrimao.sortear_zumbis = true
+	Engine.time_scale = 1.0
+	pista.queue_free()
+	await raiz.get_tree().process_frame
+
+
+## Derrapa com as teclas de verdade e devolve [deslocamento, rapidez no fim, frente antes].
+func _derrapar_ensaio(pista: PistaDeEnsaio, tecla: String, rapidez: float) -> Array:
+	pista.colocar(Vector3.ZERO, 0.0, rapidez)
+	await pista.passos(3)
+	var j := pista.jogador
+	var antes := j.global_position
+	Input.action_press(tecla)
+	Input.action_press("frear")
+	await pista.passos(2)
+	verificar(j.derrapada.ativa, "Ctrl com %s derrapa no mesmo quadro" % tecla)
+	verificar(j.esta_invencivel(), "A derrapada começa invencível")
+	PistaDeEnsaio.soltar_teclas()
+	var passos := 2
+	while j.derrapada.ativa and passos < 60:
+		await pista.passos(1)
+		passos += 1
+	verificar(absi(passos - 17) <= 2, "A derrapada dura 0,28 s (%d quadros)" % passos)
+	verificar(not j.esta_invencivel(), "A invencibilidade acaba antes do fim")
+	return [j.global_position - antes, j.velocidade_horizontal()]
+
+
+func _derrapada() -> void:
+	_teste_atual = "integracao_derrapada"
+	var pista: PistaDeEnsaio = await _montar_ensaio()
+	var j := pista.jogador
+	var d := j.derrapada
+	# Direções (o skate anda para +Z; a direita é −X).
+	var r: Array = await _derrapar_ensaio(pista, "mover_direita", 10.0)
+	verificar_proximo(-r[0].x, 4.0, 0.4, "Derrapada de lado: uns 4 m para a direita")
+	verificar_proximo(r[1], 9.0, 0.5, "De lado mantém 90%% da velocidade")
+	verificar_proximo(j.rumo, 0.0, 0.1, "De lado o skate volta ao mesmo rumo")
+	r = await _derrapar_ensaio(pista, "mover_esquerda", 10.0)
+	verificar_proximo(r[0].x, 4.0, 0.4, "Para a esquerda também")
+	r = await _derrapar_ensaio(pista, "mover_tras", 10.0)
+	verificar(r[0].z < -1.5, "Para trás sai para o outro lado")
+	verificar_proximo(r[1], 8.0, 0.5, "Para trás mantém 80%% da velocidade")
+	verificar_proximo(absf(j.rumo), PI, 0.1, "O skate deu meia-volta")
+	r = await _derrapar_ensaio(pista, "mover_frente", 9.0)
+	verificar_proximo(r[0].z, 5.2, 0.6, "Para a frente: uns 5 m")
+	verificar_proximo(r[1], 10.35, 0.5, "Para a frente termina com 115%%")
+	r = await _derrapar_ensaio(pista, "mover_frente", 13.0)
+	verificar(r[1] < j.skate.velocidade_maxima() + 0.3, "O ganho para na velocidade máxima (%.1f)" % r[1])
+	for tecla in ["mover_direita", "mover_tras", "mover_frente"]:
+		r = await _derrapar_ensaio(pista, tecla, 0.0)
+		verificar(r[0].length() >= 2.9, "Parado, %s ainda anda 3 m (%.1f)" % [tecla, r[0].length()])
+	# Cargas.
+	pista.colocar(Vector3.ZERO, 0.0, 6.0)
+	verificar(d.tentar(Vector3.RIGHT), "Primeira carga")
+	verificar(not d.tentar(Vector3.LEFT), "Não derrapa no meio da derrapada")
+	await pista.passos(20)
+	verificar(d.tentar(Vector3.LEFT), "Segunda carga")
+	await pista.passos(20)
+	verificar_igual(d.cargas, 0, "Gastou as duas")
+	verificar(not d.tentar(Vector3.RIGHT), "Sem carga não derrapa")
+	j.manobras.manobra_concluida.emit(BancoDeDados.manobra(&"kickflip"))
+	verificar_igual(d.cargas, 1, "Concluir uma manobra devolve uma carga")
+	await pista.passos(60)
+	verificar_igual(d.cargas, 1, "A outra ainda não voltou em 1 s")
+	await pista.passos(65)
+	verificar_igual(d.cargas, 2, "Em 2 s volta mais uma")
+	Input.action_press("frear")
+	await pista.passos(2)
+	verificar(not d.ativa and d.cargas == 2, "Ctrl sem direção é só o freio")
+	Input.action_release("frear")
+	# Parede.
+	var parede := pista.caixa(Vector3(-2.0, 1.5, 0), Vector3(1.0, 3.0, 60.0))
+	r = await _derrapar_ensaio(pista, "mover_direita", 6.0)
+	verificar(j.global_position.x > -1.5 and r[0].x < -0.3, "A derrapada para na parede (x = %.2f)" % j.global_position.x)
+	parede.queue_free()
+	# No ar: uma por pulo, curta, sem cancelar a manobra.
+	pista.colocar(Vector3.ZERO, 0.0, 6.0)
+	await pista.passos(3)
+	j.skate.ollie()
+	j.manobras._iniciar_aerea(BancoDeDados.manobra(&"kickflip"))
+	var x := j.global_position.x
+	verificar(d.tentar(Vector3.LEFT), "Derrapa no ar")
+	verificar_igual(d.tipo, Derrapada.Tipo.AR, "No ar é o tipo curto")
+	await pista.passos(18)
+	verificar_proximo(x - j.global_position.x, 2.5, 0.35, "No ar anda 2,5 m")
+	verificar(j.manobras.manobra_atual != null, "A manobra continua no ar")
+	verificar(not d.tentar(Vector3.RIGHT), "Só uma por pulo")
+	verificar(absf(j.velocity.x) < 0.5, "O empurrão não vira velocidade de voo")
+	await pista.passos(40)
+	verificar(d.tentar(Vector3.RIGHT), "Depois de pousar, pode de novo")
+	# Desvio perfeito.
+	var reduzir := Configuracoes.reduzir_efeitos
+	Configuracoes.reduzir_efeitos = false
+	pista.colocar(Vector3.ZERO, 0.0, 8.0)
+	j.combos.registrar(BancoDeDados.manobra(&"ollie"))
+	d.tentar(Vector3.LEFT)
+	await pista.passos(3)
+	verificar(not j.receber_dano(20.0, Vector3(0, 0, 3)), "O golpe não acerta quem derrapou")
+	verificar_igual(j.combos.contagem, 2, "Desvio perfeito soma 1 no combo")
+	verificar(Engine.time_scale < 0.5, "O tempo desacelera")
+	j.receber_dano(20.0, Vector3(0, 0, 3))
+	verificar_igual(j.combos.contagem, 2, "No máximo um a cada 1,5 s")
+	verificar_proximo(d.usar_bonus(BancoDeDados.manobra(&"ollie")), 1.0, 0.001, "O ollie não gasta o bônus")
+	verificar_proximo(d.usar_bonus(BancoDeDados.manobra(&"kickflip")), 1.5, 0.001, "A próxima manobra causa +50%%")
+	verificar_proximo(d.usar_bonus(BancoDeDados.manobra(&"kickflip")), 1.0, 0.001, "Só a próxima")
+	await _esperar_real(0.6)
+	verificar_proximo(Engine.time_scale, 1.0, 0.001, "O tempo volta ao normal")
+	pista.colocar(Vector3.ZERO, 0.0, 8.0)
+	d.tentar(Vector3.LEFT)
+	await pista.passos(12)
+	verificar(not j.receber_dano(20.0, Vector3(0, 0, 3)) and not d.bonus_pronto, "Tarde demais: desvia, mas não é perfeito")
+	Configuracoes.reduzir_efeitos = true
+	pista.colocar(Vector3.ZERO, 0.0, 8.0)
+	d.tentar(Vector3.LEFT)
+	j.receber_dano(20.0, Vector3(0, 0, 3))
+	verificar(d.bonus_pronto and Engine.time_scale > 0.99, "Com Reduzir efeitos vale o bônus, sem câmera lenta")
+	Configuracoes.reduzir_efeitos = reduzir
+	# Melhorias.
+	Corrida.melhorias = {"roda_reserva": 2, "rastro_de_borracha": 1, "freada_brusca": 1}
+	j.recalcular_atributos()
+	verificar_igual(d.cargas_maximas(), 4, "Roda Reserva: +1 carga por nível")
+	pista.colocar(Vector3.ZERO, 0.0, 5.0)
+	var zumbi := pista.gerenciador.gerar(BancoDeDados.inimigo(&"tanque"), Vector3(-5.5, 0, 1.5))
+	await pista.passos(3)
+	var vida := zumbi.vida
+	d.tentar(Vector3.LEFT)
+	await pista.passos(24)
+	verificar(j.habilidades._zonas.size() >= 2, "Rastro de Borracha deixa fogo no caminho")
+	verificar(zumbi.vida < vida, "Freada Brusca acerta quem está perto do fim")
+	await _desmontar_ensaio(pista)
+
+
+func _esperar_real(segundos: float) -> void:
+	await raiz.get_tree().create_timer(segundos, true, false, true).timeout
+
+
+## Põe o skatista deslizando em `trilho` a partir de `parametro`, indo no sentido A → B.
+func _deslizar(pista: PistaDeEnsaio, trilho: Trilho, parametro: float, rapidez: float) -> void:
+	pista.colocar(trilho.ponto_em(parametro), FuncoesAuxiliares.rumo_da_direcao(trilho.direcao()), rapidez)
+	verificar(pista.jogador.skate.iniciar_grind(BancoDeDados.manobra(&"fifty_fifty"), trilho), "Encaixa no trilho do ensaio")
+
+
+## Anda no trilho respondendo certo a cada pendida, por até `quadros`.
+func _equilibrar(pista: PistaDeEnsaio, quadros: int) -> void:
+	var e := pista.jogador.corrimao.equilibrio
+	for i in quadros:
+		if not pista.jogador.corrimao.no_trilho():
+			break
+		# Solta só depois de firmar: o Godot entrega o toque no quadro seguinte ao aperto.
+		if e.pendendo != 0:
+			Input.action_press("mover_esquerda" if e.pendendo > 0 else "mover_direita")
+		else:
+			PistaDeEnsaio.soltar_teclas()
+		await pista.passos(1)
+	PistaDeEnsaio.soltar_teclas()
+
+
+func _corrimao() -> void:
+	_teste_atual = "integracao_corrimao"
+	var pista: PistaDeEnsaio = await _montar_ensaio()
+	var j := pista.jogador
+	var c := j.corrimao
+	j.passiva.segurar_queda()  # Gasta a Teimosia do Bode: aqui cair é cair.
+	var explosoes := []
+	c.explodiu.connect(func(carga: float): explosoes.append(carga))
+	var longo := pista.trilho(Vector3(0, 0.6, 0), Vector3(0, 0.6, 90))
+	# Turbina: sai mais rápido do que entrou, com carga.
+	_deslizar(pista, longo, 0.02, 8.0)
+	verificar(c.mult_do_pulso() < 1.05, "O pulso começa em 1×")
+	await _equilibrar(pista, 120)
+	verificar(c.no_trilho(), "Respondendo certo, continua no trilho")
+	verificar(j.velocidade_horizontal() > 10.0, "O corrimão acelera (%.1f m/s)" % j.velocidade_horizontal())
+	verificar(c.carga > 0.5, "Carrega com o tempo e com a reação perfeita (%.2f)" % c.carga)
+	verificar(c.mult_do_pulso() > 1.9, "O pulso cresce com a carga")
+	# Quem está em cima do trilho voa; quem está do lado não alcança.
+	var parado := pista.gerenciador.gerar(BancoDeDados.inimigo(&"comum"), j.global_position + Vector3(0, -0.6, 6.0))
+	parado.ia.set_physics_process(false)
+	await _equilibrar(pista, 50)
+	verificar(parado.vida < parado.vida_maxima, "Zumbi em cima do trilho leva dano e voa")
+	var vida := j.vida
+	var vizinho := pista.gerenciador.gerar(BancoDeDados.inimigo(&"comum"), j.global_position + Vector3(0.8, -0.6, 0.0))
+	vizinho.rumo = -PI * 0.5
+	SistemaDeAtaque.golpe_corpo_a_corpo(vizinho, j, 3.0)
+	verificar_proximo(j.vida, vida, 0.01, "Zumbi comum não alcança quem está no trilho")
+	# Explosão ao sair.
+	var alvo := pista.gerenciador.gerar(BancoDeDados.inimigo(&"tanque"), j.global_position + Vector3(4.5, -0.6, 3.0))
+	await pista.passos(2)
+	var antes := alvo.vida
+	j.manobras._pressionou_pulo()
+	verificar(explosoes.size() == 1 and explosoes[0] > 0.5, "Pular do trilho solta a explosão da carga")
+	verificar(alvo.vida < antes, "A explosão acerta quem está a 5 m")
+	verificar(c.carga == 0.0, "A carga foi gasta")
+	await pista.passos(70)
+	# Tropeços: dois seguidos derrubam e a carga se perde.
+	explosoes.clear()
+	_deslizar(pista, longo, 0.02, 8.0)
+	c.carga = 0.8
+	c.equilibrio.pender(1)
+	Input.action_press("mover_direita")
+	await pista.passos(2)
+	verificar(c.no_trilho() and c.equilibrio.tropecos == 1, "Lado errado: um tropeço")
+	c.equilibrio.pender(-1)
+	await pista.passos(45)
+	verificar(j.skate.estado == ControladorDoSkate.EstadoSkate.CAIDO, "Tecla segurada não conta: segundo tropeço derruba")
+	verificar(explosoes.is_empty() and c.carga == 0.0, "Cair perde a carga, sem explosão")
+	PistaDeEnsaio.soltar_teclas()
+	await pista.passos(70)
+	# Perfeito: impulso e carga.
+	_deslizar(pista, longo, 0.02, 8.0)
+	await pista.passos(2)
+	c.equilibrio.pender(1)
+	var rapidez := j.velocidade_horizontal()
+	var carga := c.carga
+	Input.action_press("mover_esquerda")
+	await pista.passos(2)
+	PistaDeEnsaio.soltar_teclas()
+	verificar(j.velocidade_horizontal() > rapidez + 0.8 and c.carga > carga + 0.09, "Reação perfeita dá impulso e carga")
+	# Linha: o ollie encaixa no próximo trilho e a carga continua.
+	var a := pista.trilho(Vector3(40, 0.6, 0), Vector3(40, 0.6, 14))
+	var b := pista.trilho(Vector3(40.8, 0.9, 19), Vector3(40.8, 0.9, 40))
+	Trilho.ligar_linhas([longo, a, b])
+	explosoes.clear()
+	_deslizar(pista, a, 0.6, 9.0)
+	c.carga = 0.5
+	await pista.passos(12)
+	j.manobras._pressionou_pulo()
+	verificar(c.alvo == b, "O ollie mira o próximo trilho da linha")
+	await _ate(pista, func(): return c.no_trilho(), 70)
+	verificar(c.no_trilho() and j.skate.trilho_atual == b, "Cai no segundo trilho")
+	verificar(c.carga >= 0.5 and explosoes.is_empty(), "A carga atravessa o pulo")
+	verificar_igual(c.trilhos_na_linha, 2, "Conta dois trilhos na linha")
+	# Zumbi agarrado: por cima rende bônus e não encerra.
+	_deslizar(pista, longo, 0.05, 9.0)
+	c.carga = 0.3
+	verificar(c.agarrar_zumbi(longo, j.skate._parametro_grind, 1.0, 9.0), "Um zumbi se agarra ao trilho à frente")
+	var zumbi := c.obstaculo
+	await _ate(pista, func(): return zumbi.parametro * 90.0 - j.global_position.z < 3.2, 90)
+	j.manobras._pressionou_pulo()
+	await _ate(pista, func(): return c.no_trilho(), 70)
+	verificar(c.no_trilho() and j.skate.trilho_atual == longo, "Volta ao mesmo trilho por cima do zumbi")
+	verificar("Por Cima" in j.combos.nomes_no_combo and not zumbi.agarrado, "Pular o zumbi rende bônus")
+	verificar(c.carga > 0.3 and c.equilibrio.tropecos == 0, "A linha segue com a carga")
+	c.agarrar_zumbi(longo, j.skate._parametro_grind, 1.0, 9.0)
+	zumbi = c.obstaculo
+	c.equilibrio._proxima = 9.0
+	await _ate(pista, func(): return not zumbi.agarrado, 120)
+	verificar_igual(c.equilibrio.tropecos, 1, "Encostar no zumbi é um tropeço")
+	# Itens em cima dos trilhos: só deslizando.
+	var recompensas := SistemaDeRecompensas.new()
+	pista.add_child(recompensas)
+	recompensas.configurar(j, null, null)
+	var itens := ItensDosTrilhos.new()
+	itens.jogador = j
+	itens.recompensas = recompensas
+	pista.add_child(itens)
+	itens.set_physics_process(false)
+	pista.colocar(Vector3(40, 0, 7), 0.0, 0.0)
+	itens.atualizar(1.0)
+	var no_a: Array = itens._fileiras[a]["itens"]
+	verificar(no_a.size() >= 5, "Trilho comprido ganha uma fileira de itens")
+	await pista.passos(40)
+	verificar(no_a.filter(func(i): return i.get("coletado", false)).is_empty(), "Do chão não dá para pegar")
+	_deslizar(pista, a, 0.05, 9.0)
+	await _equilibrar(pista, 70)
+	verificar(not no_a.filter(func(i): return i.get("coletado", false)).is_empty(), "Deslizando, pega")
+	await _desmontar_ensaio(pista)
+
+
+func _ate(pista: PistaDeEnsaio, condicao: Callable, quadros: int) -> void:
+	for i in quadros:
+		if condicao.call():
+			return
+		await pista.passos(1)
+
+
+## Todo ataque de chefe tem uma derrapada que tira ileso quem estava parado no pior ponto.
+func _chefes_desviaveis() -> void:
+	_teste_atual = "integracao_chefes_desviaveis"
+	await _ensaiar_ataques(false, 1)
+
+
+## Enfurecido (rajadas maiores, ondas em dobro), com as duas cargas.
+func _chefes_desviaveis_enfurecidos() -> void:
+	_teste_atual = "integracao_chefes_enfurecidos"
+	await _ensaiar_ataques(true, 2)
+
+
+func _ensaiar_ataques(fase2: bool, cargas: int) -> void:
+	seed(4)
+	var reduzir := Configuracoes.reduzir_efeitos
+	var automatica := Configuracoes.camera_automatica
+	Configuracoes.reduzir_efeitos = true
+	Configuracoes.camera_automatica = false
+	var pista: PistaDeEnsaio = await _montar_ensaio()
+	pista.acelerar(EnsaioDeChefe.VEZES)
+	var ensaio := EnsaioDeChefe.new(pista)
+	for ataque: String in AtaquesDeChefes.NOMES:
+		var r: Dictionary = await ensaio.procurar(ataque, fase2, cargas)
+		if ataque == "invocar":
+			verificar(not r["acerta"], "Invocar não fere direto")
+			continue
+		verificar(r["acerta"], "%s deveria acertar quem fica parado no pior ponto" % ataque)
+		verificar(not (r["saida"] as Array).is_empty(), "%s: nenhuma derrapada tira o skatista ileso (%d tentativas)" % [ataque, r["tentativas"]])
+		print("    %-20s golpe em %.2f s, saída %s (%d ensaios)" % [ataque, r["momento"], str(r["saida"]), r["tentativas"]])
+	pista.velocidade_normal()
+	Configuracoes.reduzir_efeitos = reduzir
+	Configuracoes.camera_automatica = automatica
+	await _desmontar_ensaio(pista)
 
 
 ## Melhorias mudam o visual: cada uma ganha uma peça no corpo ou no skate (que acompanha o

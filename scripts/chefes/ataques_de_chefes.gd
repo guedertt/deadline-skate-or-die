@@ -76,6 +76,10 @@ static func _criar_poca(arvore: SceneTree, ponto: Vector3, dps: float) -> void:
 	Audio.tocar_em("cuspe", ponto, -4.0, 0.2)
 
 
+static func _criar_fogo(arvore: SceneTree, ponto: Vector3, dps: float) -> void:
+	ZonaDePerigo.criar(arvore, ponto, 2.0, dps, 4.0, "fogo")
+
+
 # =============================================================================================
 class Ataque:
 	extends RefCounted
@@ -488,6 +492,9 @@ class Invocar:
 class ChuvaDeDestrocos:
 	extends Ataque
 	const DURACAO := 2.6
+	const AVISO := 1.1
+	const QUEDA := 20.0
+	const RAIO := 1.7
 	var proximo := 0.0
 	var contagem := 0
 
@@ -505,15 +512,16 @@ class ChuvaDeDestrocos:
 				var j := jogador()
 				var base := pos_jogador()
 				if j and contagem % 3 == 1:
-					base += FuncoesAuxiliares.achatar(j.velocity) * 0.9
+					# Mira só parte do caminho: quem derrapa e segue andando sai da marca.
+					base += FuncoesAuxiliares.achatar(j.velocity) * 0.45
 				else:
 					base += Vector3(randf_range(-7, 7), 0, randf_range(-7, 7))
 				var g := gerenciador()
 				if g:
 					base = g.ponto_navegavel(base)
-					EfeitosVisuais.telegrafo_circulo(base, 1.9, 0.9, Color(1.0, 0.3, 0.05, 0.8))
-					g.disparar_projetil(base + Vector3(0, 18, 0), Vector3.DOWN, 20.0, chefe.dano_de_ataque(0.6), 30.0,
-						Color(0.55, 0.45, 0.35), 0.0, 1.9, 2.4)
+					EfeitosVisuais.telegrafo_circulo(base, RAIO, AVISO, Color(1.0, 0.3, 0.05, 0.8))
+					g.disparar_projetil(base + Vector3(0, QUEDA * AVISO, 0), Vector3.DOWN, QUEDA, chefe.dano_de_ataque(0.6), 30.0,
+						Color(0.55, 0.45, 0.35), 0.0, RAIO, 2.4)
 			return false
 		chefe.pose_ataque = {}
 		return tempo > DURACAO + 1.0
@@ -733,6 +741,8 @@ class BarrisRadioativos:
 class Desabamento:
 	extends Ataque
 	const DURACAO := 2.2
+	const AVISO := 1.1
+	const QUEDA := 18.0
 	var proximo := 0.0
 
 	func iniciar() -> void:
@@ -750,10 +760,12 @@ class Desabamento:
 				var base := pos_jogador() + Vector3(randf_range(-6, 6), 0, randf_range(-6, 6))
 				if g:
 					base = g.ponto_navegavel(base)
-					EfeitosVisuais.telegrafo_circulo(base, 2.4, 1.0, Color(1.0, 0.35, 0.05, 0.85))
-					g.disparar_projetil(base + Vector3(0, 18, 0), Vector3.DOWN, 18.0, chefe.dano_de_ataque(0.7), 30.0,
+					EfeitosVisuais.telegrafo_circulo(base, 2.4, AVISO, Color(1.0, 0.35, 0.05, 0.85))
+					g.disparar_projetil(base + Vector3(0, QUEDA * AVISO, 0), Vector3.DOWN, QUEDA, chefe.dano_de_ataque(0.7), 30.0,
 						Color(0.35, 0.3, 0.28), 0.0, 2.4, 3.0)
-					ZonaDePerigo.criar(arvore(), base, 2.0, chefe.dano_de_ataque(0.15), 4.0, "fogo")
+					# O fogo só começa quando o entulho cai (antes acendia junto com o aviso).
+					var a := arvore()
+					a.create_timer(AVISO, false).timeout.connect(AtaquesDeChefes._criar_fogo.bind(a, base, chefe.dano_de_ataque(0.15)))
 			return false
 		chefe.pose_ataque = {}
 		return tempo > DURACAO + 0.8

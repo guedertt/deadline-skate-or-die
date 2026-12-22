@@ -36,9 +36,6 @@ var perto: PertoDoSkatista
 var vez: AdesivoDaManobraDaVez
 var _equilibrio: Control
 var _equilibrio_valor := 0.0
-## Medidor do corrimão: [centro, largura, desequilíbrio, embalo, tipo] (vazio no manual).
-var _medidor_grind: Array = []
-var _equilibrio_tipo := ""
 var _interacao: PanelContainer
 var _interacao_texto: Label
 var _dica: Label
@@ -81,8 +78,6 @@ func _conectar() -> void:
 	Eventos.fase_iniciada.connect(_ao_iniciar_fase)
 	Eventos.chefe_surgiu.connect(_ao_surgir_chefe)
 	Eventos.equilibrio_alterado.connect(_ao_alterar_equilibrio)
-	Eventos.medidor_de_grind.connect(func(centro, largura, deseq, embalo, tipo):
-		_medidor_grind = [centro, largura, deseq, embalo, tipo])
 	Eventos.interacao_disponivel.connect(_ao_interacao)
 	Eventos.melhoria_escolhida.connect(_ao_escolher_melhoria)
 	Eventos.golpe_executado.connect(_ao_golpe)
@@ -263,7 +258,7 @@ func _montar_centro() -> void:
 	_hits_nome = TemaDaInterface.rotulo_pixo("", 28, Constantes.COR_PAPEL, 8)
 	_hits.add_child(_hits_nome)
 
-	# Equilíbrio (grind/manual), acima da cabeça do skatista.
+	# Equilíbrio do manual (no corrimão quem mostra é o boneco), acima da cabeça do skatista.
 	_equilibrio = Control.new()
 	_equilibrio.set_anchors_preset(Control.PRESET_CENTER)
 	TemaDaInterface.posicionar_no_centro(_equilibrio, Vector2(-170, -130), Vector2(340, 50))
@@ -507,12 +502,10 @@ func _ao_golpe(golpe: DadosDoGolpe, _acertos: int, sequencia: int) -> void:
 
 
 func _ao_alterar_equilibrio(valor: float, ativo: bool, tipo: String) -> void:
-	_equilibrio.visible = ativo
-	if not ativo:
-		_medidor_grind = []
+	_equilibrio.visible = ativo and tipo == "manual"
+	if not _equilibrio.visible:
 		return
 	_equilibrio_valor = clampf(valor, -1.0, 1.0)
-	_equilibrio_tipo = tipo
 	_equilibrio.queue_redraw()
 
 
@@ -524,30 +517,8 @@ func _desenhar_equilibrio() -> void:
 		return PackedVector2Array([Vector2(x0 + 6, y0), Vector2(x1 + 6, y0), Vector2(x1, y1), Vector2(x0, y1)])
 	_equilibrio.draw_colored_polygon(inclinado.call(-3, largura + 3, y - 3, y + altura + 3), Constantes.COR_PRETO)
 	_equilibrio.draw_colored_polygon(inclinado.call(0, largura, y, y + altura), Constantes.COR_VERMELHO)
-	var grind := _equilibrio_tipo == "grind" and _medidor_grind.size() == 5
-	if grind:
-		# Zona verde do corrimão (encolhe ou passeia) e, embaixo, o desequilíbrio que derruba.
-		var centro: float = _medidor_grind[0]
-		var meia: float = _medidor_grind[1]
-		var x0 := largura * 0.5 + clampf(centro - meia, -1.0, 1.0) * largura * 0.5
-		var x1 := largura * 0.5 + clampf(centro + meia, -1.0, 1.0) * largura * 0.5
-		_equilibrio.draw_colored_polygon(inclinado.call(x0, x1, y, y + altura), Constantes.COR_VERDE_ACIDO)
-		var deseq: float = clampf(_medidor_grind[2], 0.0, 1.0)
-		var yb := y + altura + 7.0
-		_equilibrio.draw_rect(Rect2(-2, yb - 2, largura + 4, 10), Constantes.COR_PRETO)
-		if deseq > 0.0:
-			var cor_d := Constantes.COR_AMARELO.lerp(Constantes.COR_VERMELHO, deseq)
-			if deseq > 0.7 and int(Time.get_ticks_msec() / 90) % 2 == 0:
-				cor_d = Constantes.COR_PAPEL
-			_equilibrio.draw_rect(Rect2(0, yb, largura * deseq, 6), cor_d)
-		if int(_medidor_grind[4]) == Trilho.TipoDeTrilho.ENFERRUJADO:
-			var embalo: float = clampf(_medidor_grind[3], 0.0, 1.0)
-			var ye := yb + 10.0
-			_equilibrio.draw_rect(Rect2(-2, ye - 2, largura + 4, 10), Constantes.COR_PRETO)
-			_equilibrio.draw_rect(Rect2(0, ye, largura * embalo, 6), Trilho.COR_FERRUGEM.lightened(0.25))
-	else:
-		_equilibrio.draw_colored_polygon(inclinado.call(largura * 0.22, largura * 0.78, y, y + altura), Constantes.COR_CONCRETO_CLARO)
-		_equilibrio.draw_colored_polygon(inclinado.call(largura * 0.35, largura * 0.65, y, y + altura), Constantes.COR_VERDE_ACIDO)
+	_equilibrio.draw_colored_polygon(inclinado.call(largura * 0.22, largura * 0.78, y, y + altura), Constantes.COR_CONCRETO_CLARO)
+	_equilibrio.draw_colored_polygon(inclinado.call(largura * 0.35, largura * 0.65, y, y + altura), Constantes.COR_VERDE_ACIDO)
 	var x := largura * 0.5 + _equilibrio_valor * largura * 0.5
 	_equilibrio.draw_rect(Rect2(x - 5, y - 9, 10, altura + 18), Constantes.COR_PRETO)
 	_equilibrio.draw_rect(Rect2(x - 2.5, y - 6.5, 5, altura + 13), Constantes.COR_PAPEL)

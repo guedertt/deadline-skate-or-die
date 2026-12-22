@@ -7,6 +7,7 @@ extends Node
 ##  - turbo (Nitro Punk): combos de 4+ manobras dão turbo de velocidade e atropelo triplo.
 ##  - giro_mortal: manobras com giro ≥ 360° criam um anel de lâminas giratórias.
 ##  - escudo (Escudo de Bueiro): bloqueia um golpe periodicamente.
+##  - rastro_de_borracha, roda_reserva e freada_brusca mudam a derrapada (ver Derrapada).
 
 @onready var jogador: Jogador = get_parent()
 
@@ -239,6 +240,19 @@ func _atualizar_laminas(delta: float) -> void:
 		_acertos_laminas.clear()
 
 
+# --- Números da derrapada (usados também nas descrições) -----------------------------------------
+static func fogo_da_borracha(n: int) -> float:
+	return 8.0 + 4.0 * n
+
+
+static func dano_da_freada(n: int) -> float:
+	return 24.0 + 14.0 * n
+
+
+static func raio_da_freada(n: int) -> float:
+	return 3.6 + 0.4 * n
+
+
 # --- Descrições para a interface ----------------------------------------------------------------
 static func descrever(habilidade: String, n: int) -> String:
 	match habilidade:
@@ -254,4 +268,10 @@ static func descrever(habilidade: String, n: int) -> String:
 			return "Manobras com giro ≥ 360°: anel de lâminas por %.1f s (%d de dano por acerto)." % [2.0 + 0.2 * n, 10 + 8 * n]
 		"escudo":
 			return "Bloqueia um golpe a cada %d s e empurra os zumbis próximos." % [int(max(14 - 2 * n, 5))]
+		"rastro_de_borracha":
+			return "A derrapada deixa um rastro de fogo no chão: %d/s por 2,4 s." % int(fogo_da_borracha(n))
+		"roda_reserva":
+			return "+%d carga%s de derrapada." % [n, "" if n == 1 else "s"]
+		"freada_brusca":
+			return "No fim da derrapada, uma onda de %d de dano em %s m empurra os zumbis." % [int(dano_da_freada(n)), ("%.1f" % raio_da_freada(n)).replace(".", ",")]
 	return SistemaDePoderes.descrever(habilidade, n)

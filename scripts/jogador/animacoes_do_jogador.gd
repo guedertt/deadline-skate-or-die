@@ -184,7 +184,11 @@ func _pose_skate(delta: float) -> Dictionary:
 	_suavidade_pose = SUAVIDADE
 	match skate.estado:
 		ControladorDoSkate.EstadoSkate.ROLANDO:
-			if skate.derrapando:
+			if jogador.derrapada.ativa:
+				alvo_giro = _pose_do_dash(pose)
+				alvo_pivo_rot.x = _empinada_do_dash()
+				_ciclo = 0.0
+			elif skate.derrapando:
 				alvo_giro = _pose_derrapagem(pose, skate)
 			elif skate.empurrando:
 				_pose_remada(pose, delta, velocidade)
@@ -197,6 +201,9 @@ func _pose_skate(delta: float) -> Dictionary:
 				var normal := visual.global_basis.inverse() * jogador.get_floor_normal()
 				alvo_inclinacao.x = atan2(normal.z, normal.y)
 				alvo_inclinacao.z += -atan2(normal.x, normal.y)
+			if jogador.derrapada.ativa and jogador.derrapada.tipo == Derrapada.Tipo.LADO:
+				# Corpo jogado para trás, contra o deslize.
+				alvo_inclinacao.z -= jogador.derrapada.sinal * 0.5
 		ControladorDoSkate.EstadoSkate.NO_AR:
 			# Pernas encolhidas com os pés colados no shape, que sobe junto.
 			_pes_no_shape(pose, 0.72)
@@ -235,7 +242,6 @@ func _pose_skate(delta: float) -> Dictionary:
 			pose["braco_e"] = Vector3(0, 0, 75)
 			pose["braco_d"] = Vector3(0, 0, -75)
 			pose["tronco"] = Vector3(12, 0, 0)
-			alvo_inclinacao.z = skate.equilibrio * 0.35
 			var estilo := skate.manobra_continua.pose if skate.manobra_continua else "grind_50"
 			match estilo:
 				"grind_lateral":
@@ -250,6 +256,7 @@ func _pose_skate(delta: float) -> Dictionary:
 				"grind_dark":
 					alvo_pivo_rot.z = PI
 					alvo_pivo_pos.y += 0.16
+			alvo_inclinacao.z = _pender_no_trilho(pose, estilo == "grind_lateral")
 			rastro.emitting = true
 			rastro.color = Color(1.0, 0.75, 0.3)
 		ControladorDoSkate.EstadoSkate.MANUAL:
@@ -270,10 +277,11 @@ func _pose_skate(delta: float) -> Dictionary:
 	if skate.mult_turbo > 1.0:
 		rastro.emitting = true
 		rastro.color = Color(1.0, 0.5, 0.1)
-	var fator := 1.0 - exp(-16.0 * delta)
+	var rapido := jogador.derrapada.ativa or skate.estado == ControladorDoSkate.EstadoSkate.GRIND
+	var fator := 1.0 - exp(-(28.0 if jogador.derrapada.ativa else 16.0) * delta)
 	pivo_skate.rotation = pivo_skate.rotation.lerp(alvo_pivo_rot, fator)
 	pivo_skate.position = pivo_skate.position.lerp(alvo_pivo_pos, fator)
-	inclinacao.rotation = inclinacao.rotation.lerp(alvo_inclinacao, 1.0 - exp(-8.0 * delta))
+	inclinacao.rotation = inclinacao.rotation.lerp(alvo_inclinacao, 1.0 - exp(-(20.0 if rapido else 8.0) * delta))
 	giro_corpo.rotation.y = lerp_angle(giro_corpo.rotation.y, alvo_giro, fator)
 	_queda = move_toward(_queda, alvo_queda, delta * 4.0)
 	giro_corpo.rotation.x = -_queda * deg_to_rad(70.0)
@@ -352,6 +360,74 @@ func _pose_derrapagem(pose: Dictionary, skate: ControladorDoSkate) -> float:
 	pose["braco_e"] = Vector3(-20, 0, 62)
 	pose["braco_d"] = Vector3(-20, 0, -62)
 	return deg_to_rad(72.0) * sinal
+
+
+## Derrapada (Derrapada): cada direção tem a sua silhueta. Devolve o giro do conjunto (corpo + shape).
+func _pose_do_dash(pose: Dictionary) -> float:
+	var d := jogador.derrapada
+	var p := d.progresso()
+	match d.tipo:
+		Derrapada.Tipo.LADO:
+			# Shape atravessado em relação ao caminho; braços abertos segurando o deslize.
+			_pes_no_shape(pose, 0.6)
+			var frontal := d.sinal < 0.0
+			pose["tronco"] = Vector3(-24.0 if frontal else 38.0, 0, 0)
+			pose["cabeca"] = Vector3(0, -30.0, 0)
+			pose["braco_e"] = Vector3(-35, 0, 95)
+			pose["braco_d"] = Vector3(-10, 0, -80)
+			pose["antebraco_e"] = Vector3(-15, 0, 0)
+			var ao_lado := rad_to_deg(atan2(d.distancia() / 0.28, maxf(jogador.velocidade_horizontal() * 0.6, 0.1)))
+			return deg_to_rad(maxf(100.0 - ao_lado, 28.0)) * d.sinal * sin(minf(p * 1.6, 1.0) * PI * 0.5)
+		Derrapada.Tipo.TRAS:
+			# Agachado na rabeta, nariz no ar, braços puxando o giro.
+			_pes_no_shape(pose, 0.55)
+			pose["tronco"] = Vector3(18, 45.0 * (1.0 - p), 0)
+			pose["cabeca"] = Vector3(0, -60, 0)
+			pose["braco_e"] = Vector3(-60, 0, 70)
+			pose["braco_d"] = Vector3(30, 0, -85)
+			return PI * (1.0 - smoothstep(0.0, 0.75, p))
+	# Frente: passada longa e baixa, corpo quase deitado.
+	_suavidade_pose = SUAVIDADE_IK
+	_rot_raiz = deg_to_rad(18.0)
+	var tornozelo := _altura_tornozelo()
+	var s := smoothstep(0.0, 0.7, p)
+	pose["quadril_pos"] = _quadril_na_altura(tornozelo + _comprimento_perna() * 0.72)
+	_alcancar(pose, "r", Vector3(-0.03, TOPO_DO_SHAPE + tornozelo, 0.19))
+	_alcancar(pose, "l", Vector3(0.24, tornozelo + maxf(p - 0.7, 0.0) * 0.5, lerpf(0.15, -0.62, s)))
+	pose["tronco"] = Vector3(48.0, lerpf(14.0, -14.0, s), 0)
+	pose["cabeca"] = Vector3(-34, -14, 0)
+	pose["braco_e"] = Vector3(lerpf(-70.0, 60.0, s), 0, 14)
+	pose["braco_d"] = Vector3(lerpf(60.0, -70.0, s), 0, -14)
+	pose["antebraco_e"] = Vector3(-55, 0, 0)
+	pose["antebraco_d"] = Vector3(-55, 0, 0)
+	return 0.0
+
+
+## Nariz levantado no giro de 180° (roda na rabeta) e na arrancada para a frente.
+func _empinada_do_dash() -> float:
+	var arco := sin(jogador.derrapada.progresso() * PI)
+	match jogador.derrapada.tipo:
+		Derrapada.Tipo.TRAS: return deg_to_rad(-24.0) * arco
+		Derrapada.Tipo.FRENTE: return deg_to_rad(-8.0) * arco
+	return 0.0
+
+
+## No corrimão o boneco mostra o equilíbrio: o tronco cai para o lado e os braços giram feito hélice.
+## Devolve quanto o conjunto inteiro (shape junto) pende.
+func _pender_no_trilho(pose: Dictionary, de_frente: bool) -> float:
+	var pende := jogador.corrimao.inclinacao
+	var forca := absf(pende)
+	if de_frente:
+		pose["tronco"] = pose["tronco"] + Vector3(0, 0, pende * 26.0)
+	else:
+		# De lado no shape: a direita de quem anda é a nuca do boneco.
+		pose["tronco"] = pose["tronco"] + Vector3(-pende * 34.0, 0, 0)
+	if forca > 0.15:
+		var volta := _tempo * 17.0
+		pose["braco_e"] = Vector3(sin(volta) * 75.0 * forca, 0, 85.0 + cos(volta) * 45.0 * forca)
+		pose["braco_d"] = Vector3(sin(volta + 2.2) * 75.0 * forca, 0, -85.0 - cos(volta + 2.2) * 45.0 * forca)
+		pose["cabeca"] = pose["cabeca"] + Vector3(0, 0, pende * -14.0)
+	return pende * 0.42
 
 
 ## Prende os dois pés ao tampo do shape no espaço do PivoSkate (acompanha giros, inclinações e o
@@ -579,6 +655,10 @@ func segurar_shape(ativo: bool) -> void:
 
 func ao_ollie() -> void:
 	_squash = -0.4
+
+
+func ao_derrapar(tipo: Derrapada.Tipo) -> void:
+	_squash = -0.25 if tipo == Derrapada.Tipo.AR else 0.7
 
 
 func ao_aterrissar(tempo_no_ar: float) -> void:

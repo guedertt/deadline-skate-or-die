@@ -188,6 +188,13 @@ func _initialize() -> void:
 				["derrubar", 11.0], ["quadro"], ["esperar", 0.1], ["quadro"], ["esperar", 0.1], ["quadro"],
 				["esperar", 0.15], ["quadro"], ["esperar", 0.15], ["quadro"], ["esperar", 0.2], ["quadro"],
 				["esperar", 0.2], ["quadro"], ["esperar", 0.25], ["quadro"], ["esperar", 0.3], ["quadro"], ["folha", "queda"], ["sair"]]
+		"derrapadas":
+			passos = [["fase", 0], ["esperar", 2.5], ["sem_ondas"], ["derrapada_quadros", "direita"], ["folha", "derrapada_direita"],
+				["derrapada_quadros", "tras"], ["folha", "derrapada_tras"], ["derrapada_quadros", "frente"], ["folha", "derrapada_frente"], ["sair"]]
+		"linha":
+			passos = [["fase", int(OS.get_environment("FASE"))], ["esperar", 2.5], ["sem_ondas"], ["linha_quadros"], ["folha", "linha"], ["sair"]]
+		"zumbi_no_trilho":
+			passos = [["fase", 0], ["esperar", 2.5], ["sem_ondas"], ["zumbi_no_trilho"], ["folha", "zumbi_no_trilho"], ["sair"]]
 		"grind":
 			passos = [["fase", 0], ["esperar", 5.5], ["perto_do_trilho", "chao"], ["esperar", 0.8], ["foto", "grind_indicador"],
 				["perto_do_trilho", "ar"], ["esperar", 0.25], ["foto", "grind_auto"], ["sair"]]
@@ -238,6 +245,9 @@ func _initialize() -> void:
 			passos = [["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["descer"], ["melhorias_visuais", ["poder_berro_do_bode", "poder_spray_toxico", "poder_corrente", "poder_latas_bomba", "poder_trilha_de_gasolina",
 				"poder_boombox", "poder_rojao", "poder_ratazanas", "poder_camera_lenta", "poder_cachorro_punk", "poder_shape_bumerangue", "fusao_nuvem_quimica"]],
 				["esperar", 1.0], ["retrato_frente"], ["esperar", 0.3], ["foto", "pecas_frente"], ["retrato_costas"], ["esperar", 0.3], ["foto", "pecas_costas"], ["sair"]]
+		"pecas_derrapada":
+			passos = [["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["melhorias_visuais", ["rastro_de_borracha", "roda_reserva", "freada_brusca"]], ["esperar", 1.6],
+				["orbita", 30, 1.1, 2.0, 0.8], ["foto", "pd_frente"], ["orbita", 150, 0.5, 1.3, 0.2], ["foto", "pd_rabeta"], ["sair"]]
 		"mapa":
 			passos = [["mapa_estado"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 1.2], ["foto", "mapa_1"], ["esperar", 2.8], ["foto", "mapa_2"],
 				["metodo_mapa", "viajar_para", "usina"], ["esperar", 0.7], ["foto", "mapa_3"], ["esperar", 1.8], ["foto", "mapa_4"],
@@ -735,6 +745,101 @@ func _executar(p: Array) -> void:
 			cam2.global_position = jl.global_position + lado * 4.5 + jl.direcao_frente() * 2.0 + Vector3(0, 1.4, 0)
 			cam2.look_at(jl.global_position + jl.direcao_frente() * 1.5 + Vector3(0, 0.6, 0), Vector3.UP)
 			cam2.current = true
+		"derrapada_quadros":
+			# Câmera lenta e um quadro a cada 0,045 s do jogo, com a câmera normal atrás do skatista.
+			var jd = current_scene.jogador
+			jd.velocity = Vector3.ZERO
+			jd.global_position = current_scene.pista.ponto_inicial
+			jd.rumo = current_scene.pista.rumo_inicial
+			jd.camera._yaw = jd.rumo + PI
+			await create_timer(0.5).timeout
+			Input.action_press("mover_frente")
+			Input.action_press("acelerar")
+			await create_timer(0.8).timeout
+			var frente_d: Vector3 = jd.direcao_frente()
+			var para: Vector3 = {"direita": frente_d.cross(Vector3.UP), "tras": -frente_d, "frente": frente_d}[p[1]]
+			Engine.time_scale = 0.06
+			jd.derrapada.tentar(para)
+			for i in 9:
+				await create_timer(0.045).timeout
+				await _executar(["quadro"])
+			Input.action_release("mover_frente")
+			Input.action_release("acelerar")
+			Engine.time_scale = 1.0
+			await create_timer(0.6).timeout
+		"linha_quadros":
+			var jl2 = current_scene.jogador
+			var ligados := 0
+			var primeiro = null
+			for no in get_nodes_in_group("trilhos"):
+				var seg = no.seguinte(1.0)
+				if seg:
+					ligados += 1
+					if no.comprimento() >= 6.0 and seg.comprimento() >= 5.0 and absf(no.direcao().y) < 0.1 and (primeiro == null or no.comprimento() > primeiro.comprimento()):
+						primeiro = no
+			print("foto: trilhos ", get_nodes_in_group("trilhos").size(), ", ligados ", ligados)
+			if primeiro == null:
+				print("foto: nenhuma linha boa para fotografar")
+				return
+			jl2.velocity = primeiro.direcao() * 9.0
+			jl2.global_position = primeiro.ponto_em(0.1)
+			jl2.rumo = atan2(primeiro.direcao().x, primeiro.direcao().z)
+			jl2.camera._yaw = jl2.rumo + PI
+			jl2.skate.iniciar_grind(load("res://dados/manobras/fifty_fifty.tres"), primeiro)
+			var eq = jl2.corrimao.equilibrio
+			jl2.corrimao.carga = 0.4
+			eq._proxima = 9.0
+			await create_timer(0.1).timeout
+			for lado_q in [1, -1]:
+				eq.pender(lado_q)
+				Engine.time_scale = 0.2
+				await create_timer(0.16).timeout
+				await _executar(["quadro"])
+				await create_timer(0.1).timeout
+				await _executar(["quadro"])
+				eq._firmar()
+				eq._proxima = 9.0
+				await create_timer(0.1).timeout
+			await _executar(["quadro"])
+			Engine.time_scale = 1.0
+			while jl2.skate.estado == 2 and jl2.skate._parametro_grind < 1.0 - 3.0 / primeiro.comprimento():
+				await physics_frame
+			Engine.time_scale = 0.2
+			jl2.manobras._pressionou_pulo()
+			print("foto: pulou, estado ", jl2.skate.estado)
+			print("foto: mirou ", jl2.corrimao.alvo)
+			for i in 3:
+				await create_timer(0.2).timeout
+				await _executar(["quadro"])
+			for i in 240:
+				if jl2.is_on_floor() or jl2.skate.estado == 2:
+					break
+				await physics_frame
+			print("foto: estado depois do pulo ", jl2.skate.estado, " linha ", jl2.corrimao.trilhos_na_linha)
+			await create_timer(0.1).timeout
+			await _executar(["quadro"])
+			Engine.time_scale = 1.0
+		"zumbi_no_trilho":
+			var jz = current_scene.jogador
+			var maior = null
+			for no in get_nodes_in_group("trilhos"):
+				if absf(no.direcao().y) < 0.1 and (maior == null or no.comprimento() > maior.comprimento()):
+					maior = no
+			jz.velocity = maior.direcao() * 8.0
+			jz.global_position = maior.ponto_em(0.05)
+			jz.rumo = atan2(maior.direcao().x, maior.direcao().z)
+			jz.camera._yaw = jz.rumo + PI
+			jz.skate.iniciar_grind(load("res://dados/manobras/fifty_fifty.tres"), maior)
+			jz.corrimao.equilibrio._proxima = 9.0
+			print("foto: agarrou ", jz.corrimao.agarrar_zumbi(maior, 0.05, 1.0, 8.0), " trilho de ", maior.comprimento())
+			var zt = jz.corrimao.obstaculo
+			Engine.time_scale = 0.2
+			for i in 6:
+				await create_timer(0.17).timeout
+				if zt and i == 3:
+					jz.manobras._pressionou_pulo()
+				await _executar(["quadro"])
+			Engine.time_scale = 1.0
 		"perto_do_trilho":
 			var jt = current_scene.jogador
 			var melhor = null

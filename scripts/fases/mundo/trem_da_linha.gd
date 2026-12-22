@@ -157,6 +157,10 @@ func _atropelar() -> void:
 	var local := to_local(j.global_position)
 	if local.x < faixa.x or local.x > faixa.y or absf(local.z) > LARGURA * 0.5 + 0.6 or local.y > 3.8:
 		return
+	if j.esquivando():
+		# A derrapada (ou o rolamento) passa pelo trem; se ainda estiver na linha depois, leva.
+		j.receber_dano(DANO, to_global(Vector3(_x, 1.0, 0)))
+		return
 	_atingiu_jogador = true
 	j.receber_dano(DANO, to_global(Vector3(_x, 1.0, 0)), true)
 	var lado := 1.0 if local.z >= 0.0 else -1.0

@@ -36,6 +36,44 @@ extends Resource
 @export var velocidade_minima_atropelo: float = 7.0
 @export var dano_pancada_a_pe: float = 9.0
 
+@export_group("Derrapada")
+@export var derrapada_duracao: float = 0.28
+@export var derrapada_invencivel: float = 0.22
+@export var derrapada_distancia_lado: float = 4.0
+@export var derrapada_distancia_frente: float = 5.0
+@export var derrapada_distancia_ar: float = 2.5
+## Parado ou devagar, a derrapada para trás ainda percorre isto.
+@export var derrapada_distancia_minima: float = 3.0
+@export var derrapada_cargas: int = 2
+## Segundos para uma carga voltar sozinha.
+@export var derrapada_recarga: float = 2.0
+## Fração da velocidade que sobra em cada direção.
+@export var derrapada_manter_lado: float = 0.9
+@export var derrapada_manter_tras: float = 0.8
+@export var derrapada_ganho_frente: float = 1.15
+## Desvio perfeito: golpe que acertaria até tantos segundos depois do começo.
+@export var derrapada_janela_perfeita: float = 0.15
+@export var derrapada_tempo_lento: float = 0.35
+@export var derrapada_intervalo_perfeito: float = 1.5
+@export var derrapada_bonus_perfeito: float = 0.5
+
+@export_group("Corrimão")
+@export var corrimao_aceleracao: float = 1.2
+## Teto no trilho, em relação à velocidade máxima do chão.
+@export var corrimao_teto: float = 1.4
+@export var corrimao_tempo_de_carga: float = 4.0
+@export var corrimao_mult_pulso: float = 3.0
+@export var corrimao_carga_minima: float = 0.08
+@export var corrimao_raio_minimo: float = 3.0
+@export var corrimao_raio_maximo: float = 8.0
+@export var corrimao_mult_explosao: float = 5.0
+@export var corrimao_impulso_perfeito: float = 1.2
+@export var corrimao_carga_perfeita: float = 0.1
+@export var corrimao_dano_do_lancamento: float = 18.0
+## A cada 1,2 s num trilho longo, a chance de um zumbi se agarrar nele à frente.
+@export var corrimao_chance_de_zumbi: float = 0.22
+@export var corrimao_pontos_por_cima: int = 400
+
 @export_group("Progressão")
 @export var xp_nivel_base: float = 6.0
 @export var xp_crescimento_linear: float = 4.0

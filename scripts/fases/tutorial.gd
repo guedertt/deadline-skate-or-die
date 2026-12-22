@@ -7,11 +7,11 @@ extends Node
 
 const PASSOS := [
 	{"id": "remar", "titulo": "REMA!", "acoes": ["mover_frente", "mover_esquerda", "mover_direita", "acelerar"],
-		"texto": "Segure W para remar e A/D para virar. SHIFT rema mais forte, CTRL freia."},
+		"texto": "Segure W para remar e A/D para virar. SHIFT rema mais forte. CTRL DERRAPA para o lado que você apontar."},
 	{"id": "ollie", "titulo": "OLLIE", "acoes": ["pular"],
 		"texto": "ESPAÇO dá um ollie. Toda manobra que você acerta solta uma ONDA DE DANO em volta. Mande 2 ollies."},
 	{"id": "grind", "titulo": "GRIND", "acoes": ["manobra_grind", "mover_esquerda", "mover_direita"],
-		"texto": "Chegue num corrimão, ledge ou borda e aperte L para GRINDAR. Use A/D para se equilibrar."},
+		"texto": "Chegue num corrimão, ledge ou borda e aperte L para GRINDAR. PENDEU? Um toque pro lado CONTRÁRIO (A ou D)."},
 	{"id": "descer", "titulo": "A PÉ", "acoes": ["alternar_skate"],
 		"texto": "Aperte Q para DESCER do skate. A pé você corre, sobe escada e sai na mão."},
 	{"id": "soco", "titulo": "SAI NA MÃO", "acoes": ["manobra_flip"],

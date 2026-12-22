@@ -127,7 +127,7 @@ com o Bode. Depois da primeira morte ou vitória, o JOGAR passa a abrir a seleç
 | Mover | W A S D | curva limitada pelos trucks e rema; apontar para trás freia | anda |
 | Pular | Espaço | ollie (também sai do grind) | pulo |
 | Acelerar | Shift | remada forte | correr |
-| Ctrl | Ctrl | freio; em alta com curva = powerslide | **rolamento** (esquiva invencível curta) |
+| Ctrl | Ctrl | **derrapada**: esquiva invencível curta para o lado, trás (meia-volta) ou frente, com 2 cargas | **rolamento** (esquiva invencível curta) |
 | Interagir | E | caixas, muros de grafite, máquina de refri, cofre, esconderijo, Sucateiro | idem |
 | Subir/descer do skate | Q | | |
 | Flip / Soco | J ou clique esquerdo | finaliza manobras de flip | soco |
@@ -136,7 +136,7 @@ com o Bode. Depois da primeira morte ou vitória, o JOGAR passa a abrir a seleç
 | Lista de golpes | TAB | | |
 | Pausa | Esc | | |
 
-No controle: A pula, X flip/soco, B giro/chute, Y grind/shape, RT acelera, LT freia/rola, LB interage,
+No controle: A pula, X flip/soco, B giro/chute, Y grind/shape, RT acelera, LT derrapa/rola, LB interage,
 R3 sobe/desce do skate.
 
 ## 7. Skate e manobras
@@ -184,8 +184,10 @@ dano = base_da_classe × multiplicador_da_manobra × multiplicador_do_combo
   explosão ou redemoinho. Ex.: Kickflip → Heelflip = Fogo Cruzado; 13 manobras num combo = Sexta-Feira 13.
 - **Críticos**: 5% base, ×1,75 de dano.
 - **Grind**: com o grind automático (padrão), cair alinhado em cima do corrimão já encaixa; um
-  indicador destaca o trilho mais próximo. Há uma **zona verde** de equilíbrio (A/D). Corrimãos
-  **enferrujados** travam (martele o Grind) e **tortos** fazem a zona passear. Manual equilibra com W/S.
+  indicador destaca o trilho mais próximo. O corrimão **acelera** e enche uma carga que
+  **explode** no pouso. O corpo **pende** e pede um toque (A/D) para o lado contrário; enferrujados e tortos
+  pendem mais. Pulando perto da ponta, mira o próximo trilho (**linha**). Há gemas e latinhas sobre trilhos
+  e zumbis agarrados para pular. Manual equilibra com W/S.
 
 ## 8. Luta a pé
 
@@ -295,10 +297,11 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
 **Na corrida (roguelite)**
 - XP para o próximo nível: (6 + 4·n) × 1,11ⁿ. Subir de nível pausa e oferece 3 cartas (4 com baú),
   com raridade (comum, rara, épica) e fichas de efeito curtas.
-- **28 melhorias** em 5 categorias, todas com efeito real e uma **peça visual** no personagem ou no
+- **31 melhorias** em 5 categorias, todas com efeito real e uma **peça visual** no personagem ou no
   skate que cresce com o nível (capacete rachado, asinhas, serra circular no nariz do shape, fogo na
   rabeta, rodas elétricas...):
-  - Movimento: Rolamentos Turbinados, Remada Forte, Trucks Soltos, Mola no Shape, Freio de Mão, Asa-Delta.
+  - Movimento: Rolamentos Turbinados, Remada Forte, Trucks Soltos, Mola no Shape, Freio de Mão, Asa-Delta,
+    Rastro de Borracha, Roda Reserva, Freada Brusca.
   - Combate: Lixa Afiada, Impacto Amplo, Pancada Brutal, Estilo Lendário, Olho de Lince, Corrente de
     Combos, Fôlego de Combo, Pés Ligeiros.
   - Sobrevivência: Capacete Rachado, Joelheiras Remendadas, Pé de Borracha, Energético Vencido, Escudo de Bueiro.

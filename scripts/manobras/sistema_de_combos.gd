@@ -9,7 +9,8 @@ extends Node
 
 @onready var jogador: Jogador = get_parent()
 
-var manobras_no_combo: Array[DadosDaManobra] = []
+## Nomes do que entrou no combo, para a interface (manobras, desvios perfeitos, linhas...).
+var nomes_no_combo: PackedStringArray = []
 var ids: PackedStringArray = []
 var contagem := 0
 var multiplicador := 1.0
@@ -39,7 +40,7 @@ func registrar(manobra: DadosDaManobra) -> Dictionary:
 			bal.multiplicador_combo_maximo + a.crescimento_combo * 4.0)
 	contagem += 1
 	ids.append(String(manobra.id))
-	manobras_no_combo.append(manobra)
+	nomes_no_combo.append(manobra.nome)
 	var bonus_da_vez := ManobraDaVez.bonus_de_pontos(get_tree(), manobra)
 	var variedade := _variedade()
 	var bonus_passiva := jogador.passiva.mult_variedade(variedade) if jogador.passiva else 1.0
@@ -73,6 +74,24 @@ func registrar(manobra: DadosDaManobra) -> Dictionary:
 	return info
 
 
+## Soma 1 ao combo por algo que não é manobra (desvio perfeito, linha de trilhos, zumbi pulado).
+## Não entra em `ids`: não atrapalha as sequências dos combos especiais.
+func acrescentar(nome: String, pontos := 0) -> void:
+	var bal := BancoDeDados.balanceamento()
+	if contagem > 0:
+		multiplicador = minf(multiplicador + bal.crescimento_combo + jogador.atributos.crescimento_combo,
+			bal.multiplicador_combo_maximo + jogador.atributos.crescimento_combo * 4.0)
+	contagem += 1
+	nomes_no_combo.append(nome)
+	pontos_acumulados += pontos
+	janela_total = bal.janela_combo_base + jogador.atributos.janela_combo
+	tempo_restante = janela_total
+	Corrida.melhor_combo = maxi(Corrida.melhor_combo, contagem)
+	Corrida.maior_multiplicador = maxf(Corrida.maior_multiplicador, multiplicador)
+	Salvamento.registrar_maximo_do_personagem("melhor_combo", contagem)
+	Eventos.combo_atualizado.emit(contagem, multiplicador, _nomes_recentes(), int(pontos_acumulados))
+
+
 ## Quantas manobras diferentes já entraram no combo atual.
 func _variedade() -> int:
 	var unicas := {}
@@ -82,11 +101,7 @@ func _variedade() -> int:
 
 
 func _nomes_recentes() -> PackedStringArray:
-	var nomes: PackedStringArray = []
-	var inicio := maxi(0, manobras_no_combo.size() - 6)
-	for i in range(inicio, manobras_no_combo.size()):
-		nomes.append(manobras_no_combo[i].nome)
-	return nomes
+	return nomes_no_combo.slice(maxi(0, nomes_no_combo.size() - 6))
 
 
 func _physics_process(delta: float) -> void:
@@ -118,7 +133,7 @@ func finalizar(interrompido: bool) -> void:
 	var contagem_final := contagem
 	contagem = 0
 	ids = PackedStringArray()
-	manobras_no_combo.clear()
+	nomes_no_combo.clear()
 	multiplicador = 1.0
 	pontos_acumulados = 0.0
 	tempo_restante = 0.0

@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapa 04 em andamento.
+Etapa 05 em andamento.
 
 ## Tarefas
 
@@ -33,18 +33,18 @@ Etapa 04 em andamento.
 - [x] 6. Roteiro hud_cheio
 - [x] Testes e capturas
 
-### [ ] 04 — Movimento
-- [ ] A. Derrapada (controle, direções, cargas, ar, desvio perfeito)
-- [ ] A. Curva em baixa velocidade
-- [ ] A. Melhorias novas (Rastro de Borracha, Roda Reserva, Freada Brusca)
-- [ ] A. Chefes desviáveis
-- [ ] B1. Corrimão turbina (aceleração, carga, explosão)
-- [ ] B2. Latinhas/gemas nos trilhos e linhas
-- [ ] B3. Equilíbrio por reação
-- [ ] B4. Leitura no boneco
-- [ ] B5. Zumbi agarrado no trilho
-- [ ] B6. Sem troca de manobra
-- [ ] Testes e capturas
+### [x] 04 — Movimento
+- [x] A. Derrapada (controle, direções, cargas, ar, desvio perfeito)
+- [x] A. Curva em baixa velocidade
+- [x] A. Melhorias novas (Rastro de Borracha, Roda Reserva, Freada Brusca)
+- [x] A. Chefes desviáveis
+- [x] B1. Corrimão turbina (aceleração, carga, explosão)
+- [x] B2. Latinhas/gemas nos trilhos e linhas
+- [x] B3. Equilíbrio por reação
+- [x] B4. Leitura no boneco
+- [x] B5. Zumbi agarrado no trilho
+- [x] B6. Sem troca de manobra
+- [x] Testes e capturas
 
 ### [ ] 05 — Manobras
 - [ ] A. Efeitos por classe
@@ -145,6 +145,10 @@ Etapa 04 em andamento.
 - 03: na luta com chefe a linha da meta de pontos some, para o topo não invadir o meio da tela.
 - 03: o histórico do combo ficou em uma linha só (a manobra mais antiga sai); adesivo de manobra comprido quebra em duas linhas.
 - 03: Corre ganhou o boné; feitio de cada rosto em `aparencia.rosto` (`gerar_dados.py`).
+- **04**: a derrapada pede direção segurada; Ctrl sem direção (ou segurado) continua freio e powerslide.
+- **04**: linhas ligam pontas a até 7 m com folga lateral de 1,2 m + metade da distância; a Pista Velha tem poucas (os trilhos dela são cruzados), a etapa 12 cria mais.
+- **04**: gemas e latinhas em até 10 trilhos por fase, recolhidas longe do skatista, para não pesar. Subir de nível em cima do trilho pausa o jogo como sempre.
+- **04**: chuva de destroços e desabamento dos chefes causavam dano antes do fim do aviso; o aviso ficou mais longo (1,1 s), sem mexer na invencibilidade.
 
 ## Travado
 
@@ -154,4 +158,5 @@ Etapa 04 em andamento.
 | base 5.0.0 | 58 | 1871 | 0 | 159 s (um processo) | 8,0 / 7,4 ms com 96 zumbis |
 | 01 | 77 (contando um por processo) | 1871 | 0 | 45 s | 8,0 / 7,4 ms |
 | 02 | 85 | 2114 | 0 | 45 s | 8,5 / 7,5 ms |
-| 03 | 94 | 2853 | 0 | 42 s, 23 processos; folhas `retratos_expressoes`, `retratos_estrago` e `hud_cheio` olhadas |
+| 03 | 94 | 2853 | 0 | 42 s | 3,7 / 3,3 ms |
+| 04 | 106 | 3130 | 0 | 47 s | 3,4 / 3,3 ms |

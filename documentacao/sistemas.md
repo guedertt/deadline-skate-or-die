@@ -19,7 +19,10 @@ Física própria (não é um personagem deslizando):
 - **Remada**: W acelera até a velocidade de cruzeiro; **Shift** rema forte até a máxima.
 - **Curva** limitada pelos trucks e mais fechada em baixa velocidade; apontar para trás freia em vez de girar.
 - **Aderência**: virar rápido demais faz a direção real atrasar em relação ao shape (derrapagem).
-  **Ctrl** freia; com curva em alta velocidade vira **powerslide**.
+  Segurar **Ctrl** (ou apertar sem direção) freia; com curva em alta velocidade vira **powerslide**.
+- **Derrapada** (Ctrl, `scripts/jogador/derrapada.gd`): esquiva invencível para o **lado**, para **trás** (meia-volta) ou
+  para a **frente** (empurrão); no ar também. Tem **cargas** (rodinhas ao lado do retrato), deixa marca de roda no chão e,
+  se um golpe passar durante ela, é **desvio perfeito**: câmera lenta curta. Números em `balanceamento.tres`, grupo Derrapada.
 - **Rampas e bowls**: a gravidade age ao longo da superfície; o skate decola nas bordas e volta em
   **fakie** quando desce de ré.
 - **No ar**: controle aéreo limitado, manobras e grind; aterrissagem com tolerância de ângulo.
@@ -28,8 +31,8 @@ Física própria (não é um personagem deslizando):
   (até 1 m de distância na horizontal, alinhamento mínimo de 60° com a direção do trilho). O encaixe
   é suavizado no visual. O **IndicadorDeTrilho** (`scripts/jogador/indicador_de_trilho.gd`) destaca o
   trilho mais próximo (branco ao se aproximar, amarelo pulsando com o ícone da tecla quando dá para grindar).
-- **Equilíbrio** no grind (A/D) e no manual (W/S), com **carência** de ~0,7 s no início: a barra
-  (acima da cabeça) só começa a balançar de verdade depois que o grind assenta.
+- **Equilíbrio no corrimão por reação** (`equilibrio_do_corrimao.gd`): sem barra. O corpo pende para um lado e pede um
+  toque para o contrário; ver a seção 3. O **manual** continua com barra (W/S) e carência de ~0,7 s.
 - **Queda (bail)**: aterrissar no meio de uma manobra ou perder o equilíbrio. O skatista mergulha e
   rola (clipe "rolamento"), o shape voa num arco, quica e para de cabeça para baixo à frente e depois
   volta para os pés. Perde o combo e fica no chão ~0,9 s.
@@ -100,9 +103,16 @@ para que valha a pena variar:
 
 - **Manobra da vez** (`scripts/manobras/manobra_da_vez.gd`): de tempos em tempos uma manobra aérea
   liberada é pichada nos muros e anunciada num adesivo do HUD; acertá-la rende **×3 pontos** e **×1,5 de dano**.
-- **Equilíbrio no grind** (`skate._equilibrio_do_grind`, `Eventos.medidor_de_grind`): o grind tem uma
-  zona verde que precisa ser segurada com esquerda/direita. Trilhos **enferrujados** travam (martele o
-  Grind para não parar) e **tortos** fazem a zona passear. O tipo é sorteado por `ConstrutorDeCenario.tipo_de_trilho`.
+- **Corrimão** (`scripts/jogador/corrimao.gd`, números no grupo Corrimão do balanceamento): deslizar **acelera** e enche
+  uma **carga** (luz e faíscas nos pés); ao pousar, a carga vira **explosão**. Uma manobra só por trilho.
+  - **Equilíbrio**: `EquilibrioDoCorrimao` pende o corpo para um lado; o toque contrário rende PERFEITO, SEGUROU ou MEIO
+    conforme a rapidez. Sem reação, tropeça e depois cai. A setinha aos pés e a pose do boneco mostram o lado.
+  - **Tipos** (`ConstrutorDeCenario.tipo_de_trilho`): **enferrujado** e **torto** pendem mais vezes que o liso.
+  - **Linhas**: `ConstrutorDeCenario.ligar_trilhos` liga pontas próximas e alinhadas; pulando perto da ponta o skate mira o
+    trilho seguinte e o combo ganha LINHA ×N.
+  - **Itens** (`itens_dos_trilhos.gd`): fileiras de gemas e latinhas em até 10 trilhos, só pegas em cima deles.
+  - **Zumbi agarrado** (`zumbi_no_trilho.gd`): aparece à frente com um "!"; pule por cima.
+  - Zumbi comum não alcança quem está no trilho.
 
 ### Críticos — `scripts/combate/sistema_de_criticos.gd`
 5% de chance base, ×1,75 de dano; ambos aumentam com melhorias. Críticos aparecem com número maior e amarelo.
@@ -394,11 +404,11 @@ Sinais: `Eventos.tutorial_passo`, `tutorial_passo_concluido`, `tutorial_encerrad
 - **Subir de nível pausa o jogo** e oferece 3 melhorias em cartas (4 com baú) — teclas 1–4 ou clique.
   Cada carta tem ícone, raridade e **fichas de efeito** curtas (ícone + valor) em vez de texto longo.
   **Rerrolagem** disponível via Oficina. Níveis acumulados abrem escolhas em sequência.
-- **28 melhorias** em 5 categorias, todas com efeito real nos atributos ou habilidades:
+- **31 melhorias** em 5 categorias, todas com efeito real nos atributos ou habilidades:
 
 | Categoria | Melhorias |
 |---|---|
-| Movimento | Rolamentos Turbinados, Remada Forte, Trucks Soltos, Mola no Shape, Freio de Mão, Asa-Delta |
+| Movimento | Rolamentos Turbinados, Remada Forte, Trucks Soltos, Mola no Shape, Freio de Mão, Asa-Delta, Rastro de Borracha, Roda Reserva, Freada Brusca |
 | Combate | Lixa Afiada, Impacto Amplo, Pancada Brutal, Estilo Lendário, Olho de Lince, Corrente de Combos, Fôlego de Combo, Pés Ligeiros |
 | Sobrevivência | Capacete Rachado, Joelheiras Remendadas, Pé de Borracha, Energético Vencido, Escudo de Bueiro |
 | Utilidade | Ímã de Geladeira, Leitura de Rua, Olho Grande, Trevo Podre |
@@ -475,7 +485,7 @@ Cada peça é um componente independente que só lê sinais e dados reais (nada 
 | | `ContadorPunk` ×2 | Abates (caveira, números vermelhos) e latinhas (latinha 3D girando, verde ácido), com "+N ABATES / +N LATINHAS" somados na janela de 0,45 s. |
 | Topo central | (hud.gd) | Pontos, Multiplicador de Rua, meta da próxima estrela, recorde e barras de chefe. |
 | Centro | `PainelDeManobras` | Nome da manobra com entrada animada, classe/dano/pontos, combo (×N, pontos × multiplicador reais), janela do combo, histórico das últimas manobras e o carimbo final "COMBO ×N +ganho" (`Eventos.combo_pontuado`) ou "PERDIDO". |
-| Baixo esquerdo | `RetratoDeVida` | Retrato 3D (cabeça e ombros) em moldura de tábuas. Rosto `RostoExpressivo` com 10 expressões e `definir_estrago(0..3)`: >75% limpo, 75–50% arranhão e curativo, 50–25% olho roxo e gosma, <25% dente faltando. Vira para o lado do dano (`jogador_ferido(dano, origem)`), grita no combo ≥10, sua abaixo de 30%, língua no grind. Ao lado: nome, vida e modo. |
+| Baixo esquerdo | `RetratoDeVida` | Retrato 3D (cabeça e ombros) em moldura de tábuas. Rosto `RostoExpressivo` com 10 expressões e `definir_estrago(0..3)`: >75% limpo, 75–50% arranhão e curativo, 50–25% olho roxo e gosma, <25% dente faltando. Vira para o lado do dano (`jogador_ferido(dano, origem)`), grita no combo ≥10, sua abaixo de 30%, língua no grind. Ao lado: nome, vida, modo e as **rodinhas** da derrapada (`RodinhasDaDerrapada`). |
 | Perto do skatista | `PertoDoSkatista` | Teclas digitadas no lado livre e adesivo de manobra no outro (desvia do tutorial). |
 | Vários | `CentralDeAvisos` | `Eventos.aviso(tipo, texto, dados)`: PERIGO (placa no topo), MANOBRA (adesivo), PREMIO (papelão à direita), ERRO (combo racha), DICA (rodapé). Fila por tipo, perigo na frente, descarte após 3 s salvo `fixo`. O terço central da tela fica sem texto. |
 | Baixo direito | `RodapeDeAcoes` | "[TAB] LISTA DE GOLPES", "[ESC] ABRIR MENU", "[Q] SAIR DO SKATE" com as **teclas configuradas**; clicar aciona a ação de verdade. |

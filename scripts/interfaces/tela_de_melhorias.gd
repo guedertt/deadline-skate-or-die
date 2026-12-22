@@ -23,6 +23,7 @@ const ICONE_DA_MELHORIA := {
 	"pancada_brutal": "dice_sword", "pe_de_borracha": "rhombus", "pes_ligeiros": "arrow_rotate",
 	"remada_forte": "arrow_right", "rodas_eletricas": "extra_raio", "rolamentos_turbinados": "extra_roda",
 	"skate_flamejante": "fire", "trevo_podre": "suit_clubs", "trucks_soltos": "arrow_clockwise",
+	"rastro_de_borracha": "fire", "roda_reserva": "extra_roda", "freada_brusca": "hand_cross",
 	"_cura": "suit_hearts", "_latinhas": "latinha",
 }
 ## Ícone e palavra curta de cada atributo (fichas de efeito).

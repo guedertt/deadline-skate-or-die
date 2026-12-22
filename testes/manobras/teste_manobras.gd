@@ -138,4 +138,5 @@ func teste_tipos_de_trilho() -> void:
 	var normal := Trilho.new()
 	raiz.add_child(normal)
 	verificar(normal.get_node_or_null("Marcas") == null, "Corrimão normal não tem marcas")
+	verificar(normal.nome_do_tipo() != "ENFERRUJADO", "Corrimão normal não se diz enferrujado")
 	normal.free()

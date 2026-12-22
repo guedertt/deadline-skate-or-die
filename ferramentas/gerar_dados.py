@@ -408,6 +408,13 @@ MELHORIAS = [
      "Combos de 4+ manobras ativam um turbo de velocidade e dano de atropelo."),
     ("giro_mortal", "Giro Mortal", 4, 3, 5, {}, "giro_mortal", "✺", 0.6,
      "Manobras com giro de 360° ou mais criam um anel de lâminas giratórias."),
+    # v6: melhorias da derrapada.
+    ("rastro_de_borracha", "Rastro de Borracha", 4, 2, 3, {}, "rastro_de_borracha", "≈", 0.7,
+     "A roda canta tanto que o asfalto pega fogo por onde você derrapa."),
+    ("roda_reserva", "Roda Reserva", 0, 2, 2, {}, "roda_reserva", "◉", 0.7,
+     "Uma rodinha a mais no bolso: mais uma derrapada antes de esperar."),
+    ("freada_brusca", "Freada Brusca", 4, 3, 3, {}, "freada_brusca", "⊗", 0.6,
+     "Parar de repente também é um golpe."),
 ]
 
 

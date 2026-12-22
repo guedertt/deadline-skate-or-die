@@ -360,7 +360,7 @@ func _detalhar_manobra(m: DadosDaManobra) -> void:
 	_atributo("extra_estrela", "FAMÍLIA", "%s · %s" % [m.nome_da_familia(), m.papel()], Constantes.COR_VERDE_ACIDO)
 	_texto(DadosDaManobra.DESCRICAO_DO_PAPEL[m.familia()], 15, Constantes.COR_VERDE_ACIDO)
 	if m.tipo == DadosDaManobra.Tipo.GRIND:
-		_texto("Precisa de corrimão, borda ou banco perto. Fique na zona verde com ← →: fora dela o desequilíbrio enche e derruba. Corrimão enferrujado: martele o Grind. Torto: a zona verde anda.", 15, Constantes.COR_TEXTO_SECUNDARIO)
+		_texto("Precisa de corrimão, borda ou banco perto. Quando o corpo pender, dê UM toque para o lado contrário (← →). Deslizar carrega; o pouso explode.", 15, Constantes.COR_TEXTO_SECUNDARIO)
 	elif m.tipo == DadosDaManobra.Tipo.SOLO:
 		_texto("Manobra de chão: equilibre com ↑ ↓ enquanto rola.", 15, Constantes.COR_TEXTO_SECUNDARIO)
 	elif m.tipo == DadosDaManobra.Tipo.AEREA:

@@ -11,7 +11,7 @@ mostrados no HUD, no tutorial e na lista de golpes acompanham a redefinição.
 | Mover | **W A S D** | Direção relativa à câmera: o skate curva até ela (limitado pelos trucks) e rema; apontar para trás freia | Anda nas 4 direções |
 | Pular / Ollie | **Espaço** | Ollie (também sai do grind) | Pulo |
 | Acelerar / Correr | **Shift** | Remada forte | Correr |
-| Frear / Derrapar / Rolar | **Ctrl** | Freio; em alta velocidade com curva = derrapagem (powerslide) | **Rolamento**: esquiva rápida na direção do movimento, invencível por um instante (recarga curta) |
+| Derrapar / Rolar | **Ctrl** | **Derrapada** para o lado apontado (lado, trás = meia-volta, frente = empurrão); invencível por um instante; 2 cargas. **Segurar** depois dela (ou sem direção) freia; com curva em alta = powerslide | **Rolamento**: esquiva rápida na direção do movimento, invencível por um instante (recarga curta) |
 | Interagir | **E** | Caixas, muros de grafite, máquina de refri, cofre, esconderijo, sobrevivente, Sucateiro | idem |
 | Subir / descer do skate | **Q** | Desce e anda a pé | Sobe no skate |
 | Botão de Flip / SOCO | **J** ou **clique esquerdo** | Finaliza manobras de flip | Soco |
@@ -35,7 +35,7 @@ mostrados no HUD, no tutorial e na lista de golpes acompanham a redefinição.
 | Giro / Chute | B |
 | Grind, manual / Shape | Y |
 | Acelerar | RT |
-| Frear / derrapar (a pé: rolamento) | LT |
+| Derrapada (a pé: rolamento) | LT |
 | Interagir | LB |
 | Subir/descer do skate | R3 (clicar o analógico direito) |
 | Pausar | Start |
@@ -69,9 +69,10 @@ mouse (ou os gatilhos) para aproximar.
 4. **Grind:** perto de um corrimão, borda ou coping, pressione **Grind** (no ar ou rolando). Com o
    **grind automático** (ligado por padrão em Configurações → Jogo) basta **cair em cima** do corrimão
    alinhado com ele. Uma faixa brilhante marca o corrimão mais próximo e fica amarela, com o ícone da
-   tecla, quando dá para encaixar. Mantenha o ponteiro dentro da **zona verde** com **A/D** (medidor
-   acima da cabeça). Corrimão **enferrujado** trava: martele o **Grind** para não parar. Corrimão
-   **torto**: a zona verde passeia de um lado para o outro. **Espaço** sai do grind com ollie.
+   tecla, quando dá para encaixar. De vez em quando o corpo **pende** para um lado:
+   dê **um toque para o lado contrário** (**A/D**). A seta aos pés do skatista mostra o lado; quanto mais
+   rápido o toque, melhor (reação perfeita carrega o corrimão). Corrimão **enferrujado** ou **torto** pende
+   mais. **Espaço** sai com ollie; pulando perto da ponta, o skatista mira o próximo corrimão da **linha**.
 5. **Manual:** no chão, com velocidade, pressione **Grind** (↑ + Grind = Nose Manual). Equilibre com **W/S**.
 6. A sequência que você está digitando aparece na parte de baixo da tela.
 

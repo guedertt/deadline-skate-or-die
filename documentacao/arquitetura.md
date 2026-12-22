@@ -99,6 +99,7 @@ Jogador (CharacterBody3D, Jogador)        vida, dano, modo a pé/skate, interaç
 ├── Colisao (cápsula)
 ├── Movimentacao                          andar/correr/pular a pé
 ├── ControladorDoSkate                    física do skate (estados ROLANDO, NO_AR, GRIND, MANUAL, CAIDO)
+├── Derrapada, Corrimao                   esquiva com cargas; carga, linhas e equilíbrio por reação do grind
 ├── SistemaDeManobras                     lê comandos → RegistroDeManobras → executa no ar
 ├── SistemaDeCombos                       janela do combo, multiplicador, combos especiais
 ├── SistemaDeCombate                      manobra concluída → onda de impacto → dano

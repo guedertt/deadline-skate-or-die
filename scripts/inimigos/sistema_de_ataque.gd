@@ -10,7 +10,7 @@ static func golpe_corpo_a_corpo(inimigo: Inimigo, jogador: Jogador, alcance: flo
 	var frente := FuncoesAuxiliares.direcao_do_rumo(inimigo.rumo)
 	if para_jogador.length() > 0.6 and para_jogador.normalized().dot(frente) < 0.2:
 		return false
-	if absf(jogador.global_position.y - inimigo.global_position.y) > 1.8:
+	if absf(jogador.global_position.y - inimigo.global_position.y) > 1.8 or jogador.corrimao.no_trilho():
 		return false
 	Audio.tocar_em("zumbi_ataque", inimigo.global_position, -4.0, 0.15)
 	return jogador.receber_dano(inimigo.dano, inimigo.global_position)

@@ -43,17 +43,19 @@ func _physics_process(delta: float) -> void:
 ## digitadas pouco antes escolhem qual grind (como se tivesse apertado o botão de grind).
 ## Chamado pelo skate a cada quadro no ar, antes de mover (para não "pousar" na mureta antes).
 func tentar_encaixe_automatico() -> bool:
-	if not jogador.pode_agir() or not jogador.no_skate or manobra_atual != null or not Configuracoes.grind_automatico:
+	if not jogador.pode_agir() or not jogador.no_skate or manobra_atual != null:
 		return false
 	var skate := jogador.skate
-	if skate.trilho_para_encaixe() == null:
+	# O próximo trilho da linha encaixa sempre: foi para ele que o ollie mirou.
+	var da_linha := skate.trilho_da_linha()
+	if da_linha == null and (not Configuracoes.grind_automatico or skate.trilho_para_encaixe() == null):
 		return false
 	var contexto := {"no_chao": false, "trilho": true, "em_grind": false}
 	var manobra := RegistroDeManobras.reconhecer(_historico, "R", _relogio, contexto, _disponiveis)
 	if manobra == null or manobra.tipo != DadosDaManobra.Tipo.GRIND:
 		manobra = BancoDeDados.manobra(&"fifty_fifty")
 	_historico.clear()
-	if skate.iniciar_grind(manobra):
+	if skate.iniciar_grind(manobra, da_linha):
 		_concluir_instantanea(manobra)
 		return true
 	return false
@@ -104,9 +106,8 @@ func _pressionou_botao(botao: String) -> void:
 	var skate := jogador.skate
 	if skate.estado == ControladorDoSkate.EstadoSkate.CAIDO:
 		return
-	# No corrimão enferrujado o botão de Grind é martelado para manter o embalo.
-	if botao == "R" and skate.estado == ControladorDoSkate.EstadoSkate.GRIND and is_instance_valid(skate.trilho_atual) \
-			and skate.trilho_atual.tipo_trilho == Trilho.TipoDeTrilho.ENFERRUJADO:
+	# Uma manobra só do começo ao fim do trilho.
+	if botao == "R" and skate.estado == ControladorDoSkate.EstadoSkate.GRIND:
 		return
 	var contexto := {
 		"no_chao": skate.estado == ControladorDoSkate.EstadoSkate.ROLANDO,

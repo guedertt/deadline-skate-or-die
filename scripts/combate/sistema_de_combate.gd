@@ -38,7 +38,8 @@ func _ao_concluir_manobra(manobra: DadosDaManobra) -> void:
 		Eventos.aviso.emit(CentralDeAvisos.Tipo.MANOBRA, "MANOBRA DA VEZ! ×3", {})
 		Audio.tocar("nivel_acima", -6.0, 0.0, 1.3)
 	# Câmera lenta (poder) e variedade (passiva da Rata).
-	calculo["dano"] = float(calculo["dano"]) * jogador.poderes.mult_dano_manobra() * jogador.passiva.mult_variedade(int(info.get("variedade", 1)))
+	calculo["dano"] = float(calculo["dano"]) * jogador.poderes.mult_dano_manobra() * jogador.passiva.mult_variedade(int(info.get("variedade", 1))) \
+		* jogador.derrapada.usar_bonus(manobra)
 	var centro := jogador.global_position
 	var cor := FuncoesAuxiliares.cor_da_classe(manobra.classe)
 	var dados := {
@@ -162,6 +163,8 @@ func _physics_process(delta: float) -> void:
 			var bal := BancoDeDados.balanceamento()
 			_pulso = bal.intervalo_pulso_grind * (1.6 if em_manual else 1.0)
 			var dano := CalculadoraDeDano.dano_continuo(skate.manobra_continua, jogador.combos.multiplicador, jogador.atributos, em_manual)
+			if em_grind:
+				dano *= jogador.corrimao.mult_do_pulso()
 			var raio := (RAIO_PULSO_MANUAL if em_manual else RAIO_PULSO_GRIND) * jogador.atributos.raio_impacto_mult
 			var cor := Color(1.0, 0.75, 0.3) if em_grind else Color(0.7, 1.0, 0.5)
 			var info := {"tipo": "manobra", "classe": 2, "repulsao": 2.0, "cor": cor}

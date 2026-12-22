@@ -486,6 +486,37 @@ func _construir(id: String, n: int) -> Array:
 			var bico := MalhaLowPoly.new()
 			bico.cilindro(Vector3(0, 0.105, -0.42), raio * 0.75, 0.025, 8, Color(0.3, 0.7, 1.0), Vector3(-90, 0, 0), raio * 1.1)
 			lista.append(_no_skate_malha(bico, Materiais.brilhante(Color(0.3, 0.7, 1.0), 1.0 + 0.4 * n)))
+		"rastro_de_borracha":
+			# Rodas de trás em brasa, com fumacinha de borracha queimada.
+			var m := MalhaLowPoly.new()
+			for lado in [-1.0, 1.0]:
+				m.tubo(Vector3(roda_x * lado, ConstrutorDeSkate.RAIO_RODA, -eixo_z), ConstrutorDeSkate.RAIO_RODA + 0.006, ConstrutorDeSkate.RAIO_RODA - 0.008, 0.03, 10, Color(1.0, 0.35, 0.08), Vector3(0, 0, 90))
+			lista.append(_no_skate_malha(m, Materiais.brilhante(Color(1.0, 0.35, 0.08), 0.7 + 0.5 * n)))
+			var fumaca := _particulas(Color(0.12, 0.11, 0.1, 0.8), 3 + 2 * n, 0.5, 0.06)
+			fumaca.position = Vector3(0, 0.03, -eixo_z)
+			fumaca.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+			fumaca.emission_box_extents = Vector3(roda_x, 0.01, 0.02)
+			fumaca.gravity = Vector3(0, 0.8, 0)
+			_no_skate.add_child(fumaca)
+			lista.append(fumaca)
+		"roda_reserva":
+			# Rodinhas de skate penduradas no cinto por um cadarço, uma por nível.
+			var m := MalhaLowPoly.new()
+			for i in n:
+				var centro := Vector3(-0.17 + 0.07 * i, 0.86 - 0.02 * i, 0.12)
+				m.viga(centro + Vector3(0, 0.1, -0.01), centro, Vector2(0.012, 0.012), Color(0.9, 0.88, 0.8))
+				m.cilindro(centro + Vector3(0, -0.03, -0.02), 0.045, 0.045, 10, Color(0.95, 0.9, 0.7) if i == 0 else Constantes.COR_VERDE_ACIDO, Vector3(90, 0, 0))
+				m.cilindro(centro + Vector3(0, -0.03, 0.022), 0.018, 0.012, 8, Color(0.4, 0.42, 0.45), Vector3(90, 0, 0))
+			lista.append(_no_osso("pelvis", m))
+		"freada_brusca":
+			# Sapata de freio de trem aparafusada na rabeta.
+			var m := MalhaLowPoly.new()
+			var z_rabeta: float = sk["rabeta_z"]
+			m.caixa(Vector3(0, 0.105, z_rabeta + 0.06), Vector3(0.17, 0.05 + 0.008 * n, 0.07), Color(0.72, 0.16, 0.1), Vector3(-18, 0, 0))
+			m.caixa(Vector3(0, 0.14, z_rabeta + 0.075), Vector3(0.05, 0.05, 0.04), Color(0.4, 0.42, 0.45))
+			for lado in [-1.0, 1.0]:
+				m.cilindro(Vector3(0.055 * lado, 0.132 + 0.004 * n, z_rabeta + 0.06), 0.012, 0.02, 6, Color(0.75, 0.75, 0.78))
+			lista.append(_no_skate_malha(m))
 		"rodas_eletricas":
 			# Aros azuis acesos e faíscas nas rodas.
 			var m := MalhaLowPoly.new()

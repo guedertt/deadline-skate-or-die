@@ -868,6 +868,15 @@ def efeitos_v6():
         toque = aplicar(somar(seno(rng.uniform(900.0, 2400.0), d), escalar(ruido(d, rng), 0.4)), envelope_exp(int(d * TAXA), 0.009))
         misturar(cacos, toque, 0.16 + i * 0.045 + rng.uniform(0.0, 0.02), 0.5 - i * 0.05)
     salvar("interface", "combo_quebra", cacos, 0.55)
+    # Derrapada: roda de uretano cantando no asfalto (chiado rouco que desce) e o tranco da saída.
+    d = 0.42
+    canto = somar(escalar(seno(1180.0, d, 760.0), 0.35), escalar(seno(1530.0, d, 980.0), 0.22),
+                  escalar(passa_faixa(ruido(d, rng), 1700.0, 0.35), 1.4), escalar(passa_faixa(ruido(d, rng), 500.0, 0.5), 0.6))
+    derrapada = distorcer(aplicar(canto, envelope_exp(int(d * TAXA), 0.13)), 1.8)
+    salvar("efeitos_sonoros", "derrapada", passa_baixa(derrapada, 5200.0), 0.7)
+    # Sem carga: o pé bate no chão e nada acontece.
+    seco = aplicar(somar(seno(120.0, 0.09, 80.0), escalar(passa_faixa(ruido(0.09, rng), 380.0, 0.5), 1.1)), envelope_exp(int(0.09 * TAXA), 0.014))
+    salvar("efeitos_sonoros", "derrapada_vazia", seco, 0.55)
 
 
 def main():

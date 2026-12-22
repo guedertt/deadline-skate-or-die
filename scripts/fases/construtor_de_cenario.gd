@@ -167,6 +167,7 @@ func _malha_brilho(cor: Color, energia: float = 2.0) -> MalhaLowPoly:
 
 ## Assa a malha de navegação (chamado pelo GerenciadorDeFases durante o carregamento).
 func assar_navegacao() -> void:
+	ligar_trilhos()
 	var nav := NavigationMesh.new()
 	nav.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	nav.geometry_collision_mask = Constantes.CAMADA_MUNDO
@@ -412,6 +413,11 @@ func ponto_do_mundo(novo: PontoDoMundo, posicao: Vector3, rotacao_y := 0.0) -> P
 	novo.rotation.y = deg_to_rad(rotacao_y)
 	_objetos.add_child(novo)
 	return novo
+
+
+## Grava quais trilhos da pista formam linhas (o ollie de um cai no outro).
+func ligar_trilhos() -> void:
+	Trilho.ligar_linhas(find_children("*", "Trilho", true, false))
 
 
 func trilho(a: Vector3, b: Vector3, nome: String = "Corrimão") -> Trilho:

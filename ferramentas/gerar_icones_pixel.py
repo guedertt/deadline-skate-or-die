@@ -574,6 +574,28 @@ def m_skate_flamejante(a):
     shape(a, 2, 21, 24, 21, 5.0, PRETO, OSSO)
 
 
+def m_rastro_de_borracha(a):
+    a.traco([(3, 24), (9, 18), (17, 15)], 2.6, PRETO, liso=True)
+    a.traco([(8, 25), (13, 21), (21, 18)], 2.6, PRETO, liso=True)
+    chama(a, 5, 20, 8, 6)
+    chama(a, 11, 16, 8, 6)
+    roda(a, 19, 9, 6.5, OSSO)
+
+
+def m_roda_reserva(a):
+    roda(a, 9, 9, 6.5, OSSO)
+    roda(a, 17, 17, 7.5, OSSO)
+    a.traco([(20, 3), (20, 9)], 2.2, OURO, liso=True)
+    a.traco([(17, 6), (23, 6)], 2.2, OURO, liso=True)
+
+
+def m_freada_brusca(a):
+    ondas(a, 13, 25, (8, 12.5, 17), OURO, 200, 340, 2.0)
+    shape(a, 7, 4, 17, 21, 5.0, PRETO, OSSO)
+    roda(a, 9, 21, 3.2, OSSO)
+    roda(a, 18, 21, 3.2, OSSO)
+
+
 def m_trevo_podre(a):
     for cx, cy in ((9, 8), (17, 8), (9, 15), (17, 15)):
         a.elipse(cx, cy, 4.6, 4.6, ZUMBI)
@@ -1193,6 +1215,8 @@ def c_sem_chefe_sem_patrao(a):
 
 # Tabela: (grupo, id) -> (desenho, categoria da moldura)
 MELHORIAS = {
+    "rastro_de_borracha": (m_rastro_de_borracha, "habilidade"), "roda_reserva": (m_roda_reserva, "movimento"),
+    "freada_brusca": (m_freada_brusca, "habilidade"),
     "asa_delta": (m_asa_delta, "movimento"), "aterrissagem_sismica": (m_aterrissagem_sismica, "habilidade"),
     "capacete_rachado": (m_capacete_rachado, "sobrevivencia"), "corrente_de_combos": (m_corrente_de_combos, "combate"),
     "energetico": (m_energetico, "sobrevivencia"), "escudo_de_bueiro": (m_escudo_de_bueiro, "sobrevivencia"),

@@ -27,6 +27,7 @@ var _cor_destaque := Constantes.COR_VERMELHO
 var _osso_cabeca := -1
 var _alvo_camera := Vector3(0, 1.6, 0)
 var _fracao_vida := 1.0
+var _rodinhas: RodinhasDaDerrapada
 var _morto := false
 var _concentrado := false
 var _chefe_perto := 0.0
@@ -106,6 +107,11 @@ func _ready() -> void:
 	_escudo = TemaDaInterface.fita("ESCUDO DE BUEIRO", 13, Constantes.COR_VERDE_ACIDO)
 	_escudo.visible = false
 	linha_chips.add_child(_escudo)
+
+	_rodinhas = RodinhasDaDerrapada.new()
+	_rodinhas.name = "RodinhasDaDerrapada"
+	linha_chips.add_child(_rodinhas)
+	linha_chips.move_child(_rodinhas, 0)
 
 	Eventos.vida_alterada.connect(_ao_alterar_vida)
 	Eventos.jogador_ferido.connect(_ao_ferir)
@@ -315,6 +321,7 @@ func _ao_alterar_vida(atual: float, maxima: float) -> void:
 
 
 func _ao_alterar_modo(no_skate: bool) -> void:
+	_rodinhas.visible = no_skate
 	(_modo.get_node("Texto") as Label).text = "NO SKATE" if no_skate else "A PÉ — SAI NA MÃO"
 	var estilo := (_modo.get_theme_stylebox("panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
 	estilo.bg_color = Constantes.COR_CONCRETO_CLARO if no_skate else Constantes.COR_VERMELHO

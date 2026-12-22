@@ -18,6 +18,9 @@ const FATOR_CRUZEIRO := 0.72
 const ACELERACAO := 9.0
 const CURVA_PARADO := 3.4
 const CURVA_RAPIDO := 1.9
+## Devagar o skate vira mais: bônus cheio até a primeira velocidade, some na segunda (m/s).
+const BONUS_CURVA_DEVAGAR := 0.35
+const CURVA_DEVAGAR := Vector2(3.5, 5.0)
 const ADERENCIA := 7.0
 const FRENAGEM := 16.0
 const ATRITO := 0.7
@@ -31,7 +34,7 @@ const ALTURA_MAXIMA_TRILHO := 2.0
 const ALCANCE_ENCAIXE := 1.0
 const ALINHAMENTO_ENCAIXE := 0.5
 const VELOCIDADE_MINIMA_GRIND := 6.0
-## Começo do grind/manual sem oscilação (tempo para o jogador se acertar).
+## Começo do manual sem oscilação (tempo para o jogador se acertar).
 const CARENCIA_EQUILIBRIO := 0.7
 
 @onready var jogador: Jogador = get_parent()
@@ -43,17 +46,10 @@ var derrapando := false
 ## Freando sem direção: o skatista arrasta o pé de trás no chão (só visual; a frenagem é a mesma).
 var freando_com_pe := false
 var curvatura := 0.0
-## Equilíbrio de grind/manual: -1 a 1 (fora disso = queda).
+## Equilíbrio do manual: -1 a 1 (fora disso = queda). O do corrimão é por reação (ver Corrimao).
 var equilibrio := 0.0
 var manobra_continua: DadosDaManobra = null
 var trilho_atual: Trilho = null
-## Grind: fora da zona verde o medidor de desequilíbrio (0 a 1) enche; cheio, você cai.
-var desequilibrio := 0.0
-var zona_centro := 0.0
-var zona_largura := 0.5
-## Corrimão enferrujado: o embalo (0 a 1) acaba sozinho; martelar o Grind (L) repõe.
-var embalo := 1.0
-var _fase_torto := 0.0
 ## Multiplicador temporário de velocidade (habilidade Nitro Punk).
 var mult_turbo := 1.0
 var tempo_turbo := 0.0
@@ -87,6 +83,9 @@ func processar_fisica(delta: float) -> void:
 		tempo_turbo -= delta
 		if tempo_turbo <= 0.0:
 			mult_turbo = 1.0
+	if _derrapar(delta):
+		_atualizar_sons()
+		return
 	match estado:
 		EstadoSkate.ROLANDO:
 			_rolando(delta, false)
@@ -104,6 +103,34 @@ func processar_fisica(delta: float) -> void:
 func velocidade_maxima() -> float:
 	var entrega := jogador.passiva.mult_velocidade() if jogador.passiva else 1.0
 	return VELOCIDADE_MAXIMA * jogador.atributos.velocidade_maxima * mult_turbo * entrega
+
+
+## Frear com uma direção segurada: derrapada na hora. Devolve true enquanto ela manda no movimento
+## (no chão; no ar ela só soma um empurrão ao voo).
+func _derrapar(delta: float) -> bool:
+	var derrapada := jogador.derrapada
+	if Input.is_action_just_pressed("frear") and estado != EstadoSkate.GRIND and estado != EstadoSkate.CAIDO:
+		var direcao := jogador.entrada_no_mundo()
+		if direcao.length() > 0.3 and derrapada.tentar(direcao):
+			if estado == EstadoSkate.MANUAL:
+				_encerrar_continua()
+				estado = EstadoSkate.ROLANDO
+			elif estado == EstadoSkate.NO_AR:
+				jogador.corrimao.desistir_do_alvo()
+	if not derrapada.ativa or estado != EstadoSkate.ROLANDO:
+		return false
+	derrapando = false
+	freando_com_pe = false
+	empurrando = false
+	curvatura = 0.0
+	_tempo_sem_chao = 0.0
+	derrapada.processar_no_chao(delta)
+	return true
+
+
+## Curva extra em baixa velocidade (1,35× parado, some aos 5 m/s).
+static func bonus_de_curva(velocidade: float) -> float:
+	return 1.0 + BONUS_CURVA_DEVAGAR * (1.0 - smoothstep(CURVA_DEVAGAR.x, CURVA_DEVAGAR.y, velocidade))
 
 
 # --- No chão ----------------------------------------------------------------------------
@@ -133,7 +160,7 @@ func _rolando(delta: float, em_manual: bool) -> void:
 			# Direção oposta: freia em vez de dar meia-volta instantânea.
 			velocidade = move_toward(velocidade, 0.0, FRENAGEM * a.frenagem * 0.8 * delta)
 		else:
-			var taxa := lerpf(CURVA_PARADO, CURVA_RAPIDO, clampf(velocidade / vel_max, 0.0, 1.0)) * a.curva
+			var taxa := lerpf(CURVA_PARADO, CURVA_RAPIDO, clampf(velocidade / vel_max, 0.0, 1.0)) * a.curva * bonus_de_curva(velocidade)
 			if derrapando:
 				taxa *= 1.9
 			var antes := j.rumo
@@ -196,12 +223,12 @@ func _atualizar_manual(delta: float, velocidade: float) -> void:
 func _atualizar_equilibrio(delta: float, entrada: float, a: AtributosDoJogador) -> void:
 	_tempo_na_continua += delta
 	_deriva = clampf(_deriva + randf_range(-1.0, 1.0) * 4.0 * delta, -1.3, 1.3)
-	# Carência no começo e oscilação um pouco menor no corrimão.
+	# Carência no começo.
 	var carencia := clampf((_tempo_na_continua - CARENCIA_EQUILIBRIO * 0.4) / CARENCIA_EQUILIBRIO, 0.0, 1.0)
-	var instabilidade := (1.0 - a.equilibrio) * carencia * (0.8 if estado == EstadoSkate.GRIND else 1.0)
+	var instabilidade := (1.0 - a.equilibrio) * carencia
 	equilibrio += (_deriva * 0.8 + equilibrio * 0.9) * instabilidade * delta
 	equilibrio -= entrada * 2.4 * delta
-	Eventos.equilibrio_alterado.emit(equilibrio, true, "grind" if estado == EstadoSkate.GRIND else "manual")
+	Eventos.equilibrio_alterado.emit(equilibrio, true, "manual")
 
 
 func _decolar() -> void:
@@ -221,7 +248,8 @@ func _no_ar(delta: float) -> void:
 	var entrada := j.entrada_no_mundo() if j.pode_agir() else Vector3.ZERO
 	var v := j.velocity
 	v.y -= GRAVIDADE_AR * delta
-	if entrada.length() > 0.1:
+	# Voando para o próximo trilho da linha, a correção já está no pulo.
+	if entrada.length() > 0.1 and jogador.corrimao.alvo == null:
 		var taxa := CONTROLE_AEREO * j.atributos.controle_aereo
 		var rumo_alvo := FuncoesAuxiliares.rumo_da_direcao(entrada)
 		j.rumo = FuncoesAuxiliares.aproximar_angulo(j.rumo, rumo_alvo, taxa * delta)
@@ -231,8 +259,17 @@ func _no_ar(delta: float) -> void:
 			var nova := FuncoesAuxiliares.slerp_seguro(horizontal.normalized(), FuncoesAuxiliares.direcao_do_rumo(j.rumo), 1.0 - exp(-taxa * 0.7 * delta))
 			v.x = nova.x * vel
 			v.z = nova.z * vel
-	j.velocity = v
+	if j.derrapada.ativa:
+		j.derrapada.processar_no_ar(delta)
+	var empurrao := j.derrapada.extra_no_ar
+	j.velocity = v + empurrao
 	j.move_and_slide()
+	if empurrao != Vector3.ZERO:
+		# O empurrão não vira velocidade: tira o que a parede não tiver tirado.
+		if j.is_on_wall():
+			v = v.slide(j.get_wall_normal())
+		j.velocity.x = v.x
+		j.velocity.z = v.z
 	if j.is_on_floor() and v.y <= 0.5:
 		_aterrissar(v.y)
 
@@ -242,6 +279,7 @@ func _aterrissar(velocidade_vertical: float) -> void:
 	estado = EstadoSkate.ROLANDO
 	tempo_no_ar = 0.0
 	_tempo_sem_chao = 0.0
+	jogador.derrapada.cancelar()
 	jogador.animacoes.ao_aterrissar(tempo)
 	if tempo > 0.2:
 		Audio.tocar("aterrissagem", -4.0 + clampf(tempo * 3.0, 0.0, 5.0))
@@ -249,6 +287,7 @@ func _aterrissar(velocidade_vertical: float) -> void:
 		if tempo > 0.8:
 			Eventos.tremer_camera.emit(0.12)
 	aterrissou.emit(tempo, velocidade_vertical)
+	jogador.corrimao.ao_pousar()
 
 
 ## Ollie: pulo do skate. Funciona no chão, no manual e por um instante depois de sair de uma borda.
@@ -320,15 +359,29 @@ func trilho_para_encaixe() -> Trilho:
 	return melhor
 
 
+## O trilho para onde o ollie da linha mirou, quando os pés chegam nele.
+func trilho_da_linha() -> Trilho:
+	var alvo := jogador.corrimao.alvo
+	if alvo == null or not is_instance_valid(alvo) or jogador.velocity.y > 0.5:
+		return null
+	var p := alvo.ponto_mais_proximo(jogador.global_position)
+	var altura := p.y - jogador.global_position.y
+	if FuncoesAuxiliares.distancia_horizontal(p, jogador.global_position) > ALCANCE_ENCAIXE or altura < -0.35 or altura > 0.6:
+		return null
+	return alvo
+
+
 func pode_grindar() -> bool:
 	return _recarga_grind <= 0.0 and estado != EstadoSkate.CAIDO and trilho_proximo() != null
 
 
-func iniciar_grind(manobra: DadosDaManobra) -> bool:
-	if not pode_grindar():
+## `escolhido`: trilho certo (o próximo da linha); sem ele, o mais perto.
+func iniciar_grind(manobra: DadosDaManobra, escolhido: Trilho = null) -> bool:
+	if escolhido == null and not pode_grindar():
 		return false
-	var trilho := trilho_proximo()
+	var trilho := escolhido if escolhido else trilho_proximo()
 	var j := jogador
+	j.derrapada.cancelar()
 	if estado == EstadoSkate.MANUAL:
 		_encerrar_continua()
 	trilho_atual = trilho
@@ -337,28 +390,19 @@ func iniciar_grind(manobra: DadosDaManobra) -> bool:
 	var horizontal := Vector3(j.velocity.x, 0.0, j.velocity.z)
 	var referencia := horizontal if horizontal.length() > 0.5 else j.direcao_frente()
 	_sentido_grind = 1.0 if referencia.dot(trilho.direcao()) >= 0.0 else -1.0
-	_velocidade_grind = max(horizontal.length(), VELOCIDADE_MINIMA_GRIND)
+	_velocidade_grind = maxf(horizontal.length(), VELOCIDADE_MINIMA_GRIND)
 	manobra_continua = manobra
 	estado = EstadoSkate.GRIND
 	Salvamento.incrementar("grinds")
 	equilibrio = 0.0
-	desequilibrio = 0.0
-	embalo = 1.0
-	zona_centro = 0.0
-	zona_largura = 0.5
-	_fase_torto = randf() * TAU
-	_tempo_na_continua = 0.0
-	_deriva = randf_range(-0.3, 0.3)
-	if trilho.tipo_trilho != Trilho.TipoDeTrilho.NORMAL and not Salvamento.dica_vista("trilho_%d" % trilho.tipo_trilho):
-		Salvamento.marcar_dica("trilho_%d" % trilho.tipo_trilho)
-		Eventos.aviso.emit(CentralDeAvisos.Tipo.DICA, "CORRIMÃO ENFERRUJADO: martele o Grind (L)!" if trilho.tipo_trilho == Trilho.TipoDeTrilho.ENFERRUJADO
-			else "CORRIMÃO TORTO: siga a zona verde!", {})
+	Eventos.equilibrio_alterado.emit(0.0, true, "grind")
 	j.rumo = FuncoesAuxiliares.rumo_da_direcao(trilho.direcao() * _sentido_grind)
 	j.global_position = trilho.ponto_em(_parametro_grind)
 	j.animacoes.suavizar_encaixe(antes - j.global_position)
 	j.velocity = trilho.direcao() * _sentido_grind * _velocidade_grind
 	Audio.tocar("aterrissagem", -6.0, 0.1, 1.4)
 	EfeitosVisuais.faiscas(j.global_position, Color(1.0, 0.8, 0.3), 12)
+	_velocidade_grind = maxf(_velocidade_grind, j.corrimao.entrar(trilho, manobra))
 	grind_iniciado.emit(manobra)
 	return true
 
@@ -370,67 +414,23 @@ func _grind(delta: float) -> void:
 		sair_do_grind(false)
 		return
 	var direcao := trilho.direcao() * _sentido_grind
-	# Corrimãos inclinados aceleram na descida.
-	_velocidade_grind += -direcao.y * GRAVIDADE_AR * 0.6 * delta
-	_velocidade_grind = clampf(_velocidade_grind - 0.4 * delta, 3.5, velocidade_maxima() * 1.4)
-	var entrada := Input.get_axis("mover_esquerda", "mover_direita")
-	if _equilibrio_do_grind(delta, -entrada, trilho):
+	var bal := BancoDeDados.balanceamento()
+	# O corrimão é uma turbina: acelera no plano, mais ainda na descida; subindo perde, mas não para.
+	_velocidade_grind += (bal.corrimao_aceleracao - direcao.y * GRAVIDADE_AR * 0.6) * delta
+	var impulso := j.corrimao.avancar(delta, trilho, _parametro_grind, _sentido_grind, _velocidade_grind)
+	if impulso < 0.0:
+		cair("Perdeu o equilíbrio no grind!")
 		return
-	var velocidade := _velocidade_grind
-	if trilho.tipo_trilho == Trilho.TipoDeTrilho.ENFERRUJADO:
-		velocidade *= lerpf(0.35, 1.0, embalo)
-	_parametro_grind += _sentido_grind * velocidade * delta / max(trilho.comprimento(), 0.1)
+	_velocidade_grind = clampf(_velocidade_grind + impulso, 3.5, velocidade_maxima() * bal.corrimao_teto)
+	_parametro_grind += _sentido_grind * _velocidade_grind * delta / maxf(trilho.comprimento(), 0.1)
 	if _parametro_grind <= 0.0 or _parametro_grind >= 1.0:
+		_parametro_grind = clampf(_parametro_grind, 0.0, 1.0)
 		sair_do_grind(false)
 		return
 	j.global_position = trilho.ponto_em(_parametro_grind)
-	j.velocity = direcao * velocidade
-	if randf() < 0.5:
-		EfeitosVisuais.faiscas(j.global_position + Vector3(0, 0.1, 0), Color(1.0, 0.75, 0.3), 2)
-
-
-## Equilíbrio no corrimão. O ponteiro (equilibrio, -1 a 1) oscila e é corrigido com ← →;
-## a zona verde depende do tipo do trilho. Fora dela o desequilíbrio enche e, cheio, derruba.
-## Devolve true se o skatista caiu.
-func _equilibrio_do_grind(delta: float, entrada: float, trilho: Trilho) -> bool:
-	var a := jogador.atributos
-	_tempo_na_continua += delta
-	_deriva = clampf(_deriva + randf_range(-1.0, 1.0) * 4.0 * delta, -1.3, 1.3)
-	var carencia := clampf((_tempo_na_continua - CARENCIA_EQUILIBRIO * 0.4) / CARENCIA_EQUILIBRIO, 0.0, 1.0)
-	var instabilidade := (1.0 - a.equilibrio) * carencia * 0.9
-	equilibrio += (_deriva * 0.8 + equilibrio * 0.9) * instabilidade * delta
-	equilibrio = clampf(equilibrio - entrada * 2.4 * delta, -1.0, 1.0)
-	# Melhorias de equilíbrio alargam a zona verde.
-	var folga := 1.0 + a.equilibrio * 0.7
-	match trilho.tipo_trilho:
-		Trilho.TipoDeTrilho.NORMAL:
-			zona_centro = 0.0
-			zona_largura = lerpf(0.5, 0.17, clampf(_tempo_na_continua / 7.0, 0.0, 1.0)) * folga
-		Trilho.TipoDeTrilho.TORTO:
-			zona_largura = 0.3 * folga
-			zona_centro = sin(_tempo_na_continua * 1.6 + _fase_torto) * 0.55 * carencia
-		Trilho.TipoDeTrilho.ENFERRUJADO:
-			zona_centro = 0.0
-			zona_largura = 0.42 * folga
-			embalo -= delta * 0.6 * carencia
-			if Input.is_action_just_pressed("manobra_grind"):
-				embalo = minf(embalo + 0.22, 1.0)
-				EfeitosVisuais.faiscas(jogador.global_position + Vector3(0, 0.1, 0), Trilho.COR_FERRUGEM.lightened(0.3), 6)
-				Audio.tocar("aterrissagem", -12.0, 0.2, 1.8)
-	var distancia := absf(equilibrio - zona_centro)
-	if distancia > zona_largura:
-		desequilibrio += delta * (0.7 + (distancia - zona_largura) * 1.4) * carencia
-	else:
-		desequilibrio = maxf(desequilibrio - delta * 0.45, 0.0)
-	Eventos.equilibrio_alterado.emit(equilibrio, true, "grind")
-	Eventos.medidor_de_grind.emit(zona_centro, zona_largura, desequilibrio, embalo, trilho.tipo_trilho)
-	if desequilibrio >= 1.0:
-		cair("Perdeu o equilíbrio no grind!")
-		return true
-	if trilho.tipo_trilho == Trilho.TipoDeTrilho.ENFERRUJADO and embalo <= 0.0:
-		cair("Travou no corrimão enferrujado! Martele o Grind.")
-		return true
-	return false
+	j.velocity = direcao * _velocidade_grind
+	if trilho.tipo_trilho == Trilho.TipoDeTrilho.ENFERRUJADO and randf() < 0.4:
+		EfeitosVisuais.particulas(j.global_position, Trilho.COR_FERRUGEM.lightened(0.15), 2, 3.0, 0.12, 0.6, 14.0)
 
 
 func sair_do_grind(pulando: bool) -> void:
@@ -439,6 +439,9 @@ func sair_do_grind(pulando: bool) -> void:
 	var j := jogador
 	var direcao := trilho_atual.direcao() * _sentido_grind if is_instance_valid(trilho_atual) else j.direcao_frente()
 	j.velocity = FuncoesAuxiliares.achatar(direcao).normalized() * _velocidade_grind
+	var mirado := j.corrimao.sair(pulando, trilho_atual, _parametro_grind, _sentido_grind, _velocidade_grind)
+	if mirado != Vector3.INF:
+		j.velocity = mirado
 	j.velocity.y = (PULO * j.atributos.impulso_pulo) if pulando else 3.2
 	j.global_position += Vector3(0, 0.08, 0)
 	trilho_atual = null
@@ -473,6 +476,8 @@ func _encerrar_continua() -> void:
 func cair(motivo: String) -> void:
 	if estado == EstadoSkate.CAIDO:
 		return
+	jogador.derrapada.cancelar()
+	jogador.corrimao.ao_cair()
 	# Teimosia do Bode: de tempos em tempos ele se segura e o combo continua.
 	if jogador.passiva and jogador.passiva.segurar_queda():
 		if estado == EstadoSkate.GRIND:
@@ -481,7 +486,6 @@ func cair(motivo: String) -> void:
 			_encerrar_continua()
 			estado = EstadoSkate.ROLANDO
 		equilibrio = 0.0
-		desequilibrio = 0.0
 		return
 	if estado == EstadoSkate.GRIND:
 		trilho_atual = null
@@ -520,6 +524,7 @@ func ao_subir_no_skate() -> void:
 
 
 func ao_descer_do_skate() -> void:
+	jogador.derrapada.cancelar()
 	_encerrar_continua()
 	estado = EstadoSkate.ROLANDO
 	derrapando = false
@@ -529,6 +534,8 @@ func ao_descer_do_skate() -> void:
 
 func ao_morrer() -> void:
 	_encerrar_continua()
+	jogador.derrapada.cancelar()
+	jogador.corrimao.ao_cair()
 	trilho_atual = null
 	estado = EstadoSkate.CAIDO
 	_tempo_caido = 9999.0

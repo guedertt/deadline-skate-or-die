@@ -17,8 +17,8 @@ signal combo_pontuado(contagem: int, ganho: int)
 ## Nova "manobra da vez" pichada pela cidade (null = acabou o tempo dela).
 signal manobra_da_vez(manobra: DadosDaManobra, duracao: float)
 signal equilibrio_alterado(valor: float, ativo: bool, tipo: String)
-## Detalhes do medidor no corrimão (zona verde, desequilíbrio, embalo do enferrujado, tipo).
-signal medidor_de_grind(centro: float, largura: float, desequilibrio: float, embalo: float, tipo: int)
+## Rodinhas da derrapada: cargas prontas, total e quanto da próxima já voltou (0 a 1).
+signal cargas_da_derrapada(cargas: int, maximo: int, fracao: float)
 
 # --- Combate --------------------------------------------------------------------------
 signal dano_causado(posicao: Vector3, valor: float, critico: bool, cor: Color)

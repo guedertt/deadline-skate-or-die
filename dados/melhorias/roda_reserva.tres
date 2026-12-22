@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoria" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"roda_reserva"
+nome = "Roda Reserva"
+descricao = "Uma rodinha a mais no bolso: mais uma derrapada antes de esperar."
+categoria = 0
+raridade = 2
+nivel_maximo = 2
+efeitos = {}
+habilidade = "roda_reserva"
+icone = "◉"
+peso = 0.7

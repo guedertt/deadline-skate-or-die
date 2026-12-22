@@ -128,25 +128,36 @@ func recompensa_de_chefe(posicao: Vector3, dados: DadosDoChefe) -> void:
 
 
 ## `parado`: fica flutuando exatamente ali, sem o pulinho de quando cai de um zumbi (latinhas
-## das pistas bônus, em cima dos corrimãos).
-func soltar(tipo: String, posicao: Vector3, valor: float, parado := false) -> void:
+## das pistas bônus, em cima dos corrimãos). `so_no_trilho`: só quem está deslizando pega.
+## Devolve o item (vazio se o valor foi somado a uma gema que já existia).
+func soltar(tipo: String, posicao: Vector3, valor: float, parado := false, so_no_trilho := false) -> Dictionary:
 	if tipo == "xp" and _contar("xp") >= MAXIMO_GEMAS:
 		# Muitas gemas no chão: o valor vai para a gema mais antiga (evita queda de desempenho).
 		for item in ativos:
 			if item["tipo"] == "xp":
 				item["valor"] += valor
 				_atualizar_material(item)
-				return
+				return {}
 	var no := _obter_no(tipo)
 	var altura := 0.0 if parado else 0.55
 	var item := {"tipo": tipo, "valor": valor, "no": no, "atraido": false, "velocidade": Vector3.ZERO,
-		"fase": randf() * TAU, "base_y": posicao.y + altura, "vida": 0.0}
+		"fase": randf() * TAU, "base_y": posicao.y + altura, "vida": 0.0, "so_no_trilho": so_no_trilho}
 	no.visible = true
 	no.global_position = posicao + Vector3(0, altura, 0)
 	if not parado:
 		item["velocidade"] = Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized() * randf_range(1.0, 2.5)
 	_atualizar_material(item)
 	ativos.append(item)
+	return item
+
+
+## Tira um item do mundo sem dar nada (fileiras dos trilhos que ficaram longe).
+func recolher(item: Dictionary) -> void:
+	for i in ativos.size():
+		if is_same(ativos[i], item):
+			ativos.remove_at(i)
+			_devolver(item)
+			return
 
 
 func _contar(tipo: String) -> int:
@@ -206,6 +217,7 @@ func _physics_process(delta: float) -> void:
 	var raio := RAIO_COLETA_BASE * jogador.atributos.raio_coleta
 	var raio_quadrado := raio * raio
 	var vivo := jogador.pode_agir()
+	var no_trilho := jogador.corrimao.no_trilho()
 	for i in range(ativos.size() - 1, -1, -1):
 		var item: Dictionary = ativos[i]
 		var no: MeshInstance3D = item["no"]
@@ -219,6 +231,8 @@ func _physics_process(delta: float) -> void:
 			posicao.y = item["base_y"] + sin(_tempo * 3.0 + item["fase"]) * 0.12
 			no.rotation.y += delta * 2.0
 			var coletavel: bool = not item["tipo"] in ["bau", "fita"] or item["vida"] > 0.8
+			if item["so_no_trilho"] and not no_trilho:
+				coletavel = false
 			if coletavel and filtro_de_coleta.is_valid():
 				coletavel = filtro_de_coleta.call(item["tipo"])
 			if vivo and coletavel and item["vida"] > 0.25:
@@ -238,6 +252,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _coletar(item: Dictionary) -> void:
+	item["coletado"] = true
 	_devolver(item)
 	var valor: float = item["valor"]
 	match item["tipo"]:
@@ -306,7 +321,7 @@ void fragment() {
 ## Atrai todos os itens (fim de fase).
 func atrair_tudo() -> void:
 	for item in ativos:
-		if not item["tipo"] in ["bau", "fita"]:
+		if not item["tipo"] in ["bau", "fita"] and not item["so_no_trilho"]:
 			item["atraido"] = true
 			item["vida"] = max(item["vida"], 1.0)
 

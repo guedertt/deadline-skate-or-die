@@ -138,6 +138,13 @@ func _configurar_sistemas() -> void:
 	da_vez.name = "ManobraDaVez"
 	da_vez.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(da_vez)
+	if not Corrida.em_bonus():
+		var itens := ItensDosTrilhos.new()
+		itens.name = "ItensDosTrilhos"
+		itens.jogador = jogador
+		itens.recompensas = recompensas
+		itens.process_mode = Node.PROCESS_MODE_PAUSABLE
+		add_child(itens)
 	Eventos.chefe_surgiu.connect(_ao_surgir_chefe)
 	Eventos.horda_iniciada.connect(_ao_iniciar_horda)
 	Eventos.dano_causado.connect(_ao_causar_dano)
