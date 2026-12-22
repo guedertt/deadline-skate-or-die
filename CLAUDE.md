@@ -76,6 +76,10 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 - Fora do git (`.gitignore`): `.godot/` (cache, recriado com `--import`), `executavel/`, `fotos_qa/`.
   O `.gitattributes` mantém LF (padrão do Godot) e marca os binários.
 - Ao clonar numa máquina nova: instale o Godot 4.8, rode `--import`, depois os testes.
+- **Releases**: o jogo pronto vai como `.zip` numa Release (a 4.0.0 já está lá, tag `v4.0.0`), porque o
+  `.exe` passa do limite de 100 MB por arquivo do git. Para uma versão nova: exportar, zipar o `.exe` e o
+  `.pck` (mesmo nome, com um LEIA-ME), criar a Release pela API do GitHub e enviar o `.zip` como asset.
+  Não há `gh` instalado na máquina do dono; o git usa o Git Credential Manager.
 
 ## Mapa do código
 

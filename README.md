@@ -37,6 +37,7 @@ bowls, rampas, telhados e becos, vigiado de perto pela polícia.
 godot --path .
 ```
 
+- Jogo pronto para baixar: na página **Releases** do repositório no GitHub (`.zip` com o `.exe` e o `.pck`).
 - Pelo executável: `executavel/DEADLINE - SKATE OR DIE.exe` (precisa do `.pck` de mesmo nome
   ao lado). Como gerar de novo: [documentacao/instalacao.md](documentacao/instalacao.md#5-gerar-um-executável-para-windows-opcional).
 
