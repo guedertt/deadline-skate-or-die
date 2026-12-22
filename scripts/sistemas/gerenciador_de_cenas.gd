@@ -5,6 +5,8 @@ extends Node
 var _camada: CanvasLayer
 var _cortina: ColorRect
 var _trocando := false
+## Só nos testes: recebe o caminho no lugar da troca de verdade.
+var desvio := Callable()
 
 
 func _ready() -> void:
@@ -36,6 +38,9 @@ func sair_do_jogo() -> void:
 
 
 func trocar_para(caminho: String, duracao: float = 0.35) -> void:
+	if desvio.is_valid():
+		desvio.call(caminho)
+		return
 	if _trocando:
 		return
 	_trocando = true
@@ -85,13 +90,23 @@ func iniciar_nova_corrida(personagem: String, dificuldade := "") -> void:
 func continuar_corrida() -> bool:
 	if not Corrida.restaurar(Salvamento.corrida_salva()):
 		return false
-	trocar_para(Constantes.CENA_MAPA)
+	_abrir_mapa()
 	return true
 
 
 func ir_para_mapa() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Corrida.salvar_checkpoint()
+	_abrir_mapa()
+
+
+## O mapa, com a cutscene pendente antes (a ligação da fase vencida ou a final). Quem saiu pelo "Salvar e
+## sair" vê a dele quando voltar.
+func _abrir_mapa() -> void:
+	var pendente := Salvamento.cutscene_pendente()
+	if pendente != "":
+		tocar_cutscene(pendente, trocar_para.bind(Constantes.CENA_MAPA))
+		return
 	trocar_para(Constantes.CENA_MAPA)
 
 
@@ -112,6 +127,8 @@ func _entrar_direto(id: String) -> void:
 ## Cutscene da história (CenaDeCutscene lê `cutscene_atual`). `depois` roda quando ela acaba
 ## (ou é pulada); sem `depois`, volta ao menu (rever pelo menu do Esc).
 var cutscene_atual := ""
+## A última cutscene foi pulada (ESC segurado) em vez de assistida até o fim.
+var cutscene_pulada := false
 var _depois_da_cutscene := Callable()
 ## Na primeira intro, a cutscene pergunta se o jogador quer o tutorial antes da Fase 1.
 var perguntar_tutorial := false
@@ -121,6 +138,21 @@ func tocar_cutscene(id: String, depois := Callable()) -> void:
 	cutscene_atual = id
 	_depois_da_cutscene = depois
 	trocar_para(Constantes.CENA_CUTSCENE)
+
+
+## "Ver em sequência" (rever cutscenes): uma atrás da outra; pular qualquer uma volta para a loja.
+func tocar_em_sequencia(ids: Array[String]) -> void:
+	if ids.is_empty():
+		ir_para_menu()
+		return
+	tocar_cutscene(ids[0], _seguir_sequencia.bind(ids.slice(1)))
+
+
+func _seguir_sequencia(resto: Array[String]) -> void:
+	if cutscene_pulada:
+		ir_para_menu()
+	else:
+		tocar_em_sequencia(resto)
 
 
 ## Chamado pela CenaDeCutscene no fim.

@@ -24,7 +24,7 @@ export -f rodar
 # Os cenários saem da lista CENARIOS do próprio teste; os mais demorados entram primeiro.
 CENARIOS=$(sed -n '/^const CENARIOS/,/\]/p' "$PROJETO/testes/jogador/teste_integracao.gd" | grep -o '"_[a-z_0-9]*"' | tr -d '"')
 LISTA=$({ echo "--rapido"; for c in $CENARIOS; do echo "--cenario=$c"; done; } \
-	| awk '/parque|chefes|partida|todas_as_fases|distribuicao|sufoco|marcos/ {print "0 " $0; next} {print "1 " $0}' | sort -s -k1,1 | cut -d' ' -f2)
+	| awk '/parque|chefes|partida|mapa_achados|mapa_entradas|pular_cutscenes|todas_as_fases|distribuicao|sufoco|marcos/ {print "0 " $0; next} {print "1 " $0}' | sort -s -k1,1 | cut -d' ' -f2)
 echo "$LISTA" | xargs -P "$SIMULTANEOS" -I{} bash -c 'rodar "{}"'
 rodar --desempenho
 echo "tempo total: $(($(date +%s) - INICIO)) s"

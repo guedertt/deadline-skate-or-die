@@ -2,6 +2,14 @@
 
 ## Versão 6.0.0 — em desenvolvimento (ramo `v6`)
 
+### História nova (etapa 13)
+- **Doze cutscenes refeitas do zero**: sete principais e cinco ligações que tocam depois da primeira vitória em cada fase.
+- Motor novo por passos: a ação corre, a **fala espera o jogador**, a câmera se move e cada cutscene passa por vários lugares, com
+  perseguição, luta, grind e manobra. A latinha está em todas.
+- Pular agora é **segurar Esc por 1 s**; um toque só avisa.
+- Três músicas novas (perseguição, show da Marrom e amanhecer), cinco cenários próprios e créditos com os moradores.
+- **Rever cutscenes** mostra só as já vistas e toca tudo em sequência. Quem viu a história antiga vê a nova.
+
 ### Fases cheias e entrada da fase (etapa 12)
 - As seis fases foram **preenchidas**: 4 linhas de combo com nome, 2 atalhos só para quem desliza, lugares para entrar, o triplo de
   coisas que quebram, acontecimentos, adereços próprios, cartazes da Glub e zumbis em situações. Nenhum ponto fica a mais de 3 s de

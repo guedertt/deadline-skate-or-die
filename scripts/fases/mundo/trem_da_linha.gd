@@ -22,6 +22,7 @@ var _tempo := 0.0
 var _passando := false
 var _x := 0.0
 var _sentido := 1.0
+var _sentido_marcado := 0.0
 var _composicao: Node3D
 var _avisos: Array[MeshInstance3D] = []
 var _tique := 0.0
@@ -79,8 +80,10 @@ func adicionar_aviso(posicao_global: Vector3) -> void:
 	_avisos.append(aviso)
 
 
-## Faz a próxima composição partir daqui a `segundos` (o aviso começa 3,2 s antes). Usado nas cutscenes.
-func agendar(segundos: float) -> void:
+## Faz a próxima composição partir daqui a `segundos` (o aviso começa 3,2 s antes). Usado nas cutscenes, que
+## também escolhem o `sentido` (1 = para +X, -1 = para -X, 0 = sorteia).
+func agendar(segundos: float, sentido := 0.0) -> void:
+	_sentido_marcado = sentido
 	if not _passando:
 		_tempo = intervalo - segundos
 
@@ -124,7 +127,8 @@ func _buzinar() -> void:
 func _partir() -> void:
 	_passando = true
 	_atingiu_jogador = false
-	_sentido = 1.0 if randf() < 0.5 else -1.0
+	_sentido = _sentido_marcado if _sentido_marcado != 0.0 else (1.0 if randf() < 0.5 else -1.0)
+	_sentido_marcado = 0.0
 	_x = de_x if _sentido > 0.0 else ate_x
 	_composicao.rotation.y = 0.0 if _sentido > 0.0 else PI
 	_composicao.position = Vector3(_x, 0, 0)

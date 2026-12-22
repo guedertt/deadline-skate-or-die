@@ -141,6 +141,17 @@ func teste_migracao_parafusos_para_latinhas() -> void:
 	verificar_igual(int(novo["latinhas"]), 5, "Salvamento novo continua igual")
 
 
+func teste_migracao_das_cutscenes() -> void:
+	var antigo := {"versao": 5, "cutscenes_vistas": ["intro", "metro", "final"]}
+	Salvamento.migrar(antigo)
+	verificar(antigo["cutscenes_vistas"] == ["intro_v5", "metro_v5", "final_v5"], "A história nova toca para quem viu a antiga")
+	Salvamento.migrar(antigo)
+	verificar(antigo["cutscenes_vistas"] == ["intro_v5", "metro_v5", "final_v5"], "Migrar duas vezes não estraga")
+	var novo := {"versao": 6, "cutscenes_vistas": ["intro"]}
+	Salvamento.migrar(novo)
+	verificar(novo["cutscenes_vistas"] == ["intro"], "As vistas da v6 continuam vistas")
+
+
 func teste_migracao_das_fases_v5() -> void:
 	# Salvamento da v4: as fases 2–5 tinham outros ids.
 	var antigo := {

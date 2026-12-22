@@ -455,25 +455,38 @@ escolha de melhoria; a pista fica concluída. Ao falhar (tempo ou morte), dá pa
   pergunta **"QUER APRENDER O BÁSICO?"** (sim liga o tutorial, não marca como visto) e a Fase 1 começa
   com o Bode. Depois da primeira morte ou da primeira fase vencida (`Salvamento.marcar_primeira_corrida_feita`),
   o JOGAR volta a abrir a seleção e o mapa.
-- **Cutscenes** (`cena_de_cutscene.gd`, cena `cenas/cutscenes/cutscene.tscn`; lista em
-  `CatalogoDeCutscenes`): cada uma acontece no cenário de verdade da fase, com o céu do lugar, os bonecos
-  dos skatistas (com rosto expressivo) e dos zumbis, e mistura planos de câmera, **falas em legenda de
-  zine** (nome em fita Dymo + papel xerocado), caixas de narração amarelas e **quadros de página inteira**
-  com letras recortadas. É uma linha do tempo de eventos: Enter/Espaço/clique pulam para a próxima fala,
-  Esc pula tudo.
+- **Cutscenes** (`cenas/cutscenes/cutscene.tscn`): doze, com roteiro em `scripts/cutscenes/roteiros/<id>.gd` e lista em
+  `CatalogoDeCutscenes` (tipo `principal` ou `ligacao`, na ordem da história). A história é sempre a da turma, mesmo jogando com
+  outro skatista.
 
-| Cutscene | Quando toca | Resumo |
+| Cutscene | Quando toca | O que acontece |
 |---|---|---|
-| A LATINHA (intro) | primeiro JOGAR | fim de tarde na Pista Velha: o Bode se despede da turma, pega a mochila e o shape, acha uma Glub Cola fechada no chão, agacha para pegar... e dá de cara com o primeiro zumbi |
-| ENTREGA ATRASADA | 1ª vez na Pizzaria | o Corre está numa entrega; o estoque inteiro de Glub Cola chegou hoje e os zumbis vêm atrás do refri |
-| ÚLTIMA COMPOSIÇÃO | 1ª vez no Metrô | a Rata seguiu o caminhão da Glub até a vala do metrô; o trem que não para passa |
-| GLUB DE GRAÇA | 1ª vez no Glub Park | a Marrom, no palco vazio, conta como acabou a festa de lançamento |
-| INGREDIENTE SECRETO | 1ª vez na Usina | o Tijolo mostra a Glub Química: o "sabor exclusivo" é lixo radioativo |
-| O DIA SEGUINTE | 1ª vez no Marco Zero | a usina explode; o Bode e a Marrom chegam à cratera, o Pro Morto espera lá no fundo; o Bode larga a latinha |
-| AMANHECEU (final) | depois do chefe do Marco Zero, a 1ª vez | a turma sentada na beira da cratera ao nascer do sol, o Bode joga a lata fora; depois os créditos |
+| **A LATINHA** (intro) | primeiro JOGAR | fim de tarde: a turma anda de skate, o Seu Waldemar, zelador da pista, bebe uma Glub e muda; o Bode guarda uma latinha fechada |
+| ↳ Trezentas caixas | 1ª vitória na Pista Velha | uma lata vazia rola do bolso do Zelador; as caixas têm o endereço da pizzaria |
+| **ENTREGA ATRASADA** | 1ª vez na Pizzaria | perseguição ao caminhão da Glub com a Rata; o cliente do Corre dá uma estrela, bebe e vira zumbi |
+| ↳ Carona | 1ª vitória na Pizzaria | o motorista zumbi arranca e a Rata se pendura atrás do caminhão |
+| **ÚLTIMA COMPOSIÇÃO** | 1ª vez no Metrô | luta em cima do caminhão, que cai na estação; o trem passa por cima da carga e a Mãe acorda |
+| ↳ Nota de entrega | 1ª vitória no Metrô | a nota: "GLUB PARK, HOJE, FESTA DE LANÇAMENTO, TUDO DE GRAÇA" |
+| **GLUB DE GRAÇA** | 1ª vez no Glub Park | a Marrom toca, a plateia brinda e vira; ela sai na guitarrada e o Glubão enche |
+| ↳ O ralo | 1ª vitória no Glub Park | o Glubão murcha e mostra o cano que tampava; a Marrom dropa primeiro |
+| **INGREDIENTE SECRETO** | 1ª vez na Usina | descem pelo cano até a Glub Química; o lixo da usina entra na latinha; era o bico do Tijolo |
+| ↳ Dez, nove | 1ª vitória na Usina | a Prensa cai em cima do painel e a contagem começa |
+| **O DIA SEGUINTE** | 1ª vez no Marco Zero | fogem pela passarela, clarão, a cidade acabou; o rosto do cartaz está no fundo da cratera |
+| **AMANHECEU** (final) | 1ª vitória no Marco Zero | o Pro volta a ser ele por um instante; os cinco na beira; o Bode esmaga a lata com um ollie; sessão na cratera e créditos com os moradores |
 
-- Cada uma toca **só na primeira vez** (`Salvamento.cutscenes_vistas`); dá para rever todas pelo menu do
-  Esc da loja (**CUTSCENES**, `tela_de_cutscenes.gd`).
+- **Motor por passos** (`RoteiroDeCutscene` descreve, `CenaDeCutscene` executa): `cena` troca de lugar (corte seco, fusão, preto ou
+  xerox; todos os lugares são montados antes de começar), `acao` corre sozinha, `fala` e `narra` **esperam o jogador**, `quadro` é a
+  página de zine com letras recortadas, `credito` é a etiqueta do fim. Enquanto a fala espera, a cena continua viva.
+- **Gestos** de cada passo: pôr, andar, rolar de skate, manobra, grind, pose, expressão, olhar, segurar e levar objetos, estrago,
+  efeitos, som, música, câmera (fixa, em trilho, seguindo, olhando, olho de peixe, tremida). `em(t, gesto)` marca a hora.
+- **Peças**: `AtorDeCena` (boneco com pose, olhar, skate e boca que mexe ao falar), `CameraDeCena`, `LegendaDeCutscene`,
+  `LugarDeCena` (a fase de verdade ou um cenário próprio de `cenarios/`: rua, telhados, cano, passarela e fábrica).
+  O sorteio dos objetos do lugar é fixo (`LugarDeCena.SORTEIO`), para nada cair na frente da câmera.
+- **Controles**: Enter / A / clique completa a fala e depois avança (nunca pula ação). Um toque em Esc só avisa; **segurar Esc por
+  1 s** pula, com um círculo enchendo.
+- Cada uma toca **uma vez** (`cutscenes_vistas` no salvamento; as da v5 ficam com o sufixo `_v5`). A de depois da vitória espera em
+  `cutscene_pendente` e toca antes do próximo mapa, mesmo para quem usou "Salvar e sair". Pista bônus não tem.
+- **Rever** (Esc da loja, `tela_de_cutscenes.gd`): só as já vistas, mais **VER EM SEQUÊNCIA** (pular volta para a loja).
 
 ### Tutorial — `tutorial.gd`, `scripts/interfaces/cartao_do_tutorial.gd`
 Na primeira partida, se o jogador pediu na pergunta da abertura (ou se reativado nas configurações), **8 passos** com cartão no HUD, ícones das

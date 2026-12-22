@@ -11,7 +11,11 @@ const PELE := Color(0.82, 0.6, 0.42)
 
 ## `p` no pé da parede, `rot` para onde o cartaz olha, `estrago` de 0 (novo) a 5 (quase nada).
 static func desenhar(recheio: RecheioDaFase, p: Vector3, rot: float, escala: float, estrago: int) -> void:
-	var m := recheio.miuda
+	na_malha(recheio.miuda, recheio.letreiro, p, rot, escala, estrago)
+
+
+## O mesmo desenho em qualquer malha (cutscenes). `letreiro`: Callable(posição, giro, texto, tamanho, cor).
+static func na_malha(m: MalhaLowPoly, letreiro: Callable, p: Vector3, rot: float, escala: float, estrago: int) -> void:
 	var antigo := m.base
 	var anterior := m.material
 	m.material = -1
@@ -64,9 +68,9 @@ static func desenhar(recheio: RecheioDaFase, p: Vector3, rot: float, escala: flo
 	m.base = antigo
 	m.material = anterior
 	if estrago < 4:
-		recheio.letreiro(t * Vector3(0, 1.12, 0.42), rot, "GLUB COLA", int(42 * escala), Color(0.96, 0.95, 0.85))
+		letreiro.call(t * Vector3(0, 1.12, 0.42), rot, "GLUB COLA", int(42 * escala), Color(0.96, 0.95, 0.85))
 	if estrago < 5:
-		recheio.letreiro(t * Vector3(0, -1.28, 0.42), rot, "O PRO BEBE.", int(34 * escala), Color(0.98, 0.9, 0.3))
+		letreiro.call(t * Vector3(0, -1.28, 0.42), rot, "O PRO BEBE.", int(34 * escala), Color(0.98, 0.9, 0.3))
 
 
 static func _retangulo(m: MalhaLowPoly, x: float, y: float, l: float, a: float, cor: Color, z: float, giro: float) -> void:

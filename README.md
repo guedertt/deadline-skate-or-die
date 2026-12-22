@@ -60,7 +60,7 @@ O código de saída é `0` quando tudo passa. Resultado mais recente:
 
 | | |
 |---|---|
-| **História** | No primeiro JOGAR, uma **cutscene** mostra o Bode se despedindo da turma na pista e achando a latinha... e o primeiro zumbi. Cada lugar novo tem a sua cutscene curta (bonecos 3D + quadros de zine), e o fim tem a cutscene final e os créditos. Todas podem ser revistas no Esc da loja. |
+| **História** | Doze **cutscenes** com bonecos 3D nos lugares do jogo contam o rastro de uma latinha de Glub Cola, da pista até a cratera: uma antes de cada fase, uma ligação curta depois da primeira vitória e a final com os créditos. A fala espera você; todas podem ser revistas no Esc da loja. |
 | **Loop** | Escolha o skatista na calçada da loja e siga pelo **mapa da cidade** (maquete 3D com caminhos de spray, saídas secretas e **pistas bônus**). Cada fase começa no **fim de tarde** e escurece com o relógio (6 a 10 min). Sobreviva, ganhe XP, suba de nível e escolha melhorias e **poderes** (o jogo pausa). De **noite** chega um minichefe; de **madrugada**, o chefe — com cutscene e **arena fechada**. Derrubou o chefe? Aguente o **Sufoco** até o amanhecer. |
 | **Visual** | Zine punk / xerox: mundo 3D lo-fi escuro com bolsões de luz, HUD nítido com mini planeta 3D, retrato do skatista com expressões e ícones em pixel art. Morreu? Câmera no rosto (olhos em X) e a tela **"SE FERROU!"**. |
 | **Skate** | 33 manobras em 5 classes (duas exclusivas de personagem), com famílias de papel diferente no combate (flip certeiro, giro vendaval, pegada que atordoa...), feitas com sequências de direções + botão (Flip/Giro/Grind). Você **começa só com o Ollie e o 50-50**; o resto vem das **conquistas** (ex.: abater 50 zumbis libera o Kickflip). |
@@ -93,7 +93,7 @@ bode/
 │   ├── jogador/  inimigos/  chefes/  itens/  efeitos/
 │   ├── ambientes/           ambiente.tscn (céu, clima, luz)
 │   ├── pistas/              uma cena por fase (o cenário é montado por script)
-│   ├── cutscenes/           cutscene.tscn (uma cena para todas as cutscenes)
+│   ├── cutscenes/           cutscene.tscn (uma cena para as doze cutscenes)
 │   ├── interfaces/          HUD, telas de melhoria, fim de fase, game over, pausa
 │   └── menus/               menu principal, garagem, configurações
 ├── scripts/                 GDScript separado por sistema

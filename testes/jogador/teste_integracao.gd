@@ -15,12 +15,12 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_grind_e_queda", "_distribuicao_de_zumbis", "_visual_das_melhorias", "_queda_no_sufoco", "_morte_e_fim_de_jogo",
 	"_rolamento_e_interacao", "_todas_as_fases_carregam", "_mapa_da_corrida", "_mapa_entradas", "_mapa_bordas", "_mapa_achados", "_mapa_tapumes_e_moradores", "_bonus_grind", "_bonus_manobras", "_bonus_revanche", "_menus_da_partida",
 	"_menus_fora_da_partida", "_guia_de_comandos", "_hud_cheio", "_derrapada", "_corrimao", "_chefes_desviaveis",
-	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_cutscenes_e_primeira_vez",
+	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_historia_na_hora_certa", "_cutscenes_1", "_cutscenes_2", "_cutscenes_3", "_cutscenes_4", "_pular_cutscenes_1", "_pular_cutscenes_2",
 	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga", "_marcos_no_tres", "_marcos_no_maximo",
 	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_selecao", "_cartas_de_verdade", "_mochila",
 	"_loja_sete_pontos", "_selecao_na_calcada", "_atuacoes_dos_skatistas",
 	"_fase_cheia_pista_velha", "_fase_cheia_pizzaria", "_fase_cheia_metro", "_fase_cheia_glub_park", "_fase_cheia_usina", "_fase_cheia_marco_zero",
-	"_acontecimentos_da_fase", "_entrada_da_fase", "_metas_na_pausa", "_partida_robo_1", "_partida_robo_2", "_partida_robo_3", "_partida_robo_4", "_partida_robo_5", "_partida_robo_6"]
+	"_acontecimentos_da_fase", "_entrada_da_fase", "_metas_na_pausa", "_partida_robo_1", "_partida_robo_2", "_partida_robo_3", "_partida_robo_4", "_partida_robo_5", "_partida_robo_6", "_portao_em_qualquer_arena_1", "_portao_em_qualquer_arena_2"]
 
 
 func executar(no_executor: Node, cenarios: Array = CENARIOS + ["_desempenho_com_horda"]) -> void:
@@ -2164,50 +2164,309 @@ func _menus_fora_da_partida() -> void:
 	await _esperar(0.2)
 
 
-## Cutscenes da história (cada roteiro monta o lugar, os bonecos e termina) e o fluxo da primeira vez.
-func _cutscenes_e_primeira_vez() -> void:
-	_teste_atual = "integracao_cutscenes"
-	var arvore := raiz.get_tree()
-	# Primeira vez: JOGAR vai para a intro (e não para a seleção); depois de jogar, a seleção volta.
+## Primeira vez, catálogo e a cutscene certa na hora certa (com a troca de cena desviada).
+func _historia_na_hora_certa() -> void:
+	_teste_atual = "integracao_historia"
 	Salvamento.dados = Salvamento._dados_padrao()
 	Salvamento.dados["tutorial_concluido"] = true
 	verificar(Salvamento.primeira_vez(), "Salvamento novo começa na primeira vez")
 	Salvamento.marcar_primeira_corrida_feita()
 	verificar(not Salvamento.primeira_vez(), "Depois da primeira morte/vitória o JOGAR abre a seleção")
+	verificar(CatalogoDeCutscenes.LISTA.size() == 12, "Doze cutscenes no catálogo")
+	verificar(CatalogoDeCutscenes.LISTA.filter(func(c: Dictionary) -> bool: return c["tipo"] == "ligacao").size() == 5, "Cinco são ligações")
 	verificar(CatalogoDeCutscenes.da_fase("pista_velha") == "", "A Pista Velha não tem cutscene de entrada (a dela é a intro)")
+	verificar(CatalogoDeCutscenes.depois_da_fase("marco_zero") == "final", "Depois do Marco Zero vem a final")
+	verificar(CatalogoDeCutscenes.depois_da_fase("revanche_do_rei") == "", "Pista bônus não tem ligação")
+	var idas: Array = []
+	Cenas.desvio = func(caminho: String) -> void: idas.append([caminho, Cenas.cutscene_atual])
+	Corrida.nova_corrida("rata")
 	for i in BancoDeDados.fases().size():
 		var fase := BancoDeDados.fase(i)
+		var entrada := CatalogoDeCutscenes.da_fase(String(fase.id))
+		verificar((entrada != "") == (i > 0), "%s tem cutscene de entrada" % fase.nome)
 		if i > 0:
-			verificar(CatalogoDeCutscenes.da_fase(String(fase.id)) != "", "%s tem cutscene de entrada" % fase.nome)
-	for c: Dictionary in CatalogoDeCutscenes.LISTA:
-		var id: String = c["id"]
+			idas.clear()
+			Cenas.entrar_no_do_mapa(String(fase.id))
+			verificar(idas == [[Constantes.CENA_CUTSCENE, entrada]], "Entrar em %s toca %s" % [fase.nome, entrada])
+			Cenas.cutscene_terminou()
+			verificar(idas.size() == 2 and idas[1][0] == Constantes.CENA_JOGO, "Depois de %s começa a fase" % entrada)
+			idas.clear()
+			Cenas.entrar_no_do_mapa(String(fase.id))
+			verificar(idas.size() == 1 and idas[0][0] == Constantes.CENA_JOGO, "%s não toca de novo" % entrada)
+		# Fase vencida: a ligação (ou a final) toca antes do mapa, uma vez só.
+		var ligacao := CatalogoDeCutscenes.depois_da_fase(String(fase.id))
+		verificar(ligacao != "", "%s tem cutscene depois da vitória" % fase.nome)
+		for vez in 2:
+			idas.clear()
+			Salvamento.guardar_cutscene_pendente(ligacao)
+			Cenas.ir_para_mapa()
+			if vez == 0:
+				verificar(idas == [[Constantes.CENA_CUTSCENE, ligacao]], "Primeira vitória em %s toca %s" % [fase.nome, ligacao])
+				Cenas.cutscene_terminou()
+				verificar(idas.size() == 2 and idas[1][0] == Constantes.CENA_MAPA, "Depois de %s abre o mapa" % ligacao)
+				verificar(Salvamento.cutscene_pendente() == "", "%s sai da espera" % ligacao)
+			else:
+				verificar(idas.size() == 1 and idas[0][0] == Constantes.CENA_MAPA, "Segunda vitória em %s vai direto ao mapa" % fase.nome)
+	# Rever em sequência: uma atrás da outra; pular volta para a loja.
+	var vistas := CatalogoDeCutscenes.vistas()
+	verificar(vistas.size() == 11, "Viu todas menos a intro (%d)" % vistas.size())
+	idas.clear()
+	Cenas.tocar_em_sequencia(vistas)
+	for i in vistas.size():
+		verificar(idas.size() == i + 1 and idas[i][1] == vistas[i], "Sequência na ordem: %s" % vistas[i])
+		Cenas.cutscene_pulada = false
+		Cenas.cutscene_terminou()
+	verificar(idas[-1][0] == Constantes.CENA_MENU_PRINCIPAL, "No fim da sequência volta para a loja")
+	idas.clear()
+	Cenas.tocar_em_sequencia(vistas)
+	Cenas.cutscene_pulada = true
+	Cenas.cutscene_terminou()
+	verificar(idas.size() == 2 and idas[1][0] == Constantes.CENA_MENU_PRINCIPAL, "Pular na sequência volta para a loja")
+	Cenas.cutscene_pulada = false
+	# "Salvar e sair" na tela de resultado: a ligação espera o Continuar.
+	Salvamento.dados["cutscenes_vistas"] = []
+	Salvamento.guardar_cutscene_pendente("ligacao_metro")
+	Corrida.salvar_checkpoint()
+	idas.clear()
+	verificar(Cenas.continuar_corrida() and idas == [[Constantes.CENA_CUTSCENE, "ligacao_metro"]], "Continuar mostra a ligação que ficou para trás")
+	Cenas.cutscene_atual = ""
+	Cenas._depois_da_cutscene = Callable()
+	Cenas.desvio = Callable()
+	# A lista de rever só mostra as vistas.
+	for quantas: int in [0, 1, 12]:
+		Salvamento.dados["cutscenes_vistas"] = CatalogoDeCutscenes.LISTA.slice(0, quantas).map(func(c: Dictionary) -> String: return c["id"])
+		var tela := TelaDeCutscenes.new()
+		raiz.add_child(tela)
+		await raiz.get_tree().process_frame
+		await raiz.get_tree().process_frame
+		var botoes := tela.find_children("*", "Button", true, false)
+		verificar(botoes.size() == quantas + (2 if quantas > 1 else 1), "Rever cutscenes: %d vistas, %d botões" % [quantas, botoes.size()])
+		var area := tela.get_viewport_rect().grow(1.0)
+		for b: Button in botoes:
+			verificar(area.encloses(b.get_global_rect()), "Botão %s dentro da tela" % b.text)
+		verificar((tela.get_viewport().gui_get_focus_owner() in botoes), "Rever cutscenes: o foco começa num botão")
+		tela.queue_free()
+		await raiz.get_tree().process_frame
+	Salvamento.dados = Salvamento._dados_padrao()
+	Salvamento.dados["tutorial_concluido"] = true
+
+
+func _montar_cutscene(id: String, acabou: Array) -> CenaDeCutscene:
+	Cenas.cutscene_atual = id
+	Cenas._depois_da_cutscene = func() -> void: acabou[0] = true
+	Cenas.perguntar_tutorial = id == "intro"
+	var cena := (load(Constantes.CENA_CUTSCENE) as PackedScene).instantiate() as CenaDeCutscene
+	raiz.add_child(cena)
+	cena.set_process(false)
+	return cena
+
+
+func _cutscenes_1() -> void:
+	await _assistir_cutscenes(["intro", "pizzaria", "metro"])
+
+
+func _cutscenes_2() -> void:
+	await _assistir_cutscenes(["glub_park", "usina", "marco_zero"])
+
+
+func _cutscenes_3() -> void:
+	await _assistir_cutscenes(["final"])
+
+
+func _cutscenes_4() -> void:
+	await _assistir_cutscenes(["ligacao_pista_velha", "ligacao_pizzaria", "ligacao_metro", "ligacao_glub_park", "ligacao_usina"])
+
+
+## Assiste cada uma do começo ao fim, com passo fixo: a fala espera o jogador, a ação anda sozinha.
+func _assistir_cutscenes(ids: Array) -> void:
+	_teste_atual = "integracao_cutscenes"
+	const PASSO := 0.1
+	var ingles := RegEx.create_from_string("(?i)\\b(the|and|you|skip|press|start|continue|end|credits|loading|play)\\b")
+	for id: String in ids:
+		var principal: bool = CatalogoDeCutscenes.dados(id)["tipo"] == "principal"
 		var acabou := [false]
-		Cenas.cutscene_atual = id
-		Cenas._depois_da_cutscene = func(): acabou[0] = true
-		Cenas.perguntar_tutorial = id == "intro"
-		var cena := (load(Constantes.CENA_CUTSCENE) as PackedScene).instantiate() as CenaDeCutscene
-		raiz.add_child(cena)
-		await arvore.process_frame
-		await _esperar(0.4)
-		verificar(cena.id == id and cena.pista != null and cena._eventos.size() > 10 and cena._duracao > 8.0,
-			"Cutscene %s monta o lugar e a linha do tempo (%d eventos, %.1f s)" % [id, cena._eventos.size(), cena._duracao])
-		verificar(not cena._atores.is_empty(), "Cutscene %s tem bonecos em cena" % id)
+		var cena := _montar_cutscene(id, acabou)
+		await raiz.get_tree().process_frame
+		var passos := cena.roteiro.passos
+		var cenas := 0
+		var quadros := 0
 		var falas := 0
-		while not cena._terminando and falas < 60:
-			cena.avancar()
-			falas += 1
-			await arvore.process_frame
+		for p: Dictionary in passos:
+			cenas += int(p["tipo"] == "cena")
+			quadros += int(p["tipo"] == "quadro")
+			falas += int(p["tipo"] == "fala" or p["tipo"] == "narracao")
+			for campo: String in ["texto", "titulo"]:
+				if p.has(campo) and not (id == "final" and p["tipo"] == "credito"):
+					verificar(ingles.search(String(p[campo])) == null, "%s sem inglês: %s" % [id, p[campo]])
+			if p["tipo"] == "fala" or p["tipo"] == "narracao":
+				verificar(String(p["texto"]).length() <= 90, "%s: fala com até 90 letras: %s" % [id, p["texto"]])
+		verificar(quadros <= 2, "%s: até 2 quadros de zine (%d)" % [id, quadros])
+		verificar(cenas >= (4 if principal else 1), "%s: %d cenas" % [id, cenas])
+		var tempo := 0.0
+		var leitura := 0.0
+		var lata := false
+		var de_skate := 0.0
+		var testou_espera := false
+		var testou_acao := false
+		var parado := 0
+		while not cena.terminando and not cena.pergunta_aberta and parado < 4000:
+			parado += 1
+			cena.simular(PASSO)
+			tempo += PASSO
+			for chave: String in cena._objetos:
+				if chave.begins_with("lata") and (cena._objetos[chave] as Node3D).is_visible_in_tree():
+					lata = true
+			for chave: String in cena._atores:
+				var a: AtorDeCena = cena._atores[chave]
+				if a.visible and a.de_skate:
+					de_skate += PASSO
+					break
+			if cena.esperando():
+				if cena.legenda.terminou_de_escrever():
+					if passos[cena.indice]["tipo"] == "fala":
+						# O esqueleto só assume a pose (sentado, agachado) no quadro seguinte.
+						await raiz.get_tree().process_frame
+						_conferir_quem_fala(cena, id)
+					verificar(cena.legenda.linhas_da_fala() <= 2, "%s: fala em até 2 linhas: %s" % [id, passos[cena.indice]["texto"]])
+					if not testou_espera:
+						testou_espera = true
+						var onde := cena.indice
+						for k in 80:
+							cena.simular(PASSO)
+						verificar(cena.indice == onde, "%s: a fala espera o jogador" % id)
+					leitura += String(passos[cena.indice]["texto"]).length() * 0.045 + 0.6
+					cena.avancar()
+			elif not testou_acao and cena.indice >= 0 and cena.indice < passos.size() and passos[cena.indice]["tipo"] == "acao":
+				testou_acao = true
+				var onde := cena.indice
+				cena.avancar()
+				cena.avancar()
+				verificar(cena.indice == onde, "%s: Enter não pula ação" % id)
+				for k in ceili(float(passos[onde]["dur"]) / PASSO) + 1:
+					cena.simular(PASSO)
+				verificar(cena.indice > onde, "%s: a ação anda sozinha" % id)
+		verificar(testou_acao and testou_espera, "%s tem ação e fala" % id)
+		verificar(lata, "%s: a latinha aparece" % id)
+		var total := tempo + leitura
+		print("    %-22s %5.1f s | %2d falas | %4.1f s de skate" % [id, total, falas, de_skate])
+		verificar(total >= (45.0 if principal else 12.0) and total <= (135.0 if principal else 40.0), "%s dura %.0f s" % [id, total])
+		verificar(de_skate >= (10.0 if principal else 0.0), "%s: alguém anda de skate por %.0f s" % [id, de_skate])
 		if id == "intro":
-			verificar(cena._pergunta_aberta, "A intro termina perguntando se o jogador quer o tutorial")
+			verificar(cena.pergunta_aberta, "A intro termina perguntando se o jogador quer o tutorial")
 			cena.escolher_tutorial(false)
 			verificar(Salvamento.tutorial_concluido(), "NÃO na pergunta marca o tutorial como visto")
 		verificar(acabou[0] and Salvamento.cutscene_vista(id), "Cutscene %s termina, avisa o fluxo e fica marcada como vista" % id)
+		verificar(is_equal_approx(Engine.time_scale, 1.0) and not raiz.get_tree().paused, "%s devolve o tempo e a pausa" % id)
 		cena.queue_free()
-		await _esperar(0.2)
+		await _esperar(0.1)
+	_limpar_cutscenes()
+
+
+## Quem fala aparece: a cabeça fica dentro do quadro (16:9, sem as faixas pretas).
+func _conferir_quem_fala(cena: CenaDeCutscene, id: String) -> void:
+	var quem := cena._quem_fala()
+	if quem == null or not quem.visible:
+		return
+	var camera := cena.camera
+	var p := camera.global_transform.affine_inverse() * quem.ponto_da_cabeca()
+	var meia := tan(deg_to_rad(camera.fov) * 0.5)
+	var na_tela := Vector2(p.x / (-p.z * meia * 16.0 / 9.0), p.y / (-p.z * meia))
+	verificar(p.z < -0.2 and absf(na_tela.x) < 0.97 and absf(na_tela.y) < 0.8, "%s: %s aparece quando diz \"%s\" (%s)" % [id, quem.chave, cena.roteiro.passos[cena.indice]["texto"], na_tela])
+
+
+## O portão do Sufoco acha lugar plano e livre onde quer que o chefe tenha fechado a arena.
+func _portao_em_qualquer_arena_1() -> void:
+	await _portao_em_qualquer_arena([0, 1, 2])
+
+
+func _portao_em_qualquer_arena_2() -> void:
+	await _portao_em_qualquer_arena([3, 4, 5])
+
+
+func _portao_em_qualquer_arena(fases: Array) -> void:
+	_teste_atual = "portao_do_sufoco"
+	var sorteio := RandomNumberGenerator.new()
+	sorteio.seed = 77
+	for indice: int in fases:
+		var jogo := _novo_jogo(indice)
+		await _esperar(1.2)
+		var area := jogo.pista.limites.grow(-22.0)
+		for i in 14:
+			var centro := jogo.inimigos.ponto_navegavel(Vector3(sorteio.randf_range(area.position.x, area.end.x), 0.5, sorteio.randf_range(area.position.y, area.end.y)))
+			jogo._arena = Vector3(centro.x, 16.0, centro.z)
+			jogo.jogador.global_position = jogo.inimigos.ponto_navegavel(centro + Vector3(sorteio.randf_range(-9, 9), 0, sorteio.randf_range(-9, 9))) + Vector3(0, 0.1, 0)
+			jogo._abrir_saida()
+			var onde := jogo.saida_do_sufoco.global_position
+			verificar(jogo._aberto_para_o_portao(onde, Vector3(centro.x, 0, centro.z)), "Fase %d, arena em %s: o portão abre num lugar livre (%s)" % [indice + 1, centro, onde])
+			jogo.saida_do_sufoco.free()
+			jogo.saida_do_sufoco = null
+		jogo.free()
+		await _esperar(0.1)
+
+
+func _limpar_cutscenes() -> void:
 	Cenas.perguntar_tutorial = false
+	Cenas.cutscene_pulada = false
+	Cenas.cutscene_atual = ""
 	Cenas._depois_da_cutscene = Callable()
 	Salvamento.dados = Salvamento._dados_padrao()
 	Salvamento.dados["tutorial_concluido"] = true
+
+
+func _pular_cutscenes_1() -> void:
+	await _pular_cutscenes(0)
+
+
+func _pular_cutscenes_2() -> void:
+	await _pular_cutscenes(1)
+
+
+## Pular em pontos diferentes: toque em Esc só avisa; segurar 1 s sai. A memória volta ao que era.
+func _pular_cutscenes(parte: int) -> void:
+	_teste_atual = "integracao_pular_cutscenes"
+	var arvore := raiz.get_tree()
+	var i := -1
+	for c: Dictionary in CatalogoDeCutscenes.LISTA:
+		i += 1
+		if i % 2 != parte:
+			continue
+		var id: String = c["id"]
+		for fracao: float in [0.0, 0.35, 0.8]:
+			var antes := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+			var acabou := [false]
+			var cena := _montar_cutscene(id, acabou)
+			Cenas.perguntar_tutorial = false
+			await arvore.process_frame
+			var alvo := int(cena.roteiro.passos.size() * fracao)
+			var voltas := 0
+			while cena.indice < alvo and voltas < 3000:
+				voltas += 1
+				cena.simular(0.1)
+				if cena.esperando():
+					cena.avancar()
+			var esc := InputEventAction.new()
+			esc.action = &"pausar"
+			esc.pressed = true
+			cena._unhandled_input(esc)
+			cena._ler_pular(0.2)
+			var solta := InputEventAction.new()
+			solta.action = &"pausar"
+			solta.pressed = false
+			cena._unhandled_input(solta)
+			for k in 20:
+				cena._ler_pular(0.1)
+			verificar(not cena.terminando and not acabou[0], "%s em %d%%: um toque em Esc não pula" % [id, fracao * 100])
+			cena._unhandled_input(esc)
+			for k in 11:
+				cena._ler_pular(0.1)
+			verificar(cena.terminando and acabou[0] and Cenas.cutscene_pulada, "%s em %d%%: segurar Esc pula" % [id, fracao * 100])
+			verificar(is_equal_approx(Engine.time_scale, 1.0) and not arvore.paused, "%s pulada devolve o tempo e a pausa" % id)
+			cena.queue_free()
+			await arvore.process_frame
+			await arvore.process_frame
+			var depois := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+			verificar(depois <= antes + 4, "%s libera a memória (%d → %d nós)" % [id, antes, depois])
+	_limpar_cutscenes()
 
 
 ## Fecha as telas de "subiu de nível" abertas (elas pausam o jogo).

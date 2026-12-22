@@ -208,16 +208,13 @@ func _initialize() -> void:
 			# Os 5 skatistas de perto, cada um com uma expressão (normal, feliz, medo, raiva, dor).
 			passos = [["cena", "res://cenas/cutscenes/cutscene.tscn"], ["esperar", 1.0], ["vitrine_rostos"], ["esperar", 1.2],
 				["foto", "rostos"], ["sair"]]
+		"rever_cutscenes":
+			passos = [["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.0], ["rever_cutscenes", 5], ["esperar", 0.6], ["foto", "rever_poucas"],
+				["rever_cutscenes", 12], ["esperar", 0.6], ["foto", "rever_todas"], ["sair"]]
 		"cutscene":
-			# CUTSCENE=intro|pizzaria|metro|usina|marco_zero|final; FOTOS="1.5,4,9..." (segundos).
-			var qual := OS.get_environment("CUTSCENE")
-			passos = [["cutscene", qual]]
-			var anterior := 0.0
-			for texto in OS.get_environment("FOTOS").split(",", false):
-				var t := float(texto)
-				passos += [["esperar", t - anterior], ["foto", "cs_%s_%04.1f" % [qual, t]]]
-				anterior = t
-			passos += [["sair"]]
+			# CUTSCENE=id (ver CatalogoDeCutscenes): toca inteira, com as falas avançando sozinhas, e tira uma
+			# foto a cada CADA segundos (padrão 1,5). DE=n começa no passo n; ATE=n para nele. RITMO acelera (padrão 2).
+			passos = [["cutscene", OS.get_environment("CUTSCENE")], ["cutscene_inteira"], ["sair"]]
 		"parque":
 			# Glub Park, zona por zona.
 			# PARTE=0..2 roda um terço das vistas (dá para abrir as três ao mesmo tempo); sem PARTE, todas.
@@ -480,6 +477,8 @@ func _executar(p: Array) -> void:
 			root.get_node("Cenas").cutscene_atual = p[1]
 			change_scene_to_file("res://cenas/cutscenes/cutscene.tscn")
 			espera = 0.0
+		"cutscene_inteira":
+			await _fotografar_cutscene()
 		"fase":
 			var quem := OS.get_environment("PERSONAGEM")
 			root.get_node("Corrida").nova_corrida(quem if quem != "" else "bode")
@@ -948,6 +947,17 @@ func _executar(p: Array) -> void:
 			corrida.melhorias["remada_forte"] = 3
 			corrida.melhorias["olho_de_lince"] = 1
 			current_scene.xp.adicionar(400.0)
+		"rever_cutscenes":
+			var catalogo: GDScript = load("res://scripts/cutscenes/catalogo_de_cutscenes.gd")
+			root.get_node("Salvamento").dados["cutscenes_vistas"] = catalogo.LISTA.slice(0, int(p[1])).map(func(c: Dictionary) -> String: return c["id"])
+			var antiga := current_scene.get_node_or_null("ReverQA")
+			if antiga:
+				antiga.free()
+			var camada := CanvasLayer.new()
+			camada.name = "ReverQA"
+			camada.layer = 90
+			current_scene.add_child(camada)
+			camada.add_child((load("res://scripts/interfaces/tela_de_cutscenes.gd") as GDScript).new())
 		"vitrine_rostos":
 			var palco := Node3D.new()
 			current_scene.add_child(palco)
@@ -1494,3 +1504,65 @@ func _executar(p: Array) -> void:
 			var meta: float = estudio.passos[-1]["ini"] + (estudio.passos[-1]["fim"] - estudio.passos[-1]["ini"]) * float(p[1])
 			while estudio.relogio < meta - 0.02 and estudio.ciclos == 0:
 				await process_frame
+
+
+## Fotografa a cutscene do começo ao fim em intervalos iguais do tempo dela.
+func _fotografar_cutscene() -> void:
+	var espera := 0
+	while current_scene == null or not "roteiro" in current_scene or current_scene.roteiro == null:
+		await process_frame
+		espera += 1
+		if espera > 900:
+			push_error("A cutscene não montou")
+			return
+	var cena = current_scene
+	cena.automatico = true
+	var qual: String = cena.id
+	var cada := float(OS.get_environment("CADA")) if OS.get_environment("CADA") != "" else 1.5
+	var ritmo := float(OS.get_environment("RITMO")) if OS.get_environment("RITMO") != "" else 2.0
+	var de := int(OS.get_environment("DE"))
+	var ate := int(OS.get_environment("ATE")) if OS.get_environment("ATE") != "" else 9999
+	print("medida: %s montou em %d ms" % [qual, cena.tempo_de_montagem])
+	var guarda := 0
+	while cena.indice < de and guarda < 60000:
+		cena.simular(0.05)
+		guarda += 1
+	Engine.time_scale = ritmo
+	var tempo := 0.0
+	var proxima := 0.2
+	var quadros: Array[Image] = []
+	var marcas := []
+	var n := 0
+	while is_instance_valid(cena) and cena.is_inside_tree() and not cena.terminando and not cena.pergunta_aberta and cena.indice <= ate:
+		await process_frame
+		if not is_instance_valid(cena):
+			break
+		tempo += minf(root.get_process_delta_time(), 0.1)
+		if tempo >= proxima:
+			proxima += cada
+			await RenderingServer.frame_post_draw
+			var imagem := root.get_texture().get_image()
+			imagem.resize(QUADRO_DA_FOLHA.x, QUADRO_DA_FOLHA.y, Image.INTERPOLATE_BILINEAR)
+			quadros.append(imagem)
+			marcas.append(cena.indice)
+			n += 1
+			if quadros.size() == 20:
+				_salvar_folha_da_cutscene(quadros, qual, n)
+				quadros.clear()
+	if not quadros.is_empty():
+		_salvar_folha_da_cutscene(quadros, qual, n)
+	print("passos das fotos: ", marcas)
+	Engine.time_scale = 1.0
+	print("CUTSCENE %s: %.1f s, %d fotos, %d passos" % [qual, tempo, n, cena.roteiro.passos.size() if is_instance_valid(cena) else -1])
+
+
+const QUADRO_DA_FOLHA := Vector2i(560, 315)
+
+
+## Vinte fotos por folha, quatro por linha, na ordem de leitura.
+func _salvar_folha_da_cutscene(quadros: Array[Image], qual: String, ultima: int) -> void:
+	var folha := Image.create(QUADRO_DA_FOLHA.x * 4, QUADRO_DA_FOLHA.y * int(ceil(quadros.size() / 4.0)), false, quadros[0].get_format())
+	for i in quadros.size():
+		folha.blit_rect(quadros[i], Rect2i(Vector2i.ZERO, QUADRO_DA_FOLHA), Vector2i(i % 4, i / 4) * QUADRO_DA_FOLHA)
+	folha.save_png(pasta.path_join("cs_%s_%02d.png" % [qual, int(ceil(ultima / 20.0))]))
+	print("foto: folha de %s até %d" % [qual, ultima])

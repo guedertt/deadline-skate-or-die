@@ -306,6 +306,14 @@ var _piscando := 0.0
 var _tempo := 0.0
 ## Suando (vida baixa): gotas escorrem e a boca ofega.
 var suando := false
+## Falando (cutscenes): a boca abre e fecha no ritmo das letras.
+var falando := false:
+	set(valor):
+		if falando != valor:
+			falando = valor
+			_boca_aberta = false
+			_aplicar(_piscando > 0.0)
+var _boca_aberta := false
 
 
 ## Cria e prende o rosto na cabeça do modelo (coordenadas do modelo em repouso).
@@ -405,6 +413,9 @@ func _aplicar(fechados: bool) -> void:
 
 func _process(delta: float) -> void:
 	_tempo += delta
+	if falando and (int(_tempo * 8.0) % 3 != 0) != _boca_aberta:
+		_boca_aberta = not _boca_aberta
+		_boca.material_override = _material(_textura_da_boca(Expressao.GRITO if _boca_aberta else expressao, estrago >= 3))
 	if suando:
 		_boca.scale = Vector3(1.0, 1.0 + 0.12 * sin(_tempo * 9.0), 1.0)
 		for i in _gotas.size():

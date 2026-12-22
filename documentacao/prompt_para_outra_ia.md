@@ -74,24 +74,30 @@ com física de verdade.
   noturno, sem o terror), Crow Country, a estética de PS1 e o mapa de mundo dos jogos de plataforma
   dos anos 90.
 
-## 4. História (v5)
+## 4. História (v6)
 
-O fio da história é uma latinha de **Glub Cola**, um refrigerante verde. O Bode é skatista do bairro;
-a turma segue o rastro da Glub da pista velha até a usina que fabrica o "sabor exclusivo" (lixo
-radioativo). A usina explode, e a última fase é a cidade destruída. As cutscenes misturam **bonecos 3D
-no cenário real** da fase, falas em legenda de zine (nome em **fita Dymo** + papel xerocado), caixas de
-narração amarelas e **quadros de página inteira** com letras recortadas. Cada uma toca **só na primeira
-vez** e pode ser revista no menu do Esc da loja.
+O fio é uma latinha de **Glub Cola**, um refrigerante verde que transforma quem bebe. O Bode carrega uma, fechada, do começo ao fim:
+ela aparece em todas as cutscenes. A turma segue o caminhão da pista até a fábrica embaixo da usina (o "ingrediente secreto" é lixo
+radioativo), a usina explode e o garoto-propaganda dos cartazes, o primeiro a beber, espera na cratera. O tom é engraçado e
+perigoso, sem terror nem sangue. Vozes: Bode direto e teimoso; Rata esperta e impaciente; Tijolo seco; Corre ansioso (prazo e nota);
+Marrom debochada e brava. São sete cutscenes principais (cerca de 1 minuto) e cinco ligações (cerca de 15 s), com **bonecos 3D nos
+lugares do jogo**, falas em papel com o nome em **fita Dymo** e no máximo dois quadros de zine cada. Cada uma toca **uma vez** e pode
+ser revista no menu do Esc da loja, uma a uma ou em sequência.
 
 | Cutscene | Quando toca | O que acontece |
 |---|---|---|
-| A LATINHA (intro) | primeiro JOGAR | Fim de tarde na Pista Velha. O Bode se despede da turma, pega a mochila e o shape, acha uma Glub Cola fechada no chão, agacha para pegar... e dá de cara com o primeiro zumbi |
-| ENTREGA ATRASADA | 1ª vez na Pizzaria | O Corre está numa entrega; o estoque inteiro de Glub Cola chegou hoje e os zumbis vêm atrás do refri |
-| ÚLTIMA COMPOSIÇÃO | 1ª vez no Metrô | A Rata seguiu o caminhão da Glub até a vala do metrô; passa o trem que não para |
-| GLUB DE GRAÇA | 1ª vez no Glub Park | A Marrom, no palco vazio, conta como acabou a festa de lançamento |
-| INGREDIENTE SECRETO | 1ª vez na Usina | O Tijolo mostra a Glub Química: o "sabor exclusivo" é lixo radioativo |
-| O DIA SEGUINTE | 1ª vez no Marco Zero | A usina explode; o Bode e a Marrom chegam à cratera, o Pro Morto espera no fundo; o Bode larga a latinha |
-| AMANHECEU (final) | depois do chefe do Marco Zero, na 1ª vez | A turma sentada na beira da cratera ao nascer do sol; o Bode joga a lata fora. Depois, os créditos |
+| **A LATINHA** (intro) | primeiro JOGAR | fim de tarde: a turma anda de skate, o Seu Waldemar, zelador da pista, bebe uma Glub e muda; o Bode guarda uma latinha fechada |
+| ↳ Trezentas caixas | 1ª vitória na Pista Velha | uma lata vazia rola do bolso do Zelador; as caixas têm o endereço da pizzaria |
+| **ENTREGA ATRASADA** | 1ª vez na Pizzaria | perseguição ao caminhão da Glub com a Rata; o cliente do Corre dá uma estrela, bebe e vira zumbi |
+| ↳ Carona | 1ª vitória na Pizzaria | o motorista zumbi arranca e a Rata se pendura atrás do caminhão |
+| **ÚLTIMA COMPOSIÇÃO** | 1ª vez no Metrô | luta em cima do caminhão, que cai na estação; o trem passa por cima da carga e a Mãe acorda |
+| ↳ Nota de entrega | 1ª vitória no Metrô | a nota: "GLUB PARK, HOJE, FESTA DE LANÇAMENTO, TUDO DE GRAÇA" |
+| **GLUB DE GRAÇA** | 1ª vez no Glub Park | a Marrom toca, a plateia brinda e vira; ela sai na guitarrada e o Glubão enche |
+| ↳ O ralo | 1ª vitória no Glub Park | o Glubão murcha e mostra o cano que tampava; a Marrom dropa primeiro |
+| **INGREDIENTE SECRETO** | 1ª vez na Usina | descem pelo cano até a Glub Química; o lixo da usina entra na latinha; era o bico do Tijolo |
+| ↳ Dez, nove | 1ª vitória na Usina | a Prensa cai em cima do painel e a contagem começa |
+| **O DIA SEGUINTE** | 1ª vez no Marco Zero | fogem pela passarela, clarão, a cidade acabou; o rosto do cartaz está no fundo da cratera |
+| **AMANHECEU** (final) | 1ª vitória no Marco Zero | o Pro volta a ser ele por um instante; os cinco na beira; o Bode esmaga a lata com um ollie; sessão na cratera e créditos com os moradores |
 
 **Primeira vez no jogo**: o primeiro JOGAR não mostra seleção de skatista nem mapa. Toca a intro,
 a cutscene pergunta **"QUER APRENDER O BÁSICO?"** (sim liga o tutorial de 8 passos) e a Fase 1 começa

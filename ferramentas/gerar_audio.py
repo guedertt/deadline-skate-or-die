@@ -9,6 +9,7 @@ Requer apenas Python 3 (biblioteca padrão). Rode a partir da raiz do projeto:
     python ferramentas/gerar_audio.py            (gera tudo)
     python ferramentas/gerar_audio.py efeitos    (só efeitos/interface/ambiente)
     python ferramentas/gerar_audio.py musicas    (só músicas)
+    python ferramentas/gerar_audio.py historia   (só as músicas das cutscenes)
     python ferramentas/gerar_audio.py v4         (só os sons novos da v4: spray, folha)
     python ferramentas/gerar_audio.py v5         (só os da v5: berro, lata, trem e ambientes novos)
 
@@ -479,6 +480,70 @@ def musica_menu():
         for i in range(8):
             f.por(chimbal(f.rng, i == 7, 0.6), c, i * 0.5, 0.45 if c >= 2 else 0.0)
     f.finalizar("menu")
+
+
+def musica_perseguicao():
+    """Fuga das cutscenes: skate punk a mil, em Lá menor, com o baixo galopando e um solo que sobe sem parar."""
+    f = Faixa(188, 16, 71)
+    progressao = [5, 1, 8, 3]
+    for c in range(16):
+        s = progressao[(c // 2) % 4]
+        for i in range(8):
+            f.por(power_chord(s, 0.5 * f.batida, i % 8 not in (0, 3, 6)), c, i * 0.5, 0.4)
+        for i in range(16):
+            f.por(baixo(s + (12 if i % 4 == 3 else 0), 0.25 * f.batida), c, i * 0.25, 0.42)
+    escada = [0, 3, 5, 7, 10, 12, 10, 7]
+    for c in range(8, 16):
+        for i in range(8):
+            f.por(solo(5 + escada[(i + c) % 8] + (12 if c >= 12 and i % 2 else 0), 0.48 * f.batida, base=164.8138), c, i * 0.5, 0.17)
+    bateria_punk(f, 16, dbeat=True, chimbal_aberto=True)
+    f.finalizar("perseguicao")
+
+
+def musica_show_da_marrom():
+    """A banda da Marrom no Glub Park: hardcore torto e dançante, com paradas para a plateia pular."""
+    f = Faixa(166, 16, 73)
+    riff = [(0, 0, 0.5, False), (0.5, 0, 0.5, True), (1, 7, 0.5, False), (1.5, 6, 0.5, False), (2, 0, 0.5, True), (2.5, 0, 0.5, True), (3, 3, 1.0, False),
+            (4, 0, 0.5, False), (4.5, 0, 0.5, True), (5, 10, 0.5, False), (5.5, 8, 0.5, False), (6, 5, 0.5, False), (7, 3, 0.5, False), (7.5, 2, 0.5, False)]
+    guitarra_riff(f, riff, 16, ganho=0.44, baixo_ganho=0.55)
+    bateria_punk(f, 16, chimbal_aberto=True)
+    melodia = [(0, 12), (0.75, 12), (1.5, 15), (2, 17), (3, 18), (3.5, 17), (4, 15), (5, 12), (6, 10), (7, 7)]
+    for r in range(4, 8):
+        for tempo, s in melodia:
+            compasso, batida = divmod(r * 8 + tempo, 4)
+            f.por(solo(s, 0.7 * f.batida, base=164.8138, vibrato=7.0), int(compasso), batida, 0.2)
+    f.finalizar("show_da_marrom")
+
+
+def musica_amanhecer():
+    """O fim: a guitarra limpa do menu virada para maior (Sol – Ré – Mi menor – Dó), que cresce até a banda inteira."""
+    f = Faixa(104, 16, 79)
+    progressao = [3, 10, 0, 8]
+    arpejo = [0, 7, 12, 16, 12, 7, 12, 19]
+    menor = [0, 7, 12, 15, 12, 7, 12, 19]
+    for c in range(16):
+        s = progressao[c % 4]
+        for i, intervalo in enumerate(menor if s == 0 else arpejo):
+            f.por(power_chord(s + intervalo, 0.48 * f.batida, True, base=164.8138, ganho_dist=1.3), c, i * 0.5, 0.17)
+        f.por(baixo(s, 3.6 * f.batida), c, 0, 0.45)
+        terca = 3 if s == 0 else 4
+        f.por(pad([s, s + 7, s + 12 + terca], 4.0 * f.batida), c, 0, 0.2)
+        if c >= 8:
+            f.por(power_chord(s, 3.8 * f.batida, False), c, 0, 0.24)
+    canto = [(4, 0, 19, 1.5), (4, 2, 17, 1.0), (4, 3, 15, 1.0), (5, 0, 17, 2.5), (6, 0, 15, 1.5), (6, 2, 12, 1.0), (6, 3, 10, 1.0), (7, 0, 12, 3.0)]
+    for volta in range(3):
+        for c, tempo, s, d in canto:
+            f.por(solo(s, d * f.batida, base=164.8138, vibrato=4.5), c + volta * 4, tempo, 0.13 + volta * 0.02)
+    k, sn = bumbo(f.rng, 0.9), caixa(f.rng, 0.75)
+    for c in range(6, 16):
+        f.por(k, c, 0, 0.8)
+        f.por(k, c, 2.5, 0.6)
+        f.por(sn, c, 1.0, 0.55)
+        f.por(sn, c, 3.0, 0.55)
+        for i in range(8):
+            f.por(chimbal(f.rng, i == 7, 0.5), c, i * 0.5, 0.4)
+    f.por(prato(f.rng), 8, 0, 0.6)
+    f.finalizar("amanhecer")
 
 
 def jingle_vitoria():
@@ -1039,6 +1104,11 @@ def main():
         musica_chefe()
         jingle_vitoria()
         jingle_derrota()
+    if alvo in ("tudo", "musicas", "historia"):
+        print("Músicas da história:")
+        musica_perseguicao()
+        musica_show_da_marrom()
+        musica_amanhecer()
 
 
 if __name__ == "__main__":

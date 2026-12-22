@@ -57,7 +57,7 @@ mouse (ou os gatilhos) para aproximar.
 - **Lista de golpes (fitas)**: setas, mouse ou analógico escolhem a fita; **roda do mouse**, **Page Up / Page Down** ou
   **LB / RB** andam pela estante; **Enter / A / clique** põe a fita na filmadora. **ESC / B** volta para a mesma fita e, de
   novo, fecha a lista.
-- **Cutscenes**: **Enter / Espaço / clique** passam para a próxima fala; **ESC** pula a cutscene.
+- **Cutscenes**: **Enter / Espaço / A / clique** completam a fala e passam para a próxima; **segurar ESC (Start) por 1 s** pula.
 - **Seleção de skatista**: **A / D** (ou **← →**) ou clique no boneco ou no nome pichado troca o skatista; **W / S** (ou **↑ ↓**)
   ou clique troca a dificuldade; segure **Shift / LT** para ver a ficha completa; arraste o mouse para girar. **Enter / A** dropa
   (de novo pula a animação) ou, num bloqueado, compra em dois toques; **ESC / B** volta.

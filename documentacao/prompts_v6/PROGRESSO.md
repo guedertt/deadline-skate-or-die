@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapa 13 em andamento.
+Etapa 14 em andamento.
 
 ## Tarefas
 
@@ -105,11 +105,11 @@ Etapa 13 em andamento.
 - [x] C. Entrada da fase
 - [x] Testes e capturas
 
-### [ ] 13 — História
-- [ ] A. Motor de passos
-- [ ] B. 7 cutscenes principais e 5 ligações
-- [ ] C. Integração
-- [ ] Testes e capturas
+### [x] 13 — História
+- [x] A. Motor de passos
+- [x] B. 7 cutscenes principais e 5 ligações
+- [x] C. Integração
+- [x] Testes e capturas
 
 ### [ ] 14 — Loja que muda
 - [ ] 7 estados
@@ -188,6 +188,29 @@ Etapa 13 em andamento.
 - **12**: para o desempenho não piorar, zumbi a mais de 22 m não faz sombra, zumbi parado não calcula movimento e o mini planeta só redesenha quando os dados mudam. Medido lado a lado com a versão anterior (lotação cheia, qualidade média): 135 a 147 quadros por segundo na largada nas duas.
 - **12**: a partida simulada nas 6 fases salta os trechos iguais do relógio e enfraquece o chefe (2% da vida); o combate inteiro é medido pela régua de força.
 
+### Continuidade da história (etapa 13)
+| Cutscene | Hora | Quem está | Roupa e estrago | Onde está a lata |
+|---|---|---|---|---|
+| A LATINHA | fim de tarde | os cinco, Seu Waldemar | todos limpos; Tijolo de roupa comum | no chão, depois na mão e na cintura do Bode |
+| Trezentas caixas | começo da noite | Bode | Bode 1 | cintura; a vazia rola do bolso do Zelador |
+| ENTREGA ATRASADA | começo da noite | Bode, Rata, Corre, cliente | Bode 1 | cintura |
+| Carona | noite | Bode, Rata, Corre | Bode 1 | cintura |
+| ÚLTIMA COMPOSIÇÃO | noite | Bode, Rata, Corre | Bode 1 | cintura |
+| Nota de entrega | noite | Bode, Rata, Corre | Bode e Rata 1 | cintura |
+| GLUB DE GRAÇA | noite alta | Marrom; depois os três | Bode 2, outros 1 | cintura; copos na plateia |
+| O ralo | noite alta | os quatro | Bode 2, outros 1 | cintura |
+| INGREDIENTE SECRETO | madrugada | os quatro, Tijolo de uniforme amarelo | Bode 2, outros 1 | na mão do Bode |
+| Dez, nove | madrugada | os cinco | Bode e Tijolo 2, outros 1 | cintura |
+| O DIA SEGUINTE | madrugada, céu vermelho | os cinco (Tijolo sem capacete) | todos 3 | cintura e mão, inteira |
+| AMANHECEU | nascer do sol | os cinco, o Pro, moradores | todos 3 | na mão, no chão, esmagada |
+- **13**: a fala espera o jogador (Enter); ação e quadro andam sozinhos. Enter não pula ação, só segurar Esc pula a cena.
+- **13**: a pista das cutscenes é montada sempre com a mesma semente (1955), senão um enfeite sorteado podia parar na frente da câmera.
+- **13**: a ligação da história fica guardada no save (`cutscene_pendente`) e toca antes do próximo mapa, mesmo para quem escolhe Salvar e sair.
+- **13**: na sequência completa, pular uma cena volta para a loja. Quem viu a história antiga vê a nova desde o começo.
+- **13**: o Zelador da intro ganhou nome, Seu Waldemar; o Pro vivo é figurante próprio.
+- **13**: teste novo confere, em toda fala, se a cabeça de quem fala está no quadro (achou o Bode cortado na pizzaria: corrigido).
+- **13**: defeito antigo achado pela bateria: em arena apertada o portão do Sufoco nascia no pé do jogador. A busca cresceu e um teste tenta 84 arenas sorteadas.
+
 ## Travado
 
 ## Resultado dos testes por etapa
@@ -206,3 +229,4 @@ Etapa 13 em andamento.
 | 10 | 161 | 32202 | 0 | 90 s | 3,7 / 3,0 ms |
 | 11 | 165 | 33291 | 0 | 99 s | 3,5 / 3,3 ms (mapa: ~300 quadros por segundo) |
 | 12 | 180 | 34059 | 0 | 151 s | 5,31 / 4,01 ms (120 zumbis; antes parte caía no vazio) |
+| 13 | 189 | 34887 | 0 | 161 s | 5,08 / 4,05 ms (120 zumbis) |

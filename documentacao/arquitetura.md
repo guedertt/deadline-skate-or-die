@@ -42,6 +42,7 @@ inicializacao.tscn ──► menu_principal.tscn ──► mapa_mundi.tscn ─�
 
 Primeiro JOGAR: menu ──► cutscenes/cutscene.tscn ("intro") ──► pergunta do tutorial ──► jogo.tscn (Fase 1, Bode)
 Entrada numa fase pela 1ª vez: mapa ──► cutscene da fase ──► jogo.tscn   (CatalogoDeCutscenes.da_fase)
+Primeira vitória numa fase: resultado ──► ligação (ou a final) ──► mapa   (`cutscene_pendente`, Cenas.ir_para_mapa)
 
 menu_principal: seleção de skatista (lá fora, sob o poste), Oficina, Conquistas, Estatísticas e
 Configurações são painéis da mesma cena; cada botão tem um objeto clicável na loja. Esc abre o
@@ -144,7 +145,7 @@ Input ─► SistemaDeManobras ──reconhece──► RegistroDeManobras (dado
 | `scripts/mapa/` | `MapaDaCorrida` (paradas, caminhos, saídas secretas: só dados), `MapaMundi` (a cena), ilhas (`ilhas/`), ligações, relevo, skatista, câmera, tapumes, moradores e interface do mapa |
 | `scripts/fases/mundo/` | Pontos interativos do bairro (`PontoDoMundo`): lançadores, destrutíveis, gaps, fios de grind, máquina de refri, cofre, esconderijo, sobrevivente, sucateiro |
 | `scripts/fases/cenarios/` | `pista_velha.gd` e `pista_bonus.gd` (quarteirões do `ConstrutorDeBairro`); `pizzaria.gd`, `metro.gd`, `glub_park.gd`, `usina.gd` e `marco_zero.gd` (lugares livres sobre `ConstrutorDeLugar`) |
-| `scripts/cutscenes/` | `CatalogoDeCutscenes` (lista, títulos, fase de cada uma) e `CenaDeCutscene` (linha do tempo, atores, câmera, falas, quadros de zine e os roteiros) |
+| `scripts/cutscenes/` | `CatalogoDeCutscenes` (as doze, em ordem), `RoteiroDeCutscene` (passos e gestos), `CenaDeCutscene` (executa), `AtorDeCena`, `CameraDeCena`, `LugarDeCena`, `LegendaDeCutscene`; `roteiros/` (um por cutscene) e `cenarios/` (rua, telhados, cano, passarela, fábrica) |
 | `cenas/cutscenes/` | `cutscene.tscn` (uma cena só; `Cenas.cutscene_atual` diz qual roteiro tocar) |
 | `recursos/shaders/` | `ps1.gdshader` (vértices tremidos, triplanar do atlas), `boneco.gdshader` (bonecos geométricos: cor chapada + traços do rosto), `ceu.gdshader`, `filtro_retro.gdshader`, `silhueta_xerox.gdshader` (skatista bloqueado), `papel_xerox.gdshader` (página da pausa) e outros |
 | `recursos/modelos_3d/` | `personagens/` (esqueleto Quaternius; cabelos antigos sem uso), `originais/` (UAL, ignorada pelo Godot), `cenarios/` e `objetos/` (kits Kenney); as outras subpastas explicam o que é gerado por código |

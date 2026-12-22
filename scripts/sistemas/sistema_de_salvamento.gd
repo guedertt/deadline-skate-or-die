@@ -64,6 +64,8 @@ func _dados_padrao() -> Dictionary:
 		## leva direto à Pista Velha com o Bode, sem seleção de skatista nem mapa.
 		"primeira_corrida_feita": false,
 		"cutscenes_vistas": [],
+		## Cutscene que toca antes do próximo mapa (a ligação da fase que acabou de ser vencida), ou "".
+		"cutscene_pendente": "",
 		## Ids das fases vencidas alguma vez (nunca some, nem quando o ciclo recomeça).
 		"fases_vencidas": [],
 		## Melhor pontuação de uma fase concluída, por id (riscada no tapume do mapa).
@@ -127,6 +129,12 @@ static func migrar(conteudo: Dictionary) -> void:
 ## v6: o Glub Park entrou entre o Metrô e a Usina, então a Usina foi do índice 3 para o 4 e o Marco Zero
 ## do 4 para o 5. Só pode rodar uma vez por arquivo.
 static func _migrar_para_v6(conteudo: Dictionary) -> void:
+	# A história foi refeita: as cutscenes da v5 já vistas ficam registradas com "_v5" e as novas tocam.
+	if conteudo.get("cutscenes_vistas") is Array:
+		var antigas := []
+		for id in conteudo["cutscenes_vistas"]:
+			antigas.append(String(id) if String(id).ends_with("_v5") else String(id) + "_v5")
+		conteudo["cutscenes_vistas"] = antigas
 	var estatisticas = conteudo.get("estatisticas")
 	if estatisticas is Dictionary and int(estatisticas.get("maior_fase", 0)) > 0:
 		# "maior_fase" é índice + 1 + ciclo × total de fases (eram 5, agora são 6).
@@ -572,7 +580,19 @@ func cutscene_vista(id: String) -> bool:
 	return id in (dados.get("cutscenes_vistas", []) as Array)
 
 
+## A que está guardada para antes do próximo mapa ("" se não há, já foi vista ou não existe mais).
+func cutscene_pendente() -> String:
+	var id := String(dados.get("cutscene_pendente", ""))
+	return id if id != "" and not cutscene_vista(id) and not CatalogoDeCutscenes.dados(id).is_empty() else ""
+
+
+func guardar_cutscene_pendente(id: String) -> void:
+	dados["cutscene_pendente"] = id
+
+
 func marcar_cutscene_vista(id: String) -> void:
+	if String(dados.get("cutscene_pendente", "")) == id:
+		dados["cutscene_pendente"] = ""
 	if not cutscene_vista(id):
 		if not dados.has("cutscenes_vistas"):
 			dados["cutscenes_vistas"] = []

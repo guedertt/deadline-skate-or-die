@@ -7,7 +7,7 @@ const PASTAS := ["res://audio/efeitos_sonoros", "res://audio/interface", "res://
 const TAMANHO_DO_POOL := 28
 const SONS_EM_LOOP := ["rodas_loop", "grind_loop", "chuva", "vento", "ambiente_horror", "fogo_loop",
 	"ambiente_pizzaria", "ambiente_metro", "ambiente_parque", "ambiente_usina", "ambiente_destrocos",
-	"menu", "exploracao", "horda", "chefe", "tensao"]
+	"menu", "exploracao", "horda", "chefe", "tensao", "perseguicao", "show_da_marrom", "amanhecer"]
 
 var _sons: Dictionary = {}
 var _pool: Array[AudioStreamPlayer] = []

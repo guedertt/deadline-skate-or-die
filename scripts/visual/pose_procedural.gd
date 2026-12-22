@@ -29,12 +29,15 @@ const PAIS := {
 }
 const ORDEM_JUNTAS := ["quadril", "tronco", "cabeca", "braco_e", "antebraco_e", "braco_d",
 	"antebraco_d", "perna_e", "canela_e", "perna_d", "canela_d"]
+const DE_BAIXO := ["quadril", "perna_e", "canela_e", "perna_d", "canela_d"]
 ## Inclinação dos braços caídos na pose de referência (graus para fora).
 const ABERTURA_BRACOS := 7.0
 
 var suavidade := 14.0
 ## Descida extra do quadril (compensa o deslocamento vertical do modelo).
 var correcao_altura := 0.0
+## Só da cintura para cima: quadril e pernas continuam no clipe (falar ou apontar andando).
+var so_em_cima := false
 
 var _ossos: PackedInt32Array = []       # ossos afetados, em ordem hierárquica
 var _juntas_dos_ossos: PackedStringArray = []
@@ -153,6 +156,9 @@ func _process_modification_with_delta(delta: float) -> void:
 	globais_ossos.resize(_ossos.size())
 	for k in _ossos.size():
 		var osso := _ossos[k]
+		if so_em_cima and _juntas_dos_ossos[k] in DE_BAIXO:
+			globais_ossos[k] = esqueleto.get_bone_global_pose(osso).basis.orthonormalized()
+			continue
 		var desejada: Basis = (globais_juntas[_juntas_dos_ossos[k]] as Basis) * _ref_global[k]
 		globais_ossos[k] = desejada
 		var indice_pai := _pais_dos_ossos[k]

@@ -435,6 +435,10 @@ func _aberto_para_o_portao(ponto: Vector3, centro: Vector3) -> bool:
 	return espaco.intersect_shape(consulta, 1).is_empty()
 
 
+## Distâncias do centro (em raios da arena) tentadas para o portão, na ordem.
+const VOLTAS_DO_PORTAO := [1.0, 0.75, 0.5, 0.88, 0.62, 0.36, 1.2, 1.45, 1.75, 2.1]
+
+
 ## O portão sobe na borda da arena do chefe, no ponto livre mais perto do jogador.
 func _abrir_saida() -> void:
 	saida_do_sufoco = PortaoDoSufoco.new()
@@ -445,10 +449,10 @@ func _abrir_saida() -> void:
 	var de := FuncoesAuxiliares.achatar(jogador.global_position - centro)
 	var angulo := atan2(de.z, de.x) if de.length() > 0.5 else 0.0
 	var ponto := jogador.global_position
-	for i in 48:
+	# Voltas de 16 pontos: da borda para o centro e, se nada servir (lugar apertado), para fora da arena.
+	for i in VOLTAS_DO_PORTAO.size() * 16:
 		var a := angulo + PI / 8.0 * ceilf((i % 16) / 2.0) * (1.0 if i % 2 == 0 else -1.0)
-		# Três voltas, cada uma mais perto do centro, até achar um lugar aberto.
-		var ideal := centro + Vector3(cos(a), 0, sin(a)) * raio * (1.0 - 0.25 * floorf(i / 16.0))
+		var ideal := centro + Vector3(cos(a), 0, sin(a)) * raio * float(VOLTAS_DO_PORTAO[i / 16])
 		var livre := inimigos.ponto_navegavel(ideal)
 		if FuncoesAuxiliares.distancia_horizontal(livre, ideal) < 1.5 and FuncoesAuxiliares.distancia_horizontal(livre, jogador.global_position) > 5.0 and _aberto_para_o_portao(livre, centro):
 			ponto = livre
@@ -544,18 +548,16 @@ func _concluir(tempo_final: float, como: String, latinhas_perdidas := 0) -> void
 	_resultado["novo_ciclo"] = mapa["novo_ciclo"]
 	if fase.indice == 0 and not Salvamento.tutorial_concluido():
 		Salvamento.marcar_tutorial_concluido()
+	Salvamento.guardar_cutscene_pendente(CatalogoDeCutscenes.depois_da_fase(String(fase.id)))
 	Salvamento.salvar()
 	Eventos.fase_concluida.emit(_resultado)
 	Salvamento.marcar_primeira_corrida_feita()
 	tela_fase_concluida.abrir(_resultado)
 
 
-## Botão "Voltar ao mapa" da tela de conclusão. Depois do chefe final (fim do ciclo), a primeira
-## vez toca a cutscene final com os créditos.
+## Botão "Voltar ao mapa" da tela de conclusão. Na primeira vitória, a ligação da história (ou a final, com os
+## créditos) toca antes do mapa.
 func seguir_para_proxima_fase() -> void:
-	if bool(_resultado.get("novo_ciclo", false)) and not Salvamento.cutscene_vista("final"):
-		Cenas.tocar_cutscene("final", Cenas.ir_para_mapa)
-		return
 	Cenas.ir_para_mapa()
 
 
