@@ -3,6 +3,9 @@ extends Node
 ##
 ##   Godot --headless --path . res://testes/executar_testes.tscn            (tudo)
 ##   Godot --headless --path . res://testes/executar_testes.tscn -- --rapido (sem integração)
+##   ... -- --desempenho     (só a medição com a horda; rode sozinha)
+##   ... -- --cenario=_nome  (um cenário só)
+## ferramentas/qa/testes.sh roda tudo dividido em processos simultâneos e soma o resultado.
 ##
 ## 1) Carrega todos os scripts e cenas do projeto (pega erros de sintaxe e referências quebradas).
 ## 2) Roda as suítes unitárias (testes/<pasta>/teste_*.gd, métodos "teste_*").
@@ -11,6 +14,8 @@ extends Node
 
 const PASTAS_DE_SUITES := ["res://testes/manobras", "res://testes/combate", "res://testes/progressao",
 	"res://testes/inimigos", "res://testes/fases"]
+
+const CASOS := preload("res://testes/jogador/teste_integracao.gd")
 
 var _falhas: PackedStringArray = []
 var _verificacoes := 0
@@ -25,13 +30,15 @@ func _ready() -> void:
 	Salvamento.dados = Salvamento._dados_padrao()
 	print("\n===== DEADLINE: SKATE OR DIE — testes automatizados =====")
 	var inicio := Time.get_ticks_msec()
-	_carregar_tudo()
-	for pasta in PASTAS_DE_SUITES:
-		_rodar_pasta(pasta)
-	if not "--rapido" in OS.get_cmdline_user_args():
+	var cenarios := _cenarios_pedidos()
+	if cenarios.is_empty() or cenarios.size() > CASOS.CENARIOS.size():
+		_carregar_tudo()
+		for pasta in PASTAS_DE_SUITES:
+			_rodar_pasta(pasta)
+	if not cenarios.is_empty():
 		print("\n[Integração] partida simulada na cena real do jogo...")
-		var integracao := (load("res://testes/jogador/teste_integracao.gd") as GDScript).new() as CasoDeTeste
-		await integracao.executar(self)
+		var integracao := CASOS.new()
+		await integracao.executar(self, cenarios)
 		_testes += 1
 		_verificacoes += integracao.verificacoes
 		_falhas.append_array(integracao.falhas)
@@ -55,6 +62,18 @@ func _ready() -> void:
 	Audio.liberar_tudo()
 	await get_tree().process_frame
 	get_tree().quit(0 if _falhas.is_empty() else 1)
+
+
+## Cenários de integração escolhidos pela linha de comando (vazio = nenhum).
+func _cenarios_pedidos() -> Array:
+	for argumento in OS.get_cmdline_user_args():
+		if argumento == "--rapido":
+			return []
+		if argumento == "--desempenho":
+			return ["_desempenho_com_horda"]
+		if argumento.begins_with("--cenario="):
+			return [argumento.trim_prefix("--cenario=")]
+	return CASOS.CENARIOS + ["_desempenho_com_horda"]
 
 
 ## Carrega todos os scripts e cenas: qualquer erro de compilação ou caminho quebrado vira falha.

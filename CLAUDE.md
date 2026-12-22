@@ -46,7 +46,8 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 | Tarefa | Comando (na raiz do projeto) |
 |---|---|
 | Reimportar (depois de criar um `class_name` novo ou PNG novo) | `"$GODOT" --headless --path . --import` |
-| Todos os testes (~150 s) | `"$GODOT" --headless --path . res://testes/executar_testes.tscn` |
+| Todos os testes, em processos simultâneos (~45 s) | `ferramentas/qa/testes.sh` |
+| Um cenário de integração só | `"$GODOT" --headless --path . res://testes/executar_testes.tscn -- --cenario=_tutorial` |
 | Testes rápidos, sem a partida simulada (~5 s) | `"$GODOT" --headless --path . res://testes/executar_testes.tscn -- --rapido` |
 | Exportar o `.exe` (Windows) | `rm -rf .godot/exported && "$GODOT" --headless --path . --export-release "Windows Desktop" "executavel/DEADLINE - SKATE OR DIE.exe"` |
 | Capturas de QA de um roteiro | `ROTEIRO=loja ferramentas/qa/foto_jogo.sh` (fotos em `fotos_qa/`) |
@@ -54,6 +55,7 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 | Vitrine dos bonecos | `VITRINE=humanos ferramentas/qa/vitrine.sh` (ou `zumbis`, `chefes`, `perto`) |
 | Liberar tudo no save para testar (jogo fechado!) | `python -I ferramentas/qa/liberar_tudo.py . "<salvamento.json>" "<copia.json>"` |
 
+- Ícone do jogo (janela e `.exe`): `python -I ferramentas/gerar_icone_do_jogo.py` (desenho em grade dentro do script).
 - A saída dos testes termina com `Testes: N | verificações: N | falhas: 0`. O executor também carrega
   **todos** os `.gd/.tscn/.tres/.gdshader` do projeto: scripts soltos fora de pastas com `.gdignore`
   precisam compilar (por isso `ferramentas/qa/` tem `.gdignore`).
@@ -133,13 +135,10 @@ Feito e testado (58 testes, 1.871 verificações, 0 falhas):
 - Modo de teste: `"mapa_liberado": true` no salvamento abre o mapa todo (`MapaDaCorrida.liberado()`).
 
 Pendências conhecidas:
-- Na máquina do dono, `executavel/` tem o `.exe` da v3 com o nome canônico, o da 4.0 como
-  `DEADLINE - SKATE OR DIE 4.0.exe`, o da 5.0 como `DEADLINE - SKATE OR DIE 5.0.exe` e um
-  `.exe~RF33257ba.TMP` que sobrou. Trocar/apagar só com a aprovação dele e com o jogo fechado.
-- Decidido na v5 e ainda não feito (o jogo dele estava aberto): zerar a "primeira vez" no save dele
-  (`primeira_corrida_feita` = false, `cutscenes_vistas` = []), com o jogo fechado e cópia de segurança antes.
+- `executavel/` (22/12/2026): o jogo atual com o nome canônico; versões 3, 4.0 e 5.0 em `executavel/antigas/`.
+- O save do dono foi zerado a pedido dele em 22/12/2026 (cópia em `salvamento_antes_da_v6_2026-12-22.json`, na
+  pasta do salvamento). **Não zerar de novo.**
 - Oferecido e ainda sem resposta: liberar também as manobras/golpes (conquistas) e latinhas para teste.
-- O save do dono está com o mapa liberado, todas as peças e todos os skatistas (pedido dele, para testar).
 - Sem playtest humano extenso da v4/v5: espere pedidos de balanceamento e ajustes de sensação
   (principalmente nos lugares novos: tamanho, rotas de grind, dificuldade do trem e da cratera).
 

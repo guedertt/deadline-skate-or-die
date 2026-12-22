@@ -2,17 +2,17 @@
 
 ## Onde parei
 
-Etapa 01 em andamento.
+Etapa 02 em andamento.
 
 ## Tarefas
 
-### [ ] 01 — Pendências da 5.0.0
-- [ ] 1. Commit na main
-- [ ] 2. Medição de partida
-- [ ] 3. Zerar o save (com cópia)
-- [ ] 4. Ícone do executável (bode em pixel art)
-- [ ] 5. Pasta executavel/
-- [ ] 6. CLAUDE.md, commit e ramo v6
+### [x] 01 — Pendências da 5.0.0
+- [x] 1. Commit na main
+- [x] 2. Medição de partida
+- [x] 3. Zerar o save (com cópia)
+- [x] 4. Ícone do executável (bode em pixel art)
+- [x] 5. Pasta executavel/
+- [x] 6. CLAUDE.md, commit e ramo v6
 
 ### [ ] 02 — Interface de sucata
 - [ ] 1. Sucata3D
@@ -132,7 +132,15 @@ Etapa 01 em andamento.
 - [ ] 13. Commit
 
 ## Decisões tomadas
+- **01**: o Godot grava no `.exe` os tamanhos 16, 32, 48, 64, 128 e 256 (o de 24 px fica só no `.ico`; o Windows reduz o de 32).
+- **01**: testes de integração divididos em cenários independentes, um processo por cenário
+  (`ferramentas/qa/testes.sh`): 159 s → 45 s, com as mesmas verificações.
+- **01**: o `.exe` antigo com nome canônico era a versão 3; em `antigas/` ele se chama `... 3.0.exe`.
 
 ## Travado
 
 ## Resultado dos testes por etapa
+| Etapa | Testes | Verificações | Falhas | Tempo | Desempenho com horda (física / processo) |
+|---|---|---|---|---|---|
+| base 5.0.0 | 58 | 1871 | 0 | 159 s (um processo) | 8,0 / 7,4 ms com 96 zumbis |
+| 01 | 77 (contando um por processo) | 1871 | 0 | 45 s | 8,0 / 7,4 ms |

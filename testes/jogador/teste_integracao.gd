@@ -9,28 +9,23 @@ var _manobras_executadas := 0
 var tempos_medidos: Dictionary = {}
 
 
-func executar(no_executor: Node) -> void:
+## Cenários independentes (cada um monta e desmonta o próprio jogo). Podem ser divididos entre
+## processos com --parte=i/n; o de desempenho fica de fora da divisão e roda com --desempenho.
+const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pontos_do_mundo", "_poderes_em_acao",
+	"_grind_e_queda", "_distribuicao_de_zumbis", "_visual_das_melhorias", "_queda_no_sufoco", "_morte_e_fim_de_jogo",
+	"_rolamento_e_interacao", "_todas_as_fases_carregam", "_mapa_da_corrida", "_bonus_grind", "_bonus_manobras", "_bonus_revanche", "_menus_da_partida",
+	"_menus_fora_da_partida", "_cutscenes_e_primeira_vez"]
+
+
+func executar(no_executor: Node, cenarios: Array = CENARIOS + ["_desempenho_com_horda"]) -> void:
 	raiz = no_executor
 	Eventos.manobra_executada.connect(func(_m, _d, _p, _c): _manobras_executadas += 1)
-	await _tutorial()
-	# As outras partidas não passam pelo tutorial (ele segura as hordas).
-	Salvamento.dados["tutorial_concluido"] = true
-	await _partida_completa()
-	await _patrulha_policial()
-	await _pontos_do_mundo()
-	await _poderes_em_acao()
-	await _grind_e_queda()
-	await _distribuicao_de_zumbis()
-	await _visual_das_melhorias()
-	await _queda_no_sufoco()
-	await _morte_e_fim_de_jogo()
-	await _desempenho_com_horda()
-	await _rolamento_e_interacao()
-	await _todas_as_fases_carregam()
-	await _mapa_e_pistas_bonus()
-	await _menus_da_partida()
-	await _menus_fora_da_partida()
-	await _cutscenes_e_primeira_vez()
+	for cenario: String in cenarios:
+		# Só o cenário do tutorial passa por ele (o tutorial segura as hordas).
+		Salvamento.dados["tutorial_concluido"] = cenario != "_tutorial"
+		var inicio := Time.get_ticks_msec()
+		await call(cenario)
+		print("  %-32s %.1f s" % [cenario, (Time.get_ticks_msec() - inicio) / 1000.0])
 
 
 func _esperar(segundos: float) -> void:
@@ -848,7 +843,7 @@ func _menus_da_partida() -> void:
 
 ## Menu principal (seleção de skatista, Oficina, Estatísticas, Configurações) e Garagem.
 ## Mapa-múndi (cena 3D) e as três pistas bônus rodando de verdade.
-func _mapa_e_pistas_bonus() -> void:
+func _mapa_da_corrida() -> void:
 	_teste_atual = "integracao_mapa"
 	Corrida.nova_corrida("bode")
 	Corrida.entrar_no("pista_velha")
@@ -872,7 +867,10 @@ func _mapa_e_pistas_bonus() -> void:
 	mapa.queue_free()
 	await _esperar(0.2)
 
-	# Só grind: latinhas em cima dos trilhos, só pegam grindando; cumprir a meta conclui.
+
+## Só grind: latinhas em cima dos trilhos, só pegam grindando; cumprir a meta conclui.
+func _bonus_grind() -> void:
+	Corrida.nova_corrida("bode")
 	_teste_atual = "integracao_bonus_grind"
 	Corrida.entrar_no("corrimao_sem_fim")
 	var jogo := (load(Constantes.CENA_JOGO) as PackedScene).instantiate() as GerenciadorDeFases
@@ -899,10 +897,13 @@ func _mapa_e_pistas_bonus() -> void:
 	jogo.queue_free()
 	await _esperar(0.3)
 
-	# Show de manobras: plateia chegando; pontos contam para a meta. Morrer só fecha o bônus.
+
+## Show de manobras: plateia chegando; pontos contam para a meta. Morrer só fecha o bônus.
+func _bonus_manobras() -> void:
+	Corrida.nova_corrida("bode")
 	_teste_atual = "integracao_bonus_manobras"
 	Corrida.entrar_no("show_de_manobras")
-	jogo = (load(Constantes.CENA_JOGO) as PackedScene).instantiate() as GerenciadorDeFases
+	var jogo := (load(Constantes.CENA_JOGO) as PackedScene).instantiate() as GerenciadorDeFases
 	raiz.add_child(jogo)
 	await _esperar(5.0)
 	verificar(jogo.inimigos.get_child_count() > 0, "A plateia morta-viva chega no show")
@@ -918,10 +919,13 @@ func _mapa_e_pistas_bonus() -> void:
 	jogo.queue_free()
 	await _esperar(0.3)
 
-	# Revanche: o chefe antigo surge; derrubar conclui (e não começa sufoco).
+
+## Revanche: o chefe antigo surge; derrubar conclui (e não começa sufoco).
+func _bonus_revanche() -> void:
+	Corrida.nova_corrida("bode")
 	_teste_atual = "integracao_bonus_revanche"
 	Corrida.entrar_no("revanche_do_rei")
-	jogo = (load(Constantes.CENA_JOGO) as PackedScene).instantiate() as GerenciadorDeFases
+	var jogo := (load(Constantes.CENA_JOGO) as PackedScene).instantiate() as GerenciadorDeFases
 	raiz.add_child(jogo)
 	var chefe := await _chefe_vulneravel()
 	verificar(chefe != null and chefe.dados.id == &"rei_do_transito", "A revanche chama o Rei do Trânsito")
