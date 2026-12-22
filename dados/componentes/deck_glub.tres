@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_glub"
+nome = "Shape Glub Premiado"
+tipo = "deck"
+preco = 0
+estrelas_necessarias = 0
+atributos = {"velocidade_maxima": 0.05, "manuseio": 0.1, "raio_coleta": 0.25, "mult_dano": 0.05}
+cor_primaria = Color(0.96, 0.74, 0.16, 1.0)
+cor_secundaria = Color(0.2, 0.62, 0.14, 1.0)
+estampa = "glub"
+formato = "popsicle"
+brilho = true
+inicial = false
+descricao = "Prêmio da promoção que ninguém ganhou: doze latinhas douradas, um shape."

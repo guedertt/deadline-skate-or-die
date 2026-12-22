@@ -20,6 +20,8 @@ uniform float escala_atlas = 0.5;
 instance uniform float flash = 0.0;
 instance uniform vec4 tinta : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 instance uniform float brilho_extra = 0.0;
+// 1 = preto e branco (ilhas fechadas do mapa da cidade).
+instance uniform float sem_cor : hint_range(0.0, 1.0) = 0.0;
 
 // Visual lo-fi (definidos pelas Configuracoes): linhas da grade de vértices (0 = sem tremedeira)
 // e quanto a textura entorta no espaço da tela, como no PS1 (0 = correção de perspectiva).
@@ -76,6 +78,7 @@ void fragment() {
 	}
 	float ruido = hash13(floor(posicao_mundo * escala_grao)) * 2.0 - 1.0;
 	cor *= 1.0 + ruido * grao;
+	cor = mix(cor, vec3(dot(cor, vec3(0.3, 0.55, 0.15))), sem_cor);
 	cor *= tinta.rgb;
 	ALBEDO = mix(cor, vec3(1.0, 0.95, 0.9), clamp(flash, 0.0, 1.0));
 	EMISSION = cor * (emissao + brilho_extra) + vec3(1.0, 0.35, 0.25) * flash * 0.7;

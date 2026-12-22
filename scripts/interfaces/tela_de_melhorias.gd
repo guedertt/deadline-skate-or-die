@@ -144,7 +144,7 @@ func abrir(opcoes: Array, origem: String) -> void:
 	var bau := origem != "nivel"
 	_titulo.cor = Constantes.COR_AMARELO if bau else Constantes.COR_VERDE_SPRAY
 	var numero := SistemaDeMelhorias.numero_do_bau(origem)
-	_titulo.definir_texto("BAÚ DO SUFOCO %d!" % numero if numero > 0 else String(TITULOS_DA_ORIGEM.get(origem, "SUBIU DE NÍVEL!")))
+	_titulo.texto = "BAÚ DO SUFOCO %d!" % numero if numero > 0 else String(TITULOS_DA_ORIGEM.get(origem, "SUBIU DE NÍVEL!"))
 	_nivel.visible = not bau
 	_atualizar_contagem()
 	visible = true

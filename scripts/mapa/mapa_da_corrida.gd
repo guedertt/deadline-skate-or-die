@@ -2,7 +2,7 @@ class_name MapaDaCorrida
 extends RefCounted
 ## Regras do mapa-múndi da corrida (a parte visual é o MapaMundi).
 ##
-## O mapa é um grafo de NÓS (as fases e as pistas bônus) ligados por CAMINHOS pichados.
+## O mapa é um grafo de NÓS (as fases e as pistas bônus) ligados por CAMINHOS.
 ## Cada caminho abre de um jeito:
 ##   "normal"  — ao concluir o nó de origem;
 ##   "secreta" — ao concluir a fase de origem cumprindo a saída secreta dela (SEGREDOS);
@@ -13,50 +13,50 @@ extends RefCounted
 
 const INICIO := "pista_velha"
 
-## Nós. "pos" é a posição (x, z) na maquete do mapa, em metros.
+## Nós. "pos" é o centro da ilha no mapa da cidade (x, z), em metros.
 ## Pistas bônus: "regra" (grind, manobras ou revanche), "duracao" em segundos e "meta"
 ## (latinhas no grind, pontos no show de manobras; na revanche, derrotar o chefe).
 const NOS := {
-	"pista_velha": {"tipo": "fase", "fase": "pista_velha", "pos": Vector2(-32.0, 9.0)},
-	"corrimao_sem_fim": {"tipo": "bonus", "regra": "grind", "fase": "pista_velha", "pos": Vector2(-28.0, -7.5),
+	"pista_velha": {"tipo": "fase", "fase": "pista_velha", "pos": Vector2(0.0, 0.0)},
+	"corrimao_sem_fim": {"tipo": "bonus", "regra": "grind", "fase": "pista_velha", "pos": Vector2(28.0, -34.0),
 		"nome": "Corrimão Sem Fim", "duracao": 75.0, "meta": 40,
 		"descricao": "Só grind. Corrimãos e fios de ponta a ponta com latinhas em cima. Pegue %s antes do tempo acabar."},
-	"pizzaria": {"tipo": "fase", "fase": "pizzaria", "pos": Vector2(-20.0, 4.0)},
-	"show_de_manobras": {"tipo": "bonus", "regra": "manobras", "fase": "pizzaria", "pos": Vector2(-14.5, -10.0),
+	"pizzaria": {"tipo": "fase", "fase": "pizzaria", "pos": Vector2(56.0, -6.0)},
+	"show_de_manobras": {"tipo": "bonus", "regra": "manobras", "fase": "pizzaria", "pos": Vector2(87.0, -36.0),
 		"nome": "Show de Manobras", "duracao": 90.0, "meta": 25000,
 		"descricao": "Só manobras. A plateia é morta-viva e chega sem parar. Faça %s pontos antes do tempo acabar."},
-	"metro": {"tipo": "fase", "fase": "metro", "pos": Vector2(-7.0, 9.0)},
-	"trilho_energizado": {"tipo": "bonus", "regra": "grind", "fase": "metro", "pos": Vector2(-1.5, -5.0),
+	"metro": {"tipo": "fase", "fase": "metro", "pos": Vector2(112.0, 4.0)},
+	"trilho_energizado": {"tipo": "bonus", "regra": "grind", "fase": "metro", "pos": Vector2(147.0, -27.0),
 		"nome": "Trilho Energizado", "duracao": 70.0, "meta": 50,
 		"descricao": "Só grind, nos trilhos do metrô. Corrimãos tortos e enferrujados com latinhas em cima. Pegue %s."},
-	"glub_park": {"tipo": "fase", "fase": "glub_park", "pos": Vector2(7.0, 7.0)},
-	"toboga_sem_fim": {"tipo": "bonus", "regra": "grind", "fase": "glub_park", "pos": Vector2(12.0, -8.0),
+	"glub_park": {"tipo": "fase", "fase": "glub_park", "pos": Vector2(118.0, -58.0)},
+	"toboga_sem_fim": {"tipo": "bonus", "regra": "grind", "fase": "glub_park", "pos": Vector2(88.0, -95.0),
 		"nome": "Tobogã Sem Fim", "duracao": 75.0, "meta": 50,
 		"descricao": "Só grind, nas bordas dos tobogãs da Glub. Espirais, canaletas e latinhas em cima. Pegue %s antes do tempo acabar."},
-	"usina": {"tipo": "fase", "fase": "usina", "pos": Vector2(20.5, 8.0)},
-	"revanche_do_rei": {"tipo": "bonus", "regra": "revanche", "fase": "usina", "chefe": "rei_do_transito", "pos": Vector2(25.0, -8.5),
+	"usina": {"tipo": "fase", "fase": "usina", "pos": Vector2(56.0, -67.0)},
+	"revanche_do_rei": {"tipo": "bonus", "regra": "revanche", "fase": "usina", "chefe": "rei_do_transito", "pos": Vector2(28.0, -99.0),
 		"nome": "Revanche: Rei do Trânsito", "duracao": 180.0, "meta": 1,
 		"descricao": "Ele voltou, e mais bravo. A arena fecha na hora: derrube o Rei do Trânsito antes do tempo acabar."},
-	"marco_zero": {"tipo": "fase", "fase": "marco_zero", "pos": Vector2(33.0, -0.5)},
+	"marco_zero": {"tipo": "fase", "fase": "marco_zero", "pos": Vector2(0.0, -65.0)},
 }
 
-## [de, para, como abre, curva do traçado (desvio lateral em metros)].
+## [de, para, como abre]. O desenho de cada ligação é da LigacaoDoMapa.
 const CAMINHOS := [
-	["pista_velha", "pizzaria", "normal", 2.5],
-	["pista_velha", "corrimao_sem_fim", "secreta", -3.0],
-	["corrimao_sem_fim", "pizzaria", "bonus", 3.0],
-	["pizzaria", "metro", "normal", -2.5],
-	["pizzaria", "show_de_manobras", "secreta", 2.5],
-	["show_de_manobras", "metro", "bonus", -3.0],
-	["metro", "glub_park", "normal", 2.0],
-	["metro", "trilho_energizado", "secreta", -2.0],
-	["trilho_energizado", "glub_park", "bonus", 2.0],
-	["glub_park", "usina", "normal", -2.0],
-	["glub_park", "toboga_sem_fim", "secreta", 2.0],
-	["toboga_sem_fim", "usina", "bonus", -2.0],
-	["usina", "marco_zero", "normal", -2.5],
-	["usina", "revanche_do_rei", "normal", 2.0],
-	["revanche_do_rei", "marco_zero", "bonus", -2.5],
+	["pista_velha", "pizzaria", "normal"],
+	["pista_velha", "corrimao_sem_fim", "secreta"],
+	["corrimao_sem_fim", "pizzaria", "bonus"],
+	["pizzaria", "metro", "normal"],
+	["pizzaria", "show_de_manobras", "secreta"],
+	["show_de_manobras", "metro", "bonus"],
+	["metro", "glub_park", "normal"],
+	["metro", "trilho_energizado", "secreta"],
+	["trilho_energizado", "glub_park", "bonus"],
+	["glub_park", "usina", "normal"],
+	["glub_park", "toboga_sem_fim", "secreta"],
+	["toboga_sem_fim", "usina", "bonus"],
+	["usina", "marco_zero", "normal"],
+	["usina", "revanche_do_rei", "normal"],
+	["revanche_do_rei", "marco_zero", "bonus"],
 ]
 
 ## Saídas secretas: a condição (lida no resultado da fase) e a dica mostrada no mapa.
@@ -232,19 +232,6 @@ static func condicao_cumprida(id: String, resultado: Dictionary) -> bool:
 		"combo_20":
 			return int(resultado.get("melhor_combo_da_fase", 0)) >= 20
 	return false
-
-
-## Pontos de um caminho no mapa (curva de Bézier com o desvio lateral do traçado).
-static func tracado(caminho: Array, pontos := 24) -> PackedVector2Array:
-	var a := posicao(caminho[0])
-	var b := posicao(caminho[1])
-	var lado := (b - a).orthogonal().normalized()
-	var controle := (a + b) * 0.5 + lado * float(caminho[3])
-	var lista := PackedVector2Array()
-	for i in pontos + 1:
-		var t := float(i) / pontos
-		lista.append(a.lerp(controle, t).lerp(controle.lerp(b, t), t))
-	return lista
 
 
 static func caminho_entre(a: String, b: String) -> Array:

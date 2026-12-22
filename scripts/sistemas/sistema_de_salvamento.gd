@@ -8,6 +8,8 @@ signal dados_alterados
 ## Versão do arquivo. As migrações que não podem rodar duas vezes olham a versão lida (ver migrar()).
 const VERSAO := 6
 const MAXIMO_RECORDES := 10
+## Latinhas douradas escondidas no mapa da cidade (duas por ilha).
+const TOTAL_DE_DOURADAS := 12
 
 var dados: Dictionary = {}
 ## Desligado pelos testes automatizados para não tocar no salvamento real do jogador.
@@ -38,7 +40,7 @@ func _dados_padrao() -> Dictionary:
 		"manobras": 0, "melhor_combo": 0, "maior_pontuacao": 0, "latinhas_totais": 0,
 		"tempo_jogado": 0.0, "fases_concluidas": 0, "maior_fase": 0, "combos_especiais": 0,
 		"golpes_a_pe": 0, "abates_a_pe": 0, "grinds": 0, "elites": 0, "melhor_sequencia_a_pe": 0,
-		"bonus_concluidos": 0, "combos_15": 0,
+		"bonus_concluidos": 0, "combos_15": 0, "latinhas_douradas": 0,
 	}
 	for p in BancoDeDados.personagens():
 		if p.inicial:
@@ -64,6 +66,10 @@ func _dados_padrao() -> Dictionary:
 		"cutscenes_vistas": [],
 		## Ids das fases vencidas alguma vez (nunca some, nem quando o ciclo recomeça).
 		"fases_vencidas": [],
+		## Melhor pontuação de uma fase concluída, por id (riscada no tapume do mapa).
+		"recordes_por_fase": {},
+		## Latinhas douradas achadas no mapa ("ilha:número"): permanentes, não voltam no ciclo novo.
+		"latinhas_douradas": [],
 		"dicas_vistas": [],
 		"corrida_salva": {},
 		"conquistas": [],
@@ -190,7 +196,7 @@ static func _renomear_fases(valor: Variant) -> Variant:
 func _mesclar(destino: Dictionary, origem: Dictionary) -> void:
 	for chave in origem:
 		if destino.has(chave) and typeof(destino[chave]) == TYPE_DICTIONARY and typeof(origem[chave]) == TYPE_DICTIONARY \
-				and chave not in ["melhorias_permanentes", "estrelas", "corrida_salva", "equipados"]:
+				and chave not in ["melhorias_permanentes", "estrelas", "corrida_salva", "equipados", "recordes_por_fase"]:
 			_mesclar(destino[chave], origem[chave])
 		else:
 			destino[chave] = origem[chave]
@@ -246,6 +252,31 @@ func registrar_fase_vencida(id: String) -> void:
 
 func fase_vencida(id: String) -> bool:
 	return id in dados.get("fases_vencidas", [])
+
+
+func registrar_recorde_da_fase(id: String, pontos: int) -> void:
+	if id != "" and pontos > recorde_da_fase(id):
+		dados["recordes_por_fase"][id] = pontos
+
+
+func recorde_da_fase(id: String) -> int:
+	return int((dados.get("recordes_por_fase", {}) as Dictionary).get(id, 0))
+
+
+func achou_dourada(id: String) -> bool:
+	return id in (dados["latinhas_douradas"] as Array)
+
+
+func guardar_dourada(id: String) -> void:
+	if achou_dourada(id):
+		return
+	(dados["latinhas_douradas"] as Array).append(id)
+	registrar_maximo("latinhas_douradas", latinhas_douradas())
+	salvar()
+
+
+func latinhas_douradas() -> int:
+	return (dados["latinhas_douradas"] as Array).size()
 
 
 # --- Moeda ---------------------------------------------------------------------------

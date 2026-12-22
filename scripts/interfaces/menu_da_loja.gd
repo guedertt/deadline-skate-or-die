@@ -23,7 +23,7 @@ func _ready() -> void:
 	add_child(escurecer)
 	_folha = FolhaDeZine.folha(TAMANHO_FOLHA, 31.0, 1.8)
 	add_child(_folha)
-	var cabecalho := TemaDaInterface.rotulo_marcador("ZINE DA LOJA · EDIÇÃO DE BOLSO", 13, Constantes.COR_PRETO, 0)
+	var cabecalho := TemaDaInterface.rotulo_marcador(_cabecalho(), 13, Constantes.COR_PRETO, 0)
 	cabecalho.position = Vector2(34, 18)
 	_folha.add_child(cabecalho)
 	var titulo := FolhaDeZine.titulo_recortado("E AÍ?", 70)
@@ -38,12 +38,8 @@ func _ready() -> void:
 	_opcoes.position = Vector2(52, 164)
 	_opcoes.add_theme_constant_override("separation", 2)
 	_folha.add_child(_opcoes)
-	_voltar = _opcao("VOLTAR PRA LOJA", fechar, TemaDaInterface.TipoDeBotao.PRINCIPAL, 30)
-	_opcao("CONFIGURAÇÕES", _abrir_configuracoes)
-	_opcao("CONTROLES", _abrir_controles)
-	_opcao("CUTSCENES", _abrir_cutscenes)
-	_sair = _opcao("SAIR DO JOGO", _ao_sair, TemaDaInterface.TipoDeBotao.PERIGO)
-	var dica := TemaDaInterface.rotulo_marcador("Esc volta pra loja", 13, Color(0, 0, 0, 0.6), 0)
+	_montar_opcoes()
+	var dica := TemaDaInterface.rotulo_marcador(_rodape(), 13, Color(0, 0, 0, 0.6), 0)
 	dica.position = Vector2(56, TAMANHO_FOLHA.y - 60)
 	_folha.add_child(dica)
 	var caveira := TemaDaInterface.icone("skull", 50, Color(0, 0, 0, 0.7))
@@ -57,6 +53,23 @@ func _ready() -> void:
 	var tween := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_folha, "position:y", alvo, 0.28)
 	_focar.call_deferred(_voltar)
+
+
+## O menu do mapa (MenuDoMapa) troca estes três.
+func _cabecalho() -> String:
+	return "ZINE DA LOJA · EDIÇÃO DE BOLSO"
+
+
+func _rodape() -> String:
+	return "Esc volta pra loja"
+
+
+func _montar_opcoes() -> void:
+	_voltar = _opcao("VOLTAR PRA LOJA", fechar, TemaDaInterface.TipoDeBotao.PRINCIPAL, 30)
+	_opcao("CONFIGURAÇÕES", _abrir_configuracoes)
+	_opcao("CONTROLES", _abrir_controles)
+	_opcao("CUTSCENES", _abrir_cutscenes)
+	_sair = _opcao("SAIR DO JOGO", _ao_sair, TemaDaInterface.TipoDeBotao.PERIGO)
 
 
 func _opcao(texto: String, acao: Callable, tipo := TemaDaInterface.TipoDeBotao.COMUM, tamanho := 26) -> Button:

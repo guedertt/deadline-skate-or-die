@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapa 11 em andamento.
+Etapa 12 em andamento.
 
 ## Tarefas
 
@@ -89,15 +89,15 @@ Etapa 11 em andamento.
 - [x] D. Ficha do skatista
 - [x] Testes e capturas
 
-### [ ] 11 — Mapa novo
-- [ ] Ilhas, mar de Glub e ligações
-- [ ] Skatista do mapa e câmera
-- [ ] Fases, barreiras e cena da ponte
-- [ ] Latinhas, segredos e personagens
-- [ ] Tapume da fase
-- [ ] Erro do nome (TituloPixo)
-- [ ] Fluxo e salvamento
-- [ ] Testes e capturas
+### [x] 11 — Mapa novo
+- [x] Ilhas, mar de Glub e ligações
+- [x] Skatista do mapa e câmera
+- [x] Fases, barreiras e cena da ponte
+- [x] Latinhas, segredos e personagens
+- [x] Tapume da fase
+- [x] Erro do nome (TituloPixo)
+- [x] Fluxo e salvamento
+- [x] Testes e capturas
 
 ### [ ] 12 — Fases cheias
 - [ ] A. Mapa de vazios
@@ -177,6 +177,11 @@ Etapa 11 em andamento.
 - **09**: a dica de fusão cita as duas metades quando nenhuma está no máximo.
 - **09**: testes pulam a animação das cartas (`TelaDeMelhorias.instantanea`); o cenário `_cartas_de_verdade` testa com ela.
 - **Etapa 10**: a Oficina virou bancada e o balcão ficou de cenário; Recordes virou fliperama. W/S trocam a dificuldade e A/D o skatista (sem foco de botão). Comprar skatista pede dois toques. Defeito achado no caminho: fogo do Desabamento e poça tóxica disparavam depois de o chefe sair de cena (`AtaquesDeChefes.depois`).
+- **11**: o chão do mapa é calculado (RelevoDoMapa), sem motor de física: dá para provar por teste que ninguém cai no mar e aonde se chega.
+- **11**: cada bônus tem 2 latinhas; as fases têm 8. Latinha do mapa vale 2. O shape das 12 douradas é o **Shape Glub Premiado** (conquista Doze de Ouro).
+- **11**: entrar na fase ficou em Enter / X, porque Espaço / A é o ollie. Tab / RB seguram a vista de cima.
+- **11**: quando abrem três ligações juntas, a cena mostra todas ao mesmo tempo para caber em 4 s. No modo de teste (mapa liberado) não há cena.
+- **11**: defeito achado no caminho: perto da beirada o skatista escorregava em vez de voar o vão; corrigido e coberto por teste.
 
 ## Travado
 
@@ -194,3 +199,4 @@ Etapa 11 em andamento.
 | 08 | 150 | 9653 | 0 | 83 s | 3,7 / 3,0 ms |
 | 09 | 158 | 31027 | 0 | 85 s | 3,4 / 3,3 ms |
 | 10 | 161 | 32202 | 0 | 90 s | 3,7 / 3,0 ms |
+| 11 | 165 | 33291 | 0 | 99 s | 3,5 / 3,3 ms (mapa: ~300 quadros por segundo) |

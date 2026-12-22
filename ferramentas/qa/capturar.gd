@@ -348,10 +348,27 @@ func _initialize() -> void:
 		"pecas_derrapada":
 			passos = [["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["melhorias_visuais", ["rastro_de_borracha", "roda_reserva", "freada_brusca"]], ["esperar", 1.6],
 				["orbita", 30, 1.1, 2.0, 0.8], ["foto", "pd_frente"], ["orbita", 150, 0.5, 1.3, 0.2], ["foto", "pd_rabeta"], ["sair"]]
-		"mapa":
-			passos = [["mapa_estado"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 1.2], ["foto", "mapa_1"], ["esperar", 2.8], ["foto", "mapa_2"],
-				["metodo_mapa", "viajar_para", "glub_park"], ["esperar", 1.8], ["foto", "mapa_parque"], ["metodo_mapa", "viajar_para", "usina"], ["esperar", 0.7], ["foto", "mapa_3"], ["esperar", 1.8], ["foto", "mapa_4"],
-				["metodo_mapa", "viajar_para", "marco_zero"], ["esperar", 2.2], ["foto", "mapa_5"], ["sair"]]
+		"mapa":  # ESTADO=comeco|meio|completo
+			passos = [["mapa_estado", OS.get_environment("ESTADO")], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 1.5], ["foto", "mapa_chegada"], ["medir", "mapa_perto"], ["mapa_alto", true], ["esperar", 1.6], ["medir", "mapa_alto"],
+				["foto", "mapa_alto"], ["mapa_alto", false], ["esperar", 1.0], ["sair"]]
+		"mapa_ponte":  # a ponte nova se montando na chegada
+			passos = [["mapa_estado", "ponte"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 0.75], ["foto", "ponte_1"], ["esperar", 0.7], ["foto", "ponte_2"], ["esperar", 0.7], ["foto", "ponte_3"],
+				["esperar", 2.6], ["foto", "ponte_4"], ["sair"]]
+		"mapa_vida":  # grind, pulo no vão, conversa e menu
+			passos = [["mapa_estado", "meio"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 0.6], ["mapa_embalo", "pista_velha", Vector3(1.4, 0, -2.4), Vector2(-1, 0.13)], ["esperar", 0.62], ["foto", "vida_grind"],
+				["mapa_em", "pista_velha", Vector3(-6.4, 0, 9.6), 0.4], ["esperar", 0.5], ["tecla", "interagir"], ["esperar", 0.5], ["foto", "vida_seu_ze"],
+				["mapa_em", "pizzaria", Vector3(-3.6, 0, 2.4), 0.2], ["esperar", 0.5], ["tecla", "interagir"], ["esperar", 0.5], ["foto", "vida_motoboy"],
+				["mapa_em", "metro", Vector3(-12.2, 0, -0.4), 0.3], ["esperar", 0.5], ["tecla", "interagir"], ["esperar", 0.5], ["foto", "vida_sucateiro"],
+				["mapa_em", "glub_park", Vector3(-12.0, 0, 3.6), 0.3], ["esperar", 0.5], ["tecla", "interagir"], ["esperar", 0.5], ["foto", "vida_neide"],
+				["mapa_em", "usina", Vector3(8.4, 0, 4.2), 0.0], ["esperar", 0.5], ["tecla", "interagir"], ["esperar", 0.5], ["foto", "vida_fa"],
+				["tecla", "pausar"], ["esperar", 1.0], ["foto", "vida_menu"], ["sair"]]
+		"mapa_ilhas":  # cada ilha de perto (SO=id1,id2)
+			passos = [["mapa_estado", OS.get_environment("ESTADO")], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 1.0]]
+			var ids := OS.get_environment("SO").split(",") if OS.has_environment("SO") else PackedStringArray(["pista_velha", "pizzaria", "metro", "glub_park", "usina", "marco_zero",
+				"corrimao_sem_fim", "show_de_manobras", "trilho_energizado", "toboga_sem_fim", "revanche_do_rei"])
+			for id in ids:
+				passos.append_array([["mapa_no", id, false], ["esperar", 1.3], ["foto", "ilha_%s_longe" % id], ["mapa_no", id, true], ["esperar", 1.3], ["foto", "ilha_%s_perto" % id]])
+			passos.append(["sair"])
 		"bonus":
 			var regra_b := OS.get_environment("BONUS")
 			passos = [["bonus", regra_b], ["esperar", 4.0], ["foto", "bonus_%s_1" % regra_b], ["segurar", "mover_frente", 1.5], ["esperar", 2.0], ["foto", "bonus_%s_2" % regra_b],
@@ -651,12 +668,47 @@ func _executar(p: Array) -> void:
 			if hud_r:
 				hud_r.visible = false
 		"mapa_estado":
+			var qual: String = p[1] if p.size() > 1 and p[1] != "" else "completo"
 			var cor_m = root.get_node("Corrida")
 			cor_m.nova_corrida("bode")
-			cor_m.nos_concluidos = ["pista_velha", "pizzaria", "metro", "glub_park", "usina"]
-			cor_m.saidas_secretas = ["pista_velha"]
-			cor_m.no_do_mapa = "metro"
-			cor_m.caminhos_vistos = ["pista_velha>pizzaria", "pista_velha>corrimao_sem_fim", "corrimao_sem_fim>pizzaria", "pizzaria>metro", "metro>glub_park"]
+			var feitos := {"comeco": [], "ponte": ["pista_velha"], "meio": ["pista_velha", "pizzaria"], "completo": ["pista_velha", "pizzaria", "metro", "glub_park", "usina"]}
+			cor_m.nos_concluidos = feitos[qual]
+			cor_m.saidas_secretas = ["pista_velha", "pizzaria", "metro", "glub_park"] if qual == "completo" else (["pista_velha"] if qual == "ponte" else [])
+			var sal_m = root.get_node("Salvamento")
+			for id_v in feitos[qual]:
+				sal_m.registrar_fase_vencida(id_v)
+			sal_m.dados["estrelas"] = {"pista_velha": 3, "pizzaria": 1} if qual != "comeco" else {}
+			sal_m.dados["recordes_por_fase"] = {"pista_velha": 92340, "pizzaria": 31870} if qual != "comeco" else {}
+			sal_m.dados["latinhas_douradas"] = ["pista_velha:0"] if qual != "comeco" else []
+			var regras = load("res://scripts/mapa/mapa_da_corrida.gd")
+			cor_m.caminhos_vistos = []
+			if qual != "ponte":
+				for c_m in regras.CAMINHOS:
+					if regras.caminho_aberto(c_m):
+						cor_m.caminhos_vistos.append(regras.chave_do_caminho(c_m))
+		"medir":  # quadros por segundo sem limite, por 2 s
+			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+			Engine.max_fps = 0
+			var q0 := Engine.get_frames_drawn()
+			await create_timer(2.0, true, false, true).timeout
+			print("medida %s: %d qps, %d desenhos" % [p[1], (Engine.get_frames_drawn() - q0) / 2, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
+		"mapa_alto":
+			Input.action_press("ver_mapa") if p[1] else Input.action_release("ver_mapa")
+		"mapa_no":  # id, na porta (true) ou no canto de baixo da ilha
+			var ilha_q = current_scene.ilhas[p[1]]
+			current_scene.skatista.colocar(ilha_q.no_mapa(ilha_q.chegada if p[2] else Vector3(0, 0, 0.82 * ilha_q.borda_na_direcao(Vector2(0, 1)).y)), PI)
+			current_scene.camera.colocar(0.0)
+		"mapa_embalo":  # ilha, ponto local e direção: já embalado e pulando
+			var s_e = current_scene.skatista
+			var ilha_b = current_scene.ilhas[p[1]]
+			s_e.colocar(ilha_b.no_mapa(p[2]), PI)
+			s_e.velocidade = (p[3] as Vector2).normalized() * 8.0
+			s_e.pular()
+			current_scene.camera.colocar(0.6)
+		"mapa_em":  # ponto local da ilha e giro da câmera
+			var ilha_e = current_scene.ilhas[p[1]]
+			current_scene.skatista.colocar(ilha_e.no_mapa(p[2]), p[3] + PI)
+			current_scene.camera.colocar(p[3])
 		"metodo_mapa":
 			current_scene.call(p[1], p[2])
 		"bonus":

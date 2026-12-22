@@ -1154,6 +1154,13 @@ def c_obra_embargada(a):
     selo(a, "10", 24, 24, OURO)
 
 
+def c_doze_de_ouro(a):
+    lata_amassada(a, 2, 13, OURO)
+    lata_amassada(a, 14, 13, OURO)
+    lata_amassada(a, 8, 3, OURO)
+    selo(a, "12", 24, 24, VERDE)
+
+
 def c_parede_de_tijolo(a):
     for linha in range(5):
         y = 3 + linha * 4
@@ -1307,6 +1314,7 @@ CONQUISTAS = {
     "obra_embargada": (c_obra_embargada, "personagem"), "parede_de_tijolo": (c_parede_de_tijolo, "personagem"),
     "rainha_do_esgoto": (c_rainha_do_esgoto, "personagem"), "rata_de_pista": (c_rata_de_pista, "personagem"),
     "roda_punk": (c_roda_punk, "personagem"), "sem_chefe_sem_patrao": (c_sem_chefe_sem_patrao, "personagem"),
+    "doze_de_ouro": (c_doze_de_ouro, "personagem"),
     "pacto_com_o_asfalto": (c_pacto_com_o_asfalto, "maldita"), "chifre_quente": (c_chifre_quente, "maldita"),
     "coroa_de_esgoto": (c_coroa_de_esgoto, "maldita"), "alvara_vencido": (c_alvara_vencido, "maldita"),
     "cinco_estrelas": (c_cinco_estrelas, "maldita"), "ultima_musica": (c_ultima_musica, "maldita"),

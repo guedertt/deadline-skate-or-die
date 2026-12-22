@@ -27,7 +27,7 @@
 | `Configuracoes` | `scripts/sistemas/gerenciador_de_configuracoes.gd` | Vídeo, áudio, jogabilidade, mapeamento de teclas (redefinição) e presets de qualidade |
 | `Salvamento` | `scripts/sistemas/sistema_de_salvamento.gd` | Progresso permanente em `user://salvamento.json` (com número de versão; campos novos são preenchidos com valores padrão), estatísticas e verificação das conquistas |
 | `Audio` | `scripts/sistemas/gerenciador_de_audio.gd` | Pool de efeitos, loops (rodas, grind), música com transição cruzada, som ambiente, barramentos |
-| `Corrida` | `scripts/sistemas/estado_da_corrida.gd` | Estado da corrida atual que sobrevive à troca de fase (vida, nível, melhorias, pontuação, ciclo) e o progresso no mapa (parada atual, paradas concluídas, saídas secretas, caminhos já pintados) |
+| `Corrida` | `scripts/sistemas/estado_da_corrida.gd` | Estado da corrida atual que sobrevive à troca de fase (vida, nível, melhorias, pontuação, ciclo) e o progresso no mapa (parada atual, paradas concluídas, saídas secretas, ligações já montadas, lugar exato do skatista, latinhas do mapa já pegas) |
 | `Cenas` | `scripts/sistemas/gerenciador_de_cenas.gd` | Troca de cenas com fade e atalhos do fluxo (menu, garagem, nova corrida → mapa, continuar → mapa, entrar numa parada do mapa, primeira corrida, tocar uma cutscene e voltar) |
 
 ## Fluxo de cenas
@@ -141,7 +141,7 @@ Input ─► SistemaDeManobras ──reconhece──► RegistroDeManobras (dado
 | `cenas/efeitos/` | `filtro_retro.tscn` |
 | `scripts/<sistema>/` | Um subdiretório por sistema (ver README) |
 | `scripts/visual/` | Modelo humanoide, corpo geométrico (bonecos), poses procedurais, aparências de zumbis, chefes, skate e peças da garagem, estampas, malhas low-poly, peças Kenney, luzes, efeitos e materiais |
-| `scripts/mapa/` | `MapaDaCorrida` (paradas, caminhos, saídas secretas — só dados) e `MapaMundi` (a maquete 3D) |
+| `scripts/mapa/` | `MapaDaCorrida` (paradas, caminhos, saídas secretas: só dados), `MapaMundi` (a cena), ilhas (`ilhas/`), ligações, relevo, skatista, câmera, tapumes, moradores e interface do mapa |
 | `scripts/fases/mundo/` | Pontos interativos do bairro (`PontoDoMundo`): lançadores, destrutíveis, gaps, fios de grind, máquina de refri, cofre, esconderijo, sobrevivente, sucateiro |
 | `scripts/fases/cenarios/` | `pista_velha.gd` e `pista_bonus.gd` (quarteirões do `ConstrutorDeBairro`); `pizzaria.gd`, `metro.gd`, `glub_park.gd`, `usina.gd` e `marco_zero.gd` (lugares livres sobre `ConstrutorDeLugar`) |
 | `scripts/cutscenes/` | `CatalogoDeCutscenes` (lista, títulos, fase de cada uma) e `CenaDeCutscene` (linha do tempo, atores, câmera, falas, quadros de zine e os roteiros) |

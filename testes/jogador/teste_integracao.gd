@@ -13,7 +13,7 @@ var tempos_medidos: Dictionary = {}
 ## processos com --parte=i/n; o de desempenho fica de fora da divisão e roda com --desempenho.
 const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pontos_do_mundo", "_poderes_em_acao",
 	"_grind_e_queda", "_distribuicao_de_zumbis", "_visual_das_melhorias", "_queda_no_sufoco", "_morte_e_fim_de_jogo",
-	"_rolamento_e_interacao", "_todas_as_fases_carregam", "_mapa_da_corrida", "_bonus_grind", "_bonus_manobras", "_bonus_revanche", "_menus_da_partida",
+	"_rolamento_e_interacao", "_todas_as_fases_carregam", "_mapa_da_corrida", "_mapa_entradas", "_mapa_bordas", "_mapa_achados", "_mapa_tapumes_e_moradores", "_bonus_grind", "_bonus_manobras", "_bonus_revanche", "_menus_da_partida",
 	"_menus_fora_da_partida", "_guia_de_comandos", "_hud_cheio", "_derrapada", "_corrimao", "_chefes_desviaveis",
 	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_cutscenes_e_primeira_vez",
 	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga", "_marcos_no_tres", "_marcos_no_maximo",
@@ -1588,30 +1588,337 @@ func _filmar_todas(fichas: Array[FichaDeMovimento]) -> void:
 
 
 ## Menu principal (seleção de skatista, Oficina, Estatísticas, Configurações) e Garagem.
-## Mapa-múndi (cena 3D) e as três pistas bônus rodando de verdade.
+## Abre o mapa da cidade num estado da corrida. `parado` = quem anda é o teste, chamando `mover`.
+func _abrir_mapa(concluidas: Array, secretas: Array, parado := true) -> MapaMundi:
+	Corrida.nova_corrida("bode")
+	Corrida.nos_concluidos = concluidas.duplicate()
+	Corrida.saidas_secretas = secretas.duplicate()
+	if not concluidas.is_empty():
+		Corrida.no_do_mapa = concluidas[-1]
+	for c: Array in MapaDaCorrida.CAMINHOS:
+		if MapaDaCorrida.caminho_aberto(c):
+			Corrida.caminhos_vistos.append(MapaDaCorrida.chave_do_caminho(c))
+	var mapa := (load(Constantes.CENA_MAPA) as PackedScene).instantiate() as MapaMundi
+	raiz.add_child(mapa)
+	mapa.skatista.parado = parado
+	return mapa
+
+
+const FASES_DO_MAPA := ["pista_velha", "pizzaria", "metro", "glub_park", "usina"]
+const SECRETAS_DO_MAPA := ["pista_velha", "pizzaria", "metro", "glub_park"]
+
+
+## Vai rolando por um caminho de pontos, com o comando de direção, como o jogador faria.
+func _seguir_no_mapa(mapa: MapaMundi, alvo: Vector3, limite := 60.0) -> bool:
+	var s := mapa.skatista
+	var alcance := mapa.relevo.alcance_rolando(s.position)
+	var pontos := RelevoDoMapa.caminho_ate(alcance, alvo)
+	var i := 0
+	var passos := int(limite * 60.0)
+	while passos > 0 and s.position.distance_to(alvo) > 1.6:
+		passos -= 1
+		while i < pontos.size() - 1 and s.plano().distance_to(pontos[i]) < 1.6:
+			i += 1
+		s.pedido = (pontos[i] - s.plano()).normalized() * 0.75
+		s.mover(1.0 / 60.0)
+	s.pedido = Vector2.ZERO
+	return s.position.distance_to(alvo) <= 1.6
+
+
+## O mapa da cidade: a ponte que se monta, andar, chegar numa porta, guardar o lugar e voltar.
 func _mapa_da_corrida() -> void:
 	_teste_atual = "integracao_mapa"
 	Corrida.nova_corrida("bode")
 	Corrida.entrar_no("pista_velha")
 	Corrida.concluir_no({"amanheceu": true})
+	Salvamento.registrar_recorde_da_fase("pista_velha", 12345)
+	Salvamento.registrar_recorde_da_fase("pista_velha", 200)
+	verificar_igual(Salvamento.recorde_da_fase("pista_velha"), 12345, "Só o maior ponto da fase fica como recorde")
 	var mapa := (load(Constantes.CENA_MAPA) as PackedScene).instantiate() as MapaMundi
 	raiz.add_child(mapa)
+	verificar_igual(mapa.ilhas.size(), MapaDaCorrida.NOS.size(), "Todo nó tem ilha no mapa")
+	verificar(Corrida.caminhos_vistos.has("pista_velha>pizzaria"), "Caminho novo entra na lista dos já montados")
+	verificar(mapa.em_cena() and mapa.skatista.parado, "A ponte nova se monta numa cena")
+	verificar(not (mapa.ilhas["pizzaria"] as IlhaDoMapa).esta_acesa(), "A Pizzaria só acende quando a ponte chega")
+	var segundos := 0.0
+	while mapa.em_cena() and segundos < 6.0:
+		await _esperar(0.1)
+		segundos += 0.1
+	verificar(segundos <= 4.05, "A cena da ponte cabe em 4 segundos (%.1f)" % segundos)
+	verificar(not mapa.skatista.parado and (mapa.ilhas["pizzaria"] as IlhaDoMapa).esta_acesa(), "Depois da cena, anda e a Pizzaria está acesa")
+	verificar(not (mapa.ilhas["metro"] as IlhaDoMapa).esta_acesa(), "O Metrô continua apagado")
+	mapa.skatista.parado = true
+	var pizzaria: IlhaDoMapa = mapa.ilhas["pizzaria"]
+	verificar(_seguir_no_mapa(mapa, pizzaria.no_mapa(pizzaria.chegada)), "Dá para ir rolando até a Pizzaria")
 	await _esperar(0.3)
-	verificar_igual(mapa._pads.size(), MapaDaCorrida.NOS.size(), "Todo nó tem marcador no mapa")
-	verificar(Corrida.caminhos_vistos.has("pista_velha>pizzaria"), "Caminho novo entra na lista dos já pichados")
-	verificar(not mapa.viajar_para("metro"), "Não anda para nó sem caminho aberto")
-	verificar(mapa.viajar_para("pizzaria"), "Anda pelo caminho aberto")
-	await _esperar(3.0)
-	verificar_igual(mapa.no_atual, "pizzaria", "O skatista chega na Pizzaria")
-	verificar_igual(Corrida.no_do_mapa, "pizzaria", "A Corrida guarda onde o skatista está")
-	verificar(mapa._botao_entrar.text == "ENTRAR" and not mapa._botao_entrar.disabled, "Ficha da fase nova com ENTRAR")
-	verificar(mapa.viajar_para("pista_velha"), "Dá para voltar pela estrada")
-	await _esperar(3.0)
-	verificar(mapa.viajar_para("corrimao_sem_fim"), "A saída secreta leva ao bônus")
-	await _esperar(3.0)
-	verificar_igual(mapa.no_atual, "corrimao_sem_fim", "Chega na pista bônus")
+	verificar_igual(mapa.no_atual, "pizzaria", "O mapa sabe em que ilha está")
+	verificar_igual(Corrida.no_do_mapa, "pizzaria", "A Corrida guarda a ilha")
+	verificar_igual(mapa.entrada_perto, "pizzaria", "A porta da Pizzaria está ao alcance")
+	verificar(mapa.interface.oferecendo_entrada() and mapa.interface.botao_entrar.text == "ENTRAR", "Aparece ENTRAR na porta da fase nova")
+	verificar((mapa.tapumes["pizzaria"] as TapumeDaFase).mostrado() and not (mapa.tapumes["pista_velha"] as TapumeDaFase).mostrado(), "Só o tapume de perto se levanta")
+	# Menu do Esc e lugar guardado.
+	mapa.abrir_menu()
+	await _esperar(0.3)
+	verificar(mapa._menu != null and mapa._menu.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text == "SALVAR E SAIR"), "O Esc do mapa tem SALVAR E SAIR")
+	mapa._menu.fechar()
+	await _esperar(0.5)
+	verificar(mapa._menu == null, "O menu do mapa fecha")
+	verificar(_seguir_no_mapa(mapa, pizzaria.no_mapa(Vector3(0, 0, 8.0))), "Anda para longe da porta")
+	var onde := mapa.skatista.position
+	mapa.guardar_lugar()
+	var guardado: Dictionary = JSON.parse_string(JSON.stringify(Corrida.serializar()))
 	mapa.queue_free()
 	await _esperar(0.2)
+	Corrida.nova_corrida("bode")
+	Corrida.restaurar(guardado)
+	mapa = (load(Constantes.CENA_MAPA) as PackedScene).instantiate() as MapaMundi
+	raiz.add_child(mapa)
+	verificar(not mapa.em_cena(), "Sem ligação nova, sem cena")
+	verificar(mapa.skatista.position.distance_to(onde) < 0.3, "Continuar volta ao lugar exato")
+	mapa.queue_free()
+	await _esperar(0.2)
+	# Corrida salva antes do mapa novo (sem o lugar) e lugar que não existe mais: porta do nó.
+	for lugar: Variant in [null, [0.0, 3.0, 200.0, 0.0]]:
+		var antigo := guardado.duplicate(true)
+		antigo.erase("latinhas_do_mapa")
+		if lugar == null:
+			antigo.erase("lugar_no_mapa")
+		else:
+			antigo["lugar_no_mapa"] = lugar
+		Corrida.nova_corrida("bode")
+		Corrida.restaurar(antigo)
+		mapa = (load(Constantes.CENA_MAPA) as PackedScene).instantiate() as MapaMundi
+		raiz.add_child(mapa)
+		pizzaria = mapa.ilhas["pizzaria"]
+		verificar(mapa.skatista.position.distance_to(pizzaria.no_mapa(pizzaria.chegada)) < 0.3, "Sem lugar guardado, aparece na porta da fase")
+		mapa.queue_free()
+		await _esperar(0.2)
+
+
+## Em cada momento da corrida: porta aberta se alcança rolando, porta fechada não, e a entrada confere.
+func _mapa_entradas() -> void:
+	_teste_atual = "integracao_mapa_entradas"
+	var momentos := [[[], []], [["pista_velha"], []], [["pista_velha", "pizzaria"], ["pista_velha"]], [["pista_velha", "pizzaria", "metro", "glub_park"], ["glub_park"]], [FASES_DO_MAPA, SECRETAS_DO_MAPA]]
+	for m: Array in momentos:
+		var mapa := _abrir_mapa(m[0], m[1])
+		await _esperar(0.1)
+		var abertos := MapaDaCorrida.alcancaveis()
+		var alcance := mapa.relevo.alcance_rolando(mapa.skatista.position)
+		for id: String in mapa.ilhas:
+			var ilha: IlhaDoMapa = mapa.ilhas[id]
+			var porta := ilha.no_mapa(ilha.chegada)
+			var pontos := RelevoDoMapa.caminho_ate(alcance, porta)
+			var chega := pontos[-1].distance_to(Vector2(porta.x, porta.z)) < 1.0
+			verificar(chega == abertos.has(id), "%s com %s feitas: porta %s" % [id, m[0].size(), "não alcança" if abertos.has(id) else "alcança sem poder"])
+			verificar(ilha.esta_acesa() == abertos.has(id), "%s: luz errada com %d feitas" % [id, m[0].size()])
+			if chega:
+				verificar(porta.distance_to(ilha.no_mapa(ilha.entrada)) < MapaMundi.ALCANCE_DA_ENTRADA, "%s: da porta não dá para entrar" % id)
+		if m[0].size() == 5:
+			# E andando de verdade, uma porta atrás da outra.
+			for id: String in ["pista_velha", "corrimao_sem_fim", "pizzaria", "show_de_manobras", "metro", "trilho_energizado", "glub_park", "toboga_sem_fim", "usina", "revanche_do_rei", "marco_zero"]:
+				var ilha: IlhaDoMapa = mapa.ilhas[id]
+				verificar(_seguir_no_mapa(mapa, ilha.no_mapa(ilha.chegada)), "%s: o skatista não chega andando" % id)
+			verificar_igual(mapa.skatista.resgates, 0, "Caiu no mar no passeio")
+		mapa.queue_free()
+		await _esperar(0.1)
+
+
+## Forçar a borda em todas as direções, devagar, rápido e pulando: nunca cai no mar.
+func _mapa_bordas() -> void:
+	_teste_atual = "integracao_mapa_bordas"
+	for momento: Array in [[[], []], [FASES_DO_MAPA, SECRETAS_DO_MAPA]]:
+		var mapa := _abrir_mapa(momento[0], momento[1])
+		var s := mapa.skatista
+		for id: String in mapa.ilhas:
+			if not mapa.ilha_aberta(id):
+				continue
+			var ilha: IlhaDoMapa = mapa.ilhas[id]
+			for i in 24:
+				s.colocar(ilha.no_mapa(ilha.chegada), 0.0)
+				var antes := s.resgates
+				var dir := Vector2.RIGHT.rotated(TAU * i / 24)
+				s.forte = i % 2 == 0
+				for passo in 240:
+					s.pedido = dir
+					if i % 3 == 0 and passo % 25 == 0:
+						s.pular()
+					s.mover(1.0 / 60.0)
+				verificar(s.resgates == antes, "%s: caiu no mar na direção %d°" % [id, i * 15])
+				verificar(s.position.y > 1.0, "%s: abaixo do mar na direção %d°" % [id, i * 15])
+		if momento[0].is_empty():
+			verificar(mapa.ilha_em(s.position) == "pista_velha", "Com tudo fechado ninguém sai da Pista Velha")
+		mapa.queue_free()
+		await _esperar(0.1)
+
+
+## Um embalo de teste: sai de `p` na direção `dir`, pula e segue. Verdadeiro se passou pelo alvo; onde
+## parou de voar vai para `pousos`.
+func _embalo_ate(s: SkatistaDoMapa, p: Vector3, dir: Vector2, rapidez: float, alvo: Vector3, pousos: Array) -> bool:
+	s.colocar(p, 0.0)
+	s.forte = rapidez > SkatistaDoMapa.VELOCIDADE
+	s.velocidade = dir.normalized() * rapidez
+	s.pular()
+	var deslizou := false
+	for passo in 150:
+		s.pedido = s.velocidade.normalized()
+		s.mover(1.0 / 60.0)
+		if s.position.distance_to(alvo) < MapaMundi.ALCANCE_DA_LATINHA:
+			return true
+		deslizou = deslizou or s.estado == SkatistaDoMapa.Estado.NO_TRILHO
+		if s.estado == SkatistaDoMapa.Estado.ROLANDO:
+			break
+		if not deslizou and passo > 90:
+			break
+	if s.estado == SkatistaDoMapa.Estado.ROLANDO:
+		pousos.append(s.position)
+	return false
+
+
+## Tenta chegar no ponto rolando, pulando, de corrimão ou subindo por etapas.
+func _alcanca_item(mapa: MapaMundi, alcance: Dictionary, alvo: Vector3) -> bool:
+	var s := mapa.skatista
+	for x in range(-2, 3):
+		for z in range(-2, 3):
+			var c := Vector2i(roundi(alvo.x * 2.0) + x, roundi(alvo.z * 2.0) + z)
+			if alcance.has(c) and Vector3(c.x * 0.5, alcance[c][0], c.y * 0.5).distance_to(alvo) < MapaMundi.ALCANCE_DA_LATINHA:
+				return true
+	var alto: Array = []  # lugares de onde tentar de novo
+	# Corrimãos por perto, nas duas pontas.
+	for trilho: RelevoDoMapa.TrilhoDoMapa in mapa.relevo.trilhos:
+		if (trilho.mais_perto(alvo)[0] as float) > 6.0:
+			continue
+		for ponta: float in [0.0, 1.0]:
+			var lugar := trilho.em(trilho.comprimento() * ponta)
+			var d3: Vector3 = lugar[1] * (1.0 if ponta == 0.0 else -1.0)
+			var d := Vector2(d3.x, d3.z).normalized()
+			for recuo: float in [1.5, 2.5, 3.5]:
+				var q := Vector2(lugar[0].x, lugar[0].z) - d * recuo
+				var c := Vector2i((q * 2.0).round())
+				if alcance.has(c) and _embalo_ate(s, Vector3(q.x, alcance[c][0], q.y), d, SkatistaDoMapa.VELOCIDADE, alvo, alto):
+					return true
+	var partidas: Array = []
+	for c: Vector2i in alcance:
+		if c.x % 3 == 0 and c.y % 3 == 0:
+			var p := Vector3(c.x * 0.5, alcance[c][0], c.y * 0.5)
+			if Vector2(alvo.x - p.x, alvo.z - p.z).length() < 9.0:
+				partidas.append(p)
+	partidas.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_squared_to(alvo) < b.distance_squared_to(alvo))
+	for volta in 6:
+		for p: Vector3 in alto:
+			if p.distance_to(alvo) < 9.0 and p.y > alvo.y - 4.0:
+				var daqui := mapa.relevo.alcance_rolando(p, 0.5) if absf(p.y - alvo.y) < 0.6 else {}
+				var fim := Vector2i(roundi(alvo.x * 2.0), roundi(alvo.z * 2.0))
+				if daqui.has(fim) and absf(float(daqui[fim][0]) - alvo.y) < 0.8:
+					return true
+		var tentar := partidas if volta == 0 else alto
+		alto = []
+		var vistos := {}
+		for p: Vector3 in tentar:
+			var chave := Vector3i((p * 2.0).round())
+			if vistos.has(chave):
+				continue
+			vistos[chave] = true
+			var d := Vector2(alvo.x - p.x, alvo.z - p.z)
+			for desvio: float in ([0.0, 0.35, -0.35, 1.2, -1.2] if volta == 0 else [0.0, 0.785, -0.785, 1.57, -1.57, 2.36, -2.36, PI]):
+				for rapidez: float in [SkatistaDoMapa.VELOCIDADE * 0.5, SkatistaDoMapa.VELOCIDADE_FORTE]:
+					if _embalo_ate(s, p, d.rotated(desvio), rapidez, alvo, alto):
+						return true
+		# Só interessa quem ficou mais alto do que o chão de onde saiu.
+		alto = alto.filter(func(p: Vector3) -> bool:
+			var c := Vector2i(roundi(p.x * 2.0), roundi(p.z * 2.0))
+			return not alcance.has(c) or p.y > float(alcance[c][0]) + 0.4)
+		# Sobe pelos degraus mais altos primeiro.
+		alto.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.y > b.y)
+		alto = alto.slice(0, 30)
+	return false
+
+
+## Latinhas e douradas: todas dão para pegar, valem uma vez, e as douradas liberam o shape.
+func _mapa_achados() -> void:
+	_teste_atual = "integracao_mapa_achados"
+	var mapa := _abrir_mapa(FASES_DO_MAPA, SECRETAS_DO_MAPA)
+	await _esperar(0.1)
+	var base := mapa.relevo.alcance_rolando(mapa.skatista.position)
+	var por_ilha := {}
+	var douradas := 0
+	for item: Array in mapa._itens:
+		var id := String(item[0]).get_slice(":", 0)
+		if item[3]:
+			douradas += 1
+		else:
+			por_ilha[id] = int(por_ilha.get(id, 0)) + 1
+		verificar(_alcanca_item(mapa, base.duplicate(), item[2]), "%s %s: não dá para pegar (%s)" % ["Dourada" if item[3] else "Latinha", item[0], (item[2] as Vector3) - (mapa.ilhas[id] as IlhaDoMapa).position])
+	verificar_igual(douradas, Salvamento.TOTAL_DE_DOURADAS, "Douradas espalhadas")
+	for id: String in FASES_DO_MAPA:
+		verificar_igual(por_ilha[id], 8, "Latinhas em %s" % id)
+	# Pega duas comuns e as doze douradas.
+	mapa.skatista.parado = true
+	var antes := Corrida.latinhas_coletadas
+	for item: Array in mapa._itens.filter(func(i: Array) -> bool: return i[3] or i[0] in ["pista_velha:0", "usina:0"]):
+		mapa.skatista.position = item[2]
+		await raiz.get_tree().process_frame
+		await raiz.get_tree().process_frame
+	verificar_igual(Corrida.latinhas_coletadas, antes + 2 * MapaMundi.VALOR_DA_LATINHA, "Latinha do mapa vale pouco e soma")
+	verificar_igual(Salvamento.latinhas_douradas(), 12, "As doze douradas ficam no salvamento")
+	verificar(Salvamento.possui_peca("deck_glub"), "As doze douradas liberam o shape exclusivo")
+	var salvo: Dictionary = JSON.parse_string(JSON.stringify(Corrida.serializar()))
+	mapa.queue_free()
+	await _esperar(0.1)
+	Corrida.restaurar(salvo)
+	mapa = (load(Constantes.CENA_MAPA) as PackedScene).instantiate() as MapaMundi
+	raiz.add_child(mapa)
+	verificar(not mapa._itens.any(func(i: Array) -> bool: return i[3] or i[0] in ["pista_velha:0", "usina:0"]), "O que foi pego não volta")
+	mapa.queue_free()
+	await _esperar(0.1)
+	Corrida._reiniciar_mapa()
+	verificar(Corrida.latinhas_do_mapa.is_empty() and Salvamento.latinhas_douradas() == 12, "Ciclo novo devolve as comuns; as douradas são para sempre")
+
+
+## O tapume certo em cada parada, texto que cabe, e moradores com o que dizer em cada fase da história.
+func _mapa_tapumes_e_moradores() -> void:
+	_teste_atual = "integracao_mapa_tapumes"
+	Salvamento.dados["fases_vencidas"] = []
+	Salvamento.dados["estrelas"] = {"pizzaria": 2}
+	Salvamento.dados["recordes_por_fase"] = {"pizzaria": 123456}
+	var mapa := _abrir_mapa(["pista_velha", "pizzaria"], ["pista_velha"])
+	await _esperar(0.1)
+	for id: String in mapa.tapumes:
+		var t: TapumeDaFase = mapa.tapumes[id]
+		verificar_igual(t.nome_escrito(), MapaDaCorrida.nome(id).to_upper().replace("REVANCHE: ", ""), "Nome no tapume de %s" % id)
+		for r: Label3D in t.find_children("*", "Label3D", true, false):
+			verificar(float(r.get_meta("largura")) <= (r.get_meta("lugar") as Rect2).size.x + 0.01, "%s: texto não cabe no tapume (%s)" % [id, r.text])
+		var tem_rabisco := t._corpo.has_node("Rabisco")
+		verificar(tem_rabisco == (MapaDaCorrida.SEGREDOS.has(id) and not MapaDaCorrida.secreta_achada(id)), "%s: rabisco da saída secreta" % id)
+	var pizza: TapumeDaFase = mapa.tapumes["pizzaria"]
+	verificar(pizza._corpo.get_node("Tampinha1").get_meta("feita") and not pizza._corpo.get_node("Tampinha2").get_meta("feita"), "Duas tampinhas brilham, uma continua amassada")
+	verificar_igual((pizza._corpo.get_node("Recorde") as Label3D).text, "123.456", "Recorde riscado na madeira")
+	verificar(not pizza._corpo.get_node("Chefe").get_meta("vencido"), "Chefe não vencido é silhueta")
+	Salvamento.registrar_fase_vencida("pizzaria")
+	pizza.refazer()
+	verificar(pizza._corpo.get_node("Chefe").get_meta("vencido"), "Chefe vencido ganha o rosto pintado")
+	verificar_igual(mapa.moradores.size(), 5, "Cinco moradores no mapa")
+	for m in mapa.moradores:
+		verificar(m.position.distance_to((mapa.ilhas[MoradorDoMapa.GENTE[m.id]["ilha"]] as IlhaDoMapa).position) < 20.0, "%s fora da ilha" % m.id)
+		for grupo: Array in MoradorDoMapa.GENTE[m.id]["falas"]:
+			verificar(String(grupo[0]) == "" or MapaDaCorrida.NOS.has(grupo[0]), "%s: grupo de fala sem fase" % m.id)
+			verificar(grupo[1].size() >= 3, "%s: poucas falas" % m.id)
+			for fala: Array in grupo[1]:
+				verificar(fala.size() >= 1 and fala.size() <= 3, "%s: fala comprida" % m.id)
+				for frase: String in fala:
+					verificar(frase.length() <= 75, "%s: frase não cabe no balão (%s)" % [m.id, frase])
+	var gente: MoradorDoMapa = mapa.moradores[0]
+	verificar_igual(gente.grupo_atual(), 0, "Sem vencer fase, a primeira conversa")
+	mapa.skatista.position = gente.position + Vector3(0, 0, 1.4)
+	mapa.falar()
+	verificar(mapa.interface.falando() and mapa.interface.texto_do_balao() != "", "Falar abre o balão")
+	var frases: int = MoradorDoMapa.GENTE[gente.id]["falas"][0][1][0].size()
+	for i in frases:
+		mapa.falar()
+	verificar(not mapa.interface.falando(), "Depois da última frase o balão fecha")
+	Salvamento.registrar_fase_vencida("pista_velha")
+	verificar_igual(gente.grupo_atual(), 1, "Vencer a fase muda a conversa")
+	mapa.queue_free()
+	await _esperar(0.1)
 
 
 ## Só grind: latinhas em cima dos trilhos, só pegam grindando; cumprir a meta conclui.

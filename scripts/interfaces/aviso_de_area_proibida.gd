@@ -94,11 +94,11 @@ func _ao_mudar(ativo: bool, restante: float) -> void:
 	visible = true
 	var segundo := int(ceil(restante))
 	if restante <= 0.0:
-		_titulo.definir_texto("SAI DAÍ!")
+		_titulo.texto = "SAI DAÍ!"
 		_legenda.text = "a viatura tá vindo!"
 		_contagem.text = "!"
 	else:
-		_titulo.definir_texto("VOLTA PRA ÁREA!")
+		_titulo.texto = "VOLTA PRA ÁREA!"
 		_legenda.text = "a polícia chega em"
 		_contagem.text = str(segundo)
 	if segundo != _ultimo_segundo:

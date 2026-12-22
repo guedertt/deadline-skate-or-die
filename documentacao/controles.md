@@ -62,9 +62,10 @@ mouse (ou os gatilhos) para aproximar.
   ou clique troca a dificuldade; segure **Shift / LT** para ver a ficha completa; arraste o mouse para girar. **Enter / A** dropa
   (de novo pula a animação) ou, num bloqueado, compra em dois toques; **ESC / B** volta.
 - **Portão de SAÍDA do Sufoco**: segure **E / Y** (interagir) por 1 segundo.
-- **Mapa da cidade**: **W A S D**, setas ou analógico andam até a parada vizinha naquela direção;
-  **Espaço / Enter / A** entra na parada; **ESC / Start** salva e volta ao menu. Paradas com **?**
-  ainda estão escondidas (a ficha da parada dá a pista da saída secreta).
+- **Mapa da cidade** (andar livre de skate): **W A S D** ou analógico andam; **Espaço / A** dá ollie; **Shift** embala e a
+  tecla de frear freia; perto de um corrimão o grind é automático. **Botão direito do mouse** arrastado (ou o analógico
+  direito) gira a câmera; **segurar Tab / RB** mostra a cidade inteira. Na porta de uma fase, **Enter / X** entra;
+  perto de um morador, **E / LB** conversa e passa a fala. **ESC / Start** abre o menu (SALVAR E SAIR). Na cena da ponte, **Enter** pula.
 
 ## Como fazer manobras (no skate)
 

@@ -4,7 +4,12 @@ extends Control
 ## dura deslocada, como xerox de fanzine fora de registro. Os escorridos de tinta (estilo
 ## pixação da v2) continuam disponíveis, mas desligados por padrão.
 
-var texto := ""
+## Escrever aqui já mede e redesenha.
+var texto := "":
+	set(novo):
+		texto = novo.to_upper()
+		_medir()
+		queue_redraw()
 var tamanho := 72
 var cor := Constantes.COR_PAPEL
 var cor_contorno := Constantes.COR_PRETO
@@ -17,18 +22,11 @@ var _largura_texto := 0.0
 
 static func criar(novo_texto: String, novo_tamanho: int = 72, nova_cor: Color = Constantes.COR_PAPEL) -> TituloPixo:
 	var t := TituloPixo.new()
-	t.texto = novo_texto.to_upper()
 	t.tamanho = novo_tamanho
+	t.texto = novo_texto
 	t.cor = nova_cor
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	t._medir()
 	return t
-
-
-func definir_texto(novo: String) -> void:
-	texto = novo.to_upper()
-	_medir()
-	queue_redraw()
 
 
 func _medir() -> void:

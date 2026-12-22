@@ -12,8 +12,6 @@ extends Node
 
 const ALTURA_PIVO_SKATE := BonecoNoSkate.ALTURA_PIVO
 const TOPO_DO_SHAPE := BonecoNoSkate.TOPO_DO_SHAPE
-## Fração do ciclo da remada em que o pé fica no chão.
-const CONTATO_DA_REMADA := 0.52
 ## Parte da queda gasta rolando no chão (o resto é levantar e o shape voltar para os pés).
 const FIM_DO_ROLAMENTO := 0.62
 
@@ -193,41 +191,9 @@ func _pose_skate(delta: float) -> Dictionary:
 
 
 # --- Remada, freio e derrapagem (IK das pernas) ----------------------------------------------
-## Remada: o corpo vira para a frente, o pé da frente fica sobre o truck dianteiro e o de trás
-## desce até o chão, empurra para trás e volta pelo ar. Os pés são posicionados por IK, então o
-## pé encosta no chão em qualquer personagem (as medidas vêm do esqueleto de cada um).
 func _pose_remada(pose: Dictionary, delta: float, velocidade: float) -> void:
-	visual.suavidade = BonecoNoSkate.SUAVIDADE_IK
 	_ciclo = fmod(_ciclo + delta * lerpf(1.15, 1.6, clampf(velocidade / 10.0, 0.0, 1.0)), 1.0)
-	visual.rot_raiz = deg_to_rad(28.0)
-	var tornozelo := visual.altura_tornozelo()
-	var perna := visual.comprimento_perna()
-	var alvo_tras: Vector3
-	var afundar := 0.0
-	var fase_bracos: float
-	if _ciclo < CONTATO_DA_REMADA:
-		# Pé no chão, empurrando de frente para trás.
-		var s := _ciclo / CONTATO_DA_REMADA
-		alvo_tras = Vector3(0.29, tornozelo, lerpf(0.2, -0.42, s))
-		afundar = sin(s * PI)
-		fase_bracos = s
-	else:
-		# Pé no ar, voltando para a frente.
-		var s := (_ciclo - CONTATO_DA_REMADA) / (1.0 - CONTATO_DA_REMADA)
-		var suave := s * s * (3.0 - 2.0 * s)
-		alvo_tras = Vector3(lerpf(0.29, 0.2, sin(s * PI)), tornozelo + sin(s * PI) * 0.16, lerpf(-0.42, 0.2, suave))
-		fase_bracos = 1.0 - suave
-	# O quadril desce o bastante para a perna de trás alcançar o chão; afunda mais no meio do empurrão.
-	pose["quadril_pos"] = visual.quadril_na_altura(tornozelo + perna * 0.9 - afundar * 0.035)
-	visual.alcancar(pose, "r", Vector3(-0.03, TOPO_DO_SHAPE + tornozelo, 0.17))
-	visual.alcancar(pose, "l", alvo_tras)
-	pose["tronco"] = Vector3(20.0 + afundar * 8.0, lerpf(8.0, -8.0, fase_bracos), 0)
-	pose["cabeca"] = Vector3(-6, -22, 0)
-	var balanco := lerpf(-1.0, 1.0, fase_bracos)
-	pose["braco_e"] = Vector3(balanco * 38.0, 0, 16)
-	pose["antebraco_e"] = Vector3(-30, 0, 0)
-	pose["braco_d"] = Vector3(-balanco * 38.0, 0, -16)
-	pose["antebraco_d"] = Vector3(-30, 0, 0)
+	visual.posar_remada(pose, _ciclo)
 
 
 ## Freio de pé: o pé de trás desce e arrasta no chão, o corpo fica de frente e um pouco para trás.

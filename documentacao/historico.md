@@ -2,6 +2,15 @@
 
 ## Versão 6.0.0 — em desenvolvimento (ramo `v6`)
 
+### Mapa da cidade novo (etapa 11)
+- A maquete virou um **mundo de ilhas** num mar de Glub Cola, para andar livre de skate, com ollie, grind e vãos; não dá para cair no mar.
+- As ligações novas **se montam na frente do jogador**; ilha fechada fica apagada e cinza.
+- A ficha da fase virou um **tapume** ao lado da porta: tampinhas, rosto do chefe, recorde riscado e a pista da saída secreta.
+- Cinco **moradores** com falas que acompanham a história, zumbizinhos passeando, bate-bate e carros boiando.
+- **Latinhas** pelas ilhas e **12 douradas** permanentes, que liberam o Shape Glub Premiado.
+- Continuar volta ao ponto exato; Esc tem SALVAR E SAIR; segurar Tab (RB) mostra a cidade inteira.
+- Corrigido: todas as fases mostravam "A PISTA VELHA" (`TituloPixo.texto` agora mede e redesenha sozinho).
+
 ### Pendências e ícone (etapa 01)
 - Ícone novo: a cabeça do bode em pixel art, na janela e no `.exe` (`ferramentas/gerar_icone_do_jogo.py`).
 - Testes de integração divididos em cenários que rodam em processos simultâneos (`ferramentas/qa/testes.sh`).

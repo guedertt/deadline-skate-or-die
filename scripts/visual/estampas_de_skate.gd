@@ -104,6 +104,22 @@ const RATO := [
 	"...........XXX.",
 ]
 
+const LATINHA := [
+	"..XXXXXXX..",
+	".X.......X.",
+	".XXXXXXXXX.",
+	"X.........X",
+	"X..XXXXX..X",
+	"X.X.......X",
+	"X.X..XXX..X",
+	"X.X....X..X",
+	"X..XXXXX..X",
+	"X.........X",
+	"XXXXXXXXXXX",
+	".X.......X.",
+	"..XXXXXXX..",
+]
+
 static var _cache: Dictionary = {}
 
 
@@ -173,6 +189,13 @@ static func gerar(estampa: String, cor1: Color, cor2: Color) -> ImageTexture:
 				var py := rng_pixo.randi_range(0, ALTURA - 1)
 				if py < 40 or py > ALTURA - 40:
 					imagem.set_pixel(px, py, cor2.darkened(0.2))
+		"glub":  # a lata da promoção e bolhas subindo
+			_desenhar_pixel_art(imagem, LATINHA, cor2, 2)
+			for b: Array in [[7, 12, 4], [20, 24, 3], [12, 32, 2], [23, 100, 4], [9, 110, 3], [17, 92, 2]]:
+				for y in ALTURA:
+					for x in LARGURA:
+						if absf(Vector2(x - b[0], y - b[1]).length() - b[2]) < 0.7:
+							imagem.set_pixel(x, y, cor2)
 		"rato":
 			_faixas(imagem, cor2)
 			_desenhar_pixel_art(imagem, RATO, cor2, 2)

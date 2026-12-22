@@ -383,27 +383,36 @@ seguranças do metrô, banhistas de boia de patinho, macacões com máscara de g
 - **Ciclos (Novo Jogo+)**: depois da última parada do mapa, a corrida volta ao começo do mapa com
   dificuldade maior e mais recompensas.
 
-### Mapa da corrida — `scripts/mapa/mapa_da_corrida.gd` (dados) + `mapa_mundi.gd` (cena)
-Depois de JOGAR (e de cada fase), a corrida passa por um **mapa da cidade**: uma maquete 3D low-poly
-em cima de uma mesa (prédios com janelas acesas, câmera com desfoque de miniatura) com um marco para
-cada lugar — a skate shop da Pista Velha, a pizzaria com a pizza gigante no telhado, a vala do metrô
-com o trem saindo do túnel, a usina com a torre soltando vapor e a cratera pegando fogo — além de
-carrinhos nas ruas, postes acesos, zumbizinhos de miniatura (mais perto do fim) e a lata gigante de
-Glub Cola em cima da mesa. O skatista vai **em cima do skate**, em postura de skate (bombeando e
-inclinando nas curvas), com as rodas no chão da maquete; ao chegar dá um ollie para cima do disco.
-A ficha da parada cresce para cima e nunca sai da tela. Os caminhos são pintados com spray:
+### Mapa da cidade — `scripts/mapa/`
+Depois de JOGAR (e de cada fase), a corrida passa por um **mundo de ilhas de cidade quebrada** num mar de
+Glub Cola, por onde se anda livre de skate: remada, ollie, grind automático e pulo de vãos.
 
-- **Paradas** são as 6 fases e as 5 pistas bônus. Caminho rosa = normal, verde = **saída secreta**,
-  ciano = volta de uma pista bônus; cinza = ainda fechado. Caminhos novos aparecem pintados traço a traço.
+- `MapaDaCorrida` (só dados) é a **única fonte das regras**: 6 fases, 5 pistas bônus, ligações normais, secretas e de bônus.
+- `MapaMundi` (cena) junta tudo: ambiente, ilhas, ligações, skatista, câmera, itens, moradores e entrada nas fases.
+- `IlhaDoMapa` é a base (herda o `ConstrutorDeCenario`); cada lugar tem seu roteiro em `scripts/mapa/ilhas/`. Ilha a que ainda
+  não se chega fica **cinza e sem luz** (`acender`).
+- `LigacaoDoMapa`: pontes de tapume, viaduto, trilho, tobogã, cano, placas pichadas (secretas) e sucata. Fechada, não tem chão. Uma
+  ligação nova **se monta na frente do jogador** numa cena de menos de 4 s, que dá para pular.
+- `RelevoDoMapa`: o chão em números (caixas, rampas, cilindros, pisos e trilhos), sem motor de física. Responde altura, parede e
+  "há sólido aqui?", e calcula aonde se chega rolando (usado nos testes).
+- `SkatistaDoMapa`: movimento. **Nunca cai no mar**: na beirada, só decola quando a conta do voo termina em chão ou trilho; senão escorrega
+  de lado. `resgates` conta a rede de segurança e deve ser sempre 0.
+- `CameraDoMapa`: atrás e acima, desvia de prédio; segurar a tecla do mapa mostra a cidade inteira com os nomes.
+- `TapumeDaFase`: a ficha. Sobe do chão perto da entrada com nome em spray, objeto do lugar, três tampinhas (metas),
+  `RostoDeChefe` (silhueta até vencer), recorde riscado e, se a saída secreta não foi achada, um rabisco verde.
+- `MoradorDoMapa`: cinco personagens com falas curtas que mudam conforme as fases vencidas.
+- **Achados**: 8 latinhas por ilha de fase (2 em cada bônus), uma vez por ciclo, valendo 2 cada; e **12 latinhas douradas**
+  permanentes (duas por ilha), que liberam o **Shape Glub Premiado** (conquista Doze de Ouro).
+- **Continuar** volta ao ponto exato (`Corrida.lugar_no_mapa`); se ele não existir mais, aparece na porta da fase.
 - **Saídas secretas** (`SEGREDOS`): A Pista Velha abre a sua se você **aguentar até o amanhecer**; a
   Pizzaria, com **3 estrelas**; o Metrô, com um **combo de 20**; o Glub Park, com a
-  **Goela do Glubão descida inteira no grind**. A ficha da parada dá a pista.
+  **Goela do Glubão descida inteira no grind**. O rabisco verde do tapume dá a pista.
 - A **Usina** sempre oferece a **Revanche do Rei** como desvio antes do Marco Zero.
 - Salvamentos antigos são migrados (`Salvamento.migrar`, `FASES_RENOMEADAS`): estrelas e corrida salva
   das fases de antes da v5 passam para os ids novos. Na v6 (`VERSAO = 6`) a Usina e o Marco Zero andaram um índice por causa
   do Glub Park; quem já tinha passado do Metrô recebe o parque como concluído. `fases_vencidas` guarda as fases já vencidas.
-- Controles: direções andam até a parada vizinha naquele sentido; pular/confirmar entra; Esc volta ao menu.
-- O progresso fica em `Corrida` (`no_do_mapa`, `nos_concluidos`, `saidas_secretas`, `caminhos_vistos`) e é salvo com a corrida.
+- Esc abre o `MenuDoMapa` (voltar, configurações, controles, salvar e sair).
+- O progresso fica em `Corrida` (`no_do_mapa`, `lugar_no_mapa`, `nos_concluidos`, `saidas_secretas`, `caminhos_vistos`, `latinhas_do_mapa`) e é salvo com a corrida.
 - **Modo de teste**: com `"mapa_liberado": true` no `salvamento.json`, todos os caminhos ficam abertos em
   toda corrida e as pistas bônus podem ser jogadas de novo (`MapaDaCorrida.liberado()`). Apagar a chave volta ao normal.
 

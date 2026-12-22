@@ -15,6 +15,8 @@ const ALTURA_PIVO := 0.16
 const TOPO_DO_SHAPE := ConstrutorDeSkate.ALTURA_SHAPE + 0.0125
 const PE_DA_FRENTE := 0.21
 const PE_DE_TRAS := -0.23
+## Fração do ciclo da remada em que o pé fica no chão.
+const CONTATO_DA_REMADA := 0.52
 ## Quanto o shape já está acima do chão da raiz durante uma manobra no ar (o ollie puxa ele junto).
 const SUBIDA_NO_AR := 0.14
 ## Folga entre a sola e o eixo do shape com os pés soltos (o shape gira embaixo sem bater no pé).
@@ -124,6 +126,42 @@ func posar_continua(pose: Dictionary, m: DadosDaManobra) -> Dictionary:
 	_pousar_pes(pose, q, Vector3.ZERO, topo_local())
 	_juntas_dos_quadros(pose, q)
 	return {"pos": Vector3(0, ALTURA_PIVO, 0) + (q["shape_pos"] as Vector3), "rot": (q["shape_rot"] as Vector3) * (PI / 180.0)}
+
+
+## Remada: o corpo vira para a frente, o pé da frente fica sobre o truck dianteiro e o de trás
+## desce até o chão, empurra para trás e volta pelo ar. Os pés são posicionados por IK, então o
+## pé encosta no chão em qualquer personagem (as medidas vêm do esqueleto de cada um). `ciclo` vai de 0 a 1.
+func posar_remada(pose: Dictionary, ciclo: float) -> void:
+	suavidade = SUAVIDADE_IK
+	rot_raiz = deg_to_rad(28.0)
+	var tornozelo := altura_tornozelo()
+	var perna := comprimento_perna()
+	var alvo_tras: Vector3
+	var afundar := 0.0
+	var fase_bracos: float
+	if ciclo < CONTATO_DA_REMADA:
+		# Pé no chão, empurrando de frente para trás.
+		var s := ciclo / CONTATO_DA_REMADA
+		alvo_tras = Vector3(0.29, tornozelo, lerpf(0.2, -0.42, s))
+		afundar = sin(s * PI)
+		fase_bracos = s
+	else:
+		# Pé no ar, voltando para a frente.
+		var s := (ciclo - CONTATO_DA_REMADA) / (1.0 - CONTATO_DA_REMADA)
+		var suave := s * s * (3.0 - 2.0 * s)
+		alvo_tras = Vector3(lerpf(0.29, 0.2, sin(s * PI)), tornozelo + sin(s * PI) * 0.16, lerpf(-0.42, 0.2, suave))
+		fase_bracos = 1.0 - suave
+	# O quadril desce o bastante para a perna de trás alcançar o chão; afunda mais no meio do empurrão.
+	pose["quadril_pos"] = quadril_na_altura(tornozelo + perna * 0.9 - afundar * 0.035)
+	alcancar(pose, "r", Vector3(-0.03, TOPO_DO_SHAPE + tornozelo, 0.17))
+	alcancar(pose, "l", alvo_tras)
+	pose["tronco"] = Vector3(20.0 + afundar * 8.0, lerpf(8.0, -8.0, fase_bracos), 0)
+	pose["cabeca"] = Vector3(-6, -22, 0)
+	var balanco := lerpf(-1.0, 1.0, fase_bracos)
+	pose["braco_e"] = Vector3(balanco * 38.0, 0, 16)
+	pose["antebraco_e"] = Vector3(-30, 0, 0)
+	pose["braco_d"] = Vector3(-balanco * 38.0, 0, -16)
+	pose["antebraco_d"] = Vector3(-30, 0, 0)
 
 
 ## Mistura os dois quadros-chave em volta de `p`. Parâmetro ausente vale o neutro (pés colados no

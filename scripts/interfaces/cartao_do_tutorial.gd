@@ -77,7 +77,7 @@ func _ao_passo(indice: int, total: int, titulo: String, texto: String, acoes: Pa
 	visible = true
 	_total = total
 	(_contador.get_node("Texto") as Label).text = "TUTORIAL %d/%d" % [indice + 1, total]
-	_titulo.definir_texto(titulo)
+	_titulo.texto = titulo
 	_texto.text = texto
 	for filho in _teclas.get_children():
 		filho.queue_free()

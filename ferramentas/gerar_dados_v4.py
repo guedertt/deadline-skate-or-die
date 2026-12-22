@@ -187,6 +187,8 @@ CONQUISTAS = [
      "chefes_tijolo", 3, "structure_wall", "peca:deck_alvenaria"),
     ("tijolo", "obra_embargada", "Obra Embargada", "Conclua 10 fases com o Tijolo. Libera o Shape de Alvenaria Dourado.",
      "fases_concluidas_tijolo", 10, "crown_b", "peca:deck_alvenaria_ouro"),
+    ("todos", "doze_de_ouro", "Doze de Ouro", "Ache as 12 latinhas douradas escondidas na cidade. Libera o Shape Glub Premiado.",
+     "latinhas_douradas", 12, "crown_b", "peca:deck_glub"),
 ]
 
 
@@ -207,6 +209,16 @@ def gerar_shapes():
             "descricao": "Versão dourada do shape do personagem: só para quem fez por merecer.",
         })
         escrever_tres("dados/componentes/%s_ouro.tres" % did, "DadosDoComponente", SCRIPT_COMPONENTE, ouro)
+
+
+    # O shape da promoção: vale para qualquer skatista e só sai com as 12 latinhas douradas do mapa.
+    escrever_tres("dados/componentes/deck_glub.tres", "DadosDoComponente", SCRIPT_COMPONENTE, {
+        "id": SN("deck_glub"), "nome": "Shape Glub Premiado", "tipo": "deck", "preco": 0, "estrelas_necessarias": 0,
+        "atributos": {"velocidade_maxima": 0.05, "manuseio": 0.1, "raio_coleta": 0.25, "mult_dano": 0.05},
+        "cor_primaria": Cor((0.96, 0.74, 0.16, 1.0)), "cor_secundaria": Cor((0.2, 0.62, 0.14, 1.0)),
+        "estampa": "glub", "formato": "popsicle", "brilho": True, "inicial": False,
+        "descricao": "Prêmio da promoção que ninguém ganhou: doze latinhas douradas, um shape.",
+    })
 
 
 def gerar_conquistas():

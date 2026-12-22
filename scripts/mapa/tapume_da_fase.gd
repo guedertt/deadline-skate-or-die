@@ -1,0 +1,251 @@
+class_name TapumeDaFase
+extends Node3D
+## A ficha da parada: um tapume fincado ao lado da entrada, que sobe do chão quando o skatista chega perto
+## e se vira para a câmera. Nome em spray, recorte pregado do lugar, três tampinhas de Glub (as metas),
+## o rosto do chefe (silhueta até a vitória), o recorde riscado na madeira e, se falta achar a saída
+## secreta, um rabisco verde que não explica nada.
+
+const LARGURA := 4.7
+const ALTURA := 3.3
+const ENTERRADO := -4.2
+## O que o rabisco verde diz (não explica: dá a pista).
+const RABISCOS := {
+	"pista_velha": "o sol sabe o caminho", "pizzaria": "três tampas, uma porta",
+	"metro": "vinte no escuro", "glub_park": "desce a goela sem soltar",
+}
+const REGRAS := {"grind": "SÓ GRIND", "manobras": "SÓ MANOBRA", "revanche": "REVANCHE"}
+const COR_DO_NOME := {
+	"pista_velha": Color(1.0, 0.5, 0.2), "pizzaria": Color(0.98, 0.24, 0.18), "metro": Color(0.35, 0.66, 1.0),
+	"glub_park": Color(1.0, 0.42, 0.62), "usina": Color(1.0, 0.86, 0.2), "marco_zero": Color(1.0, 0.36, 0.12),
+}
+
+var id := ""
+var _corpo: Node3D
+var _exposto := 0.0
+var _alvo := 0.0
+var _m := MalhaLowPoly.new()
+var _rng := RandomNumberGenerator.new()
+
+
+static func criar(novo_id: String) -> TapumeDaFase:
+	var t := TapumeDaFase.new()
+	t.id = novo_id
+	t.name = "Tapume_" + novo_id
+	return t
+
+
+func _ready() -> void:
+	refazer()
+
+
+## Monta tudo de novo com o que o jogador já fez.
+func refazer() -> void:
+	if _corpo:
+		_corpo.free()
+	_corpo = Node3D.new()
+	add_child(_corpo)
+	_corpo.position.y = lerpf(ENTERRADO, 0.0, _exposto)
+	_m = MalhaLowPoly.new()
+	_rng.seed = hash(id)
+	_montar_madeira()
+	var bonus := MapaDaCorrida.eh_bonus(id)
+	var nome := MapaDaCorrida.nome(id).to_upper()
+	if bonus:
+		nome = nome.replace("REVANCHE: ", "")
+		_texto(nome, Rect2(-2.15, 2.34, 4.3, 0.8), TemaDaInterface.fonte_pixo(), Color(0.5, 0.95, 0.2), 2.0, "Nome", 22)
+		_texto(REGRAS[String(MapaDaCorrida.no(id)["regra"])], Rect2(-0.1, 1.4, 2.2, 0.6), TemaDaInterface.fonte_pixo(), Constantes.COR_PRETO, 3.0, "Regra")
+		_texto("FEITO!" if MapaDaCorrida.concluido(id) else "1 MELHORIA", Rect2(-0.1, 0.85, 2.2, 0.42), TemaDaInterface.fonte_marcador(), Color(0.7, 0.12, 0.1), -2.0, "Premio")
+	else:
+		var indice := MapaDaCorrida.indice_da_fase(id)
+		_texto(str(indice + 1), Rect2(-2.2, 2.2, 0.75, 1.0), TemaDaInterface.fonte_pixo(), Constantes.COR_PRETO, 5.0, "Numero")
+		_texto(nome, Rect2(-1.45, 2.3, 3.65, 0.86), TemaDaInterface.fonte_pixo(), COR_DO_NOME[id], 1.6, "Nome", 22)
+		var fase := BancoDeDados.fase(indice)
+		_tampinhas(Salvamento.estrelas_da_fase(fase.id))
+		_chefe(String(fase.chefe), Salvamento.fase_vencida(String(fase.id)))
+		_recorde(Salvamento.recorde_da_fase(String(fase.id)))
+		if RABISCOS.has(id) and not MapaDaCorrida.secreta_achada(id):
+			_texto(RABISCOS[id], Rect2(-2.1, 0.18, 4.2, 0.36), TemaDaInterface.fonte_marcador(), Color(0.16, 0.56, 0.1), -2.6, "Rabisco")
+	_recorte(Vector3(-1.45, 1.42, 0.16))
+	_corpo.add_child(_m.instancia())
+	visible = _exposto > 0.01
+
+
+func nome_escrito() -> String:
+	return (_corpo.get_node("Nome") as Label3D).text
+
+
+func mostrar(perto: bool) -> void:
+	if perto and _alvo == 0.0:
+		Audio.tocar("madeira_foco", -4.0)
+	_alvo = 1.0 if perto else 0.0
+
+
+func mostrado() -> bool:
+	return _alvo > 0.0
+
+
+func _process(delta: float) -> void:
+	if is_equal_approx(_exposto, _alvo):
+		if not visible:
+			return
+	else:
+		_exposto = move_toward(_exposto, _alvo, delta * 3.4)
+		var t := _exposto
+		_corpo.position.y = lerpf(ENTERRADO, 0.0, 1.0 - pow(1.0 - t, 3.0) * (1.0 - 1.4 * t))
+		visible = _exposto > 0.01
+	var camera := get_viewport().get_camera_3d()
+	if camera:
+		var d := camera.global_position - global_position
+		rotation.y = lerp_angle(rotation.y, atan2(d.x, d.z), 1.0 - exp(-9.0 * delta))
+
+
+# --- Peças -----------------------------------------------------------------------------------------------
+func _montar_madeira() -> void:
+	for x: float in [-1.9, 1.9]:
+		_m.caixa(Vector3(x, 1.2, -0.12), Vector3(0.2, 4.4, 0.16), Color(0.42, 0.3, 0.2), Vector3(0, 0, _rng.randf_range(-2, 2)))
+	var n := 7
+	for i in n:  # tábuas em pé, cada uma de um tamanho
+		var l := LARGURA / n
+		var h := ALTURA + _rng.randf_range(-0.16, 0.2)
+		var cor := Color(0.8, 0.64, 0.43).darkened(_rng.randf() * 0.2)
+		_m.caixa(Vector3(-LARGURA * 0.5 + (i + 0.5) * l, 0.1 + h * 0.5, 0), Vector3(l - 0.035, h, 0.1), cor, Vector3(0, 0, _rng.randf_range(-0.9, 0.9)))
+		for y: float in [0.55, 2.9]:
+			_m.caixa(Vector3(-LARGURA * 0.5 + (i + 0.5) * l + _rng.randf_range(-0.1, 0.1), y, 0.06), Vector3(0.06, 0.06, 0.04), Color(0.5, 0.5, 0.54))
+		if i % 3 == 1:
+			_m.caixa(Vector3(-LARGURA * 0.5 + (i + 0.4) * l, _rng.randf_range(1.0, 2.0), 0.052), Vector3(0.09, 0.2, 0.01), cor.darkened(0.4))
+
+
+## Texto que se ajusta para caber no retângulo (metros; origem = canto de baixo à esquerda).
+func _texto(texto: String, lugar: Rect2, fonte: Font, cor: Color, giro: float, nome: String, contorno := 0) -> Label3D:
+	var r := Label3D.new()
+	r.name = nome
+	r.text = texto
+	r.font = fonte
+	r.font_size = 96
+	var medida := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 96)
+	r.pixel_size = minf(lugar.size.x / medida.x, lugar.size.y / (fonte.get_ascent(96) * 0.95))
+	r.modulate = cor
+	r.outline_size = contorno
+	r.outline_modulate = Constantes.COR_PRETO
+	r.double_sided = false
+	r.position = Vector3(lugar.get_center().x, lugar.get_center().y, 0.09)
+	r.rotation.z = deg_to_rad(giro)
+	r.set_meta("largura", medida.x * r.pixel_size)
+	r.set_meta("lugar", lugar)
+	_corpo.add_child(r)
+	return r
+
+
+## Metas de pontos: tampinhas amassadas e sem brilho até conquistar.
+func _tampinhas(conquistadas: int) -> void:
+	for i in 3:
+		var feita := i < conquistadas
+		var c := Vector3(-0.42 + i * 0.52, 1.62 + 0.05 * (i % 2), 0.1)
+		var cor := Color(0.36, 0.86, 0.26) if feita else Color(0.4, 0.38, 0.36)
+		var alvo := MalhaLowPoly.new()
+		var achata := Vector3(1, 1, 1) if feita else Vector3(1.0, 0.78 + 0.08 * i, 1)
+		alvo.base = Transform3D(Basis.from_euler(Vector3(0, 0, 0.5 * i)) * Basis.from_scale(achata), Vector3.ZERO)
+		for k in 14:  # a coroa serrilhada
+			var a := TAU * k / 14
+			var b := TAU * (k + 1) / 14
+			var ra := 0.24 if k % 2 == 0 else 0.205
+			var rb := 0.24 if k % 2 == 1 else 0.205
+			var pa := Vector3(cos(a) * ra, sin(a) * ra, 0)
+			var pb := Vector3(cos(b) * rb, sin(b) * rb, 0)
+			var ta := Vector3(cos(a), sin(a), 0) * 0.17 + Vector3(0, 0, 0.07)
+			var tb := Vector3(cos(b), sin(b), 0) * 0.17 + Vector3(0, 0, 0.07)
+			alvo.quad(pa, pb, tb, ta, cor.darkened(0.25 if k % 2 else 0.05), pa + Vector3(0, 0, 0.1))
+			alvo._triangulo_orientado(Vector3(0, 0, 0.07 if feita else 0.03), ta, tb, cor.lightened(0.1) if feita else cor.darkened(0.1 * (k % 3)), Vector3.BACK)
+		if feita:
+			alvo.caixa(Vector3(0, 0, 0.08), Vector3(0.05, 0.2, 0.02), Color(0.95, 1.0, 0.85), Vector3(0, 0, 25))
+			alvo.caixa(Vector3(0.0, 0, 0.08), Vector3(0.2, 0.05, 0.02), Color(0.95, 1.0, 0.85), Vector3(0, 0, 25))
+		var no := alvo.instancia()
+		no.name = "Tampinha%d" % i
+		no.position = c
+		no.set_instance_shader_parameter("brilho_extra", 0.55 if feita else 0.0)
+		no.set_meta("feita", feita)
+		_corpo.add_child(no)
+
+
+func _chefe(id_do_chefe: String, vencido: bool) -> void:
+	# Folha pregada torta com o rosto por cima.
+	_m.caixa(Vector3(1.62, 1.36, 0.07), Vector3(1.2, 1.5, 0.02), Color(0.9, 0.87, 0.77) if vencido else Color(0.72, 0.68, 0.6), Vector3(0, 0, -4))
+	_m.caixa(Vector3(1.66, 2.06, 0.1), Vector3(0.08, 0.08, 0.05), Color(0.8, 0.15, 0.12))
+	var rosto := RostoDeChefe.criar(id_do_chefe, vencido)
+	rosto.name = "Chefe"
+	rosto.scale = Vector3(0.5, 0.56, 0.7)
+	rosto.position = Vector3(1.6, 1.34, 0.08)
+	rosto.rotation.z = deg_to_rad(-4.0)
+	rosto.set_meta("vencido", vencido)
+	_corpo.add_child(rosto)
+
+
+func _recorde(pontos: int) -> void:
+	if pontos <= 0:
+		return
+	var texto := FuncoesAuxiliares.formatar_numero(pontos)
+	var lugar := Rect2(-0.72, 0.72, 1.6, 0.42)
+	# Riscado na madeira: a letra escura e a farpa clara um dedo para baixo.
+	var farpa := _texto(texto, lugar, TemaDaInterface.fonte_marcador(), Color(0.95, 0.82, 0.6), 1.5, "Farpa")
+	farpa.position += Vector3(0.012, -0.016, -0.012)
+	_texto(texto, lugar, TemaDaInterface.fonte_marcador(), Color(0.27, 0.16, 0.09), 1.5, "Recorde")
+
+
+## O objeto pregado que diz que lugar é este.
+func _recorte(c: Vector3) -> void:
+	var m := MalhaLowPoly.new()
+	var bonus := MapaDaCorrida.eh_bonus(id)
+	match id if not bonus else String(MapaDaCorrida.no(id)["regra"]):
+		"pista_velha":  # meio shape quebrado
+			m.caixa(Vector3(-0.1, 0.12, 0), Vector3(0.42, 1.1, 0.08), Color(0.9, 0.32, 0.2), Vector3(0, 0, 16))
+			m.caixa(Vector3(0.12, -0.56, 0.02), Vector3(0.42, 0.42, 0.08), Color(0.9, 0.32, 0.2), Vector3(0, 0, -20))
+			for y: float in [0.42, -0.6]:
+				m.caixa(Vector3(-0.18 if y > 0 else 0.14, y, 0.1), Vector3(0.5, 0.09, 0.09), Color(0.7, 0.72, 0.75), Vector3(0, 0, 16 if y > 0 else -20))
+				for x: float in [-0.24, 0.24]:
+					m.cilindro(Vector3((-0.18 if y > 0 else 0.14) + x, y + x * (0.28 if y > 0 else -0.36), 0.1), 0.11, 0.1, 8, Color(0.95, 0.92, 0.8), Vector3(90, 0, 0))
+		"pizzaria":  # tampa de caixa com a fatia
+			m.caixa(Vector3.ZERO, Vector3(1.25, 1.25, 0.05), Color(0.88, 0.78, 0.6), Vector3(0, 0, 6))
+			m._triangulo_orientado(Vector3(0, -0.5, 0.07), Vector3(0.42, 0.35, 0.07), Vector3(-0.42, 0.35, 0.07), Color(0.98, 0.76, 0.28), Vector3.BACK)
+			m.caixa(Vector3(0, 0.42, 0.07), Vector3(0.95, 0.17, 0.1), Color(0.75, 0.46, 0.22))
+			for p: Vector2 in [Vector2(-0.14, 0.16), Vector2(0.16, 0.06), Vector2(0.0, -0.18)]:
+				m.cilindro(Vector3(p.x, p.y, 0.07), 0.085, 0.03, 8, Color(0.78, 0.14, 0.1), Vector3(90, 0, 0))
+		"metro":  # placa redonda de estação
+			m.cilindro(Vector3(0, 0, 0), 0.62, 0.06, 14, Color(0.2, 0.45, 0.8), Vector3(90, 0, 0))
+			m.cilindro(Vector3(0, 0, 0.05), 0.46, 0.04, 14, Color(0.95, 0.95, 0.92), Vector3(90, 0, 0))
+			m.caixa(Vector3(0, 0, 0.1), Vector3(1.4, 0.26, 0.06), Color(0.2, 0.45, 0.8))
+			m.caixa(Vector3(0.1, 0, 0.14), Vector3(0.7, 0.07, 0.02), Color(0.95, 0.95, 0.92))
+		"glub_park":  # boia
+			for i in 10:
+				var a := TAU * i / 10
+				m.caixa(Vector3(cos(a) * 0.46, sin(a) * 0.46, 0.03), Vector3(0.32, 0.26, 0.2), Color(1.0, 0.42, 0.55) if i % 2 == 0 else Color(0.96, 0.95, 0.9), Vector3(0, 0, rad_to_deg(a) + 90))
+		"usina":  # símbolo de perigo
+			m._triangulo_orientado(Vector3(0, 0.66, 0.02), Vector3(-0.72, -0.56, 0.02), Vector3(0.72, -0.56, 0.02), Color(0.1, 0.1, 0.1), Vector3.BACK)
+			m._triangulo_orientado(Vector3(0, 0.5, 0.05), Vector3(-0.58, -0.48, 0.05), Vector3(0.58, -0.48, 0.05), Color(1.0, 0.84, 0.16), Vector3.BACK)
+			for i in 3:
+				var a := TAU * i / 3 + PI * 0.5
+				m.caixa(Vector3(cos(a) * 0.17, -0.18 + sin(a) * 0.17, 0.07), Vector3(0.18, 0.17, 0.03), Color(0.1, 0.1, 0.1), Vector3(0, 0, rad_to_deg(a)))
+		"marco_zero":  # pedaço de asfalto com a rachadura em brasa
+			m.caixa(Vector3.ZERO, Vector3(1.15, 0.95, 0.14), Color(0.27, 0.26, 0.29), Vector3(0, 0, 9))
+			var antes := Vector3(-0.5, 0.3, 0.08)
+			for p: Vector3 in [Vector3(-0.2, 0.05, 0.08), Vector3(-0.05, 0.22, 0.08), Vector3(0.15, -0.14, 0.08), Vector3(0.48, -0.3, 0.08)]:
+				m.viga(antes, p, Vector2(0.09, 0.05), Color(1.0, 0.45, 0.12))
+				antes = p
+		"grind":
+			m.viga(Vector3(-0.6, -0.35, 0.05), Vector3(0.6, 0.35, 0.05), Vector2(0.12, 0.12), Color(0.7, 0.72, 0.76))
+			for x: float in [-0.35, 0.35]:
+				m.viga(Vector3(x, x * 0.58, 0.05), Vector3(x, -0.6, 0.05), Vector2(0.09, 0.09), Color(0.5, 0.52, 0.56))
+			m.caixa(Vector3(0.05, 0.2, 0.1), Vector3(0.8, 0.09, 0.2), Color(0.4, 0.85, 0.3), Vector3(0, 0, 30))
+		"manobras":
+			m.caixa(Vector3(0, -0.12, 0), Vector3(0.9, 0.95, 0.12), Color(0.12, 0.12, 0.14))
+			m.cilindro(Vector3(0, -0.22, 0.06), 0.32, 0.04, 10, Color(0.42, 0.42, 0.46), Vector3(90, 0, 0))
+			m.cilindro(Vector3(0, 0.2, 0.06), 0.12, 0.04, 8, Color(0.42, 0.42, 0.46), Vector3(90, 0, 0))
+		"revanche":
+			for i in 4:
+				m.caixa(Vector3(0, -0.45 + i * 0.27, 0.03), Vector3(0.95 - i * 0.24, 0.26, 0.12), Color(1.0, 0.45, 0.1) if i % 2 == 0 else Color(0.95, 0.95, 0.9))
+			for x: float in [-0.2, 0.0, 0.2]:
+				m.caixa(Vector3(x, 0.62, 0.05), Vector3(0.12, 0.26, 0.08), Color(1.0, 0.8, 0.2))
+	m.caixa(Vector3(0, 0.0, 0.14), Vector3(0.07, 0.07, 0.05), Color(0.55, 0.55, 0.58))
+	var no := m.instancia()
+	no.name = "Recorte"
+	no.position = c
+	_corpo.add_child(no)

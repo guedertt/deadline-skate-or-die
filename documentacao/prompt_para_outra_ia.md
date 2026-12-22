@@ -112,8 +112,8 @@ com o Bode. Depois da primeira morte ou vitória, o JOGAR passa a abrir a seleç
    com um objeto do skatista (chifre, ratoeira, tijolo, bag, baqueta quebrada): apelido, uma frase, três
    ícones com poucas palavras e cinco barras; segurar Shift mostra tudo. Três pichações embaixo escolhem
    a dificuldade.
-4. **Mapa da cidade**: uma maquete 3D numa mesa, com caminhos pintados de spray entre as paradas.
-   O skatista anda **em cima do skate** de uma parada à outra.
+4. **Mapa da cidade**: um mundo de **ilhas de cidade quebrada** num mar de Glub Cola, por onde se anda livre de
+   skate (ollie, grind, vãos), sem nunca cair no mar. Cada fase tem uma porta de verdade.
 5. **Fase**: começa no **fim de tarde** e escurece com o relógio (6 a 10 min, conforme a fase). Os
    zumbis aumentam; XP sobe o nível, que pausa o jogo e oferece 3 cartas de melhoria. A 55% do relógio
    é **noite** e chega um **minichefe**. No fim é **madrugada** e chega o **chefe**, com uma cutscene
@@ -292,11 +292,13 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
 
 ## 13. Mapa da cidade e pistas bônus
 
-- Maquete 3D com um marco para cada lugar (a skate shop, a pizzaria com a pizza no telhado, a vala
-  do metrô, a usina soltando vapor, a cratera pegando fogo), carrinhos, postes, zumbizinhos e uma lata
-  gigante de Glub Cola em cima da mesa.
-- Caminhos em spray: rosa = normal, verde = **saída secreta**, ciano = volta de pista bônus, cinza =
-  fechado. Saídas secretas: aguentar até o amanhecer na Pista Velha, 3 estrelas na Pizzaria, combo de 20
+- Uma ilha para cada lugar, com relevo, corrimãos, piadas visuais e zumbizinhos; ilha fechada fica cinza e apagada. As
+  ligações (tapume, viaduto, trilho, tobogã, cano, placas pichadas) se montam na frente do jogador quando abrem.
+- A ficha da fase é um **tapume** na porta: nome em spray, três tampinhas (metas), rosto do chefe (silhueta até vencer), recorde
+  riscado e um rabisco enigmático em verde se falta achar a saída secreta.
+- Cinco moradores com falas de 1 a 3 frases que mudam com a história. Latinhas por ciclo e 12 latinhas douradas permanentes
+  (shape exclusivo).
+- **Saídas secretas**: aguentar até o amanhecer na Pista Velha, 3 estrelas na Pizzaria, combo de 20
   no Metrô, Goela do Glubão inteira no grind no Glub Park. A Usina sempre oferece um desvio.
 - **5 pistas bônus** (curtas, sem horda, com relógio e meta; cada uma com o visual do lugar mais perto):
   Corrimão Sem Fim (latinhas que só contam grindando), Show de Manobras (meta de pontos com plateia de
@@ -379,7 +381,7 @@ impactos, explosão, zumbis, viatura...), sons ambientes por lugar e 8 sons de i
   que sobrevive à troca de fase e o progresso no mapa) e `Cenas` (troca de cenas e fluxo, incluindo
   primeira corrida e cutscenes).
 - **Fluxo de cenas**: `inicializacao.tscn` (bode 3D) → `menu_principal.tscn` (loja; seleção, Oficina,
-  Conquistas, Estatísticas e Configurações são painéis da mesma cena) → `mapa_mundi.tscn` (maquete) →
+  Conquistas, Estatísticas e Configurações são painéis da mesma cena) → `mapa_mundi.tscn` (ilhas) →
   `jogo.tscn` (uma cena genérica para todas as fases; o `GerenciadorDeFases` lê a fase em `Corrida` e
   instancia a pista). `garagem.tscn` à parte. Cutscenes: uma cena só (`cenas/cutscenes/cutscene.tscn`)
   com o roteiro escolhido por `Cenas.cutscene_atual`.

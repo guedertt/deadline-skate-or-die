@@ -42,6 +42,10 @@ var nos_concluidos: Array = []
 var saidas_secretas: Array = []
 ## Caminhos que o mapa já desenhou (os novos aparecem sendo pichados).
 var caminhos_vistos: Array = []
+## Onde o skatista estava andando no mapa ([x, y, z, rumo]; vazio = na entrada do nó) e as latinhas do
+## mapa já pegas neste ciclo ("ilha:número").
+var lugar_no_mapa: Array = []
+var latinhas_do_mapa: Array = []
 
 
 ## Melhorias que saíram do jogo → a que ficou com o efeito delas (corridas salvas antigas).
@@ -86,6 +90,8 @@ func _reiniciar_mapa() -> void:
 	nos_concluidos = []
 	saidas_secretas = []
 	caminhos_vistos = []
+	lugar_no_mapa = []
+	latinhas_do_mapa = []
 
 
 ## Entra num nó do mapa: a fase (ou a pista bônus, que usa a fase de base para clima e música).
@@ -95,6 +101,7 @@ func entrar_no(id: String) -> void:
 		return
 	no_do_mapa = id
 	no_em_jogo = id
+	lugar_no_mapa = []  # volta pela porta da fase
 	indice_fase = MapaDaCorrida.indice_da_fase(id)
 	bonus_atual = id if MapaDaCorrida.eh_bonus(id) else ""
 
@@ -170,7 +177,8 @@ func serializar() -> Dictionary:
 		"segunda_chance_usada": segunda_chance_usada, "historico_fases": historico_fases.duplicate(true),
 		"bonus_da_corrida": bonus_da_corrida.duplicate(),
 		"no_do_mapa": no_do_mapa, "nos_concluidos": nos_concluidos.duplicate(), "saidas_secretas": saidas_secretas.duplicate(),
-		"caminhos_vistos": caminhos_vistos.duplicate(),
+		"caminhos_vistos": caminhos_vistos.duplicate(), "lugar_no_mapa": lugar_no_mapa.duplicate(),
+		"latinhas_do_mapa": latinhas_do_mapa.duplicate(),
 	}
 
 
@@ -217,6 +225,8 @@ func restaurar(estado: Dictionary) -> bool:
 			nos_concluidos.append(MapaDaCorrida.no_da_fase(i))
 	saidas_secretas = (estado.get("saidas_secretas", []) as Array).duplicate()
 	caminhos_vistos = (estado.get("caminhos_vistos", []) as Array).duplicate()
+	lugar_no_mapa = (estado.get("lugar_no_mapa", []) as Array).duplicate()
+	latinhas_do_mapa = (estado.get("latinhas_do_mapa", []) as Array).duplicate()
 	no_em_jogo = ""
 	bonus_atual = ""
 	return true
@@ -250,6 +260,7 @@ func registrar_fase_concluida(resultado: Dictionary) -> void:
 	Salvamento.incrementar_do_personagem("fases_concluidas")
 	Salvamento.registrar_maximo("maior_fase", indice_fase + 1 + ciclo * BancoDeDados.total_de_fases())
 	Salvamento.registrar_fase_vencida(String(resultado.get("id_fase", "")))
+	Salvamento.registrar_recorde_da_fase(String(resultado.get("id_fase", "")), int(resultado.get("pontos_da_fase", 0)))
 	Salvamento.registrar_estrelas(resultado.get("id_fase", ""), int(resultado.get("estrelas", 0)))
 	transferir_latinhas()
 
