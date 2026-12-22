@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapa 14 em andamento.
+Etapa 15 em andamento.
 
 ## Tarefas
 
@@ -111,10 +111,10 @@ Etapa 14 em andamento.
 - [x] C. Integração
 - [x] Testes e capturas
 
-### [ ] 14 — Loja que muda
-- [ ] 7 estados
-- [ ] A turma na loja
-- [ ] Testes e capturas
+### [x] 14 — Loja que muda
+- [x] 7 estados
+- [x] A turma na loja
+- [x] Testes e capturas
 
 ### [ ] 15 — Revisão final
 - [ ] 1. Pendências
@@ -210,6 +210,11 @@ Etapa 14 em andamento.
 - **13**: o Zelador da intro ganhou nome, Seu Waldemar; o Pro vivo é figurante próprio.
 - **13**: teste novo confere, em toda fala, se a cabeça de quem fala está no quadro (achou o Bode cortado na pizzaria: corrigido).
 - **13**: defeito antigo achado pela bateria: em arena apertada o portão do Sufoco nascia no pé do jogador. A busca cresceu e um teste tenta 84 arenas sorteadas.
+- **14**: a turma aparece no lugar de cada um e nunca na frente de um objeto do menu; por isso o sofá, a Rata e o Corre ficam baixos ou nas beiradas (o teste traça raios da câmera).
+- **14**: na primeira vez num estado novo a turma olha espantada para a novidade por 5 s; fica guardado em `loja_vista`.
+- **14**: a Marrom cola cartaz até o Glub Park; depois que o palco existe, afina a guitarra. O Bode lixa shape num estado e dorme no seguinte.
+- **14**: no fim o neon grande encolhe para o pedaço de fachada que sobrou e o balcão ganha ABERTO DEPOIS DO FIM.
+- **14**: para a loja não abrir mais devagar, `MalhaLowPoly` copia caixas de um molde (3 vezes mais rápido, geometria conferida vértice a vértice) e as partículas do clima aquecem em passos largos. Vale para todas as fases. Abertura até o 1º quadro: 45 ms antes, 38 ms (começo) a 45 ms (fim) agora.
 
 ## Travado
 
@@ -230,3 +235,4 @@ Etapa 14 em andamento.
 | 11 | 165 | 33291 | 0 | 99 s | 3,5 / 3,3 ms (mapa: ~300 quadros por segundo) |
 | 12 | 180 | 34059 | 0 | 151 s | 5,31 / 4,01 ms (120 zumbis; antes parte caía no vazio) |
 | 13 | 189 | 34887 | 0 | 161 s | 5,08 / 4,05 ms (120 zumbis) |
+| 14 | 192 | 35917 | 0 | 195 s | 4,92 / 4,10 ms (120 zumbis) |

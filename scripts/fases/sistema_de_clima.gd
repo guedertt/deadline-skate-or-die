@@ -184,6 +184,17 @@ static func _quadro(base: Dictionary, valores: Dictionary) -> Dictionary:
 	return q
 
 
+## Puxa o céu, a neblina e a luz ambiente para uma cor (o alfa é a força). Usado pela loja.
+func tingir(cor: Color) -> void:
+	if cor.a <= 0.0:
+		return
+	var alvo := Color(cor.r, cor.g, cor.b)
+	for quadro: Dictionary in _quadros:
+		for par: Array in [["topo", 0.6], ["horizonte", 1.0], ["neblina", 0.7], ["nuvens", 0.6], ["amb", 0.5]]:
+			quadro[par[0]] = (quadro[par[0]] as Color).lerp(alvo, cor.a * float(par[1]))
+	aplicar_hora(hora)
+
+
 ## Aplica a hora do céu (0 a 2) a céu, luzes, neblina, postes, luz do skatista e olhos.
 func aplicar_hora(nova_hora: float) -> void:
 	hora = clampf(nova_hora, 0.0, 2.0)
@@ -247,6 +258,14 @@ func _criar_luz_do_jogador() -> void:
 	add_child(_luz_jogador)
 
 
+## Põe na cena partículas que já começam espalhadas (`preprocess`). O aquecimento é feito em passos largos
+## (8 por segundo): o movimento é quase reto, o resultado é o mesmo e a cena abre alguns ms antes.
+static func soltar_particulas(pai: Node, particulas: CPUParticles3D) -> void:
+	particulas.fixed_fps = 8
+	pai.add_child(particulas)
+	particulas.fixed_fps = 0
+
+
 func _criar_particulas(tipo: String) -> void:
 	var quantidade := int(Configuracoes.valor_de_qualidade("particulas_clima") * 0.25)
 	_particulas = CPUParticles3D.new()
@@ -288,7 +307,7 @@ func _criar_particulas(tipo: String) -> void:
 			_particulas.gravity = Vector3(0.15, -0.05, 0)
 	_particulas.color = cor
 	_particulas.mesh = Materiais.malha_particula(tamanho, aditivo)
-	add_child(_particulas)
+	soltar_particulas(self, _particulas)
 
 
 func _criar_chuva() -> void:

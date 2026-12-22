@@ -208,6 +208,19 @@ func _initialize() -> void:
 			# Os 5 skatistas de perto, cada um com uma expressão (normal, feliz, medo, raiva, dor).
 			passos = [["cena", "res://cenas/cutscenes/cutscene.tscn"], ["esperar", 1.0], ["vitrine_rostos"], ["esperar", 1.2],
 				["foto", "rostos"], ["sair"]]
+		"loja_estados":
+			# Os 7 estados da loja na mesma câmera e a rua em 4 deles (SO=0,3,6 escolhe; QUEM=rata troca o escolhido).
+			var quais := OS.get_environment("SO").split(",") if OS.has_environment("SO") else PackedStringArray(["0", "1", "2", "3", "4", "5", "6"])
+			for n in quais:
+				passos.append_array([["estado_da_loja", int(n)], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.2 if OS.has_environment("NOVO") else 9.0], ["metodo_cenario", "focar_ponto", ""], ["esperar", 0.8], ["foto", "le_%s" % n]])
+				if OS.has_environment("PONTOS"):
+					for ponto in ["garagem", "continuar", "jogar", "conquistas", "configuracoes", "estatisticas", "oficina"]:
+						passos.append_array([["metodo_menu_arg", "_focar_ponto", ponto], ["esperar", 0.7], ["foto", "le_%s_%s" % [n, ponto]]])
+				if int(n) in [0, 2, 4, 5, 6]:
+					passos.append_array([["metodo_menu", "_abrir_selecao"], ["esperar", 2.4], ["foto", "le_%s_rua" % n]])
+			passos.append(["sair"])
+		"medir_loja":  # SO=n: tempo de abertura e quadros por segundo da loja no estado n
+			passos = [["estado_da_loja", int(OS.get_environment("SO"))], ["cena", "res://cenas/menus/menu_principal.tscn"], ["medir_menu"], ["esperar", 1.0], ["medir", "loja"], ["sair"]]
 		"rever_cutscenes":
 			passos = [["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.0], ["rever_cutscenes", 5], ["esperar", 0.6], ["foto", "rever_poucas"],
 				["rever_cutscenes", 12], ["esperar", 0.6], ["foto", "rever_todas"], ["sair"]]
@@ -721,6 +734,20 @@ func _executar(p: Array) -> void:
 				for c_m in regras.CAMINHOS:
 					if regras.caminho_aberto(c_m):
 						cor_m.caminhos_vistos.append(regras.chave_do_caminho(c_m))
+		"medir_menu":  # quanto a loja demora para abrir, 6 vezes (a primeira esquenta o cache)
+			var tempos: Array[int] = []
+			var primeiros: Array[int] = []
+			for i_m in 6:
+				var antes_m := Time.get_ticks_usec()
+				change_scene_to_file("res://cenas/menus/menu_principal.tscn")
+				await process_frame
+				await process_frame
+				primeiros.append(int((Time.get_ticks_usec() - antes_m) / 1000.0))
+				for q_m in 2:
+					await process_frame
+				tempos.append(int((Time.get_ticks_usec() - antes_m) / 1000.0))
+				await create_timer(0.4).timeout
+			print("medida abrir a loja, até o 1º quadro e até o 4º (ms): ", primeiros, " ", tempos)
 		"medir":  # quadros por segundo sem limite, por 2 s
 			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 			Engine.max_fps = 0
@@ -1466,6 +1493,14 @@ func _executar(p: Array) -> void:
 			var menu = current_scene.get_node("Interface/Menu")
 			if menu._sobreposicao:
 				menu._sobreposicao.queue_free()
+		"estado_da_loja":  # vence as fases até este estado, com os cinco liberados
+			var salv_l = root.get_node("Salvamento")
+			salv_l.dados = salv_l._dados_padrao()
+			salv_l.dados["personagens"] = ["bode", "rata", "tijolo", "corre", "marrom"]
+			salv_l.dados["personagem_selecionado"] = OS.get_environment("QUEM") if OS.has_environment("QUEM") else "bode"
+			salv_l.dados["corrida_salva"] = {"no_do_mapa": "pizzaria", "indice_fase": 1, "ciclo": 0}
+			salv_l.dados["loja_vista"] = 0 if OS.has_environment("NOVO") else 6
+			salv_l.dados["fases_vencidas"] = ["pista_velha", "pizzaria", "metro", "glub_park", "usina", "marco_zero"].slice(0, int(p[1]))
 		"liberar_tudo":
 			var salv = root.get_node("Salvamento")
 			salv.dados = salv._dados_padrao()

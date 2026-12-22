@@ -68,6 +68,8 @@ func _dados_padrao() -> Dictionary:
 		"cutscene_pendente": "",
 		## Ids das fases vencidas alguma vez (nunca some, nem quando o ciclo recomeça).
 		"fases_vencidas": [],
+		## Último estado da loja que o jogador já viu (a turma se espanta com o novo uma vez só).
+		"loja_vista": 0,
 		## Melhor pontuação de uma fase concluída, por id (riscada no tapume do mapa).
 		"recordes_por_fase": {},
 		## Latinhas douradas achadas no mapa ("ilha:número"): permanentes, não voltam no ciclo novo.
@@ -256,6 +258,15 @@ func apagar_tudo() -> void:
 func registrar_fase_vencida(id: String) -> void:
 	if id != "" and not fase_vencida(id):
 		dados["fases_vencidas"].append(id)
+
+
+## A loja aparece neste estado pela primeira vez? (Já guarda como visto.)
+func loja_mudou(indice: int) -> bool:
+	if indice <= int(dados.get("loja_vista", 0)):
+		return false
+	dados["loja_vista"] = indice
+	salvar()
+	return true
 
 
 func fase_vencida(id: String) -> bool:

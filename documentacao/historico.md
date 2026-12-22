@@ -2,6 +2,16 @@
 
 ## Versão 6.0.0 — em desenvolvimento (ramo `v6`)
 
+### A loja que muda e a turma (etapa 14)
+- A loja tem **sete estados**: cada fase vencida deixa alguma coisa nela e nada volta ao normal. Tábua na porta, caixas de pizza,
+  bancos do metrô, boias no teto, máscaras de gás e, no fim, a parede da vitrine caída com a cidade amanhecendo.
+- A **rua** acompanha: carro batido, fenda que brilha, mascote murcho no poste, céu verde e, por último, vizinhos de volta.
+- Os skatistas liberados **moram na loja**: Bode lixa um shape ou dorme no sofá de pneu, Rata desmonta rolamento, Tijolo carrega
+  sempre a mesma caixa, Corre reclama da nota e Marrom cola cartaz ou afina a guitarra no palco.
+- O **Seu Zé** cochila, varre o vidro, segura a caixa, põe máscara e serve café no fim.
+- O cartaz do Pro envelhece junto: bigode, rasgo e alvo de dardo.
+- `MalhaLowPoly` ficou cerca de 3 vezes mais rápida para caixas e o clima abre mais rápido: a loja cheia abre no mesmo tempo da vazia de antes.
+
 ### História nova (etapa 13)
 - **Doze cutscenes refeitas do zero**: sete principais e cinco ligações que tocam depois da primeira vitória em cada fase.
 - Motor novo por passos: a ação corre, a **fala espera o jogador**, a câmera se move e cada cutscene passa por vários lugares, com

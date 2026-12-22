@@ -92,6 +92,12 @@ static func melhoria_permanente(id: StringName) -> DadosDaMelhoriaPermanente:
 
 
 ## As três dificuldades, da mais fácil para a mais difícil.
+static func estados_da_loja() -> Array:
+	var lista := _carregar_pasta(Constantes.PASTA_LOJA).duplicate()
+	lista.sort_custom(func(a, b): return a.indice < b.indice)
+	return lista
+
+
 static func dificuldades() -> Array:
 	var lista := _carregar_pasta(Constantes.PASTA_DIFICULDADES).duplicate()
 	lista.sort_custom(func(a, b): return a.indice < b.indice)

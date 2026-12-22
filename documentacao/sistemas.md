@@ -645,10 +645,22 @@ aviso de área proibida, aviso de conquista e lista de golpes (TAB).
 - **Números** na interface: sempre `FuncoesAuxiliares.numero_com_virgula(valor, casas)`, nunca `"%.1f"` direto.
 - **Abertura** (`inicializacao.gd`): só um **bode 3D low-poly** (`ModeloDoBode`) girando, e vai direto
   para a loja.
+- **A loja muda** (`scripts/interfaces/loja/`): o estado é o da fase mais avançada em `fases_vencidas`
+  (`DadosDaLoja.das_fases`, em qualquer ordem) e nunca volta atrás. Os sete estados são dados (`dados/loja/*.tres`, gerados
+  por `gerar_dados_da_loja.py`: hora e cor do céu, zumbis na rua, estrago do cartaz, o que o Seu Zé faz, falha do letreiro,
+  trem, sirene).
+  - `MudancasDaLoja`: uma função por estado, que só acrescenta. Peças repetidas em `MultiMesh`; `ocupados` guarda o volume
+    de cada coisa. A cada 40 s o trem passa: luz pisca, câmera treme e o que está pendurado balança (sem isso com
+    **Reduzir efeitos**).
+  - No estado 6 o próprio `CenarioDoMenu` troca a casca (`_aberta()`): sem a parede da vitrine, com teto recortado e cidade ao fundo.
+  - `TurmaDaLoja`: os liberados que não são o escolhido (`BonecoDaLoja`) e o Seu Zé. Olham de vez em quando para o objeto
+    escolhido; na primeira vez que a loja aparece num estado novo (`loja_vista` no salvamento), param e olham para a novidade.
+    Turma e moradores são montados um por quadro.
+  - Os sete pontos do menu ficam no mesmo lugar e à vista em todos os estados (o teste traça raios da câmera a 25 pontos de cada um).
 - **Menu principal** (`menu_principal.gd` + `cenario_do_menu.gd`): uma **loja de skate de bairro, à noite**, em visão
   geral. Sete pontos, da esquerda para a direita: **parede de shapes** (Garagem), **o seu skatista** (Continuar, só com
   corrida salva), **porta de vidro** (Jogar), **cortiça** (Conquistas), **TV** em engradados (Configurações), **fliperama**
-  com o ranking de verdade (Recordes) e **bancada** (Oficina). O balcão é só cenário: o dono cochila e a caixa registradora
+  com o ranking de verdade (Recordes) e **bancada** (Oficina). O balcão é só cenário: o Seu Zé fica ali e a caixa registradora
   mostra as latinhas. Cada ponto está em `_pontos` (centro, tamanho, luz, móveis) e as áreas nunca se sobrepõem
   (`area_na_tela`). O escolhido ganha um **foco de luz** e se mexe (porta abre, papéis voam, TV chia...), o resto da loja
   escurece 35% e só ele tem nome, numa **plaquinha de madeira** 2D presa dentro da tela. A câmera vai em 0,35 s, sem passar

@@ -18,7 +18,7 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_historia_na_hora_certa", "_cutscenes_1", "_cutscenes_2", "_cutscenes_3", "_cutscenes_4", "_pular_cutscenes_1", "_pular_cutscenes_2",
 	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga", "_marcos_no_tres", "_marcos_no_maximo",
 	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_selecao", "_cartas_de_verdade", "_mochila",
-	"_loja_sete_pontos", "_selecao_na_calcada", "_atuacoes_dos_skatistas",
+	"_loja_sete_pontos", "_loja_que_muda_1", "_loja_que_muda_2", "_loja_no_estado_certo", "_selecao_na_calcada", "_atuacoes_dos_skatistas",
 	"_fase_cheia_pista_velha", "_fase_cheia_pizzaria", "_fase_cheia_metro", "_fase_cheia_glub_park", "_fase_cheia_usina", "_fase_cheia_marco_zero",
 	"_acontecimentos_da_fase", "_entrada_da_fase", "_metas_na_pausa", "_partida_robo_1", "_partida_robo_2", "_partida_robo_3", "_partida_robo_4", "_partida_robo_5", "_partida_robo_6", "_portao_em_qualquer_arena_1", "_portao_em_qualquer_arena_2"]
 
@@ -3291,6 +3291,107 @@ func _loja_sete_pontos() -> void:
 	Salvamento.dados["corrida_salva"] = guardada
 	vista.queue_free()
 	await _esperar(0.2)
+
+
+func _loja_que_muda_1() -> void:
+	await _loja_em_todos_os_estados(["bode"], "bode")
+
+
+func _loja_que_muda_2() -> void:
+	# Com um escolhido diferente em cada estado, todo mundo passa pelo seu canto.
+	await _loja_em_todos_os_estados(["bode", "rata", "tijolo", "corre", "marrom"], "")
+
+
+## A loja monta nos sete estados; os sete pontos continuam no lugar, separados e à vista.
+func _loja_em_todos_os_estados(liberados: Array, escolhido: String) -> void:
+	_teste_atual = "integracao_loja_que_muda"
+	var guardados := Salvamento.dados.duplicate(true)
+	Salvamento.dados["personagens"] = liberados
+	Salvamento.dados["corrida_salva"] = {"no_do_mapa": "pizzaria", "indice_fase": 1, "ciclo": 0}
+	var todas := BancoDeDados.fases().map(func(f: Resource) -> String: return String(f.id))
+	var lugares := {}
+	for n in 7:
+		Salvamento.dados["fases_vencidas"] = todas.slice(0, n)
+		Salvamento.dados["personagem_selecionado"] = escolhido if escolhido != "" else String(liberados[n % liberados.size()])
+		var vista := SubViewport.new()
+		vista.size = Vector2i(1280, 720)
+		raiz.add_child(vista)
+		var cena := (load(Constantes.CENA_MENU_PRINCIPAL) as PackedScene).instantiate()
+		vista.add_child(cena)
+		var cenario := cena.get_node("Cenario") as CenarioDoMenu
+		cenario.turma.montar_tudo()
+		cenario.mudancas.montar_tudo()
+		await _esperar(0.3)
+		verificar_igual(cenario.estado.indice, n, "Com %d fases vencidas a loja está no estado %d" % [n, n])
+		verificar_igual(cenario.turma.bonecos.size(), liberados.size() - 1, "[%d] A turma é quem está liberado menos o escolhido" % n)
+		verificar(not cenario.turma.bonecos.has(Salvamento.dados["personagem_selecionado"]), "[%d] O escolhido não aparece duas vezes" % n)
+		var pontos: Array = (cena.get_node("Interface/Menu") as MenuPrincipal)._pontos_disponiveis()
+		verificar_igual(pontos.size(), 7, "[%d] São sete pontos" % n)
+		var volumes: Array = cenario.mudancas.ocupados + cenario.turma.ocupados()
+		verificar(volumes.size() >= n + liberados.size() - 1, "[%d] As mudanças e a turma dizem o lugar que ocupam (%d)" % [n, volumes.size()])
+		for p: String in pontos:
+			var info: Dictionary = cenario._pontos[p]
+			if n == 0:
+				lugares[p] = info["centro"]
+			verificar((lugares[p] as Vector3).is_equal_approx(info["centro"]), "[%d] %s fica no mesmo lugar" % [n, p])
+			for foco: String in ["", p]:
+				_conferir_a_vista("[%d] %s (foco: %s)" % [n, p, foco], info, cenario.alvo_da_camera(foco), volumes)
+			var visao := cenario.alvo_da_camera(p)
+			for q: String in pontos:
+				if q != p:
+					verificar(not cenario.area_na_tela(p, visao).intersects(cenario.area_na_tela(q, visao)), "[%d] %s e %s separados" % [n, p, q])
+		vista.queue_free()
+		await _esperar(0.1)
+	Salvamento.dados = guardados
+
+
+## Uma grade de 5 × 5 pontos na frente do objeto: o meio livre e quase tudo à vista da câmera.
+func _conferir_a_vista(nome: String, info: Dictionary, visao: Array, volumes: Array) -> void:
+	var centro: Vector3 = info["centro"]
+	var meio: Vector3 = info["tamanho"] * 0.5
+	var de: Vector3 = visao[0]
+	var tapados := 0
+	var culpados := {}
+	for i in 5:
+		for j in 5:
+			var lado := (i - 2) * 0.4
+			var alvo := centro + Vector3(meio.x * lado, meio.y * (j - 2) * 0.4, meio.z * lado * (0.0 if meio.x > meio.z else 1.0))
+			for v: Array in volumes:
+				var caixa: AABB = v[1]
+				if caixa.intersects_segment(de, alvo) and not caixa.has_point(alvo):
+					tapados += 1
+					culpados[v[0]] = true
+					verificar(i != 2 or j != 2, "%s: %s tampa o meio" % [nome, v[0]])
+					break
+	verificar(tapados <= 5, "%s: %d de 25 pontos tapados por %s" % [nome, tapados, culpados.keys()])
+
+
+func _loja_no_estado_certo() -> void:
+	_teste_atual = "integracao_estado_da_loja"
+	var guardados := Salvamento.dados.duplicate(true)
+	verificar_igual(DadosDaLoja.das_fases([]).indice, 0, "Sem vitória, a loja arrumada")
+	verificar_igual(DadosDaLoja.das_fases(["usina", "pista_velha"]).indice, 5, "Vencer fora de ordem: vale a mais avançada")
+	verificar_igual(DadosDaLoja.das_fases(["marco_zero"]).indice, 6, "Só a última: a loja do fim")
+	verificar_igual(DadosDaLoja.das_fases(["lugar_que_nao_existe"]).indice, 0, "Fase desconhecida não quebra")
+	# Morrer na corrida seguinte não faz a loja voltar atrás.
+	Salvamento.dados["fases_vencidas"] = ["pista_velha", "pizzaria"]
+	var jogo := _novo_jogo(0)
+	await _ate_que(func() -> bool: return jogo.jogador != null, 5.0)
+	jogo.jogador.receber_dano(99999.0, Vector3.INF, true)
+	await _esperar(0.3)
+	verificar(not Corrida.ativa, "A corrida acabou")
+	verificar_igual(DadosDaLoja.das_fases(Salvamento.dados["fases_vencidas"]).indice, 2, "Morrer não regride a loja")
+	jogo.queue_free()
+	raiz.get_tree().paused = false
+	Engine.time_scale = 1.0
+	await _esperar(0.2)
+	# O espanto com a novidade acontece uma vez só.
+	Salvamento.dados["loja_vista"] = 0
+	verificar(not Salvamento.loja_mudou(0), "No começo não há novidade")
+	verificar(Salvamento.loja_mudou(3), "Estado novo é novidade")
+	verificar(not Salvamento.loja_mudou(3), "Na segunda vez, não")
+	verificar(not Salvamento.loja_mudou(2), "Nem um estado anterior")
+	Salvamento.dados = guardados
 
 
 func _conferir_ficha(menu: MenuPrincipal, quem: String) -> void:

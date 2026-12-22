@@ -7,8 +7,36 @@ extends RefCounted
 ## Convenção: as faces são informadas em ordem anti-horária vista de fora; a classe converte
 ## para a ordem esperada pelo Godot automaticamente.
 
-var _st := SurfaceTool.new()
-var _vazia := true
+
+## Vértices prontos para virar superfície (listas nativas: bem mais rápido que um SurfaceTool).
+class Balde:
+	var vertices := PackedVector3Array()
+	var normais := PackedVector3Array()
+	var cores := PackedColorArray()
+	var uvs := PackedVector2Array()
+
+	func malha(material_da_malha: Material) -> ArrayMesh:
+		var pronta := ArrayMesh.new()
+		if vertices.is_empty():
+			return pronta
+		var listas := []
+		listas.resize(Mesh.ARRAY_MAX)
+		listas[Mesh.ARRAY_VERTEX] = vertices
+		listas[Mesh.ARRAY_NORMAL] = normais
+		listas[Mesh.ARRAY_COLOR] = cores
+		listas[Mesh.ARRAY_TEX_UV] = uvs
+		pronta.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, listas)
+		if material_da_malha:
+			pronta.surface_set_material(0, material_da_malha)
+		return pronta
+
+
+## Molde da caixa de 1 m (36 vértices, na ordem de emissão): a maioria das peças do jogo é caixa.
+static var _molde_v := PackedVector3Array()
+static var _molde_n := PackedVector3Array()
+static var _molde_uv := PackedVector2Array()
+
+var _balde := Balde.new()
 ## Transformação aplicada a todas as primitivas adicionadas em seguida.
 var base := Transform3D.IDENTITY
 ## Ladrilho do atlas do cenário (0–15) gravado no alfa da cor dos vértices; -1 = sem textura.
@@ -21,19 +49,12 @@ var tamanho_bloco := 0.0
 var _blocos: Dictionary = {}
 
 
-func _init() -> void:
-	_st.begin(Mesh.PRIMITIVE_TRIANGLES)
-
-
 func esta_vazia() -> bool:
-	return _vazia
+	return _balde.vertices.is_empty() and _blocos.is_empty()
 
 
 func construir(material: Material = null) -> ArrayMesh:
-	var malha := _st.commit()
-	if material and malha.get_surface_count() > 0:
-		malha.surface_set_material(0, material)
-	return malha
+	return _balde.malha(material)
 
 
 ## Atalho: a malha já dentro de um MeshInstance3D.
@@ -47,11 +68,20 @@ func instancia(material: Material = null) -> MeshInstance3D:
 func construir_blocos(material_da_malha: Material = null) -> Array[ArrayMesh]:
 	var resultado: Array[ArrayMesh] = []
 	for chave in _blocos:
-		var malha := (_blocos[chave] as SurfaceTool).commit()
-		if material_da_malha and malha.get_surface_count() > 0:
-			malha.surface_set_material(0, material_da_malha)
-		resultado.append(malha)
+		resultado.append((_blocos[chave] as Balde).malha(material_da_malha))
 	return resultado
+
+
+func _bloco_de(ponto: Vector3) -> Vector2i:
+	return Vector2i(floori(ponto.x / tamanho_bloco), floori(ponto.z / tamanho_bloco))
+
+
+func _balde_do_bloco(chave: Vector2i) -> Balde:
+	var balde: Balde = _blocos.get(chave)
+	if balde == null:
+		balde = Balde.new()
+		_blocos[chave] = balde
+	return balde
 
 
 # --- Primitivas básicas -------------------------------------------------------------
@@ -66,29 +96,20 @@ func triangulo(a: Vector3, b: Vector3, c: Vector3, cor: Color,
 	normal = normal.normalized()
 	if material >= 0:
 		cor.a = float(material) / 16.0
-	var st := _st
-	if tamanho_bloco > 0.0:
-		var centro := (a + b + c) / 3.0
-		var chave := Vector2i(floori(centro.x / tamanho_bloco), floori(centro.z / tamanho_bloco))
-		st = _blocos.get(chave)
-		if st == null:
-			st = SurfaceTool.new()
-			st.begin(Mesh.PRIMITIVE_TRIANGLES)
-			_blocos[chave] = st
+	var balde := _balde if tamanho_bloco <= 0.0 else _balde_do_bloco(_bloco_de((a + b + c) / 3.0))
 	# O Godot considera frente a ordem horária: emitimos a, c, b.
-	st.set_color(cor)
-	st.set_normal(normal)
-	st.set_uv(uv_a)
-	st.add_vertex(a)
-	st.set_color(cor)
-	st.set_normal(normal)
-	st.set_uv(uv_c)
-	st.add_vertex(c)
-	st.set_color(cor)
-	st.set_normal(normal)
-	st.set_uv(uv_b)
-	st.add_vertex(b)
-	_vazia = false
+	balde.vertices.append(a)
+	balde.vertices.append(c)
+	balde.vertices.append(b)
+	balde.normais.append(normal)
+	balde.normais.append(normal)
+	balde.normais.append(normal)
+	balde.cores.append(cor)
+	balde.cores.append(cor)
+	balde.cores.append(cor)
+	balde.uvs.append(uv_a)
+	balde.uvs.append(uv_c)
+	balde.uvs.append(uv_b)
 
 
 ## Quadrilátero (a, b, c, d em ordem ao redor da face). Se `normal` for informada, a ordem
@@ -110,6 +131,8 @@ func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, cor: Color, normal := 
 ## Caixa centrada em `centro`, com rotação em graus. `cor_topo` opcional pinta a face de cima.
 func caixa(centro: Vector3, tamanho: Vector3, cor: Color, rotacao := Vector3.ZERO, cor_topo := Color(0, 0, 0, 0)) -> void:
 	var t := Transform3D(Basis.from_euler(rotacao * (PI / 180.0)), centro)
+	if _caixa_do_molde(t, tamanho, cor, cor_topo if cor_topo.a > 0.0 else cor):
+		return
 	var h := tamanho * 0.5
 	var v := [
 		t * Vector3(-h.x, -h.y, -h.z), t * Vector3(h.x, -h.y, -h.z), t * Vector3(h.x, -h.y, h.z), t * Vector3(-h.x, -h.y, h.z),
@@ -125,6 +148,54 @@ func caixa(centro: Vector3, tamanho: Vector3, cor: Color, rotacao := Vector3.ZER
 	quad(v[0], v[3], v[7], v[4], cor, -eixo_x)
 	quad(v[2], v[3], v[7], v[6], cor.darkened(0.05), eixo_z)
 	quad(v[0], v[1], v[5], v[4], cor.darkened(0.05), -eixo_z)
+
+
+## Caminho rápido da caixa: copia o molde com operações nativas. Falso = a caixa é espelhada, esticada, fina
+## demais ou cruza dois blocos, e precisa ir face por face.
+func _caixa_do_molde(t: Transform3D, tamanho: Vector3, cor: Color, topo: Color) -> bool:
+	if tamanho.x < 0.002 or tamanho.y < 0.002 or tamanho.z < 0.002 or base.basis.determinant() < 0.05 or not base.basis.is_conformal():
+		return false
+	if _molde_v.is_empty():
+		_criar_molde()
+	var final := base * t
+	var vertices := Transform3D(final.basis * Basis.from_scale(tamanho), final.origin) * _molde_v
+	var balde := _balde
+	if tamanho_bloco > 0.0:
+		# Os cantos opostos do molde (e os outros) têm de cair no mesmo bloco.
+		var chave := _bloco_de(vertices[0])
+		for i in range(1, 36):
+			if _bloco_de(vertices[i]) != chave:
+				return false
+		balde = _balde_do_bloco(chave)
+	if material >= 0:
+		cor.a = float(material) / 16.0
+		topo.a = cor.a
+	var cores := PackedColorArray()
+	cores.resize(36)
+	cores.fill(cor)
+	var baixo := cor.darkened(0.25)
+	var frente := cor.darkened(0.05)
+	for i in 6:
+		cores[i] = topo
+		cores[6 + i] = baixo
+		cores[24 + i] = frente
+		cores[30 + i] = frente
+	balde.vertices.append_array(vertices)
+	balde.normais.append_array(Transform3D(final.basis.orthonormalized(), Vector3.ZERO) * _molde_n)
+	balde.cores.append_array(cores)
+	balde.uvs.append_array(_molde_uv)
+	return true
+
+
+static func _criar_molde() -> void:
+	var modelo := MalhaLowPoly.new()
+	# Um tico de inclinação na base obriga o caminho face por face; os valores são arredondados depois.
+	modelo.base = Transform3D(Basis(Vector3(1.001, 0, 0), Vector3.UP, Vector3.BACK), Vector3.ZERO)
+	modelo.caixa(Vector3.ZERO, Vector3.ONE, Color.WHITE)
+	_molde_uv = modelo._balde.uvs
+	_molde_n = modelo._balde.normais
+	for v: Vector3 in modelo._balde.vertices:
+		_molde_v.append(v.snappedf(0.5))
 
 
 ## Caixa que liga dois pontos (útil para membros, canos, vigas).

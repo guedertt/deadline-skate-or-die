@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosDaLoja" format=3]
+
+[ext_resource type="Script" path="res://scripts/interfaces/loja/dados_da_loja.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"metro"
+indice = 3
+fase = &"metro"
+hora = 0.75
+zumbis = 6
+estrago_do_cartaz = 1
+dono = "segura"
+falha_do_letreiro = 0.35
+tinta_do_ceu = Color(0.0, 0.0, 0.0, 0.0)
+espera_do_trem = 40.0
+espera_da_sirene = 0.0
+novidade = Vector3(3.4, 3.2, -1.6)

@@ -5,7 +5,11 @@ extends ConstrutorDeCenario
 ##   parede de shapes → GARAGEM · o seu skatista → CONTINUAR · porta de vidro → JOGAR (lá fora: a rua e
 ##   zumbis passando) · cortiça com fotos → CONQUISTAS · TV nos engradados → CONFIGURAÇÕES ·
 ##   fliperama → RECORDES (o placar é o ranking de verdade) · bancada → OFICINA
-## O balcão é só cenário: o dono cochila nele e a caixa registradora mostra as latinhas do jogador.
+## O balcão é só cenário: a caixa registradora mostra as latinhas do jogador.
+##
+## A loja MUDA com a história: `estado` é o da fase mais avançada já vencida (DadosDaLoja, dados/loja), as
+## coisas que cada fase deixou estão em MudancasDaLoja e quem mora ali (a turma e o Seu Zé), em TurmaDaLoja.
+## No último estado a parede da vitrine caiu e a cidade amanhece do outro lado.
 ##
 ## O objeto escolhido não tem moldura: recebe um foco de luz, SE MEXE (`_mexer`) e o resto da loja
 ## escurece. A câmera chega um pouco mais perto dele em 0,35 s. O nome aparece numa plaquinha de
@@ -61,15 +65,19 @@ var _escuro := 0.0
 var _tela_tv: MeshInstance3D
 var _placar: Label3D
 var _visor_da_caixa: Label3D
-var _dono: ModeloHumanoide
-var _roncos: Array[Label3D] = []
+## Como a loja está (depende da fase mais avançada já vencida) e o que isso trouxe para dentro dela.
+var estado: DadosDaLoja
+var mudancas: MudancasDaLoja
+var turma: TurmaDaLoja
 
 
 func _construir() -> void:
+	estado = DadosDaLoja.das_fases(Salvamento.dados["fases_vencidas"])
 	_clima = get_parent().get_node_or_null("Ambiente") as SistemaDeClima
 	if _clima:
-		_clima.hora_fixa = 0.6  # noite
+		_clima.hora_fixa = estado.hora
 		_clima.configurar(BancoDeDados.fase(0), "limpo")
+		_clima.tingir(estado.tinta_do_ceu)
 	limites = Rect2(-30, -30, 60, 60)
 	_montar_casca()
 	_parede_de_shapes()
@@ -88,6 +96,13 @@ func _construir() -> void:
 	_suporte.position = Vector3(-1.4, 0, -0.6)
 	add_child(_suporte)
 	_criar_zumbis()
+	mudancas = MudancasDaLoja.new()
+	add_child(mudancas)
+	mudancas.montar(self, estado)
+	turma = TurmaDaLoja.new()
+	turma.name = "Turma"
+	add_child(turma)
+	turma.montar(estado, Salvamento.loja_mudou(estado.indice))
 	_camera = Camera3D.new()
 	_camera.name = "Camera"
 	_camera.fov = 64.0
@@ -104,6 +119,11 @@ func _construir() -> void:
 	atualizar_numeros()
 
 
+## A parede da vitrine já caiu?
+func _aberta() -> bool:
+	return estado.indice >= 6
+
+
 # --- Loja -----------------------------------------------------------------------------------------------
 ## Piso, paredes, vitrine, luzes e a tralha encostada.
 func _montar_casca() -> void:
@@ -116,20 +136,39 @@ func _montar_casca() -> void:
 	malha.material = anterior
 	colisao_caixa(Vector3(0, -0.5, 0), Vector3(12, 1, 10))
 	var nada := Color(0, 0, 0, 0)
-	bloco(Vector3(0, 3.75, 0), Vector3(12.4, 0.3, 10.4), Color(0.16, 0.16, 0.18), 0.0, nada, false, MAT_LISO)
+	var teto := Color(0.16, 0.16, 0.18)
+	if _aberta():
+		# O teto caiu junto com a parede: sobra um recorte dentado, com o céu por cima.
+		bloco(Vector3(2.6, 3.75, 0), Vector3(7.2, 0.3, 10.4), teto, 0.0, nada, false, MAT_LISO)
+		bloco(Vector3(-3.6, 3.75, 1.5), Vector3(5.2, 0.3, 7.4), teto, 0.0, nada, false, MAT_LISO)
+		for i in 7:
+			bloco(Vector3(-5.9 + i * 0.75, 3.75, -2.35 - 0.3 * (i % 3)), Vector3(0.62, 0.28, 0.9), teto.lightened(0.05 * (i % 2)), i * 17.0, nada, false, MAT_LISO)
+		for i in 4:
+			bloco(Vector3(-1.1 - 0.28 * (i % 2), 3.72, -4.9 + i * 0.7), Vector3(0.8, 0.26, 0.6), teto, i * 23.0, nada, false, MAT_LISO)
+	else:
+		bloco(Vector3(0, 3.75, 0), Vector3(12.4, 0.3, 10.4), teto, 0.0, nada, false, MAT_LISO)
 	bloco(Vector3(-6.1, 1.8, 0), Vector3(0.2, 3.6, 10), parede, 0.0, nada, true, MAT_TIJOLO)
 	bloco(Vector3(6.1, 1.8, 0), Vector3(0.2, 3.6, 10), parede.lightened(0.05), 0.0, nada, true, MAT_REBOCO)
 	bloco(Vector3(0, 1.8, 5.1), Vector3(12.4, 3.6, 0.2), parede, 0.0, nada, true, MAT_TIJOLO)
 	# Parede do fundo: mureta + vitrine à esquerda, porta no meio, parede cheia à direita.
-	bloco(Vector3(-3.4, 0.45, -5.1), Vector3(5.4, 0.9, 0.25), parede, 0.0, nada, true, MAT_TIJOLO)
-	bloco(Vector3(-3.4, 3.25, -5.1), Vector3(5.4, 0.7, 0.25), parede, 0.0, nada, true, MAT_TIJOLO)
+	if _aberta():
+		for i in 9:
+			var alto: float = [3.1, 2.3, 1.3, 0.75, 0.35, 0.25, 0.4, 0.3, 0.62][i]
+			bloco(Vector3(-5.85 + i * 0.6, alto * 0.5, -5.1), Vector3(0.62, alto, 0.25), parede, 0.0, nada, true, MAT_TIJOLO)
+		bloco(Vector3(-1.05, 3.2, -5.1), Vector3(0.36, 0.7, 0.25), parede, 0.0, nada, false, MAT_TIJOLO)
+	else:
+		bloco(Vector3(-3.4, 0.45, -5.1), Vector3(5.4, 0.9, 0.25), parede, 0.0, nada, true, MAT_TIJOLO)
+		bloco(Vector3(-3.4, 3.25, -5.1), Vector3(5.4, 0.7, 0.25), parede, 0.0, nada, true, MAT_TIJOLO)
 	bloco(Vector3(3.5, 1.8, -5.1), Vector3(5.2, 3.6, 0.25), parede, 0.0, nada, true, MAT_TIJOLO)
 	bloco(Vector3(0, 3.15, -5.1), Vector3(1.8, 0.9, 0.25), parede, 0.0, nada, true, MAT_TIJOLO)
-	for x: float in [-6.0, -0.9, 0.9]:
+	for x: float in ([-0.9, 0.9] if _aberta() else [-6.0, -0.9, 0.9]):
 		bloco(Vector3(x, 1.35, -5.1), Vector3(0.12, 2.7, 0.3), COR_METAL.darkened(0.3), 0.0, nada, false, MAT_LISO)
-	malha.viga(Vector3(-6.0, 2.85, -5.08), Vector3(-0.9, 2.85, -5.08), Vector2(0.1, 0.1), COR_METAL.darkened(0.3))
-	_vidro(self, Vector3(-3.45, 1.875, -5.1), Vector3(5.1, 1.95, 0.03))
-	_letreiro(Vector3(-3.4, 2.62, -4.96), 0.0, "ABERTO ATÉ O FIM DO MUNDO", Color(0.3, 1.0, 0.6), 0.0016)
+	if _aberta():
+		_letreiro(Vector3(-4.3, 0.5, -3.63), 0.0, "ABERTO DEPOIS DO FIM", Constantes.COR_PAPEL, 0.0013, false)
+	else:
+		malha.viga(Vector3(-6.0, 2.85, -5.08), Vector3(-0.9, 2.85, -5.08), Vector2(0.1, 0.1), COR_METAL.darkened(0.3))
+		_vidro(self, Vector3(-3.45, 1.875, -5.1), Vector3(5.1, 1.95, 0.03))
+		_letreiro(Vector3(-3.4, 2.62, -4.96), 0.0, "ABERTO ATÉ O FIM DO MUNDO", Color(0.3, 1.0, 0.6), 0.0016)
 	# Adesivos e cartazes velhos onde sobrou parede: loja de bairro não tem parede limpa.
 	for i in 22:
 		var onde := Vector3(rng.randf_range(1.0, 5.8), rng.randf_range(2.75, 3.4), -4.96)
@@ -141,7 +180,8 @@ func _montar_casca() -> void:
 			malha.caixa(onde, Vector3(0.012, medida.y, medida.x), cor, Vector3(rng.randf_range(-16, 16), 0, 0))
 		else:
 			malha.caixa(onde, Vector3(medida.x, medida.y, 0.012), cor, Vector3(0, 0, rng.randf_range(-16, 16)))
-	banco(Vector3(-3.9, 0, 1.4), 90.0, 1.8, Color(0.35, 0.3, 0.28))
+	if estado.indice < 3:  # depois entra o banco da estação
+		banco(Vector3(-3.9, 0, 1.4), 90.0, 1.8, Color(0.35, 0.3, 0.28))
 	pneus(Vector3(5.2, 0, 1.4), 2)
 	# Caixa de papelão com shapes velhos na promoção.
 	malha.caixa(Vector3(-2.9, 0.22, -3.0), Vector3(0.6, 0.44, 0.45), Color(0.6, 0.44, 0.27), Vector3(0, 14, 0))
@@ -390,34 +430,6 @@ func _montar_balcao() -> void:
 	var l := _luz_fixa(Vector3(-4.6, 2.3, -3.5), Color(1.0, 0.78, 0.48), 3.4, 1.7)
 	add_child(l)
 	_luzes_da_loja.append([l, l.light_energy])
-	_criar_dono()
-
-
-## O dono da loja: skatista das antigas, debruçado no balcão, roncando.
-func _criar_dono() -> void:
-	_dono = ModeloHumanoide.criar({"corpo": "masculino", "cabelo": "Hair_Long", "cor_cabelo": Color(0.62, 0.6, 0.57), "barba": true,
-		"pele": Color(0.8, 0.6, 0.48), "camisa": Color(0.45, 0.12, 0.12), "tipo_manga": 1, "estampa_camisa": 5, "calca": Color(0.2, 0.24, 0.34),
-		"rosto": {"largura": 1.08, "queixo_largo": 1.2, "nariz": Vector2(1.4, 1.1), "sobrancelha": 1.3}, "acessorios": ["bone_tras"]})
-	_dono.name = "Dono"
-	_dono.position = Vector3(-4.62, 0.0, -4.62)
-	_dono.rotation.y = deg_to_rad(12.0)
-	add_child(_dono)
-	_dono.tocar(&"parado", 0.0, 0.5)
-	_dono.definir_influencia_pose(1.0)
-	_dono.aplicar_imediato(_pose_do_dono(0.0))
-	var rosto := RostoExpressivo.prender(_dono)
-	if rosto:
-		rosto.definir(RostoExpressivo.Expressao.FELIZ)  # olhos fechados
-	for i in 3:
-		var z := _letreiro(Vector3(-4.4, 1.7, -4.0), 0.0, "z", Constantes.COR_PAPEL, 0.0014 + 0.0007 * i, false)
-		z.font = TemaDaInterface.fonte_marcador()
-		z.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		_roncos.append(z)
-
-
-static func _pose_do_dono(folego: float) -> Dictionary:
-	return {"quadril_pos": Vector3(0, -0.06, 0), "quadril": Vector3(8, 0, 0), "tronco": Vector3(42.0 + folego * 2.5, 0, 0), "cabeca": Vector3(26, 0, 24),
-		"braco_e": Vector3(-88, 0, 26), "antebraco_e": Vector3(-30, 60, 0), "braco_d": Vector3(-88, 0, -26), "antebraco_d": Vector3(-30, -60, 0)}
 
 
 ## TV de tubo em cima de engradados, com um videogame velho genérico e os fios.
@@ -637,6 +649,7 @@ func focar_ponto(nome: String) -> void:
 	_ponto = nome
 	_de_camera = [_pos_camera, _olhar_camera]
 	_tempo_camera = 0.0
+	turma.reparar_em(_pontos[nome]["centro"] if nome != "" else null)
 	if nome == "continuar" and _atuacao:
 		_atuacao.tocar("curta")
 
@@ -680,24 +693,45 @@ func _montar_rua() -> void:
 	chao(Rect2(-30, -22.5, 60, 3.5), 0.0, calcada, calcada.darkened(0.08), 2.0, 1.0, true, MAT_CALCADA)
 	for x in range(-28, 30, 6):
 		faixa(Vector3(x, 0, -14.0), Vector3(x + 3, 0, -14.0), 0.18, Color(0.9, 0.85, 0.5))
-	# Fachada da loja (por fora) com o letreiro grande em neon.
-	bloco(Vector3(0, 4.6, -5.3), Vector3(14, 2.0, 0.3), Color(0.12, 0.12, 0.14), 0.0, Color(0, 0, 0, 0), true, MAT_REBOCO)
-	_neon = _letreiro(Vector3(0, 4.75, -5.47), 180.0, "BODE SKATE SHOP", Constantes.COR_ROSA, 0.0085)
-	_letreiro(Vector3(0, 4.05, -5.47), 180.0, "desde o fim do mundo", Constantes.COR_CIANO, 0.0028)
+	# Fachada da loja (por fora) com o letreiro grande em neon. Com a parede caída, sobra o pedaço da porta.
+	var centro_x := 3.05 if _aberta() else 0.0
+	bloco(Vector3(centro_x, 4.6, -5.3), Vector3(7.9 if _aberta() else 14.0, 2.0, 0.3), Color(0.12, 0.12, 0.14), 0.0, Color(0, 0, 0, 0), true, MAT_REBOCO)
+	_neon = _letreiro(Vector3(centro_x, 4.75, -5.47), 180.0, "BODE SKATE SHOP", Constantes.COR_ROSA, 0.0048 if _aberta() else 0.0085)
+	_letreiro(Vector3(centro_x, 4.05, -5.47), 180.0, "desde o fim do mundo", Constantes.COR_CIANO, 0.0028)
 	for x: float in [-6.6, 6.6]:
 		bloco(Vector3(x, 2.8, -5.3), Vector3(1.0, 5.6, 0.4), Color(0.22, 0.2, 0.22), 0.0, Color(0, 0, 0, 0), true, MAT_TIJOLO)
 	predio(Vector3(-13.5, 0, -1.0), Vector3(12, 9, 8), Color(0.24, 0.22, 0.27), 0.0, 0.15, MAT_TIJOLO)
 	predio(Vector3(13.5, 0, -1.0), Vector3(12, 11, 8), Color(0.27, 0.24, 0.22), 0.0, 0.15, MAT_REBOCO)
-	predio(Vector3(-8, 0, -27), Vector3(16, 14, 8), Color(0.22, 0.2, 0.25), 0.0, 0.2, MAT_TIJOLO)
+	if _aberta():
+		_montar_cidade()
+	else:
+		predio(Vector3(-8, 0, -27), Vector3(16, 14, 8), Color(0.22, 0.2, 0.25), 0.0, 0.2, MAT_TIJOLO)
+		grafite(Vector3(-8, 2.5, -22.95), 0.0, "RIP SKATEPARK", 160)
 	predio(Vector3(10, 0, -27), Vector3(14, 18, 8), Color(0.2, 0.21, 0.24), 0.0, 0.2, MAT_REBOCO)
 	carro(Vector3(-8.0, 0, -12.5), 95.0, Color(0.35, 0.12, 0.1), true)
 	carro(Vector3(9.0, 0, -16.0), -80.0, Color(0.2, 0.3, 0.45), false)
-	lixeira(Vector3(5.2, 0, -6.2))
+	lixeira(Vector3(5.2, 0, -6.2) if estado.indice == 0 else Vector3(-6.9, 0, -6.3))
 	hidrante(Vector3(-5.4, 0, -8.5))
 	for i in 5:
 		saco_de_lixo(Vector3(rng.randf_range(-10, -6.4), 0, rng.randf_range(-7.4, -6.0)))
 	grafite(Vector3(-9.0, 1.7, -5.07), 180.0, "", 90)
-	grafite(Vector3(-8, 2.5, -22.95), 0.0, "RIP SKATEPARK", 160)
+
+
+## Do outro lado da parede caída: casas baixas em ruína e a cidade inteira contra o amanhecer.
+func _montar_cidade() -> void:
+	chao(Rect2(-90, -110, 180, 87.5), -0.02, Color(0.42, 0.38, 0.38), Color(0.38, 0.35, 0.36), 12.0, 1.0, false)
+	for casa: Array in [[Vector3(-16.5, 0, -27), Vector3(7, 4.2, 6), Color(0.5, 0.36, 0.34)], [Vector3(-8.6, 0, -28), Vector3(6, 2.4, 5), Color(0.42, 0.4, 0.46)], [Vector3(-1.4, 0, -27.5), Vector3(4.5, 3.2, 5), Color(0.52, 0.44, 0.34)]]:
+		predio(casa[0], casa[1], casa[2], 0.0, 0.5, MAT_REBOCO, [1.0])
+		for i in 5:
+			bloco((casa[0] as Vector3) + Vector3(-2.2 + i * 1.05, (casa[1] as Vector3).y + 0.2 * (i % 3), 1.2), Vector3(1.0, 0.7 + 0.5 * (i % 2), 2.4), (casa[2] as Color).darkened(0.1), i * 9.0, Color(0, 0, 0, 0), false, MAT_TIJOLO)
+	grafite(Vector3(-16.5, 2.0, -23.9), 0.0, "A RUA É NOSSA", 120)
+	for i in 13:
+		var alto := 8.0 + 13.0 * fposmod(i * 0.618, 1.0)
+		var base := Vector3(-62.0 + i * 6.4, 0, -72.0 - 14.0 * fposmod(i * 0.37, 1.0))
+		var cor := Color(0.4, 0.32, 0.42).lerp(Color(0.62, 0.46, 0.46), fposmod(i * 0.43, 1.0))
+		predio(base, Vector3(5.4, alto, 5.0), cor, 4.0 * (i % 3 - 1), 0.16, MAT_LISO, [1.0])
+		if i % 3 != 1:  # topo mordido
+			bloco(base + Vector3(1.2, alto + 1.0, 0), Vector3(2.4, 2.4, 4.0), cor.darkened(0.08), 0.0, Color(0, 0, 0, 0), false, MAT_LISO)
 
 
 # --- Skatista dentro da loja ---------------------------------------------------------------------------
@@ -714,6 +748,7 @@ func mostrar_personagem(id: String) -> void:
 	_personagem = ModeloHumanoide.criar(dados.aparencia_completa())
 	palco.add_child(_personagem)
 	palco.rotation.y = deg_to_rad(_giro)
+	turma.definir_escolhido(id)
 	_skate = ConstrutorDeSkate.construir(ConstrutorDeSkate.pecas_equipadas())
 	palco.add_child(_skate)
 	_personagem.tocar(dados.animacao_parado)
@@ -732,13 +767,18 @@ func modo_selecao(ativo: bool) -> void:
 		atualizar_numeros()
 
 
+## A câmera já saiu pela porta?
+func la_fora() -> bool:
+	return _mistura_selecao >= 0.55
+
+
 func em_selecao() -> bool:
 	return _selecao
 
 
 # --- Zumbis na rua -----------------------------------------------------------------------------------
 func _criar_zumbis() -> void:
-	var tipos := ["comum", "comum", "tanque", "corredor", "cuspidor"]
+	var tipos := (["comum", "comum", "tanque", "corredor", "cuspidor", "comum", "corredor"] as Array).slice(0, estado.zumbis)
 	for i in tipos.size():
 		var dados := BancoDeDados.inimigo(StringName(tipos[i]))
 		if dados == null:
@@ -746,7 +786,7 @@ func _criar_zumbis() -> void:
 		var zumbi := ModeloHumanoide.criar(AparenciaDeZumbis.gerar(dados, false, i))
 		add_child(zumbi)
 		var z := -12.0 - (i % 3) * 2.2
-		var x := -22.0 + i * 9.0
+		var x := -22.0 + fmod(i * 9.0, 44.0)
 		var sentido := 1.0 if i % 2 == 0 else -1.0
 		zumbi.position = Vector3(x, 0, z)
 		zumbi.rotation.y = atan2(sentido, 0.0)
@@ -766,18 +806,18 @@ func _process(delta: float) -> void:
 			raiz.position.x = -26.0
 		elif raiz.position.x < -26.0:
 			raiz.position.x = 26.0
-	# Tubo fluorescente que falha e o neon da fachada tremendo.
-	var falha := not Configuracoes.reduzir_efeitos and (sin(_tempo * 23.0) > 0.92 or fmod(_tempo, 7.3) < 0.12)
+	# Lá fora (na escolha do skatista) a turma já está na calçada.
+	_suporte.visible = not la_fora()
+	turma.visible = not la_fora()
+	# Tubo fluorescente que falha e o neon da fachada tremendo. Com o trem passando, todos piscam.
+	var calmo := Configuracoes.reduzir_efeitos
+	var falha := not calmo and (sin(_tempo * 23.0) > 0.92 or fmod(_tempo, 7.3) < 0.12)
+	_camera.h_offset = 0.0 if calmo else sin(_tempo * 61.0) * 0.012 * mudancas.trem
+	_camera.v_offset = 0.0 if calmo else cos(_tempo * 73.0) * 0.016 * mudancas.trem
 	(_tubos[1][0] as MeshInstance3D).visible = not falha
 	(_tubos[1][1] as OmniLight3D).visible = not falha
-	_neon.modulate.a = 0.85 + 0.15 * sin(_tempo * 31.0) * sin(_tempo * 3.1)
-	# O dono respira e ronca.
-	_dono.aplicar(_pose_do_dono(sin(_tempo * 1.4)), 6.0, delta)
-	for i in _roncos.size():
-		var f := fmod(_tempo * 0.28 + i / 3.0, 1.0)
-		_roncos[i].position = Vector3(-4.42 + f * 0.35 + sin(f * 7.0) * 0.05, 1.5 + f * 0.8, -4.0)
-		_roncos[i].modulate.a = sin(f * PI) * 0.8
-		_roncos[i].outline_modulate.a = 0.0
+	var apaga := not calmo and estado.falha_do_letreiro > 0.0 and fmod(_tempo, 3.7) < estado.falha_do_letreiro and sin(_tempo * 57.0) > -0.3
+	_neon.modulate.a = 0.12 if apaga else 0.85 + 0.15 * sin(_tempo * 31.0) * sin(_tempo * 3.1)
 
 
 ## Movimento do objeto escolhido (`f` = 0 a 1).
@@ -818,6 +858,8 @@ func _atualizar_pontos(delta: float) -> void:
 	# O resto da loja escurece.
 	_escuro = move_toward(_escuro, 1.0 if foco != "" else 0.0, delta * 4.0)
 	var luz := 1.0 - ESCURECER * _escuro
+	if mudancas.trem > 0.0 and not Configuracoes.reduzir_efeitos:
+		luz *= 1.0 - 0.55 * mudancas.trem * float(sin(_tempo * 38.0) * sin(_tempo * 13.0) > 0.1)
 	for par: Array in _luzes_da_loja:
 		(par[0] as Light3D).light_energy = float(par[1]) * luz
 	if _clima and _clima.ambiente:

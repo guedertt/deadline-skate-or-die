@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosDaLoja" format=3]
+
+[ext_resource type="Script" path="res://scripts/interfaces/loja/dados_da_loja.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"glub_park"
+indice = 4
+fase = &"glub_park"
+hora = 0.85
+zumbis = 6
+estrago_do_cartaz = 2
+dono = "cochila"
+falha_do_letreiro = 0.35
+tinta_do_ceu = Color(0.1, 0.24, 0.1, 0.18)
+espera_do_trem = 40.0
+espera_da_sirene = 0.0
+novidade = Vector3(0.0, 3.2, -1.6)

@@ -110,8 +110,11 @@ com o Bode. Depois da primeira morte ou vitória, o JOGAR passa a abrir a seleç
    skatista. **A/D** ou o mouse escolhem um objeto de cada vez: parede de shapes (Garagem), o seu
    skatista (Continuar, só com corrida salva), porta de vidro (Jogar), cortiça (Conquistas), TV em
    engradados (Configurações), fliperama com o ranking (Recordes) e bancada (Oficina). O escolhido ganha
-   um foco de luz, se mexe e mostra o nome numa plaquinha de madeira; o resto escurece. No balcão o dono
-   cochila. Enter entra; **Esc** abre um menu de zine (Configurações, Controles, Cutscenes, Sair).
+   um foco de luz, se mexe e mostra o nome numa plaquinha de madeira; o resto escurece. Enter
+   entra; **Esc** abre um menu de zine (Configurações, Controles, Cutscenes, Sair).
+   **A loja muda para sempre a cada fase vencida** (7 estados: tábuas na porta, caixas de pizza, bancos do metrô,
+   boias e palco, máscaras de gás e, no fim, a parede caída com a cidade amanhecendo) e a rua acompanha. Os
+   skatistas liberados que não são o escolhido moram ali, cada um na sua, junto com o dono, o Seu Zé.
 3. **Seleção de skatista**: os 5 lado a lado na calçada, com o nome pichado no chão. O escolhido dá um
    passo à frente dentro de um círculo de spray e faz uma graça curta só dele; ao confirmar, faz a
    completa antes de a cena trocar. Bloqueado é silhueta e "???". A ficha é uma folha pregada num tapume

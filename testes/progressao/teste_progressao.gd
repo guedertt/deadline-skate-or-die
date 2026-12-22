@@ -178,6 +178,7 @@ func teste_migracao_do_glub_park() -> void:
 	verificar(not antes["corrida_salva"]["nos_concluidos"].has("glub_park"), "Quem não passou do Metrô ainda joga o parque")
 	verificar_igual(antes["estatisticas"]["maior_fase"], 2, "Maior fase igual antes do parque")
 	verificar_igual(antes["fases_vencidas"], ["pista_velha"], "Fases vencidas saem das estrelas")
+	verificar_igual(DadosDaLoja.das_fases(antes["fases_vencidas"]).indice, 1, "A loja de um salvamento antigo já começa no estado certo")
 	# Na Usina.
 	var usina := {"versao": 5, "estatisticas": {"maior_fase": 4}, "estrelas": {},
 		"corrida_salva": {"indice_fase": 3, "no_do_mapa": "usina", "nos_concluidos": ["pista_velha", "pizzaria", "metro"],
