@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="DadosDoGolpe" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/dados_do_golpe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tijolada"
+nome = "Tijolada"
+descricao = "↓ ↓ SOCO: exclusivo do Tijolo. Soca o chão e a onda derruba quem estiver em volta."
+sequencia = PackedStringArray("B", "B", "S")
+dano = 3.0
+alcance = 3.6
+em_area = true
+repulsao = 12.0
+lancamento = 1.0
+atordoamento = 1.0
+impulso = 0.0
+duracao = 0.8
+momento_impacto = 0.5
+clipe = &"golpe_amplo"
+velocidade_clipe = 1.6
+pose = ""
+com_shape = false
+classe = 4
+pontos = 400
+inicial = false
+personagem = &"tijolo"

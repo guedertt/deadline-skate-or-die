@@ -1,0 +1,23 @@
+# Arquivos gerados pelo Godot 4
+.godot/
+.import/
+*.translation
+
+# Exportações
+exportacoes/
+executavel/
+*.exe
+*.pck
+*.zip
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python (ferramentas)
+__pycache__/
+*.pyc
+
+# Capturas da QA visual (ferramentas/qa/foto_jogo.sh)
+fotos_qa/

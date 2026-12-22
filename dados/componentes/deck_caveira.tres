@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_caveira"
+nome = "Caveira Punk"
+descricao = "Leve e responsivo. Manobras saem mais rápido."
+tipo = "deck"
+preco = 120
+estrelas_necessarias = 0
+atributos = {"manuseio": 0.08}
+cor_primaria = Color(0.12, 0.12, 0.12, 1.0)
+cor_secundaria = Color(0.92, 0.9, 0.85, 1.0)
+estampa = "caveira"
+formato = "popsicle"
+brilho = false
+inicial = false

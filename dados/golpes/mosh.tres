@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="DadosDoGolpe" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/dados_do_golpe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mosh"
+nome = "Mosh"
+descricao = "↑ ↓ CHUTE: exclusivo da Marrom. Pula na roda e cai com tudo: todo mundo em volta fica tonto."
+sequencia = PackedStringArray("C", "B", "K")
+dano = 2.2
+alcance = 3.4
+em_area = true
+repulsao = 9.0
+lancamento = 2.5
+atordoamento = 1.3
+impulso = 3.0
+duracao = 0.75
+momento_impacto = 0.55
+clipe = &"salto_aterrissar"
+velocidade_clipe = 1.7
+pose = ""
+com_shape = false
+classe = 4
+pontos = 400
+inicial = false
+personagem = &"marrom"

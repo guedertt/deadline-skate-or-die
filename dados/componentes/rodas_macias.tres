@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rodas_macias"
+nome = "Rodas Macias 60mm"
+descricao = "Grudam no chão: curvas firmes e boa arrancada."
+tipo = "rodas"
+preco = 140
+estrelas_necessarias = 0
+atributos = {"aderencia": 0.25, "aceleracao": 0.1, "velocidade_maxima": -0.03}
+cor_primaria = Color(0.95, 0.45, 0.2, 1.0)
+cor_secundaria = Color(0.5, 0.5, 0.5, 1.0)
+estampa = "lisa"
+formato = ""
+brilho = false
+inicial = false

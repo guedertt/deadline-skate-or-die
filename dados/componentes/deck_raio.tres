@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_raio"
+nome = "Descarga"
+descricao = "Shape agressivo: manobras muito rápidas e mais críticos, porém menos estável."
+tipo = "deck"
+preco = 400
+estrelas_necessarias = 5
+atributos = {"manuseio": 0.18, "estabilidade": -0.03, "chance_critico": 0.03}
+cor_primaria = Color(0.1, 0.12, 0.25, 1.0)
+cor_secundaria = Color(0.35, 0.8, 1.0, 1.0)
+estampa = "raio"
+formato = "popsicle"
+brilho = true
+inicial = false

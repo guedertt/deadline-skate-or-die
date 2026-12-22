@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rol_suicida"
+nome = "Rolamentos Suicidas"
+descricao = "Sem blindagem, sem freio, sem medo."
+tipo = "rolamentos"
+preco = 450
+estrelas_necessarias = 6
+atributos = {"aceleracao": 0.25, "velocidade_maxima": 0.1, "estabilidade": -0.05}
+cor_primaria = Color(0.8, 0.1, 0.1, 1.0)
+cor_secundaria = Color(0.3, 0.3, 0.3, 1.0)
+estampa = "lisa"
+formato = ""
+brilho = true
+inicial = false

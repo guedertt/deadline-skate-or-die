@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoriaPermanente" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria_permanente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sucateiro"
+nome = "Sucateiro"
+descricao = "Ganha mais latinhas em todas as corridas."
+tipo = 0
+nivel_maximo = 5
+custo_base = 90
+custo_incremento = 60
+efeitos = {"mult_latinhas": 0.1}
+estrelas_necessarias = 0
+alvo_id = &""
+icone = "⚙"

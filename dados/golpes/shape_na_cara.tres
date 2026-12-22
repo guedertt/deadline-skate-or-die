@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DadosDoGolpe" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/dados_do_golpe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"shape_na_cara"
+nome = "Shape na Cara"
+descricao = "SHAPE: tira o skate das costas e acerta de lado."
+sequencia = PackedStringArray("X")
+dano = 2.2
+alcance = 3.0
+em_area = false
+repulsao = 10.0
+lancamento = 0.0
+atordoamento = 0.5
+impulso = 1.0
+duracao = 0.62
+momento_impacto = 0.45
+clipe = &"golpe_amplo"
+velocidade_clipe = 1.35
+pose = ""
+com_shape = true
+classe = 3
+pontos = 220
+inicial = false

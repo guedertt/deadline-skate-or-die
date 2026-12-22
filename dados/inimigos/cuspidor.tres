@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DadosDoInimigo" format=3]
+
+[ext_resource type="Script" path="res://scripts/inimigos/dados_do_inimigo.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cuspidor"
+nome = "Cuspidor"
+comportamento = 4
+vida = 32.0
+velocidade = 2.7
+dano = 10.0
+alcance_ataque = 15.0
+tempo_preparo = 0.7
+intervalo_ataque = 2.6
+alcance_projetil = 18.0
+velocidade_projetil = 13.0
+xp = 3
+chance_latinha = 0.12
+pontos = 150
+escala = 1.05
+raio_colisao = 0.4
+cor_pele = Color(0.5, 0.45, 0.55, 1.0)
+cor_roupa = Color(0.25, 0.35, 0.25, 1.0)
+cor_detalhe = Color(0.6, 0.95, 0.2, 1.0)
+descricao = "Mantém distância e cospe ácido. Não fique parado."

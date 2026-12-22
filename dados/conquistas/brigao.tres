@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"brigao"
+nome = "Brigão"
+descricao = "Abata 20 zumbis lutando a pé."
+estatistica = "abates_a_pe"
+meta = 20.0
+icone = "dice_sword"
+recompensas = PackedStringArray("golpe:gancho")
+ordem = 7

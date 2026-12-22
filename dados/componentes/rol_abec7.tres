@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rol_abec7"
+nome = "Rolamentos ABEC 7"
+descricao = "Arrancada melhor e perdem menos velocidade."
+tipo = "rolamentos"
+preco = 130
+estrelas_necessarias = 0
+atributos = {"aceleracao": 0.12, "eficiencia": 0.1}
+cor_primaria = Color(0.7, 0.7, 0.75, 1.0)
+cor_secundaria = Color(0.3, 0.3, 0.3, 1.0)
+estampa = "lisa"
+formato = ""
+brilho = false
+inicial = false

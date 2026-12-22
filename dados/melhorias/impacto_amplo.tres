@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoria" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"impacto_amplo"
+nome = "Impacto Amplo"
+descricao = "As ondas de impacto das manobras alcançam mais longe."
+categoria = 1
+raridade = 1
+nivel_maximo = 5
+efeitos = {"raio_impacto_mult": 0.1}
+habilidade = ""
+icone = "◉"
+peso = 1.0

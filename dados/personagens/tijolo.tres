@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DadosDoPersonagem" format=3]
+
+[ext_resource type="Script" path="res://scripts/jogador/dados_do_personagem.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tijolo"
+nome = "Tijolo"
+estilo = "o parede"
+inicial = false
+preco = 1500
+conquista = &"cacador_de_chefes"
+descricao = "Grandão e teimoso. Mais lento, mas aguenta tudo, bate com força e abre espaço no braço."
+atributos = {"vida_maxima": 40.0, "reducao_dano": 0.1, "velocidade_maxima": -0.08, "raio_impacto_mult": 0.15, "dano_a_pe": 0.15}
+cor_destaque = Color(0.95, 0.85, 0.2, 1.0)
+animacao_parado = &"parado_bracos_cruzados"
+animacao_andar = &"andar_formal"
+animacao_correr = &"correr"
+animacao_comemorar = &"comemorar"
+ajuste_postura = {"tronco": Vector3(6.0, 0.0, 0.0), "perna_e": Vector3(-6.0, 0.0, 4.0), "perna_d": Vector3(-6.0, 0.0, -4.0)}
+aparencia = {"corpo": "masculino", "cabelo": "", "barba": true, "pele": Color(0.45, 0.3, 0.22, 1.0), "camisa": Color(0.75, 0.35, 0.12, 1.0), "tipo_manga": 1, "estampa_camisa": 6, "detalhe": Color(0.95, 0.85, 0.2, 1.0), "detalhe2": Color(0.12, 0.1, 0.1, 1.0), "calca": Color(0.22, 0.28, 0.4, 1.0), "estampa_calca": 1, "tenis": Color(0.75, 0.1, 0.1, 1.0), "acessorios": PackedStringArray("bandana", "munhequeira_e", "munhequeira_d"), "escala": 1.1}
+passiva = &"muralha"
+nome_passiva = "Muralha"
+descricao_passiva = "A pé leva 30% menos dano, e quem bate nele é empurrado para trás."
+exclusivo = &"tijolada"
+poder = &"poder_chuva_de_tijolos"

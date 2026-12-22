@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosDoComboEspecial" format=3]
+
+[ext_resource type="Script" path="res://scripts/manobras/dados_do_combo_especial.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sexta_feira_13"
+nome = "Sexta-Feira 13"
+descricao = "Treze manobras no mesmo combo. Azar dos zumbis."
+sequencia = PackedStringArray()
+contagem_minima = 13
+multiplicador_dano = 3.0
+bonus_pontos = 6666
+raio_extra = 4.0
+cor = Color(0.9, 0.1, 0.15, 1.0)
+efeito = "explosao"

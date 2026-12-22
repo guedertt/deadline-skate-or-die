@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DadosDoPersonagem" format=3]
+
+[ext_resource type="Script" path="res://scripts/jogador/dados_do_personagem.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"marrom"
+nome = "Marrom"
+estilo = "a punk"
+inicial = false
+preco = 2000
+conquista = &"brigona"
+descricao = "Toda tatuada, criada no hardcore e na rua. No braço ela é a melhor: socos e chutes doem muito mais."
+atributos = {"dano_a_pe": 0.35, "chance_critico": 0.08, "mult_dano": 0.05, "vida_maxima": 10.0}
+cor_destaque = Color(0.85, 0.1, 0.15, 1.0)
+animacao_parado = &"guarda_arma"
+animacao_andar = &"andar"
+animacao_correr = &"correr"
+animacao_comemorar = &"negar"
+ajuste_postura = {"tronco": Vector3(10.0, 0.0, 0.0), "braco_e": Vector3(0.0, 0.0, 10.0), "braco_d": Vector3(0.0, 0.0, -10.0)}
+aparencia = {"corpo": "feminino", "cabelo": "Hair_BuzzedFemale", "cor_cabelo": Color(0.2, 0.75, 0.3, 1.0), "pele": Color(0.86, 0.7, 0.6, 1.0), "tatuagem": 1.0, "camisa": Color(0.08, 0.08, 0.09, 1.0), "tipo_manga": 1, "estampa_camisa": 2, "detalhe": Color(0.85, 0.1, 0.15, 1.0), "detalhe2": Color(0.9, 0.9, 0.9, 1.0), "calca": Color(0.1, 0.1, 0.12, 1.0), "estampa_calca": 1, "tenis": Color(0.12, 0.1, 0.1, 1.0), "altura_tenis": 0.3, "sola": Color(0.3, 0.3, 0.3, 1.0), "acessorios": PackedStringArray("moicano", "corrente", "spikes"), "escala": 0.97}
+passiva = &"pogo"
+nome_passiva = "Pogo"
+descricao_passiva = "Golpes a pé em sequência batem cada vez mais forte: +10% por acerto, até +60%."
+exclusivo = &"mosh"
+poder = &"poder_microfonia"

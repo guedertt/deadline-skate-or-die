@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"obra_embargada"
+nome = "Obra Embargada"
+descricao = "Conclua 10 fases com o Tijolo. Libera o Shape de Alvenaria Dourado."
+estatistica = "fases_concluidas_tijolo"
+meta = 10.0
+icone = "crown_b"
+recompensas = PackedStringArray("peca:deck_alvenaria_ouro")
+ordem = 49

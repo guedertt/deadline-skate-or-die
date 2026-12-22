@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosDaManobra" format=3]
+
+[ext_resource type="Script" path="res://scripts/manobras/dados_da_manobra.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"apocalipse_900"
+nome = "900 do Apocalipse"
+descricao = "Duas voltas e meia no ar. Só para quem tem rampa grande e coragem."
+classe = 5
+tipo = 1
+sequencia = PackedStringArray("E", "D", "E", "D", "G")
+janela_entrada = 0.38
+tempo_maximo = 2.0
+duracao = 0.95
+pontos = 2500
+multiplicador_dano = 1.15
+rotacao_prancha = Vector3(0.0, 360.0, 0.0)
+rotacao_corpo = 900.0
+pose = ""
+som = "manobra"
+desbloqueada_inicialmente = false

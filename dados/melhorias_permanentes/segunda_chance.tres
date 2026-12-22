@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoriaPermanente" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria_permanente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"segunda_chance"
+nome = "Segunda Chance"
+descricao = "Uma vez por corrida, levanta do chão com metade da vida ao morrer."
+tipo = 0
+nivel_maximo = 1
+custo_base = 500
+custo_incremento = 0
+efeitos = {"segunda_chance": 1.0}
+estrelas_necessarias = 5
+alvo_id = &""
+icone = "✚"

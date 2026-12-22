@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoriaPermanente" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria_permanente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"treino_de_rua"
+nome = "Treino de Rua"
+descricao = "Anos de treino: todas as manobras causam mais dano."
+tipo = 0
+nivel_maximo = 5
+custo_base = 80
+custo_incremento = 60
+efeitos = {"mult_dano": 0.05}
+estrelas_necessarias = 0
+alvo_id = &""
+icone = "✖"

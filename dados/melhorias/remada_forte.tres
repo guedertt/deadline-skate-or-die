@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoria" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"remada_forte"
+nome = "Remada Forte"
+descricao = "Cada remada empurra muito mais."
+categoria = 0
+raridade = 1
+nivel_maximo = 5
+efeitos = {"aceleracao": 0.15}
+habilidade = ""
+icone = "⇑"
+peso = 1.0

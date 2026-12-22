@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosDoComboEspecial" format=3]
+
+[ext_resource type="Script" path="res://scripts/manobras/dados_do_combo_especial.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"trindade_do_asfalto"
+nome = "Trindade do Asfalto"
+descricao = "Kickflip, heelflip e 360 flip: a santíssima trindade do street."
+sequencia = PackedStringArray("kickflip", "heelflip", "tre_flip")
+contagem_minima = 0
+multiplicador_dano = 2.2
+bonus_pontos = 2000
+raio_extra = 3.0
+cor = Color(1.0, 0.8, 0.2, 1.0)
+efeito = "explosao"

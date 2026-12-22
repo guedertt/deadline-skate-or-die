@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"trucks_titanio"
+nome = "Trucks de Titânio"
+descricao = "O melhor dos dois mundos."
+tipo = "trucks"
+preco = 420
+estrelas_necessarias = 6
+atributos = {"curva": 0.2, "estabilidade": 0.05}
+cor_primaria = Color(0.55, 0.75, 0.85, 1.0)
+cor_secundaria = Color(0.2, 0.25, 0.3, 1.0)
+estampa = "lisa"
+formato = ""
+brilho = true
+inicial = false

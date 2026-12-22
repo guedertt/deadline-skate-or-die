@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"primeiro_sangue"
+nome = "Primeiro Sangue"
+descricao = "Abata 50 zumbis."
+estatistica = "abates"
+meta = 50.0
+icone = "skull"
+recompensas = PackedStringArray("manobra:kickflip", "manobra:shove_it")
+ordem = 0

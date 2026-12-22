@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DadosDoGolpe" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/dados_do_golpe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"giratorio"
+nome = "Chute Giratório"
+descricao = "← → CHUTE: giro completo que varre tudo em volta."
+sequencia = PackedStringArray("E", "D", "K")
+dano = 2.4
+alcance = 3.1
+em_area = true
+repulsao = 11.0
+lancamento = 0.0
+atordoamento = 0.2
+impulso = 0.0
+duracao = 0.62
+momento_impacto = 0.5
+clipe = &""
+velocidade_clipe = 1.0
+pose = "giratorio"
+com_shape = false
+classe = 3
+pontos = 260
+inicial = false

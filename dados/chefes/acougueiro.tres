@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DadosDoChefe" format=3]
+
+[ext_resource type="Script" path="res://scripts/chefes/dados_do_chefe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"acougueiro"
+modelo = "acougueiro"
+nome = "O Açougueiro"
+titulo = "Minichefe"
+eh_mini = true
+vida = 700.0
+velocidade = 3.4
+dano_contato = 12.0
+dano_ataques = 22.0
+escala = 1.9
+raio_colisao = 0.9
+ataques = PackedStringArray("investida", "giro_cutelo")
+ataques_fase2 = PackedStringArray()
+intervalo_entre_ataques = 2.4
+invocacao = &"comum"
+xp = 25
+latinhas = 15
+pontos = 1500
+cor_principal = Color(0.6, 0.52, 0.45, 1.0)
+cor_secundaria = Color(0.78, 0.74, 0.66, 1.0)
+cor_detalhe = Color(0.6, 0.05, 0.05, 1.0)
+descricao = "Ainda usa o avental do mercadinho. E o cutelo."

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mao_pesada"
+nome = "Mão Pesada"
+descricao = "Acerte 20 golpes a pé."
+estatistica = "golpes_a_pe"
+meta = 20.0
+icone = "hand"
+recompensas = PackedStringArray("golpe:direto")
+ordem = 1

@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://recursos/shaders/ps1.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/resolucao_snap = 240.0
+shader_parameter/intensidade_grao = 0.03
+shader_parameter/escala_grao = 6.0
+shader_parameter/usar_textura = false
+shader_parameter/emissao = 0.0

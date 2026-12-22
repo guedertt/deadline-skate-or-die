@@ -1,0 +1,54 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/jogador/controlador_do_jogador.gd" id="1"]
+
+[ext_resource type="Script" path="res://scripts/jogador/movimentacao.gd" id="2"]
+
+[ext_resource type="Script" path="res://scripts/jogador/controlador_do_skate.gd" id="3"]
+
+[ext_resource type="Script" path="res://scripts/manobras/sistema_de_manobras.gd" id="4"]
+
+[ext_resource type="Script" path="res://scripts/manobras/sistema_de_combos.gd" id="5"]
+
+[ext_resource type="Script" path="res://scripts/combate/sistema_de_combate.gd" id="6"]
+
+[ext_resource type="Script" path="res://scripts/combate/habilidades_especiais.gd" id="7"]
+
+[ext_resource type="Script" path="res://scripts/jogador/animacoes_do_jogador.gd" id="8"]
+
+[ext_resource type="Script" path="res://scripts/jogador/camera_do_jogador.gd" id="9"]
+
+[sub_resource type="CapsuleShape3D" id="capsula"]
+radius = 0.32
+height = 1.7
+
+[node name="Jogador" type="CharacterBody3D"]
+script = ExtResource("1")
+
+[node name="Colisao" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("capsula")
+
+[node name="Movimentacao" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="ControladorDoSkate" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="SistemaDeManobras" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="SistemaDeCombos" type="Node" parent="."]
+script = ExtResource("5")
+
+[node name="SistemaDeCombate" type="Node" parent="."]
+script = ExtResource("6")
+
+[node name="HabilidadesEspeciais" type="Node" parent="."]
+script = ExtResource("7")
+
+[node name="AnimacoesDoJogador" type="Node" parent="."]
+script = ExtResource("8")
+
+[node name="CameraDoJogador" type="Node3D" parent="."]
+script = ExtResource("9")

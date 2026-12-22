@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"abatedor"
+nome = "Abatedor"
+descricao = "Abata 150 zumbis."
+estatistica = "abates"
+meta = 150.0
+icone = "dice_skull"
+recompensas = PackedStringArray("manobra:heelflip", "manobra:pop_shove_it")
+ordem = 4

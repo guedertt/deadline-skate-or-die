@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoriaPermanente" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria_permanente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"bolso_magnetico"
+nome = "Bolso Magnético"
+descricao = "Raio de coleta inicial maior."
+tipo = 0
+nivel_maximo = 3
+custo_base = 60
+custo_incremento = 40
+efeitos = {"raio_coleta": 0.12}
+estrelas_necessarias = 0
+alvo_id = &""
+icone = "⊃"

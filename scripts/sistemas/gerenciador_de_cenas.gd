@@ -1,0 +1,105 @@
+extends Node
+## Autoload "Cenas": troca de cenas com transição em fade e atalhos do fluxo do jogo
+## (menu → corrida → próxima fase → fim de jogo).
+
+var _camada: CanvasLayer
+var _cortina: ColorRect
+var _trocando := false
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_camada = CanvasLayer.new()
+	_camada.layer = 100
+	add_child(_camada)
+	_cortina = ColorRect.new()
+	_cortina.color = Color(0.02, 0.01, 0.03, 0.0)
+	_cortina.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_cortina.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_camada.add_child(_cortina)
+	# Fechar a janela passa pelo mesmo caminho do botão SAIR (salva e solta o áudio antes).
+	get_tree().auto_accept_quit = false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		sair_do_jogo()
+
+
+## Encerra o jogo de forma limpa: grava progresso e configurações e libera o áudio.
+func sair_do_jogo() -> void:
+	Salvamento.salvar()
+	Configuracoes.salvar()
+	Audio.liberar_tudo()
+	await get_tree().create_timer(0.15, true, false, true).timeout
+	get_tree().quit()
+
+
+func trocar_para(caminho: String, duracao: float = 0.35) -> void:
+	if _trocando:
+		return
+	_trocando = true
+	_cortina.mouse_filter = Control.MOUSE_FILTER_STOP
+	var entrada := create_tween()
+	entrada.tween_property(_cortina, "color:a", 1.0, duracao)
+	await entrada.finished
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	Audio.parar_todos_os_loops()
+	Audio.parar_ambiente()
+	Audio.abafar(false, 0.0)
+	var erro := get_tree().change_scene_to_file(caminho)
+	if erro != OK:
+		push_error("Falha ao carregar a cena %s (%s)." % [caminho, error_string(erro)])
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var saida := create_tween()
+	saida.tween_property(_cortina, "color:a", 0.0, duracao)
+	await saida.finished
+	_cortina.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_trocando = false
+
+
+func esta_trocando() -> bool:
+	return _trocando
+
+
+# --- Atalhos do fluxo ---------------------------------------------------------------
+func ir_para_menu() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	trocar_para(Constantes.CENA_MENU_PRINCIPAL)
+
+
+func ir_para_garagem() -> void:
+	trocar_para(Constantes.CENA_GARAGEM)
+
+
+## Nova corrida: começa no mapa-múndi, em frente à Pista Velha.
+func iniciar_nova_corrida(personagem: String) -> void:
+	Corrida.nova_corrida(personagem)
+	Corrida.salvar_checkpoint()
+	trocar_para(Constantes.CENA_MAPA)
+
+
+## "Continuar": a corrida salva volta para o mapa, no nó em que o skatista parou.
+func continuar_corrida() -> bool:
+	if not Corrida.restaurar(Salvamento.corrida_salva()):
+		return false
+	trocar_para(Constantes.CENA_MAPA)
+	return true
+
+
+func ir_para_mapa() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Corrida.salvar_checkpoint()
+	trocar_para(Constantes.CENA_MAPA)
+
+
+## Entra numa fase ou pista bônus do mapa.
+func entrar_no_do_mapa(id: String) -> void:
+	Corrida.entrar_no(id)
+	trocar_para(Constantes.CENA_JOGO)
+
+
+func reiniciar_corrida() -> void:
+	iniciar_nova_corrida(Corrida.personagem_id)

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"entrega_no_prazo"
+nome = "Entrega no Prazo"
+descricao = "Pegue 1.500 latinhas com o Corre. Libera o Shape da Entrega."
+estatistica = "latinhas_corre"
+meta = 1500.0
+icone = "pouch"
+recompensas = PackedStringArray("peca:deck_entrega")
+ordem = 42

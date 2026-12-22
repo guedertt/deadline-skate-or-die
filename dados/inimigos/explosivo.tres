@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosDoInimigo" format=3]
+
+[ext_resource type="Script" path="res://scripts/inimigos/dados_do_inimigo.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"explosivo"
+nome = "Bombado"
+comportamento = 3
+vida = 30.0
+velocidade = 3.2
+dano = 32.0
+alcance_ataque = 2.2
+tempo_preparo = 0.9
+intervalo_ataque = 1.0
+raio_explosao = 4.2
+xp = 2
+chance_latinha = 0.1
+pontos = 120
+escala = 1.1
+raio_colisao = 0.5
+cor_pele = Color(0.55, 0.6, 0.3, 1.0)
+cor_roupa = Color(0.4, 0.35, 0.2, 1.0)
+cor_detalhe = Color(0.9, 1.0, 0.2, 1.0)
+descricao = "Inchado de gás tóxico. Explode perto de você — e também ao morrer. Use isso a seu favor."

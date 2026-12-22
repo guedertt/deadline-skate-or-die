@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"terremoto"
+nome = "Terremoto"
+descricao = "Abata 250 zumbis lutando a pé."
+estatistica = "abates_a_pe"
+meta = 250.0
+icone = "campfire"
+recompensas = PackedStringArray("golpe:pisao")
+ordem = 22

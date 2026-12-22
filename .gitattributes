@@ -1,0 +1,17 @@
+# Godot usa LF; mantém igual em qualquer sistema.
+* text=auto eol=lf
+
+# Binários
+*.png binary
+*.jpg binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.ttf binary
+*.otf binary
+*.glb binary
+*.fbx binary
+*.res binary
+*.scn binary
+*.exe binary
+*.pck binary

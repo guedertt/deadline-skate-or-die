@@ -1,0 +1,106 @@
+class_name CameraDoJogador
+extends Node3D
+## Câmera em terceira pessoa: órbita com o mouse (ou analógico direito), acompanhamento
+## suave, colisão com o cenário (SpringArm3D), seguimento automático opcional em alta
+## velocidade, FOV dinâmico pela velocidade e tremor baseado em "trauma".
+
+const DISTANCIA := 6.2
+const DISTANCIA_CHEFE := 8.5
+const ALTURA := 1.7
+const INCLINACAO_MIN := -65.0
+const INCLINACAO_MAX := 28.0
+
+var jogador: Jogador
+var camera: Camera3D
+var _pivo_inclinacao: Node3D
+var _braco: SpringArm3D
+var _yaw := 0.0
+var _inclinacao := deg_to_rad(-16.0)
+var _trauma := 0.0
+var _ruido := FastNoiseLite.new()
+var _tempo := 0.0
+var _tempo_sem_mouse := 10.0
+var _distancia_alvo := DISTANCIA
+
+
+func _ready() -> void:
+	jogador = get_parent() as Jogador
+	top_level = true
+	_pivo_inclinacao = Node3D.new()
+	_pivo_inclinacao.name = "PivoInclinacao"
+	add_child(_pivo_inclinacao)
+	_braco = SpringArm3D.new()
+	_braco.name = "Braco"
+	_braco.spring_length = DISTANCIA
+	_braco.collision_mask = Constantes.CAMADA_MUNDO
+	_braco.margin = 0.25
+	var esfera := SphereShape3D.new()
+	esfera.radius = 0.3
+	_braco.shape = esfera
+	_pivo_inclinacao.add_child(_braco)
+	camera = Camera3D.new()
+	camera.name = "Camera"
+	camera.fov = 72.0
+	camera.near = 0.08
+	camera.far = 260.0
+	_braco.add_child(camera)
+	camera.current = true
+	_ruido.seed = randi()
+	_ruido.frequency = 2.0
+	if jogador:
+		_braco.add_excluded_object(jogador.get_rid())
+		_yaw = jogador.rumo + PI
+		global_position = jogador.global_position + Vector3(0, ALTURA, 0)
+	Eventos.tremer_camera.connect(adicionar_trauma)
+	Eventos.chefe_surgiu.connect(func(_c, _d): _distancia_alvo = DISTANCIA_CHEFE)
+	Eventos.chefe_derrotado.connect(func(_d): _distancia_alvo = DISTANCIA)
+
+
+func yaw() -> float:
+	return _yaw
+
+
+func _unhandled_input(evento: InputEvent) -> void:
+	if evento is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var sensibilidade := Configuracoes.sensibilidade_mouse * 0.0024
+		_yaw -= evento.relative.x * sensibilidade
+		var sinal := -1.0 if Configuracoes.inverter_y else 1.0
+		_inclinacao -= evento.relative.y * sensibilidade * sinal
+		_inclinacao = clampf(_inclinacao, deg_to_rad(INCLINACAO_MIN), deg_to_rad(INCLINACAO_MAX))
+		_tempo_sem_mouse = 0.0
+
+
+func _process(delta: float) -> void:
+	if jogador == null:
+		return
+	_tempo += delta
+	_tempo_sem_mouse += delta
+	var analogico := Input.get_vector("camera_esquerda", "camera_direita", "camera_cima", "camera_baixo")
+	if analogico.length() > 0.1:
+		_yaw -= analogico.x * 2.8 * Configuracoes.sensibilidade_mouse * delta
+		_inclinacao = clampf(_inclinacao - analogico.y * 1.8 * delta, deg_to_rad(INCLINACAO_MIN), deg_to_rad(INCLINACAO_MAX))
+		_tempo_sem_mouse = 0.0
+	var velocidade := jogador.velocidade_horizontal()
+	if Configuracoes.camera_automatica and jogador.no_skate and _tempo_sem_mouse > 1.3 and velocidade > 5.0:
+		var direcao := FuncoesAuxiliares.rumo_da_direcao(Vector3(jogador.velocity.x, 0, jogador.velocity.z))
+		_yaw = lerp_angle(_yaw, direcao + PI, 1.0 - exp(-1.4 * delta))
+	var alvo := jogador.global_position + Vector3(0, ALTURA, 0)
+	var posicao := global_position
+	posicao.x = lerpf(posicao.x, alvo.x, 1.0 - exp(-16.0 * delta))
+	posicao.z = lerpf(posicao.z, alvo.z, 1.0 - exp(-16.0 * delta))
+	posicao.y = lerpf(posicao.y, alvo.y, 1.0 - exp(-9.0 * delta))
+	global_position = posicao
+	rotation = Vector3(0, _yaw, 0)
+	_pivo_inclinacao.rotation = Vector3(_inclinacao, 0, 0)
+	_braco.spring_length = lerpf(_braco.spring_length, _distancia_alvo, 1.0 - exp(-2.0 * delta))
+	var fov_alvo := 70.0 + clampf(velocidade / 13.0, 0.0, 1.4) * 11.0
+	camera.fov = lerpf(camera.fov, fov_alvo, 1.0 - exp(-4.0 * delta))
+	_trauma = max(_trauma - delta * 1.7, 0.0)
+	var forca := _trauma * _trauma * Configuracoes.tremor_tela
+	camera.h_offset = forca * 0.55 * _ruido.get_noise_2d(_tempo * 40.0, 0.0)
+	camera.v_offset = forca * 0.45 * _ruido.get_noise_2d(0.0, _tempo * 40.0)
+	camera.rotation.z = forca * 0.07 * _ruido.get_noise_2d(_tempo * 30.0, 50.0)
+
+
+func adicionar_trauma(valor: float) -> void:
+	_trauma = min(_trauma + valor, 1.0)

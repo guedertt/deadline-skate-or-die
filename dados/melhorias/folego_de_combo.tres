@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoria" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"folego_de_combo"
+nome = "Fôlego de Combo"
+descricao = "Mais tempo para emendar a próxima manobra."
+categoria = 1
+raridade = 1
+nivel_maximo = 5
+efeitos = {"janela_combo": 0.4}
+habilidade = ""
+icone = "⏱"
+peso = 1.0

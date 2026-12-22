@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosDoComboEspecial" format=3]
+
+[ext_resource type="Script" path="res://scripts/manobras/dados_do_combo_especial.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rei_do_corrimao"
+nome = "Rei do Corrimão"
+descricao = "Dois grinds em sequência eletrificam tudo ao redor."
+sequencia = PackedStringArray("fifty_fifty", "boardslide")
+contagem_minima = 0
+multiplicador_dano = 1.8
+bonus_pontos = 1200
+raio_extra = 2.0
+cor = Color(0.3, 0.7, 1.0, 1.0)
+efeito = "raio"

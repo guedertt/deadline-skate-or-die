@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DadosDoChefe" format=3]
+
+[ext_resource type="Script" path="res://scripts/chefes/dados_do_chefe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"a_prensa"
+modelo = "a_prensa"
+nome = "A Prensa"
+titulo = "Chefe da Zona Industrial"
+eh_mini = false
+vida = 7800.0
+velocidade = 2.5
+dano_contato = 18.0
+dano_ataques = 32.0
+escala = 3.4
+raio_colisao = 1.6
+ataques = PackedStringArray("pancada_em_linha", "poca_toxica", "giro_cutelo")
+ataques_fase2 = PackedStringArray("onda_circular", "invocar")
+intervalo_entre_ataques = 2.2
+invocacao = &"explosivo"
+xp = 100
+latinhas = 70
+pontos = 9000
+cor_principal = Color(0.5, 0.45, 0.3, 1.0)
+cor_secundaria = Color(0.35, 0.35, 0.38, 1.0)
+cor_detalhe = Color(0.95, 0.6, 0.05, 1.0)
+descricao = "Um operário mutado com um braço hidráulico. Esmaga tudo em linha reta."

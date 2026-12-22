@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"parede_de_tijolo"
+nome = "Parede de Tijolo"
+descricao = "Derrote 3 chefes com o Tijolo. Libera o Shape de Alvenaria."
+estatistica = "chefes_tijolo"
+meta = 3.0
+icone = "structure_wall"
+recompensas = PackedStringArray("peca:deck_alvenaria")
+ordem = 48

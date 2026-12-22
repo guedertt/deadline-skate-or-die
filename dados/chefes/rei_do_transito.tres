@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DadosDoChefe" format=3]
+
+[ext_resource type="Script" path="res://scripts/chefes/dados_do_chefe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rei_do_transito"
+modelo = "rei_do_transito"
+nome = "Rei do Trânsito"
+titulo = "Chefe da Cidade Morta"
+eh_mini = false
+vida = 5200.0
+velocidade = 3.2
+dano_contato = 16.0
+dano_ataques = 28.0
+escala = 3.2
+raio_colisao = 1.5
+ataques = PackedStringArray("investida", "chuva_de_destrocos", "pancada")
+ataques_fase2 = PackedStringArray("invocar", "onda_circular")
+intervalo_entre_ataques = 2.2
+invocacao = &"corredor"
+xp = 80
+latinhas = 55
+pontos = 7000
+cor_principal = Color(0.45, 0.42, 0.38, 1.0)
+cor_secundaria = Color(0.8, 0.55, 0.1, 1.0)
+cor_detalhe = Color(0.9, 0.1, 0.1, 1.0)
+descricao = "Fundiu-se com as ferragens de um engavetamento. Usa portas de carro como armadura."

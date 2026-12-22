@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoria" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fusao_shape_acorrentado"
+nome = "Shape Acorrentado"
+descricao = "FUSÃO de Corrente + Shape-Bumerangue: um shape preso na corrente gira em volta de você sem parar."
+categoria = 4
+raridade = 3
+nivel_maximo = 1
+efeitos = {}
+habilidade = "shape_acorrentado"
+icone = "extra_corrente"
+peso = 1.0
+evolucao_de = PackedStringArray("poder_corrente", "poder_shape_bumerangue")

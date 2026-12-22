@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rainha_do_esgoto"
+nome = "Rainha do Esgoto"
+descricao = "Faça um combo de 25 manobras com a Rata. Libera o Shape da Rataria Dourado."
+estatistica = "melhor_combo_rata"
+meta = 25.0
+icone = "crown_b"
+recompensas = PackedStringArray("peca:deck_rataria_ouro")
+ordem = 47

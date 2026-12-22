@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"chute_de_rua"
+nome = "Chute de Rua"
+descricao = "Acerte 60 golpes a pé."
+estatistica = "golpes_a_pe"
+meta = 60.0
+icone = "pawn_skip"
+recompensas = PackedStringArray("golpe:chute")
+ordem = 5

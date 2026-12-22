@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://cenas/ambientes/ambiente.tscn" id="1"]
+
+[ext_resource type="Script" path="res://scripts/interfaces/cenario_do_menu.gd" id="2"]
+
+[ext_resource type="PackedScene" path="res://cenas/efeitos/filtro_retro.tscn" id="3"]
+
+[ext_resource type="Script" path="res://scripts/interfaces/menu_principal.gd" id="4"]
+
+[node name="MenuPrincipal" type="Node3D"]
+
+[node name="Ambiente" parent="." instance=ExtResource("1")]
+
+[node name="Cenario" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="FiltroRetro" parent="." instance=ExtResource("3")]
+
+[node name="Interface" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="Menu" type="Control" parent="Interface"]
+script = ExtResource("4")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+cenario_path = NodePath("../../Cenario")

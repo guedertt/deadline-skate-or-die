@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DadosDoGolpe" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/dados_do_golpe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"voadora"
+nome = "Voadora"
+descricao = "↑ ↑ CHUTE: avança voando com os dois pés na frente."
+sequencia = PackedStringArray("C", "C", "K")
+dano = 2.8
+alcance = 2.8
+em_area = false
+repulsao = 13.0
+lancamento = 1.5
+atordoamento = 0.3
+impulso = 11.0
+duracao = 0.62
+momento_impacto = 0.45
+clipe = &""
+velocidade_clipe = 1.0
+pose = "voadora"
+com_shape = false
+classe = 3
+pontos = 250
+inicial = false

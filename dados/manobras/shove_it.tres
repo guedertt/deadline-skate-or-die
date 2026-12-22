@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosDaManobra" format=3]
+
+[ext_resource type="Script" path="res://scripts/manobras/dados_da_manobra.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"shove_it"
+nome = "Shove-it"
+descricao = "O shape gira 180° embaixo dos pés, sem pop."
+classe = 1
+tipo = 1
+sequencia = PackedStringArray("G")
+janela_entrada = 0.5
+tempo_maximo = 0.8
+duracao = 0.3
+pontos = 80
+multiplicador_dano = 1.0
+rotacao_prancha = Vector3(0.0, -180.0, 0.0)
+rotacao_corpo = 0.0
+pose = ""
+som = "manobra"
+desbloqueada_inicialmente = false

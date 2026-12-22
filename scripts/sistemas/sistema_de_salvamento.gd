@@ -1,0 +1,432 @@
+extends Node
+## Autoload "Salvamento": progresso permanente do jogador gravado em user://salvamento.json.
+## Guarda latinhas (moeda), peças compradas/equipadas, desbloqueios da Oficina, estatísticas,
+## recordes, estrelas por fase e a corrida salva (para o botão "Continuar").
+
+signal dados_alterados
+
+const VERSAO := 1
+const MAXIMO_RECORDES := 10
+
+var dados: Dictionary = {}
+## Desligado pelos testes automatizados para não tocar no salvamento real do jogador.
+var gravacao_ativa := true
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	carregar()
+
+
+## Estatísticas contadas também por personagem ("<chave>_<id do personagem>").
+const ESTATISTICAS_POR_PERSONAGEM := ["fases_concluidas", "chefes", "latinhas", "abates_a_pe", "melhor_combo", "teimosias"]
+
+
+func _dados_padrao() -> Dictionary:
+	var montagem := load("res://dados/skates/montagem_padrao.tres") as MontagemDeSkate
+	var equipados := montagem.como_dicionario() if montagem else {
+		"deck": "deck_basico", "trucks": "trucks_basico", "rodas": "rodas_basicas", "rolamentos": "rol_basico"}
+	var pecas: Array = []
+	for c in BancoDeDados.componentes():
+		if c.inicial:
+			pecas.append(String(c.id))
+	var personagens: Array = []
+	var estatisticas := {
+		"corridas": 0, "mortes": 0, "vitorias": 0, "abates": 0, "chefes": 0, "minichefes": 0,
+		"manobras": 0, "melhor_combo": 0, "maior_pontuacao": 0, "latinhas_totais": 0,
+		"tempo_jogado": 0.0, "fases_concluidas": 0, "maior_fase": 0, "combos_especiais": 0,
+		"golpes_a_pe": 0, "abates_a_pe": 0, "grinds": 0, "elites": 0, "melhor_sequencia_a_pe": 0,
+		"bonus_concluidos": 0,
+	}
+	for p in BancoDeDados.personagens():
+		if p.inicial:
+			personagens.append(String(p.id))
+		# Estatísticas por personagem (conquistas próprias de cada um).
+		for chave in ESTATISTICAS_POR_PERSONAGEM:
+			estatisticas["%s_%s" % [chave, p.id]] = 0
+	return {
+		"versao": VERSAO,
+		"latinhas": 0,
+		"pecas": pecas,
+		"equipados": equipados,
+		"melhorias_permanentes": {},
+		"personagens": personagens,
+		"personagem_selecionado": "bode",
+		"estrelas": {},
+		"recordes": [],
+		"tutorial_concluido": false,
+		"dicas_vistas": [],
+		"corrida_salva": {},
+		"conquistas": [],
+		"estatisticas": estatisticas,
+	}
+
+
+# --- Persistência -------------------------------------------------------------------
+func carregar() -> void:
+	dados = _dados_padrao()
+	if not FileAccess.file_exists(Constantes.ARQUIVO_SALVAMENTO):
+		return
+	var arquivo := FileAccess.open(Constantes.ARQUIVO_SALVAMENTO, FileAccess.READ)
+	if arquivo == null:
+		push_error("Não foi possível abrir o salvamento.")
+		return
+	var conteudo = JSON.parse_string(arquivo.get_as_text())
+	if typeof(conteudo) != TYPE_DICTIONARY:
+		push_error("Arquivo de salvamento corrompido; usando progresso novo.")
+		return
+	migrar(conteudo)
+	_mesclar(dados, conteudo)
+	_normalizar()
+	# Progresso antigo pode já cumprir conquistas novas: concede em silêncio.
+	verificar_conquistas("", true)
+
+
+## Migra salvamentos antigos. v3: a moeda "parafusos" virou "latinhas" (mesmo valor), inclusive
+## na estatística acumulada e na corrida salva (checkpoint).
+static func migrar(conteudo: Dictionary) -> void:
+	if conteudo.has("parafusos"):
+		conteudo["latinhas"] = int(conteudo.get("latinhas", 0)) + int(conteudo["parafusos"])
+		conteudo.erase("parafusos")
+	var estatisticas = conteudo.get("estatisticas")
+	if estatisticas is Dictionary and estatisticas.has("parafusos_totais"):
+		estatisticas["latinhas_totais"] = int(estatisticas.get("latinhas_totais", 0)) + int(estatisticas["parafusos_totais"])
+		estatisticas.erase("parafusos_totais")
+	var corrida = conteudo.get("corrida_salva")
+	if corrida is Dictionary:
+		for antiga in ["parafusos_coletados", "parafusos_transferidos"]:
+			if corrida.has(antiga):
+				corrida[antiga.replace("parafusos_coletados", "latinhas_coletadas").replace("parafusos_transferidos", "latinhas_transferidas")] = corrida[antiga]
+				corrida.erase(antiga)
+
+
+## Mescla recursivamente os valores lidos sobre os padrões (mantém chaves novas de versões futuras).
+func _mesclar(destino: Dictionary, origem: Dictionary) -> void:
+	for chave in origem:
+		if destino.has(chave) and typeof(destino[chave]) == TYPE_DICTIONARY and typeof(origem[chave]) == TYPE_DICTIONARY \
+				and chave not in ["melhorias_permanentes", "estrelas", "corrida_salva", "equipados"]:
+			_mesclar(destino[chave], origem[chave])
+		else:
+			destino[chave] = origem[chave]
+
+
+func _normalizar() -> void:
+	# JSON converte inteiros em float; normaliza o que precisa ser inteiro.
+	dados["latinhas"] = int(dados.get("latinhas", 0))
+	for chave in dados["melhorias_permanentes"]:
+		dados["melhorias_permanentes"][chave] = int(dados["melhorias_permanentes"][chave])
+	for chave in dados["estrelas"]:
+		dados["estrelas"][chave] = int(dados["estrelas"][chave])
+	for chave in dados["estatisticas"]:
+		if chave != "tempo_jogado":
+			dados["estatisticas"][chave] = int(dados["estatisticas"][chave])
+	# Garante que peças equipadas existam e estejam compradas.
+	var padrao := _dados_padrao()["equipados"] as Dictionary
+	for tipo in padrao:
+		var id = dados["equipados"].get(tipo, padrao[tipo])
+		if BancoDeDados.componente(StringName(id)) == null or not possui_peca(id):
+			dados["equipados"][tipo] = padrao[tipo]
+
+
+func salvar() -> void:
+	if not gravacao_ativa:
+		dados_alterados.emit()
+		return
+	var temporario := Constantes.ARQUIVO_SALVAMENTO + ".tmp"
+	var arquivo := FileAccess.open(temporario, FileAccess.WRITE)
+	if arquivo == null:
+		push_error("Não foi possível gravar o salvamento (%s)." % error_string(FileAccess.get_open_error()))
+		return
+	arquivo.store_string(JSON.stringify(dados, "\t"))
+	arquivo.close()
+	var dir := DirAccess.open("user://")
+	if dir:
+		if dir.file_exists(Constantes.ARQUIVO_SALVAMENTO.get_file()):
+			dir.remove(Constantes.ARQUIVO_SALVAMENTO.get_file())
+		dir.rename(temporario.get_file(), Constantes.ARQUIVO_SALVAMENTO.get_file())
+	dados_alterados.emit()
+
+
+func apagar_tudo() -> void:
+	dados = _dados_padrao()
+	salvar()
+
+
+# --- Moeda ---------------------------------------------------------------------------
+func latinhas() -> int:
+	return int(dados["latinhas"])
+
+
+func adicionar_latinhas(quantidade: int) -> void:
+	if quantidade <= 0:
+		return
+	dados["latinhas"] = latinhas() + quantidade
+	dados["estatisticas"]["latinhas_totais"] = int(dados["estatisticas"]["latinhas_totais"]) + quantidade
+	salvar()
+
+
+func gastar_latinhas(quantidade: int) -> bool:
+	if quantidade > latinhas():
+		return false
+	dados["latinhas"] = latinhas() - quantidade
+	salvar()
+	return true
+
+
+# --- Peças do skate --------------------------------------------------------------------
+func possui_peca(id) -> bool:
+	return String(id) in dados["pecas"]
+
+
+func adicionar_peca(id) -> void:
+	if not possui_peca(id):
+		dados["pecas"].append(String(id))
+		salvar()
+
+
+func peca_equipada(tipo: String) -> String:
+	return String(dados["equipados"].get(tipo, ""))
+
+
+func equipar_peca(tipo: String, id) -> void:
+	if possui_peca(id):
+		dados["equipados"][tipo] = String(id)
+		salvar()
+
+
+func ids_equipados() -> Array:
+	return dados["equipados"].values()
+
+
+# --- Oficina (melhorias permanentes) --------------------------------------------------
+func nivel_permanente(id) -> int:
+	return int(dados["melhorias_permanentes"].get(String(id), 0))
+
+
+func definir_nivel_permanente(id, nivel: int) -> void:
+	dados["melhorias_permanentes"][String(id)] = nivel
+	salvar()
+
+
+func manobra_desbloqueada(manobra: DadosDaManobra) -> bool:
+	if manobra.personagem != &"":
+		return String(manobra.personagem) == _personagem_em_jogo()
+	if manobra.desbloqueada_inicialmente:
+		return true
+	# Compras antigas da Oficina (v1) continuam valendo.
+	if int(dados["melhorias_permanentes"].get("manobra_" + String(manobra.id), 0)) > 0:
+		return true
+	return _recompensa_obtida("manobra", manobra.id)
+
+
+func golpe_desbloqueado(golpe: DadosDoGolpe) -> bool:
+	if golpe.personagem != &"":
+		return String(golpe.personagem) == _personagem_em_jogo()
+	return golpe.inicial or _recompensa_obtida("golpe", golpe.id)
+
+
+## Personagem da corrida em andamento (ou o selecionado, fora dela).
+func _personagem_em_jogo() -> String:
+	return Corrida.personagem_id if Corrida.ativa else personagem_selecionado()
+
+
+## Estatística por personagem (conquistas próprias): soma em "<chave>_<personagem>".
+func incrementar_do_personagem(chave: String, valor = 1) -> void:
+	incrementar("%s_%s" % [chave, _personagem_em_jogo()], valor)
+
+
+func registrar_maximo_do_personagem(chave: String, valor) -> void:
+	registrar_maximo("%s_%s" % [chave, _personagem_em_jogo()], valor)
+
+
+func _recompensa_obtida(tipo: String, id) -> bool:
+	var c := conquista_da_recompensa(tipo, id)
+	return c != null and conquista_obtida(c.id)
+
+
+## Conquista que entrega uma recompensa ("manobra", "golpe" ou "personagem").
+func conquista_da_recompensa(tipo: String, id) -> DadosDaConquista:
+	var alvo := "%s:%s" % [tipo, id]
+	for c in BancoDeDados.conquistas():
+		if alvo in (c as DadosDaConquista).recompensas:
+			return c
+	return null
+
+
+# --- Conquistas ---------------------------------------------------------------------------
+func conquista_obtida(id) -> bool:
+	return String(id) in dados["conquistas"]
+
+
+func valor_da_conquista(c: DadosDaConquista) -> float:
+	return float(estatistica(c.estatistica))
+
+
+func progresso_da_conquista(c: DadosDaConquista) -> float:
+	if conquista_obtida(c.id):
+		return 1.0
+	return clampf(valor_da_conquista(c) / maxf(c.meta, 0.001), 0.0, 1.0)
+
+
+## Confere as conquistas ligadas à estatística `chave` ("" = todas) e concede as cumpridas.
+func verificar_conquistas(chave: String = "", silencioso := false) -> void:
+	var novas := 0
+	for c in BancoDeDados.conquistas():
+		var conquista := c as DadosDaConquista
+		if chave != "" and conquista.estatistica != chave:
+			continue
+		if conquista_obtida(conquista.id) or valor_da_conquista(conquista) < conquista.meta:
+			continue
+		dados["conquistas"].append(String(conquista.id))
+		for r in conquista.recompensas:
+			var tipo := r.get_slice(":", 0)
+			var valor := r.get_slice(":", 1)
+			if tipo == "personagem" and not personagem_liberado(valor):
+				dados["personagens"].append(valor)
+			elif tipo == "latinhas":
+				dados["latinhas"] = int(dados["latinhas"]) + int(valor)
+			elif tipo == "peca":
+				adicionar_peca(valor)
+		novas += 1
+		if not silencioso:
+			Eventos.conquista_obtida.emit(conquista)
+	if novas > 0:
+		salvar()
+
+
+func total_de_conquistas() -> int:
+	return dados["conquistas"].size()
+
+
+## Compra um personagem bloqueado com latinhas (alternativa à conquista).
+func comprar_personagem(personagem: DadosDoPersonagem) -> bool:
+	if personagem_liberado(personagem.id) or personagem.preco <= 0:
+		return false
+	if not gastar_latinhas(personagem.preco):
+		return false
+	liberar_personagem(personagem.id)
+	return true
+
+
+func personagem_liberado(id) -> bool:
+	return String(id) in dados["personagens"]
+
+
+func liberar_personagem(id) -> void:
+	if not personagem_liberado(id):
+		dados["personagens"].append(String(id))
+		salvar()
+
+
+func personagem_selecionado() -> String:
+	return String(dados.get("personagem_selecionado", "bode"))
+
+
+func selecionar_personagem(id) -> void:
+	if personagem_liberado(id):
+		dados["personagem_selecionado"] = String(id)
+		salvar()
+
+
+# --- Estrelas ----------------------------------------------------------------------------
+func estrelas_da_fase(id_fase) -> int:
+	return int(dados["estrelas"].get(String(id_fase), 0))
+
+
+func registrar_estrelas(id_fase, quantidade: int) -> bool:
+	if quantidade > estrelas_da_fase(id_fase):
+		dados["estrelas"][String(id_fase)] = quantidade
+		salvar()
+		return true
+	return false
+
+
+func total_de_estrelas() -> int:
+	var total := 0
+	for chave in dados["estrelas"]:
+		total += int(dados["estrelas"][chave])
+	return total
+
+
+# --- Estatísticas e recordes ---------------------------------------------------------------
+func estatistica(chave: String):
+	return dados["estatisticas"].get(chave, 0)
+
+
+func incrementar(chave: String, valor = 1) -> void:
+	dados["estatisticas"][chave] = dados["estatisticas"].get(chave, 0) + valor
+	verificar_conquistas(chave)
+
+
+func registrar_maximo(chave: String, valor) -> void:
+	if valor > dados["estatisticas"].get(chave, 0):
+		dados["estatisticas"][chave] = valor
+		verificar_conquistas(chave)
+
+
+func melhor_pontuacao() -> int:
+	var recordes: Array = dados["recordes"]
+	return int(recordes[0]["pontos"]) if recordes.size() > 0 else 0
+
+
+## Registra um recorde; retorna a posição (1 = primeiro) ou 0 se não entrou na lista.
+## Registra a pontuação no ranking e devolve a posição (1 = melhor) ou 0 se não entrou.
+func registrar_recorde(pontos: int, fase_alcancada: String, abates: int, personagem: String) -> int:
+	if pontos <= 0:
+		return 0
+	var recordes: Array = dados["recordes"]
+	var entrada := {"pontos": pontos, "fase": fase_alcancada, "abates": abates, "personagem": personagem,
+		"data": Time.get_date_string_from_system()}
+	recordes.append(entrada)
+	recordes.sort_custom(func(a, b): return int(a["pontos"]) > int(b["pontos"]))
+	while recordes.size() > MAXIMO_RECORDES:
+		recordes.pop_back()
+	registrar_maximo("maior_pontuacao", pontos)
+	salvar()
+	var posicao := recordes.find(entrada)
+	return posicao + 1 if posicao >= 0 else 0
+
+
+func recordes() -> Array:
+	return dados["recordes"]
+
+
+# --- Corrida salva ------------------------------------------------------------------------
+func tem_corrida_salva() -> bool:
+	return not (dados.get("corrida_salva", {}) as Dictionary).is_empty()
+
+
+func gravar_corrida(estado: Dictionary) -> void:
+	dados["corrida_salva"] = estado
+	salvar()
+
+
+func corrida_salva() -> Dictionary:
+	return dados.get("corrida_salva", {})
+
+
+func apagar_corrida_salva() -> void:
+	dados["corrida_salva"] = {}
+	salvar()
+
+
+func tutorial_concluido() -> bool:
+	return bool(dados.get("tutorial_concluido", false))
+
+
+func marcar_tutorial_concluido() -> void:
+	dados["tutorial_concluido"] = true
+	salvar()
+
+
+## Dicas de primeira vez (corrimão enferrujado, sucateiro, cofre...): aparecem uma vez só.
+func dica_vista(id: String) -> bool:
+	return id in (dados.get("dicas_vistas", []) as Array)
+
+
+func marcar_dica(id: String) -> void:
+	if not dados.has("dicas_vistas"):
+		dados["dicas_vistas"] = []
+	if not dica_vista(id):
+		(dados["dicas_vistas"] as Array).append(id)
+		salvar()

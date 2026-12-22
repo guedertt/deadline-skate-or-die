@@ -1,0 +1,250 @@
+# Histórico de desenvolvimento
+
+## Versão 4.0.0 — A cidade inteira (dezembro de 2026)
+
+### Modelos novos
+- **Bonecos geométricos** (`CorpoGeometrico` + `boneco.gdshader`): humanos organizados e simétricos,
+  cabeça grande e facetada, roupas de skate dos anos 2000; **zumbis assimétricos** (pescoço torto,
+  mandíbula deslocada, braços diferentes, corcunda, roupa rasgada, feridas) e dessaturados. Uma malha
+  com pele por personagem (mesmo custo nas hordas). Saíram `humanoide.gdshader` e os acessórios avulsos.
+
+### Correções de HUD e interface
+- Lo-fi **desligado por padrão** (arquivos antigos migram) e desligar o lo-fi não some mais com o mundo.
+- O aviso de interação some assim que você usa o objeto; a sequência digitada fica à direita, sob as
+  latinhas; caveira 3D no contador de abates; texto de botão pressionado não fica mais preto.
+- "Respiração de Combo" com o nome em uma linha na Oficina; pinos dos interativos no mini planeta.
+
+### Jogabilidade
+- **Rolamento** com Ctrl a pé (esquiva invencível).
+- **Famílias de manobra** com papéis diferentes (flip certeiro, giro vendaval, pegada atordoa, grind em
+  linha, manual de fôlego) e a **Manobra da Vez** pichada nos muros (×3 pontos, ×1,5 dano).
+- **Grind mais difícil**: zona verde no medidor, corrimãos enferrujados (martele o Grind) e tortos.
+- **Pontos do mundo** diferentes por fase: lançadores, destrutíveis, gaps, fios de grind (elétricos no
+  Subterrâneo), máquina de refri, cofre, esconderijo, sobrevivente e o Sucateiro.
+- **Poderes**: 11 de rua, 5 exclusivos e 5 fusões, com peças no personagem e no skate; melhorias com
+  tema por fase. Zumbis soltam **cura** e, às vezes, uma **fita misteriosa** (escolha de melhoria).
+- **Motivo para cada skatista**: passiva (Teimosia, Entrega Expressa, Pogo, Variedade, Muralha),
+  movimento exclusivo, poder exclusivo e conquistas que liberam shapes próprios.
+- **Chefes**: cutscene curta de apresentação (zoom e provocação) e **arena de sucata** que fecha em
+  volta do chefe final.
+
+### Mapa da cidade e pistas bônus
+- Depois de JOGAR, a corrida passa por uma **maquete 3D da cidade** com caminhos pintados de spray,
+  bifurcações e **saídas secretas** (amanhecer na Pista Velha, 3 estrelas na Cidade Morta, combo de 20 no
+  Subterrâneo).
+- **Pistas bônus** curtas, sem horda: Corrimão Sem Fim e Trilho Energizado (só grind), Show de Manobras
+  (só pontos) e a Revanche do Rei.
+
+### Menus com personalidade
+- **Menu principal = loja de skate 3D à noite**: porta, parede de shapes, cortiça, balcão, caderno, TV de
+  tubo e neon são as opções (clicáveis); a câmera vai até cada objeto.
+- **Seleção de skatista na calçada, sob o poste**: a câmera desliza até o escolhido, que manda uma
+  manobra; bloqueados como silhueta de xerox; ficha de zine com passiva, movimento e poder exclusivos.
+- **Pausa = página de zine xerocada** com relatório da corrida, melhorias como adesivos, dica do zine e
+  confirmação em post-it.
+- **Ícones trash**: moldura de material por categoria (lixa, chapa enferrujada, papelão com silver tape,
+  faixa zebrada, spray escorrido, caixote, ouro, trilho, concreto, xerox), sujeira e escorridos; ícones
+  novos para os 21 poderes/fusões e as 10 conquistas de personagem.
+
+### Testes
+- 57 testes, 1.808 verificações: mapa (dados, caminhos, ciclo, salvamento), pistas bônus (grind,
+  manobras, revanche), poderes e passivas, loja do menu, fila da seleção, página de pausa, rolamento,
+  aviso de interação, lo-fi padrão e ícones de todas as melhorias e conquistas.
+
+## Versão 3.0.0 — Night Shift sem terror (dezembro de 2026)
+
+Estética lo-fi noturna inspirada em jogos de câmera baixa resolução — sem ser jogo de terror — e
+identidade visual zine punk / xerox.
+
+### Fases pelo relógio
+- Toda fase começa no **fim de tarde** e escurece com o tempo (6 a 10 min): minichefe de **noite**
+  (55% do relógio), chefe final de **madrugada**. A Ameaça e o Rádio Pirata saíram.
+- **Sufoco** depois do chefe: 5 min muito difíceis até o amanhecer; quanto mais se aguenta, mais
+  latinhas (0,6/s) e baús (um por minuto). Cair no sufoco não encerra a corrida.
+- Estrelas por **metas de pontos** feitas na fase.
+
+### Visual e som lo-fi
+- Céu que segue o relógio, mundo escuro com bolsões de luz (postes, vitrines, fogo, luz do skatista).
+- Filtro lo-fi forte mas jogável (~480×270, pontilhado, grão, vértices soltos, texturas tortas) com o
+  HUD nítido por cima; som lo-fi opcional no Master.
+- Animações de remada (o pé encosta no chão) e de freio (pé de trás em cima do tail) refeitas com IK.
+
+### Identidade zine punk
+- Paleta preto / concreto / verde ácido / vermelho / papel envelhecido. Fonte original **Rua Bode**
+  (pincel anguloso) + Anton, Rubik Dirt e Barlow (OFL). Ícones em pixel art com moldura colorida para
+  melhorias, oficina, conquistas, moeda e estatísticas.
+- A moeda **parafusos** virou **latinhas** (salvamentos antigos são convertidos sozinhos); latinha 3D
+  amassada no chão e no HUD.
+- Botão de ação principal verde ácido com letra preta em todas as telas.
+
+### HUD novo, em componentes
+- Mini planeta 3D com o bairro (gira com o jogador no centro, marcadores de zumbis, elites, chefes e
+  pontos de interesse), barra de tempo, nível e XP, contadores de abates e latinhas com "+N", painel
+  de manobras e combo com os valores reais, retrato 3D do skatista com expressões e vida, rodapé com
+  as teclas configuradas (clicáveis).
+
+### Morte
+- Cena de morte: câmera lenta, rosto com olhos em X, mundo congelado e som abafado, câmera até o rosto,
+  pausa e corte para preto.
+- Tela **"SE FERROU!"** com frase sorteada, seis estatísticas da partida, mini planeta congelado e
+  JOGAR NOVAMENTE / VOLTAR AO MENU.
+
+### Exportação
+- Executável final gerado com os modelos de exportação oficiais da 4.8 (release).
+
+## Versão 2.0.0 — reformulação (dezembro de 2026)
+
+Reformulação a partir do retorno de quem jogou a 1.0: combos desbloqueáveis, luta a pé de verdade,
+tutorial, cenário e mapa maiores e mais interessantes, mais zumbis diferentes, personagens detalhados
+e interface com identidade de pixação.
+
+### A — Modelos e animações
+- Corpos-base CC0 (Quaternius) no lugar dos bonecos quadrados, com roupas, estampas, tatuagens e
+  zumbificação pintadas pelo shader `humanoide.gdshader`; acessórios low-poly presos aos ossos.
+- Clipes da *Universal Animation Library* (CC0) convertidos por `ferramentas/importar_animacoes.gd`;
+  poses procedurais por cima (`PoseProcedural`, um `SkeletonModifier3D`).
+- Zumbis com várias aparências por tipo (`AparenciaDeZumbis`), biblioteca de animação "leve" e LOD;
+  chefes humanoides com adereços.
+
+### B — Cinco skatistas
+- Bode, Rata, Tijolo, **Corre** (entregador, muito rápido) e **Marrom** (punk tatuada, forte na mão),
+  cada um com atributos, porte e animações próprios. Os bloqueados aparecem na seleção e são liberados
+  por conquista ou comprados com latinhas.
+
+### C — Menu principal
+- Oficina e Estatísticas abriam no canto superior esquerdo; agora são painéis centralizados.
+
+### D — Bairro de 200 × 200 m e viatura
+- `ConstrutorDeBairro`: 3 × 3 quarteirões com 13 tipos de zona (skatepark com bowl, half-pipe, telhados
+  com pontes, obras, metrô a céu aberto...), peças CC0 da Kenney em MultiMesh, atlas de texturas
+  original em triplanar, geometria em blocos e orçamento de luzes.
+- Avenida de perímetro proibida: viatura em ronda, aviso com contagem de 5 s e atropelo.
+
+### E — Conquistas e luta a pé
+- 28 conquistas permanentes liberam manobras, golpes, personagens e latinhas; o jogador começa só
+  com o Ollie, o 50-50 e o Soco (ex.: 50 abates liberam o Kickflip).
+- `LutaAPe`: 11 golpes no estilo jogo de luta (buffer, sequências, encadeamento, HITS).
+
+### F — Interface com pixação
+- Fonte original **Pixo Bode**, fontes OFL de grafite/spray, botões e painéis como adesivos, barras de
+  spray, selos; HUD, tela de nível (cartas com fichas de efeito em vez de texto), lista de golpes no
+  estilo jogo de luta, menus, Oficina, Estatísticas, Conquistas, fase concluída e game over.
+
+### G — Tutorial
+- 8 passos com cartão no HUD, segura as hordas e pode ser pulado (Backspace).
+
+### H — Garagem
+- A vitrine mostra só a peça escolhida (shape sozinho, truck, roda e rolamento detalhados), girando
+  sozinha ou com o mouse/analógico, com zoom, vistas prontas e o botão MONTADO.
+
+### I — Grind e queda
+- Encaixe automático ao cair em cima do corrimão (opção), indicador do trilho mais próximo, carência no
+  equilíbrio e barra acima da cabeça.
+- Queda nova: mergulho e rolamento, o shape voa, quica e volta; HUD reorganizado para não sobrepor.
+
+### J — Distribuição dos zumbis
+- Estado VAGANDO na IA: parte dos zumbis fica espalhada pelo bairro e só persegue ao perceber o jogador
+  (distância, barulho do skate rápido, dano ou aviso de um vizinho); quem fica para trás desiste.
+- Lotação por fase (≈42 vivos na Fase 1, ≈71 na Fase 5, na qualidade média), perseguidores em grupinhos
+  fora da visão da câmera, hordas limitadas e reciclagem do vagante mais distante.
+- `gerar_dados.py` passou a reproduzir a iluminação ajustada das fases (antes sobrescrevia os `.tres`).
+
+### K — Visual das melhorias
+- Cada uma das 28 melhorias ganhou uma peça no corpo ou no skate que cresce e brilha com o nível; pulso
+  de cor ao escolher; aura e faíscas com muitas melhorias.
+- Correção: as rodas do skate do jogo estavam deslocadas 5 cm para um lado.
+
+### L — Documentação e testes
+- README, `documentacao/` e READMEs de `recursos/` atualizados (créditos CC0/OFL).
+- 38 testes, 949 verificações (conquistas, tutorial, viatura, grind automático, distribuição de
+  zumbis, visual das melhorias e garagem cobertos na integração).
+
+### Exportação
+- Preset "Windows Desktop" (`export_presets.cfg`) e pasta `executavel/` com o jogo pronto para
+  abrir com dois cliques (pacote `.pck` + lançador do Godot 4.8). Os `.cfg` de `configuracoes/`
+  entram no pacote por filtro, já que não são recursos.
+
+## Versão 1.0.0 — dezembro de 2026
+
+Primeira versão jogável completa, desenvolvida de forma incremental a partir de uma pasta vazia.
+
+### Etapa 1 — Estrutura e dados
+- Estrutura de pastas `bode/` conforme a especificação; `project.godot` com 6 autoloads, mapa de
+  entradas, física Jolt, viewport 1280×720.
+- Classes de dados (`Resource`) para manobras, combos, inimigos, chefes, melhorias, melhorias
+  permanentes, componentes, montagens de skate, fases e personagens.
+- `ferramentas/gerar_dados.py` gera todos os `.tres` (31 manobras, 8 combos, 6 inimigos, 9 chefes,
+  28 melhorias, 15 desbloqueios, 19 peças, 5 fases, 3 personagens).
+- Balanceamento central em `configuracoes/balanceamento/balanceamento.tres`.
+
+### Etapa 2 — Visual procedural PS1
+- Shader `ps1.gdshader` (vértices presos à grade, granulado), malhas low-poly com cor por vértice,
+  rig procedural de juntas, construtores do skatista (3 personagens), zumbis (6 tipos + elite),
+  chefes (9) e skate (peças e estampas em pixel art).
+- Céu procedural, clima (pôr do sol, nublado, chuva com relâmpagos, neblina, noite) e filtro retrô.
+
+### Etapa 3 — Jogador e skate
+- Física do skate (momento, remada, curva, aderência/derrapagem, rampas, fakie, ar, aterrissagem,
+  grind, manual, equilíbrio, queda), movimentação a pé, câmera com colisão e tremor.
+- Animações procedurais de todos os estados, com rotação do shape por manobra.
+
+### Etapa 4 — Manobras e combate
+- Reconhecimento de sequências com janela de tempo, combos com multiplicador e combos especiais.
+- Fórmula de dano (classe, combo, transição, repetição, críticos, melhorias), ondas de impacto,
+  dano contínuo de grind/manual, habilidades especiais.
+
+### Etapa 5 — Inimigos, chefes e fases
+- Gerenciador de inimigos com pool, navegação, separação e projéteis; IA com preparação de golpe.
+- Chefes com máquina de estados, biblioteca de 12 ataques telegrafados e segunda fase.
+- Cinco pistas construídas por código, objetos interativos, perigos, sistema de ondas e hordas,
+  dificuldade progressiva, Ameaça, estrelas por tempo e tutorial da Fase 1.
+
+### Etapa 6 — Progressão, interface e áudio
+- XP, níveis, melhorias com rerrolagem e baús, pontuação com Multiplicador de Rua e ranking.
+- Salvamento, Oficina, Garagem com vitrine 3D, comparação de peças e perfil do skate.
+- HUD completo com minimapa, menus (principal, pausa, configurações com redefinição de teclas),
+  telas de melhoria, fase concluída e fim de jogo. Tema visual próprio com fontes do sistema.
+- `ferramentas/gerar_audio.py`: sintetizador em Python puro para 7 músicas e 32 efeitos originais;
+  música dinâmica (exploração, tensão, horda, chefe, vitória, derrota).
+
+### Etapa 7 — Testes e correções
+- Executor de testes que carrega todos os recursos do projeto, 6 suítes unitárias e uma partida
+  simulada completa (movimento, manobra, nível, chefe, fase concluída, morte, horda, todas as fases,
+  menus).
+- Correções encontradas pelos testes e pela verificação visual:
+  - inferência de tipos do GDScript (`minf`/`maxf`, tipos explícitos);
+  - sinais conectados antes de o nó pai estar pronto (uso de `get_node` para irmãos);
+  - eixo não normalizado em `Vector3.slerp` com vetores quase paralelos (`slerp_seguro`);
+  - custo de física com hordas grandes (LOD de física por distância: de 12,9 ms para ~5 ms com 110+ zumbis);
+  - instabilidade de filtros no sintetizador de áudio (sons saturados);
+  - malha de navegação com raio/altura de agente incompatíveis com a célula.
+
+### Etapa 8 — Revisão visual e polimento
+- Captura de telas de todas as fases e menus em 1280×720 e correções a partir delas:
+  - pontilhado do filtro retrô com pixel inteiro (removia faixas onduladas no chão);
+  - listras de sombra com sol rasante (elevação mínima e bias da sombra);
+  - paleta mais escura e contrastada; luz ambiente compensada em chuva/noite e no Subterrâneo
+    (mais luzes fluorescentes e de emergência);
+  - grafite "PISTA VELHA" num muro em vez de flutuar sobre a pista;
+  - menu principal e Garagem reorganizados para caber em 720p sem sobreposição;
+  - botão "Controles e manobras" da pausa não abria (referência de nó por nome automático);
+  - tela de fase concluída abria junto com a escolha de melhoria — agora espera a escolha terminar;
+  - "novo recorde" deixou de aparecer com pontuação zero;
+  - 4 s de carência sem zumbis no início de cada fase; cuspidores e mutantes das fases 4 e 5 liberados após alguns segundos;
+  - música e som ambiente liberados ao sair (sem recursos de áudio presos);
+  - "Continuar" não funcionava se o jogador saísse para o menu durante a primeira fase de uma corrida
+    nova — agora toda fase grava o ponto de retomada ao começar;
+  - sair pelo botão SAIR ou fechando a janela agora grava o progresso e libera o áudio antes de encerrar;
+  - novos testes automáticos para os menus (pausa, configurações, seleção, Oficina, Estatísticas, Garagem) e para o checkpoint.
+- Documentação completa em português (README e `documentacao/`).
+
+## Pendências conhecidas e ideias futuras
+
+- Balanceamento fino depende de horas de jogo real (taxas de surgimento, vida dos chefes nos ciclos 2+).
+- Referências de dano do documento de design, somando as manobras do combo (sem melhorias):
+  Fácil = **10** (igual), Média → Média = **52** (referência 50), Fácil → Média = **38** (referência 25).
+  A última ficou acima de propósito: com a mesma fórmula, baixar Fácil → Média para 25 deixaria uma
+  Média encadeada mais fraca que uma Média isolada. Ajustável em `balanceamento.tres`
+  (`dano_por_classe`, `crescimento_combo`, `fator_transicao`).
+- Exportação: não há `export_presets.cfg` versionado (configurar no editor, ver `instalacao.md`).
+- Ideias: placar online, modo desafio diário, mais pistas e editor de pistas.

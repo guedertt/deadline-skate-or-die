@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="DadosDaFase" format=3]
+
+[ext_resource type="Script" path="res://scripts/fases/dados_da_fase.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cidade_morta"
+indice = 1
+nome = "Cidade Morta"
+subtitulo = "Fase 2 — O centro caiu"
+descricao = "Ruas tomadas por carros destruídos, lojas saqueadas e postes piscando."
+cena_pista = "res://cenas/pistas/cidade_morta.tscn"
+musica = "exploracao"
+duracao = 420.0
+fracao_minichefe = 0.55
+metas_de_pontos = PackedInt32Array(20000, 54000, 108000)
+minichefes = PackedStringArray("inchado")
+chefe = &"rei_do_transito"
+composicao = {"comum": 9.0, "corredor": 4.0, "tanque": 1.5, "explosivo": 2.0, "cuspidor": 2.0}
+tempo_liberacao = {"comum": 0.0, "corredor": 0.0, "tanque": 60.0, "explosivo": 30.0, "cuspidor": 15.0}
+mult_vida = 1.5
+mult_dano = 1.2
+taxa_spawn_base = 1.35
+taxa_spawn_crescimento = 0.011
+max_inimigos_mult = 0.82
+chance_elite = 0.01
+climas = PackedStringArray("limpo", "chuva", "limpo", "nublado")
+particulas = "cinzas"
+cor_ceu_topo = Color(0.1, 0.1, 0.26, 1.0)
+cor_ceu_horizonte = Color(0.68, 0.32, 0.58, 1.0)
+cor_chao = Color(0.05, 0.05, 0.07, 1.0)
+cor_sol = Color(0.68, 0.72, 1.0, 1.0)
+energia_sol = 0.8
+angulo_sol = Vector2(28.0, 200.0)
+cor_ambiente = Color(0.4, 0.42, 0.66, 1.0)
+energia_ambiente = 0.75
+cor_neblina = Color(0.42, 0.34, 0.58, 1.0)
+densidade_neblina = 0.007
+recompensa_base = 35

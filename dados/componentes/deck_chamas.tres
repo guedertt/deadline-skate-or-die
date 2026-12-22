@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_chamas"
+nome = "Inferno na Rua"
+descricao = "Chamas pintadas à mão. Rápido e resistente."
+tipo = "deck"
+preco = 220
+estrelas_necessarias = 2
+atributos = {"manuseio": 0.1, "vida_maxima": 10.0}
+cor_primaria = Color(0.2, 0.05, 0.05, 1.0)
+cor_secundaria = Color(1.0, 0.5, 0.05, 1.0)
+estampa = "chamas"
+formato = "popsicle"
+brilho = false
+inicial = false

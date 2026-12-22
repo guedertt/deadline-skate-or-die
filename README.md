@@ -1,0 +1,163 @@
+# DEADLINE: SKATE OR DIE
+
+Roguelite 3D de sobrevivência zumbi em que **as manobras de skate são a sua arma** e, quando
+você desce do shape, **a briga é na mão**. Você rema, pula, gira o shape, desliza em corrimãos e
+encadeia combos: cada manobra concluída solta uma **onda de impacto** que fere os zumbis em volta.
+A pé, você luta com golpes e sequências no estilo jogo de luta. Tudo num bairro grande, cheio de
+bowls, rampas, telhados e becos, vigiado de perto pela polícia.
+
+- **Engine:** Godot 4.8 (GDScript, renderizador Forward+, física Jolt)
+- **Plataforma alvo:** Windows (roda também em Linux/macOS pelo editor)
+- **Visual:** 3D low-poly com bonecos geométricos (humanos organizados, zumbis tortos e
+  assimétricos), filtro lo-fi opcional e interface zine punk / xerox com tipografia de **pixação**
+- **Idioma:** todo o jogo, a documentação e o código em português do Brasil
+
+---
+
+## Continuar o desenvolvimento (com outro Claude ou outra pessoa)
+
+1. Clone o repositório: `git clone <endereço do repositório> bode` e entre na pasta `bode/`.
+2. Leia o **[CLAUDE.md](CLAUDE.md)**: regras do dono do projeto, comandos (testes, exportação, QA visual),
+   estado atual, pendências e decisões de cada versão. O Claude Code lê esse arquivo sozinho ao abrir a pasta.
+3. Rode `godot --headless --path . --import` uma vez (cria o cache `.godot/`, que não vai para o git) e
+   depois os testes (veja abaixo). O executável não fica no repositório: gere com o comando de exportação.
+
+## Como abrir o projeto
+
+1. Instale o **Godot 4.8** (versão padrão, *não* a .NET). Veja [documentacao/instalacao.md](documentacao/instalacao.md).
+2. Abra o Godot, clique em **Importar** e selecione o arquivo `project.godot` desta pasta (`bode/`).
+3. Na primeira abertura o Godot importa modelos, texturas, fontes, áudios e ícones (cerca de um minuto).
+
+## Como executar o jogo
+
+- No editor: pressione **F5** (cena principal: `cenas/principal/inicializacao.tscn`).
+- Pela linha de comando (na pasta `bode/`):
+
+```bash
+godot --path .
+```
+
+- Pelo executável: `executavel/DEADLINE - SKATE OR DIE.exe` (precisa do `.pck` de mesmo nome
+  ao lado). Como gerar de novo: [documentacao/instalacao.md](documentacao/instalacao.md#5-gerar-um-executável-para-windows-opcional).
+
+## Como executar os testes
+
+```bash
+godot --headless --path . res://testes/executar_testes.tscn            # todos (≈150 s)
+godot --headless --path . res://testes/executar_testes.tscn -- --rapido # sem a integração (≈3 s)
+```
+
+O executor carrega **todos** os scripts, cenas e recursos do projeto (detecta referências quebradas
+e scripts que não compilam), roda as suítes unitárias e, por fim, partidas simuladas na cena real.
+O código de saída é `0` quando tudo passa. Resultado mais recente:
+[documentacao/relatorio_de_testes.md](documentacao/relatorio_de_testes.md).
+
+---
+
+## O jogo em 30 segundos
+
+| | |
+|---|---|
+| **Loop** | Escolha o skatista na calçada da loja e siga pelo **mapa da cidade** (maquete 3D com caminhos de spray, saídas secretas e **pistas bônus**). Cada fase começa no **fim de tarde** e escurece com o relógio (6 a 10 min). Sobreviva, ganhe XP, suba de nível e escolha melhorias e **poderes** (o jogo pausa). De **noite** chega um minichefe; de **madrugada**, o chefe — com cutscene e **arena fechada**. Derrubou o chefe? Aguente o **Sufoco** até o amanhecer. |
+| **Visual** | Zine punk / xerox: mundo 3D lo-fi escuro com bolsões de luz, HUD nítido com mini planeta 3D, retrato do skatista com expressões e ícones em pixel art. Morreu? Câmera no rosto (olhos em X) e a tela **"SE FERROU!"**. |
+| **Skate** | 33 manobras em 5 classes (duas exclusivas de personagem), com famílias de papel diferente no combate (flip certeiro, giro vendaval, pegada que atordoa...), feitas com sequências de direções + botão (Flip/Giro/Grind). Você **começa só com o Ollie e o 50-50**; o resto vem das **conquistas** (ex.: abater 50 zumbis libera o Kickflip). |
+| **A pé** | Luta estilo jogo de luta: 14 golpes (três exclusivos; soco, chute, gancho, voadora, rasteira, golpe com o shape...) com sequências e encadeamentos. Começa só com o **Soco**. |
+| **Conquistas** | 38 conquistas permanentes liberam manobras, golpes, personagens, shapes e latinhas. |
+| **Skatistas** | 5 personagens com atributos, porte e animações próprios: **Bode**, **Rata**, **Tijolo**, **Corre** e **Marrom**, cada um com **passiva**, **movimento exclusivo**, **poder exclusivo** e conquistas que liberam shapes próprios. Os bloqueados aparecem como silhueta de xerox e são liberados por conquista ou comprados com latinhas. |
+| **Bairro** | Mapa de 200 × 200 m em 3 × 3 quarteirões (skatepark com bowl, half-pipe, telhados com pontes, obras, praça, metrô a céu aberto...), com brinquedos diferentes em cada fase: colchões e bueiros que lançam, fios de grind, vitrines e postes que quebram, cofres, esconderijos, sobreviventes e o Sucateiro. Cruzou a linha vermelha da avenida? A **viatura** avisa e, depois de 5 s, atropela. |
+| **Zumbis** | 6 tipos com várias aparências cada (civis, presidiário-bomba, tropa de choque...) + **Elite**. Parte deles vaga espalhada pelo bairro e só persegue quando percebe você. |
+| **Chefes** | 4 minichefes e 5 chefes com ataques telegrafados e segunda fase. |
+| **Progressão** | Latinhas para a **Oficina** (melhorias permanentes) e a **Garagem** (shape, trucks, rodas e rolamentos com atributos reais, vistos de todos os ângulos). |
+| **Visual das melhorias** | Cada melhoria aparece no personagem ou no skate: capacete, joelheiras, asinhas, corrente, serra no nariz do shape, rodas elétricas, fogo na rabeta... |
+
+Controles completos: [documentacao/controles.md](documentacao/controles.md). No jogo, **TAB** mostra a lista de manobras e golpes.
+Na primeira partida um **tutorial** de 8 passos ensina o básico (Backspace pula).
+
+---
+
+## Estrutura de pastas
+
+```text
+bode/
+├── project.godot            configuração do projeto (autoloads, entradas, renderização)
+├── export_presets.cfg       preset de exportação "Windows Desktop"
+├── executavel/              jogo exportado (.exe + .pck), fora do controle de versão
+├── README.md                este arquivo
+├── CLAUDE.md                guia para continuar o projeto (regras do dono, comandos, estado, decisões)
+├── .gitignore
+├── cenas/                   cenas .tscn por funcionalidade
+│   ├── principal/           inicializacao.tscn (splash) e jogo.tscn (uma fase)
+│   ├── jogador/  inimigos/  chefes/  itens/  efeitos/
+│   ├── ambientes/           ambiente.tscn (céu, clima, luz)
+│   ├── pistas/              uma cena por fase (o bairro é montado por script)
+│   ├── interfaces/          HUD, telas de melhoria, fim de fase, game over, pausa
+│   └── menus/               menu principal, garagem, configurações
+├── scripts/                 GDScript separado por sistema
+│   ├── jogador/             controle, movimento a pé, física do skate, câmera, animações, visual das melhorias
+│   ├── manobras/            reconhecimento de manobras, combos, cálculo de dano
+│   ├── combate/             ondas de impacto, luta a pé, dano, críticos, habilidades especiais
+│   ├── inimigos/            controlador, IA (perseguir/vagar), ataques, gerenciador (pool) e projéteis
+│   ├── chefes/              controlador, biblioteca de ataques, gerenciador
+│   ├── progressao/          XP, níveis, melhorias, conquistas, pontuação, recompensas
+│   ├── skate/               garagem, componentes, atributos, vitrine 3D
+│   ├── fases/               gerenciador da fase, bairro, viatura, ondas, dificuldade, clima, tutorial
+│   │   └── cenarios/        tema e zonas de cada uma das 5 fases
+│   ├── interfaces/          HUD, menus e telas (estilo pixação)
+│   ├── sistemas/            autoloads (eventos, áudio, cenas, salvamento, configurações, corrida)
+│   ├── visual/              modelo humanoide, poses, aparências, malhas low-poly, skate, efeitos, filtro
+│   └── utilidades/          constantes, funções auxiliares, banco de dados, validações
+├── recursos/                modelos 3D, animações, texturas, fontes, ícones, shaders e materiais
+├── audio/                   músicas, efeitos sonoros, ambiente e interface (.wav originais)
+├── dados/                   Resources .tres: manobras, golpes, combos, conquistas, inimigos, chefes,
+│                            melhorias, melhorias permanentes, componentes, skates, fases, personagens
+├── configuracoes/           controles padrão, balanceamento e presets de renderização
+├── testes/                  executor + suítes por sistema (jogador, manobras, combate, ...)
+├── ferramentas/             geradores (dados, cenas, áudio, texturas, ícones, fonte, animações)
+│   └── qa/                  capturas de tela por roteiro, vitrine dos bonecos, liberar tudo no save
+└── documentacao/            arquitetura, sistemas, controles, instalação, histórico, testes
+```
+
+Detalhes de cada pasta e da comunicação entre sistemas: [documentacao/arquitetura.md](documentacao/arquitetura.md).
+
+## Principais sistemas
+
+- **Skate com física própria** (`scripts/jogador/controlador_do_skate.gd`): momento, remada, curva limitada pelos trucks, derrapagem, rampas e bowls, decolagem, controle aéreo, grind com **encaixe automático** ao cair em cima do corrimão, manual com equilíbrio, queda com rolamento.
+- **Manobras como combate** (`scripts/manobras/`, `scripts/combate/`): sequência + botão → manobra → onda de impacto com dano pela classe, combo, transição, repetição, críticos e melhorias.
+- **Luta a pé** (`scripts/combate/luta_a_pe.gd`): buffer de comandos com tempo, golpes por sequência, encadeamento e contador de HITS.
+- **Conquistas** (`dados/conquistas/`, `Salvamento.verificar_conquistas`): estatísticas permanentes liberam manobras, golpes e personagens.
+- **Bairro grande** (`scripts/fases/construtor_de_bairro.gd`): 13 tipos de zona, peças CC0 da Kenney em MultiMesh, geometria em blocos de 40 m e orçamento de luzes que acompanha a câmera.
+- **Viatura** (`scripts/fases/patrulha_policial.gd`): ronda, aviso com contagem e atropelo para quem sai da área.
+- **Hordas com desempenho** (`scripts/inimigos/`): pool, navegação, LOD de animação e física, lotação por fase e zumbis vagantes espalhados (120 zumbis a ~4,5 ms de física por quadro).
+- **Roguelite** (`scripts/progressao/`): 28 melhorias em 5 categorias, cada uma com uma peça visual no personagem ou no skate.
+- **Áudio original** gerado por síntese (`ferramentas/gerar_audio.py`): músicas punk/dark que mudam com a situação e efeitos.
+
+Descrição completa: [documentacao/sistemas.md](documentacao/sistemas.md).
+
+## Dependências e créditos
+
+- **Godot 4.8** — nenhum plugin ou addon.
+- **Python 3.10+** — *somente* para regenerar dados, cenas, áudio, texturas, ícones ou a fonte com os scripts
+  de `ferramentas/` (biblioteca padrão, sem pacotes externos). Não é necessário para jogar.
+- **Recursos de terceiros** (todos com licença livre; os arquivos de licença estão junto de cada pasta):
+  - Personagens-base e cabelos: *Universal Base Characters* — **Quaternius** (CC0).
+  - Animações: *Universal Animation Library* 1 e 2 — **Quaternius** (CC0).
+  - Peças de cenário e carros: *Retro Urban Kit*, *Mini Skate*, *Car Kit*, *Survival Kit* — **Kenney** (CC0).
+  - Ícones e teclas: *Board Game Icons*, *Input Prompts* — **Kenney** (CC0).
+  - Fontes: Bangers, Lilita One, Rubik Spray Paint, Sedgwick Ave Display (SIL OFL 1.1) e
+    Permanent Marker (Apache 2.0).
+- **Originais do projeto:** fonte **Pixo Bode** (`ferramentas/gerar_fonte_pixo.py`), atlas de texturas do
+  cenário (`gerar_texturas.py`), ícones extras (`gerar_icones.py`), skates, acessórios, zumbis, músicas e sons.
+
+## Informações importantes para desenvolvimento
+
+- **Dados separados da lógica:** para criar uma manobra, golpe, conquista, inimigo, chefe, melhoria, peça ou
+  fase, edite `ferramentas/gerar_dados.py` e rode `python ferramentas/gerar_dados.py` (ou edite o `.tres`
+  no editor e copie o valor para o gerador, que é a fonte). Os sistemas leem tudo via `BancoDeDados`.
+- **Balanceamento** global em `configuracoes/balanceamento/balanceamento.tres` (editável no inspetor).
+- **Cenas** são geradas por `ferramentas/gerar_cenas.py`; ao mudar a estrutura de nós de uma cena, atualize o gerador.
+- **Animações:** os clipes da UAL viram `recursos/animacoes/humanoide.res` por `ferramentas/importar_animacoes.gd`.
+- **Autoloads** (só sistemas globais): `Eventos`, `Configuracoes`, `Salvamento`, `Audio`, `Corrida`, `Cenas`.
+- **Comunicação** por sinais (`Eventos` para eventos globais; sinais locais entre nós irmãos).
+- **Salvamento** em `user://salvamento.json` e configurações em `user://configuracoes.cfg`
+  (no Windows: `%APPDATA%\Godot\app_userdata\DEADLINE- SKATE OR DIE\`).
+- Ao terminar uma mudança, rode os testes. Histórico de desenvolvimento: [documentacao/historico.md](documentacao/historico.md).

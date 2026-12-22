@@ -1,0 +1,317 @@
+class_name SistemaDeRecompensas
+extends Node3D
+## Itens deixados no chão: gemas de XP (cor pelo valor), latinhas (moeda permanente),
+## cura, ímã (puxa todos os itens) e baú (escolha extra de melhoria, deixado por minichefes).
+## Os itens são reaproveitados (pool) e atraídos pelo jogador dentro do raio de coleta.
+
+const RAIO_COLETA_BASE := 3.2
+const MAXIMO_GEMAS := 260
+const TIPOS := ["xp", "latinha", "cura", "ima", "bau", "fita"]
+## Fita misteriosa: drop raro dos zumbis (mais comum nos elites) que abre uma escolha de 3 melhorias.
+const CHANCE_FITA := 0.006
+const CHANCE_FITA_ELITE := 0.18
+## Elites largam cura com mais frequência.
+const CHANCE_CURA_ELITE := 0.3
+
+var jogador: Jogador
+var sistema_xp: SistemaDeXP
+var sistema_melhorias: SistemaDeMelhorias
+var ativos: Array[Dictionary] = []
+var _livres: Dictionary = {}
+var _malhas: Dictionary = {}
+var _materiais: Dictionary = {}
+var _ima_ativo := 0.0
+## Filtro opcional (tipo -> bool) de quais itens podem ser puxados agora (pista bônus de grind:
+## latinha só grindando).
+var filtro_de_coleta := Callable()
+var _tempo := 0.0
+
+
+func _ready() -> void:
+	add_to_group(Constantes.GRUPO_RECOMPENSAS)
+	_criar_recursos()
+	Eventos.inimigo_morto.connect(_ao_matar)
+
+
+func configurar(novo_jogador: Jogador, xp: SistemaDeXP, melhorias: SistemaDeMelhorias) -> void:
+	jogador = novo_jogador
+	sistema_xp = xp
+	sistema_melhorias = melhorias
+
+
+func _criar_recursos() -> void:
+	var gema := MalhaLowPoly.new()
+	var topo := Vector3(0, 0.22, 0)
+	var base := Vector3(0, -0.22, 0)
+	var pontos := []
+	for i in 4:
+		var a := TAU * i / 4.0
+		pontos.append(Vector3(cos(a), 0, sin(a)) * 0.14)
+	for i in 4:
+		var p1: Vector3 = pontos[i]
+		var p2: Vector3 = pontos[(i + 1) % 4]
+		gema.triangulo(topo, p2, p1, Color.WHITE)
+		gema.triangulo(base, p1, p2, Color(0.7, 0.7, 0.7))
+	_malhas["xp"] = gema.construir()
+	# Latinha amassada (a moeda): verde ácido com contorno preto e um brilho leve para a noite.
+	_malhas["latinha"] = ModeloDeLatinha.malha()
+	# Cura: marmita de primeiros socorros (caixinha branca com cruz vermelha e alça).
+	var cura := MalhaLowPoly.new()
+	cura.caixa(Vector3.ZERO, Vector3(0.5, 0.34, 0.3), Color(0.95, 0.93, 0.88))
+	cura.caixa(Vector3(0, 0, 0.155), Vector3(0.3, 0.09, 0.02), Color(0.9, 0.1, 0.1))
+	cura.caixa(Vector3(0, 0, 0.155), Vector3(0.09, 0.26, 0.02), Color(0.9, 0.1, 0.1))
+	cura.caixa(Vector3(0, 0, -0.155), Vector3(0.3, 0.09, 0.02), Color(0.9, 0.1, 0.1))
+	cura.caixa(Vector3(0, 0, -0.155), Vector3(0.09, 0.26, 0.02), Color(0.9, 0.1, 0.1))
+	cura.caixa(Vector3(0, 0.22, 0), Vector3(0.24, 0.05, 0.06), Color(0.2, 0.2, 0.2))
+	_malhas["cura"] = cura.construir()
+	# Fita misteriosa: fita cassete preta com etiqueta amarela pichada e dois carretéis.
+	var fita := MalhaLowPoly.new()
+	fita.caixa(Vector3.ZERO, Vector3(0.6, 0.38, 0.1), Color(0.08, 0.08, 0.1))
+	fita.caixa(Vector3(0, 0.06, 0.055), Vector3(0.5, 0.18, 0.02), Color(1.0, 0.85, 0.15))
+	for x: float in [-0.13, 0.13]:
+		fita.caixa(Vector3(x, 0.05, 0.068), Vector3(0.08, 0.08, 0.02), Color(0.95, 0.95, 0.9))
+	fita.caixa(Vector3(0, -0.12, 0.055), Vector3(0.36, 0.08, 0.02), Color(0.3, 0.3, 0.32))
+	_malhas["fita"] = fita.construir()
+	var ima := MalhaLowPoly.new()
+	ima.caixa(Vector3(-0.12, 0, 0), Vector3(0.1, 0.36, 0.12), Color(0.9, 0.15, 0.1))
+	ima.caixa(Vector3(0.12, 0, 0), Vector3(0.1, 0.36, 0.12), Color(0.2, 0.3, 0.9))
+	ima.caixa(Vector3(0, 0.16, 0), Vector3(0.34, 0.1, 0.12), Color(0.6, 0.6, 0.6))
+	_malhas["ima"] = ima.construir()
+	var bau := MalhaLowPoly.new()
+	bau.caixa(Vector3(0, 0.2, 0), Vector3(0.8, 0.45, 0.55), Color(0.45, 0.28, 0.12))
+	bau.caixa(Vector3(0, 0.47, 0), Vector3(0.84, 0.12, 0.58), Color(0.35, 0.2, 0.08))
+	bau.caixa(Vector3(0, 0.3, 0.285), Vector3(0.14, 0.16, 0.03), Color(1.0, 0.8, 0.2))
+	bau.caixa(Vector3(0.3, 0.25, 0), Vector3(0.06, 0.5, 0.6), Color(0.3, 0.3, 0.32))
+	bau.caixa(Vector3(-0.3, 0.25, 0), Vector3(0.06, 0.5, 0.6), Color(0.3, 0.3, 0.32))
+	_malhas["bau"] = bau.construir()
+	_materiais["xp1"] = Materiais.brilhante(Color(0.35, 0.9, 1.0), 1.6)
+	_materiais["xp2"] = Materiais.brilhante(Color(0.6, 1.0, 0.25), 1.8)
+	_materiais["xp3"] = Materiais.brilhante(Color(1.0, 0.35, 0.9), 2.0)
+	_materiais["xp4"] = Materiais.brilhante(Color(1.0, 0.75, 0.15), 2.2)
+	_materiais["latinha"] = ModeloDeLatinha.material_de_item()
+	_materiais["cura"] = Materiais.personagem()
+	_materiais["fita"] = Materiais.personagem()
+	_materiais["ima"] = Materiais.personagem()
+	_materiais["bau"] = Materiais.personagem()
+
+
+# --- Drops -------------------------------------------------------------------------------------
+func _ao_matar(posicao: Vector3, dados: DadosDoInimigo, elite: bool) -> void:
+	var bal := BancoDeDados.balanceamento()
+	var extra := jogador.atributos.chance_drop_extra if jogador else 0.0
+	var valor_xp := float(dados.xp) * (4.0 if elite else 1.0)
+	soltar("xp", posicao, valor_xp)
+	if randf() < dados.chance_latinha * (1.0 + extra * 4.0) or elite:
+		soltar("latinha", posicao, 1.0 + (3.0 if elite else 0.0) + floorf(Corrida.ciclo * 0.5))
+	if randf() < bal.chance_cura + extra * 0.2 or (elite and randf() < CHANCE_CURA_ELITE):
+		soltar("cura", posicao, 20.0)
+	if randf() < (CHANCE_FITA_ELITE if elite else CHANCE_FITA) * (1.0 + extra * 2.0):
+		soltar("fita", posicao, 1.0)
+	if randf() < bal.chance_ima + extra * 0.05:
+		soltar("ima", posicao, 1.0)
+	if randf() < extra:
+		soltar("xp", posicao, valor_xp)
+
+
+## Recompensa de chefe: chuva de gemas, latinhas, cura e (minichefe) baú de melhoria.
+func recompensa_de_chefe(posicao: Vector3, dados: DadosDoChefe) -> void:
+	var total_xp := float(dados.xp)
+	var gemas := 12
+	for i in gemas:
+		soltar("xp", posicao + Vector3(randf_range(-2.5, 2.5), 0, randf_range(-2.5, 2.5)), total_xp / gemas)
+	var latinhas := int(dados.latinhas * (1.0 + Corrida.ciclo * 0.5))
+	for i in 6:
+		soltar("latinha", posicao + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)), ceilf(latinhas / 6.0))
+	soltar("cura", posicao + Vector3(1.5, 0, 0), 40.0)
+	if dados.eh_mini:
+		soltar("bau", posicao, 1.0)
+
+
+## `parado`: fica flutuando exatamente ali, sem o pulinho de quando cai de um zumbi (latinhas
+## das pistas bônus, em cima dos corrimãos).
+func soltar(tipo: String, posicao: Vector3, valor: float, parado := false) -> void:
+	if tipo == "xp" and _contar("xp") >= MAXIMO_GEMAS:
+		# Muitas gemas no chão: o valor vai para a gema mais antiga (evita queda de desempenho).
+		for item in ativos:
+			if item["tipo"] == "xp":
+				item["valor"] += valor
+				_atualizar_material(item)
+				return
+	var no := _obter_no(tipo)
+	var altura := 0.0 if parado else 0.55
+	var item := {"tipo": tipo, "valor": valor, "no": no, "atraido": false, "velocidade": Vector3.ZERO,
+		"fase": randf() * TAU, "base_y": posicao.y + altura, "vida": 0.0}
+	no.visible = true
+	no.global_position = posicao + Vector3(0, altura, 0)
+	if not parado:
+		item["velocidade"] = Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized() * randf_range(1.0, 2.5)
+	_atualizar_material(item)
+	ativos.append(item)
+
+
+func _contar(tipo: String) -> int:
+	var total := 0
+	for item in ativos:
+		if item["tipo"] == tipo:
+			total += 1
+	return total
+
+
+func _obter_no(tipo: String) -> MeshInstance3D:
+	var lista: Array = _livres.get(tipo, [])
+	if not lista.is_empty():
+		return lista.pop_back()
+	var no := MeshInstance3D.new()
+	no.mesh = _malhas[tipo]
+	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if tipo == "bau":
+		no.scale = Vector3.ONE * 1.4
+	elif tipo == "fita" or tipo == "cura":
+		no.scale = Vector3.ONE * 1.25
+		no.add_child(_brilho_do_item(Constantes.COR_OURO if tipo == "fita" else Color(1.0, 0.3, 0.3)))
+	elif tipo == "latinha":
+		no.scale = Vector3.ONE * 0.8
+		no.rotation.z = deg_to_rad(-18.0)
+	add_child(no)
+	return no
+
+
+func _atualizar_material(item: Dictionary) -> void:
+	var no: MeshInstance3D = item["no"]
+	match item["tipo"]:
+		"xp":
+			var v: float = item["valor"]
+			var chave := "xp1" if v < 2.0 else ("xp2" if v < 5.0 else ("xp3" if v < 15.0 else "xp4"))
+			no.material_override = _materiais[chave]
+			no.scale = Vector3.ONE * clampf(0.8 + v * 0.05, 0.8, 1.8)
+		_:
+			no.material_override = _materiais[item["tipo"]]
+
+
+func _devolver(item: Dictionary) -> void:
+	var no: MeshInstance3D = item["no"]
+	no.visible = false
+	var lista: Array = _livres.get(item["tipo"], [])
+	lista.append(no)
+	_livres[item["tipo"]] = lista
+
+
+# --- Atualização ----------------------------------------------------------------------------------
+func _physics_process(delta: float) -> void:
+	_tempo += delta
+	_ima_ativo = max(_ima_ativo - delta, 0.0)
+	if jogador == null:
+		return
+	var alvo := jogador.global_position + Vector3(0, 0.8, 0)
+	var raio := RAIO_COLETA_BASE * jogador.atributos.raio_coleta
+	var raio_quadrado := raio * raio
+	var vivo := jogador.pode_agir()
+	for i in range(ativos.size() - 1, -1, -1):
+		var item: Dictionary = ativos[i]
+		var no: MeshInstance3D = item["no"]
+		item["vida"] += delta
+		var posicao := no.global_position
+		if not item["atraido"]:
+			var vel: Vector3 = item["velocidade"]
+			vel = vel.move_toward(Vector3.ZERO, 4.0 * delta)
+			item["velocidade"] = vel
+			posicao += vel * delta
+			posicao.y = item["base_y"] + sin(_tempo * 3.0 + item["fase"]) * 0.12
+			no.rotation.y += delta * 2.0
+			var coletavel: bool = not item["tipo"] in ["bau", "fita"] or item["vida"] > 0.8
+			if coletavel and filtro_de_coleta.is_valid():
+				coletavel = filtro_de_coleta.call(item["tipo"])
+			if vivo and coletavel and item["vida"] > 0.25:
+				var d2 := posicao.distance_squared_to(alvo)
+				if d2 < raio_quadrado or (_ima_ativo > 0.0 and item["tipo"] == "xp"):
+					item["atraido"] = true
+			no.global_position = posicao
+		else:
+			var para := alvo - posicao
+			var distancia := para.length()
+			var rapidez: float = 14.0 + float(item["vida"]) * 4.0 + jogador.velocidade_horizontal()
+			if distancia < 0.7:
+				_coletar(item)
+				ativos.remove_at(i)
+				continue
+			no.global_position = posicao + para / distancia * min(rapidez * delta, distancia)
+
+
+func _coletar(item: Dictionary) -> void:
+	_devolver(item)
+	var valor: float = item["valor"]
+	match item["tipo"]:
+		"xp":
+			if sistema_xp:
+				sistema_xp.adicionar(valor)
+			Audio.tocar("coleta_xp", -12.0, 0.15, 1.0 + min(valor, 20.0) * 0.02)
+		"latinha":
+			var ganho := int(ceilf(valor * jogador.atributos.mult_latinhas))
+			Corrida.latinhas_coletadas += ganho
+			Eventos.latinhas_alterados.emit(Corrida.latinhas_coletadas)
+			Audio.tocar("coleta_moeda", -6.0, 0.1)
+		"cura":
+			jogador.curar(valor)
+			Audio.tocar("coleta_moeda", -4.0, 0.0, 0.7)
+		"ima":
+			_ima_ativo = 6.0
+			Eventos.mensagem.emit("ÍMÃ! Todo o XP vem até você.", Color(0.5, 0.7, 1.0), 1.5)
+			Audio.tocar("coleta_moeda", -2.0, 0.0, 1.4)
+		"bau":
+			Eventos.mensagem.emit("BAÚ DO SUCATEIRO!", Constantes.COR_OURO, 1.6)
+			Audio.tocar("estrela", 0.0)
+			if sistema_melhorias:
+				sistema_melhorias.solicitar_escolha("bau")
+		"fita":
+			Eventos.mensagem.emit("FITA MISTERIOSA! Escolha uma melhoria.", Constantes.COR_OURO, 1.6)
+			Audio.tocar("estrela", -2.0, 0.0, 1.2)
+			if sistema_melhorias:
+				sistema_melhorias.solicitar_escolha("fita")
+	if item["tipo"] == "latinha":
+		Salvamento.incrementar_do_personagem("latinhas", int(valor))
+	Eventos.item_coletado.emit(item["tipo"], valor)
+
+
+## Halo luminoso que gira com o item (cura e fita se destacam no meio das gemas).
+func _brilho_do_item(cor: Color) -> MeshInstance3D:
+	var halo := MeshInstance3D.new()
+	var malha := QuadMesh.new()
+	malha.size = Vector2(1.1, 1.1)
+	halo.mesh = malha
+	var chave := "halo_%s" % cor.to_html()
+	if not _materiais.has(chave):
+		var sombreador := Shader.new()
+		sombreador.code = """shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled;
+uniform vec4 cor : source_color;
+void vertex() {
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+}
+void fragment() {
+	float d = length(UV - vec2(0.5)) * 2.0;
+	float raios = 0.75 + 0.25 * sin(atan(UV.y - 0.5, UV.x - 0.5) * 8.0 + TIME * 3.0);
+	ALBEDO = cor.rgb;
+	ALPHA = clamp((1.0 - d) * raios, 0.0, 1.0) * cor.a;
+}"""
+		var material := ShaderMaterial.new()
+		material.shader = sombreador
+		material.set_shader_parameter("cor", Color(cor, 0.55))
+		_materiais[chave] = material
+	halo.material_override = _materiais[chave]
+	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	halo.position = Vector3(0, 0, -0.05)
+	return halo
+
+
+## Atrai todos os itens (fim de fase).
+func atrair_tudo() -> void:
+	for item in ativos:
+		if not item["tipo"] in ["bau", "fita"]:
+			item["atraido"] = true
+			item["vida"] = max(item["vida"], 1.0)
+
+
+func limpar() -> void:
+	for item in ativos:
+		_devolver(item)
+	ativos.clear()

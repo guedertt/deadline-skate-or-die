@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoria" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"leitura_de_rua"
+nome = "Leitura de Rua"
+descricao = "Aprenda mais rápido com cada zumbi derrubado."
+categoria = 3
+raridade = 1
+nivel_maximo = 5
+efeitos = {"mult_xp": 0.1}
+habilidade = ""
+icone = "✎"
+peso = 1.0

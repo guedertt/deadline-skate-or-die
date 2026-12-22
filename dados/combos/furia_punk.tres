@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosDoComboEspecial" format=3]
+
+[ext_resource type="Script" path="res://scripts/manobras/dados_do_combo_especial.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"furia_punk"
+nome = "Fúria Punk"
+descricao = "Três variais em sequência. A plateia morta-viva vai ao delírio."
+sequencia = PackedStringArray("varial_kickflip", "varial_heelflip", "laser_flip")
+contagem_minima = 0
+multiplicador_dano = 2.8
+bonus_pontos = 3500
+raio_extra = 3.5
+cor = Color(0.9, 0.3, 1.0, 1.0)
+efeito = "raio"

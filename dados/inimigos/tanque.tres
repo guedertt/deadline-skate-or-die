@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosDoInimigo" format=3]
+
+[ext_resource type="Script" path="res://scripts/inimigos/dados_do_inimigo.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tanque"
+nome = "Tanque"
+comportamento = 2
+vida = 160.0
+velocidade = 1.6
+dano = 22.0
+alcance_ataque = 2.6
+tempo_preparo = 0.9
+intervalo_ataque = 2.2
+xp = 6
+chance_latinha = 0.35
+pontos = 300
+escala = 1.7
+raio_colisao = 0.75
+cor_pele = Color(0.38, 0.45, 0.32, 1.0)
+cor_roupa = Color(0.2, 0.27, 0.4, 1.0)
+cor_detalhe = Color(0.85, 0.7, 0.1, 1.0)
+descricao = "Pedreiro gigante. Lento, muita vida e uma pancada que derruba."

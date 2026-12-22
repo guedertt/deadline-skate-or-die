@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoriaPermanente" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria_permanente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"respiracao_de_combo"
+nome = "Respiração de Combo"
+descricao = "Janela de combo inicial maior."
+tipo = 0
+nivel_maximo = 3
+custo_base = 100
+custo_incremento = 80
+efeitos = {"janela_combo": 0.2}
+estrelas_necessarias = 1
+alvo_id = &""
+icone = "⏱"

@@ -1,0 +1,1044 @@
+extends CasoDeTeste
+## Teste de integração: roda a cena do jogo de verdade (fase 1) e simula uma partida:
+## nascimento do jogador, movimento no skate com entrada simulada, manobra que causa dano,
+## subida de nível com escolha de melhoria, relógio → minichefe → chefe → sufoco → amanhecer,
+## queda no sufoco (sem fim de jogo) e morte → fim de jogo.
+## Também mede o custo de processamento com uma horda grande. Executado de forma assíncrona.
+
+var _manobras_executadas := 0
+var tempos_medidos: Dictionary = {}
+
+
+func executar(no_executor: Node) -> void:
+	raiz = no_executor
+	Eventos.manobra_executada.connect(func(_m, _d, _p, _c): _manobras_executadas += 1)
+	await _tutorial()
+	# As outras partidas não passam pelo tutorial (ele segura as hordas).
+	Salvamento.dados["tutorial_concluido"] = true
+	await _partida_completa()
+	await _patrulha_policial()
+	await _pontos_do_mundo()
+	await _poderes_em_acao()
+	await _grind_e_queda()
+	await _distribuicao_de_zumbis()
+	await _visual_das_melhorias()
+	await _queda_no_sufoco()
+	await _morte_e_fim_de_jogo()
+	await _desempenho_com_horda()
+	await _rolamento_e_interacao()
+	await _todas_as_fases_carregam()
+	await _mapa_e_pistas_bonus()
+	await _menus_da_partida()
+	await _menus_fora_da_partida()
+
+
+func _esperar(segundos: float) -> void:
+	await raiz.get_tree().create_timer(segundos, true, true).timeout
+
+
+func _novo_jogo(indice_fase: int = 0) -> GerenciadorDeFases:
+	Corrida.nova_corrida("bode")
+	Corrida.indice_fase = indice_fase
+	var jogo := (load(Constantes.CENA_JOGO) as PackedScene).instantiate() as GerenciadorDeFases
+	raiz.add_child(jogo)
+	return jogo
+
+
+func _apertar(acao: String, duracao: float = 0.05) -> void:
+	Input.action_press(acao)
+	await _esperar(duracao)
+	Input.action_release(acao)
+	await raiz.get_tree().physics_frame
+
+
+func _partida_completa() -> void:
+	_teste_atual = "integracao_partida"
+	# O kickflip vem da conquista "Primeiro Sangue" (gravação desligada durante os testes).
+	if not Salvamento.conquista_obtida(&"primeiro_sangue"):
+		Salvamento.dados["conquistas"].append("primeiro_sangue")
+	var jogo := _novo_jogo(0)
+	await _esperar(1.5)
+	var jogador := jogo.jogador
+	verificar(jogador != null, "Jogador deve nascer na fase")
+	if jogador == null:
+		jogo.free()
+		return
+	verificar(jogador.is_on_floor(), "Jogador deve estar apoiado no chão após nascer (y=%.2f)" % jogador.global_position.y)
+	verificar(jogo.inimigos.navegacao_pronta(), "Malha de navegação deve estar pronta")
+	verificar(jogo.get_node("Interface/HUD") != null, "HUD deve existir")
+	verificar(Salvamento.tem_corrida_salva(), "Toda fase deve gravar um ponto de retomada (Continuar)")
+
+	# Movimento no skate: segurar "frente" por 1,5 s.
+	var inicio := jogador.global_position
+	Input.action_press("mover_frente")
+	await _esperar(1.5)
+	Input.action_release("mover_frente")
+	var deslocamento := FuncoesAuxiliares.distancia_horizontal(inicio, jogador.global_position)
+	verificar(deslocamento > 3.0, "Remar para frente deve mover o skate (moveu %.2f m)" % deslocamento)
+	verificar(jogador.velocidade_horizontal() > 2.0, "Skate deve manter embalo após soltar (%.2f m/s)" % jogador.velocidade_horizontal())
+
+	# Zumbis aparecem sozinhos.
+	var espera := 0.0
+	while jogo.inimigos.quantidade_viva() == 0 and espera < 10.0:
+		await _esperar(0.5)
+		espera += 0.5
+	verificar(jogo.inimigos.quantidade_viva() > 0, "Zumbis devem surgir nos primeiros segundos")
+
+	# Manobra (← + FLIP) com um zumbi colado: deve executar e causar dano.
+	await _esperar(1.0)
+	var alvo := jogo.inimigos.gerar(BancoDeDados.inimigo(&"tanque"), jogador.global_position + jogador.direcao_frente() * 1.5, false, 1.0, 0.0)
+	var vida_antes := alvo.vida
+	var executadas_antes := _manobras_executadas
+	await _apertar("manobra_esquerda")
+	await _apertar("manobra_flip")
+	await _esperar(1.6)
+	verificar(_manobras_executadas > executadas_antes, "Kickflip deve ser executado com ← + FLIP")
+	verificar(not alvo.esta_vivo() or alvo.vida < vida_antes, "A onda de impacto da manobra deve ferir o zumbi próximo")
+
+	# Subir de nível abre a escolha de melhoria e pausa; escolher aplica a melhoria.
+	jogo.xp.adicionar(SistemaDeNiveis.xp_necessaria(1) + 0.5)
+	await _esperar(0.2)
+	var tela := jogo.tela_melhorias
+	verificar(tela.visible and raiz.get_tree().paused, "Subir de nível deve abrir a tela de melhorias e pausar")
+	await _esperar(0.5)
+	var melhorias_antes := Corrida.melhorias.size()
+	tela._escolher(0)
+	await _esperar(0.1)
+	verificar(not raiz.get_tree().paused, "Escolher melhoria deve despausar")
+	verificar(Corrida.melhorias.size() > melhorias_antes or Corrida.latinhas_coletadas > 0 or jogador.vida > 0.0, "A escolha deve ter efeito")
+	# Fecha escolhas extras (vários níveis de uma vez).
+	while tela.visible:
+		await _esperar(0.4)
+		tela._escolher(0)
+
+	# Relógio: de noite chega o minichefe; de madrugada, o chefe final.
+	var fase := jogo.fase
+	verificar(jogo.etapa == GerenciadorDeFases.Etapa.ANOITECENDO, "A fase começa anoitecendo")
+	verificar(jogo.hora_do_ceu() < 0.2, "A fase começa no fim de tarde")
+	jogo.tempo = fase.duracao * fase.fracao_minichefe + 0.1
+	await _esperar(0.3)
+	verificar_igual(jogo.chefes.minichefes_gerados, 1, "De noite chega o minichefe")
+	jogo.tempo = fase.duracao + 0.1
+	await _esperar(0.3)
+	verificar(jogo.etapa == GerenciadorDeFases.Etapa.CHEFE, "Com o tempo esgotado, a fase vai para o chefe")
+	verificar(jogo.chefes.chefe_final_invocado, "De madrugada o chefe final é chamado")
+	verificar(is_equal_approx(jogo.progresso_do_tempo(), 1.0), "A barra de tempo fica cheia na madrugada")
+	var chefe_final := await _chefe_vulneravel()
+	verificar(chefe_final != null, "Chefe final deve surgir")
+	if chefe_final:
+		verificar(chefe_final.esta_vivo(), "Chefe final começa vivo")
+		var taxa_antes := jogo.dificuldade.taxa_de_surgimento()
+		chefe_final.receber_dano(chefe_final.vida_maxima * 3.0, {"tipo": "manobra", "classe": 5})
+		await _esperar_sufoco(jogo)
+		verificar(not jogo.tela_fase_concluida.visible, "Derrotar o chefe NÃO conclui a fase: começa o sufoco")
+		verificar(jogo.etapa == GerenciadorDeFases.Etapa.SUFOCO, "Chefe derrotado abre o sufoco")
+		verificar(jogo.dificuldade.sufoco, "O sufoco endurece a dificuldade")
+		verificar(jogo.dificuldade.taxa_de_surgimento() > taxa_antes * 2.0, "No sufoco surgem muito mais zumbis")
+		# Um minuto de sufoco: latinhas por segundo e um baú.
+		var latinhas_antes := Corrida.latinhas_coletadas
+		jogo.tempo_sufoco = GerenciadorDeFases.INTERVALO_BAU_SUFOCO - 0.3
+		jogo.dificuldade.tempo_sufoco = jogo.tempo_sufoco
+		await _esperar(1.5)
+		while jogo.tela_melhorias.visible:
+			jogo.tela_melhorias._escolher(0)
+			await _esperar(0.4)
+		verificar_igual(jogo.baus_sufoco, 1, "Um minuto de sufoco rende um baú")
+		verificar(jogo.latinhas_sufoco > 0 and Corrida.latinhas_coletadas > latinhas_antes, "O sufoco rende latinhas")
+		verificar(jogo.hora_do_ceu() > 1.15, "No sufoco o céu caminha para o amanhecer")
+		# Amanhecer: fase concluída com o prêmio máximo.
+		jogo.tempo_sufoco = GerenciadorDeFases.DURACAO_SUFOCO - 0.2
+		var limite := 0.0
+		while not jogo.tela_fase_concluida.visible and limite < 14.0:
+			# XP e baús podem abrir escolhas de melhoria antes do resumo da fase.
+			if jogo.tela_melhorias.visible:
+				jogo.tela_melhorias._escolher(0)
+			await _esperar(0.5)
+			limite += 0.5
+		verificar(not jogo.tela_melhorias.visible, "Resumo da fase não pode abrir junto com a tela de melhorias")
+		verificar(jogo.tela_fase_concluida.visible, "Aguentar até o amanhecer conclui a fase")
+		verificar(jogo._resultado.get("amanheceu", false), "O resultado registra o amanhecer")
+		verificar(Corrida.fases_concluidas == 1, "Corrida deve registrar a fase concluída")
+		verificar_igual(Corrida.vida, -1.0, "A próxima fase começa com vida cheia")
+	raiz.get_tree().paused = false
+	jogo.queue_free()
+	await _esperar(0.3)
+
+
+## Espera o chefe final terminar a entrada (fica invulnerável enquanto surge).
+func _chefe_vulneravel(limite: float = 8.0) -> Chefe:
+	var espera := 0.0
+	while espera < limite:
+		var chefe := _chefe_final_vivo()
+		if chefe and not chefe.invulneravel:
+			return chefe
+		# XP do minichefe e de zumbis pode abrir a escolha de melhoria (que pausa o jogo).
+		var tela := raiz.get_tree().root.find_child("TelaDeMelhorias", true, false) as TelaDeMelhorias
+		if tela and tela.visible:
+			tela._escolher(0)
+		await _esperar(0.25)
+		espera += 0.25
+	return _chefe_final_vivo()
+
+
+## Espera o sufoco começar, fechando as escolhas de melhoria que o XP do chefe abre
+## (com a tela aberta o jogo fica pausado e o relógio da fase não anda).
+func _esperar_sufoco(jogo: GerenciadorDeFases) -> void:
+	var limite := 0.0
+	while jogo.etapa != GerenciadorDeFases.Etapa.SUFOCO and limite < 12.0:
+		if jogo.tela_melhorias.visible:
+			jogo.tela_melhorias._escolher(0)
+		await _esperar(0.4)
+		limite += 0.4
+
+
+func _chefe_final_vivo() -> Chefe:
+	for c in raiz.get_tree().get_nodes_in_group(Constantes.GRUPO_CHEFES):
+		if c is Chefe and not (c as Chefe).dados.eh_mini and (c as Chefe).esta_vivo():
+			return c
+	return null
+
+
+## Cair no sufoco não encerra a corrida: a fase termina com o prêmio do que aguentou.
+func _queda_no_sufoco() -> void:
+	_teste_atual = "integracao_sufoco"
+	var jogo := _novo_jogo(0)
+	await _esperar(1.0)
+	jogo.tempo = jogo.fase.duracao + 0.1
+	var chefe := await _chefe_vulneravel()
+	verificar(chefe != null, "O chefe chega quando o tempo acaba")
+	if chefe == null:
+		jogo.queue_free()
+		return
+	chefe.receber_dano(chefe.vida_maxima * 3.0, {"tipo": "manobra", "classe": 5})
+	await _esperar_sufoco(jogo)
+	verificar(jogo.etapa == GerenciadorDeFases.Etapa.SUFOCO, "Depois do chefe vem o sufoco")
+	jogo.tempo_sufoco = 42.0
+	jogo.jogador.receber_dano(99999.0, Vector3.INF, true)
+	var limite := 0.0
+	while not jogo.tela_fase_concluida.visible and not jogo.tela_game_over.visible and limite < 14.0:
+		if jogo.tela_melhorias.visible:
+			jogo.tela_melhorias._escolher(0)
+		await _esperar(0.5)
+		limite += 0.5
+	verificar(not jogo.tela_game_over.visible, "Cair no sufoco não é fim de jogo")
+	verificar(jogo.tela_fase_concluida.visible, "Cair no sufoco conclui a fase")
+	verificar(Corrida.ativa, "A corrida continua depois do sufoco")
+	verificar(not jogo._resultado.get("amanheceu", true), "O resultado registra que não amanheceu")
+	verificar(float(jogo._resultado.get("tempo_sufoco", 0.0)) >= 42.0, "O resultado guarda o tempo aguentado")
+	verificar_igual(Corrida.vida, -1.0, "Depois da queda no sufoco a próxima fase começa com vida cheia")
+	raiz.get_tree().paused = false
+	Engine.time_scale = 1.0
+	jogo.queue_free()
+	await _esperar(0.3)
+
+
+func _morte_e_fim_de_jogo() -> void:
+	_teste_atual = "integracao_morte"
+	var jogo := _novo_jogo(0)
+	await _esperar(1.0)
+	if jogo.jogador == null:
+		verificar(false, "Jogador não nasceu")
+		jogo.queue_free()
+		return
+	jogo.jogador.receber_dano(99999.0, Vector3.INF, true)
+	verificar(not Corrida.ativa, "A corrida é encerrada (números guardados) já no começo da cena de morte")
+	await _esperar(0.3)
+	verificar(jogo.get_node_or_null("CenaDeMorte") != null, "Morrer começa a cena de morte")
+	verificar(not jogo.tela_game_over.visible, "A tela de fim de jogo só abre depois da cena")
+	var rosto := jogo.jogador.animacoes.rig.find_child("RostoExpressivo", true, false) as RostoExpressivo
+	verificar(rosto != null and rosto.expressao == RostoExpressivo.Expressao.MORTO, "O rosto do skatista fica com olhos em X")
+	var limite := 0.0
+	while not jogo.tela_game_over.visible and limite < 8.0:
+		await _esperar(0.5)
+		limite += 0.5
+	verificar(jogo.tela_game_over.visible, "Morrer deve abrir a tela de fim de jogo")
+	var tela := jogo.tela_game_over
+	verificar(tela.frases.has(tela.frase_atual()), "A frase sorteada vem da lista configurável")
+	var cartoes := 0
+	for i in 6:
+		if tela.find_child("Cartao%d" % i, true, false):
+			cartoes += 1
+	verificar_igual(cartoes, 6, "Seis estatísticas da partida")
+	verificar(not tela.botoes_liberados(), "Botões travados enquanto a tela entra (sem clique sem querer)")
+	await _esperar(TelaDeGameOver.ATRASO_DOS_BOTOES + 0.3)
+	verificar(tela.botoes_liberados(), "Botões liberados depois da entrada")
+	verificar(tela.find_child("JogarNovamente", true, false) != null, "Botão JOGAR NOVAMENTE")
+	verificar(tela.find_child("VoltarAoMenu", true, false) != null, "Botão VOLTAR AO MENU")
+	raiz.get_tree().paused = false
+	Engine.time_scale = 1.0
+	jogo.queue_free()
+	await _esperar(0.3)
+
+
+## Tutorial da primeira partida: segura as hordas, mostra o cartão e pode ser pulado.
+func _tutorial() -> void:
+	_teste_atual = "integracao_tutorial"
+	Salvamento.dados["tutorial_concluido"] = false
+	var mostrar := Configuracoes.mostrar_tutorial
+	Configuracoes.mostrar_tutorial = true
+	var jogo := _novo_jogo(0)
+	await _esperar(Tutorial.ATRASO_INICIAL + 0.6)
+	verificar(jogo.tutorial.ativo, "Na primeira partida o tutorial deve começar")
+	verificar(not jogo.ondas.ativo, "Durante o tutorial as hordas ficam paradas")
+	var cartao := jogo.get_node("Interface/HUD").find_children("*", "CartaoDoTutorial", true, false)
+	verificar(cartao.size() == 1 and (cartao[0] as Control).visible, "O cartão do tutorial deve aparecer no HUD")
+	# Passo 1: remar rápido conclui o passo.
+	Input.action_press("mover_frente")
+	Input.action_press("acelerar")
+	var espera := 0.0
+	while jogo.tutorial.passo == 0 and espera < 6.0:
+		await _esperar(0.25)
+		espera += 0.25
+	Input.action_release("mover_frente")
+	Input.action_release("acelerar")
+	verificar(jogo.tutorial.passo >= 1, "Remar rápido deve concluir o primeiro passo")
+	# Pular.
+	Input.action_press("pular_tutorial")
+	await _esperar(0.1)
+	Input.action_release("pular_tutorial")
+	await _esperar(0.2)
+	verificar(not jogo.tutorial.ativo and jogo.tutorial.pulado, "Backspace deve pular o tutorial")
+	verificar(jogo.ondas.ativo, "Depois de pular, as hordas voltam")
+	verificar(Salvamento.tutorial_concluido(), "Pular marca o tutorial como visto")
+	Configuracoes.mostrar_tutorial = mostrar
+	jogo.queue_free()
+	await _esperar(0.3)
+
+
+## Corrimão: o indicador acende perto dele, cair por cima encaixa o grind sozinho e a queda
+## (bail) termina com o skatista de volta em cima do shape.
+func _grind_e_queda() -> void:
+	_teste_atual = "integracao_grind"
+	var jogo := _novo_jogo(0)
+	await _esperar(1.2)
+	var jogador := jogo.jogador
+	jogo.ondas.ativo = false
+	var trilho: Trilho = null
+	for no in raiz.get_tree().get_nodes_in_group(Constantes.GRUPO_TRILHOS):
+		var t := no as Trilho
+		if t and t.comprimento() >= 3.0 and absf(t.direcao().y) < 0.05 and t.a_global().y < 1.2:
+			if trilho == null or t.comprimento() > trilho.comprimento():
+				trilho = t
+	verificar(trilho != null, "A pista deve ter algum corrimão/borda reto e baixo")
+	if trilho == null:
+		jogo.queue_free()
+		await _esperar(0.3)
+		return
+	var meio := trilho.ponto_em(0.5)
+	var lado := trilho.direcao().cross(Vector3.UP).normalized()
+	# Perto, no chão: o trecho acende e a tecla de grind aparece.
+	jogador.global_position = Vector3(meio.x, trilho.a_global().y - 0.3, meio.z) + lado * 1.2
+	jogador.velocity = Vector3.ZERO
+	await _esperar(0.15)
+	var indicador := jogador.get_node("IndicadorDeTrilho") as IndicadorDeTrilho
+	verificar(indicador.visible and indicador._tecla.visible, "Perto do corrimão, o indicador acende e mostra a tecla de grind")
+	# Caindo por cima, alinhado: encaixa sozinho.
+	jogador.global_position = meio + Vector3(0, 0.25, 0) - trilho.direcao() * 0.3
+	jogador.velocity = trilho.direcao() * 8.0 + Vector3(0, -1.0, 0)
+	jogador.skate._decolar()
+	jogador.skate.tempo_no_ar = 0.4
+	await _esperar(0.12)
+	verificar(jogador.skate.estado == ControladorDoSkate.EstadoSkate.GRIND, "Caindo em cima do corrimão, o grind encaixa sozinho")
+	verificar(not indicador.visible, "No grind, o indicador some")
+	# Cruzando de lado (perpendicular), não encaixa.
+	jogador.skate.sair_do_grind(false)
+	await _esperar(0.5)
+	jogador.global_position = meio + Vector3(0, 0.25, 0) - lado * 0.5
+	jogador.velocity = lado * 8.0 + Vector3(0, -1.0, 0)
+	jogador.skate._decolar()
+	jogador.skate.tempo_no_ar = 0.4
+	jogador.skate._recarga_grind = 0.0
+	await _esperar(0.08)
+	verificar(jogador.skate.estado != ControladorDoSkate.EstadoSkate.GRIND, "Cruzando o corrimão de lado não encaixa")
+	# Queda: no fim, de pé no skate com o shape de volta nos pés.
+	jogador.global_position = jogo.pista.ponto_inicial
+	jogador.velocity = Vector3.ZERO
+	await _esperar(0.6)
+	jogador.velocity = jogador.direcao_frente() * 10.0
+	# Teimosia do Bode: a primeira queda vira "se segurou"; a segunda, logo depois, derruba.
+	verificar(jogador.passiva.pronta(), "A Teimosia do Bode começa pronta")
+	jogador.skate.cair("teste")
+	verificar(jogador.skate.estado != ControladorDoSkate.EstadoSkate.CAIDO, "Teimosia: o Bode se segura na primeira queda")
+	verificar(not jogador.passiva.pronta(), "A Teimosia entra em recarga")
+	jogador.skate.cair("teste")
+	verificar(jogador.skate.estado == ControladorDoSkate.EstadoSkate.CAIDO, "Cair deixa o skate no estado CAÍDO")
+	await _esperar(BancoDeDados.balanceamento().duracao_queda + 0.5)
+	verificar(jogador.skate.estado == ControladorDoSkate.EstadoSkate.ROLANDO, "Depois da queda, volta a rolar")
+	var pivo := jogador.animacoes.pivo_skate.position
+	verificar(pivo.distance_to(Vector3(0, AnimacoesDoJogador.ALTURA_PIVO_SKATE, 0)) < 0.25,
+		"Depois da queda, o shape volta para os pés (ficou em %s)" % str(pivo))
+	# v4: medidor de desequilíbrio e corrimão enferrujado.
+	var skate := jogador.skate
+	for tipo in [Trilho.TipoDeTrilho.NORMAL, Trilho.TipoDeTrilho.ENFERRUJADO]:
+		await _esperar(BancoDeDados.balanceamento().duracao_queda + 0.3)
+		jogador.global_position = meio + Vector3(0, 0.1, 0)
+		jogador.velocity = trilho.direcao() * 7.0
+		skate._recarga_grind = 0.0
+		var entrou := skate.iniciar_grind(BancoDeDados.manobra(&"fifty_fifty"))
+		verificar(entrou, "Encaixa no corrimão para testar o equilíbrio (%d)" % tipo)
+		if not entrou:
+			continue
+		var tipo_original := trilho.tipo_trilho
+		trilho.tipo_trilho = tipo
+		skate._tempo_na_continua = 3.0
+		if tipo == Trilho.TipoDeTrilho.NORMAL:
+			skate.equilibrio = 1.0
+			skate.desequilibrio = 0.97
+		else:
+			skate.embalo = 0.01
+		var caiu := skate._equilibrio_do_grind(0.1, 0.0, trilho)
+		trilho.tipo_trilho = tipo_original
+		verificar(caiu and skate.estado == ControladorDoSkate.EstadoSkate.CAIDO,
+			"Desequilíbrio cheio derruba do corrimão" if tipo == Trilho.TipoDeTrilho.NORMAL
+			else "Sem martelar o Grind, o corrimão enferrujado trava e derruba")
+	jogo.queue_free()
+	await _esperar(0.3)
+
+
+## Melhorias mudam o visual: cada uma ganha uma peça no corpo ou no skate (que acompanha o
+## osso), o corpo pisca na cor da categoria e, com muitas melhorias, surge a aura.
+func _visual_das_melhorias() -> void:
+	_teste_atual = "integracao_visual_melhorias"
+	var jogo := _novo_jogo(0)
+	await _esperar(0.6)
+	var jogador := jogo.jogador
+	var visual := jogador.get_node_or_null("VisualDasMelhorias") as VisualDasMelhorias
+	verificar(visual != null, "O jogador tem o visual das melhorias")
+	if visual == null:
+		jogo.queue_free()
+		return
+	verificar(visual.quantidade_de_pecas("capacete_rachado") == 0, "Sem a melhoria, sem capacete")
+	var malhas_antes := jogador.animacoes.rig.malhas.size()
+	jogo.melhorias.escolher(BancoDeDados.melhoria(&"capacete_rachado"))
+	await _esperar(0.1)
+	verificar(visual.quantidade_de_pecas("capacete_rachado") >= 1, "Escolher o capacete põe o capacete na cabeça")
+	var capacete := visual._pecas["capacete_rachado"][0] as Node3D
+	verificar(capacete.get_parent().get_parent() is BoneAttachment3D and (capacete.get_parent().get_parent() as BoneAttachment3D).bone_name == "Head",
+		"O capacete acompanha o osso da cabeça")
+	verificar(jogador.animacoes.rig.malhas.size() > malhas_antes, "A peça nova pisca junto com o corpo (entra nas malhas do modelo)")
+	# Subir de nível troca a peça (sem acumular cópias).
+	jogo.melhorias.escolher(BancoDeDados.melhoria(&"capacete_rachado"))
+	await _esperar(0.1)
+	var capacetes := 0
+	for no in jogador.animacoes.rig.find_children("*", "MeshInstance3D", true, false):
+		if is_instance_valid(no) and not no.is_queued_for_deletion() and visual._pecas["capacete_rachado"].has(no):
+			capacetes += 1
+	verificar(capacetes == visual.quantidade_de_pecas("capacete_rachado"), "Subir de nível substitui a peça antiga")
+	# Peças do skate e aura.
+	verificar(not visual.tem_aura(), "Sem aura com poucas melhorias")
+	for id in [&"skate_flamejante", &"giro_mortal", &"rodas_eletricas", &"mola_no_shape"]:
+		jogo.melhorias.escolher(BancoDeDados.melhoria(id))
+	await _esperar(0.3)
+	verificar(visual.quantidade_de_pecas("giro_mortal") >= 1 and visual._serra != null, "Giro Mortal põe uma serra no nariz do skate")
+	verificar(visual.tem_aura(), "Com 6 níveis de melhoria aparece a aura sob o skate")
+	# Todas as melhorias montam sem erro.
+	for m in BancoDeDados.melhorias():
+		Corrida.melhorias[String(m.id)] = (m as DadosDaMelhoria).nivel_maximo
+		Eventos.melhoria_escolhida.emit(m, (m as DadosDaMelhoria).nivel_maximo)
+	await _esperar(0.3)
+	var com_peca := 0
+	for m in BancoDeDados.melhorias():
+		if visual.quantidade_de_pecas(String(m.id)) > 0:
+			com_peca += 1
+	verificar(com_peca == BancoDeDados.melhorias().size(), "Toda melhoria tem uma peça visual (%d de %d)" % [com_peca, BancoDeDados.melhorias().size()])
+	jogo.queue_free()
+	await _esperar(0.3)
+
+
+## Zumbis: lotação limitada, vagantes espalhados pelo bairro (longe do jogador e uns dos
+## outros), percepção (acordam quando o jogador chega perto) e desistência (perseguidor que
+## fica muito para trás volta a vagar).
+func _distribuicao_de_zumbis() -> void:
+	_teste_atual = "integracao_distribuicao"
+	var jogo := _novo_jogo(0)
+	await _esperar(0.5)
+	var ondas := jogo.ondas
+	var gerenciador := jogo.inimigos
+	var jogador := jogo.jogador
+	# Adianta o relógio: lotação cheia.
+	ondas.tempo = 260.0
+	jogo.dificuldade.tempo = 260.0
+	await _esperar(7.0)
+	var lotacao := ondas._limite_atual()
+	var vivos := gerenciador.quantidade_viva()
+	var contagem := gerenciador.contar_por_estado()
+	verificar(vivos <= lotacao + 6, "Zumbis vivos (%d) não passam da lotação da fase (%d)" % [vivos, lotacao])
+	verificar(lotacao <= gerenciador.limite * 0.45, "A primeira fase tem lotação moderada (%d de %d da qualidade)" % [lotacao, gerenciador.limite])
+	verificar(contagem.y >= 4, "Há vagantes espalhados pelo bairro (%d)" % contagem.y)
+	verificar(contagem.x >= 4, "Há perseguidores perto do jogador (%d)" % contagem.x)
+	var vagantes: Array = []
+	for inimigo: Inimigo in gerenciador.ativos:
+		if inimigo.esta_vivo() and inimigo.ia.esta_vagando():
+			vagantes.append(inimigo)
+	var longe := 0
+	var juntos := 0
+	for i in vagantes.size():
+		var a: Inimigo = vagantes[i]
+		if FuncoesAuxiliares.distancia_horizontal(a.global_position, jogador.global_position) > 30.0:
+			longe += 1
+		for k in range(i + 1, vagantes.size()):
+			if FuncoesAuxiliares.distancia_horizontal(a.global_position, (vagantes[k] as Inimigo).global_position) < 3.0:
+				juntos += 1
+	verificar(longe >= vagantes.size() * 0.7, "Os vagantes ficam longe do jogador (%d de %d)" % [longe, vagantes.size()])
+	verificar(juntos <= vagantes.size() / 3, "Os vagantes ficam espalhados, não amontoados (%d pares colados)" % juntos)
+	# Percepção: um vagante a 10 m acorda e persegue.
+	ondas.ativo = false
+	gerenciador.limpar_todos(false)
+	await _esperar(0.2)
+	var dados := BancoDeDados.inimigo(&"comum")
+	var perto := gerenciador.gerar(dados, gerenciador.ponto_navegavel(jogador.global_position + Vector3(10, 0, 0)))
+	perto.ia.vagar_em(perto.global_position)
+	var distante := gerenciador.gerar(dados, gerenciador.ponto_navegavel(jogador.global_position + Vector3(0, 0, -45)))
+	distante.ia.vagar_em(distante.global_position)
+	await _esperar(0.8)
+	verificar(not perto.ia.esta_vagando(), "Vagante a 10 m percebe o jogador e passa a perseguir")
+	verificar(distante.ia.esta_vagando(), "Vagante a 45 m continua vagando")
+	# Desistência: perseguidor muito longe volta a vagar.
+	var fujao := gerenciador.gerar(dados, gerenciador.ponto_navegavel(jogador.global_position + Vector3(-70, 0, 0)))
+	await _esperar(0.8)
+	verificar(fujao.ia.esta_vagando(), "Perseguidor a 70 m desiste e volta a vagar")
+	jogo.queue_free()
+	await _esperar(0.3)
+
+
+## Poderes da v4 ligados no máximo, com zumbis em volta: todos machucam e nada quebra.
+func _poderes_em_acao() -> void:
+	_teste_atual = "integracao_poderes"
+	var jogo := _novo_jogo(0)
+	await _esperar(1.5)
+	var jogador := jogo.jogador
+	if jogador == null or jogador.poderes == null or jogador.passiva == null:
+		verificar(false, "O jogador deve nascer com o sistema de poderes e a passiva")
+		jogo.queue_free()
+		await _esperar(0.3)
+		return
+	jogo.ondas.ativo = false
+	jogador.atributos.reducao_dano = 1.0
+	var tipos := {}
+	var ao_dano := func(_posicao: Vector3, valor: float, _critico: bool, _cor: Color): tipos["total"] = float(tipos.get("total", 0.0)) + valor
+	Eventos.dano_causado.connect(ao_dano)
+	# A pé: berro, corrente, latas, cachorro, microfonia, ratazanas, tijolos e bumerangue.
+	if jogador.no_skate:
+		jogador.alternar_modo()
+	for hab in ["berro_do_bode", "corrente", "latas_bomba", "cachorro_punk", "microfonia", "ratazanas", "chuva_de_tijolos",
+			"shape_bumerangue", "boombox", "clone_fantasma", "rojao", "trilha_de_gasolina", "camera_lenta"]:
+		jogador.atributos.habilidades[hab] = 5
+	for i in 12:
+		var angulo := TAU * i / 12.0
+		jogo.ondas.gerar_um(jogador.global_position + Vector3(cos(angulo), 0, sin(angulo)) * (4.0 + (i % 3) * 2.0))
+	await _esperar(5.0)
+	verificar(float(tipos.get("total", 0.0)) > 200.0, "Os poderes devem machucar a horda (%.0f)" % float(tipos.get("total", 0.0)))
+	verificar(jogador.poderes._caes.size() == 1, "Cachorro Punk deve seguir o jogador")
+	# Fusões: matilha (3 cães) e shape acorrentado (órbita).
+	jogador.atributos.habilidades["matilha_fantasma"] = 1
+	jogador.atributos.habilidades["shape_acorrentado"] = 1
+	await _esperar(0.6)
+	verificar_igual(jogador.poderes._caes.size(), 3, "Matilha Fantasma: três cães")
+	verificar(jogador.poderes._orbita != null and jogador.poderes._orbita.visible, "Shape Acorrentado gira em volta")
+	verificar(is_equal_approx(Engine.time_scale, 1.0) or jogador.poderes.camera_lenta_ativa(), "Câmera lenta não pode prender o tempo")
+	Eventos.dano_causado.disconnect(ao_dano)
+	jogo.queue_free()
+	await _esperar(0.3)
+	verificar(is_equal_approx(Engine.time_scale, 1.0), "Sair da fase devolve o tempo normal")
+
+
+## Pontos do mapa (Cidade Morta): cada tipo aparece, quebra, paga, cura, lança e abre escolhas.
+func _pontos_do_mundo() -> void:
+	_teste_atual = "integracao_mundo"
+	var jogo := _novo_jogo(1)
+	await _esperar(1.5)
+	var jogador := jogo.jogador
+	if jogador == null:
+		verificar(false, "Jogador deve nascer na Cidade Morta")
+		jogo.queue_free()
+		await _esperar(0.3)
+		return
+	jogo.ondas.ativo = false
+	var por_tipo := {}
+	for no in raiz.get_tree().get_nodes_in_group(Constantes.GRUPO_INTERATIVOS):
+		if no is PontoDoMundo and jogo.is_ancestor_of(no):
+			var nome: String = (no.get_script() as Script).get_global_name()
+			if not por_tipo.has(nome):
+				por_tipo[nome] = []
+			por_tipo[nome].append(no)
+	for tipo in ["LinhaDeFio", "Lancador", "Destrutivel", "Gap", "MaquinaDeRefri", "Cofre", "Esconderijo", "Sobrevivente", "Sucateiro"]:
+		verificar(por_tipo.has(tipo), "Cidade Morta deve ter %s" % tipo)
+	verificar(por_tipo.get("Gap", []).size() >= 3, "Cidade Morta deve ter vários gaps com nome")
+	verificar(por_tipo.get("Destrutivel", []).size() >= 8, "Cidade Morta deve ter vários destrutíveis")
+	for linha in por_tipo.get("LinhaDeFio", []):
+		var fio := (linha as LinhaDeFio).trilho
+		verificar(fio != null and fio.is_in_group(Constantes.GRUPO_TRILHOS), "O fio do poste deve ser um trilho de grind")
+	# Destrutível: quebrar conta na estatística e não quebra duas vezes.
+	var destruidos_antes: int = Salvamento.estatistica("destruidos")
+	var alvo := por_tipo["Destrutivel"][0] as Destrutivel
+	alvo.quebrar()
+	alvo.quebrar()
+	verificar(alvo.quebrado, "Destrutível deve quebrar")
+	verificar_igual(Salvamento.estatistica("destruidos") - destruidos_antes, 1, "Quebrar conta uma vez só")
+	# Gap: a primeira vez vale mais e conta como novo.
+	var gap := por_tipo["Gap"][0] as Gap
+	var pontos_antes := Corrida.pontuacao
+	var novos := []
+	var ao_gap := func(nome: String, primeira: bool): novos.append(primeira)
+	Eventos.gap_concluido.connect(ao_gap)
+	gap.completar()
+	var ganho_primeiro := Corrida.pontuacao - pontos_antes
+	gap._recarga = 0.0
+	pontos_antes = Corrida.pontuacao
+	gap.completar()
+	var ganho_segundo := Corrida.pontuacao - pontos_antes
+	Eventos.gap_concluido.disconnect(ao_gap)
+	verificar(gap.feito and novos == [true, false], "Gap: primeiro é novo, o segundo não (%s)" % [novos])
+	verificar(ganho_primeiro > ganho_segundo and ganho_segundo > 0, "Gap repetido vale menos (%d, %d)" % [ganho_primeiro, ganho_segundo])
+	# Máquina de refri: 3 latinhas curam.
+	var refri := por_tipo["MaquinaDeRefri"][0] as MaquinaDeRefri
+	jogador.vida = jogador.atributos.vida_maxima * 0.3
+	Corrida.latinhas_coletadas = 10
+	verificar(refri.pode_interagir(), "Refri começa disponível")
+	refri.interagir(jogador)
+	verificar_igual(Corrida.latinhas_coletadas, 10 - MaquinaDeRefri.PRECO, "O refri custa latinhas")
+	verificar(jogador.vida > jogador.atributos.vida_maxima * 0.6, "O refri cura")
+	verificar(not refri.pode_interagir(), "O refri entra em recarga")
+	# Lançador: arremessa o skatista para o alto.
+	var lancador := por_tipo["Lancador"][0] as Lancador
+	lancador.lancar(jogador)
+	verificar(jogador.velocity.y > 9.0, "O lançador joga para o alto (%.1f)" % jogador.velocity.y)
+	await _esperar(1.8)
+	# Cofre: combo do tamanho pedido abre e pede uma escolha de melhoria.
+	var cofre := por_tipo["Cofre"][0] as Cofre
+	verificar(cofre.pode_interagir(), "Cofre começa trancado e disponível")
+	cofre.interagir(jogador)
+	Eventos.combo_atualizado.emit(cofre.manobras_necessarias - 1, 1.0, PackedStringArray(), 0)
+	verificar(not cofre.aberto, "Combo curto não abre o cofre")
+	Eventos.combo_atualizado.emit(cofre.manobras_necessarias, 1.0, PackedStringArray(), 0)
+	verificar(cofre.aberto, "Combo do tamanho pedido abre o cofre")
+	await _esperar(0.3)
+	verificar(jogo.tela_melhorias.visible, "O cofre abre uma escolha de melhoria")
+	# O XP do cofre pode subir de nível antes: a escolha do cofre fica na fila.
+	verificar(jogo.melhorias.origem_atual == "cofre" or "cofre" in jogo.melhorias.pendentes, "Uma das escolhas vem do cofre")
+	while jogo.tela_melhorias.visible:
+		jogo.tela_melhorias._escolher(0)
+		await _esperar(0.4)
+	# Fita: o drop especial abre a escolha de 3 melhorias ao ser pego.
+	jogador.vida = jogador.atributos.vida_maxima
+	jogo.recompensas.soltar("fita", jogador.global_position + Vector3(0.6, 0.2, 0), 1.0)
+	var espera := 0.0
+	while not jogo.tela_melhorias.visible and espera < 5.0:
+		await _esperar(0.25)
+		espera += 0.25
+	verificar(jogo.tela_melhorias.visible, "Pegar a fita abre a escolha de melhoria")
+	verificar(jogo.melhorias.origem_atual == "fita" or "fita" in jogo.melhorias.pendentes, "Uma das escolhas vem da fita")
+	while jogo.tela_melhorias.visible:
+		jogo.tela_melhorias._escolher(0)
+		await _esperar(0.4)
+	raiz.get_tree().paused = false
+	jogo.queue_free()
+	await _esperar(0.3)
+
+
+## Sair do bairro: aviso com contagem → viatura persegue e atropela → voltar desliga o aviso.
+func _patrulha_policial() -> void:
+	_teste_atual = "integracao_patrulha"
+	var jogo := _novo_jogo(0)
+	await _esperar(1.5)
+	var jogador := jogo.jogador
+	var patrulha := jogo.patrulha
+	verificar(patrulha != null, "A pista do bairro deve ter a viatura do perímetro")
+	if jogador == null or patrulha == null:
+		jogo.queue_free()
+		await _esperar(0.3)
+		return
+	jogo.ondas.ativo = false
+	var avisos: Array = []
+	var ao_avisar := func(ativo: bool, restante: float) -> void: avisos.append([ativo, restante])
+	Eventos.area_proibida.connect(ao_avisar)
+	jogador.global_position = Vector3(0, 0.6, jogo.pista.limites.end.y + 8.0)
+	jogador.velocity = Vector3.ZERO
+	await _esperar(1.0)
+	verificar(patrulha.fora, "Jogador na avenida deve contar como fora da área")
+	verificar(avisos.size() > 0 and avisos[-1][0] and avisos[-1][1] < 5.0 and avisos[-1][1] > 3.0,
+		"Fora da área, o HUD recebe a contagem regressiva (veio %s)" % str(avisos.back() if avisos.size() > 0 else "nada"))
+	var aviso := jogo.get_node("Interface/HUD").find_children("*", "AvisoDeAreaProibida", true, false)
+	verificar(aviso.size() == 1 and (aviso[0] as Control).visible, "O aviso VOLTA PRA ÁREA deve aparecer no HUD")
+	# Fim da contagem: a viatura vem e atropela.
+	var vida_antes := jogador.vida
+	patrulha.restante = 0.01
+	var espera := 0.0
+	while patrulha.batidas == 0 and espera < 8.0:
+		jogador.global_position = Vector3(0, 0.6, jogo.pista.limites.end.y + 8.0)
+		jogador.velocity = Vector3.ZERO
+		await _esperar(0.1)
+		espera += 0.1
+	verificar(patrulha.batidas >= 1, "Com a contagem zerada a viatura deve alcançar e atropelar o jogador")
+	verificar(jogador.vida < vida_antes - jogador.atributos.vida_maxima * 0.25,
+		"O atropelamento tira muita vida (%.0f → %.0f)" % [vida_antes, jogador.vida])
+	# De volta para dentro: o aviso some e a viatura volta para a ronda.
+	jogador.global_position = jogo.pista.ponto_inicial
+	jogador.velocity = Vector3.ZERO
+	await _esperar(3.0)
+	verificar(not patrulha.fora, "De volta ao bairro, o jogador não está mais fora")
+	verificar(avisos.size() > 0 and not avisos[-1][0], "Ao voltar, o aviso é desligado")
+	verificar(patrulha.estado == PatrulhaPolicial.Estado.RONDA, "A viatura volta para a ronda")
+	Eventos.area_proibida.disconnect(ao_avisar)
+	jogo.queue_free()
+	await _esperar(0.3)
+
+
+func _desempenho_com_horda() -> void:
+	_teste_atual = "integracao_desempenho"
+	var jogo := _novo_jogo(4)
+	await _esperar(1.5)
+	if jogo.jogador == null:
+		jogo.queue_free()
+		return
+	jogo.ondas.ativo = false
+	# Sem explosivos aqui: as explosões em cadeia matariam a horda no meio da medição.
+	var tipos := ["comum", "corredor", "tanque", "cuspidor", "mutante"]
+	var quantidade := mini(jogo.inimigos.limite, 120)
+	for i in quantidade:
+		var angulo := TAU * i / quantidade
+		var raio := 14.0 + (i % 6) * 5.0
+		var posicao := jogo.jogador.global_position + Vector3(cos(angulo) * raio, 0.5, sin(angulo) * raio)
+		jogo.inimigos.gerar(BancoDeDados.inimigo(StringName(tipos[i % tipos.size()])), posicao, i % 15 == 0, 1.0, 0.0)
+	jogo.jogador.atributos.reducao_dano = 1.0
+	# Os monitores do Godot reportam o pior quadro do último segundo: espera o pico de criar
+	# 120 zumbis de uma vez sair da janela antes de medir o custo contínuo da horda.
+	await _esperar(2.2)
+	var quadros := 0
+	var soma_fisica := 0.0
+	var soma_processo := 0.0
+	var fim := Time.get_ticks_msec() + 4000
+	while Time.get_ticks_msec() < fim:
+		await raiz.get_tree().process_frame
+		soma_fisica += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)
+		soma_processo += Performance.get_monitor(Performance.TIME_PROCESS)
+		quadros += 1
+	var media_fisica := soma_fisica / maxf(quadros, 1) * 1000.0
+	var media_processo := soma_processo / maxf(quadros, 1) * 1000.0
+	tempos_medidos = {"zumbis": jogo.inimigos.quantidade_viva(), "fisica_ms": media_fisica, "processo_ms": media_processo}
+	verificar(jogo.inimigos.quantidade_viva() >= quantidade * 0.8, "A horda deve continuar viva durante a medição")
+	verificar(media_fisica < 12.0, "Física + IA da horda acima de 12 ms por quadro (%.2f ms)" % media_fisica)
+	jogo.queue_free()
+	await _esperar(0.3)
+
+
+## v4: rolamento (Ctrl a pé) e o aviso de interação que some depois de usar.
+func _rolamento_e_interacao() -> void:
+	_teste_atual = "integracao_rolamento"
+	var jogo := _novo_jogo(0)
+	await _esperar(1.2)
+	var jogador := jogo.jogador
+	jogo.ondas.ativo = false
+	if jogador.no_skate:
+		jogador.alternar_modo()
+	await _esperar(0.6)
+	verificar(not jogador.no_skate, "O jogador deve descer do skate")
+	var inicio := jogador.global_position
+	var direcao := Vector3(sin(jogador.rumo), 0, cos(jogador.rumo))
+	verificar(jogador.movimentacao.tentar_rolar(direcao), "Ctrl a pé deve rolar")
+	verificar(jogador.esta_invencivel(), "O rolamento deve deixar invencível por um instante")
+	verificar(not jogador.movimentacao.tentar_rolar(direcao), "Não dá para rolar de novo antes da recarga")
+	await _esperar(0.5)
+	var andou := FuncoesAuxiliares.achatar(jogador.global_position - inicio).length()
+	verificar(andou > 1.5, "O rolamento deve deslocar o jogador (%.1f m)" % andou)
+	verificar(not jogador.esta_invencivel(), "A invencibilidade do rolamento acaba logo")
+	# Aviso de interação: aparece perto de algo interativo e some assim que o jogador usa.
+	var interativo := Node3D.new()
+	var codigo := GDScript.new()
+	codigo.source_code = "extends Node3D\nvar usado := false\nfunc pode_interagir() -> bool:\n\treturn not usado\nfunc texto_interacao() -> String:\n\treturn \"testar\"\nfunc interagir(_j) -> void:\n\tusado = true\n"
+	codigo.reload()
+	interativo.set_script(codigo)
+	interativo.add_to_group(Constantes.GRUPO_INTERATIVOS)
+	jogo.add_child(interativo)
+	interativo.global_position = jogador.global_position + Vector3(0.8, 0, 0)
+	await _esperar(0.6)
+	var hud := jogo.get_node("Interface/HUD")
+	verificar(hud._interacao.visible and "testar" in hud._interacao_texto.text, "O aviso de interação deve aparecer perto do objeto")
+	await _apertar("interagir", 0.1)
+	await _esperar(0.3)
+	verificar(interativo.get("usado"), "Apertar o botão deve interagir")
+	verificar(not hud._interacao.visible, "O aviso de interação deve sumir depois de usar")
+	jogo.queue_free()
+	await _esperar(0.3)
+
+
+func _todas_as_fases_carregam() -> void:
+	_teste_atual = "integracao_fases"
+	for indice in BancoDeDados.total_de_fases():
+		var jogo := _novo_jogo(indice)
+		await _esperar(2.0)
+		verificar(jogo.jogador != null and jogo.jogador.is_on_floor(), "Fase %d: jogador deve nascer no chão" % (indice + 1))
+		verificar(jogo.inimigos.navegacao_pronta(), "Fase %d: navegação pronta" % (indice + 1))
+		jogo.queue_free()
+		await _esperar(0.3)
+
+
+## Aciona os botões do menu de pausa, das configurações e o guia de manobras (TAB) numa partida real.
+func _menus_da_partida() -> void:
+	_teste_atual = "integracao_menus_da_partida"
+	var jogo := _novo_jogo(0)
+	await _esperar(1.0)
+	var arvore := raiz.get_tree()
+	var pausa := jogo.menu_pausa
+	Corrida.melhorias["joelheiras"] = 2
+	Corrida.melhorias["poder_boombox"] = 1
+	pausa.abrir()
+	verificar(arvore.paused and pausa.visible, "Abrir a pausa deve pausar o jogo e mostrar o menu")
+	# Página de zine: relatório da corrida, melhorias coladas como adesivos e uma dica.
+	verificar(pausa._relatorio.get_child_count() >= 6, "A pausa deve mostrar o relatório da corrida")
+	verificar(pausa._adesivos.get_child_count() == Corrida.melhorias.size(), "Cada melhoria da corrida vira um adesivo na página da pausa")
+	verificar(pausa._dica.text in MenuDePausa.DICAS, "A pausa deve mostrar uma dica do zine")
+	pausa._abrir_controles()
+	verificar(pausa._controles.visible and pausa._lista != null, "LISTA DE GOLPES deve abrir a lista")
+	await arvore.process_frame
+	verificar(pausa._lista._linhas.get_child_count() >= 11, "A lista deve mostrar os golpes a pé (%d linhas)" % pausa._lista._linhas.get_child_count())
+	pausa._lista.mostrar_categoria("pe")
+	var nomes_pe := []
+	for r in pausa._lista._linhas.find_children("*", "Label", true, false):
+		nomes_pe.append((r as Label).text)
+	verificar("CHIFRADA" in nomes_pe and not "MOSH" in nomes_pe and not "TIJOLADA" in nomes_pe,
+		"A lista mostra só o golpe exclusivo do próprio skatista (Bode: Chifrada) — %s" % [nomes_pe])
+	pausa._lista.mostrar_categoria("aereas")
+	verificar(pausa._lista._linhas.get_child_count() >= 20, "A lista deve mostrar as manobras aéreas")
+	pausa._fechar_controles()
+	verificar(not pausa._controles.visible and pausa._principal.visible, "VOLTAR deve fechar a lista de golpes")
+	pausa._abrir_configuracoes()
+	await arvore.process_frame
+	var config := pausa._configuracoes as MenuDeConfiguracoes
+	verificar(config != null and config.is_inside_tree(), "CONFIGURAÇÕES deve abrir a tela de configurações")
+	if config:
+		var abas: Array = config.find_children("*", "TabContainer", true, false)
+		verificar(abas.size() == 1, "Configurações devem ter abas")
+		if abas.size() == 1:
+			var tabs := abas[0] as TabContainer
+			verificar(tabs.get_tab_count() == 5, "Configurações: 5 abas (Áudio, Vídeo, Jogo, Controles, Manobras)")
+			for i in tabs.get_tab_count():
+				tabs.current_tab = i
+				await arvore.process_frame
+				verificar(tabs.get_current_tab_control().get_child_count() > 0, "Aba %d das configurações não pode estar vazia" % i)
+		config.fechar()
+		await arvore.process_frame
+		await arvore.process_frame
+	verificar(pausa._principal.visible, "Fechar as configurações deve voltar ao menu de pausa")
+	pausa._confirmar("Teste?", func(): pass)
+	verificar(pausa._confirmacao.visible, "Ações destrutivas devem pedir confirmação")
+	pausa._cancelar_confirmacao()
+	verificar(not pausa._confirmacao.visible, "NÃO deve fechar a confirmação")
+	pausa.fechar()
+	verificar(not arvore.paused and not pausa.visible, "CONTINUAR deve despausar")
+	var hud := jogo.get_node("Interface/HUD") as HUD
+	var tab := InputEventKey.new()
+	tab.keycode = KEY_TAB
+	tab.pressed = true
+	hud._unhandled_input(tab)
+	verificar(hud._guia.visible and arvore.paused and hud._lista != null, "TAB deve abrir a lista de golpes e pausar")
+	hud._input(tab)
+	verificar(not hud._guia.visible and not arvore.paused, "TAB de novo deve fechar a lista e despausar")
+	jogo.queue_free()
+	await _esperar(0.3)
+
+
+## Menu principal (seleção de skatista, Oficina, Estatísticas, Configurações) e Garagem.
+## Mapa-múndi (cena 3D) e as três pistas bônus rodando de verdade.
+func _mapa_e_pistas_bonus() -> void:
+	_teste_atual = "integracao_mapa"
+	Corrida.nova_corrida("bode")
+	Corrida.entrar_no("pista_velha")
+	Corrida.concluir_no({"amanheceu": true})
+	var mapa := (load(Constantes.CENA_MAPA) as PackedScene).instantiate() as MapaMundi
+	raiz.add_child(mapa)
+	await _esperar(0.3)
+	verificar_igual(mapa._pads.size(), MapaDaCorrida.NOS.size(), "Todo nó tem marcador no mapa")
+	verificar(Corrida.caminhos_vistos.has("pista_velha>cidade_morta"), "Caminho novo entra na lista dos já pichados")
+	verificar(not mapa.viajar_para("zona_industrial"), "Não anda para nó sem caminho aberto")
+	verificar(mapa.viajar_para("cidade_morta"), "Anda pelo caminho aberto")
+	await _esperar(3.0)
+	verificar_igual(mapa.no_atual, "cidade_morta", "O skatista chega na Cidade Morta")
+	verificar_igual(Corrida.no_do_mapa, "cidade_morta", "A Corrida guarda onde o skatista está")
+	verificar(mapa._botao_entrar.text == "ENTRAR" and not mapa._botao_entrar.disabled, "Ficha da fase nova com ENTRAR")
+	verificar(mapa.viajar_para("pista_velha"), "Dá para voltar pela estrada")
+	await _esperar(3.0)
+	verificar(mapa.viajar_para("corrimao_sem_fim"), "A saída secreta leva ao bônus")
+	await _esperar(3.0)
+	verificar_igual(mapa.no_atual, "corrimao_sem_fim", "Chega na pista bônus")
+	mapa.queue_free()
+	await _esperar(0.2)
+
+	# Só grind: latinhas em cima dos trilhos, só pegam grindando; cumprir a meta conclui.
+	_teste_atual = "integracao_bonus_grind"
+	Corrida.entrar_no("corrimao_sem_fim")
+	var jogo := (load(Constantes.CENA_JOGO) as PackedScene).instantiate() as GerenciadorDeFases
+	raiz.add_child(jogo)
+	await _esperar(1.0)
+	verificar(jogo.bonus != null and jogo.etapa == GerenciadorDeFases.Etapa.BONUS, "Pista bônus entra no modo bônus")
+	verificar(not jogo.ondas.ativo, "Pista bônus de grind não tem hordas")
+	verificar(jogo.bonus.total_de_latinhas > jogo.bonus.meta and jogo.bonus.meta > 10, "Latinhas espalhadas nos trilhos (%d para a meta %d)" % [jogo.bonus.total_de_latinhas, jogo.bonus.meta])
+	verificar(not jogo.recompensas.filtro_de_coleta.call("latinha"), "Sem grindar, a latinha não vem")
+	var tempo_antes := jogo.bonus.restante
+	jogo.jogador.skate.caiu.emit("teste")
+	verificar(jogo.bonus.restante < tempo_antes - 2.5, "Cair custa tempo no bônus de grind")
+	jogo.bonus.progresso = jogo.bonus.meta
+	await _esperar(0.3)
+	verificar(jogo.bonus.encerrado and jogo.bonus.sucesso, "Bater a meta conclui o bônus")
+	await _esperar(2.5)
+	while jogo.tela_melhorias.visible:
+		jogo.tela_melhorias._escolher(0)
+		await _esperar(0.4)
+	await _esperar(0.6)
+	verificar(jogo.tela_fase_concluida.visible, "Bônus concluído abre o resumo")
+	verificar(Corrida.nos_concluidos.has("corrimao_sem_fim") and not Corrida.em_bonus(), "Bônus marcado como concluído no mapa")
+	raiz.get_tree().paused = false
+	jogo.queue_free()
+	await _esperar(0.3)
+
+	# Show de manobras: plateia chegando; pontos contam para a meta. Morrer só fecha o bônus.
+	_teste_atual = "integracao_bonus_manobras"
+	Corrida.entrar_no("show_de_manobras")
+	jogo = (load(Constantes.CENA_JOGO) as PackedScene).instantiate() as GerenciadorDeFases
+	raiz.add_child(jogo)
+	await _esperar(5.0)
+	verificar(jogo.inimigos.get_child_count() > 0, "A plateia morta-viva chega no show")
+	Corrida.pontuacao += 1000
+	await _esperar(0.2)
+	verificar(jogo.bonus.progresso >= 1000, "Pontos feitos no show contam para a meta")
+	jogo._ao_morrer_jogador()
+	await _esperar(0.2)
+	verificar(jogo.bonus.encerrado and not jogo.bonus.sucesso, "Cair no show fecha o bônus sem prêmio")
+	await _esperar(2.8)
+	verificar(jogo.tela_fase_concluida.visible and not Corrida.nos_concluidos.has("show_de_manobras"), "Bônus que falhou continua aberto")
+	raiz.get_tree().paused = false
+	jogo.queue_free()
+	await _esperar(0.3)
+
+	# Revanche: o chefe antigo surge; derrubar conclui (e não começa sufoco).
+	_teste_atual = "integracao_bonus_revanche"
+	Corrida.entrar_no("revanche_do_rei")
+	jogo = (load(Constantes.CENA_JOGO) as PackedScene).instantiate() as GerenciadorDeFases
+	raiz.add_child(jogo)
+	var chefe := await _chefe_vulneravel()
+	verificar(chefe != null and chefe.dados.id == &"rei_do_transito", "A revanche chama o Rei do Trânsito")
+	if chefe:
+		chefe.receber_dano(chefe.vida_maxima * 3.0, {"tipo": "manobra", "classe": 5})
+	await _esperar(3.5)
+	while jogo.tela_melhorias.visible:
+		jogo.tela_melhorias._escolher(0)
+		await _esperar(0.4)
+	verificar(jogo.bonus.sucesso and jogo.etapa != GerenciadorDeFases.Etapa.SUFOCO, "Derrubar o chefe vence a revanche (sem sufoco)")
+	raiz.get_tree().paused = false
+	jogo.queue_free()
+	Corrida.ativa = false
+	await _esperar(0.3)
+
+
+func _menus_fora_da_partida() -> void:
+	_teste_atual = "integracao_menus"
+	var arvore := raiz.get_tree()
+	var cena_menu := (load(Constantes.CENA_MENU_PRINCIPAL) as PackedScene).instantiate()
+	raiz.add_child(cena_menu)
+	await _esperar(0.5)
+	var menu := cena_menu.get_node("Interface/Menu") as MenuPrincipal
+	verificar(menu != null, "Menu principal deve existir")
+	if menu == null:
+		cena_menu.queue_free()
+		return
+	# Loja de skate: cada botão tem um objeto; focar leva a câmera e clicar no objeto = o botão.
+	var cenario := cena_menu.get_node("Cenario") as CenarioDoMenu
+	verificar(cenario != null and cenario._destaques.size() >= 7, "A loja deve ter os objetos do menu (porta, shapes, cortiça, balcão, TV...)")
+	menu._focar_ponto("garagem")
+	verificar(cenario.ponto_em_foco() == "garagem", "Focar GARAGEM leva a câmera à parede de shapes")
+	verificar(raiz.get_viewport().physics_object_picking, "Os objetos da loja devem ser clicáveis")
+	cenario.ponto_clicado.emit("conquistas")
+	await arvore.process_frame
+	verificar(menu._sobreposicao != null and not menu._principal.visible, "Clicar na cortiça deve abrir as conquistas")
+	if menu._sobreposicao:
+		menu._sobreposicao.queue_free()
+	await arvore.process_frame
+	verificar(menu._principal.visible, "Fechar a tela aberta pelo objeto volta à loja")
+	Salvamento.dados["personagens"] = ["bode"]
+	menu._abrir_selecao()
+	verificar(menu._selecao.visible and not menu._principal.visible, "JOGAR deve abrir a seleção de skatista")
+	verificar(cenario.em_selecao() and cenario._fila.size() == BancoDeDados.personagens().size(),
+		"A seleção mostra todos os skatistas lado a lado na calçada")
+	var rig_bloqueado := cenario._fila["tijolo"]["rig"] as Node3D
+	var malha_bloqueada := rig_bloqueado.find_children("*", "GeometryInstance3D", true, false)
+	verificar(not malha_bloqueada.is_empty() and (malha_bloqueada[0] as GeometryInstance3D).material_override is ShaderMaterial,
+		"Skatista bloqueado aparece como silhueta de xerox")
+	var rig_livre := cenario._fila["bode"]["rig"] as Node3D
+	var malha_livre := rig_livre.find_children("*", "GeometryInstance3D", true, false)
+	verificar(not malha_livre.is_empty() and (malha_livre[0] as GeometryInstance3D).material_override == null,
+		"Skatista liberado aparece normal")
+	verificar(menu._cartas_personagens.get_child_count() == BancoDeDados.personagens().size(), "Todos os skatistas (inclusive bloqueados) devem aparecer na seleção")
+	menu._selecionar_personagem("bode")
+	verificar(menu._personagem_escolhido == "bode" and menu._detalhe.get_child_count() > 3, "Selecionar um skatista deve mostrar os detalhes")
+	verificar(cenario.skatista_em_foco() == "bode", "A câmera desliza até o skatista em foco")
+	var textos := []
+	for r in menu._detalhe.find_children("*", "Label", true, false):
+		textos.append((r as Label).text)
+	for secao in ["PASSIVA", "PODER EXCLUSIVO"]:
+		verificar(secao in textos, "A ficha de zine deve mostrar %s" % secao)
+	# Bloqueado: aparece no 3D, mostra como liberar e não deixa dropar.
+	Salvamento.dados["personagens"] = ["bode"]
+	menu._focar_personagem(BancoDeDados.personagem(&"tijolo"))
+	verificar(menu._personagem_em_foco == "tijolo" and menu._botao_dropar.disabled and menu._carimbo.visible,
+		"Skatista bloqueado deve aparecer com carimbo e sem poder dropar")
+	Salvamento.dados["latinhas"] = 5000
+	menu._comprar(BancoDeDados.personagem(&"tijolo"))
+	verificar(Salvamento.personagem_liberado(&"tijolo") and Salvamento.latinhas() == 5000 - BancoDeDados.personagem(&"tijolo").preco,
+		"Comprar com latinhas deve liberar o skatista")
+	menu._fechar_selecao()
+	verificar(menu._principal.visible, "VOLTAR deve retornar aos botões")
+	for caminho in ["res://scripts/interfaces/tela_de_desbloqueios.gd", "res://scripts/interfaces/tela_de_estatisticas.gd",
+			"res://scripts/interfaces/tela_de_conquistas.gd"]:
+		menu._abrir(caminho)
+		await arvore.process_frame
+		verificar(menu._sobreposicao != null and menu._sobreposicao.get_child_count() > 0, "%s deve abrir com conteúdo" % caminho.get_file())
+		if menu._sobreposicao:
+			menu._sobreposicao.queue_free()
+		await arvore.process_frame
+		verificar(menu._principal.visible, "Fechar %s deve voltar ao menu" % caminho.get_file())
+	menu._abrir_configuracoes()
+	await arvore.process_frame
+	verificar(menu._sobreposicao is MenuDeConfiguracoes, "CONFIGURAÇÕES deve abrir no menu principal")
+	if menu._sobreposicao:
+		(menu._sobreposicao as MenuDeConfiguracoes).fechar()
+	await arvore.process_frame
+	cena_menu.queue_free()
+	await _esperar(0.2)
+
+	var garagem := (load(Constantes.CENA_GARAGEM) as PackedScene).instantiate()
+	raiz.add_child(garagem)
+	await _esperar(0.3)
+	var personalizacao := garagem.get_node("Interface/Personalizacao") as PersonalizacaoDoSkate
+	verificar(personalizacao != null, "Garagem deve ter a tela de personalização")
+	if personalizacao:
+		for tipo: String in Constantes.ORDEM_TIPOS_COMPONENTE:
+			personalizacao._selecionar_tipo(tipo)
+			var pecas := BancoDeDados.componentes_do_tipo(tipo)
+			verificar(personalizacao._lista.get_child_count() == pecas.size(), "Garagem: lista de %s deve mostrar todas as peças" % tipo)
+			for comp: DadosDoComponente in pecas:
+				personalizacao._selecionar_peca(String(comp.id))
+				verificar(personalizacao._nome.text.to_upper() == comp.nome.to_upper(), "Garagem: selecionar %s deve mostrar os detalhes" % comp.nome)
+				verificar(personalizacao._perfil.get_child_count() > 0, "Garagem: perfil do skate deve ser exibido")
+			# A vitrine mostra só a peça do tipo escolhido (nada das outras).
+			await _esperar(0.05)
+			var vitrine := personalizacao._vitrine
+			var malhas := vitrine.peca_atual().find_children("*", "MeshInstance3D", true, false)
+			var nomes := {}
+			for m: Node in malhas:
+				nomes[String(m.name)] = true
+			var esperado: Dictionary = {"deck": ["Shape", "Estampa"], "trucks": ["Trucks"], "rodas": ["Rodas", "Rolamentos"], "rolamentos": ["Rolamentos"]}
+			var permitidos: Array = esperado[tipo]
+			var so_a_peca := not nomes.is_empty()
+			for nome: String in nomes:
+				so_a_peca = so_a_peca and nome in permitidos
+			verificar(vitrine.tipo_mostrado == tipo and so_a_peca, "Garagem: a vitrine mostra só a peça (%s), não o skate inteiro (%s)" % [tipo, nomes.keys()])
+		# Girar livre: a vista de baixo vira a peça de cabeça pra baixo.
+		personalizacao._vista("baixo")
+		await _esperar(0.8)
+		# A parte de cima da peça aponta para longe da câmera (que fica em +Z): a de baixo fica de frente.
+		verificar(personalizacao._vitrine.get_node("Suporte").global_basis.y.z < -0.8, "Garagem: a vista de baixo deve mostrar a parte de baixo da peça")
+		personalizacao._alternar_montado()
+		await _esperar(0.05)
+		verificar(personalizacao._vitrine.tipo_mostrado == "montado", "Garagem: MONTADO mostra o skate inteiro")
+	garagem.queue_free()
+	await _esperar(0.2)

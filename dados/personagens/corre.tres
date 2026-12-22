@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DadosDoPersonagem" format=3]
+
+[ext_resource type="Script" path="res://scripts/jogador/dados_do_personagem.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"corre"
+nome = "Corre"
+estilo = "o entregador"
+inicial = false
+preco = 1200
+conquista = &"maratonista"
+descricao = "Faz entrega de app no meio do apocalipse. Muito rápido, e a bag térmica carrega mais coisa: pega itens de mais longe e acha mais caçambas."
+atributos = {"velocidade_maxima": 0.15, "aceleracao": 0.15, "raio_coleta": 0.5, "chance_drop_extra": 0.15, "vida_maxima": -10.0}
+cor_destaque = Color(1.0, 0.35, 0.15, 1.0)
+animacao_parado = &"parado_celular"
+animacao_andar = &"andar"
+animacao_correr = &"correr"
+animacao_comemorar = &"comemorar"
+ajuste_postura = {"tronco": Vector3(14.0, 0.0, 0.0), "cabeca": Vector3(-8.0, 0.0, 0.0)}
+aparencia = {"corpo": "masculino", "cabelo": "Hair_SimpleParted", "pele": Color(0.55, 0.38, 0.27, 1.0), "camisa": Color(0.1, 0.55, 0.55, 1.0), "estampa_camisa": 4, "detalhe": Color(0.95, 0.3, 0.15, 1.0), "detalhe2": Color(0.12, 0.12, 0.14, 1.0), "calca": Color(0.15, 0.15, 0.18, 1.0), "tipo_calca": 1, "estampa_calca": 3, "meias": true, "tenis": Color(0.95, 0.5, 0.1, 1.0), "acessorios": PackedStringArray("bag_entrega", "fone")}
+passiva = &"entrega_expressa"
+nome_passiva = "Entrega Expressa"
+descricao_passiva = "Cada latinha pega dá +4% de velocidade por 4 s (acumula até 6 vezes)."
+exclusivo = &"entrega_540"
+poder = &"poder_marmitas_bomba"

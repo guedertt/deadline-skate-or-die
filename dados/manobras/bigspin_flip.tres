@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosDaManobra" format=3]
+
+[ext_resource type="Script" path="res://scripts/manobras/dados_da_manobra.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"bigspin_flip"
+nome = "Bigspin Flip"
+descricao = "Flip com 360 shove-it enquanto o corpo gira 180°."
+classe = 4
+tipo = 1
+sequencia = PackedStringArray("E", "B", "E", "F")
+janela_entrada = 0.4
+tempo_maximo = 1.6
+duracao = 0.68
+pontos = 900
+multiplicador_dano = 1.0
+rotacao_prancha = Vector3(360.0, 360.0, 0.0)
+rotacao_corpo = 180.0
+pose = ""
+som = "manobra"
+desbloqueada_inicialmente = false

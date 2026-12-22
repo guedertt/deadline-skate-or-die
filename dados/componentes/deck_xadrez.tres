@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_xadrez"
+nome = "Xadrez Velho"
+descricao = "Shape old school largo: estável no ar e na aterrissagem."
+tipo = "deck"
+preco = 180
+estrelas_necessarias = 1
+atributos = {"estabilidade": 0.05, "controle_aereo": 0.15}
+cor_primaria = Color(0.9, 0.88, 0.8, 1.0)
+cor_secundaria = Color(0.1, 0.1, 0.1, 1.0)
+estampa = "xadrez"
+formato = "old_school"
+brilho = false
+inicial = false

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosDaManobra" format=3]
+
+[ext_resource type="Script" path="res://scripts/manobras/dados_da_manobra.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"ollie"
+nome = "Ollie"
+descricao = "O pulo que começou tudo. Bata o tail e suba. Cada ollie solta um pequeno impacto."
+classe = 1
+tipo = 0
+sequencia = PackedStringArray("P")
+janela_entrada = 0.5
+tempo_maximo = 0.8
+duracao = 0.0
+pontos = 50
+multiplicador_dano = 1.0
+rotacao_prancha = Vector3(0.0, 0.0, 0.0)
+rotacao_corpo = 0.0
+pose = ""
+som = "ollie"
+desbloqueada_inicialmente = true

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DadosDoChefe" format=3]
+
+[ext_resource type="Script" path="res://scripts/chefes/dados_do_chefe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"brutamontes"
+modelo = "brutamontes"
+nome = "Brutamontes"
+titulo = "Minichefe"
+eh_mini = true
+vida = 1200.0
+velocidade = 2.8
+dano_contato = 14.0
+dano_ataques = 28.0
+escala = 2.3
+raio_colisao = 1.1
+ataques = PackedStringArray("salto_esmagador", "pancada")
+ataques_fase2 = PackedStringArray()
+intervalo_entre_ataques = 2.5
+invocacao = &"comum"
+xp = 32
+latinhas = 22
+pontos = 1800
+cor_principal = Color(0.45, 0.4, 0.38, 1.0)
+cor_secundaria = Color(0.25, 0.22, 0.2, 1.0)
+cor_detalhe = Color(0.9, 0.4, 0.1, 1.0)
+descricao = "Ex-segurança de balada. Salta e esmaga."

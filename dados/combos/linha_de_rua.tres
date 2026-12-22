@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosDoComboEspecial" format=3]
+
+[ext_resource type="Script" path="res://scripts/manobras/dados_do_combo_especial.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"linha_de_rua"
+nome = "Linha de Rua"
+descricao = "Ollie, kickflip e um 50-50: a linha mais clássica de qualquer pico."
+sequencia = PackedStringArray("ollie", "kickflip", "fifty_fifty")
+contagem_minima = 0
+multiplicador_dano = 1.5
+bonus_pontos = 800
+raio_extra = 1.5
+cor = Color(0.6, 1.0, 0.3, 1.0)
+efeito = "toxico"

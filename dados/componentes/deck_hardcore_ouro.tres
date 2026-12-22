@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_hardcore_ouro"
+nome = "Shape Hardcore Dourado"
+tipo = "deck"
+preco = 0
+estrelas_necessarias = 0
+atributos = {"dano_a_pe": 0.18, "mult_dano": 0.06}
+cor_primaria = Color(0.95, 0.75, 0.2, 1.0)
+cor_secundaria = Color(0.1, 0.1, 0.1, 1.0)
+estampa = "anarquia"
+formato = "popsicle"
+brilho = true
+inicial = false
+descricao = "Versão dourada do shape do personagem: só para quem fez por merecer."

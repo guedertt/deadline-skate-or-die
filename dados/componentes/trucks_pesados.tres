@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"trucks_pesados"
+nome = "Trucks Blindados"
+descricao = "Pesados e firmes. Aterrissagens seguras."
+tipo = "trucks"
+preco = 200
+estrelas_necessarias = 2
+atributos = {"estabilidade": 0.08, "curva": -0.05, "vida_maxima": 15.0}
+cor_primaria = Color(0.25, 0.25, 0.28, 1.0)
+cor_secundaria = Color(0.6, 0.15, 0.1, 1.0)
+estampa = "lisa"
+formato = ""
+brilho = false
+inicial = false

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosDaManobra" format=3]
+
+[ext_resource type="Script" path="res://scripts/manobras/dados_da_manobra.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"nosegrind"
+nome = "Nosegrind"
+descricao = "Grind apenas no truck da frente."
+classe = 3
+tipo = 3
+sequencia = PackedStringArray("C", "R")
+janela_entrada = 0.42
+tempo_maximo = 1.3
+duracao = 0.0
+pontos = 330
+multiplicador_dano = 1.0
+rotacao_prancha = Vector3(0.0, 0.0, 0.0)
+rotacao_corpo = 0.0
+pose = "grind_nose"
+som = "grind"
+desbloqueada_inicialmente = false

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rei_do_corrimao"
+nome = "Rei do Corrimão"
+descricao = "Faça 50 grinds."
+estatistica = "grinds"
+meta = 50.0
+icone = "structure_tower"
+recompensas = PackedStringArray("manobra:nosegrind", "manobra:smith_grind")
+ordem = 12

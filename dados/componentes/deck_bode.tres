@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_bode"
+nome = "Shape do Bode"
+descricao = "O shape assinatura. Para quem já provou o que vale."
+tipo = "deck"
+preco = 650
+estrelas_necessarias = 10
+atributos = {"manuseio": 0.15, "vida_maxima": 20.0, "mult_dano": 0.08}
+cor_primaria = Color(0.3, 0.1, 0.35, 1.0)
+cor_secundaria = Color(0.95, 0.85, 0.3, 1.0)
+estampa = "bode"
+formato = "popsicle"
+brilho = true
+inicial = false

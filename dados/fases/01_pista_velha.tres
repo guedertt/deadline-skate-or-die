@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="DadosDaFase" format=3]
+
+[ext_resource type="Script" path="res://scripts/fases/dados_da_fase.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"pista_velha"
+indice = 0
+nome = "A Pista Velha"
+subtitulo = "Fase 1 — Onde tudo começou"
+descricao = "A pista abandonada do bairro, do fim de tarde até a madrugada. Rampas, corrimãos e muito zumbi."
+cena_pista = "res://cenas/pistas/pista_velha.tscn"
+musica = "exploracao"
+duracao = 360.0
+fracao_minichefe = 0.55
+metas_de_pontos = PackedInt32Array(15000, 40000, 80000)
+minichefes = PackedStringArray("acougueiro")
+chefe = &"zelador"
+composicao = {"comum": 10.0, "corredor": 3.0, "tanque": 1.0, "explosivo": 1.0}
+tempo_liberacao = {"comum": 0.0, "corredor": 40.0, "tanque": 110.0, "explosivo": 160.0}
+mult_vida = 1.0
+mult_dano = 1.0
+taxa_spawn_base = 1.0
+taxa_spawn_crescimento = 0.01
+max_inimigos_mult = 0.7
+chance_elite = 0.0
+climas = PackedStringArray("por_do_sol", "por_do_sol", "nublado")
+particulas = "poeira"
+cor_ceu_topo = Color(0.26, 0.32, 0.62, 1.0)
+cor_ceu_horizonte = Color(1.0, 0.64, 0.42, 1.0)
+cor_chao = Color(0.2, 0.16, 0.18, 1.0)
+cor_sol = Color(1.0, 0.86, 0.68, 1.0)
+energia_sol = 1.35
+angulo_sol = Vector2(34.0, 65.0)
+cor_ambiente = Color(0.52, 0.56, 0.72, 1.0)
+energia_ambiente = 0.75
+cor_neblina = Color(0.86, 0.66, 0.62, 1.0)
+densidade_neblina = 0.0045
+recompensa_base = 25

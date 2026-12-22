@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DadosDoGolpe" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/dados_do_golpe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"gancho"
+nome = "Gancho"
+descricao = "↓ ↑ SOCO: arremessa o zumbi para o alto."
+sequencia = PackedStringArray("B", "C", "S")
+dano = 2.3
+alcance = 2.4
+em_area = false
+repulsao = 4.0
+lancamento = 7.0
+atordoamento = 0.4
+impulso = 0.0
+duracao = 0.5
+momento_impacto = 0.45
+clipe = &"gancho"
+velocidade_clipe = 1.25
+pose = ""
+com_shape = false
+classe = 2
+pontos = 150
+inicial = false

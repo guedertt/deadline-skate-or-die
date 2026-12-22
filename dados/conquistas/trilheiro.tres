@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"trilheiro"
+nome = "Trilheiro"
+descricao = "Faça 10 grinds em corrimãos e bordas."
+estatistica = "grinds"
+meta = 10.0
+icone = "arrow_right"
+recompensas = PackedStringArray("manobra:boardslide", "manobra:nose_manual")
+ordem = 3

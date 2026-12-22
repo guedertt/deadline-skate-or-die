@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"voadora"
+nome = "Voadora"
+descricao = "Abata 50 zumbis lutando a pé."
+estatistica = "abates_a_pe"
+meta = 50.0
+icone = "arrow_diagonal"
+recompensas = PackedStringArray("golpe:voadora", "golpe:investida")
+ordem = 10

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosDoInimigo" format=3]
+
+[ext_resource type="Script" path="res://scripts/inimigos/dados_do_inimigo.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mutante"
+nome = "Mutante"
+comportamento = 5
+vida = 95.0
+velocidade = 3.9
+dano = 15.0
+alcance_ataque = 1.9
+tempo_preparo = 0.35
+intervalo_ataque = 1.1
+xp = 5
+chance_latinha = 0.25
+pontos = 400
+escala = 1.35
+raio_colisao = 0.6
+cor_pele = Color(0.58, 0.3, 0.35, 1.0)
+cor_roupa = Color(0.2, 0.15, 0.2, 1.0)
+cor_detalhe = Color(0.9, 0.2, 0.4, 1.0)
+descricao = "Algo deu muito errado aqui. Se move de forma imprevisível e salta sobre a vítima."

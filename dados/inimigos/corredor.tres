@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosDoInimigo" format=3]
+
+[ext_resource type="Script" path="res://scripts/inimigos/dados_do_inimigo.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"corredor"
+nome = "Corredor"
+comportamento = 1
+vida = 14.0
+velocidade = 6.2
+dano = 6.0
+alcance_ataque = 1.4
+tempo_preparo = 0.25
+intervalo_ataque = 0.9
+xp = 1
+chance_latinha = 0.05
+pontos = 70
+escala = 0.95
+raio_colisao = 0.35
+cor_pele = Color(0.58, 0.52, 0.42, 1.0)
+cor_roupa = Color(0.7, 0.3, 0.12, 1.0)
+cor_detalhe = Color(0.9, 0.9, 0.85, 1.0)
+descricao = "Era maratonista. Ainda é. Rápido, agressivo e dá botes."

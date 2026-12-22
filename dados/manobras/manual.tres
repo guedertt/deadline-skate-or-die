@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosDaManobra" format=3]
+
+[ext_resource type="Script" path="res://scripts/manobras/dados_da_manobra.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"manual"
+nome = "Manual"
+descricao = "Equilibre nas rodas de trás. Mantém o combo vivo no chão. Equilibre com ↑ e ↓."
+classe = 1
+tipo = 2
+sequencia = PackedStringArray("R")
+janela_entrada = 0.5
+tempo_maximo = 0.8
+duracao = 0.0
+pontos = 100
+multiplicador_dano = 1.0
+rotacao_prancha = Vector3(0.0, 0.0, 0.0)
+rotacao_corpo = 0.0
+pose = "manual"
+som = "manual"
+desbloqueada_inicialmente = false

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cabra_da_peste"
+nome = "Cabra da Peste"
+descricao = "Conclua 5 fases com o Bode. Libera o Shape Chifrudo."
+estatistica = "fases_concluidas_bode"
+meta = 5.0
+icone = "suit_clubs"
+recompensas = PackedStringArray("peca:deck_chifrudo")
+ordem = 40

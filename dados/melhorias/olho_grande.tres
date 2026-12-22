@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoria" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"olho_grande"
+nome = "Olho Grande"
+descricao = "Encontra mais latinhas no meio da carniça."
+categoria = 3
+raridade = 1
+nivel_maximo = 5
+efeitos = {"mult_latinhas": 0.15}
+habilidade = ""
+icone = "⚙"
+peso = 0.9

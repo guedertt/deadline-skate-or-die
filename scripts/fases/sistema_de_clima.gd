@@ -1,0 +1,337 @@
+class_name SistemaDeClima
+extends Node3D
+## Ambiente e clima da fase: céu procedural com nuvens, sol/lua, neblina, luz ambiente,
+## chuva com relâmpagos, partículas atmosféricas (poeira, cinzas, vagalumes, esporos, brasas)
+## e som ambiente. O clima é sorteado entre os possíveis de cada fase.
+##
+## Hora do céu (0 a 2), lida do GerenciadorDeFases a cada quadro:
+##   0 fim de tarde · 0.25 pôr do sol · 0.4 crepúsculo · 0.55 noite · 1 madrugada (chefe)
+##   1.6 fim da madrugada · 1.85 aurora · 2 amanhecer (fim do sufoco).
+## O fim de tarde usa as cores de cada fase; a noite é roxa e escura, com bolsões de luz:
+## os postes acendem, uma luz fraca acompanha o skatista e os olhos dos zumbis brilham.
+
+const NOMES_CLIMA := {"por_do_sol": "Céu aberto", "limpo": "Céu limpo", "nublado": "Nublado",
+	"chuva": "Chuva ácida", "neblina": "Neblina densa"}
+## Elevação mínima da luz direcional: sol/lua rasante demais gera listras de sombra no chão.
+const ELEVACAO_MINIMA := 18.0
+
+var clima := "por_do_sol"
+var ambiente: WorldEnvironment
+var sol: DirectionalLight3D
+var hora := 0.0
+## Hora fixa (cenário do menu); negativa = segue o relógio da fase.
+var hora_fixa := -1.0
+var _ceu: ShaderMaterial
+var _chuva: CPUParticles3D
+var _particulas: CPUParticles3D
+var _luz_jogador: OmniLight3D
+var _quadros: Array = []
+var _cobertura := 0.42
+var _energia_sol := 1.0
+var _energia_ambiente := 0.6
+var _proximo_relampago := 12.0
+var _clarao := 0.0
+var _luzes_da_pista: LuzesProximas
+
+
+func configurar(fase: DadosDaFase, clima_forcado: String = "") -> void:
+	if fase.climas.is_empty():
+		clima = "por_do_sol"
+	else:
+		clima = clima_forcado if clima_forcado != "" else fase.climas[randi() % fase.climas.size()]
+	if clima == "noite":
+		clima = "limpo"  # dados antigos: a noite agora vem do relógio
+	_criar_ceu()
+	_criar_sol()
+	_criar_ambiente(fase)
+	_montar_quadros(fase)
+	_criar_luz_do_jogador()
+	_criar_particulas(fase.particulas)
+	if clima == "chuva":
+		_criar_chuva()
+		Audio.tocar_ambiente("chuva", -10.0)
+	elif fase.indice == 3:
+		Audio.tocar_ambiente("ambiente_horror", -8.0)
+	else:
+		Audio.tocar_ambiente("vento", -12.0)
+	aplicar_hora(maxf(hora_fixa, 0.0))
+
+
+func nome_do_clima() -> String:
+	return NOMES_CLIMA.get(clima, clima)
+
+
+func _criar_ceu() -> void:
+	_ceu = ShaderMaterial.new()
+	_ceu.shader = load("res://recursos/shaders/ceu.gdshader")
+	match clima:
+		"nublado", "neblina":
+			_cobertura = 0.72
+		"chuva":
+			_cobertura = 0.95
+		"limpo":
+			_cobertura = 0.22
+	_ceu.set_shader_parameter("cobertura_nuvens", _cobertura)
+
+
+func _criar_sol() -> void:
+	sol = DirectionalLight3D.new()
+	sol.name = "Sol"
+	sol.shadow_enabled = Configuracoes.valor_de_qualidade("sombras")
+	sol.shadow_bias = 0.18
+	sol.shadow_normal_bias = 3.0
+	sol.directional_shadow_max_distance = 55.0
+	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	add_child(sol)
+
+
+func _criar_ambiente(fase: DadosDaFase) -> void:
+	var env := Environment.new()
+	var ceu := Sky.new()
+	ceu.sky_material = _ceu
+	ceu.radiance_size = Sky.RADIANCE_SIZE_64
+	env.background_mode = Environment.BG_SKY
+	env.sky = ceu
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 0.92
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	env.fog_sky_affect = 0.25
+	env.fog_light_energy = 1.0
+	env.glow_enabled = true
+	env.glow_intensity = 0.7
+	env.glow_bloom = 0.05
+	env.glow_hdr_threshold = 1.1
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.1
+	env.adjustment_saturation = 1.1 if fase.indice <= 1 else 0.98
+	ambiente = WorldEnvironment.new()
+	ambiente.name = "Ambiente"
+	ambiente.environment = env
+	add_child(ambiente)
+
+
+## Quadros-chave do dia. O fim de tarde vem dos dados da fase; o resto é a paleta da noite,
+## ajustada pelo clima (chuva e neblina engrossam a neblina e clareiam o ambiente).
+func _montar_quadros(fase: DadosDaFase) -> void:
+	var az := fase.angulo_sol.y
+	var neblina_mult := {"nublado": 1.3, "chuva": 1.6, "neblina": 2.4}.get(clima, 1.0) as float
+	var sol_mult := {"nublado": 0.6, "chuva": 0.5, "neblina": 0.55}.get(clima, 1.0) as float
+	var amb_mult := {"nublado": 1.2, "chuva": 1.3, "neblina": 1.2}.get(clima, 1.0) as float
+	var d := fase.densidade_neblina * neblina_mult
+	var topo := fase.cor_ceu_topo
+	var horizonte := fase.cor_ceu_horizonte
+	if clima == "chuva":
+		topo = topo.darkened(0.35)
+		horizonte = horizonte.lerp(Color(0.3, 0.3, 0.36), 0.55)
+	elif clima == "nublado" or clima == "neblina":
+		horizonte = horizonte.lerp(fase.cor_neblina, 0.4)
+	var base := {
+		"h": 0.0, "topo": topo, "horizonte": horizonte, "chao": fase.cor_chao, "sol": fase.cor_sol,
+		"e_sol": fase.energia_sol * sol_mult, "elevacao": 28.0, "az": az,
+		"amb": fase.cor_ambiente, "e_amb": fase.energia_ambiente * amb_mult,
+		"neblina": fase.cor_neblina.darkened(0.1), "d_neb": d, "estrelas": 0.0, "lampadas": 0.0,
+		"nuvens": Color(0.36, 0.26, 0.32), "noite": 0.0,
+	}
+	_quadros = [
+		base,
+		_quadro(base, {"h": 0.25, "topo": topo.lerp(Color(0.3, 0.2, 0.48), 0.6), "horizonte": Color(1.0, 0.47, 0.36),
+			"sol": Color(1.0, 0.5, 0.3), "e_sol": base["e_sol"] * 0.75, "elevacao": 12.0,
+			"amb": fase.cor_ambiente.lerp(Color(0.56, 0.42, 0.6), 0.5), "e_amb": base["e_amb"] * 0.9,
+			"neblina": fase.cor_neblina.lerp(Color(0.72, 0.42, 0.5), 0.5), "d_neb": d * 1.05,
+			"lampadas": 0.25, "nuvens": Color(0.46, 0.25, 0.36), "noite": 0.05}),
+		_quadro(base, {"h": 0.4, "topo": Color(0.16, 0.12, 0.32), "horizonte": Color(0.62, 0.3, 0.42),
+			"sol": Color(0.9, 0.45, 0.42), "e_sol": 0.08, "elevacao": 6.0,
+			"amb": Color(0.42, 0.34, 0.58), "e_amb": maxf(base["e_amb"] * 0.82, 0.62),
+			"neblina": Color(0.4, 0.26, 0.42), "d_neb": d * 1.2, "estrelas": 0.2,
+			"lampadas": 0.85, "nuvens": Color(0.22, 0.15, 0.27), "noite": 0.35}),
+		_quadro(base, {"h": 0.55, "topo": Color(0.08, 0.07, 0.2), "horizonte": Color(0.3, 0.17, 0.36),
+			"chao": Color(0.06, 0.05, 0.08), "sol": Color(0.62, 0.66, 1.0), "e_sol": 0.32, "elevacao": 42.0, "az": az + 160.0,
+			"amb": Color(0.3, 0.27, 0.52), "e_amb": 0.5 * amb_mult, "neblina": Color(0.2, 0.14, 0.3),
+			"d_neb": d * 1.5, "estrelas": 0.4, "lampadas": 1.0, "nuvens": Color(0.12, 0.1, 0.2), "noite": 0.75}),
+		_quadro(base, {"h": 1.0, "topo": Color(0.035, 0.03, 0.09), "horizonte": Color(0.15, 0.08, 0.2),
+			"chao": Color(0.03, 0.025, 0.05), "sol": Color(0.5, 0.56, 0.95), "e_sol": 0.22, "elevacao": 55.0, "az": az + 180.0,
+			"amb": Color(0.24, 0.21, 0.43), "e_amb": 0.4 * amb_mult, "neblina": Color(0.09, 0.06, 0.15),
+			"d_neb": d * 2.0, "estrelas": 0.6, "lampadas": 1.0, "nuvens": Color(0.06, 0.05, 0.12), "noite": 1.0}),
+		_quadro(base, {"h": 1.6, "topo": Color(0.05, 0.045, 0.13), "horizonte": Color(0.2, 0.14, 0.32),
+			"chao": Color(0.03, 0.025, 0.05), "sol": Color(0.55, 0.6, 0.95), "e_sol": 0.22, "elevacao": 30.0, "az": az + 180.0,
+			"amb": Color(0.25, 0.23, 0.45), "e_amb": 0.42 * amb_mult, "neblina": Color(0.11, 0.08, 0.18),
+			"d_neb": d * 1.9, "estrelas": 0.5, "lampadas": 1.0, "nuvens": Color(0.08, 0.07, 0.15), "noite": 0.95}),
+		_quadro(base, {"h": 1.85, "topo": Color(0.24, 0.24, 0.48), "horizonte": Color(0.95, 0.52, 0.48),
+			"sol": Color(1.0, 0.55, 0.42), "e_sol": 0.1, "elevacao": 5.0, "az": az + 180.0,
+			"amb": Color(0.46, 0.4, 0.6), "e_amb": 0.62 * amb_mult, "neblina": Color(0.45, 0.32, 0.45),
+			"d_neb": d * 1.3, "estrelas": 0.15, "lampadas": 0.6, "nuvens": Color(0.42, 0.26, 0.36), "noite": 0.4}),
+		_quadro(base, {"h": 2.0, "topo": Color(0.42, 0.52, 0.82), "horizonte": Color(1.0, 0.72, 0.55),
+			"sol": Color(1.0, 0.78, 0.6), "e_sol": base["e_sol"] * 0.85, "elevacao": 18.0, "az": az + 180.0,
+			"amb": Color(0.62, 0.6, 0.74), "e_amb": base["e_amb"], "neblina": Color(0.85, 0.7, 0.65),
+			"d_neb": d, "lampadas": 0.15, "nuvens": Color(0.6, 0.45, 0.5), "noite": 0.0}),
+	]
+
+
+static func _quadro(base: Dictionary, valores: Dictionary) -> Dictionary:
+	var q := base.duplicate()
+	q["estrelas"] = 0.0
+	q.merge(valores, true)
+	return q
+
+
+## Aplica a hora do céu (0 a 2) a céu, luzes, neblina, postes, luz do skatista e olhos.
+func aplicar_hora(nova_hora: float) -> void:
+	hora = clampf(nova_hora, 0.0, 2.0)
+	if _quadros.is_empty():
+		return
+	var a: Dictionary = _quadros[0]
+	var b: Dictionary = _quadros[0]
+	for i in range(1, _quadros.size()):
+		b = _quadros[i]
+		if hora <= float(b["h"]):
+			a = _quadros[i - 1]
+			break
+		a = b
+	var t := 0.0
+	if float(b["h"]) > float(a["h"]):
+		t = clampf((hora - float(a["h"])) / (float(b["h"]) - float(a["h"])), 0.0, 1.0)
+		t = t * t * (3.0 - 2.0 * t)
+	var cor := func(chave: String) -> Color: return (a[chave] as Color).lerp(b[chave], t)
+	var num := func(chave: String) -> float: return lerpf(float(a[chave]), float(b[chave]), t)
+	_ceu.set_shader_parameter("cor_topo", cor.call("topo"))
+	_ceu.set_shader_parameter("cor_horizonte", cor.call("horizonte"))
+	_ceu.set_shader_parameter("cor_chao", cor.call("chao"))
+	_ceu.set_shader_parameter("cor_sol", cor.call("sol"))
+	_ceu.set_shader_parameter("cor_nuvens", cor.call("nuvens"))
+	_ceu.set_shader_parameter("brilho_estrelas", num.call("estrelas") * (0.35 if _cobertura > 0.7 else 1.0))
+	var noite: float = num.call("noite")
+	_ceu.set_shader_parameter("tamanho_sol", lerpf(0.035, 0.022, noite))
+	_energia_sol = num.call("e_sol")
+	sol.light_color = cor.call("sol")
+	sol.light_energy = _energia_sol
+	sol.rotation_degrees = Vector3(-maxf(num.call("elevacao"), ELEVACAO_MINIMA), num.call("az"), 0)
+	var env := ambiente.environment
+	_energia_ambiente = num.call("e_amb")
+	env.ambient_light_color = cor.call("amb")
+	env.ambient_light_energy = _energia_ambiente
+	env.fog_light_color = cor.call("neblina")
+	env.fog_density = num.call("d_neb")
+	RenderingServer.global_shader_parameter_set("noite", noite)
+	var lampadas: float = num.call("lampadas")
+	if _luzes_da_pista == null or not is_instance_valid(_luzes_da_pista):
+		var fase_no := get_parent()
+		if fase_no and fase_no.get("pista") != null:
+			_luzes_da_pista = (fase_no.get("pista") as ConstrutorDeCenario).luzes
+	if _luzes_da_pista:
+		_luzes_da_pista.definir_intensidade(lerpf(0.15, 1.0, lampadas))
+	if _luz_jogador:
+		_luz_jogador.light_energy = lampadas * 1.35
+		_luz_jogador.visible = lampadas > 0.05
+
+
+## Luz fraca que acompanha o skatista à noite (bolsão de luz em volta dele).
+func _criar_luz_do_jogador() -> void:
+	_luz_jogador = OmniLight3D.new()
+	_luz_jogador.name = "LuzDoSkatista"
+	_luz_jogador.light_color = Color(1.0, 0.86, 0.72)
+	_luz_jogador.omni_range = 10.0
+	_luz_jogador.omni_attenuation = 1.6
+	_luz_jogador.shadow_enabled = false
+	_luz_jogador.light_energy = 0.0
+	_luz_jogador.visible = false
+	add_child(_luz_jogador)
+
+
+func _criar_particulas(tipo: String) -> void:
+	var quantidade := int(Configuracoes.valor_de_qualidade("particulas_clima") * 0.25)
+	_particulas = CPUParticles3D.new()
+	_particulas.name = "Atmosfera"
+	_particulas.amount = max(quantidade, 40)
+	_particulas.lifetime = 6.0
+	_particulas.preprocess = 6.0
+	_particulas.local_coords = false
+	_particulas.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_particulas.emission_box_extents = Vector3(24, 8, 24)
+	_particulas.direction = Vector3(1, 0, 0)
+	_particulas.spread = 180.0
+	_particulas.initial_velocity_min = 0.1
+	_particulas.initial_velocity_max = 0.5
+	_particulas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var cor := Color(0.8, 0.65, 0.5, 0.6)
+	var tamanho := 0.06
+	var aditivo := false
+	match tipo:
+		"cinzas":
+			cor = Color(0.55, 0.55, 0.55, 0.8)
+			_particulas.gravity = Vector3(0.3, -0.4, 0)
+			tamanho = 0.08
+		"vagalumes":
+			cor = Color(0.7, 1.0, 0.4, 1.0)
+			_particulas.gravity = Vector3.ZERO
+			aditivo = true
+		"esporos":
+			cor = Color(0.55, 0.85, 0.3, 0.8)
+			_particulas.gravity = Vector3(0, 0.15, 0)
+			aditivo = true
+			tamanho = 0.07
+		"brasas":
+			cor = Color(1.0, 0.45, 0.1, 1.0)
+			_particulas.gravity = Vector3(0.2, 0.6, 0)
+			aditivo = true
+			tamanho = 0.07
+		_:
+			_particulas.gravity = Vector3(0.15, -0.05, 0)
+	_particulas.color = cor
+	_particulas.mesh = Materiais.malha_particula(tamanho, aditivo)
+	add_child(_particulas)
+
+
+func _criar_chuva() -> void:
+	_chuva = CPUParticles3D.new()
+	_chuva.name = "Chuva"
+	_chuva.amount = int(Configuracoes.valor_de_qualidade("particulas_clima"))
+	_chuva.lifetime = 0.9
+	_chuva.preprocess = 1.0
+	_chuva.local_coords = false
+	_chuva.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_chuva.emission_box_extents = Vector3(22, 1, 22)
+	_chuva.direction = Vector3(0.15, -1, 0)
+	_chuva.spread = 3.0
+	_chuva.gravity = Vector3(0, -12, 0)
+	_chuva.initial_velocity_min = 16.0
+	_chuva.initial_velocity_max = 20.0
+	var gota := BoxMesh.new()
+	gota.size = Vector3(0.025, 0.7, 0.025)
+	gota.material = Materiais.translucido(Color(0.6, 0.7, 0.8, 0.35), false)
+	_chuva.mesh = gota
+	_chuva.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_chuva)
+
+
+func _process(delta: float) -> void:
+	var fase_no := get_parent()
+	if hora_fixa >= 0.0:
+		if not is_equal_approx(hora, hora_fixa):
+			aplicar_hora(hora_fixa)
+	elif fase_no and fase_no.has_method("hora_do_ceu"):
+		aplicar_hora(fase_no.hora_do_ceu())
+	if _luz_jogador and _luz_jogador.visible:
+		var jogador := get_tree().get_first_node_in_group(Constantes.GRUPO_JOGADOR) as Node3D
+		if jogador:
+			_luz_jogador.global_position = jogador.global_position + Vector3(0, 2.4, 0)
+	var camera := get_viewport().get_camera_3d()
+	if camera:
+		var alvo := camera.global_position
+		if _particulas:
+			_particulas.global_position = alvo
+		if _chuva:
+			_chuva.global_position = alvo + Vector3(0, 14, 0)
+	if clima == "chuva":
+		_proximo_relampago -= delta
+		if _proximo_relampago <= 0.0:
+			_proximo_relampago = randf_range(9.0, 22.0)
+			_clarao = 1.0
+			Audio.tocar("raio", -2.0, 0.1, 0.5)
+	if _clarao > 0.0:
+		_clarao = max(_clarao - delta * 2.5, 0.0)
+		var pulso := _clarao * (0.6 + 0.4 * sin(_clarao * 40.0))
+		_ceu.set_shader_parameter("clarao", pulso * 0.6)
+		sol.light_energy = _energia_sol + pulso * 2.0
+		ambiente.environment.ambient_light_energy = _energia_ambiente + pulso * 1.2

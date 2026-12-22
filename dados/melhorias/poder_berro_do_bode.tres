@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoria" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"poder_berro_do_bode"
+nome = "Berro do Bode"
+descricao = "Exclusivo do Bode: um BÉÉÉ tão alto que empurra a horda e deixa todo mundo tonto."
+categoria = 4
+raridade = 2
+nivel_maximo = 5
+efeitos = {}
+habilidade = "berro_do_bode"
+icone = "suit_clubs"
+peso = 1.0
+personagem = &"bode"

@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ConfiguracaoDeBalanceamento" format=3]
+
+[ext_resource type="Script" path="res://scripts/utilidades/configuracao_de_balanceamento.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+dano_por_classe = PackedFloat32Array(10, 18, 32, 55, 95)
+raio_por_classe = PackedFloat32Array(3.5, 4.5, 5.5, 6.5, 8)
+crescimento_combo = 0.25
+multiplicador_combo_maximo = 6.0
+fator_transicao = 0.25
+penalidade_repeticao = 0.6
+chance_critico_base = 0.05
+multiplicador_critico_base = 1.75
+reducao_blindagem = 0.6
+janela_combo_base = 2.6
+pontos_por_segundo_grind = 120.0
+pontos_por_segundo_manual = 80.0
+intervalo_pulso_grind = 0.35
+fator_dano_grind = 0.45
+vida_base = 100.0
+invencibilidade_apos_dano = 0.55
+tolerancia_aterrissagem_base = 0.06
+duracao_queda = 0.9
+dano_atropelo_base = 4.0
+velocidade_minima_atropelo = 7.0
+dano_pancada_a_pe = 9.0
+xp_nivel_base = 6.0
+xp_crescimento_linear = 4.0
+xp_crescimento_exponencial = 1.11
+opcoes_de_melhoria = 3
+multiplicador_rua_maximo = 8.0
+ganho_multiplicador_por_abate = 0.04
+ganho_multiplicador_por_combo = 0.35
+tempo_decaimento_multiplicador = 4.0
+pontos_chefe = 5000
+pontos_minichefe = 1500
+pontos_fase_concluida = 3000
+pontos_por_estrela = 2500
+latinhas_por_estrela = 20
+latinhas_fase_concluida = 30
+chance_cura = 0.012
+chance_ima = 0.004

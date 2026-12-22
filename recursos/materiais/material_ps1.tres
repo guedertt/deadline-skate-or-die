@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://recursos/shaders/ps1.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://recursos/texturas/atlas_cenario.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/resolucao_snap = 220.0
+shader_parameter/intensidade_grao = 0.1
+shader_parameter/escala_grao = 3.0
+shader_parameter/usar_textura = false
+shader_parameter/emissao = 0.0
+shader_parameter/atlas = ExtResource("2")
+shader_parameter/usar_atlas = true
+shader_parameter/escala_atlas = 0.5

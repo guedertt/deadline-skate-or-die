@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"combo_a_pe"
+nome = "Na Sequência"
+descricao = "Acerte 8 golpes a pé seguidos sem parar."
+estatistica = "melhor_sequencia_a_pe"
+meta = 8.0
+icone = "puzzle"
+recompensas = PackedStringArray("golpe:sequencia_da_quebrada")
+ordem = 18

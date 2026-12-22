@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DadosDoChefe" format=3]
+
+[ext_resource type="Script" path="res://scripts/chefes/dados_do_chefe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"vulto"
+modelo = "vulto"
+nome = "O Vulto"
+titulo = "Minichefe"
+eh_mini = true
+vida = 1000.0
+velocidade = 5.0
+dano_contato = 12.0
+dano_ataques = 24.0
+escala = 1.8
+raio_colisao = 0.8
+ataques = PackedStringArray("teleporte", "investida", "giro_cutelo")
+ataques_fase2 = PackedStringArray()
+intervalo_entre_ataques = 2.0
+invocacao = &"corredor"
+xp = 32
+latinhas = 22
+pontos = 1800
+cor_principal = Color(0.22, 0.16, 0.28, 1.0)
+cor_secundaria = Color(0.1, 0.08, 0.12, 1.0)
+cor_detalhe = Color(0.8, 0.3, 1.0, 1.0)
+descricao = "Uma sombra com garras. Some e reaparece onde você menos espera."

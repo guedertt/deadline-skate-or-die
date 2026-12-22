@@ -1,0 +1,508 @@
+# Sistemas do jogo
+
+Visão de cada sistema: o que faz, onde está e quais números o controlam. Os valores globais ficam
+em `configuracoes/balanceamento/balanceamento.tres`; os de conteúdo, em `dados/`.
+
+---
+
+## 1. Movimento
+
+### A pé — `scripts/jogador/movimentacao.gd`
+Mais lento que o skate, de propósito: anda, corre (Shift), pula, sobe escadas e **luta** (seção 3).
+**Q** sobe e desce do skate. **Ctrl** a pé é o **rolamento** (`tentar_rolar`): 0,45 s de deslocamento
+rápido na direção do movimento, invencível nos primeiros 0,3 s (sem piscar), recarga de 0,8 s.
+
+### Skate — `scripts/jogador/controlador_do_skate.gd`
+Física própria (não é um personagem deslizando):
+
+- **Momento**: velocidade acumulada que se mantém ao soltar as teclas e se perde por atrito.
+- **Remada**: W acelera até a velocidade de cruzeiro; **Shift** rema forte até a máxima.
+- **Curva** limitada pelos trucks e mais fechada em baixa velocidade; apontar para trás freia em vez de girar.
+- **Aderência**: virar rápido demais faz a direção real atrasar em relação ao shape (derrapagem).
+  **Ctrl** freia; com curva em alta velocidade vira **powerslide**.
+- **Rampas e bowls**: a gravidade age ao longo da superfície; o skate decola nas bordas e volta em
+  **fakie** quando desce de ré.
+- **No ar**: controle aéreo limitado, manobras e grind; aterrissagem com tolerância de ângulo.
+- **Grind**: botão de Grind perto de um corrimão, borda ou coping. Com o **grind automático**
+  (`Configuracoes.grind_automatico`, ligado por padrão), cair em cima de um trilho alinhado já encaixa
+  (até 1 m de distância na horizontal, alinhamento mínimo de 60° com a direção do trilho). O encaixe
+  é suavizado no visual. O **IndicadorDeTrilho** (`scripts/jogador/indicador_de_trilho.gd`) destaca o
+  trilho mais próximo (branco ao se aproximar, amarelo pulsando com o ícone da tecla quando dá para grindar).
+- **Equilíbrio** no grind (A/D) e no manual (W/S), com **carência** de ~0,7 s no início: a barra
+  (acima da cabeça) só começa a balançar de verdade depois que o grind assenta.
+- **Queda (bail)**: aterrissar no meio de uma manobra ou perder o equilíbrio. O skatista mergulha e
+  rola (clipe "rolamento"), o shape voa num arco, quica e para de cabeça para baixo à frente e depois
+  volta para os pés. Perde o combo e fica no chão ~0,9 s.
+- **Atropelo**: acima de 7 m/s, encostar em zumbis causa dano.
+
+Os atributos do skate (peças da Garagem), do personagem, da Oficina e das melhorias mudam de verdade
+velocidade, aceleração, curva, aderência, manuseio (duração das manobras), estabilidade e durabilidade.
+
+### Câmera — `scripts/jogador/camera_do_jogador.gd`
+Terceira pessoa com órbita pelo mouse/analógico, sensibilidade e eixo Y configuráveis, retorno automático
+para trás do skate (opcional), **colisão** com o cenário (não atravessa paredes), FOV que abre com a
+velocidade e **tremor** proporcional aos impactos (intensidade configurável).
+
+---
+
+## 2. Manobras e combate no skate
+
+### Reconhecimento — `scripts/manobras/registro_de_manobras.gd`, `sistema_de_manobras.gd`
+O jogador digita direções e finaliza com um botão (Flip, Giro ou Grind). O registro procura a manobra
+**liberada** mais longa cuja sequência bate com o final do histórico, respeitando a **janela de entrada**
+entre comandos e o **tempo máximo** da sequência de cada manobra. O contexto importa: Grind perto de um
+trilho = grind; no chão = manual. Manobras aéreas digitadas no chão saem com ollie automático.
+
+**31 manobras** em 5 classes (lista completa, com a conquista que libera cada uma, em [controles.md](controles.md)).
+O jogador **começa só com o Ollie e o 50-50**.
+
+| Classe | Dano-base | Raio da onda | Exemplos |
+|---|---|---|---|
+| 1 · Fácil | 10 | 3,5 m | Ollie, Shove-it, Manual |
+| 2 · Média | 18 | 4,5 m | Kickflip, Heelflip, Pop Shove-it, 50-50 |
+| 3 · Difícil | 32 | 5,5 m | Hardflip, Varial Kickflip, Boardslide |
+| 4 · Especialista | 55 | 6,5 m | 360 Flip, Laser Flip, Smith Grind |
+| 5 · Lendária | 95 | 8 m | Kickflip Triplo, 900 do Apocalipse, Bode Flip |
+
+### Dano — `scripts/manobras/calculadora_de_dano.gd`
+Cada manobra **concluída** solta uma onda de impacto (`scripts/combate/sistema_de_combate.gd`):
+
+```text
+dano = base_da_classe × multiplicador_da_manobra × multiplicador_do_combo
+       × transição (1 + 0,25 × máx(0, classe_anterior + classe − 2))
+       × 0,6 ^ repetições_no_combo × bônus_de_dano × bônus_especial × crítico
+```
+
+Valores padrão, somando as manobras do combo (verificados nos testes): Fácil sozinha = **10**;
+Fácil → Média = **38** (10 + 28); Média → Média = **52** (18 + 34); Lendária ≥ 8× uma Fácil.
+Grinds e manuais causam dano contínuo em pulsos.
+
+### Combos — `scripts/manobras/sistema_de_combos.gd`
+- Cada manobra reinicia a **janela do combo** (2,6 s base, melhorável); grind, manual e manobra em
+  execução pausam o relógio.
+- O multiplicador cresce 0,25 por manobra nova (até ×6); repetir rende menos.
+- Quando a janela acaba, o combo **fecha** e os pontos entram na pontuação.
+- **Levar dano ou cair interrompe o combo** e os pontos são perdidos.
+- **8 combos especiais** (`dados/combos/`) disparam efeitos extras: fogo, raios, veneno, explosão, redemoinho.
+
+### Famílias de manobra — `DadosDaManobra.familia()`, `SistemaDeCombate._aplicar_por_familia`
+Cada manobra pertence a uma família com um papel diferente no combate (mostrado na lista de golpes),
+para que valha a pena variar:
+
+| Família | Papel | Efeito |
+|---|---|---|
+| Ollie | básico | onda de impacto pequena em volta |
+| Flip | **certeiro** | o zumbi mais perto leva ×2,4; os outros, numa área menor, ×0,45 |
+| Giro | **vendaval** | área ×1,45, empurrão ×2,2, dano ×0,85 |
+| Pegada | **atordoa** | dano ×0,9 e 1,4 s de atordoamento ("TONTO") |
+| Grind | **linha** | o dano contínuo corre pelo trilho, à frente do skatista |
+| Manual | **fôlego** | cura aos poucos e reduz o dano recebido enquanto dura |
+
+- **Manobra da vez** (`scripts/manobras/manobra_da_vez.gd`): de tempos em tempos uma manobra aérea
+  liberada é pichada nos muros e anunciada num adesivo do HUD; acertá-la rende **×3 pontos** e **×1,5 de dano**.
+- **Equilíbrio no grind** (`skate._equilibrio_do_grind`, `Eventos.medidor_de_grind`): o grind tem uma
+  zona verde que precisa ser segurada com esquerda/direita. Trilhos **enferrujados** travam (martele o
+  Grind para não parar) e **tortos** fazem a zona passear. O tipo é sorteado por `ConstrutorDeCenario.tipo_de_trilho`.
+
+### Críticos — `scripts/combate/sistema_de_criticos.gd`
+5% de chance base, ×1,75 de dano; ambos aumentam com melhorias. Críticos aparecem com número maior e amarelo.
+
+### Habilidades especiais — `scripts/combate/habilidades_especiais.gd`
+Melhorias da categoria **Especial** mudam o jogo de verdade: Aterrissagem Sísmica (onda ao aterrissar de
+um salto longo), Skate Flamejante (queimadura e rastro de fogo), Rodas Elétricas (raios em cadeia),
+Nitro Punk (turbo em combos de 4+), Giro Mortal (anel de lâminas em giros ≥ 360°), Escudo de Bueiro
+(bloqueia um golpe periodicamente).
+
+---
+
+## 3. Luta a pé — `scripts/combate/luta_a_pe.gd`
+
+Alternativa forte ao skate, no estilo jogo de luta:
+
+- **Três botões**: SOCO (J), CHUTE (K) e SHAPE (L, o skate vira arma), mais as quatro direções.
+- **Buffer com tempo** (1,6 s): o golpe liberado de sequência mais longa que bate com o fim do buffer sai.
+- **Encadeamento**: apertar durante um golpe enfileira o próximo, que sai a partir de 55% do golpe atual.
+- **11 golpes** (`dados/golpes/`, classe `DadosDoGolpe`): cada um com multiplicador de dano, alcance,
+  ângulo, repulsão, lançamento para cima (gancho), atordoamento (rasteira), avanço (voadora, ombrada) e
+  clipe de animação próprio. O dano-base é `dano_pancada_a_pe` (9) × o atributo `dano_a_pe` do personagem.
+- **Contador de HITS** no HUD: acertos seguidos sem parar.
+- Começa só com o **Soco**; os outros vêm das conquistas (lista em [controles.md](controles.md)).
+
+---
+
+## 4. Conquistas — `dados/conquistas/`, `Salvamento.verificar_conquistas`
+
+**28 conquistas permanentes** baseadas nas estatísticas gravadas (abates, abates a pé, golpes a pé,
+sequência de golpes, manobras, grinds, combos, combos especiais, chefes, minichefes, elites, fases,
+tempo de jogo, latinhas juntadas, vitória na última fase). Cada uma libera recompensas
+(`manobra:<id>`, `golpe:<id>`, `personagem:<id>`, `latinhas:<n>`). Ao conquistar, o HUD mostra um
+aviso com a recompensa. A tela **Conquistas** do menu lista todas, com progresso e recompensas.
+
+Exemplos: **Primeiro Sangue** (50 abates) → Kickflip e Shove-it; **Manobreira** (150 manobras) → Rata e
+Impossible; **Brigona** (100 abates a pé) → Marrom e Chute Giratório; **Maratonista** (40 min de jogo) → Corre.
+
+---
+
+## 5. Skatistas — `dados/personagens/`, `scripts/jogador/dados_do_personagem.gd`
+
+| Skatista | Estilo | Diferenças | Como liberar |
+|---|---|---|---|
+| **Bode** | o equilibrado | Na média em tudo | Inicial |
+| **Rata** | a técnica | +12% velocidade, +10% manuseio, −20 de vida | Manobreira ou 900 latinhas |
+| **Tijolo** | o parede | +40 de vida, +10% defesa, ondas 15% maiores, +15% dano a pé, −8% velocidade | Caçador de Chefes ou 1.500 |
+| **Corre** | o entregador | +15% velocidade e remada, ímã maior, mais drops, −10 de vida; bag térmica nas costas | Maratonista ou 1.200 |
+| **Marrom** | a punk | +35% dano a pé, +8% crítico, +5% dano, +10 de vida; toda tatuada | Brigona ou 2.000 |
+
+Cada um tem corpo, cabelo, roupa, acessórios e **animações próprias** (parado, andar, comemorar) e um
+ajuste de postura. Na seleção, os bloqueados aparecem como silhueta de xerox e podem ser comprados.
+
+**Motivo para jogar com cada um** (v4): uma **passiva** (`scripts/jogador/passiva_do_personagem.gd`),
+um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conquistas próprias que liberam
+**shapes de personagem** (comum e dourado, só por conquista).
+
+| Skatista | Passiva | Movimento exclusivo | Poder exclusivo |
+|---|---|---|---|
+| Bode | **Teimosia**: a cada 25 s, a primeira queda vira um "se segurou!" (não cai e o combo continua) | Chifrada (golpe a pé) | Berro do Bode |
+| Corre | **Entrega Expressa**: cada latinha pega dá +4% de velocidade por 4 s (até 6 vezes) | Entrega 540 (manobra) | Marmitas-Bomba |
+| Marrom | **Pogo**: golpes a pé em sequência batem +10% por acerto, até +60% | Mosh (golpe a pé) | Microfonia |
+| Rata | **Variedade**: cada manobra diferente no combo vale +6% de pontos e dano (até +60%) | Rata Flip (manobra) | Ratazanas |
+| Tijolo | **Muralha**: a pé leva 30% menos dano, e quem bate nele é empurrado | Tijolada (golpe a pé) | Chuva de Tijolos |
+
+---
+
+## 6. Inimigos — `scripts/inimigos/`
+
+| Tipo | Vida-base | Comportamento | Ataque |
+|---|---|---|---|
+| Zumbi Comum | 24 | Lento, vem em bandos | Mordida/golpe corpo a corpo |
+| Corredor | 14 | Rápido e agressivo | Bote (avanço curto) |
+| Cuspidor | 32 | Mantém distância | Cusparada ácida (projétil com mira prevista) |
+| Bombado | 30 | Corre até você | Explode perto do jogador e ao morrer (fere outros zumbis) |
+| Mutante | 95 | Movimento errático | Salto sobre a vítima |
+| Tanque | 160 | Lento, muita vida | Pancada pesada em área (com aviso no chão) |
+| **Elite** (qualquer tipo) | ×3,5 | Maior (×1,25), coroa de espinhos, olhos brilhantes, rótulo "ELITE", +10% de velocidade | Dano ×1,5 |
+
+- **Aparências** (`scripts/visual/aparencia_de_zumbis.gd`): o mesmo modelo humanoide dos skatistas com
+  pele esverdeada/acinzentada, rasgos, manchas de gosma e olhos brilhando. Os comuns sorteiam entre
+  vários civis (trabalhador, executivo, torcedor, skatista, corredora, médico, punk...); os outros tipos
+  têm figurino próprio (presidiário-bomba, tropa de choque, paciente cuspidor...).
+- **Animação** (`scripts/visual/animador_de_zumbi.gd`): clipes da UAL com LOD (zumbis longe atualizam menos).
+- **IA** (`inteligencia_artificial.gd`): estados PERSEGUINDO, PREPARANDO, ATACANDO, RECUPERANDO,
+  SALTANDO e **VAGANDO**. Perseguição pela malha de navegação, separação entre zumbis e preparação do
+  golpe com aviso no chão (círculo ou faixa) antes de atacar.
+  - **Vagantes** zanzam perto de onde surgiram até **perceber** o jogador: a 19 m (27 m se ele estiver
+    no skate acima de 9 m/s, o barulho chama), ao levar dano ou quando um vizinho a até 9 m percebe.
+  - Quem persegue e fica a mais de 58 m **desiste** e volta a vagar ali mesmo (não forma um bolo atrás do jogador).
+- **Drops**: gemas de XP (×4 em elites), latinhas (sempre em elites), cura e ímã raros.
+
+### Surgimento e lotação — `scripts/fases/sistema_de_ondas.gd`
+- **Lotação**: teto de zumbis vivos = 60 × `max_inimigos_mult` da fase (0,7 na Fase 1 até 1,18 na
+  Fase 5) × qualidade gráfica (Baixa 70 / Média 110 / Alta 150 ÷ 110) + 6 por ciclo, crescendo com o
+  tempo (35% no início, 100% aos ~2 min). Na qualidade média: ~42 vivos na Fase 1 e ~71 na Fase 5.
+- **Perseguidores (60%)**: fluxo contínuo pela taxa da dificuldade, num anel de 24–40 m em volta do
+  jogador, **de preferência fora da visão da câmera**, em **grupinhos de 1 a 3**; nunca a menos de 16 m.
+- **Vagantes (40%)**: espalhados pelo bairro inteiro, a mais de 38 m do jogador e a mais de 9 m uns dos
+  outros. Metade já aparece no início; o resto é reposto aos poucos.
+- **Hordas** a cada ~55 s vindas de uma direção (a música muda), limitadas à lotação.
+- Lotado? O **vagante mais distante** (> 58 m) é reciclado para abrir vaga perto da ação. Zumbis a mais
+  de 95 m do jogador reaparecem como vagantes em outro canto do bairro.
+- 4 s de carência no início da fase; o tutorial segura as hordas até terminar.
+
+## 7. Chefes — `scripts/chefes/`
+
+| Fase | Minichefe (de noite, a 55% do relógio) | Chefe final (de madrugada) | Vida |
+|---|---|---|---|
+| A Pista Velha | O Açougueiro | **O Zelador** | 3.200 |
+| Cidade Morta | O Inchado | **Rei do Trânsito** | 5.200 |
+| Zona Industrial | Brutamontes | **A Prensa** | 7.800 |
+| O Subterrâneo | O Vulto | **Mãe do Metrô** | 10.500 |
+| O Último Parque | Brutamontes | **O Pro Morto** | 15.000 |
+
+- Modelos humanoides com adereços próprios (`scripts/visual/construtor_de_chefes.gd`); a Mãe do Metrô
+  é uma criatura montada por peças (`RigProcedural`).
+- **12 ataques** reutilizáveis em `ataques_de_chefes.gd` (investida, pancada, pancada em linha, salto
+  esmagador, giro de cutelo, vômito em leque, chuva de destroços, poça tóxica, onda circular, invocar,
+  teleporte, emergir). Todos têm **telegrafia** no chão (área vermelha que enche antes do golpe).
+- **Segunda fase** com 50% de vida: ataques extras, mais dano e velocidade, aviso na tela.
+- Barra de vida própria no topo do HUD, cartão de apresentação com nome e título, música de chefe.
+- **Recompensas**: muitos pontos (5.000 chefe / 1.500 minichefe), XP, latinhas; minichefes deixam um **baú**
+  (escolha extra de melhoria). Derrubar o chefe final abre o **Sufoco** (seção 8), que vai até o amanhecer.
+- **Apresentação** (`apresentacao_de_chefe.gd`): quando um minichefe ou chefe aparece, o jogo pausa, a
+  câmera voa até ele (ângulo baixo, de frente), ele termina de sair do chão e faz a sua provocação, com
+  faixas de cinema e um cartão de zine com o nome. Pular/confirmar encerra.
+- **Arena** (`arena_do_chefe.gd`): no chefe da fase, uma barricada de sucata (alambrado com arame farpado,
+  pneus, tambores em chamas, carcaças) sobe do chão num círculo em volta do jogador e do chefe; ninguém
+  entra nem sai até o chefe cair, e então tudo afunda.
+
+## 8. Fases e o bairro — `scripts/fases/`
+
+| # | Fase | Relógio (fim de tarde → madrugada) | Metas ★ / ★★ / ★★★ (pontos na fase) |
+|---|---|---|---|
+| 1 | A Pista Velha | 6:00 | 15.000 / 40.000 / 80.000 |
+| 2 | Cidade Morta | 7:00 | 20.000 / 54.000 / 108.000 |
+| 3 | Zona Industrial | 8:00 | 27.500 / 73.000 / 146.000 |
+| 4 | O Subterrâneo | 9:00 | 37.000 / 98.500 / 197.000 |
+| 5 | O Último Parque | 10:00 | 50.000 / 133.000 / 265.500 |
+
+### Relógio da fase e Sufoco — `gerenciador_de_fases.gd`, `sistema_de_estrelas.gd`
+- **Toda fase começa no fim de tarde** e escurece com o relógio (`tempo / duracao`): a 55% já é
+  **noite** e chega o **minichefe**; no fim do relógio é **madrugada** e chega o **chefe final**. A
+  dificuldade (surgimento, vida e dano dos zumbis) cresce junto com o tempo.
+- Etapas: `ANOITECENDO` → `CHEFE` → `SUFOCO`. A barra de tempo do HUD enche com o relógio (não com abates).
+- **Sufoco** (depois do chefe): 5 minutos até o amanhecer, muito difícil (hordas sem trégua). Quem
+  aguenta ganha **0,6 latinha/s** e **um baú por minuto**; cair no sufoco **não encerra a corrida** —
+  leva o prêmio do que aguentou e vai para a próxima fase com a vida cheia.
+- **Estrelas** pelas metas de pontos feitos na fase (o HUD mostra quanto falta para a próxima).
+
+### Bairro — `construtor_de_bairro.gd`
+- **200 × 200 m** em **3 × 3 quarteirões** de 56 m ligados por ruas, cercados por uma **avenida de
+  perímetro** (área proibida, isolada com fita) e por prédios de fundo.
+- Cada fase (`scripts/fases/cenarios/*.gd`) escolhe a **paleta** e a **zona** de cada quarteirão, e o
+  quarteirão central é a "assinatura" da fase (onde fica a arena dos chefes).
+- **13 zonas**: skatepark com **bowl**, half-pipe, praça com terraço, estacionamento com rampa para o
+  terraço, **telhados ligados por pontes**, quadra, obras, comércio, terreno baldio com acampamento,
+  contêineres, posto, parque com bacia e metrô a céu aberto. Elas têm rampas, quarter pipes, funbox,
+  kickers, escadas com corrimão, bancos, ledges, plataformas, perigos (poças tóxicas, trilho
+  eletrificado, fogo), grafites e decoração (carros, árvores, postes, barreiras, tendas, andaimes).
+- **Peças CC0 da Kenney** (`scripts/visual/pecas_kenney.gd`) desenhadas em `MultiMeshInstance3D`;
+  geometria própria em blocos de 40 m (`MalhaLowPoly.tamanho_bloco`); atlas de texturas
+  (`recursos/texturas/atlas_cenario.png`) aplicado em projeção triplanar pelo shader PS1.
+- **Luzes**: `LuzesProximas` registra todos os pontos de luz e só os mais próximos da câmera ganham uma
+  luz de verdade (trocam a cada meio segundo, com esmaecimento).
+- **Interativos** (tecla E): **Caixa de suprimentos** (cura, XP ou latinhas) e **Muro de grafite** (XP, pontos e Multiplicador de Rua).
+- **Pontos do mundo** (`scripts/fases/mundo/`, v4): cada fase define no seu script (`mundo = {...}`)
+  quantos de cada aparecem, então cada bairro tem brinquedos diferentes:
+  **lançadores** (colchão, bueiro, carro capotado) que jogam o skatista para o alto; **destrutíveis**
+  (hidrante, barril, vitrine, poste que tomba); **gaps** com nome e bônus de pontos; **linhas de fio**
+  altas para grind (no Subterrâneo, **elétricas**: dão choque em quem está embaixo); **máquina de refri**
+  (paga latinhas e cura — ou chute e torça); **cofre** (desafio de combo em X segundos: escolha de
+  melhoria e latinhas); **esconderijo** trancado (pague ou estoure o cadeado com um FLIP colado no
+  portão); **sobrevivente** encurralado em cima de um carro (derrube os zumbis antes do tempo); e o
+  **Sucateiro**, que vende tralha em troca das latinhas da corrida e muda de canto de tempos em tempos. Todos aparecem como pinos no mini planeta (`Interativo.cor_no_mapa`).
+
+### Viatura — `patrulha_policial.gd`, `scripts/interfaces/aviso_de_area_proibida.gd`
+- A viatura dá voltas pela avenida com o giroflex ligado.
+- Cruzou a **linha vermelha**: o HUD mostra "VOLTA PRA ÁREA!" com contagem de **5 s** (`Eventos.area_proibida`).
+- Se a contagem zerar com o jogador fora, a viatura acelera, **atropela** (dano pesado, arremesso de
+  volta para o bairro, tremor e som) e tenta de novo enquanto ele continuar fora.
+
+### Outros
+- **Dificuldade** (`sistema_de_dificuldade.gd`): taxa de surgimento, lotação, vida e dano crescem com o relógio
+  da fase e com o nível do jogador; chance de elite por fase. Durante o chefe, a taxa cai; no sufoco, dispara.
+- **Céu e luz** (`sistema_de_clima.gd`): o céu procedural segue o relógio — sol baixo e laranja no fim de
+  tarde, azul de anoitecer, noite e madrugada quase preta. O mundo fica **escuro com bolsões de luz**
+  (postes, vitrines, fogo, faróis): a parâmetro global de shader `noite` escurece tudo e as
+  `LuzesProximas` acendem conforme escurece. Clima sorteado entre os da fase (neblina, chuva com relâmpagos, nublado).
+- **Ciclos (Novo Jogo+)**: depois da última parada do mapa, a corrida volta ao começo do mapa com
+  dificuldade maior e mais recompensas.
+
+### Mapa da corrida — `scripts/mapa/mapa_da_corrida.gd` (dados) + `mapa_mundi.gd` (cena)
+Depois de JOGAR (e de cada fase), a corrida passa por um **mapa da cidade**: uma maquete 3D low-poly
+em cima de uma mesa (prédios com janelas acesas, marcos de cada fase, câmera com desfoque de
+miniatura). O skatista anda de skate pelos caminhos pintados com spray:
+
+- **Paradas** são as 5 fases e as 4 pistas bônus. Caminho rosa = normal, verde = **saída secreta**,
+  ciano = volta de uma pista bônus; cinza = ainda fechado. Caminhos novos aparecem pintados traço a traço.
+- **Saídas secretas** (`SEGREDOS`): A Pista Velha abre a sua se você **aguentar até o amanhecer**; a Cidade
+  Morta, com **3 estrelas**; o Subterrâneo, com um **combo de 20**. A ficha da parada dá a pista.
+- A **Zona Industrial** sempre oferece a **Revanche do Rei** como desvio.
+- Controles: direções andam até a parada vizinha naquele sentido; pular/confirmar entra; Esc volta ao menu.
+- O progresso fica em `Corrida` (`no_do_mapa`, `nos_concluidos`, `saidas_secretas`, `caminhos_vistos`) e é salvo com a corrida.
+- **Modo de teste**: com `"mapa_liberado": true` no `salvamento.json`, todos os caminhos ficam abertos em
+  toda corrida e as pistas bônus podem ser jogadas de novo (`MapaDaCorrida.liberado()`). Apagar a chave volta ao normal.
+
+### Pistas bônus — `scripts/fases/modo_bonus.gd`, `cenarios/pista_bonus.gd`
+Pistas curtas, sem horda, com relógio e uma meta (que cresce com o ciclo). Ao cumprir: latinhas e uma
+escolha de melhoria; a pista fica concluída. Ao falhar (tempo ou morte), dá para tentar de novo pelo mapa.
+
+| Pista | Tipo | Regra |
+|---|---|---|
+| Corrimão Sem Fim (depois da Pista Velha) | grind | latinhas em fila sobre os corrimões e fios; só contam **grindando**; cair custa 3 s |
+| Show de Manobras (depois da Cidade Morta) | manobras | palco e skatepark com plateia de zumbis; meta de pontos |
+| Revanche do Rei (depois da Zona Industrial) | revanche | o Rei do Trânsito de novo, numa arena pintada; vencer é a meta |
+| Trilho Energizado (depois do Subterrâneo) | grind | como o Corrimão Sem Fim, com fios elétricos |
+
+### Tutorial — `tutorial.gd`, `scripts/interfaces/cartao_do_tutorial.gd`
+Na primeira partida (ou se reativado nas configurações), **8 passos** com cartão no HUD, ícones das
+teclas e contador ("TUTORIAL 3/8"): remar, ollie, grind, descer do skate, soco (num zumbi de treino), subir de
+novo, conquistas/lista de movimentos e o relógio até o amanhecer (minichefe, chefe, sufoco e viatura). Começa 3,2 s depois da apresentação da
+fase, **segura as hordas** até terminar e pode ser **pulado** a qualquer momento (Backspace / Back).
+Sinais: `Eventos.tutorial_passo`, `tutorial_passo_concluido`, `tutorial_encerrado`.
+
+## 9. Progressão da corrida (roguelite) — `scripts/progressao/`
+
+- **XP** vem das gemas deixadas pelos zumbis (atraídas pelo raio de coleta). XP para o próximo nível: (6 + 4·n) × 1,11ⁿ.
+- **Subir de nível pausa o jogo** e oferece 3 melhorias em cartas (4 com baú) — teclas 1–4 ou clique.
+  Cada carta tem ícone, raridade e **fichas de efeito** curtas (ícone + valor) em vez de texto longo.
+  **Rerrolagem** disponível via Oficina. Níveis acumulados abrem escolhas em sequência.
+- **28 melhorias** em 5 categorias, todas com efeito real nos atributos ou habilidades:
+
+| Categoria | Melhorias |
+|---|---|
+| Movimento | Rolamentos Turbinados, Remada Forte, Trucks Soltos, Mola no Shape, Freio de Mão, Asa-Delta |
+| Combate | Lixa Afiada, Impacto Amplo, Pancada Brutal, Estilo Lendário, Olho de Lince, Corrente de Combos, Fôlego de Combo, Pés Ligeiros |
+| Sobrevivência | Capacete Rachado, Joelheiras Remendadas, Pé de Borracha, Energético Vencido, Escudo de Bueiro |
+| Utilidade | Ímã de Geladeira, Leitura de Rua, Olho Grande, Trevo Podre |
+| Especial | Aterrissagem Sísmica, Skate Flamejante, Rodas Elétricas, Nitro Punk, Giro Mortal |
+
+- **Poderes** (v4, categoria Especial, `scripts/combate/sistema_de_poderes.gd`): armas automáticas que
+  funcionam sozinhas enquanto você anda de skate. **11 de rua** (Boombox, Cachorro Punk, Câmera Lenta,
+  Clone Fantasma, Corrente, Corrimão Elétrico, Latas-Bomba, Rojão, Shape Bumerangue, Spray Tóxico,
+  Trilha de Gasolina), **5 exclusivos** (um por skatista, tabela da seção 5) e **5 fusões**: com duas
+  melhorias específicas no máximo, a carta da fusão aparece (Inferno de Rojão, Matilha Fantasma, Nuvem
+  Química, Shape Acorrentado, Show de Alta Tensão). `SistemaDePoderes.descrever` gera o texto das cartas.
+- Algumas melhorias aparecem só em certas fases ou com mais frequência no "tema" da fase
+  (`DadosDaMelhoria.fases`, `fases_destaque`), para cada bairro ter cara própria.
+- **Drops**: zumbis às vezes soltam **cura** e, mais raramente, uma **fita misteriosa** (elites com
+  muito mais chance) que abre uma escolha de melhoria, como subir de nível.
+- Raridades (comum, rara, épica — as raras aparecem menos) e nível máximo por melhoria.
+- A corrida (vida, nível, melhorias, pontuação) é salva no início de cada fase: **Continuar** no menu retoma.
+
+### Visual das melhorias — `scripts/jogador/visual_das_melhorias.gd`
+Cada melhoria aparece no personagem ou no skate, e a peça cresce, ganha detalhes e brilho com o nível:
+
+| No corpo | No skate |
+|---|---|
+| Capacete (rachado → adesivos → faixa dourada), óculos de proteção com lentes verdes (Olho de Lince), óculos de leitura, coroa (Estilo Lendário), corrente dourada com pingente, broche de trevo, asinhas nas costas (Asa-Delta), tampa de bueiro no antebraço, munhequeiras com espinhos (Lixa Afiada), relógio no pulso (Fôlego de Combo), mãos enfaixadas, luvas de slide, ombreiras, joelheiras e cotoveleiras, polainas listradas, solado de borracha, biqueira de aço, asinhas no tênis (Pés Ligeiros), latinha de energético, pochete de latinhas, ímã de ferradura, chave de boca | Molas embaixo do shape, serra circular girando no nariz (Giro Mortal), tanque de nitro na rabeta, aros azuis e faíscas nas rodas (Rodas Elétricas), calotas laranja (Rolamentos Turbinados), brilho de fogo embaixo e chamas saindo da rabeta (Skate Flamejante) |
+
+As peças do corpo ficam presas aos ossos do esqueleto (acompanham as animações). Ao escolher uma
+melhoria, a peça surge com um "pop", o corpo pisca na cor da categoria e sai uma onda de cor. Com 6+
+níveis somados aparece um **anel de aura** sob o skate (cor da categoria dominante); com 12+, faíscas em volta do corpo.
+
+## 10. Progressão permanente
+
+- **Latinhas** (`Salvamento`): moeda permanente coletada nas fases. Na morte ou ao abandonar, as latinhas
+  da corrida vão para a conta.
+- **Oficina** (`scripts/interfaces/tela_de_desbloqueios.gd`): 8 melhorias permanentes de atributo
+  (Saúde de Ferro, Treino de Rua, Mente Afiada, Bolso Magnético, Sucateiro, Sorte Grande, Respiração de
+  Combo, Segunda Chance). Manobras e golpes vêm das **conquistas**; personagens, de conquista ou compra.
+- **Garagem** (`scripts/skate/`) — 19 peças: 7 shapes, 4 trucks, 4 rodas, 4 rolamentos. Cada peça altera
+  atributos reais. A **vitrine** (`vitrine_do_skate.gd`) mostra **só a peça escolhida**, isolada e
+  detalhada (`scripts/visual/pecas_do_skate.gd`: truck com baseplate, kingpin, buchas e eixo; roda com
+  dois rolamentos; rolamento 608 com esferas e blindagem), girando sozinha ou com o mouse/analógico,
+  zoom, vistas prontas (cima, baixo, lado, frente) e o botão **MONTADO** para ver o skate inteiro. A tela
+  compara com a peça equipada (o que muda e barras de atributo), compra e equipa.
+
+## 11. Pontuação — `scripts/progressao/sistema_de_pontuacao.gd`
+
+Separada de XP e de latinhas. Abates e combos fechados dão pontos multiplicados pelo **Multiplicador de Rua**
+(até ×8: +0,04 por abate, +0,35 por combo; cai após 4 s sem ação e ao levar dano) e pelo ciclo.
+Bônus por chefes, fase concluída, estrelas e tempo. **Ranking local** com os 10 melhores (Estatísticas)
+e recorde exibido no HUD.
+
+## 12. Interface — `scripts/interfaces/`
+
+Identidade **zine punk / xerox**: preto, cinza concreto, verde ácido, vermelho e branco envelhecido
+(`Constantes.COR_PRETO`, `COR_CONCRETO*`, `COR_VERDE_ACIDO`, `COR_VERMELHO`, `COR_PAPEL`). Letreiros na
+fonte original **Rua Bode** (pincel anguloso, `ferramentas/gerar_fonte_rua.py`), números e botões em
+**Anton**, carimbos gastos em **Rubik Dirt**, apoio em **Barlow** (todas OFL). Rótulos como fitas de papel
+(`TemaDaInterface.fita`), números "xerox" com sombra fora de registro (`rotulo_xerox`), adesivos tortos
+com contorno grosso. **Só os ícones são pixel art** (melhorias, oficina, conquistas, moeda e estatísticas:
+`ferramentas/gerar_icones_pixel.py` → `recursos/interface/icones_pixel/`). Na v4 os ícones ficaram
+"achados no lixo": a moldura é de um **material por categoria** — lixa de shape (movimento, manobras),
+chapa enferrujada com rebites (combate, abates), papelão com silver tape (sobrevivência), faixa zebrada
+(utilidade), concreto com spray escorrendo (especial e poderes), caixote (oficina, a pé), ouro (chefes),
+ouro com gosma tóxica (fusões), trilho (grind), concreto rachado (jornada) e xerox (conquistas de
+personagem) — e o fundo leva sujeira, ferrugem e escorridos.
+
+### HUD — `hud.gd` (orquestra) + componentes em `scripts/interfaces/hud/`
+Cada peça é um componente independente que só lê sinais e dados reais (nada de valores inventados):
+
+| Onde | Componente | O que mostra |
+|---|---|---|
+| Topo esquerdo | `MiniPlaneta` | Planetinha 3D com o bairro na superfície (chão em retícula de xerox, prédios em volume) que gira com o jogador sempre no centro; zumbis, elites, chefes (pulsando, com seta na borda quando escondidos), caixas e muros. |
+| | `BarraDeTempo` | Relógio MM:SS e barra verde ácido que enche com o tempo da fase, marcas do minichefe e do chefe, nome da hora (FIM DE TARDE → ANOITECENDO → NOITE → MADRUGADA — CHEFE! → SUFOCO). |
+| Topo direito | `PainelDeNivel` | Número grande do nível e barra de XP; ao subir, o número cresce e pisca verde. |
+| | `ContadorPunk` ×2 | Abates (caveira, números vermelhos) e latinhas (latinha 3D girando, verde ácido), com "+N ABATES / +N LATINHAS" somados na janela de 0,45 s. |
+| Topo central | (hud.gd) | Pontos, Multiplicador de Rua, meta da próxima estrela, recorde e barras de chefe. |
+| Centro | `PainelDeManobras` | Nome da manobra com entrada animada, classe/dano/pontos, combo (×N, pontos × multiplicador reais), janela do combo, histórico das últimas manobras e o carimbo final "COMBO ×N +ganho" (`Eventos.combo_pontuado`) ou "PERDIDO". |
+| Baixo esquerdo | `RetratoDeVida` | Retrato 3D do skatista escolhido (SubViewport) com **rosto expressivo** (`RostoExpressivo`: normal, feliz, dor, raiva, medo, concentrado, morto com olhos em X), barra de vida vermelha inclinada, modo (no skate / a pé) e escudo. |
+| Baixo direito | `RodapeDeAcoes` | "[TAB] LISTA DE GOLPES", "[ESC] ABRIR MENU", "[Q] SAIR DO SKATE" com as **teclas configuradas**; clicar aciona a ação de verdade. |
+
+Também: contador de HITS na luta a pé, sequência digitada, equilíbrio, mensagens, cartão do tutorial,
+aviso de área proibida, aviso de conquista e lista de golpes (TAB).
+
+### Morte — `scripts/fases/cena_de_morte.gd` + `tela_de_game_over.gd`
+1. **Cena de morte** (uma vez por morte, não dá para pular sem querer): câmera lenta, o rosto do skatista
+   vira "morto" (olhos em X), a pose de morte toca; o mundo congela, o som é abafado (passa-baixa no
+   barramento de Efeitos, `Audio.abafar`), o HUD some e entram as faixas de cinema. A câmera vai suave até
+   o **rosto no centro da tela** (segue o osso da cabeça: serve para qualquer personagem, altura ou pose,
+   sem atravessar paredes, chão ou zumbis), pausa dramática, baque surdo e corte para preto.
+2. **"SE FERROU!"**: FIM DE JOGO / PARTIDA ENCERRADA, frase sorteada da lista `frases` (editável na cena),
+   e as seis **ESTATÍSTICAS DA PARTIDA** em adesivos de papel tortos com contagem subindo — tempo
+   sobrevivido, zumbis eliminados, latinhas coletadas, nível alcançado, pontuação total e maior
+   multiplicador (`Corrida.maior_multiplicador`). Ao lado, o **mini planeta congelado** com o marcador
+   do jogador piscando em vermelho, recorde/ranking e as latinhas levadas para a Oficina. Botões
+   **JOGAR NOVAMENTE** (verde ácido, mesma personagem, mantém tudo que é permanente) e **VOLTAR AO MENU**,
+   liberados só depois que a tela entra. Os números são fechados (`Corrida.encerrar`) no instante da morte.
+
+### Outras telas
+- **Lista de golpes** (`lista_de_movimentos.gd`, TAB / pausa / configurações): no estilo dos jogos de
+  luta, com os comandos em ícones de tecla, separada em skate e a pé, mostrando o que está liberado e
+  como liberar o resto.
+- **Menu principal** (`menu_principal.gd` + `cenario_do_menu.gd`): o menu é uma **loja de skate de
+  bairro, à noite**, vista por dentro. Cada opção é um objeto: a **porta de vidro** (Jogar/Continuar, com a
+  rua, o poste e zumbis passando lá fora), a **parede de shapes** (Garagem), a **cortiça** com fotos e
+  recortes (Conquistas), o **balcão** com a caixa registradora (Oficina), o **caderno de recordes**
+  (Estatísticas), a **TV de tubo** (Configurações) e o neon "VOLTE SEMPRE" em cima da porta (Sair).
+  Focar um botão leva a câmera até o objeto e acende o contorno; o mouse por cima de um objeto mostra o
+  nome; clicar no objeto faz o mesmo que o botão. Um tubo fluorescente falha, o neon treme e a TV chia.
+- **Seleção de skatista**: a câmera sai pela porta e se vira para a calçada, onde os cinco skatistas
+  estão lado a lado sob o poste. As etiquetas embaixo trocam o skatista em foco: a câmera desliza até
+  ele, que dá um passo à frente e manda uma manobra (o shape gira embaixo dele). Os bloqueados são
+  **silhuetas de xerox** (`silhueta_xerox.gdshader`) com carimbo. A **ficha de zine** mostra estilo,
+  descrição, **passiva**, **movimento exclusivo** (com a sequência em ícones), **poder exclusivo**, barras
+  de atributo e, para os bloqueados, a conquista que libera (com progresso) ou a compra com latinhas.
+- **Pausa** (`menu_de_pausa.gd`): uma **página de zine xerocada** (`papel_xerox.gdshader`) colada por cima
+  do jogo, com fitas nos cantos, título de letras recortadas, opções escritas à mão (a escolhida ganha
+  marca-texto e seta), o **relatório da corrida** (skatista, parada, ciclo, nível, abates, latinhas,
+  combo, tempo), as melhorias da corrida coladas como **adesivos** e uma **dica do zine** diferente a cada
+  pausa. Opções: Continuar, Lista de golpes, Configurações, Reiniciar corrida, Menu principal e Abandonar
+  corrida; as ações destrutivas pedem confirmação num **post-it**.
+- **Telas**: escolha de melhoria (cartas), fase concluída (estrelas animadas, metas, bônus, prêmio do sufoco).
+- **Configurações**: Áudio (volumes e **som lo-fi**), Vídeo (tela cheia, VSync, qualidade, **filtro lo-fi** e
+  intensidade), Jogo (sensibilidade, inverter Y, câmera automática, tremor, números de dano,
+  **grind automático**, tutorial), Controles (redefinição), Golpes (lista de manobras e golpes).
+
+## 13. Áudio — `scripts/sistemas/gerenciador_de_audio.gd`
+
+Tudo original, sintetizado por `ferramentas/gerar_audio.py` (sem amostras de terceiros):
+
+- **Músicas** punk/dark que mudam com a situação: menu, exploração, tensão (Subterrâneo), **horda** (por ~32 s
+  quando chega uma horda), **chefe**, vitória e derrota — com transição cruzada.
+- **Efeitos** (23): rodas e grind (loops com tom pela velocidade), fogo, ollie, manobra, aterrissagem, queda,
+  impactos (também dos golpes a pé), crítico, combo, combo especial, explosão, raio, cusparada,
+  gemido/ataque/morte de zumbi, rugido e pancada de chefe, jogador ferido, sirene e batida da viatura.
+- **Ambiente**: vento, chuva, horror. **Interface** (8): clique, seleção, erro, compra, estrela,
+  coleta de XP, coleta de latinhas, subir de nível.
+- Barramentos **Música** e **Efeitos** com volumes independentes nas configurações.
+- **Som lo-fi** (opção, ligado por padrão): o Master corta graves e agudos e reduz a resolução das
+  amostras, como caixinha de som velha. O barramento de Efeitos tem um passa-baixa que a cena de morte
+  usa para abafar o mundo (`Audio.abafar`).
+
+## 14. Visual
+
+- **Personagens** (`scripts/visual/modelo_humanoide.gd` + `corpo_geometrico.gd`, v4): **bonecos
+  geométricos** sobre o esqueleto CC0 da Quaternius. Cada personagem é uma única malha com pele presa aos
+  ossos, feita de sólidos facetados (tronco, mangas, calça baggy, tênis grosso, cabeça grande, cabelo e
+  acessórios), pintada pelo shader `boneco.gdshader` (superfície 0 = corpo, superfície 1 = traços do
+  rosto). Humanos são simétricos e organizados, em cores vivas um pouco gastas; **zumbis** usam a mesma
+  linguagem, mas **assimétricos** (pescoço torto, mandíbula deslocada, braços diferentes, corcunda, roupa
+  rasgada, feridas, costelas) e dessaturados. As animações da biblioteca continuam valendo.
+- **Animação**: clipes da *Universal Animation Library* (CC0) em `recursos/animacoes/humanoide.res`
+  (gerada por `ferramentas/importar_animacoes.gd`), com **poses procedurais** por cima
+  (`pose_procedural.gd`, um `SkeletonModifier3D`) para postura de skate, grind, manobras e golpes.
+- **Estilo PS1** (`recursos/shaders/ps1.gdshader`): vértices presos a uma grade de baixa resolução,
+  texturas sem filtro, cor por vértice e textura triplanar do atlas no cenário.
+- **Filtro lo-fi** (`filtro_retro.gdshader`, **desligado por padrão** desde a v4; ao ligar, começa em
+  intensidade 0,35): o mundo 3D em baixa resolução, redução de cores com pontilhado, grão, vinheta e leve aberração cromática — o HUD fica nítido
+  por cima. Intensidade ajustável ou desligável; a mesma intensidade solta os vértices na grade
+  (`grade_vertices`) e entorta as texturas (`textura_afim`).
+- **Gosma** cartunesca verde, roxa ou laranja no lugar de sangue.
+
+## 15. Salvamento e configurações
+
+- `Salvamento` grava `user://salvamento.json`: latinhas, peças e equipadas, desbloqueios, conquistas,
+  estatísticas (usadas pelas conquistas), estrelas por fase, recordes, tutorial e corrida em andamento.
+- `Configuracoes` grava `user://configuracoes.cfg`: opções e teclas redefinidas (o padrão vem de
+  `configuracoes/controles/controles_padrao.cfg`).

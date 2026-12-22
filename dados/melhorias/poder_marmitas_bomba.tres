@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoria" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"poder_marmitas_bomba"
+nome = "Marmitas-Bomba"
+descricao = "Exclusivo do Corre: em alta velocidade, larga marmitas para trás que explodem na cara da horda."
+categoria = 4
+raridade = 2
+nivel_maximo = 5
+efeitos = {}
+habilidade = "marmitas_bomba"
+icone = "pouch"
+peso = 1.0
+personagem = &"corre"

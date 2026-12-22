@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_entrega"
+nome = "Shape da Entrega"
+tipo = "deck"
+preco = 0
+estrelas_necessarias = 0
+atributos = {"velocidade_maxima": 0.06, "raio_coleta": 0.2}
+cor_primaria = Color(0.95, 0.45, 0.1, 1.0)
+cor_secundaria = Color(0.15, 0.12, 0.1, 1.0)
+estampa = "entrega"
+formato = "popsicle"
+brilho = false
+inicial = false
+descricao = "Shape do personagem: só sai por conquista."

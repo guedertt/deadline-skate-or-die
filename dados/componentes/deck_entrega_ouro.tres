@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_entrega_ouro"
+nome = "Shape da Entrega Dourado"
+tipo = "deck"
+preco = 0
+estrelas_necessarias = 0
+atributos = {"velocidade_maxima": 0.09, "raio_coleta": 0.3}
+cor_primaria = Color(0.95, 0.75, 0.2, 1.0)
+cor_secundaria = Color(0.95, 0.45, 0.1, 1.0)
+estampa = "entrega"
+formato = "popsicle"
+brilho = true
+inicial = false
+descricao = "Versão dourada do shape do personagem: só para quem fez por merecer."

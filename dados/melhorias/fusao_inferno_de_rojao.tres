@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoria" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fusao_inferno_de_rojao"
+nome = "Inferno de Rojão"
+descricao = "FUSÃO de Trilha de Gasolina + Rojão no Ollie: dois rojões por ollie e cada explosão vira um lago de fogo."
+categoria = 4
+raridade = 3
+nivel_maximo = 1
+efeitos = {}
+habilidade = "inferno_de_rojao"
+icone = "fire"
+peso = 1.0
+evolucao_de = PackedStringArray("poder_trilha_de_gasolina", "poder_rojao")

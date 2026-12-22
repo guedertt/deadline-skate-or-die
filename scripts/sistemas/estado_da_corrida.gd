@@ -1,0 +1,259 @@
+extends Node
+## Autoload "Corrida": dados da corrida (run) em andamento, que precisam sobreviver à troca de
+## cena entre uma fase e outra. Os sistemas locais de cada fase (XP, pontuação, melhorias)
+## leem e escrevem aqui; ao terminar a corrida os ganhos vão para o Salvamento permanente.
+
+var ativa: bool = false
+var personagem_id: String = "bode"
+var indice_fase: int = 0
+var ciclo: int = 0
+var nivel: int = 1
+var xp: float = 0.0
+## Vida atual. Valor negativo = começar com vida cheia.
+var vida: float = -1.0
+var pontuacao: int = 0
+var abates: int = 0
+var latinhas_coletadas: int = 0
+var latinhas_transferidas: int = 0
+var chefes_derrotados: int = 0
+var minichefes_derrotados: int = 0
+var melhor_combo: int = 0
+## Maior multiplicador de combo alcançado na corrida (tela de fim de jogo).
+var maior_multiplicador: float = 1.0
+var manobras_executadas: int = 0
+var fases_concluidas: int = 0
+var estrelas_total: int = 0
+var tempo_total: float = 0.0
+var melhorias: Dictionary = {}
+var segunda_chance_usada: int = 0
+var historico_fases: Array = []
+## Bônus de atributos comprados durante a corrida (sucateiro): {atributo: valor somado}.
+var bonus_da_corrida: Dictionary = {}
+# --- Mapa-múndi (ver MapaDaCorrida) ---
+## Nó onde o skatista está no mapa.
+var no_do_mapa: String = MapaDaCorrida.INICIO
+## Nó em jogo agora (fase ou pista bônus); "" fora de uma fase.
+var no_em_jogo: String = ""
+## Pista bônus em jogo ("" numa fase normal).
+var bonus_atual: String = ""
+## Nós concluídos neste ciclo e saídas secretas achadas.
+var nos_concluidos: Array = []
+var saidas_secretas: Array = []
+## Caminhos que o mapa já desenhou (os novos aparecem sendo pichados).
+var caminhos_vistos: Array = []
+
+
+func nova_corrida(personagem: String) -> void:
+	ativa = true
+	personagem_id = personagem
+	indice_fase = 0
+	ciclo = 0
+	nivel = 1
+	xp = 0.0
+	vida = -1.0
+	pontuacao = 0
+	abates = 0
+	latinhas_coletadas = 0
+	latinhas_transferidas = 0
+	chefes_derrotados = 0
+	minichefes_derrotados = 0
+	melhor_combo = 0
+	maior_multiplicador = 1.0
+	manobras_executadas = 0
+	fases_concluidas = 0
+	estrelas_total = 0
+	tempo_total = 0.0
+	melhorias = {}
+	segunda_chance_usada = 0
+	historico_fases = []
+	bonus_da_corrida = {}
+	_reiniciar_mapa()
+	Salvamento.incrementar("corridas")
+	Salvamento.apagar_corrida_salva()
+
+
+func _reiniciar_mapa() -> void:
+	no_do_mapa = MapaDaCorrida.INICIO
+	no_em_jogo = ""
+	bonus_atual = ""
+	nos_concluidos = []
+	saidas_secretas = []
+	caminhos_vistos = []
+
+
+## Entra num nó do mapa: a fase (ou a pista bônus, que usa a fase de base para clima e música).
+func entrar_no(id: String) -> void:
+	var dados := MapaDaCorrida.no(id)
+	if dados.is_empty():
+		return
+	no_do_mapa = id
+	no_em_jogo = id
+	indice_fase = int(dados.get("fase", 0))
+	bonus_atual = id if MapaDaCorrida.eh_bonus(id) else ""
+
+
+func em_bonus() -> bool:
+	return bonus_atual != ""
+
+
+## Conclusão do nó em jogo: marca no mapa, confere a saída secreta e, na última fase, fecha o
+## ciclo. Devolve {"secreta": achou agora, "novo_ciclo": bool}.
+func concluir_no(resultado: Dictionary, sucesso := true) -> Dictionary:
+	var id := no_em_jogo if no_em_jogo != "" else MapaDaCorrida.no_da_fase(indice_fase)
+	var saida := {"secreta": false, "novo_ciclo": false}
+	no_do_mapa = id
+	no_em_jogo = ""
+	bonus_atual = ""
+	if not sucesso:
+		return saida
+	if not nos_concluidos.has(id):
+		nos_concluidos.append(id)
+	if MapaDaCorrida.SEGREDOS.has(id) and not saidas_secretas.has(id) and MapaDaCorrida.condicao_cumprida(id, resultado):
+		saidas_secretas.append(id)
+		saida["secreta"] = true
+	if id == MapaDaCorrida.ultimo_no():
+		ciclo += 1
+		Salvamento.incrementar("vitorias")
+		_reiniciar_mapa()
+		indice_fase = 0
+		saida["novo_ciclo"] = true
+	return saida
+
+
+func dados_da_fase() -> DadosDaFase:
+	return BancoDeDados.fase(indice_fase)
+
+
+func nome_da_fase_atual() -> String:
+	var fase := dados_da_fase()
+	var nome := fase.nome if fase else "?"
+	if em_bonus():
+		nome = MapaDaCorrida.nome(bonus_atual)
+	return nome if ciclo == 0 else "%s (Ciclo %d)" % [nome, ciclo + 1]
+
+
+## Multiplicador de dificuldade do "ciclo" (Novo Jogo+ após vencer a fase 5).
+func multiplicador_do_ciclo() -> float:
+	return 1.0 + 0.75 * ciclo
+
+
+func nivel_da_melhoria(id) -> int:
+	return int(melhorias.get(String(id), 0))
+
+
+func adicionar_melhoria(id) -> int:
+	var chave := String(id)
+	melhorias[chave] = nivel_da_melhoria(chave) + 1
+	return melhorias[chave]
+
+
+# --- Checkpoint (botão Continuar) -----------------------------------------------------
+func serializar() -> Dictionary:
+	return {
+		"personagem_id": personagem_id, "indice_fase": indice_fase, "ciclo": ciclo, "nivel": nivel, "xp": xp,
+		"vida": vida, "pontuacao": pontuacao, "abates": abates, "latinhas_coletadas": latinhas_coletadas,
+		"latinhas_transferidas": latinhas_transferidas, "chefes_derrotados": chefes_derrotados,
+		"minichefes_derrotados": minichefes_derrotados, "melhor_combo": melhor_combo, "maior_multiplicador": maior_multiplicador,
+		"manobras_executadas": manobras_executadas, "fases_concluidas": fases_concluidas,
+		"estrelas_total": estrelas_total, "tempo_total": tempo_total, "melhorias": melhorias.duplicate(),
+		"segunda_chance_usada": segunda_chance_usada, "historico_fases": historico_fases.duplicate(true),
+		"bonus_da_corrida": bonus_da_corrida.duplicate(),
+		"no_do_mapa": no_do_mapa, "nos_concluidos": nos_concluidos.duplicate(), "saidas_secretas": saidas_secretas.duplicate(),
+		"caminhos_vistos": caminhos_vistos.duplicate(),
+	}
+
+
+func restaurar(estado: Dictionary) -> bool:
+	if estado.is_empty():
+		return false
+	ativa = true
+	personagem_id = String(estado.get("personagem_id", "bode"))
+	indice_fase = int(estado.get("indice_fase", 0))
+	ciclo = int(estado.get("ciclo", 0))
+	nivel = int(estado.get("nivel", 1))
+	xp = float(estado.get("xp", 0.0))
+	vida = float(estado.get("vida", -1.0))
+	pontuacao = int(estado.get("pontuacao", 0))
+	abates = int(estado.get("abates", 0))
+	latinhas_coletadas = int(estado.get("latinhas_coletadas", 0))
+	latinhas_transferidas = int(estado.get("latinhas_transferidas", 0))
+	chefes_derrotados = int(estado.get("chefes_derrotados", 0))
+	minichefes_derrotados = int(estado.get("minichefes_derrotados", 0))
+	melhor_combo = int(estado.get("melhor_combo", 0))
+	maior_multiplicador = float(estado.get("maior_multiplicador", 1.0))
+	manobras_executadas = int(estado.get("manobras_executadas", 0))
+	fases_concluidas = int(estado.get("fases_concluidas", 0))
+	estrelas_total = int(estado.get("estrelas_total", 0))
+	tempo_total = float(estado.get("tempo_total", 0.0))
+	melhorias = {}
+	var lidas: Dictionary = estado.get("melhorias", {})
+	for chave in lidas:
+		melhorias[String(chave)] = int(lidas[chave])
+	segunda_chance_usada = int(estado.get("segunda_chance_usada", 0))
+	historico_fases = estado.get("historico_fases", [])
+	bonus_da_corrida = (estado.get("bonus_da_corrida", {}) as Dictionary).duplicate()
+	# Corridas salvas antes do mapa: o skatista fica no nó da fase em que parou.
+	no_do_mapa = String(estado.get("no_do_mapa", MapaDaCorrida.no_da_fase(indice_fase)))
+	if MapaDaCorrida.no(no_do_mapa).is_empty():
+		no_do_mapa = MapaDaCorrida.INICIO
+	nos_concluidos = (estado.get("nos_concluidos", []) as Array).duplicate()
+	if not estado.has("nos_concluidos"):
+		for i in indice_fase:
+			nos_concluidos.append(MapaDaCorrida.no_da_fase(i))
+	saidas_secretas = (estado.get("saidas_secretas", []) as Array).duplicate()
+	caminhos_vistos = (estado.get("caminhos_vistos", []) as Array).duplicate()
+	no_em_jogo = ""
+	bonus_atual = ""
+	return true
+
+
+## Soma um bônus de atributo que vale até o fim da corrida.
+func somar_bonus(atributo: String, valor: float) -> void:
+	bonus_da_corrida[atributo] = float(bonus_da_corrida.get(atributo, 0.0)) + valor
+
+
+func salvar_checkpoint() -> void:
+	if ativa:
+		Salvamento.gravar_corrida(serializar())
+
+
+# --- Fim de fase e fim de corrida ---------------------------------------------------------
+## Envia ao saldo permanente as latinhas ainda não transferidas.
+func transferir_latinhas() -> int:
+	var pendentes := latinhas_coletadas - latinhas_transferidas
+	if pendentes > 0:
+		Salvamento.adicionar_latinhas(pendentes)
+		latinhas_transferidas = latinhas_coletadas
+	return max(pendentes, 0)
+
+
+func registrar_fase_concluida(resultado: Dictionary) -> void:
+	fases_concluidas += 1
+	estrelas_total += int(resultado.get("estrelas", 0))
+	historico_fases.append(resultado)
+	Salvamento.incrementar("fases_concluidas")
+	Salvamento.incrementar_do_personagem("fases_concluidas")
+	Salvamento.registrar_maximo("maior_fase", indice_fase + 1 + ciclo * BancoDeDados.total_de_fases())
+	Salvamento.registrar_estrelas(resultado.get("id_fase", ""), int(resultado.get("estrelas", 0)))
+	transferir_latinhas()
+
+
+## Encerra a corrida (morte ou abandono) e devolve o resumo exibido na tela de fim de jogo.
+func encerrar(motivo: String) -> Dictionary:
+	var ganhos := transferir_latinhas()
+	if motivo == "morte":
+		Salvamento.incrementar("mortes")
+	Salvamento.incrementar("tempo_jogado", 0.0)
+	Salvamento.registrar_maximo("melhor_combo", melhor_combo)
+	var posicao := Salvamento.registrar_recorde(pontuacao, nome_da_fase_atual(), abates, personagem_id)
+	Salvamento.apagar_corrida_salva()
+	var resumo := {
+		"motivo": motivo, "pontuacao": pontuacao, "fases_concluidas": fases_concluidas, "abates": abates,
+		"melhor_combo": melhor_combo, "chefes": chefes_derrotados, "minichefes": minichefes_derrotados,
+		"latinhas": latinhas_coletadas, "latinhas_ganhas_agora": ganhos, "estrelas": estrelas_total,
+		"posicao_recorde": posicao, "tempo_total": tempo_total, "nivel": nivel, "fase": nome_da_fase_atual(),
+		"maior_multiplicador": maior_multiplicador,
+	}
+	ativa = false
+	Eventos.corrida_encerrada.emit(resumo)
+	return resumo

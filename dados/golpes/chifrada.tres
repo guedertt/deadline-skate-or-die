@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="DadosDoGolpe" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/dados_do_golpe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"chifrada"
+nome = "Chifrada"
+descricao = "→ → SOCO: exclusivo do Bode. Abaixa a cabeça e atropela no peito, jogando longe."
+sequencia = PackedStringArray("D", "D", "S")
+dano = 2.6
+alcance = 3.0
+em_area = false
+repulsao = 15.0
+lancamento = 1.4
+atordoamento = 0.8
+impulso = 9.5
+duracao = 0.6
+momento_impacto = 0.42
+clipe = &"investida"
+velocidade_clipe = 1.1
+pose = ""
+com_shape = false
+classe = 3
+pontos = 300
+inicial = false
+personagem = &"bode"

@@ -1,0 +1,84 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/fases/gerenciador_de_fases.gd" id="1"]
+
+[ext_resource type="PackedScene" path="res://cenas/ambientes/ambiente.tscn" id="2"]
+
+[ext_resource type="Script" path="res://scripts/inimigos/gerenciador_de_inimigos.gd" id="3"]
+
+[ext_resource type="Script" path="res://scripts/chefes/gerenciador_de_chefes.gd" id="4"]
+
+[ext_resource type="Script" path="res://scripts/fases/sistema_de_dificuldade.gd" id="5"]
+
+[ext_resource type="Script" path="res://scripts/fases/sistema_de_ondas.gd" id="6"]
+
+[ext_resource type="Script" path="res://scripts/progressao/sistema_de_melhorias.gd" id="7"]
+
+[ext_resource type="Script" path="res://scripts/progressao/sistema_de_xp.gd" id="8"]
+
+[ext_resource type="Script" path="res://scripts/progressao/sistema_de_pontuacao.gd" id="9"]
+
+[ext_resource type="Script" path="res://scripts/progressao/sistema_de_recompensas.gd" id="10"]
+
+[ext_resource type="Script" path="res://scripts/fases/tutorial.gd" id="11"]
+
+[ext_resource type="PackedScene" path="res://cenas/efeitos/filtro_retro.tscn" id="12"]
+
+[ext_resource type="PackedScene" path="res://cenas/interfaces/hud.tscn" id="13"]
+
+[ext_resource type="PackedScene" path="res://cenas/interfaces/tela_de_melhorias.tscn" id="14"]
+
+[ext_resource type="PackedScene" path="res://cenas/interfaces/tela_de_fase_concluida.tscn" id="15"]
+
+[ext_resource type="PackedScene" path="res://cenas/interfaces/tela_de_game_over.tscn" id="16"]
+
+[ext_resource type="PackedScene" path="res://cenas/menus/menu_de_pausa.tscn" id="17"]
+
+[node name="Jogo" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Ambiente" parent="." instance=ExtResource("2")]
+
+[node name="GerenciadorDeInimigos" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="GerenciadorDeChefes" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="SistemaDeDificuldade" type="Node" parent="."]
+script = ExtResource("5")
+
+[node name="SistemaDeOndas" type="Node" parent="."]
+script = ExtResource("6")
+
+[node name="SistemaDeMelhorias" type="Node" parent="."]
+script = ExtResource("7")
+
+[node name="SistemaDeXP" type="Node" parent="."]
+script = ExtResource("8")
+
+[node name="SistemaDePontuacao" type="Node" parent="."]
+script = ExtResource("9")
+
+[node name="SistemaDeRecompensas" type="Node3D" parent="."]
+script = ExtResource("10")
+
+[node name="Tutorial" type="Node" parent="."]
+script = ExtResource("11")
+
+[node name="Efeitos" type="Node3D" parent="." groups=["efeitos"]]
+
+[node name="FiltroRetro" parent="." instance=ExtResource("12")]
+
+[node name="Interface" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="HUD" parent="Interface" instance=ExtResource("13")]
+
+[node name="TelaDeMelhorias" parent="Interface" instance=ExtResource("14")]
+
+[node name="TelaDeFaseConcluida" parent="Interface" instance=ExtResource("15")]
+
+[node name="TelaDeGameOver" parent="Interface" instance=ExtResource("16")]
+
+[node name="MenuDePausa" parent="Interface" instance=ExtResource("17")]

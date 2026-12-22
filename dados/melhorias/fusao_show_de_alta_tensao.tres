@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoria" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fusao_show_de_alta_tensao"
+nome = "Show de Alta Tensão"
+descricao = "FUSÃO de Boombox + Corrimão Elétrico: cada batida do grave solta raios em cadeia."
+categoria = 4
+raridade = 3
+nivel_maximo = 1
+efeitos = {}
+habilidade = "show_de_alta_tensao"
+icone = "extra_raio"
+peso = 1.0
+evolucao_de = PackedStringArray("poder_boombox", "poder_corrimao_eletrico")

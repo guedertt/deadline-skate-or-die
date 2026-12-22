@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rodas_neon"
+nome = "Rodas Neon"
+descricao = "Brilham no escuro. E são ótimas."
+tipo = "rodas"
+preco = 380
+estrelas_necessarias = 4
+atributos = {"velocidade_maxima": 0.08, "aceleracao": 0.12, "aderencia": 0.1}
+cor_primaria = Color(0.4, 1.0, 0.3, 1.0)
+cor_secundaria = Color(0.5, 0.5, 0.5, 1.0)
+estampa = "lisa"
+formato = ""
+brilho = true
+inicial = false

@@ -1,0 +1,755 @@
+extends SceneTree
+## QA visual: abre cenas com gráficos, simula entradas e salva capturas de tela (PNG).
+## Rode por ferramentas/qa/foto_jogo.sh (ROTEIRO=<nome>, veja os roteiros no match abaixo).
+## Nunca grava o salvamento do jogador (Salvamento.gravacao_ativa = false).
+
+var passos: Array = []
+var indice := 0
+var espera := 0.0
+var pasta := ""
+var pronto := false
+var ocupado := false
+
+var _quadros: Array = []
+
+func _initialize() -> void:
+	pasta = OS.get_environment("PASTA_FOTOS")
+	var roteiro := OS.get_environment("ROTEIRO")
+	match roteiro:
+		"remar":
+			passos = [["fase", 0], ["esperar", 2.5], ["medir_pernas", "parado"], ["pressionar", "mover_frente"], ["seguir_lado", 3.0], ["esperar", 0.2]]
+			for i in 9:
+				passos.append(["quadro"]); passos.append(["esperar", 0.07])
+			passos += [["medir_pernas", "remando"], ["folha", "remar"], ["soltar", "mover_frente"], ["sair"]]
+		"ceu":
+			var fase_c := int(OS.get_environment("FASE"))
+			passos = [["fase", fase_c], ["esperar", 3.0], ["segurar", "mover_frente", 1.2], ["esperar", 0.8]]
+			for h in [0.0, 0.25, 0.4, 0.55, 1.0, 1.85]:
+				passos += [["hora", h], ["esperar", 0.5], ["foto", "ceu%d_%03d" % [fase_c, int(h * 100)]]]
+			passos += [["camera", Vector3(-40, 3, 36), Vector3(40, 1, 32)], ["hora", 1.0], ["esperar", 0.6], ["foto", "ceu%d_rua_noite" % fase_c], ["sair"]]
+		"ollie":
+			passos = [["fase", 0], ["esperar", 2.5], ["pressionar", "mover_frente"], ["esperar", 1.6], ["seguir_lado", 3.0], ["esperar", 0.1], ["apertar", "pular"]]
+			for i in 9:
+				passos.append(["quadro"]); passos.append(["esperar", 0.05])
+			passos += [["folha", "ollie"], ["soltar", "mover_frente"], ["sair"]]
+		"freio":
+			passos = [["fase", 0], ["esperar", 2.5], ["pressionar", "mover_frente"], ["pressionar", "acelerar"], ["esperar", 2.2], ["soltar", "acelerar"], ["soltar", "mover_frente"],
+				["seguir_lado", 3.0], ["pressionar", "frear"], ["esperar", 0.15]]
+			for i in 6:
+				passos.append(["quadro"]); passos.append(["esperar", 0.1])
+			passos += [["medir_pernas", "freando"], ["soltar", "frear"], ["pressionar", "mover_frente"], ["pressionar", "acelerar"], ["esperar", 2.0], ["soltar", "acelerar"],
+				["pressionar", "frear"], ["esperar", 0.15]]
+			for i in 6:
+				passos.append(["quadro"]); passos.append(["esperar", 0.1])
+			passos += [["medir_pernas", "derrapando"], ["folha", "freio"], ["soltar", "frear"], ["soltar", "mover_frente"], ["sair"]]
+		"menu":
+			passos = [["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 4.0], ["foto", "menu"],
+				["metodo_menu", "_abrir_selecao"], ["esperar", 1.0], ["foto", "menu_selecao"],
+				["cena", "res://cenas/menus/garagem.tscn"], ["esperar", 2.5], ["foto", "garagem"], ["sair"]]
+		"inicio":
+			passos = [["cena", "res://cenas/principal/inicializacao.tscn"], ["esperar", 7.0], ["foto", "inicio"], ["sair"]]
+		"sair_menu":
+			passos = [["cena", "res://cenas/principal/inicializacao.tscn"], ["esperar", 7.0], ["metodo_menu", "_sair"], ["esperar", 5.0], ["sair"]]
+		"hud":
+			passos = [["fase", 0], ["esperar", 3.0], ["zumbis", 5], ["esperar", 0.3], ["matar_zumbis"], ["esperar", 0.2], ["latinhas_perto", 4], ["esperar", 0.5], ["foto", "hud_abates"],
+				["pressionar", "mover_frente"], ["esperar", 1.6], ["apertar", "pular"], ["esperar", 0.12], ["apertar", "manobra_flip"], ["esperar", 0.55], ["foto", "hud_manobra"],
+				["apertar", "pular"], ["esperar", 0.12], ["apertar", "manobra_giro"], ["esperar", 0.6], ["foto", "hud_combo"], ["soltar", "mover_frente"], ["esperar", 2.6], ["foto", "hud_combo_fechado"],
+				["ferir", 30], ["esperar", 0.12], ["foto", "hud_dor"], ["ferir", 50], ["esperar", 1.6], ["foto", "hud_medo"], ["morrer"], ["esperar", 0.4], ["foto", "hud_morto"], ["sair"]]
+		"morte":
+			passos = [["fase", 0], ["esperar", 4.0], ["zumbis", 4], ["esperar", 1.5], ["morrer"], ["esperar", 0.25], ["foto", "morte_1"],
+				["esperar", 0.7], ["foto", "morte_2"], ["esperar", 0.8], ["foto", "morte_3"], ["esperar", 1.0], ["foto", "morte_4"],
+				["esperar", 0.9], ["foto", "morte_5"], ["esperar", 0.6], ["foto", "morte_tela_1"], ["esperar", 1.0], ["foto", "morte_tela_2"],
+				["esperar", 1.6], ["foto", "morte_tela_3"], ["sair"]]
+		"bloqueada":
+			passos = [["fase", 0], ["esperar", 3.0], ["no", "Interface/MenuDePausa", "abrir"], ["esperar", 0.4],
+				["no", "Interface/MenuDePausa", "_abrir_controles"], ["esperar", 0.5], ["foto", "lista_1"],
+				["linha_bloqueada"], ["esperar", 0.4], ["foto", "lista_bloqueada"], ["sair"]]
+		"sem_lofi":
+			passos = [["fase", 0], ["esperar", 3.0], ["foto", "lofi_ligado"], ["lofi", false], ["esperar", 0.6], ["foto", "lofi_desligado"],
+				["lofi", true], ["esperar", 0.6], ["foto", "lofi_religado"], ["sair"]]
+		"oficina":
+			passos = [["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0], ["metodo_menu_arg", "_abrir", "res://scripts/interfaces/tela_de_desbloqueios.gd"],
+				["esperar", 1.0], ["foto", "oficina"], ["sair"]]
+		"hud_v4":
+			passos = [["fase", 0], ["esperar", 3.0], ["zumbis", 3], ["esperar", 0.3], ["matar_zumbis"], ["esperar", 0.5],
+				["pressionar", "mover_frente"], ["esperar", 1.2], ["apertar", "pular"], ["esperar", 0.12], ["apertar", "manobra_flip"], ["esperar", 0.2], ["foto", "hud_v4_seq"],
+				["soltar", "mover_frente"], ["esperar", 1.0], ["foto", "hud_v4_caveira"], ["sair"]]
+		"lata":
+			passos = [["fase", 0], ["esperar", 6.5], ["latinhas_perto", 6], ["esperar", 0.3], ["foto", "lata_chao"], ["sair"]]
+		"rapido":
+			var fase_r := int(OS.get_environment("FASE"))
+			passos = [["fase", fase_r], ["esperar", 3.0], ["segurar", "mover_frente", 1.0], ["esperar", 1.0], ["foto", "rapido%d" % fase_r],
+				["girar_camera", 1.0], ["esperar", 0.6], ["foto", "rapido%d_b" % fase_r], ["sair"]]
+		"telas":
+			passos = [["fase", 0], ["esperar", 3.0],
+				["no", "Interface/MenuDePausa", "abrir"], ["esperar", 0.6], ["foto", "pausa"],
+				["no", "Interface/MenuDePausa", "_abrir_controles"], ["esperar", 0.5], ["foto", "pausa_controles"],
+				["no", "Interface/MenuDePausa", "_fechar_controles"],
+				["no", "Interface/MenuDePausa", "_abrir_configuracoes"], ["esperar", 0.6], ["foto", "configuracoes"],
+				["aba", 3], ["esperar", 0.4], ["foto", "configuracoes_controles"],
+				["aba", 4], ["esperar", 0.4], ["foto", "configuracoes_manobras"],
+				["fechar_config"], ["no", "Interface/MenuDePausa", "fechar"], ["esperar", 0.5],
+				["tab"], ["esperar", 0.4], ["foto", "guia_tab"], ["tab"],
+				["chefe"], ["esperar", 2.0], ["matar_chefes"], ["esperar", 4.5], ["escolher"], ["esperar", 2.5], ["foto", "fase_concluida"],
+				["fase", 1], ["esperar", 3.0], ["morrer"], ["esperar", 4.0], ["foto", "game_over"], ["sair"]]
+		"luta":
+			passos = [["liberar_tudo"], ["fase", 0], ["esperar", 4.0], ["apertar", "alternar_skate"], ["esperar", 1.0],
+				["zumbis", 6], ["esperar", 0.4], ["apertar", "manobra_flip"], ["esperar", 0.12], ["foto", "luta_soco"],
+				["esperar", 0.35], ["apertar", "manobra_flip"], ["esperar", 0.1], ["apertar", "manobra_flip"], ["esperar", 0.08], ["apertar", "manobra_giro"],
+				["esperar", 0.22], ["foto", "luta_sequencia"], ["esperar", 0.5],
+				["apertar", "manobra_cima"], ["apertar", "manobra_cima"], ["apertar", "manobra_giro"], ["esperar", 0.25], ["foto", "luta_voadora"],
+				["esperar", 0.6], ["apertar", "manobra_esquerda"], ["apertar", "manobra_direita"], ["apertar", "manobra_giro"], ["esperar", 0.3], ["foto", "luta_giratorio"],
+				["esperar", 0.6], ["apertar", "manobra_grind"], ["esperar", 0.2], ["foto", "luta_shape"],
+				["esperar", 0.6], ["apertar", "manobra_baixo"], ["apertar", "manobra_baixo"], ["apertar", "manobra_grind"], ["esperar", 0.35], ["foto", "luta_pisao"],
+				["conquista"], ["esperar", 0.6], ["foto", "luta_conquista"],
+				["tab"], ["esperar", 0.5], ["foto", "lista_golpes"], ["foco_lista", 6], ["esperar", 0.3], ["foto", "lista_golpes_bloqueado"], ["tab"], ["esperar", 0.3],
+				["no", "Interface/MenuDePausa", "abrir"], ["esperar", 0.6], ["foto", "pausa"],
+				["no", "Interface/MenuDePausa", "_abrir_configuracoes"], ["esperar", 0.6], ["foto", "configuracoes"],
+				["aba", 4], ["esperar", 0.4], ["foto", "configuracoes_golpes"], ["sair"]]
+		"nivel":
+			passos = [["fase", 0], ["esperar", 4.0], ["xp"], ["esperar", 0.9], ["foto", "nivel_cartas"],
+				["foco_carta", 1], ["esperar", 0.3], ["foto", "nivel_foco"], ["escolher_uma"], ["esperar", 0.35], ["foto", "nivel_escolhida"],
+				["xp_muito"], ["esperar", 0.9], ["depurar_nivel"], ["foto", "nivel_cartas2"], ["sair"]]
+		"menu2":
+			passos = [["salvo_demo"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 4.0], ["foto", "m_menu"],
+				["metodo_menu", "_abrir_selecao"], ["esperar", 1.6], ["foto", "m_selecao"],
+				["focar_perso", "marrom"], ["esperar", 1.2], ["foto", "m_selecao_marrom"],
+				["focar_perso", "corre"], ["esperar", 1.2], ["foto", "m_selecao_corre"],
+				["metodo_menu", "_fechar_selecao"], ["esperar", 0.5],
+				["abrir_menu", "res://scripts/interfaces/tela_de_conquistas.gd"], ["esperar", 0.6], ["foto", "m_conquistas"], ["fechar_sobre"],
+				["abrir_menu", "res://scripts/interfaces/tela_de_desbloqueios.gd"], ["esperar", 0.6], ["foto", "m_oficina"], ["fechar_sobre"],
+				["abrir_menu", "res://scripts/interfaces/tela_de_estatisticas.gd"], ["esperar", 0.6], ["foto", "m_estatisticas"], ["sair"]]
+		"panorama":
+			var fase := int(OS.get_environment("FASE"))
+			passos = [["fase", fase], ["esperar", 4.0], ["foto", "p%d_jogador" % fase],
+				["camera", Vector3(0, 230, 150), Vector3(0, 0, 5)], ["esperar", 0.6], ["foto", "p%d_cima" % fase],
+				["camera", Vector3(-120, 60, 120), Vector3(-30, 0, 30)], ["esperar", 0.5], ["foto", "p%d_sudoeste" % fase],
+				["camera", Vector3(120, 55, -120), Vector3(30, 0, -30)], ["esperar", 0.5], ["foto", "p%d_nordeste" % fase],
+				["camera", Vector3(14, 9, 30), Vector3(-4, 0, 0)], ["esperar", 0.5], ["foto", "p%d_centro" % fase],
+				["camera", Vector3(-50, 8, -40), Vector3(-75, 1, -70)], ["esperar", 0.5], ["foto", "p%d_noroeste" % fase],
+				["camera", Vector3(60, 8, 40), Vector3(75, 1, 70)], ["esperar", 0.5], ["foto", "p%d_sudeste" % fase],
+				["camera", Vector3(-40, 3, 36), Vector3(40, 1, 32)], ["esperar", 0.5], ["foto", "p%d_rua" % fase],
+				["camera", Vector3(20, 4, 88), Vector3(0, 2, 120)], ["esperar", 0.5], ["foto", "p%d_borda" % fase], ["sair"]]
+		"tutorial":
+			passos = [["sem_tutorial_visto"], ["fase", 0], ["esperar", 5.0], ["foto", "tut_1"],
+				["tutorial_avancar", 1], ["esperar", 1.2], ["foto", "tut_2_carimbo"],
+				["tutorial_avancar", 3], ["esperar", 2.0], ["foto", "tut_soco"], ["medir_cartao"], ["sair"]]
+		"garagem":
+			passos = [["liberar_tudo"], ["cena", "res://cenas/menus/garagem.tscn"], ["esperar", 2.0], ["foto", "gar_shape"], ["esperar", 3.5], ["foto", "gar_shape_girando"],
+				["garagem", "vista", "baixo"], ["esperar", 1.0], ["foto", "gar_shape_baixo"],
+				["garagem", "tipo", "trucks"], ["esperar", 1.2], ["foto", "gar_truck"],
+				["garagem", "girar", 1.6, 0.4], ["esperar", 0.8], ["foto", "gar_truck_b"],
+				["garagem", "tipo", "rodas"], ["esperar", 1.2], ["foto", "gar_roda"],
+				["garagem", "tipo", "rolamentos"], ["garagem", "peca", "rol_ceramica"], ["esperar", 1.2], ["foto", "gar_rolamento"],
+				["garagem", "girar", 3.14, 0.0], ["esperar", 0.8], ["foto", "gar_rolamento_tras"],
+				["garagem", "montado"], ["esperar", 1.0], ["foto", "gar_montado"], ["sair"]]
+		"queda":
+			passos = [["fase", 0], ["esperar", 2.5], ["segurar", "mover_frente", 1.5], ["camera_lado"],
+				["derrubar", 11.0], ["quadro"], ["esperar", 0.1], ["quadro"], ["esperar", 0.1], ["quadro"],
+				["esperar", 0.15], ["quadro"], ["esperar", 0.15], ["quadro"], ["esperar", 0.2], ["quadro"],
+				["esperar", 0.2], ["quadro"], ["esperar", 0.25], ["quadro"], ["esperar", 0.3], ["quadro"], ["folha", "queda"], ["sair"]]
+		"grind":
+			passos = [["fase", 0], ["esperar", 5.5], ["perto_do_trilho", "chao"], ["esperar", 0.8], ["foto", "grind_indicador"],
+				["perto_do_trilho", "ar"], ["esperar", 0.25], ["foto", "grind_auto"], ["sair"]]
+		"distribuicao":
+			passos = [["fase", 0], ["esperar", 1.0], ["adiantar_tempo", 260.0], ["esperar", 9.0], ["marcar_zumbis"],
+				["camera", Vector3(0, 230, 60), Vector3(0, 0, 0)], ["esperar", 0.5], ["foto", "distribuicao"], ["sair"]]
+		"ossos":
+			passos = [["fase", 0], ["esperar", 1.0], ["ossos"], ["sair"]]
+		"visual_melhorias":
+			passos = [["fase", 0], ["esperar", 2.0], ["todas_melhorias", 1], ["esperar", 0.25], ["orbita", 30, 1.2, 3.2], ["foto", "vm_pulso"], ["esperar", 1.0],
+				["orbita", 25, 1.1, 2.6], ["foto", "vm1_frente"], ["orbita", 180, 1.2, 2.6], ["foto", "vm1_costas"],
+				["todas_melhorias", 5], ["esperar", 1.2],
+				["orbita", 20, 1.1, 2.6], ["foto", "vm5_frente"], ["orbita", 160, 1.3, 2.6], ["foto", "vm5_costas"],
+				["orbita", 90, 0.9, 2.4], ["foto", "vm5_lado"], ["orbita", 30, 1.75, 1.1, 1.6], ["foto", "vm5_cabeca"],
+				["orbita", 60, 0.5, 1.6, 0.15], ["foto", "vm5_skate"], ["orbita", 200, 0.45, 1.5, 0.2], ["foto", "vm5_skate_tras"],
+				["orbita", 40, 4.0, 6.0], ["foto", "vm5_aura"], ["sair"]]
+		"policia":
+			passos = [["fase", 0], ["esperar", 3.0], ["patrulha", 5.0], ["jogador_em", Vector3(10, 0.6, 108), PI], ["esperar", 1.6], ["foto", "pol_aviso"],
+				["patrulha", 0.01], ["jogador_em", Vector3(10, 0.6, 108), PI], ["esperar", 1.0], ["foto", "pol_vindo"],
+				["jogador_em", Vector3(10, 0.6, 108), PI], ["esperar", 0.9], ["foto", "pol_vindo2"], ["esperar", 1.5], ["foto", "pol_depois"], ["sair"]]
+		"mundo":
+			var fase_m := int(OS.get_environment("FASE")) if OS.get_environment("FASE") != "" else 0
+			passos = [["fase", fase_m], ["esperar", 3.5]]
+			for tipo in [["LinhaDeFio", 12.0, 6.0], ["Lancador", 5.0, 2.5], ["Destrutivel", 5.0, 2.0], ["Gap", 14.0, 8.0],
+					["MaquinaDeRefri", 4.0, 1.8], ["Cofre", 4.0, 1.8], ["Esconderijo", 7.0, 3.0], ["Sobrevivente", 7.0, 3.0],
+					["Sucateiro", 5.0, 2.0]]:
+				passos += [["olhar_ponto", tipo[0], tipo[1], tipo[2]], ["esperar", 0.5], ["foto", "mundo%d_%s" % [fase_m, tipo[0]]]]
+			passos += [["sair"]]
+		"intro_chefe":
+			var fase_i := int(OS.get_environment("FASE")) if OS.get_environment("FASE") != "" else 0
+			passos = [["fase", fase_i], ["esperar", 3.0], ["chefe"], ["esperar", 0.35], ["foto", "intro_1"], ["esperar", 0.8], ["foto", "intro_2"],
+				["esperar", 0.9], ["foto", "intro_3"], ["esperar", 0.9], ["foto", "intro_4"], ["esperar", 1.2], ["foto", "intro_mini_fila"], ["esperar", 3.5], ["foto", "intro_arena"],
+				["camera", Vector3(0, 30, 40), Vector3(0, 0, 0)], ["esperar", 0.3], ["foto", "intro_arena_alto"], ["sair"]]
+		"intro_mini":
+			passos = [["fase", 0], ["esperar", 3.0], ["minichefe"], ["esperar", 0.4], ["foto", "mini_1"], ["esperar", 1.4], ["foto", "mini_2"],
+				["esperar", 0.6], ["foto", "mini_3"], ["sair"]]
+		"poderes":
+			passos = [["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["descer"], ["poderes", ["berro_do_bode", "corrente", "latas_bomba", "cachorro_punk", "microfonia", "ratazanas", "chuva_de_tijolos", "shape_bumerangue", "boombox"]],
+				["zumbis_anel", 14], ["seguir_lado", 7.0], ["esperar", 1.2], ["foto", "poder_1"], ["esperar", 0.7], ["foto", "poder_2"], ["esperar", 0.9], ["foto", "poder_3"],
+				["esperar", 1.3], ["foto", "poder_4"], ["poderes_fusao"], ["esperar", 1.0], ["foto", "poder_5"], ["esperar", 0.8], ["foto", "poder_6"], ["sair"]]
+		"pausa_zine":
+			passos = [["fase", 1], ["esperar", 3.0], ["sem_ondas"], ["melhorias_visuais", ["asa_delta", "capacete_rachado", "energetico", "escudo_de_bueiro", "folego_de_combo", "corrente_de_combos"]],
+				["esperar", 0.5], ["no", "Interface/MenuDePausa", "abrir"], ["esperar", 0.7], ["foto", "zine_pausa"],
+				["no_arg", "Interface/MenuDePausa", "_confirmar", "Abandonar a corrida? As latinhas coletadas serão guardadas."], ["esperar", 0.4], ["foto", "zine_postit"], ["sair"]]
+		"pecas_poderes":
+			passos = [["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["descer"], ["melhorias_visuais", ["poder_berro_do_bode", "poder_spray_toxico", "poder_corrente", "poder_latas_bomba", "poder_trilha_de_gasolina",
+				"poder_boombox", "poder_rojao", "poder_ratazanas", "poder_camera_lenta", "poder_cachorro_punk", "poder_shape_bumerangue", "fusao_nuvem_quimica"]],
+				["esperar", 1.0], ["retrato_frente"], ["esperar", 0.3], ["foto", "pecas_frente"], ["retrato_costas"], ["esperar", 0.3], ["foto", "pecas_costas"], ["sair"]]
+		"mapa":
+			passos = [["mapa_estado"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 1.2], ["foto", "mapa_1"], ["esperar", 2.8], ["foto", "mapa_2"],
+				["metodo_mapa", "viajar_para", "zona_industrial"], ["esperar", 0.7], ["foto", "mapa_3"], ["esperar", 1.8], ["foto", "mapa_4"],
+				["metodo_mapa", "viajar_para", "revanche_do_rei"], ["esperar", 2.2], ["foto", "mapa_5"], ["sair"]]
+		"bonus":
+			var regra_b := OS.get_environment("BONUS")
+			passos = [["bonus", regra_b], ["esperar", 4.0], ["foto", "bonus_%s_1" % regra_b], ["segurar", "mover_frente", 1.5], ["esperar", 2.0], ["foto", "bonus_%s_2" % regra_b],
+				["camera_alta"], ["esperar", 0.4], ["foto", "bonus_%s_alto" % regra_b], ["sair"]]
+		"loja":
+			passos = [["liberar_alguns"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0], ["foto", "loja_geral"],
+				["metodo_menu_arg", "_focar_ponto", "garagem"], ["esperar", 1.6], ["foto", "loja_garagem"],
+				["metodo_menu_arg", "_focar_ponto", "conquistas"], ["esperar", 1.6], ["foto", "loja_conquistas"],
+				["metodo_menu_arg", "_focar_ponto", "oficina"], ["esperar", 1.6], ["foto", "loja_oficina"],
+				["metodo_menu_arg", "_focar_ponto", "configuracoes"], ["esperar", 1.6], ["foto", "loja_tv"],
+				["metodo_menu_arg", "_focar_ponto", "jogar"], ["esperar", 1.6], ["foto", "loja_porta"],
+				["metodo_menu", "_abrir_selecao"], ["esperar", 1.1], ["foto", "sel_saindo"], ["esperar", 2.0], ["foto", "sel_bode"],
+				["foco_personagem", 0], ["esperar", 0.4], ["foto", "sel_x"], ["foco_personagem", 3], ["esperar", 0.45], ["foto", "sel_pulo"], ["esperar", 1.5], ["foto", "sel_rata"],
+				["foco_personagem", 4], ["esperar", 1.6], ["foto", "sel_bloqueado"], ["sair"]]
+		"debug":
+			passos = [["fase", 0], ["esperar", 3.0],
+				["camera", Vector3(14, 5, 108), Vector3(10, 5, 125)], ["esperar", 0.4], ["foto", "dbg1"],
+				["camera", Vector3(-2, 6, 96), Vector3(-60, 3, 112)], ["esperar", 0.4], ["foto", "dbg2"], ["sair"]]
+		"fins":
+			passos = [["fase", 0], ["esperar", 3.0], ["fim_fase"], ["esperar", 2.0], ["foto", "fim_fase"],
+				["fim_jogo"], ["esperar", 3.0], ["foto", "fim_jogo"], ["sair"]]
+		"jogo":
+			var fase := int(OS.get_environment("FASE"))
+			passos = [["fase", fase], ["esperar", 4.5], ["foto", "fase%d_inicio" % fase],
+				["segurar", "mover_frente", 2.0], ["esperar", 0.3], ["foto", "fase%d_andando" % fase],
+				["apertar", "manobra_esquerda"], ["apertar", "manobra_flip"], ["esperar", 0.25], ["foto", "fase%d_kickflip" % fase],
+				["esperar", 6.0], ["foto", "fase%d_zumbis" % fase],
+				["girar_camera", 2.5], ["esperar", 0.5], ["foto", "fase%d_outro_lado" % fase],
+				["xp"], ["esperar", 0.8], ["foto", "fase%d_melhorias" % fase], ["escolher"],
+				["chefe"], ["esperar", 5.0], ["foto", "fase%d_chefe" % fase], ["esperar", 3.0], ["foto", "fase%d_chefe2" % fase], ["sair"]]
+	process_frame.connect(_quadro)
+
+func _quadro() -> void:
+	if not pronto:
+		if root.get_node_or_null("Audio") == null:
+			return
+		pronto = true
+		root.get_node("Salvamento").set("gravacao_ativa", false)
+	if has_meta("cam_lado") and current_scene and current_scene.get("jogador"):
+		var jc = current_scene.jogador
+		var camc: Camera3D = get_meta("cam_lado")
+		var frente_c: Vector3 = jc.direcao_frente()
+		var lado_c: Vector3 = frente_c.cross(Vector3.UP).normalized()
+		camc.global_position = jc.global_position - lado_c * float(get_meta("dist_lado")) + Vector3(0, 0.7, 0)
+		camc.look_at(jc.global_position + Vector3(0, 0.55, 0), Vector3.UP)
+	if ocupado:
+		return
+	if espera > 0.0:
+		espera -= root.get_process_delta_time()
+		return
+	if indice >= passos.size():
+		return
+	var p: Array = passos[indice]
+	indice += 1
+	ocupado = true
+	await _executar(p)
+	ocupado = false
+
+func _executar(p: Array) -> void:
+	match p[0]:
+		"cena":
+			change_scene_to_file(p[1])
+			espera = 0.5
+		"fase":
+			root.get_node("Corrida").nova_corrida("bode")
+			root.get_node("Corrida").indice_fase = p[1]
+			change_scene_to_file("res://cenas/principal/jogo.tscn")
+			espera = 0.5
+		"esperar":
+			espera = p[1]
+		"foto":
+			await RenderingServer.frame_post_draw
+			var imagem := root.get_viewport().get_texture().get_image()
+			imagem.save_png(pasta.path_join(p[1] + ".png"))
+			print("foto: ", p[1])
+		"quadro":
+			# Guarda um quadro reduzido para a folha de contato (sequências de animação).
+			await RenderingServer.frame_post_draw
+			var img := root.get_viewport().get_texture().get_image()
+			var largura_q := 640
+			img.resize(largura_q, int(largura_q * img.get_height() / float(img.get_width())), Image.INTERPOLATE_BILINEAR)
+			_quadros.append(img)
+		"folha":
+			var cols := 3
+			var q0: Image = _quadros[0]
+			var linhas_f := int(ceil(_quadros.size() / float(cols)))
+			var folha := Image.create(q0.get_width() * cols, q0.get_height() * linhas_f, false, q0.get_format())
+			for i in _quadros.size():
+				folha.blit_rect(_quadros[i], Rect2i(Vector2i.ZERO, q0.get_size()), Vector2i((i % cols) * q0.get_width(), (i / cols) * q0.get_height()))
+			folha.save_png(pasta.path_join(p[1] + ".png"))
+			_quadros.clear()
+			print("folha: ", p[1])
+		"metodo_menu":
+			var menu = current_scene.get_node("Interface/Menu")
+			menu.call(p[1])
+		"metodo_menu_arg":
+			current_scene.get_node("Interface/Menu").call(p[1], p[2])
+		"pressionar":
+			Input.action_press(p[1])
+		"soltar":
+			Input.action_release(p[1])
+		"seguir_lado":
+			# Câmera que acompanha o jogador de lado (para sequências em movimento).
+			var cs := Camera3D.new()
+			cs.fov = 45.0
+			current_scene.add_child(cs)
+			cs.current = true
+			set_meta("cam_lado", cs)
+			set_meta("dist_lado", float(p[1]))
+			var hud3 = current_scene.find_child("HUD", true, false)
+			if hud3:
+				hud3.visible = false
+		"medir_pernas":
+			var jm = current_scene.jogador
+			var rigm = jm.animacoes.rig
+			var esq: Skeleton3D = rigm.esqueleto
+			await esq.skeleton_updated
+			var base_y: float = jm.global_position.y
+			var linha := "pernas %s:" % p[1]
+			for o in ["pelvis", "foot_l", "ball_l", "foot_r", "ball_r"]:
+				var i := esq.find_bone(o)
+				var g: Vector3 = esq.global_transform * esq.get_bone_global_pose(i).origin
+				var local: Vector3 = jm.animacoes.visual.global_transform.affine_inverse() * g
+				linha += " %s=(%.2f, %.3f, %.2f)" % [o, local.x, g.y - base_y, local.z]
+			var shape = jm.animacoes.skate_modelo.find_child("Shape", true, false)
+			if shape:
+				var caixa: AABB = shape.global_transform * shape.mesh.get_aabb()
+				linha += " shape_topo=%.3f" % (caixa.end.y - base_y)
+			linha += " vel=%.1f emp=%s derr=%s" % [jm.velocidade_horizontal(), jm.skate.empurrando, jm.skate.derrapando]
+			print(linha)
+		"segurar":
+			Input.action_press(p[1])
+			await create_timer(p[2]).timeout
+			Input.action_release(p[1])
+		"apertar":
+			Input.action_press(p[1])
+			await create_timer(0.05).timeout
+			Input.action_release(p[1])
+			await physics_frame
+		"girar_camera":
+			var evento := InputEventMouseMotion.new()
+			evento.relative = Vector2(900, 0)
+			Input.parse_input_event(evento)
+			espera = p[1] * 0.1
+		"xp":
+			current_scene.xp.adicionar(20.0)
+		"escolher":
+			await create_timer(0.5, true).timeout
+			var tela = current_scene.tela_melhorias
+			while tela.visible:
+				tela._escolher(0)
+				await create_timer(0.5, true).timeout
+		"chefe":
+			current_scene.tempo = current_scene.fase.duracao
+			current_scene.chefes.invocar_chefe_final()
+			current_scene.jogador.atributos.reducao_dano = 1.0
+		"sem_ondas":
+			current_scene.ondas.ativo = false
+			current_scene.jogador.atributos.reducao_dano = 1.0
+		"descer":
+			if current_scene.jogador.no_skate:
+				current_scene.jogador.alternar_modo()
+		"poderes":
+			for hab in p[1]:
+				current_scene.jogador.atributos.habilidades[hab] = 5
+		"poderes_fusao":
+			current_scene.jogador.atributos.habilidades["matilha_fantasma"] = 1
+			current_scene.jogador.atributos.habilidades["cachorro_punk"] = 5
+			current_scene.jogador.atributos.habilidades["shape_acorrentado"] = 1
+		"zumbis_anel":
+			var ja = current_scene.jogador
+			for i in p[1]:
+				var ang2 := TAU * float(i) / float(p[1])
+				current_scene.inimigos.gerar(load("res://dados/inimigos/comum.tres"), ja.global_position + Vector3(cos(ang2), 0, sin(ang2)) * (5.0 + (i % 3) * 2.5), false, 3.0, 0.0)
+		"melhorias_visuais":
+			var corrida = root.get_node("Corrida")
+			for mid in p[1]:
+				var mel = load("res://dados/melhorias/%s.tres" % mid)
+				corrida.melhorias[mid] = mel.nivel_maximo
+				root.get_node("Eventos").melhoria_escolhida.emit(mel, mel.nivel_maximo)
+		"retrato_frente", "retrato_costas":
+			var jr = current_scene.jogador
+			var cr := Camera3D.new()
+			cr.fov = 32.0
+			current_scene.add_child(cr)
+			var sinal := 1.0 if p[0] == "retrato_frente" else -1.0
+			var alvo_r: Vector3 = jr.global_position + Vector3(0, 1.15, 0)
+			cr.global_position = alvo_r + jr.direcao_frente() * 3.2 * sinal + Vector3(0, 0.4, 0) + jr.direcao_frente().cross(Vector3.UP) * 0.6
+			cr.look_at(alvo_r, Vector3.UP)
+			cr.current = true
+			var hud_r = current_scene.find_child("HUD", true, false)
+			if hud_r:
+				hud_r.visible = false
+		"mapa_estado":
+			var cor_m = root.get_node("Corrida")
+			cor_m.nova_corrida("bode")
+			cor_m.nos_concluidos = ["pista_velha", "cidade_morta"]
+			cor_m.saidas_secretas = ["pista_velha"]
+			cor_m.no_do_mapa = "cidade_morta"
+			cor_m.caminhos_vistos = ["pista_velha>cidade_morta", "pista_velha>corrimao_sem_fim", "corrimao_sem_fim>cidade_morta"]
+		"metodo_mapa":
+			current_scene.call(p[1], p[2])
+		"bonus":
+			var cor_b = root.get_node("Corrida")
+			cor_b.nova_corrida("bode")
+			cor_b.entrar_no(p[1])
+			change_scene_to_file("res://cenas/principal/jogo.tscn")
+			espera = 0.5
+		"camera_alta":
+			var cam_a := Camera3D.new()
+			cam_a.far = 400.0
+			current_scene.add_child(cam_a)
+			cam_a.global_position = Vector3(0, 52, 46)
+			cam_a.look_at(Vector3(0, 0, -2), Vector3.UP)
+			cam_a.current = true
+			var hud_a = current_scene.find_child("HUD", true, false)
+			if hud_a:
+				hud_a.visible = false
+		"foco_personagem":
+			(current_scene.get_node("Interface/Menu")._cartas_personagens.get_child(p[1]) as Control).grab_focus()
+		"liberar_alguns":
+			var sal = root.get_node("Salvamento")
+			sal.dados["personagens"] = ["bode", "corre", "marrom", "rata"]
+		"minichefe":
+			current_scene.chefes.gerar_minichefe_da_fase()
+		"tab":
+			var ev := InputEventKey.new()
+			ev.keycode = KEY_TAB
+			ev.pressed = true
+			Input.parse_input_event(ev)
+			await physics_frame
+			var ev2 := InputEventKey.new()
+			ev2.keycode = KEY_TAB
+			ev2.pressed = false
+			Input.parse_input_event(ev2)
+		"no":
+			current_scene.get_node(p[1]).call(p[2])
+		"no_arg":
+			current_scene.get_node(p[1]).call(p[2], p[3], func(): pass)
+		"aba":
+			var abas: TabContainer = current_scene.find_children("*", "TabContainer", true, false)[0]
+			abas.current_tab = p[1]
+		"fechar_config":
+			var cfgs := current_scene.find_children("*", "MenuDeConfiguracoes", true, false)
+			for c in cfgs:
+				c.fechar()
+		"matar_chefes":
+			for c in current_scene.get_tree().get_nodes_in_group("chefes"):
+				c.receber_dano(999999.0, {})
+		"matar_zumbis":
+			for inim in current_scene.inimigos.ativos.duplicate():
+				inim.receber_dano(99999.0, {})
+		"latinhas_perto":
+			var j = current_scene.jogador
+			for i in p[1]:
+				current_scene.recompensas.soltar("latinha", j.global_position + Vector3(0.3 * i, 0.5, 0.2), 1.0)
+		"ferir":
+			current_scene.jogador.atributos.reducao_dano = 0.0
+			current_scene.jogador.receber_dano(float(p[1]), current_scene.jogador.global_position + Vector3(1, 0, 0), true)
+		"morrer":
+			current_scene.jogador.atributos.reducao_dano = 0.0
+			current_scene.jogador.receber_dano(999999.0, current_scene.jogador.global_position, true)
+		"lofi":
+			var cfg = root.get_node("Configuracoes")
+			cfg.filtro_retro = p[1]
+			cfg.aplicar_video()
+			cfg.alterado.emit()
+		"linha_bloqueada":
+			var lista = current_scene.get_node("Interface/MenuDePausa")._lista
+			for b in lista._linhas.get_children():
+				if b.get_meta("bloqueado", false):
+					lista._selecionar(b)
+					print("bloqueada: ", b.find_child("Nome", true, false).text)
+					break
+		"sair":
+			quit()
+		"foco_carta":
+			var tela = current_scene.tela_melhorias
+			(tela._cartas.get_child(p[1]).get_child(0) as Control).grab_focus()
+		"depurar_nivel":
+			var tela = current_scene.tela_melhorias
+			print("nivel texto=", tela._nivel.get_node("Texto").text, " corrida=", root.get_node("Corrida").nivel, " pend=", tela._sistema.pendentes, " mais=", tela._mais.visible)
+		"escolher_uma":
+			current_scene.tela_melhorias._escolher(0)
+		"xp_muito":
+			var corrida = root.get_node("Corrida")
+			corrida.melhorias["lixa_afiada"] = 2
+			corrida.melhorias["remada_forte"] = 3
+			corrida.melhorias["olho_de_lince"] = 1
+			current_scene.xp.adicionar(400.0)
+		"camera":
+			var cam := Camera3D.new()
+			cam.far = 600.0
+			current_scene.add_child(cam)
+			cam.global_position = p[1]
+			cam.look_at(p[2], Vector3.UP)
+			cam.current = true
+			var hud = current_scene.find_child("HUD", true, false)
+			if hud:
+				hud.visible = false
+		"sem_tutorial_visto":
+			root.get_node("Salvamento").dados["tutorial_concluido"] = false
+			root.get_node("Configuracoes").mostrar_tutorial = true
+		"tutorial_avancar":
+			var jogo = get_first_node_in_group("gerenciador_de_fases")
+			for i in p[1]:
+				jogo.tutorial._avancar()
+		"medir_cartao":
+			var hud = current_scene.find_child("HUD", true, false)
+			var c = hud.find_children("*", "CartaoDoTutorial", true, false)[0]
+			for n in c.find_children("*", "Control", true, false):
+				print("MEDIR ", n.get_path(), " ", n.get_class(), " min=", n.get_combined_minimum_size(), " tam=", n.size)
+		"garagem":
+			var pers = current_scene.get_node("Interface/Personalizacao")
+			match String(p[1]):
+				"tipo": pers._selecionar_tipo(String(p[2]))
+				"peca": pers._selecionar_peca(String(p[2]))
+				"vista": pers._vista(String(p[2]))
+				"montado": pers._alternar_montado()
+				"girar": pers._vitrine.girar(float(p[2]), float(p[3]))
+		"derrubar":
+			var jq = current_scene.jogador
+			jq.velocity = jq.direcao_frente() * float(p[1])
+			jq.skate.cair("teste")
+		"todas_melhorias":
+			# Aplica todas as melhorias no nível pedido (dispara o sinal: peças + pulso).
+			var corrida2 = root.get_node("Corrida")
+			var banco = load("res://scripts/utilidades/banco_de_dados.gd")
+			for m in banco.melhorias():
+				var alvo: int = mini(int(p[1]), m.nivel_maximo)
+				corrida2.melhorias[String(m.id)] = alvo
+				root.get_node("Eventos").melhoria_escolhida.emit(m, alvo)
+			current_scene.jogador.recalcular_atributos()
+		"orbita":
+			# Câmera perto do jogador num ângulo (graus, em volta do rumo), altura e distância.
+			var jo = current_scene.jogador
+			var frente: Vector3 = jo.direcao_frente()
+			var angulo := deg_to_rad(float(p[1]))
+			var direcao := frente.rotated(Vector3.UP, angulo)
+			var cam3: Camera3D = get_meta("cam_orbita") if has_meta("cam_orbita") else null
+			if cam3 == null:
+				cam3 = Camera3D.new()
+				cam3.fov = 40.0
+				current_scene.add_child(cam3)
+				set_meta("cam_orbita", cam3)
+			var alvo_y: float = float(p[4]) if p.size() > 4 else 1.0
+			cam3.global_position = jo.global_position + direcao * float(p[3]) + Vector3(0, float(p[2]), 0)
+			cam3.look_at(jo.global_position + Vector3(0, alvo_y, 0), Vector3.UP)
+			cam3.current = true
+			var hud2 = current_scene.find_child("HUD", true, false)
+			if hud2:
+				hud2.visible = false
+		"camera_lado":
+			# Câmera fixa ao lado do jogador (olhando de lado para o movimento).
+			var jl = current_scene.jogador
+			var lado: Vector3 = jl.direcao_frente().cross(Vector3.UP).normalized()
+			var cam2 := Camera3D.new()
+			current_scene.add_child(cam2)
+			cam2.global_position = jl.global_position + lado * 4.5 + jl.direcao_frente() * 2.0 + Vector3(0, 1.4, 0)
+			cam2.look_at(jl.global_position + jl.direcao_frente() * 1.5 + Vector3(0, 0.6, 0), Vector3.UP)
+			cam2.current = true
+		"perto_do_trilho":
+			var jt = current_scene.jogador
+			var melhor = null
+			for no in get_nodes_in_group("trilhos"):
+				if no.comprimento() >= 4.0 and absf(no.direcao().y) < 0.05 and no.a_global().y < 1.4 and no.nome_superficie == "Corrimão":
+					if melhor == null or no.ponto_em(0.5).distance_to(jt.global_position) < melhor.ponto_em(0.5).distance_to(jt.global_position):
+						melhor = no
+			var meio: Vector3 = melhor.ponto_em(0.35)
+			var lado: Vector3 = melhor.direcao().cross(Vector3.UP).normalized()
+			if p[1] == "chao":
+				jt.global_position = Vector3(meio.x, melhor.a_global().y - 0.35, meio.z) + lado * 1.3 - melhor.direcao() * 2.5
+				jt.velocity = Vector3.ZERO
+				jt.rumo = atan2(melhor.direcao().x, melhor.direcao().z)
+			else:
+				jt.global_position = meio + Vector3(0, 0.3, 0)
+				jt.velocity = melhor.direcao() * 7.0 + Vector3(0, -0.5, 0)
+				jt.rumo = atan2(melhor.direcao().x, melhor.direcao().z)
+				jt.skate._decolar()
+				jt.skate.tempo_no_ar = 0.4
+		"hora":
+			var gf = get_first_node_in_group("gerenciador_de_fases")
+			gf.clima.hora_fixa = float(p[1])
+		"adiantar_tempo":
+			var jg = get_first_node_in_group("gerenciador_de_fases")
+			jg.ondas.tempo = float(p[1])
+			jg.dificuldade.tempo = float(p[1])
+		"marcar_zumbis":
+			var jg2 = get_first_node_in_group("gerenciador_de_fases")
+			var contagem = jg2.inimigos.contar_por_estado()
+			print("zumbis: perseguindo=", contagem.x, " vagando=", contagem.y, " lotacao=", jg2.ondas._limite_atual())
+			for inimigo in jg2.inimigos.ativos:
+				if not inimigo.esta_vivo():
+					continue
+				var marca := MeshInstance3D.new()
+				var caixa := BoxMesh.new()
+				caixa.size = Vector3(2.2, 14, 2.2)
+				marca.mesh = caixa
+				var mat := StandardMaterial3D.new()
+				mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				mat.albedo_color = Color(0.2, 0.5, 1.0) if inimigo.ia.esta_vagando() else Color(1.0, 0.15, 0.1)
+				marca.material_override = mat
+				current_scene.add_child(marca)
+				marca.global_position = inimigo.global_position + Vector3(0, 7, 0)
+			var mj := MeshInstance3D.new()
+			var cj := BoxMesh.new()
+			cj.size = Vector3(4, 20, 4)
+			mj.mesh = cj
+			var mtj := StandardMaterial3D.new()
+			mtj.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mtj.albedo_color = Color(1, 1, 0)
+			mj.material_override = mtj
+			current_scene.add_child(mj)
+			mj.global_position = current_scene.jogador.global_position + Vector3(0, 10, 0)
+		"ossos":
+			var rig = current_scene.jogador.animacoes.rig
+			for o in ["pelvis", "spine_03", "neck_01", "Head", "upperarm_l", "lowerarm_l", "hand_l", "hand_r", "thigh_l", "calf_l", "foot_l", "ball_l"]:
+				print("osso ", o, " ", rig.posicao_repouso(o))
+			print("osso escala ", rig.scale)
+			var caixa := AABB()
+			for m in rig.find_children("*", "MeshInstance3D", true, false):
+				if m.mesh:
+					caixa = caixa.merge(m.mesh.get_aabb()) if caixa.size != Vector3.ZERO else m.mesh.get_aabb()
+			print("osso caixa ", caixa)
+			for m in rig.find_children("*", "MeshInstance3D", true, false):
+				if m.mesh == null or m.name.begins_with("Cabelo"):
+					continue
+				var arr = m.mesh.surface_get_arrays(0)
+				var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+				print("osso malha ", m.name, " verts ", vs.size())
+				for faixa in [[0.05, 0.12, 0.3], [0.5, 0.58, 0.3], [0.9, 1.0, 0.25], [1.25, 1.35, 0.25], [1.5, 1.56, 0.2], [1.62, 1.66, 0.2], [1.72, 1.76, 0.2], [1.8, 1.9, 0.2]]:
+					var zmin := 9.0
+					var zmax := -9.0
+					var xmax := 0.0
+					for v in vs:
+						if v.y >= faixa[0] and v.y <= faixa[1] and absf(v.x) < faixa[2]:
+							zmin = minf(zmin, v.z)
+							zmax = maxf(zmax, v.z)
+							xmax = maxf(xmax, absf(v.x))
+					print("osso   y", faixa[0], "-", faixa[1], " z ", snappedf(zmin, 0.001), "..", snappedf(zmax, 0.001), " x ", snappedf(xmax, 0.001))
+				# antebraço (x 0.46..0.70) e perna esquerda
+				for faixa2 in [[0.6, 0.7], [0.45, 0.5]]:
+					var ymin := 9.0
+					var ymax := -9.0
+					var z1 := 9.0
+					var z2 := -9.0
+					for v in vs:
+						if v.x >= faixa2[0] and v.x <= faixa2[1]:
+							ymin = minf(ymin, v.y)
+							ymax = maxf(ymax, v.y)
+							z1 = minf(z1, v.z)
+							z2 = maxf(z2, v.z)
+					print("osso   braco x", faixa2, " y ", snappedf(ymin, 0.001), "..", snappedf(ymax, 0.001), " z ", snappedf(z1, 0.001), "..", snappedf(z2, 0.001))
+				for faixa3 in [[0.5, 0.56], [0.2, 0.25], [0.02, 0.08]]:
+					var x1 := 9.0
+					var x2 := -9.0
+					var z3 := 9.0
+					var z4 := -9.0
+					for v in vs:
+						if v.y >= faixa3[0] and v.y <= faixa3[1] and v.x > 0.0:
+							x1 = minf(x1, v.x)
+							x2 = maxf(x2, v.x)
+							z3 = minf(z3, v.z)
+							z4 = maxf(z4, v.z)
+					print("osso   perna y", faixa3, " x ", snappedf(x1, 0.001), "..", snappedf(x2, 0.001), " z ", snappedf(z3, 0.001), "..", snappedf(z4, 0.001))
+			print("osso cabeca ", rig.cabeca, " olhos ", rig.olhos)
+		"olhar_ponto":
+			var alvo: Node3D = null
+			for no in get_nodes_in_group("interativos"):
+				if no.get_script() and no.get_script().get_global_name() == p[1]:
+					alvo = no
+					break
+			if alvo == null:
+				print("foto: (sem %s)" % p[1])
+			else:
+				var cam := Camera3D.new()
+				cam.far = 600.0
+				current_scene.add_child(cam)
+				var frente: Vector3 = alvo.global_basis.z.normalized()
+				if p[1] == "LinhaDeFio" or p[1] == "Gap":
+					frente = alvo.global_basis.x.normalized()
+				var centro := alvo.global_position + (alvo.global_basis.z * 9.0 if p[1] == "LinhaDeFio" else Vector3.ZERO)
+				cam.global_position = centro + frente * float(p[2]) + Vector3(0, float(p[3]), 0) + alvo.global_basis.x.normalized() * 1.5
+				cam.look_at(centro + Vector3(0, 1.2, 0), Vector3.UP)
+				cam.current = true
+				var jogo = get_first_node_in_group("gerenciador_de_fases")
+				jogo.ondas.ativo = false
+				jogo.jogador.global_position = centro + frente * 30.0 + Vector3(0, 1, 0)
+		"jogador_em":
+			var jogo = get_first_node_in_group("gerenciador_de_fases")
+			jogo.jogador.global_position = p[1]
+			jogo.jogador.velocity = Vector3.ZERO
+			if p.size() > 2:
+				jogo.jogador.rumo = p[2]
+		"patrulha":
+			var jogo = get_first_node_in_group("gerenciador_de_fases")
+			jogo.patrulha.restante = p[1]
+			jogo.ondas.ativo = false
+		"fim_fase":
+			var jogo = get_first_node_in_group("gerenciador_de_fases")
+			jogo.tela_fase_concluida.abrir({"nome": "A Pista Velha", "estrelas": 2, "estrelas_antes": 1, "tempo": 412.0,
+				"metas": "★ Concluir a fase   ★ Abater 150 zumbis   ☆ Terminar em menos de 6:00",
+				"pontos_bonus": 2500, "latinhas_bonus": 120, "pontuacao": 48210, "abates": 233, "nivel": 14,
+				"melhor_combo": 12, "ultima_fase": false, "indice": 0, "ciclo": 0})
+		"fim_jogo":
+			var jogo = get_first_node_in_group("gerenciador_de_fases")
+			jogo.tela_fase_concluida.visible = false
+			jogo.tela_game_over.abrir({"pontuacao": 63500, "posicao_recorde": 1, "fase": "Cidade Morta", "fases_concluidas": 1,
+				"abates": 377, "chefes": 1, "minichefes": 2, "melhor_combo": 15, "nivel": 19, "estrelas": 2, "latinhas_ganhas_agora": 245,
+				"latinhas": 245, "tempo_total": 754.0, "maior_multiplicador": 2.35})
+		"salvo_demo":
+			var salv = root.get_node("Salvamento")
+			salv.dados = salv._dados_padrao()
+			salv.dados["latinhas"] = 1350
+			salv.dados["personagens"] = ["bode", "rata"]
+			salv.dados["conquistas"] = ["primeiro_sangue", "mao_pesada", "na_manha", "trilheiro", "manobreira"]
+			for k in ["abates", "golpes_a_pe", "manobras", "grinds", "abates_a_pe"]:
+				salv.dados["estatisticas"][k] = {"abates": 120, "golpes_a_pe": 45, "manobras": 190, "grinds": 22, "abates_a_pe": 61}[k]
+			salv.dados["estatisticas"]["melhor_combo"] = 7
+			salv.dados["estatisticas"]["tempo_jogado"] = 1500.0
+		"focar_perso":
+			var menu = current_scene.get_node("Interface/Menu")
+			for c in menu._cartas_personagens.get_children():
+				pass
+			menu._focar_personagem(load("res://dados/personagens/%s.tres" % p[1]))
+		"abrir_menu":
+			current_scene.get_node("Interface/Menu")._abrir(p[1])
+		"fechar_sobre":
+			var menu = current_scene.get_node("Interface/Menu")
+			if menu._sobreposicao:
+				menu._sobreposicao.queue_free()
+		"liberar_tudo":
+			var salv = root.get_node("Salvamento")
+			salv.dados = salv._dados_padrao()
+			for c in load("res://scripts/utilidades/banco_de_dados.gd").conquistas():
+				if c.id != &"primeiro_sangue" and c.id != &"rasteira":
+					salv.dados["conquistas"].append(String(c.id))
+		"zumbis":
+			var j = current_scene.jogador
+			for i in p[1]:
+				var ang: float = -0.6 + 1.2 * float(i) / maxf(float(p[1]) - 1.0, 1.0)
+				var pos: Vector3 = j.global_position + j.direcao_frente().rotated(Vector3.UP, ang) * (1.8 + (i % 2) * 1.2)
+				var inim = current_scene.inimigos.gerar(load("res://dados/inimigos/comum.tres"), pos, i == 2, 1.0, 0.0)
+			current_scene.jogador.atributos.reducao_dano = 1.0
+			current_scene.jogador.atributos.mult_xp = 0.0
+		"conquista":
+			root.get_node("Salvamento").incrementar("abates", 60)
+		"foco_lista":
+			var hud = current_scene.get_node("Interface/HUD")
+			if hud._lista == null:
+				return
+			var linhas = hud._lista._linhas
+			(linhas.get_child(min(p[1], linhas.get_child_count() - 1)) as Control).grab_focus()

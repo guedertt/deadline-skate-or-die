@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"girador"
+nome = "Girador"
+descricao = "Acerte 400 manobras."
+estatistica = "manobras"
+meta = 400.0
+icone = "arrow_clockwise"
+recompensas = PackedStringArray("manobra:ollie_360", "manobra:shove_it_360", "manobra:hardflip")
+ordem = 14

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoria" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fusao_nuvem_quimica"
+nome = "Nuvem Química"
+descricao = "FUSÃO de Spray Tóxico + Latas-Bomba: as latas explodem em nuvens tóxicas e o spray fica enorme."
+categoria = 4
+raridade = 3
+nivel_maximo = 1
+efeitos = {}
+habilidade = "nuvem_quimica"
+icone = "extra_gota"
+peso = 1.0
+evolucao_de = PackedStringArray("poder_spray_toxico", "poder_latas_bomba")

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DadosDoGolpe" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/dados_do_golpe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"chute"
+nome = "Chute Frontal"
+descricao = "Chute que empurra o zumbi para longe."
+sequencia = PackedStringArray("K")
+dano = 1.5
+alcance = 2.6
+em_area = false
+repulsao = 9.0
+lancamento = 0.0
+atordoamento = 0.0
+impulso = 1.5
+duracao = 0.45
+momento_impacto = 0.45
+clipe = &""
+velocidade_clipe = 1.0
+pose = "chute"
+com_shape = false
+classe = 2
+pontos = 80
+inicial = false

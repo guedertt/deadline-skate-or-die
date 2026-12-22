@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sem_chefe_sem_patrao"
+nome = "Sem Chefe, Sem Patrão"
+descricao = "Derrote 5 chefes com a Marrom. Libera o Shape Hardcore Dourado."
+estatistica = "chefes_marrom"
+meta = 5.0
+icone = "crown_b"
+recompensas = PackedStringArray("peca:deck_hardcore_ouro")
+ordem = 45

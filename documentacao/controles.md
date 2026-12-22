@@ -1,0 +1,164 @@
+# Controles
+
+Todas as teclas podem ser redefinidas em **Configurações → Controles** (clique na ação e pressione a
+nova tecla; ESC cancela; "Restaurar padrão" volta ao mapeamento original). Os ícones de tecla
+mostrados no HUD, no tutorial e na lista de golpes acompanham a redefinição.
+
+## Teclado e mouse
+
+| Ação | Tecla padrão | No skate | A pé |
+|---|---|---|---|
+| Mover | **W A S D** | Direção relativa à câmera: o skate curva até ela (limitado pelos trucks) e rema; apontar para trás freia | Anda nas 4 direções |
+| Pular / Ollie | **Espaço** | Ollie (também sai do grind) | Pulo |
+| Acelerar / Correr | **Shift** | Remada forte | Correr |
+| Frear / Derrapar / Rolar | **Ctrl** | Freio; em alta velocidade com curva = derrapagem (powerslide) | **Rolamento**: esquiva rápida na direção do movimento, invencível por um instante (recarga curta) |
+| Interagir | **E** | Caixas, muros de grafite, máquina de refri, cofre, esconderijo, sobrevivente, Sucateiro | idem |
+| Subir / descer do skate | **Q** | Desce e anda a pé | Sobe no skate |
+| Botão de Flip / SOCO | **J** ou **clique esquerdo** | Finaliza manobras de flip | Soco |
+| Botão de Giro / CHUTE | **K** ou **clique direito** | Finaliza manobras de giro (shove-it, 180, 360) | Chute |
+| Botão de Grind / SHAPE | **L** ou **F** | Grind perto de corrimão/borda; manual no chão | Golpe com o skate |
+| Direções de manobra e de golpe | **W A S D** ou **setas** | ↑ ↓ ← → nas sequências | idem |
+| Câmera | **Mouse** | Órbita livre; a câmera volta para trás do skate sozinha (opção) | idem |
+| Lista de golpes | **TAB** | Abre/fecha a lista de manobras e golpes (o que está liberado e como liberar o resto) | idem |
+| Pausar | **ESC** | Menu de pausa (libera o mouse) | idem |
+| Escolher melhoria | **1 2 3 4** ou clique | Na tela de subida de nível | — |
+| Pular o tutorial | **Backspace** | Durante o tutorial | idem |
+
+## Controle (gamepad, layout Xbox)
+
+| Ação | Botão |
+|---|---|
+| Mover / direções de manobra | Analógico esquerdo ou direcional |
+| Câmera | Analógico direito |
+| Ollie / pulo | A |
+| Flip / Soco | X |
+| Giro / Chute | B |
+| Grind, manual / Shape | Y |
+| Acelerar | RT |
+| Frear / derrapar (a pé: rolamento) | LT |
+| Interagir | LB |
+| Subir/descer do skate | R3 (clicar o analógico direito) |
+| Pausar | Start |
+| Pular o tutorial | Back / View |
+
+Na **Garagem**, arraste com o mouse (ou use o analógico direito) para girar a peça e use a roda do
+mouse (ou os gatilhos) para aproximar.
+
+## Menus e mapa da cidade
+
+- **Loja (menu principal)**: setas/analógico ou mouse nos botões; passar o mouse ou clicar num objeto
+  da loja (porta, parede de shapes, cortiça, balcão, caderno, TV, neon) faz o mesmo que o botão.
+- **Seleção de skatista**: **← →** (ou o mouse nas etiquetas) troca o skatista em foco; arraste o
+  mouse para girar; **DROPAR!** começa a corrida.
+- **Mapa da cidade**: **W A S D**, setas ou analógico andam até a parada vizinha naquela direção;
+  **Espaço / Enter / A** entra na parada; **ESC / Start** salva e volta ao menu. Paradas com **?**
+  ainda estão escondidas (a ficha da parada dá a pista da saída secreta).
+
+## Como fazer manobras (no skate)
+
+1. **Digite a sequência de direções** (até ~1 s entre cada toque) e **finalize com o botão** da manobra.
+   Exemplo: **← + J** = Kickflip; **↓ ↓ ← J** = 360 Flip.
+2. **No chão** a manobra aérea já sai com ollie automático. **No ar** (depois de um ollie ou de uma
+   rampa) você pode emendar outras manobras.
+3. A manobra precisa **terminar antes de você tocar o chão**: aterrissar no meio dela = queda (o combo é perdido).
+4. **Grind:** perto de um corrimão, borda ou coping, pressione **Grind** (no ar ou rolando). Com o
+   **grind automático** (ligado por padrão em Configurações → Jogo) basta **cair em cima** do corrimão
+   alinhado com ele. Uma faixa brilhante marca o corrimão mais próximo e fica amarela, com o ícone da
+   tecla, quando dá para encaixar. Mantenha o ponteiro dentro da **zona verde** com **A/D** (medidor
+   acima da cabeça). Corrimão **enferrujado** trava: martele o **Grind** para não parar. Corrimão
+   **torto**: a zona verde passeia de um lado para o outro. **Espaço** sai do grind com ollie.
+5. **Manual:** no chão, com velocidade, pressione **Grind** (↑ + Grind = Nose Manual). Equilibre com **W/S**.
+6. A sequência que você está digitando aparece na parte de baixo da tela.
+
+### Lista de manobras
+
+Sequência: ↑ ↓ ← → = direções; **F** = Flip, **G** = Giro, **R** = Grind, **P** = Pulo.
+Você começa só com o **Ollie** e o **50-50**; as outras são liberadas por **conquistas** (permanentes,
+valem para todos os personagens).
+
+| Classe | Manobra | Sequência | Tipo | Como liberar |
+|---|---|---|---|---|
+| 1 · Fácil | Boneless | F | aérea | **Na Manha** (acerte 25 manobras) |
+| 1 · Fácil | Manual | R | chão | **Na Manha** (acerte 25 manobras) |
+| 1 · Fácil | Nose Manual | ↑ R | chão | **Trilheiro** (faça 10 grinds em corrimãos e bordas) |
+| 1 · Fácil | Ollie | P | pulo | desde o início |
+| 1 · Fácil | Shove-it | G | aérea | **Primeiro Sangue** (abata 50 zumbis) |
+| 2 · Média | 180 Ollie | ← G | aérea | **Combo de Cinco** (faça um combo de 5 manobras) |
+| 2 · Média | 50-50 Grind | R | grind | desde o início |
+| 2 · Média | Frontside Shove-it | → G | aérea | **Combo de Cinco** (faça um combo de 5 manobras) |
+| 2 · Média | Heelflip | → F | aérea | **Abatedor** (abata 150 zumbis) |
+| 2 · Média | Impossible | ↑ F | aérea | **Manobreira** (acerte 150 manobras) |
+| 2 · Média | Kickflip | ← F | aérea | **Primeiro Sangue** (abata 50 zumbis) |
+| 2 · Média | Pop Shove-it | ↓ G | aérea | **Abatedor** (abata 150 zumbis) |
+| 3 · Difícil | 360 Ollie | ← ← G | aérea | **Girador** (acerte 400 manobras) |
+| 3 · Difícil | 360 Shove-it | ↓ ↓ G | aérea | **Girador** (acerte 400 manobras) |
+| 3 · Difícil | Boardslide | → R | grind | **Trilheiro** (faça 10 grinds em corrimãos e bordas) |
+| 3 · Difícil | Hardflip | ↑ ↓ F | aérea | **Girador** (acerte 400 manobras) |
+| 3 · Difícil | Heelflip Duplo | → → F | aérea | **Combo de Dez** (faça um combo de 10 manobras) |
+| 3 · Difícil | Kickflip Duplo | ← ← F | aérea | **Combo de Dez** (faça um combo de 10 manobras) |
+| 3 · Difícil | Nosegrind | ↑ R | grind | **Rei do Corrimão** (faça 50 grinds) |
+| 3 · Difícil | Varial Heelflip | ↓ → F | aérea | **Açougue Ambulante** (abata 400 zumbis) |
+| 3 · Difícil | Varial Kickflip | ↓ ← F | aérea | **Açougue Ambulante** (abata 400 zumbis) |
+| 4 · Especialista | 360 Flip | ↓ ↓ ← F | aérea | **Caçador de Minichefes** (derrote 3 minichefes) |
+| 4 · Especialista | Bigspin Flip | ← ↓ ← F | aérea | **Caçador de Chefes** (derrote um chefe de fase) |
+| 4 · Especialista | Inward Heelflip | ↑ ↓ → F | aérea | **Combo de Vinte** (faça um combo de 20 manobras) |
+| 4 · Especialista | Laser Flip | ↓ ↓ → F | aérea | **Caçador de Minichefes** (derrote 3 minichefes) |
+| 4 · Especialista | Smith Grind | ↓ ← R | grind | **Rei do Corrimão** (faça 50 grinds) |
+| 5 · Lendária | 900 do Apocalipse | ← → ← → G | aérea | **Lenda do Apocalipse** (vença o último parque) |
+| 5 · Lendária | Bode Flip | ↑ ↓ ← → F | aérea | **Sobrevivente** (conclua 5 fases) |
+| 5 · Lendária | Darkslide | ↑ ↓ ↑ R | grind | **Especialista** (dispare 5 combos especiais) |
+| 5 · Lendária | Ghetto Bird | ↑ ↑ ↓ ↓ F | aérea | **Combo de Vinte** (faça um combo de 20 manobras) |
+| 4 · Especialista | Rata Flip | → ← F | aérea | **exclusiva da Rata** |
+| 4 · Especialista | Entrega 540 | → → G | aérea | **exclusiva do Corre** |
+| 5 · Lendária | Kickflip Triplo | ← ← ← ← F | aérea | **Exterminador** (abata 1.500 zumbis) |
+
+## Luta a pé
+
+Desça do skate (**Q**) e lute: **J = SOCO**, **K = CHUTE**, **L = SHAPE** (o skate vira arma). Como num
+jogo de luta, os comandos entram num buffer com tempo: o golpe liberado de **sequência mais longa** que
+bate com o fim do que você digitou é o que sai. Apertar durante um golpe **enfileira** o próximo, que
+entra na janela de cancelamento (ex.: SOCO SOCO CHUTE). Cada acerto soma no contador de **HITS**.
+Você começa só com o **Soco**.
+
+| Golpe | Comando | Como liberar |
+|---|---|---|
+| Chute Frontal | K | **Chute de Rua** (acerte 60 golpes a pé) |
+| Shape na Cara | L | **Rasteira** (acerte 150 golpes a pé) |
+| Soco | J | desde o início |
+| Direto | J J | **Mão Pesada** (acerte 20 golpes a pé) |
+| Rasteira | ↓ K | **Rasteira** (acerte 150 golpes a pé) |
+| Chute Giratório | ← → K | **Brigona** (abata 100 zumbis lutando a pé) |
+| Gancho | ↓ ↑ J | **Brigão** (abata 20 zumbis lutando a pé) |
+| Ombrada | ↑ ↑ J | **Voadora** (abata 50 zumbis lutando a pé) |
+| Sequência da Quebrada | J J K | **Na Sequência** (acerte 8 golpes a pé seguidos sem parar) |
+| Terremoto de Shape | ↓ ↓ L | **Terremoto** (abata 250 zumbis lutando a pé) |
+| Voadora | ↑ ↑ K | **Voadora** (abata 50 zumbis lutando a pé) |
+| Chifrada | → → J | **exclusivo do Bode** |
+| Mosh | ↑ ↓ K | **exclusivo da Marrom** |
+| Tijolada | ↓ ↓ J | **exclusivo do Tijolo** |
+
+Para fugir de cuspida ou investida, **Ctrl** a pé é o **rolamento** (esquiva invencível).
+
+## Combos especiais
+
+Certas sequências de manobras seguidas no mesmo combo disparam um efeito extra:
+
+| Combo | Como | Efeito |
+|---|---|---|
+| Fogo Cruzado | Kickflip → Heelflip | Fogo no chão |
+| Linha de Rua | Ollie → Kickflip → 50-50 | Nuvem tóxica |
+| Trindade do Asfalto | Kickflip → Heelflip → 360 Flip | Explosão |
+| Furacão Podre | 360 Shove-it → 360 Ollie | Redemoinho |
+| Rei do Corrimão | 50-50 → Boardslide | Raios |
+| Fúria Punk | Varial Kickflip → Varial Heelflip → Laser Flip | Raios |
+| Sexta-Feira 13 | 13 manobras no mesmo combo | Explosão |
+| Bode Expiatório | Manual → Bode Flip | Fogo |
+
+## Dicas
+
+- O **combo** só fecha (e soma pontos) quando a janela de tempo acaba. **Levar dano ou cair** perde o combo.
+- Repetir a mesma manobra rende **cada vez menos** dano; variar compensa.
+- Encadear uma manobra **depois de outra difícil** aumenta o dano (bônus de transição).
+- Atropelar zumbis em alta velocidade também causa dano.
+- No skate você é rápido; a pé, você é forte. Use bowls e rampas para ganhar altura e mandar manobras maiores.
+- Fique dentro do bairro: a **linha vermelha** marca a avenida isolada. Passou dela, volte em 5 s ou a viatura te atropela.

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"teimoso_que_nem_bode"
+nome = "Teimoso que Nem Bode"
+descricao = "Se segure 40 vezes com a Teimosia do Bode. Libera o Shape Chifrudo Dourado."
+estatistica = "teimosias_bode"
+meta = 40.0
+icone = "crown_b"
+recompensas = PackedStringArray("peca:deck_chifrudo_ouro")
+ordem = 41

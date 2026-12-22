@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosDoInimigo" format=3]
+
+[ext_resource type="Script" path="res://scripts/inimigos/dados_do_inimigo.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"comum"
+nome = "Zumbi Comum"
+comportamento = 0
+vida = 24.0
+velocidade = 2.3
+dano = 8.0
+alcance_ataque = 1.5
+tempo_preparo = 0.5
+intervalo_ataque = 1.3
+xp = 1
+chance_latinha = 0.05
+pontos = 50
+escala = 1.0
+raio_colisao = 0.4
+cor_pele = Color(0.42, 0.52, 0.36, 1.0)
+cor_roupa = Color(0.32, 0.3, 0.4, 1.0)
+cor_detalhe = Color(0.55, 0.12, 0.1, 1.0)
+descricao = "Lento e fraco, mas nunca está sozinho. Vem em bandos."

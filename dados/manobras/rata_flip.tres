@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DadosDaManobra" format=3]
+
+[ext_resource type="Script" path="res://scripts/manobras/dados_da_manobra.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rata_flip"
+nome = "Rata Flip"
+descricao = "Exclusiva da Rata: duplo flip com meio giro do shape, limpo e certeiro. Família FLIP."
+classe = 4
+tipo = 1
+sequencia = PackedStringArray("D", "E", "F")
+janela_entrada = 0.42
+tempo_maximo = 1.4
+duracao = 0.6
+pontos = 1000
+multiplicador_dano = 1.2
+rotacao_prancha = Vector3(720.0, 180.0, 0.0)
+rotacao_corpo = 0.0
+pose = ""
+som = "manobra"
+desbloqueada_inicialmente = false
+personagem = &"rata"

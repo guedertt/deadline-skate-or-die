@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoria" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"ima_de_geladeira"
+nome = "Ímã de Geladeira"
+descricao = "Atrai experiência e latinhas de mais longe."
+categoria = 3
+raridade = 1
+nivel_maximo = 5
+efeitos = {"raio_coleta": 0.3}
+habilidade = ""
+icone = "⊃"
+peso = 1.0

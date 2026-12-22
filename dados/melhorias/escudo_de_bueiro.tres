@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoria" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"escudo_de_bueiro"
+nome = "Escudo de Bueiro"
+descricao = "Uma tampa de bueiro presa nas costas bloqueia golpes periodicamente."
+categoria = 2
+raridade = 2
+nivel_maximo = 4
+efeitos = {}
+habilidade = "escudo"
+icone = "⛨"
+peso = 0.7

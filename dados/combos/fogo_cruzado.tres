@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosDoComboEspecial" format=3]
+
+[ext_resource type="Script" path="res://scripts/manobras/dados_do_combo_especial.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fogo_cruzado"
+nome = "Fogo Cruzado"
+descricao = "Kickflip seguido de heelflip incendeia o asfalto."
+sequencia = PackedStringArray("kickflip", "heelflip")
+contagem_minima = 0
+multiplicador_dano = 1.6
+bonus_pontos = 500
+raio_extra = 1.5
+cor = Color(1.0, 0.5, 0.1, 1.0)
+efeito = "fogo"

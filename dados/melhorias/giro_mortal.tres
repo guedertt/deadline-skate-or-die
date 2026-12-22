@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoria" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"giro_mortal"
+nome = "Giro Mortal"
+descricao = "Manobras com giro de 360° ou mais criam um anel de lâminas giratórias."
+categoria = 4
+raridade = 3
+nivel_maximo = 5
+efeitos = {}
+habilidade = "giro_mortal"
+icone = "✺"
+peso = 0.6

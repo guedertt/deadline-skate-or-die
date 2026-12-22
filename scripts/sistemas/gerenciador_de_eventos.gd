@@ -1,0 +1,73 @@
+extends Node
+## Barramento global de eventos (Autoload "Eventos").
+## Os sistemas emitem sinais aqui e a interface/áudio/pontuação reagem, sem que um precise
+## conhecer o outro diretamente. Isso evita dependências circulares entre scripts.
+
+# --- Manobras e combos -------------------------------------------------------------
+signal sequencia_digitada(tokens: PackedStringArray)
+signal manobra_iniciada(manobra: DadosDaManobra)
+signal manobra_executada(manobra: DadosDaManobra, dano: float, pontos: int, critico: bool)
+signal manobra_falhou(motivo: String)
+signal combo_atualizado(contagem: int, multiplicador: float, nomes: PackedStringArray, pontos: int)
+signal combo_tempo(restante: float, total: float, pausado: bool)
+signal combo_finalizado(contagem: int, pontos: int, interrompido: bool)
+signal combo_especial(combo: DadosDoComboEspecial)
+## Combo fechado com sucesso: `ganho` é o que de fato entrou na pontuação (com o Multiplicador de Rua).
+signal combo_pontuado(contagem: int, ganho: int)
+## Nova "manobra da vez" pichada pela cidade (null = acabou o tempo dela).
+signal manobra_da_vez(manobra: DadosDaManobra, duracao: float)
+signal equilibrio_alterado(valor: float, ativo: bool, tipo: String)
+## Detalhes do medidor no corrimão (zona verde, desequilíbrio, embalo do enferrujado, tipo).
+signal medidor_de_grind(centro: float, largura: float, desequilibrio: float, embalo: float, tipo: int)
+
+# --- Combate --------------------------------------------------------------------------
+signal dano_causado(posicao: Vector3, valor: float, critico: bool, cor: Color)
+signal inimigo_morto(posicao: Vector3, dados: DadosDoInimigo, elite: bool)
+signal jogador_ferido(dano: float)
+signal vida_alterada(atual: float, maxima: float)
+signal jogador_morreu
+signal jogador_reviveu
+signal escudo_alterado(pronto: bool)
+signal modo_alterado(no_skate: bool)
+
+# --- Progressão ------------------------------------------------------------------------
+signal xp_alterada(atual: float, necessaria: float, nivel: int)
+signal subiu_de_nivel(nivel: int)
+signal melhoria_escolhida(melhoria: DadosDaMelhoria, nivel: int)
+signal pontuacao_alterada(pontos: int, multiplicador: float)
+signal latinhas_alterados(quantidade: int)
+signal abates_alterados(quantidade: int)
+signal item_coletado(tipo: String, valor: float)
+
+# --- Fase, chefes e sufoco ----------------------------------------------------------
+signal fase_iniciada(dados: DadosDaFase)
+signal horda_iniciada
+## Chefe final derrotado: começa o sufoco (duração em segundos até o amanhecer).
+signal sufoco_iniciado(duracao: float)
+## O jogador aguentou o sufoco inteiro.
+signal amanheceu
+signal chefe_surgiu(chefe: Node, dados: DadosDoChefe)
+signal chefe_vida_alterada(atual: float, maxima: float)
+signal chefe_derrotado(dados: DadosDoChefe)
+signal fase_concluida(resultado: Dictionary)
+signal corrida_encerrada(resultado: Dictionary)
+
+# --- Apresentação -------------------------------------------------------------------
+signal tremer_camera(intensidade: float)
+signal mensagem(texto: String, cor: Color, duracao: float)
+## Tutorial: passo atual (título, explicação e ações/teclas), passo concluído e fim (pulado ou não).
+signal tutorial_passo(indice: int, total: int, titulo: String, texto: String, acoes: PackedStringArray)
+signal tutorial_passo_concluido(indice: int)
+signal tutorial_encerrado(pulado: bool)
+signal interacao_disponivel(texto: String)
+## Gap nomeado concluído (primeira = primeira vez nesta fase).
+signal gap_concluido(nome: String, primeira: bool)
+## Sobrevivente salvo / perdido.
+signal sobrevivente_resolvido(salvo: bool)
+## Jogador fora da área do bairro (avenida isolada): `restante` = segundos até a viatura vir.
+signal area_proibida(ativo: bool, restante: float)
+signal pausa_alterada(pausado: bool)
+
+# --- Luta a pé e conquistas ---
+signal golpe_executado(golpe: DadosDoGolpe, acertos: int, sequencia: int)
+signal conquista_obtida(conquista: DadosDaConquista)

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rodas_duras"
+nome = "Rodas Duras 99A"
+descricao = "Muito rápidas, mas escorregam nas curvas."
+tipo = "rodas"
+preco = 160
+estrelas_necessarias = 1
+atributos = {"velocidade_maxima": 0.1, "aderencia": -0.1}
+cor_primaria = Color(0.95, 0.95, 0.95, 1.0)
+cor_secundaria = Color(0.5, 0.5, 0.5, 1.0)
+estampa = "lisa"
+formato = ""
+brilho = false
+inicial = false

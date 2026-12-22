@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoria" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fusao_matilha_fantasma"
+nome = "Matilha Fantasma"
+descricao = "FUSÃO de Cachorro Punk + Clone Fantasma: três cães fantasmas mordem mais forte."
+categoria = 4
+raridade = 3
+nivel_maximo = 1
+efeitos = {}
+habilidade = "matilha_fantasma"
+icone = "pawns"
+peso = 1.0
+evolucao_de = PackedStringArray("poder_cachorro_punk", "poder_clone_fantasma")

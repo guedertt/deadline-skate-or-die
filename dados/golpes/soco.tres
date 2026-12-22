@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DadosDoGolpe" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/dados_do_golpe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"soco"
+nome = "Soco"
+descricao = "Jab rápido. O básico de quem desceu do skate."
+sequencia = PackedStringArray("S")
+dano = 1.0
+alcance = 2.4
+em_area = false
+repulsao = 4.0
+lancamento = 0.0
+atordoamento = 0.0
+impulso = 0.0
+duracao = 0.32
+momento_impacto = 0.35
+clipe = &"soco_jab"
+velocidade_clipe = 1.9
+pose = ""
+com_shape = false
+classe = 1
+pontos = 40
+inicial = true

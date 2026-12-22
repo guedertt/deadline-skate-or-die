@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cacador_de_chefes"
+nome = "Caçador de Chefes"
+descricao = "Derrote um chefe de fase. Libera o Tijolo."
+estatistica = "chefes"
+meta = 1.0
+icone = "crown_a"
+recompensas = PackedStringArray("personagem:tijolo", "manobra:bigspin_flip")
+ordem = 17

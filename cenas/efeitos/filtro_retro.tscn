@@ -1,0 +1,26 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://recursos/shaders/filtro_retro.gdshader" id="1"]
+
+[ext_resource type="Script" path="res://scripts/visual/filtro_retro.gd" id="2"]
+
+[sub_resource type="ShaderMaterial" id="material_filtro"]
+shader = ExtResource("1")
+shader_parameter/tamanho_pixel = 2.0
+shader_parameter/niveis_cor = 28.0
+shader_parameter/vinheta = 0.35
+shader_parameter/aberracao = 0.6
+
+[node name="FiltroRetro" type="CanvasLayer"]
+script = ExtResource("2")
+layer = -1
+
+[node name="Tela" type="ColorRect" parent="."]
+material = SubResource("material_filtro")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

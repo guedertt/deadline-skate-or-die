@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoria" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"poder_chuva_de_tijolos"
+nome = "Chuva de Tijolos"
+descricao = "Exclusivo do Tijolo: tijolos caem do céu na cabeça dos zumbis por perto."
+categoria = 4
+raridade = 2
+nivel_maximo = 5
+efeitos = {}
+habilidade = "chuva_de_tijolos"
+icone = "structure_wall"
+peso = 1.0
+personagem = &"tijolo"

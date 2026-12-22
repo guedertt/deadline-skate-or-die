@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"combo_20"
+nome = "Combo de Vinte"
+descricao = "Faça um combo de 20 manobras."
+estatistica = "melhor_combo"
+meta = 20.0
+icone = "tokens_stack"
+recompensas = PackedStringArray("manobra:inward_heelflip", "manobra:ghetto_bird")
+ordem = 20

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoria" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"pancada_brutal"
+nome = "Pancada Brutal"
+descricao = "Acertos críticos arrebentam muito mais."
+categoria = 1
+raridade = 2
+nivel_maximo = 5
+efeitos = {"mult_critico": 0.3}
+habilidade = ""
+icone = "✸"
+peso = 0.8

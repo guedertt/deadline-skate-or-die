@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoria" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rodas_eletricas"
+nome = "Rodas Elétricas"
+descricao = "Cada manobra solta raios que saltam para zumbis próximos."
+categoria = 4
+raridade = 3
+nivel_maximo = 5
+efeitos = {}
+habilidade = "impacto_eletrico"
+icone = "ϟ"
+peso = 0.6

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"motoboy_do_apocalipse"
+nome = "Motoboy do Apocalipse"
+descricao = "Conclua 10 fases com o Corre. Libera o Shape da Entrega Dourado."
+estatistica = "fases_concluidas_corre"
+meta = 10.0
+icone = "crown_b"
+recompensas = PackedStringArray("peca:deck_entrega_ouro")
+ordem = 43

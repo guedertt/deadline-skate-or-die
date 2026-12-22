@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoria" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"poder_corrimao_eletrico"
+nome = "Corrimão Elétrico"
+descricao = "Gambiarra na fiação: no grind, raios pulam do trilho para os zumbis em volta."
+categoria = 4
+raridade = 2
+nivel_maximo = 5
+efeitos = {}
+habilidade = "corrimao_eletrico"
+icone = "extra_raio"
+peso = 0.9
+fases = PackedInt32Array(2, 3, 4)
+fases_destaque = PackedInt32Array(3)

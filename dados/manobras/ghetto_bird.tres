@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosDaManobra" format=3]
+
+[ext_resource type="Script" path="res://scripts/manobras/dados_da_manobra.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"ghetto_bird"
+nome = "Ghetto Bird"
+descricao = "Hardflip com 180 de corpo. Manobra de rua pura."
+classe = 5
+tipo = 1
+sequencia = PackedStringArray("C", "C", "B", "B", "F")
+janela_entrada = 0.38
+tempo_maximo = 2.0
+duracao = 0.85
+pontos = 2200
+multiplicador_dano = 1.0
+rotacao_prancha = Vector3(360.0, 180.0, 180.0)
+rotacao_corpo = 180.0
+pose = ""
+som = "manobra"
+desbloqueada_inicialmente = false

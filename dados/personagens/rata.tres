@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DadosDoPersonagem" format=3]
+
+[ext_resource type="Script" path="res://scripts/jogador/dados_do_personagem.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rata"
+nome = "Rata"
+estilo = "a técnica"
+inicial = false
+preco = 900
+conquista = &"manobreira"
+descricao = "Pequena, rápida e técnica. Aguenta pouco, mas ninguém a alcança e as manobras saem limpas."
+atributos = {"velocidade_maxima": 0.12, "manuseio": 0.1, "vida_maxima": -20.0}
+cor_destaque = Color(0.3, 0.9, 0.8, 1.0)
+animacao_parado = &"parado_conversando"
+animacao_andar = &"andar"
+animacao_correr = &"correr"
+animacao_comemorar = &"danca"
+ajuste_postura = {"perna_e": Vector3(-8.0, 0.0, 0.0), "perna_d": Vector3(-8.0, 0.0, 0.0), "canela_e": Vector3(10.0, 0.0, 0.0), "canela_d": Vector3(10.0, 0.0, 0.0)}
+aparencia = {"corpo": "feminino", "cabelo": "Hair_Buns", "cor_cabelo": Color(0.9, 0.25, 0.45, 1.0), "pele": Color(0.62, 0.42, 0.3, 1.0), "camisa": Color(0.45, 0.22, 0.5, 1.0), "tipo_manga": 2, "estampa_camisa": 1, "detalhe": Color(0.3, 0.9, 0.8, 1.0), "detalhe2": Color(0.1, 0.1, 0.12, 1.0), "calca": Color(0.1, 0.1, 0.12, 1.0), "tipo_calca": 3, "meias": true, "tenis": Color(0.15, 0.15, 0.15, 1.0), "acessorios": PackedStringArray("bone_tras", "joelheira_e", "joelheira_d"), "escala": 0.95}
+passiva = &"variedade"
+nome_passiva = "Variedade"
+descricao_passiva = "Cada manobra DIFERENTE no combo vale +6% de pontos e dano (até +60%). Repetir não soma."
+exclusivo = &"rata_flip"
+poder = &"poder_ratazanas"

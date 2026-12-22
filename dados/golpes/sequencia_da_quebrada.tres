@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DadosDoGolpe" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/dados_do_golpe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sequencia_da_quebrada"
+nome = "Sequência da Quebrada"
+descricao = "SOCO SOCO CHUTE: jab, direto e um giratório de finalização."
+sequencia = PackedStringArray("S", "S", "K")
+dano = 3.6
+alcance = 3.0
+em_area = false
+repulsao = 16.0
+lancamento = 2.0
+atordoamento = 0.6
+impulso = 2.0
+duracao = 0.7
+momento_impacto = 0.5
+clipe = &""
+velocidade_clipe = 1.0
+pose = "giratorio"
+com_shape = false
+classe = 4
+pontos = 500
+inicial = false

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DadosDoChefe" format=3]
+
+[ext_resource type="Script" path="res://scripts/chefes/dados_do_chefe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mae_do_metro"
+modelo = "mae_do_metro"
+nome = "Mãe do Metrô"
+titulo = "Chefe do Subterrâneo"
+eh_mini = false
+vida = 10500.0
+velocidade = 3.0
+dano_contato = 18.0
+dano_ataques = 30.0
+escala = 3.3
+raio_colisao = 1.7
+ataques = PackedStringArray("vomito_em_leque", "emergir", "invocar")
+ataques_fase2 = PackedStringArray("chuva_de_destrocos", "poca_toxica")
+intervalo_entre_ataques = 2.0
+invocacao = &"corredor"
+xp = 130
+latinhas = 90
+pontos = 12000
+cor_principal = Color(0.35, 0.25, 0.3, 1.0)
+cor_secundaria = Color(0.2, 0.18, 0.2, 1.0)
+cor_detalhe = Color(0.95, 0.25, 0.2, 1.0)
+descricao = "Uma coisa de muitas pernas que vive nos túneis. Ela pariu metade da horda."

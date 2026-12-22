@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DadosDoGolpe" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/dados_do_golpe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"direto"
+nome = "Direto"
+descricao = "Jab e direto encadeados: aperte SOCO duas vezes."
+sequencia = PackedStringArray("S", "S")
+dano = 1.4
+alcance = 2.5
+em_area = false
+repulsao = 6.0
+lancamento = 0.0
+atordoamento = 0.1
+impulso = 0.0
+duracao = 0.38
+momento_impacto = 0.4
+clipe = &"soco_direto"
+velocidade_clipe = 1.7
+pose = ""
+com_shape = false
+classe = 1
+pontos = 70
+inicial = false
