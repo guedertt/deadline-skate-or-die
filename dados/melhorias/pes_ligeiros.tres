@@ -14,4 +14,5 @@ efeitos = {"manuseio": 0.12}
 habilidade = ""
 icone = "⚡"
 peso = 0.9
+frase = "Pé rápido: cabe mais uma manobra antes do chão."
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "manobra_dobrada", "nome": "Manobra dobrada", "texto": "A cada 3 manobras, uma bate duas vezes."}, {"nivel": 5, "chave": "pe_quente", "nome": "Pé quente", "texto": "Concluir manobra te protege por 0,4 s (a cada 2,5 s)."}])

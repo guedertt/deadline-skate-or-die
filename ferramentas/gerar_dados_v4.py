@@ -13,7 +13,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gerar_dados import POSES, RAIZ, SN, Cor, V3, PI, escrever_tres, marcos  # noqa: E402
+from gerar_dados import POSES, RAIZ, SN, Cor, V3, PI, escrever_tres, frase, marcos  # noqa: E402
 
 SCRIPT_MELHORIA = "res://scripts/progressao/dados_da_melhoria.gd"
 SCRIPT_MANOBRA = "res://scripts/manobras/dados_da_manobra.gd"
@@ -84,18 +84,20 @@ def gerar_poderes():
             "id": SN("poder_" + hab), "nome": nome, "descricao": desc, "categoria": HABILIDADE,
             "raridade": rar, "nivel_maximo": 5, "efeitos": {}, "habilidade": hab, "icone": icone,
             "peso": float(peso), "fases": PI(fases), "fases_destaque": PI(destaque), "marcos": marcos("poder_" + hab),
+            "frase": frase("poder_" + hab),
         })
     for hab, nome, personagem, icone, desc in EXCLUSIVOS:
         escrever_tres("dados/melhorias/poder_%s.tres" % hab, "DadosDaMelhoria", SCRIPT_MELHORIA, {
             "id": SN("poder_" + hab), "nome": nome, "descricao": desc, "categoria": HABILIDADE,
             "raridade": 2, "nivel_maximo": 5, "efeitos": {}, "habilidade": hab, "icone": icone,
             "peso": 1.0, "personagem": SN(personagem), "marcos": marcos("poder_" + hab),
+            "frase": frase("poder_" + hab),
         })
     for hab, nome, partes, icone, desc in FUSOES:
         escrever_tres("dados/melhorias/fusao_%s.tres" % hab, "DadosDaMelhoria", SCRIPT_MELHORIA, {
             "id": SN("fusao_" + hab), "nome": nome, "descricao": desc, "categoria": HABILIDADE,
             "raridade": 3, "nivel_maximo": 1, "efeitos": {}, "habilidade": hab, "icone": icone,
-            "peso": 1.0, "evolucao_de": partes,
+            "peso": 1.0, "evolucao_de": partes, "frase": frase("fusao_" + hab),
         })
 
 

@@ -80,6 +80,7 @@ func _conectar() -> void:
 	Eventos.equilibrio_alterado.connect(_ao_alterar_equilibrio)
 	Eventos.interacao_disponivel.connect(_ao_interacao)
 	Eventos.melhoria_escolhida.connect(_ao_escolher_melhoria)
+	Eventos.hud_coberto.connect(func(coberto: bool) -> void: visible = not coberto)
 	Eventos.golpe_executado.connect(_ao_golpe)
 	Eventos.conquista_obtida.connect(_ao_obter_conquista)
 	Eventos.area_proibida.connect(func(ativo: bool, _r: float): avisos.perigo_ocupado = ativo)

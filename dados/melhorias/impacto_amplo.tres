@@ -14,4 +14,5 @@ efeitos = {"raio_impacto_mult": 0.15}
 habilidade = ""
 icone = "◉"
 peso = 1.0
+frase = "A pancada da manobra chega em quem só estava olhando."
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "puxao_da_onda", "nome": "Puxão da onda", "texto": "A onda puxa os zumbis antes de empurrar."}, {"nivel": 5, "chave": "onda_que_fica", "nome": "Onda que fica", "texto": "Uma onda menor bate no mesmo lugar meio segundo depois."}])

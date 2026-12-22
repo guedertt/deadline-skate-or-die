@@ -27,6 +27,7 @@ func _ready() -> void:
 	Salvamento.gravacao_ativa = false
 	# As cutscenes de chefe pausam o jogo por alguns segundos: os testes medem tempo real.
 	ApresentacaoDeChefe.ativa = false
+	TelaDeMelhorias.instantanea = true
 	Salvamento.dados = Salvamento._dados_padrao()
 	print("\n===== DEADLINE: SKATE OR DIE — testes automatizados =====")
 	var inicio := Time.get_ticks_msec()

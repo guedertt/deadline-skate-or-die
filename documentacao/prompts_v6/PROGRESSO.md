@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapa 09 em andamento.
+Etapa 10 em andamento.
 
 ## Tarefas
 
@@ -77,10 +77,10 @@ Etapa 09 em andamento.
 - [x] 8. Relógio e Sufoco
 - [x] Testes e tabela depois
 
-### [ ] 09 — Cartas e mochila
-- [ ] A. Cartas em 3D
-- [ ] B. Mochila
-- [ ] Testes e capturas
+### [x] 09 — Cartas e mochila
+- [x] A. Cartas em 3D
+- [x] B. Mochila
+- [x] Testes e capturas
 
 ### [ ] 10 — Loja e seleção
 - [ ] A. Loja
@@ -171,6 +171,11 @@ Etapa 09 em andamento.
 - **08**: vida dos chefes ajustada pela régua (65 a 111 s na Quebrada, montagem média) e conferida com o robô (78 a 82 s em lutas de verdade). A revanche do Rei passou a 180 s.
 - **08**: na carta com marco, o texto do marco substitui a descrição comum, para caber.
 - **08**: o portão procura lugar aberto na borda da arena e chega mais perto do centro se não achar.
+- **09**: a frase da carta é um campo próprio (`frase`, ferramentas/frases_das_cartas.json); a descrição longa fica na mochila.
+- **09**: o ícone da carta continua em pixel art (o objeto 3D aparece na mochila); peça que no corpo é só adereço ganha objeto próprio na mochila.
+- **09**: 46 lugares fixos na mochila: cabe tudo o que um skatista pode ter, não só 25.
+- **09**: a dica de fusão cita as duas metades quando nenhuma está no máximo.
+- **09**: testes pulam a animação das cartas (`TelaDeMelhorias.instantanea`); o cenário `_cartas_de_verdade` testa com ela.
 
 ## Travado
 
@@ -186,3 +191,4 @@ Etapa 09 em andamento.
 | 06 | 125 | 8449 | 0 | 50 s | 3,7 / 3,0 ms |
 | 07 | 134 | 8769 | 0 | 78 s | 3,5 / 3,0 ms (Glub Park: 4,9 / 4,4 com 120 zumbis) |
 | 08 | 150 | 9653 | 0 | 83 s | 3,7 / 3,0 ms |
+| 09 | 158 | 31027 | 0 | 85 s | 3,4 / 3,3 ms |

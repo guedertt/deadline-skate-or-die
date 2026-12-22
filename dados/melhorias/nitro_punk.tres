@@ -14,4 +14,5 @@ efeitos = {}
 habilidade = "turbo"
 icone = "➤"
 peso = 0.7
+frase = "Combo de 4: turbo ligado e atropelo sem pedir licença."
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "escapamento", "nome": "Escapamento", "texto": "O turbo começa com uma explosão de 4 m."}, {"nivel": 4, "chave": "sem_freio", "nome": "Sem freio", "texto": "Cada abate no turbo dá mais 0,4 s dele."}])

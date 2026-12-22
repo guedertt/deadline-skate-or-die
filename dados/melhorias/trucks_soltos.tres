@@ -14,4 +14,5 @@ efeitos = {"curva": 0.12, "aderencia": 0.08, "frenagem": 0.2}
 habilidade = ""
 icone = "↻"
 peso = 1.0
+frase = "Parafuso frouxo: curva feito cobra e para na hora."
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "curva_cortante", "nome": "Curva cortante", "texto": "Curva fechada em velocidade corta em volta do skate."}, {"nivel": 5, "chave": "freada_seca", "nome": "Freada seca", "texto": "Frear forte solta uma onda que derruba a frente."}])

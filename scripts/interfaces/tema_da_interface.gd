@@ -587,3 +587,25 @@ static func fita(texto: String, tamanho: int = 16, cor_papel := Constantes.COR_P
 	r.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	p.add_child(r)
 	return p
+
+
+## Diminui a letra de um Label até o texto caber em `area` (com quebra por palavra; nenhuma palavra é
+## partida). Devolve falso se nem no `minimo` coube.
+static func caber(r: Label, area: Vector2, maximo: int, minimo: int, linhas := 9) -> bool:
+	var fonte := r.get_theme_font("font")
+	var maior_palavra := ""
+	for corpo in range(maximo, minimo - 1, -1):
+		var largura := 0.0
+		for palavra in r.text.split(" "):
+			var w := fonte.get_string_size(palavra, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x
+			if w > largura:
+				largura = w
+				maior_palavra = palavra
+		var total := fonte.get_multiline_string_size(r.text, HORIZONTAL_ALIGNMENT_CENTER, area.x, corpo, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND)
+		var quantas := roundi(total.y / fonte.get_height(corpo))
+		if largura <= area.x and quantas <= linhas and quantas * ceilf(fonte.get_height(corpo)) + (quantas - 1) * r.get_theme_constant("line_spacing") <= area.y:
+			r.add_theme_font_size_override("font_size", corpo)
+			return true
+	r.add_theme_font_size_override("font_size", minimo)
+	push_warning("Texto não coube: \"%s\" (%s)" % [r.text, maior_palavra])
+	return false

@@ -11,6 +11,8 @@ enum Categoria { MOVIMENTO, COMBATE, SOBREVIVENCIA, UTILIDADE, HABILIDADE }
 @export var nome: String = ""
 ## Use {nivel} e {proximo} para valores dinâmicos; a descrição dos efeitos é gerada automaticamente.
 @export_multiline var descricao: String = ""
+## A frase da carta: até 60 letras (ferramentas/frases_das_cartas.json). A descrição fica na mochila.
+@export var frase: String = ""
 @export var categoria: Categoria = Categoria.COMBATE
 @export_range(1, 3) var raridade: int = 1
 @export var nivel_maximo: int = 5

@@ -14,4 +14,5 @@ efeitos = {}
 habilidade = "onda_de_choque"
 icone = "◍"
 peso = 0.8
+frase = "Caiu de alto? O chão treme e quem está perto voa."
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "replica", "nome": "Réplica", "texto": "Uma segunda onda sai logo depois da primeira."}, {"nivel": 5, "chave": "cratera", "nome": "Cratera", "texto": "O pouso deixa o chão queimando por 2,5 s."}])

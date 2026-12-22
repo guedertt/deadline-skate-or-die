@@ -17,3 +17,4 @@ peso = 0.9
 fases = PackedInt32Array(2, 3, 4, 5)
 fases_destaque = PackedInt32Array(3, 4)
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "trilho_que_prende", "nome": "Trilho que prende", "texto": "Os raios deixam tonto por 0,8 s."}, {"nivel": 5, "chave": "curto_circuito", "nome": "Curto-circuito", "texto": "Sair do trilho explode em 4,5 m."}])
+frase = "Gambiarra no trilho: o grind dá choque em volta."

@@ -305,7 +305,8 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
 **Na corrida (roguelite)**
 - XP para o próximo nível: (6 + 4·n) × 1,07ⁿ. Cada nível dá +4% de dano e solta uma explosão que limpa os zumbis comuns. Toda
   melhoria tem um **marco** no nível 3 e outro no máximo, com efeito novo. Subir de nível pausa e oferece 3 cartas (4 com baú),
-  com raridade (comum, rara, épica) e fichas de efeito curtas.
+  com raridade pelo material (papelão, chapa roxa, tampa de bueiro com Glub, fusão soldada em chamas), números e uma frase curta.
+  Tudo o que foi pego fica na **mochila** (tecla I): objetos 3D na calçada, com ficha, próximo marco e dica de fusão.
 - **31 melhorias** em 5 categorias, todas com efeito real e uma **peça visual** no personagem ou no
   skate que cresce com o nível (capacete rachado, asinhas, serra circular no nariz do shape, fogo na
   rabeta, rodas elétricas...):
@@ -343,9 +344,9 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
   na superfície (topo esquerdo), relógio com a hora (FIM DE TARDE → NOITE → MADRUGADA — CHEFE! →
   SUFOCO), nível e XP, abates e latinhas, pontos e multiplicador no topo, painel de manobras e combo no
   centro, retrato 3D do skatista com rosto expressivo e barra de vida (baixo esquerdo) e rodapé com as
-  teclas ([TAB] LISTA DE GOLPES, [ESC] ABRIR MENU, [Q] SAIR DO SKATE).
+  teclas ([TAB] LISTA DE GOLPES, [I] MEUS ITENS, [ESC] MENU, [Q] SAIR DO SKATE).
 - **Pausa**: uma página de zine xerocada em cima de uma **mesa 3D PS1** (lata de spray, Glub Cola, VHS,
-  caneca, lápis, rolamentos, luminária), com relatório da corrida, as melhorias coladas como adesivos e
+  caneca, lápis, rolamentos, luminária), com relatório da corrida e
   uma dica do zine. Ações destrutivas pedem confirmação num **post-it 3D** que cai na mesa ("CERTEZA?").
 - **Lista de golpes** (TAB): uma **estante 3D com uma fita VHS por manobra, golpe e combo**; a escolhida vai para uma
   **filmadora de ombro**, que mostra o movimento ao vivo na telinha com as teclas acendendo na hora certa.

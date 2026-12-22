@@ -15,3 +15,4 @@ habilidade = "nuvem_quimica"
 icone = "extra_gota"
 peso = 1.0
 evolucao_de = PackedStringArray("poder_spray_toxico", "poder_latas_bomba")
+frase = "A lata explode em veneno e o fedor cresce."

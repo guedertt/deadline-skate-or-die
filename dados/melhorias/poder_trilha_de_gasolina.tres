@@ -17,3 +17,4 @@ peso = 0.9
 fases = PackedInt32Array(1, 2, 4, 5)
 fases_destaque = PackedInt32Array(2)
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "poca_larga", "nome": "Poça larga", "texto": "As poças ficam 50% maiores."}, {"nivel": 5, "chave": "gasolina_explosiva", "nome": "Gasolina explosiva", "texto": "A poça acesa explode antes de queimar."}])
+frase = "O tanque vaza por onde você passa. A manobra acende."

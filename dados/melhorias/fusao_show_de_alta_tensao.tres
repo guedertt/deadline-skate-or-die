@@ -15,3 +15,4 @@ habilidade = "show_de_alta_tensao"
 icone = "extra_raio"
 peso = 1.0
 evolucao_de = PackedStringArray("poder_boombox", "poder_corrimao_eletrico")
+frase = "Cada batida do grave solta raio em cadeia."

@@ -46,6 +46,7 @@ const CENA_PISTA_BONUS := "res://cenas/pistas/pista_bonus.tscn"
 var fase: DadosDaFase
 var pista: ConstrutorDeCenario
 var jogador: Jogador
+var mochila: TelaDaMochila
 ## Viatura do perímetro (só nas pistas com avenida isolada em volta).
 var patrulha: PatrulhaPolicial
 var tempo := 0.0
@@ -147,6 +148,10 @@ func _configurar_sistemas() -> void:
 	chefes.configurar(fase, jogador, recompensas, pontuacao, pista.ponto_arena if pista else Vector3.ZERO)
 	chefes.chefe_final_derrotado.connect(_ao_derrotar_chefe_final)
 	melhorias.escolha_solicitada.connect(tela_melhorias.abrir)
+	mochila = TelaDaMochila.new()
+	mochila.name = "TelaDaMochila"
+	mochila.jogador = jogador
+	$Interface.add_child(mochila)
 	var da_vez := ManobraDaVez.new()
 	da_vez.name = "ManobraDaVez"
 	da_vez.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -266,10 +271,18 @@ func _unhandled_input(evento: InputEvent) -> void:
 	if evento.is_action_pressed("pausar") and pode_pausar() and not get_tree().paused:
 		menu_pausa.abrir()
 		get_viewport().set_input_as_handled()
+	elif evento.is_action_pressed("mochila") and pode_abrir_mochila():
+		mochila.abrir()
+		get_viewport().set_input_as_handled()
 
 
 func pode_pausar() -> bool:
 	return not encerrada and not tela_melhorias.visible and jogador != null and jogador.pode_agir()
+
+
+## A mochila não abre durante cartas, cutscene, morte nem apresentação de chefe.
+func pode_abrir_mochila() -> bool:
+	return pode_pausar() and not get_tree().paused and not melhorias.aberta and _fila_de_apresentacoes.is_empty()
 
 
 func _atualizar_mouse() -> void:

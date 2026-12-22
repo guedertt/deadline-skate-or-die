@@ -17,3 +17,4 @@ peso = 1.0
 fases = PackedInt32Array(0, 1, 2, 3, 4, 5)
 fases_destaque = PackedInt32Array(0)
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "rojao_duplo", "nome": "Rojão duplo", "texto": "Mais um rojão por ollie."}, {"nivel": 5, "chave": "rojao_de_vara", "nome": "Rojão de vara", "texto": "A explosão solta 3 faíscas que caçam outros zumbis."}])
+frase = "Todo ollie solta um rojão que sabe o caminho."

@@ -14,4 +14,5 @@ efeitos = {"velocidade_maxima": 0.08}
 habilidade = ""
 icone = "»"
 peso = 1.0
+frase = "Óleo de motor queimado. O skate nem encosta no chão."
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "atropelo_pesado", "nome": "Atropelo pesado", "texto": "O atropelo bate em dobro e joga longe."}, {"nivel": 5, "chave": "cometa", "nome": "Cometa", "texto": "Acima de 11 m/s cada atropelo explode em 2,4 m."}])

@@ -17,3 +17,4 @@ peso = 1.0
 fases = PackedInt32Array(0, 1, 2, 3, 4, 5)
 fases_destaque = PackedInt32Array(2)
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "cadeado_pesado", "nome": "Cadeado pesado", "texto": "O cadeado joga os zumbis para cima."}, {"nivel": 5, "chave": "volta_larga", "nome": "Volta larga", "texto": "Uma segunda volta alcança 5,6 m."}])
+frase = "Chegou perto demais? Leva cadeado na testa."

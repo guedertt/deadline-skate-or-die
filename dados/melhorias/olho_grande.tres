@@ -14,4 +14,5 @@ efeitos = {"mult_latinhas": 0.15}
 habilidade = "olho_grande"
 icone = "⚙"
 peso = 0.9
+frase = "Mais latinha no chão, e todas com um golinho dentro."
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "latinha_arremessada", "nome": "Latinha arremessada", "texto": "Pegou latinha? Ela voa no zumbi mais perto."}, {"nivel": 5, "chave": "latinha_explosiva", "nome": "Latinha explosiva", "texto": "A latinha arremessada explode em 2,6 m."}])

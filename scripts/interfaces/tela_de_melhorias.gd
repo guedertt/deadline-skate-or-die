@@ -1,9 +1,9 @@
 class_name TelaDeMelhorias
 extends Control
-## Tela de escolha de melhoria (subir de nível ou baú). Pausa o jogo e mostra 3–4 cartas-adesivo
-## que entram voando: ícone grande num borrão de spray (cor da categoria), nome em pixo,
-## bolinhas de nível (atual → próximo) e os efeitos em FICHAS (ícone + número grande + palavra
-## curta) para ler de relance. Teclas 1–4, setas + Enter ou clique escolhem.
+## Tela de escolha de melhoria (subir de nível, baú, fita...). Pausa o jogo, esconde o HUD e deixa
+## cair 2 a 4 cartas (CartaDeMelhoria), da mais comum para a mais rara. Qualquer tecla completa a
+## entrada; depois de 0,2 s vale a escolha (teclas 1 a 4 pela posição, setas + Enter ou clique).
+## A escolhida é amassada e o ícone dela voa até o skatista; as outras quebram.
 
 ## Mesmas cores das molduras dos ícones em pixel art (ferramentas/gerar_icones_pixel.py).
 const CORES_CATEGORIA := [
@@ -40,17 +40,30 @@ const FICHA_DO_ATRIBUTO := {
 	"mult_latinhas": ["latinha", "LATINHAS"], "chance_drop_extra": ["suit_clubs", "SORTE"],
 	"segunda_chance": ["suit_hearts_broken", "VIDA EXTRA"], "rerrolagens": ["dice", "REROLAR"], "dano_a_pe": ["hand", "SOCO"],
 }
-const TAMANHO_CARTA := Vector2(270, 390)
+## Segundos entre o começo de uma carta e o da seguinte (quatro cartas entram em menos de 1 s).
+const PASSO_DA_ENTRADA := 0.13
+## Espera depois da entrada: ninguém escolhe sem querer.
+const ESPERA_PARA_ESCOLHER := 0.2
+const DURACAO_DA_ESCOLHA := 0.55
+const PROTECAO_NA_VOLTA := 0.5
+
+## Sem entrada nem saída animadas (testes que só querem a escolha feita).
+static var instantanea := false
 
 var _sistema: SistemaDeMelhorias
 var _cartas: HBoxContainer
 var _titulo: TituloPixo
 var _nivel: PanelContainer
 var _mais: PanelContainer
-var _subtitulo: HBoxContainer
+var _escuro: ColorRect
 var _botao_rerrolar: Button
 var _opcoes: Array = []
 var _pode_escolher := false
+var _entrando := false
+var _espera := 0.0
+var _escolhida: DadosDaMelhoria
+var _voo: Control
+var _tremor := 0.0
 
 
 static func icone_da_melhoria(melhoria: DadosDaMelhoria) -> String:
@@ -74,40 +87,34 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = TemaDaInterface.tema()
 	visible = false
-	var fundo := TemaDaInterface.fundo_escuro(0.62)
-	add_child(fundo)
+	CartaDeMelhoria.preparar()
+	add_child(TemaDaInterface.fundo_escuro(0.66))
 	var coluna := VBoxContainer.new()
 	coluna.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	coluna.alignment = BoxContainer.ALIGNMENT_CENTER
-	coluna.add_theme_constant_override("separation", 10)
+	coluna.add_theme_constant_override("separation", 12)
 	add_child(coluna)
 	var linha_titulo := HBoxContainer.new()
 	linha_titulo.alignment = BoxContainer.ALIGNMENT_CENTER
 	linha_titulo.add_theme_constant_override("separation", 14)
 	coluna.add_child(linha_titulo)
-	_titulo = TemaDaInterface.titulo_pixo("SUBIU DE NÍVEL!", 66, Constantes.COR_VERDE_SPRAY)
-	_titulo.rotation = deg_to_rad(-2.0)
+	_titulo = TemaDaInterface.titulo_pixo("SUBIU DE NÍVEL!", 44, Constantes.COR_VERDE_SPRAY)
+	_titulo.rotation = deg_to_rad(-1.5)
 	linha_titulo.add_child(_titulo)
-	_nivel = TemaDaInterface.selo("NV 2", Constantes.COR_AMARELO, 34)
+	_nivel = TemaDaInterface.selo("NV 2", Constantes.COR_AMARELO, 26)
 	_nivel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_nivel.rotation = deg_to_rad(6.0)
+	_nivel.rotation = deg_to_rad(5.0)
 	linha_titulo.add_child(_nivel)
-	_subtitulo = HBoxContainer.new()
-	_subtitulo.alignment = BoxContainer.ALIGNMENT_CENTER
-	_subtitulo.add_theme_constant_override("separation", 8)
-	coluna.add_child(_subtitulo)
-	for i in 4:
-		_subtitulo.add_child(TemaDaInterface.tecla("escolha_%d" % (i + 1), 30))
-	_subtitulo.add_child(TemaDaInterface.rotulo_marcador("OU CLIQUE PRA PEGAR", 17, Constantes.COR_TEXTO, 5))
 	_mais = TemaDaInterface.selo("+1 ESCOLHA DEPOIS", Constantes.COR_ROSA, 15)
+	_mais.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_mais.visible = false
-	_subtitulo.add_child(_mais)
-	coluna.add_child(TemaDaInterface.espacador(8))
+	linha_titulo.add_child(_mais)
+	coluna.add_child(TemaDaInterface.espacador(14))
 	_cartas = HBoxContainer.new()
 	_cartas.alignment = BoxContainer.ALIGNMENT_CENTER
-	_cartas.add_theme_constant_override("separation", 22)
+	_cartas.add_theme_constant_override("separation", 30)
 	coluna.add_child(_cartas)
-	coluna.add_child(TemaDaInterface.espacador(6))
+	coluna.add_child(TemaDaInterface.espacador(22))
 	var rodape := HBoxContainer.new()
 	rodape.alignment = BoxContainer.ALIGNMENT_CENTER
 	coluna.add_child(rodape)
@@ -116,6 +123,12 @@ func _ready() -> void:
 	_botao_rerrolar.add_theme_constant_override("icon_max_width", 28)
 	_botao_rerrolar.custom_minimum_size = Vector2(260, 46)
 	rodape.add_child(_botao_rerrolar)
+	# Pano preto da fusão: cobre tudo menos os dois ícones que se batem.
+	_escuro = TemaDaInterface.fundo_escuro(1.0)
+	_escuro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_escuro.modulate.a = 0.0
+	_escuro.z_index = 5
+	add_child(_escuro)
 
 
 ## Título da tela conforme quem pediu a escolha.
@@ -136,6 +149,7 @@ func abrir(opcoes: Array, origem: String) -> void:
 	_atualizar_contagem()
 	visible = true
 	get_tree().paused = true
+	Eventos.hud_coberto.emit(true)
 	Audio.tocar("nivel_acima", -2.0)
 	# Título cai carimbado.
 	_titulo.pivot_offset = _titulo.custom_minimum_size * 0.5
@@ -145,8 +159,6 @@ func abrir(opcoes: Array, origem: String) -> void:
 	t.tween_property(_titulo, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.parallel().tween_property(_titulo, "modulate:a", 1.0, 0.12)
 	_mostrar(opcoes)
-	_pode_escolher = false
-	get_tree().create_timer(0.35, true).timeout.connect(func(): _pode_escolher = true)
 
 
 ## Vários níveis de uma vez: mostra o nível desta escolha e quantas ainda faltam.
@@ -160,201 +172,132 @@ func _atualizar_contagem() -> void:
 		(_mais.get_node("Texto") as Label).text = "+%d ESCOLHA%s DEPOIS" % [_sistema.pendentes.size(), "S" if _sistema.pendentes.size() > 1 else ""]
 
 
-func _process(_delta: float) -> void:
-	if visible:
-		_atualizar_contagem()
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	_atualizar_contagem()
+	if _tremor > 0.0:
+		_tremor = maxf(_tremor - delta * 3.4, 0.0)
+		var forca := 13.0 * _tremor * Configuracoes.forca_do_tremor()
+		position = Vector2(randf_range(-forca, forca), randf_range(-forca, forca)).round()
+	if _entrando:
+		_entrando = not cartas().all(_ja_pousou)
+		if not _entrando:
+			_espera = ESPERA_PARA_ESCOLHER
+	elif _espera > 0.0:
+		_espera -= delta
+		if _espera <= 0.0:
+			_pode_escolher = true
+
+
+static func _ja_pousou(carta: CartaDeMelhoria) -> bool:
+	return carta.pousou
+
+
+func cartas() -> Array[CartaDeMelhoria]:
+	var lista: Array[CartaDeMelhoria] = []
+	for suporte in _cartas.get_children():
+		lista.append(suporte.get_child(0) as CartaDeMelhoria)
+	return lista
+
+
+## Posições na ordem de entrada: da mais comum para a mais rara; fusão por último.
+static func ordem_de_entrada(opcoes: Array) -> Array[int]:
+	var ordem: Array[int] = []
+	for tipo in CartaDeMelhoria.Tipo.size():
+		for i in opcoes.size():
+			if CartaDeMelhoria.tipo_da(opcoes[i]) == tipo:
+				ordem.append(i)
+	return ordem
 
 
 func _mostrar(opcoes: Array) -> void:
 	_opcoes = opcoes
+	_pode_escolher = false
+	_espera = 0.0
+	_tremor = 0.0
+	position = Vector2.ZERO
+	_escuro.modulate.a = 0.0
+	_soltar_o_voo()
 	for filho in _cartas.get_children():
 		_cartas.remove_child(filho)
 		filho.queue_free()
 	for i in opcoes.size():
 		var suporte := Control.new()
-		suporte.custom_minimum_size = TAMANHO_CARTA
+		suporte.custom_minimum_size = CartaDeMelhoria.TAMANHO
 		_cartas.add_child(suporte)
-		var carta := _criar_carta(opcoes[i], i)
+		var melhoria: DadosDaMelhoria = opcoes[i]
+		var carta := CartaDeMelhoria.criar(melhoria, i, Corrida.nivel_da_melhoria(melhoria.id))
+		carta.inclinacao = deg_to_rad((i - (opcoes.size() - 1) * 0.5) * 2.2)
+		carta.pressed.connect(_escolher.bind(i))
 		suporte.add_child(carta)
-		# Entrada: sobe girando, uma depois da outra.
-		carta.position = Vector2(0, 520)
-		carta.rotation = deg_to_rad(randf_range(-18.0, 18.0))
-		var inclinacao := deg_to_rad((i - (opcoes.size() - 1) * 0.5) * 2.5)
-		carta.set_meta("inclinacao", inclinacao)
-		var t := carta.create_tween()
-		t.tween_interval(0.06 + i * 0.07)
-		t.tween_property(carta, "position", Vector2.ZERO, 0.34).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		t.parallel().tween_property(carta, "rotation", inclinacao, 0.34).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var restantes := _sistema.rerrolagens_disponiveis() if _sistema else 0
 	_botao_rerrolar.visible = restantes > 0
 	_botao_rerrolar.text = "REROLAR (%d)" % restantes
-	if _cartas.get_child_count() > 0:
-		(_cartas.get_child(0).get_child(0) as Control).grab_focus.call_deferred()
+	_entrando = true
+	var atraso := 0.03
+	for i in ordem_de_entrada(opcoes):
+		var carta := cartas()[i]
+		if instantanea:
+			carta.completar()
+			continue
+		carta.esperar_a_vez(atraso)
+		if carta.tipo == CartaDeMelhoria.Tipo.EPICA:
+			carta.create_tween().tween_callback(_tremer).set_delay(atraso + CartaDeMelhoria.ENTRADA[carta.tipo])
+		elif carta.tipo == CartaDeMelhoria.Tipo.FUSAO:
+			_encenar_fusao(carta, atraso)
+		atraso += PASSO_DA_ENTRADA
+	if not cartas().is_empty():
+		cartas()[0].grab_focus.call_deferred()
 
 
-func _criar_carta(melhoria: DadosDaMelhoria, indice: int) -> Button:
-	var raridade := clampi(melhoria.raridade, 1, 3)
-	var cor_raridade: Color = [Color.WHITE, Color(0.9, 0.9, 0.92), Constantes.COR_CIANO, Constantes.COR_ROSA][raridade]
-	var cor_categoria := cor_da_categoria(melhoria)
-	var recompensa := String(melhoria.id).begins_with("_")
-	var carta := Button.new()
-	carta.size = TAMANHO_CARTA
-	carta.custom_minimum_size = TAMANHO_CARTA
-	carta.pivot_offset = TAMANHO_CARTA * 0.5
-	carta.focus_mode = Control.FOCUS_ALL
-	var normal := TemaDaInterface.adesivo(Color(0.12, 0.12, 0.12, 0.98), cor_raridade, 5, 8, 0.04, 14)
-	var foco := TemaDaInterface.adesivo(Color(0.17, 0.17, 0.16, 1.0), Constantes.COR_AMARELO, 7, 14, 0.04, 14)
-	carta.add_theme_stylebox_override("normal", normal)
-	carta.add_theme_stylebox_override("hover", foco)
-	carta.add_theme_stylebox_override("focus", foco)
-	carta.add_theme_stylebox_override("pressed", foco)
-	carta.pressed.connect(_escolher.bind(indice))
-	carta.mouse_entered.connect(func():
-		Audio.tocar("selecionar", -14.0)
-		carta.grab_focus()
-	)
-	carta.focus_entered.connect(_destacar.bind(carta, true))
-	carta.focus_exited.connect(_destacar.bind(carta, false))
-
-	var conteudo := VBoxContainer.new()
-	conteudo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	conteudo.offset_left = 16
-	conteudo.offset_right = -16
-	conteudo.offset_top = 12
-	conteudo.offset_bottom = -12
-	conteudo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	conteudo.add_theme_constant_override("separation", 6)
-	carta.add_child(conteudo)
-
-	# Topo: tecla e raridade.
-	var topo := HBoxContainer.new()
-	topo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	conteudo.add_child(topo)
-	var tecla := TemaDaInterface.tecla("escolha_%d" % (indice + 1), 30)
-	topo.add_child(tecla)
-	var vao := Control.new()
-	vao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vao.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	topo.add_child(vao)
-	topo.add_child(TemaDaInterface.selo("BÔNUS" if recompensa else Constantes.NOMES_RARIDADE[raridade], cor_raridade, 14))
-
-	# Ícone num borrão de spray.
-	var mancha := Control.new()
-	mancha.custom_minimum_size = Vector2(0, 112)
-	mancha.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mancha.draw.connect(_desenhar_mancha.bind(mancha, cor_categoria, hash(melhoria.id)))
-	conteudo.add_child(mancha)
-	var icone := TemaDaInterface.icone_de_melhoria(melhoria, 96)
-	icone.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	icone.offset_left = -48
-	icone.offset_right = 48
-	icone.offset_top = -48
-	icone.offset_bottom = 48
-	mancha.add_child(icone)
-
-	# Nome e categoria.
-	var nome := TemaDaInterface.rotulo_pixo(melhoria.nome, 25 if melhoria.nome.length() < 16 else 20, Color.WHITE, 7)
-	nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	conteudo.add_child(nome)
-	var nivel_atual := Corrida.nivel_da_melhoria(melhoria.id)
-	if not recompensa:
-		conteudo.add_child(_bolinhas_de_nivel(nivel_atual, melhoria.nivel_maximo, cor_categoria))
-
-	# Efeitos em fichas.
-	var fichas := VBoxContainer.new()
-	fichas.add_theme_constant_override("separation", 4)
-	fichas.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	fichas.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	conteudo.add_child(fichas)
-	for chave in melhoria.efeitos:
-		fichas.add_child(_ficha(chave, float(melhoria.efeitos[chave]), cor_categoria))
-	var texto := melhoria.descricao
-	if melhoria.habilidade != "":
-		texto = HabilidadesEspeciais.descrever(melhoria.habilidade, nivel_atual + 1)
-	var descricao := TemaDaInterface.rotulo(texto, 14 if melhoria.efeitos.is_empty() else 13,
-		Constantes.COR_TEXTO if melhoria.efeitos.is_empty() else Constantes.COR_TEXTO_SECUNDARIO, false, 3)
-	descricao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	descricao.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	descricao.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fichas.add_child(descricao)
-	var marco := melhoria.marco_do_nivel(nivel_atual + 1)
-	if not marco.is_empty():
-		descricao.visible = false  # O marco é a novidade: ele conta a carta sozinho.
-		var linha_do_marco := TemaDaInterface.rotulo_marcador("%s: %s" % [String(marco["nome"]).to_upper(), marco["texto"]], 14, Constantes.COR_AMARELO, 4)
-		linha_do_marco.name = "Marco"
-		linha_do_marco.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		linha_do_marco.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		linha_do_marco.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		fichas.add_child(linha_do_marco)
-	return carta
+func _tremer() -> void:
+	_tremor = 1.0
 
 
-func _bolinhas_de_nivel(atual: int, maximo: int, cor: Color) -> Control:
-	var linha := HBoxContainer.new()
-	linha.alignment = BoxContainer.ALIGNMENT_CENTER
-	linha.add_theme_constant_override("separation", 5)
-	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if atual == 0:
-		linha.add_child(TemaDaInterface.selo("NOVA!", Constantes.COR_VERDE_SPRAY, 15))
-		return linha
-	for i in maxi(maximo, atual + 1):
-		var ponto := Panel.new()
-		ponto.custom_minimum_size = Vector2(22, 14)
-		ponto.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var c := Color(0.24, 0.24, 0.23)
-		if i < atual:
-			c = cor
-		elif i == atual:
-			c = Color.WHITE
-		ponto.add_theme_stylebox_override("panel", TemaDaInterface.adesivo(c, Constantes.COR_TINTA, 2, 2, 0.3, 0))
-		linha.add_child(ponto)
-		if i == atual:
-			# O nível que você vai ganhar pisca.
-			var t := ponto.create_tween().set_loops()
-			t.tween_property(ponto, "modulate", Color(1, 1, 1, 0.35), 0.35)
-			t.tween_property(ponto, "modulate", Color.WHITE, 0.35)
-	return linha
-
-
-func _ficha(chave: String, valor: float, cor: Color) -> Control:
-	var dados: Array = FICHA_DO_ATRIBUTO.get(chave, ["hexagon_question", chave.to_upper()])
-	var painel := PanelContainer.new()
-	painel.add_theme_stylebox_override("panel", TemaDaInterface.caixa_estilo(Color(0.04, 0.02, 0.06, 0.85), Color(cor, 0.6), 2, 8, 6))
-	painel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var linha := HBoxContainer.new()
-	linha.add_theme_constant_override("separation", 8)
-	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	painel.add_child(linha)
-	linha.add_child(TemaDaInterface.icone(dados[0], 30, cor))
-	var numero := TemaDaInterface.rotulo(FuncoesAuxiliares.formatar_atributo(chave, valor), 26, Constantes.COR_VERDE_SPRAY if valor >= 0.0 else Constantes.COR_ROSA, true, 5)
-	numero.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	linha.add_child(numero)
-	var palavra := TemaDaInterface.rotulo_marcador(dados[1], 14, Constantes.COR_TEXTO, 4)
-	palavra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	palavra.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	linha.add_child(palavra)
-	return painel
-
-
-func _desenhar_mancha(no: Control, _cor: Color, semente: int) -> void:
-	# Recorte colado: sombra dura deslocada atrás do ícone, levemente torta.
-	var centro := no.size * 0.5
-	var meia := 48.0
-	var giro := deg_to_rad(float(semente % 7) - 3.0)
-	no.draw_set_transform(centro + Vector2(7, 7), giro, Vector2.ONE)
-	no.draw_rect(Rect2(-meia, -meia, meia * 2.0, meia * 2.0), Color(0, 0, 0, 0.6))
-	no.draw_set_transform_matrix(Transform2D.IDENTITY)
-
-
-func _destacar(carta: Button, ativo: bool) -> void:
-	if not is_instance_valid(carta) or not carta.is_inside_tree():
-		return
+## Fusão: tudo escurece, os ícones das duas metades vêm dos lados, batem no meio da carta e explodem.
+func _encenar_fusao(carta: CartaDeMelhoria, atraso: float) -> void:
+	var batida: float = CartaDeMelhoria.ENTRADA[CartaDeMelhoria.Tipo.FUSAO] - 0.14
 	var t := carta.create_tween()
-	var inclinacao: float = carta.get_meta("inclinacao", 0.0)
-	t.tween_property(carta, "position:y", -18.0 if ativo else 0.0, 0.12).set_trans(Tween.TRANS_BACK)
-	t.parallel().tween_property(carta, "scale", Vector2.ONE * (1.06 if ativo else 1.0), 0.12)
-	t.parallel().tween_property(carta, "rotation", 0.0 if ativo else inclinacao, 0.12)
+	t.tween_interval(atraso)
+	t.tween_property(_escuro, "modulate:a", 0.86, 0.08)
+	t.tween_interval(batida)
+	t.tween_property(_escuro, "modulate:a", 0.0, 0.12)
+	for lado in 2:
+		var parte := BancoDeDados.melhoria(StringName(carta.melhoria.evolucao_de[lado]))
+		var icone := TemaDaInterface.icone_de_melhoria(parte, 96)
+		icone.z_index = 6
+		icone.size = Vector2(96, 96)
+		icone.visible = false
+		carta.get_parent().add_child(icone)
+		var meio := CartaDeMelhoria.TAMANHO * 0.5 - Vector2(48, 48)
+		var fora := meio + Vector2(-330.0 if lado == 0 else 330.0, 0)
+		var v := icone.create_tween()
+		v.tween_interval(atraso)
+		v.tween_callback(icone.show)
+		v.tween_method(func(k: float) -> void: icone.position = fora.lerp(meio, k), 0.0, 1.0, batida).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		v.tween_callback(icone.queue_free)
+	carta.create_tween().tween_callback(_tremer).set_delay(atraso + batida)
+
+
+## Qualquer tecla põe todas as cartas na mesa de uma vez.
+func completar_entrada() -> void:
+	for carta in cartas():
+		for irmao in carta.get_parent().get_children():
+			if irmao != carta:
+				irmao.queue_free()
+		carta.completar()
+	_escuro.modulate.a = 0.0
+	_entrando = false
+	_espera = ESPERA_PARA_ESCOLHER
+
+
+func _input(evento: InputEvent) -> void:
+	if not visible or not _entrando or not evento.is_pressed() or evento.is_echo():
+		return
+	if evento is InputEventKey or evento is InputEventMouseButton or evento is InputEventJoypadButton or evento is InputEventAction:
+		completar_entrada()
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(evento: InputEvent) -> void:
@@ -371,13 +314,62 @@ func _escolher(indice: int) -> void:
 	if not _pode_escolher or indice >= _opcoes.size() or _sistema == null:
 		return
 	_pode_escolher = false
-	var escolhida: DadosDaMelhoria = _opcoes[indice]
-	visible = false
-	get_tree().paused = false
+	_escolhida = _opcoes[indice]
 	Audio.tocar("compra", -2.0)
-	_sistema.escolher(escolhida)
+	if instantanea:
+		_concluir()
+		return
+	Audio.tocar("carta_quebra", -4.0)
+	_botao_rerrolar.visible = false
+	var lista := cartas()
+	for i in lista.size():
+		if i == indice:
+			_voar_ate_o_skatista(lista[i])
+			lista[i].esmagar()
+		else:
+			lista[i].quebrar()
+	create_tween().tween_callback(_concluir).set_delay(DURACAO_DA_ESCOLHA)
+
+
+## O ícone sai da carta amassada e vai até onde o skatista está na tela.
+func _voar_ate_o_skatista(carta: CartaDeMelhoria) -> void:
+	var de := carta.icone_na_tela().get_center()
+	var alvo := Vector2(640, 400)
+	var camera := get_viewport().get_camera_3d()
+	var jogador := _sistema.jogador
+	if camera and jogador and not camera.is_position_behind(jogador.global_position):
+		alvo = camera.unproject_position(jogador.global_position + Vector3(0, 1.0, 0))
+	var icone := TemaDaInterface.icone_de_melhoria(carta.melhoria, 88)
+	icone.size = Vector2(88, 88)
+	icone.pivot_offset = Vector2(44, 44)
+	icone.z_index = 6
+	add_child(icone)
+	_voo = icone
+	var curva := (de + alvo) * 0.5 + Vector2(0, -170)
+	var t := icone.create_tween().set_parallel(true)
+	t.tween_method(func(k: float) -> void:
+		icone.position = de.lerp(curva, k).lerp(curva.lerp(alvo, k), k) - Vector2(44, 44), 0.0, 1.0, DURACAO_DA_ESCOLHA - 0.03).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_property(icone, "scale", Vector2.ONE * 0.4, DURACAO_DA_ESCOLHA - 0.03).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+
+
+func _soltar_o_voo() -> void:
+	if is_instance_valid(_voo):
+		_voo.queue_free()
+	_voo = null
+
+
+## Volta ao jogo: a peça aparece no skatista, protegido por meio segundo.
+func _concluir() -> void:
+	visible = false
+	_soltar_o_voo()
+	position = Vector2.ZERO
+	get_tree().paused = false
+	Eventos.hud_coberto.emit(false)
+	if _sistema.jogador:
+		_sistema.jogador.esquivar(PROTECAO_NA_VOLTA)
+	_sistema.escolher(_escolhida)
 
 
 func _rerrolar() -> void:
-	if _sistema:
+	if _sistema and _pode_escolher:
 		_mostrar(_sistema.rerrolar())

@@ -16,3 +16,4 @@ icone = "structure_wall"
 peso = 1.0
 personagem = &"tijolo"
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "tijolo_que_quebra", "nome": "Tijolo que quebra", "texto": "O tijolo estilhaça em 2,6 m."}, {"nivel": 5, "chave": "muro_inteiro", "nome": "Muro inteiro", "texto": "Cai o dobro de tijolos."}])
+frase = "Previsão do tempo: tijolo na cabeça de zumbi."

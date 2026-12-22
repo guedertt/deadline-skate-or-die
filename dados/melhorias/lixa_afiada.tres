@@ -14,4 +14,5 @@ efeitos = {"mult_dano": 0.2}
 habilidade = ""
 icone = "✖"
 peso = 1.3
+frase = "Lixa que rala zumbi: toda manobra machuca mais."
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "corte_duplo", "nome": "Corte duplo", "texto": "A onda corta de novo 0,2 s depois, com metade do dano."}, {"nivel": 8, "chave": "corte_explosivo", "nome": "Corte explosivo", "texto": "A segunda onda explode, maior e com dano cheio."}])

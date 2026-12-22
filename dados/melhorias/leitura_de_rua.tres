@@ -14,4 +14,5 @@ efeitos = {"mult_xp": 0.12}
 habilidade = ""
 icone = "✎"
 peso = 1.0
+frase = "Todo zumbi ensina alguma coisa. Você sobe mais rápido."
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "licao_de_rua", "nome": "Lição de rua", "texto": "A explosão de nível fica maior: 10 m."}, {"nivel": 5, "chave": "embalo_de_nivel", "nome": "Embalo de nível", "texto": "Depois de subir de nível, 8 s com +35% de dano."}])

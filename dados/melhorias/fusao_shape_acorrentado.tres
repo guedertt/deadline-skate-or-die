@@ -15,3 +15,4 @@ habilidade = "shape_acorrentado"
 icone = "extra_corrente"
 peso = 1.0
 evolucao_de = PackedStringArray("poder_corrente", "poder_shape_bumerangue")
+frase = "Shape na corrente, girando sem parar em volta de você."

@@ -2,8 +2,8 @@ class_name MenuDePausa
 extends Control
 ## Menu de pausa como uma PÁGINA DE ZINE xerocada colada por cima do jogo: título recortado,
 ## opções em tábuas pregadas na folha, o "relatório da corrida"
-## (skatista, parada, ciclo, nível, abates, latinhas, combo, tempo) e as melhorias pegas como
-## adesivos colados na folha. Tudo em cima de uma MESA 3D low-poly (MesaDePausa) com a bagunça de
+## (skatista, parada, ciclo, nível, abates, latinhas, combo, tempo). As melhorias pegas ficam na
+## mochila (TelaDaMochila, tecla I). Tudo em cima de uma MESA 3D low-poly (MesaDePausa) com a bagunça de
 ## quem faz zine; a confirmação de ações destrutivas é um post-it 3D que cai na mesa.
 ## Opções: Continuar, Lista de golpes (estilo jogo de luta), Configurações, Reiniciar
 ## corrida, Menu principal (a corrida fica salva no início da fase) e Abandonar corrida.
@@ -33,7 +33,6 @@ var _acao_confirmada: Callable
 var _configuracoes: Control
 var _opcoes: VBoxContainer
 var _relatorio: VBoxContainer
-var _adesivos: HFlowContainer
 var _botao_continuar: Button
 var _botao_lista: Button
 var _dica: Label
@@ -95,23 +94,16 @@ func _criar_folha() -> Control:
 	_opcao("MENU PRINCIPAL", _confirmar.bind("Voltar ao menu? Você poderá CONTINUAR do início desta fase.", _ir_ao_menu))
 	_opcao("ABANDONAR CORRIDA", _confirmar.bind("Abandonar a corrida? As latinhas coletadas serão guardadas.", _abandonar), TemaDaInterface.TipoDeBotao.PERIGO)
 
-	# Coluna da direita: relatório da corrida e adesivos das melhorias.
+	# Coluna da direita: relatório da corrida, do alto até a caveira.
 	var direita := VBoxContainer.new()
 	direita.position = Vector2(470, 170)
 	direita.custom_minimum_size = Vector2(420, 0)
-	direita.add_theme_constant_override("separation", 4)
+	direita.add_theme_constant_override("separation", 10)
 	folha.add_child(direita)
-	direita.add_child(TemaDaInterface.fita("RELATÓRIO DA CORRIDA", 15, Constantes.COR_PRETO, Constantes.COR_PAPEL))
+	direita.add_child(TemaDaInterface.fita("RELATÓRIO DA CORRIDA", 20, Constantes.COR_PRETO, Constantes.COR_PAPEL))
 	_relatorio = VBoxContainer.new()
-	_relatorio.add_theme_constant_override("separation", 0)
+	_relatorio.add_theme_constant_override("separation", 7)
 	direita.add_child(_relatorio)
-	direita.add_child(TemaDaInterface.espacador(6))
-	direita.add_child(TemaDaInterface.fita("PEÇAS NA MOCHILA", 15, Constantes.COR_ROSA, Constantes.COR_PRETO))
-	_adesivos = HFlowContainer.new()
-	_adesivos.custom_minimum_size = Vector2(420, 0)
-	_adesivos.add_theme_constant_override("h_separation", 6)
-	_adesivos.add_theme_constant_override("v_separation", 6)
-	direita.add_child(_adesivos)
 	# Dica do zine (muda a cada pausa).
 	_dica = TemaDaInterface.rotulo_marcador("", 14, tinta, 0)
 	_dica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -158,28 +150,13 @@ func _preencher_relatorio() -> void:
 	for l in linhas:
 		var linha := HBoxContainer.new()
 		linha.add_theme_constant_override("separation", 8)
-		var chave := TemaDaInterface.rotulo_marcador(String(l[0]), 13, Constantes.COR_PRETO.lightened(0.2), 0)
-		chave.custom_minimum_size = Vector2(130, 0)
+		var chave := TemaDaInterface.rotulo_marcador(String(l[0]), 16, Constantes.COR_PRETO.lightened(0.2), 0)
+		chave.custom_minimum_size = Vector2(150, 0)
 		linha.add_child(chave)
 		var pontilhado := TemaDaInterface.rotulo_marcador("....", 13, Constantes.COR_PRETO.lightened(0.4), 0)
 		linha.add_child(pontilhado)
-		linha.add_child(TemaDaInterface.rotulo_pixo(String(l[1]).to_upper(), 18, Constantes.COR_PRETO, 0))
+		linha.add_child(TemaDaInterface.rotulo_pixo(String(l[1]).to_upper(), 23, Constantes.COR_PRETO, 0))
 		_relatorio.add_child(linha)
-	for filho in _adesivos.get_children():
-		_adesivos.remove_child(filho)
-		filho.queue_free()
-	var i := 0
-	for id in Corrida.melhorias:
-		var melhoria := BancoDeDados.melhoria(StringName(id))
-		if melhoria == null:
-			continue
-		var adesivo := TemaDaInterface.icone_de_melhoria(melhoria, 40)
-		adesivo.rotation = deg_to_rad([-8.0, 5.0, -3.0, 9.0, -6.0, 2.0][i % 6])
-		adesivo.tooltip_text = "%s (nível %d)" % [melhoria.nome, int(Corrida.melhorias[id])]
-		_adesivos.add_child(adesivo)
-		i += 1
-	if i == 0:
-		_adesivos.add_child(TemaDaInterface.rotulo_marcador("mochila vazia... por enquanto", 13, Constantes.COR_PRETO.lightened(0.3), 0))
 
 
 # --- Post-it de confirmação ----------------------------------------------------------------------------------

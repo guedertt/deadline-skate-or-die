@@ -14,4 +14,5 @@ efeitos = {"mult_dano_especial": 0.3}
 habilidade = ""
 icone = "♛"
 peso = 0.8
+frase = "Manobra difícil bate mais. Exibido também salva o mundo."
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "aplauso", "nome": "Aplauso", "texto": "Difícil para cima solta um segundo anel, mais largo."}, {"nivel": 5, "chave": "plateia_parada", "nome": "Plateia parada", "texto": "Difícil para cima deixa a plateia tonta por 1,2 s."}])

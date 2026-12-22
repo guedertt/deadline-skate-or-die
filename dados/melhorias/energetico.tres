@@ -14,4 +14,5 @@ efeitos = {"regeneracao": 0.6}
 habilidade = ""
 icone = "✚"
 peso = 0.9
+frase = "Venceu faz tempo e mesmo assim cura. Não leia o rótulo."
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "gole_de_abate", "nome": "Gole de abate", "texto": "Cada abate cura 1 de vida."}, {"nivel": 5, "chave": "ligado_no_220", "nome": "Ligado no 220", "texto": "Com a vida cheia, as manobras dão +25% de dano."}])

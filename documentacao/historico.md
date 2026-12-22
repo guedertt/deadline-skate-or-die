@@ -67,6 +67,14 @@
 | Fim do Marco Zero | 12 | 1 |
 | Segundos por chefe (fases 1 a 6) | 43 · 76 · 167 · 139 · 133 · 315 | 65 · 71 · 80 · 86 · 90 · 111 |
 
+### Cartas e mochila (etapa 09)
+- **Cartas de melhoria em 3D**: papelão (comum), chapa roxa (rara), tampa de bueiro com Glub (épica) e duas peças soldadas em chamas
+  (fusão), cada uma com queda, som e efeito próprios. Nenhum texto vaza mais: espaços fixos e uma frase por carta.
+- A escolhida é amassada e o ícone voa até o skatista; as outras quebram. O HUD some durante a escolha.
+- **Mochila** (tecla I ou L3): tudo o que você pegou, em objetos 3D na calçada, com ficha, próximo marco, dica de fusão e os
+  atributos somados. Os adesivos saíram da pausa.
+- Corrigidos: cinto do poder do Tijolo (um disco de 2 m em volta do corpo) e latinhas da pochete flutuando em nível alto.
+
 ## Versão 5.0.0 — O caminho da latinha (dezembro de 2026)
 
 ### História e cutscenes

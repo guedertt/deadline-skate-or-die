@@ -16,3 +16,4 @@ icone = "pouch"
 peso = 1.0
 personagem = &"corre"
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "marmita_quente", "nome": "Marmita quente", "texto": "A explosão deixa fogo no chão."}, {"nivel": 5, "chave": "combo_da_casa", "nome": "Combo da casa", "texto": "Larga 3 marmitas por vez."}])
+frase = "Em alta velocidade, a entrega cai pra trás e explode."

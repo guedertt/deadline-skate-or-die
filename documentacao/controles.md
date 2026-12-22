@@ -21,8 +21,9 @@ mostrados no HUD, no tutorial e na lista de golpes acompanham a redefinição.
 | Direções de manobra e de golpe | **W A S D** ou **setas** | ↑ ↓ ← → nas sequências | idem |
 | Câmera | **Mouse** | Órbita livre; a câmera volta para trás do skate sozinha (opção) | idem |
 | Lista de golpes | **TAB** (redefinível; **LB** no controle) | Abre/fecha a lista de manobras e golpes (o que está liberado e como liberar o resto) | idem |
+| Mochila (meus itens) | **I** (redefinível; **L3** no controle) | Pausa e abre a mochila com tudo o que você pegou na corrida; **I** ou **ESC** fecha | idem |
 | Pausar | **ESC** | Menu de pausa (libera o mouse) | idem |
-| Escolher melhoria | **1 2 3 4** ou clique | Na tela de subida de nível | — |
+| Escolher melhoria | **1 2 3 4**, setas + **Enter** ou clique | Na tela de subida de nível. Qualquer tecla completa a entrada das cartas; 0,2 s depois vale escolher | — |
 | Pular o tutorial | **Backspace** | Durante o tutorial | idem |
 
 ## Controle (gamepad, layout Xbox)

@@ -14,4 +14,5 @@ efeitos = {"crescimento_combo": 0.1}
 habilidade = ""
 icone = "⛓"
 peso = 0.9
-marcos = Array[Dictionary]([{"nivel": 3, "chave": "puxao_de_combo", "nome": "Puxão", "texto": "A cada 4 manobras no combo, a corrente arrasta 4 zumbis até você."}, {"nivel": 5, "chave": "combo_guardado", "nome": "Combo guardado", "texto": "Fechou o combo? O próximo começa com metade do multiplicador."}])
+frase = "Cada manobra no combo vale mais que a anterior."
+marcos = Array[Dictionary]([{"nivel": 3, "chave": "puxao_de_combo", "nome": "Puxão", "texto": "A cada 4 manobras no combo, puxa 4 zumbis até você."}, {"nivel": 5, "chave": "combo_guardado", "nome": "Combo guardado", "texto": "O próximo combo começa com metade do multiplicador."}])

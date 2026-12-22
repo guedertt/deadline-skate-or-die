@@ -6,7 +6,7 @@ extends HBoxContainer
 signal lista_pedida
 
 ## Atalhos, na ordem da tela. O texto pode depender do modo (skate ou a pé).
-const ATALHOS := ["lista_de_golpes", "pausar", "alternar_skate"]
+const ATALHOS := ["lista_de_golpes", "mochila", "pausar", "alternar_skate"]
 const ALTURA_DA_TECLA := 26.0
 
 var _atalhos: Dictionary = {}
@@ -28,6 +28,7 @@ func _ready() -> void:
 func _texto_da_acao(acao: String) -> String:
 	match acao:
 		"lista_de_golpes": return "GOLPES"
+		"mochila": return "MEUS ITENS"
 		"pausar": return "MENU"
 		"alternar_skate": return "SAIR DO SKATE" if _no_skate else "SUBIR NO SKATE"
 	return acao.to_upper()

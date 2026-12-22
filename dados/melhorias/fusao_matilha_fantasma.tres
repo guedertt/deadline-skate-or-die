@@ -15,3 +15,4 @@ habilidade = "matilha_fantasma"
 icone = "pawns"
 peso = 1.0
 evolucao_de = PackedStringArray("poder_cachorro_punk", "poder_clone_fantasma")
+frase = "Três cães que já morreram, mordendo mais forte."

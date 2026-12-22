@@ -16,3 +16,4 @@ icone = "spinner"
 peso = 1.0
 personagem = &"marrom"
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "quarto_anel", "nome": "Quarto anel", "texto": "Mais um anel, o maior de todos."}, {"nivel": 5, "chave": "zumbido", "nome": "Zumbido", "texto": "Os anéis deixam tonto por 0,6 s."}])
+frase = "O ampli chia três vezes. A pé, chia em dobro."

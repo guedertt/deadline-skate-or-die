@@ -8,7 +8,7 @@ extends Node
 ## A forma não estica: cada tamanho de botão ganha a sua própria peça. O texto fica fora daqui
 ## (Label por cima). Sem tela (--headless), `estilo` devolve um StyleBoxFlat com as mesmas margens.
 
-enum Peca { TABUA, TABUA_PINTADA, PLACA, CHAPA, PAPELAO, TECLA, MOLDURA }
+enum Peca { TABUA, TABUA_PINTADA, PLACA, CHAPA, PAPELAO, TECLA, MOLDURA, CARTA_COMUM, CARTA_RARA, CARTA_EPICA, CARTA_FUSAO }
 
 ## Estados de uma peça: a foto é uma só; os outros saem dela por contraste, brilho e contorno.
 const ESTADOS := ["normal", "foco", "apertado", "desligado"]
@@ -163,6 +163,8 @@ func _process(_delta: float) -> void:
 		for pedido in lote:
 			_revelar(foto.get_region(pedido["recorte"]), pedido)
 			fotos_tiradas += 1
+			if (pedido["recorte"] as Rect2i).get_area() > 20000:
+				await get_tree().process_frame  # peça grande: uma por quadro, sem engasgo
 	_ocupada = false
 
 
@@ -251,6 +253,14 @@ static func montar(peca: Peca, tamanho: Vector2, semente: int) -> ArrayMesh:
 			_tecla(m, tamanho)
 		Peca.MOLDURA:
 			_moldura(m, tamanho, rng)
+		Peca.CARTA_COMUM:
+			_carta_comum(m, tamanho, rng)
+		Peca.CARTA_RARA:
+			_carta_rara(m, tamanho, rng)
+		Peca.CARTA_EPICA:
+			_carta_epica(m, tamanho, rng)
+		Peca.CARTA_FUSAO:
+			_carta_fusao(m, tamanho, rng)
 	return m.construir(_material_da_oficina())
 
 
@@ -434,6 +444,190 @@ static func _papelao(m: MalhaLowPoly, t: Vector2, rng: RandomNumberGenerator) ->
 		var c := Vector3(canto.x * (h.x - 4.0), h.y - 4.0, 1.0)
 		m.caixa(c, Vector3(20, 6.5, 0.5), Color(0.66, 0.68, 0.7), Vector3(0, 0, -canto.x * 38.0))
 		m.caixa(c + Vector3(0, 1.4, 0.4), Vector3(19, 1.0, 0.3), Color(0.82, 0.84, 0.86), Vector3(0, 0, -canto.x * 38.0))
+
+
+# --- Cartas de melhoria ------------------------------------------------------------------------------
+const PAPELAO_DA_CARTA := Color("d3b384")
+const ROXO_DA_CARTA := Color("63349a")
+const FERRO_DA_CARTA := Color("596069")
+const GLUB := Color("6fdc1e")
+
+
+## Comum: papelão de feira com ondulado aparecendo, ponta rasgada, manchas e silver tape.
+static func _carta_comum(m: MalhaLowPoly, t: Vector2, rng: RandomNumberGenerator) -> void:
+	var h := t * 0.5
+	var n := 27
+	var cima := h.y
+	var baixo := -h.y
+	for i in n:
+		var x0 := lerpf(-h.x, h.x, float(i) / n)
+		var x1 := lerpf(-h.x, h.x, float(i + 1) / n)
+		# A ponta de baixo, à direita, foi arrancada.
+		var rasgo := clampf((x1 - h.x + 30.0) * 0.7, 0.0, 21.0)
+		var novo_cima := h.y - rng.randf_range(0.0, 1.6)
+		var novo_baixo := -h.y + rasgo + rng.randf_range(0.0, 2.6)
+		var tom := PAPELAO_DA_CARTA.lightened(0.03) if i % 2 == 0 else PAPELAO_DA_CARTA.darkened(0.035)
+		m.quad(Vector3(x0, cima, 0), Vector3(x1, novo_cima, 0), Vector3(x1, novo_baixo, 0), Vector3(x0, baixo, 0), tom, Vector3.BACK)
+		m.quad(Vector3(x0, baixo + 3.0, 0.4), Vector3(x1, novo_baixo + 3.0, 0.4), Vector3(x1, novo_baixo, 0.4), Vector3(x0, baixo, 0.4),
+			PAPELAO_DA_CARTA.darkened(0.42 if i % 2 == 0 else 0.18), Vector3.BACK)
+		cima = novo_cima
+		baixo = novo_baixo
+	# Vinco da caixa e sujeira de feira (gordura e pneu), longe do miolo do texto.
+	m.quad(Vector3(-h.x, h.y * 0.3, 0.5), Vector3(h.x, h.y * 0.32, 0.5), Vector3(h.x, h.y * 0.31, 0.5), Vector3(-h.x, h.y * 0.285, 0.5), PAPELAO_DA_CARTA.darkened(0.16), Vector3.BACK)
+	for k in 7:
+		var lado := -1.0 if k % 2 == 0 else 1.0
+		var c := Vector3(lado * rng.randf_range(h.x * 0.6, h.x * 0.95), rng.randf_range(-h.y, h.y) * 0.9, 0.6)
+		var r := rng.randf_range(4.0, 11.0)
+		m.cilindro(c, r, 0.1, 7, PAPELAO_DA_CARTA.darkened(rng.randf_range(0.09, 0.2)), Vector3(90, 0, rng.randf_range(0, 90)))
+	for par: Array in [[Vector3(-h.x + 7.0, h.y - 5.0, 1.5), 42.0], [Vector3(-h.x + 8.0, -h.y + 6.0, 1.5), -38.0]]:
+		var giro := Vector3(0, 0, par[1])
+		m.caixa(par[0], Vector3(30, 10, 0.6), Color(0.6, 0.62, 0.66), giro)
+		m.caixa(par[0] + Vector3(0, 1.8, 0.5), Vector3(29, 1.4, 0.3), Color(0.82, 0.84, 0.88), giro)
+		m.caixa(par[0] + Vector3(0, -2.4, 0.5), Vector3(29, 1.0, 0.3), Color(0.46, 0.48, 0.52), giro)
+
+
+## Chapa torta em grade: as quinas de dentro sobem e descem, como lata amassada. `tinta` pinta por cima.
+static func _lata_amassada(m: MalhaLowPoly, r: Rect2, z: float, amasso: float, cor: Color, rng: RandomNumberGenerator) -> void:
+	var nx := clampi(int(r.size.x / 27.0), 2, 8)
+	var ny := clampi(int(r.size.y / 27.0), 2, 10)
+	var pontos: Array = []
+	for j in ny + 1:
+		var fileira: Array[Vector3] = []
+		for i in nx + 1:
+			var borda := i == 0 or j == 0 or i == nx or j == ny
+			fileira.append(Vector3(r.position.x + r.size.x * i / nx + rng.randf_range(-1.6, 1.6), r.end.y - r.size.y * j / ny + rng.randf_range(-1.6, 1.6),
+				z + (0.0 if borda else rng.randf_range(0.0, amasso))))
+		pontos.append(fileira)
+	for j in ny:
+		for i in nx:
+			var tom := cor.lightened(rng.randf_range(0.0, 0.05))
+			m.triangulo(pontos[j + 1][i], pontos[j + 1][i + 1], pontos[j][i], tom)
+			m.triangulo(pontos[j][i], pontos[j + 1][i + 1], pontos[j][i + 1], tom.lightened(0.04))
+
+
+## Lasca de tinta que caiu: mostra o metal com uma beirada de ferrugem.
+static func _descascado(m: MalhaLowPoly, c: Vector3, r: float, rng: RandomNumberGenerator, metal := Color(0.62, 0.62, 0.67)) -> void:
+	for par: Array in [[1.35, Color(0.42, 0.22, 0.12), 0.0], [1.0, metal, 0.4]]:
+		var p: Array[Vector3] = []
+		for i in 5:
+			var a := TAU * i / 5.0 + rng.randf_range(-0.3, 0.3)
+			p.append(c + Vector3(cos(a) * r * par[0] * rng.randf_range(0.7, 1.2), sin(a) * r * par[0] * rng.randf_range(0.6, 1.0), par[2]))
+		for i in range(1, 4):
+			m.triangulo(p[0], p[i], p[i + 1], par[1])
+
+
+static func _rebite(m: MalhaLowPoly, p: Vector3, cor := Color(0.72, 0.71, 0.76)) -> void:
+	m.cilindro(p + Vector3(0.7, -0.9, -0.6), 3.4, 0.5, 7, Color(0.09, 0.07, 0.1), Vector3(90, 0, 0))
+	m.cilindro(p, 2.9, 1.6, 7, cor, Vector3(90, 0, 0), 2.0)
+	m.caixa(p + Vector3(-0.7, 0.8, 1.8), Vector3(1.4, 1.2, 0.3), Color(0.97, 0.96, 1.0))
+
+
+## Rara: chapa de metal amassada, pintada de roxo descascado, com rebites.
+static func _carta_rara(m: MalhaLowPoly, t: Vector2, rng: RandomNumberGenerator) -> void:
+	var h := t * 0.5
+	_lata_amassada(m, Rect2(-h, t), 0.0, 0.0, Color(0.55, 0.55, 0.6), rng)
+	_lata_amassada(m, Rect2(-h + Vector2(2, 2), t - Vector2(4, 4)), 2.0, 8.0, ROXO_DA_CARTA, rng)
+	for k in 16:  # a tinta cai primeiro nas beiradas
+		var na_lateral := k % 2 == 0
+		var lado := -1.0 if rng.randf() < 0.5 else 1.0
+		var c := Vector3(lado * rng.randf_range(h.x * 0.88, h.x * 0.97), rng.randf_range(-h.y, h.y) * 0.95, 11.0) if na_lateral \
+			else Vector3(rng.randf_range(-h.x, h.x) * 0.9, lado * rng.randf_range(h.y * 0.93, h.y * 0.98), 11.0)
+		_descascado(m, c, rng.randf_range(2.5, 6.5), rng)
+	for lx: float in [-1.0, 1.0]:
+		for ly: float in [-1.0, 0.0, 1.0]:
+			_rebite(m, Vector3(lx * (h.x - 7.0), ly * (h.y - 7.0), 12.0))
+
+
+## Contorno de placa de ferro com cantos arredondados.
+static func _contorno_redondo(t: Vector2, raio: float) -> PackedVector2Array:
+	var p := PackedVector2Array()
+	var h := t * 0.5
+	var centros := [Vector2(h.x - raio, h.y - raio), Vector2(raio - h.x, h.y - raio), Vector2(raio - h.x, raio - h.y), Vector2(h.x - raio, raio - h.y)]
+	for q in 4:
+		for i in 5:
+			var a := PI * 0.5 * (q + i / 4.0)
+			p.append(centros[q] + Vector2(cos(a), sin(a)) * raio)
+	return p
+
+
+static func _placa_redonda(m: MalhaLowPoly, t: Vector2, raio: float, z: float, cor: Color) -> void:
+	var p := _contorno_redondo(t, raio)
+	for i in p.size():
+		var a := p[i]
+		var b := p[(i + 1) % p.size()]
+		m.triangulo(Vector3(0, 0, z), Vector3(a.x, a.y, z), Vector3(b.x, b.y, z), cor)
+
+
+## Raio de rachadura em zigue-zague: vão preto com Glub dentro.
+static func _rachadura(m: MalhaLowPoly, de: Vector2, ate: Vector2, largura: float, rng: RandomNumberGenerator) -> void:
+	var passos := 6
+	var anterior := de
+	var normal := (ate - de).orthogonal().normalized()
+	for i in range(1, passos + 1):
+		var p := de.lerp(ate, float(i) / passos) + (normal * rng.randf_range(-5.0, 5.0) if i < passos else Vector2.ZERO)
+		var g := largura * (1.0 - 0.7 * i / passos)
+		m.viga(Vector3(anterior.x, anterior.y, 8.0), Vector3(p.x, p.y, 8.0), Vector2(1.0, g + 2.4), Color(0.05, 0.06, 0.05))
+		m.viga(Vector3(anterior.x, anterior.y, 9.0), Vector3(p.x, p.y, 9.0), Vector2(1.0, g), GLUB)
+		anterior = p
+
+
+## Épica: tampa de bueiro de ferro, rachada, com Glub verde vazando pelos cantos.
+static func _carta_epica(m: MalhaLowPoly, t: Vector2, rng: RandomNumberGenerator) -> void:
+	var h := t * 0.5
+	_placa_redonda(m, t, 24.0, 0.0, FERRO_DA_CARTA.lightened(0.2))
+	_placa_redonda(m, t - Vector2(5, 5), 22.0, 2.0, FERRO_DA_CARTA.darkened(0.45))
+	_placa_redonda(m, t - Vector2(10, 10), 20.0, 4.0, FERRO_DA_CARTA)
+	# Gomos em relevo da tampa: só em volta, o miolo gasto fica liso para o texto.
+	var passo := 12.0
+	for j in int(t.y / passo):
+		for i in int(t.x / passo):
+			var p := Vector2(-h.x + passo * (i + 0.75), -h.y + passo * (j + 0.75))
+			var fora := maxf(absf(p.x) / h.x, absf(p.y) / h.y)
+			if fora < 0.8 or fora > 0.95 or (absf(p.x) > h.x - 22 and absf(p.y) > h.y - 22):
+				continue
+			m.caixa(Vector3(p.x, p.y, 5.0), Vector3(7, 3, 2.0), FERRO_DA_CARTA.lightened(rng.randf_range(0.08, 0.18)), Vector3(0, 0, 45 if (i + j) % 2 == 0 else -45))
+	# Furos de içar e ferrugem.
+	for lado: float in [-1.0, 1.0]:
+		m.caixa(Vector3(lado * 14.0, h.y - 9.0, 6.0), Vector3(12, 4, 0.6), Color(0.03, 0.03, 0.04))
+	for k in 5:
+		_descascado(m, Vector3(rng.randf_range(-h.x, h.x) * 0.85, rng.randf_range(-h.y, h.y) * 0.9, 5.5), rng.randf_range(2.0, 4.0), rng, Color(0.4, 0.22, 0.12))
+	# Rachaduras que nascem nos cantos e Glub acumulado neles.
+	_rachadura(m, Vector2(h.x - 5, h.y * 0.62), Vector2(h.x * 0.3, h.y * 0.3), 4.4, rng)
+	_rachadura(m, Vector2(h.x - 8, h.y * 0.5), Vector2(h.x * 0.72, h.y * -0.3), 3.2, rng)
+	_rachadura(m, Vector2(-h.x + 5, -h.y * 0.5), Vector2(-h.x * 0.55, h.y * 0.12), 3.8, rng)
+	_rachadura(m, Vector2(-h.x * 0.5, -h.y + 4), Vector2(h.x * 0.2, -h.y * 0.8), 3.4, rng)
+	for par: Array in [[Vector2(h.x - 9, h.y * 0.6), 11.0], [Vector2(h.x - 5, h.y * 0.48), 7.0], [Vector2(-h.x + 8, -h.y * 0.52), 10.0], [Vector2(-h.x * 0.5, -h.y + 5), 9.0], [Vector2(-h.x * 0.25, -h.y + 3), 6.0]]:
+		var c: Vector2 = par[0]
+		m.cilindro(Vector3(c.x, c.y, 9.5), par[1], 0.4, 8, GLUB.darkened(0.25), Vector3(90, 0, 0))
+		m.cilindro(Vector3(c.x - 0.6, c.y + 0.8, 10.2), float(par[1]) * 0.76, 0.4, 8, GLUB, Vector3(90, 0, 0))
+		m.caixa(Vector3(c.x - float(par[1]) * 0.3, c.y + float(par[1]) * 0.35, 11.0), Vector3(2.4, 1.6, 0.3), Color(0.9, 1.0, 0.7))
+
+
+## Fusão: metade placa de rua enferrujada, metade chapa de aço, unidas por um cordão de solda em brasa.
+static func _carta_fusao(m: MalhaLowPoly, t: Vector2, rng: RandomNumberGenerator) -> void:
+	var h := t * 0.5
+	var corte := h.y * 0.31  # a solda passa entre o ícone e o nome
+	_lata_amassada(m, Rect2(-h.x, corte - 6.0, t.x, h.y - corte + 6.0), 0.0, 5.0, Color("8a2b1c"), rng)
+	m.base = Transform3D(Basis(Vector3.BACK, deg_to_rad(-1.8)), Vector3(1.0, 0, 0))
+	_lata_amassada(m, Rect2(-h.x + 1.0, -h.y + 1.0, t.x - 4.0, h.y + corte), 5.0, 6.0, Color("3c434f"), rng)
+	m.base = Transform3D.IDENTITY
+	# Beirada da placa de cima e listras de perigo na de baixo.
+	m.caixa(Vector3(0, h.y - 3.0, 7.0), Vector3(t.x - 8.0, 2.0, 0.6), Constantes.COR_PAPEL.darkened(0.25))
+	for i in 8:
+		m.caixa(Vector3(lerpf(-h.x + 11.0, h.x - 11.0, i / 7.0), -h.y + 6.5, 13.0), Vector3(8.5, 7.0, 0.5), Color(0.85, 0.65, 0.08) if i % 2 == 0 else Color(0.07, 0.07, 0.07), Vector3(0, 0, 0))
+	for k in 8:
+		var lado := -1.0 if k % 2 == 0 else 1.0
+		_descascado(m, Vector3(lado * rng.randf_range(h.x * 0.86, h.x * 0.96), rng.randf_range(-h.y * 0.8, h.y * 0.9), 13.0), rng.randf_range(2.5, 5.5), rng)
+	# Chamuscado e cordão de solda.
+	var gomos := 23
+	for i in gomos:
+		var x := lerpf(-h.x + 1.0, h.x - 1.0, float(i) / (gomos - 1))
+		var y := corte + sin(i * 1.7) * 1.4 - x * 0.03
+		m.caixa(Vector3(x, y, 12.5), Vector3(7.5, 13.0 + rng.randf_range(-2.0, 3.0), 0.4), Color(0.09, 0.06, 0.05))
+		m.cilindro(Vector3(x, y, 14.0), 4.4, 1.2, 6, Color(0.95, 0.36, 0.05), Vector3(90, 0, 0))
+		m.cilindro(Vector3(x - 0.3, y + 0.5, 15.4), 2.6, 0.8, 6, Color(1.0, 0.74, 0.2) if i % 3 != 0 else Color(1.0, 0.92, 0.55), Vector3(90, 0, 0))
+	for canto: Vector2 in [Vector2(-1, 1), Vector2(1, 1), Vector2(-1, -0.86), Vector2(1, -0.86)]:
+		_rebite(m, Vector3(canto.x * (h.x - 7.0), canto.y * (h.y - 9.0), 14.0))
 
 
 ## Tecla de teclado velho: caixa chanfrada bege encardida; as laterais aparecem escuras.

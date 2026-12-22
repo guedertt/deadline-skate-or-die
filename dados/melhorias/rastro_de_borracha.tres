@@ -14,4 +14,5 @@ efeitos = {}
 habilidade = "rastro_de_borracha"
 icone = "≈"
 peso = 0.7
+frase = "Derrapou, o asfalto pega fogo atrás de você."
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "borracha_derretida", "nome": "Borracha derretida", "texto": "O rastro gruda: quem pisa fica tonto."}, {"nivel": 4, "chave": "rastro_que_explode", "nome": "Rastro que explode", "texto": "No fim da derrapada o rastro explode."}])

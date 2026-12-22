@@ -14,4 +14,5 @@ efeitos = {"chance_critico": 0.08}
 habilidade = ""
 icone = "◎"
 peso = 1.0
+frase = "Você acha o ponto fraco. O zumbi é quase todo fraco."
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "ricochete", "nome": "Ricochete", "texto": "O crítico salta para mais 1 zumbi."}, {"nivel": 5, "chave": "ricochete_em_cadeia", "nome": "Ricochete em cadeia", "texto": "O crítico salta para mais 4 zumbis."}])

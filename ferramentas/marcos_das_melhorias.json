@@ -24,8 +24,8 @@
     {"nivel": 8, "chave": "corte_explosivo", "nome": "Corte explosivo", "texto": "A segunda onda explode, maior e com dano cheio."}
   ],
   "corrente_de_combos": [
-    {"nivel": 3, "chave": "puxao_de_combo", "nome": "Puxão", "texto": "A cada 4 manobras no combo, a corrente arrasta 4 zumbis até você."},
-    {"nivel": 5, "chave": "combo_guardado", "nome": "Combo guardado", "texto": "Fechou o combo? O próximo começa com metade do multiplicador."}
+    {"nivel": 3, "chave": "puxao_de_combo", "nome": "Puxão", "texto": "A cada 4 manobras no combo, puxa 4 zumbis até você."},
+    {"nivel": 5, "chave": "combo_guardado", "nome": "Combo guardado", "texto": "O próximo combo começa com metade do multiplicador."}
   ],
   "olho_de_lince": [
     {"nivel": 3, "chave": "ricochete", "nome": "Ricochete", "texto": "O crítico salta para mais 1 zumbi."},

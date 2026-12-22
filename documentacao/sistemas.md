@@ -465,7 +465,19 @@ Sinais: `Eventos.tutorial_passo`, `tutorial_passo_concluido`, `tutorial_encerrad
 - **Força visível** (`AtributosDoJogador.forca`, 0 a 1, de dano, área e níveis): aumenta e esquenta a onda, joga os zumbis mais
   longe, engrossa o som, solta mais estilhaços e acende o shape.
 - **Subir de nível pausa o jogo** e oferece 3 melhorias em cartas (4 com baú) — teclas 1–4 ou clique.
-  Cada carta tem ícone, raridade e **fichas de efeito** curtas (ícone + valor) em vez de texto longo.
+- **Cartas** (`CartaDeMelhoria`, peças `CARTA_*` da `Sucata3D`): a raridade é o MATERIAL. Comum = papelão com silver tape;
+  Rara = chapa roxa descascada com brilho que atravessa; Épica = tampa de bueiro rachada vazando Glub; Fusão (`evolucao_de`)
+  = duas peças soldadas em chamas. Conteúdo em espaços fixos: tecla e raridade, ícone, nome, nível, até duas **fichas**
+  (`FichasDeMelhoria`) e **uma frase de até 60 letras** (`frase`, de `ferramentas/frases_das_cartas.json`); em nível de marco, a frase
+  é a do marco, com selo MUDA. `TemaDaInterface.caber` diminui a letra até caber (o teste do vazamento confere todas, em todos os níveis).
+  Entram da mais comum para a mais rara em menos de 1 s; qualquer tecla completa; 0,2 s de trava; a escolhida é amassada, o ícone
+  voa até o skatista e as outras quebram (0,55 s), com 0,5 s de proteção na volta. O HUD some (`Eventos.hud_coberto`).
+  Nos testes, `TelaDeMelhorias.instantanea` pula as animações.
+- **Mochila** (`TelaDaMochila`, ação `mochila`): a mochila aberta na calçada, vista de cima em 3D, com cada melhoria, poder e fusão como
+  objeto (`PecasDasMelhorias.objeto`, o mesmo construtor das peças do corpo) em 46 lugares fixos, na ordem em que foram pegos; tamanho e
+  sujeira crescem com o nível. O escolhido levanta e gira; a ficha diz o efeito agora, o próximo nível, o próximo marco e a **dica de
+  fusão** (só com uma das metades já pega). À direita, o skatista com as peças e sete atributos com quanto subiram.
+  Não abre durante cartas, apresentação de chefe, cutscene nem depois de morrer.
   **Rerrolagem** disponível via Oficina. Níveis acumulados abrem escolhas em sequência.
 - **29 melhorias** em 5 categorias, todas com efeito real nos atributos ou habilidades:
 
@@ -614,7 +626,7 @@ aviso de área proibida, aviso de conquista e lista de golpes (TAB).
   **mesa 3D low-poly** (`MesaDePausa`, renderizada em 1/3 da resolução e ampliada sem filtro, cara de PS1:
   lata de spray, Glub Cola, fita VHS, caneca, lápis, rolamentos, fita crepe e luminária), com fitas nos cantos, título de letras recortadas, opções escritas à mão (a escolhida ganha
   marca-texto e seta), o **relatório da corrida** (skatista, parada, ciclo, nível, abates, latinhas,
-  combo, tempo), as melhorias da corrida coladas como **adesivos** e uma **dica do zine** diferente a cada
+  combo, tempo), e uma **dica do zine** diferente a cada
   pausa. Opções: Continuar, Lista de golpes, Configurações, Reiniciar corrida, Menu principal e Abandonar
   corrida; as ações destrutivas pedem confirmação num **post-it 3D** que cai na mesa (com "CERTEZA?"
   escrito nele; a pergunta e os botões SIM/NÃO ficam por cima).

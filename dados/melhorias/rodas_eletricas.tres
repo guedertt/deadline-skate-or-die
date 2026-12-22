@@ -14,4 +14,5 @@ efeitos = {}
 habilidade = "impacto_eletrico"
 icone = "ϟ"
 peso = 0.6
+frase = "Cada manobra dá choque no zumbi e nos amigos dele."
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "choque_tonto", "nome": "Choque tonto", "texto": "O raio deixa tonto por 0,7 s."}, {"nivel": 5, "chave": "raio_dobrado", "nome": "Raio dobrado", "texto": "A descarga sai duas vezes."}])

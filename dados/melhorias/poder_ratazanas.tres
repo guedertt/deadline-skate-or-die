@@ -16,3 +16,4 @@ icone = "pawns"
 peso = 1.0
 personagem = &"rata"
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "ninhada", "nome": "Ninhada", "texto": "Mais duas ratazanas por vez."}, {"nivel": 5, "chave": "rato_bomba", "nome": "Rato-bomba", "texto": "A mordida explode em 2,2 m."}])
+frase = "As amigas do esgoto saem mordendo por você."

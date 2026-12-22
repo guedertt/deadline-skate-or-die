@@ -17,7 +17,7 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_menus_fora_da_partida", "_guia_de_comandos", "_hud_cheio", "_derrapada", "_corrimao", "_chefes_desviaveis",
 	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_cutscenes_e_primeira_vez",
 	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga", "_marcos_no_tres", "_marcos_no_maximo",
-	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_selecao"]
+	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_selecao", "_cartas_de_verdade", "_mochila"]
 
 
 func executar(no_executor: Node, cenarios: Array = CENARIOS + ["_desempenho_com_horda"]) -> void:
@@ -1452,9 +1452,9 @@ func _menus_da_partida() -> void:
 	Corrida.melhorias["poder_boombox"] = 1
 	pausa.abrir()
 	verificar(arvore.paused and pausa.visible, "Abrir a pausa deve pausar o jogo e mostrar o menu")
-	# Página de zine: relatório da corrida, melhorias coladas como adesivos e uma dica.
+	# Página de zine: relatório da corrida e uma dica (as melhorias ficam na mochila).
 	verificar(pausa._relatorio.get_child_count() >= 6, "A pausa deve mostrar o relatório da corrida")
-	verificar(pausa._adesivos.get_child_count() == Corrida.melhorias.size(), "Cada melhoria da corrida vira um adesivo na página da pausa")
+	verificar(pausa._relatorio.get_child_count() >= 8, "O relatório da corrida ocupa a folha: as melhorias foram para a mochila")
 	verificar(pausa._dica.text in MenuDePausa.DICAS, "A pausa deve mostrar uma dica do zine")
 	verificar(pausa._mesa is MesaDePausa and pausa._mesa.is_inside_tree(), "A pausa fica em cima da mesa 3D")
 	pausa._abrir_controles()
@@ -2486,3 +2486,167 @@ func _bonus_toboga() -> void:
 	verificar(curvos.size() >= 3, "Duas espirais e a volta inteira")
 	jogo.queue_free()
 	await _esperar(0.3)
+
+
+# --- Cartas e mochila --------------------------------------------------------------------------------
+func _evento_de(quem: String, valor: int) -> InputEvent:
+	if quem == "tecla":
+		var tecla := InputEventKey.new()
+		tecla.physical_keycode = valor as Key
+		tecla.keycode = valor as Key
+		tecla.pressed = true
+		return tecla
+	var botao := InputEventJoypadButton.new()
+	botao.button_index = valor as JoyButton
+	botao.pressed = true
+	return botao
+
+
+## Com a animação de verdade: entrada curta, trava contra escolha acidental, HUD e proteção.
+func _cartas_de_verdade() -> void:
+	_teste_atual = "integracao_cartas"
+	TelaDeMelhorias.instantanea = false
+	var jogo := _novo_jogo(0)
+	await _esperar(0.6)
+	jogo.ondas.ativo = false
+	var hud := jogo.find_child("HUD", true, false) as Control
+	var tela := jogo.tela_melhorias
+	var ids := ["lixa_afiada", "fusao_inferno_de_rojao", "giro_mortal", "poder_boombox"]
+	var opcoes := []
+	for id in ids:
+		opcoes.append(BancoDeDados.melhoria(StringName(id)))
+	for vez in 2:
+		Corrida.melhorias.clear()
+		jogo.melhorias.aberta = true
+		tela.abrir(opcoes, "nivel")
+		verificar(not hud.visible, "O HUD some com as cartas na mesa")
+		var inicio := Time.get_ticks_msec()
+		if vez == 0:
+			while tela._entrando:
+				tela._escolher(0)
+				await raiz.get_tree().process_frame
+			var levou := (Time.get_ticks_msec() - inicio) / 1000.0
+			verificar(levou < 1.1, "As quatro cartas entram em menos de 1 s (%.2f)" % levou)
+		else:
+			await _esperar(0.1)
+			raiz.get_viewport().push_input(_evento_de("tecla", KEY_1))
+			await raiz.get_tree().process_frame
+			verificar(not tela._entrando and tela.cartas().all(TelaDeMelhorias._ja_pousou), "Qualquer tecla completa a entrada")
+			verificar(tela.visible and Corrida.melhorias.is_empty(), "A tecla que completa a entrada não escolhe")
+		tela._escolher(0)
+		verificar(tela.visible and Corrida.melhorias.is_empty(), "Escolha acidental bloqueada logo depois da entrada")
+		await _esperar(TelaDeMelhorias.ESPERA_PARA_ESCOLHER + 0.08)
+		verificar(tela._pode_escolher, "Depois de 0,2 s vale escolher")
+		inicio = Time.get_ticks_msec()
+		raiz.get_viewport().push_input(_evento_de("tecla", KEY_2))
+		verificar(raiz.get_tree().paused, "O jogo espera a carta ser amassada")
+		while tela.visible and Time.get_ticks_msec() - inicio < 2000:
+			await raiz.get_tree().process_frame
+		var saida := (Time.get_ticks_msec() - inicio) / 1000.0
+		verificar(saida <= 0.7, "A escolha volta ao jogo em até 0,6 s (%.2f)" % saida)
+		verificar_igual(Corrida.nivel_da_melhoria(ids[1]), 1, "A tecla 2 pega a segunda carta")
+		verificar(hud.visible and not raiz.get_tree().paused, "O HUD e o jogo voltam")
+		verificar(jogo.jogador.esquivando(), "Meio segundo de proteção na volta")
+	TelaDeMelhorias.instantanea = true
+	jogo.queue_free()
+	await _esperar(0.2)
+
+
+func _encher_mochila(quantos: int) -> void:
+	Corrida.melhorias.clear()
+	for m: DadosDaMelhoria in BancoDeDados.melhorias():
+		if Corrida.melhorias.size() < quantos and (m.personagem == &"" or String(m.personagem) == Corrida.personagem_id):
+			Corrida.melhorias[String(m.id)] = 1 + Corrida.melhorias.size() % m.nivel_maximo
+
+
+func _conferir_textos_da_ficha(mochila: TelaDaMochila, onde: String) -> void:
+	var quadro := Rect2(Vector2.ZERO, TelaDaMochila.FICHA.size)
+	for par: Array in mochila.textos:
+		var r: Label = par[0]
+		verificar(r.get_meta("coube") and r.size.is_equal_approx((par[1] as Rect2).size) and quadro.encloses(par[1]), "%s: \"%s\" não coube na ficha" % [onde, r.text])
+		verificar_igual(r.get_visible_line_count(), r.get_line_count(), "%s: \"%s\" cortado" % [onde, r.text])
+
+
+func _mochila() -> void:
+	_teste_atual = "integracao_mochila"
+	var jogo := _novo_jogo(0)
+	await _esperar(0.6)
+	jogo.ondas.ativo = false
+	var mochila := jogo.mochila
+	var hud := jogo.find_child("HUD", true, false) as HUD
+	# Cabem todas as melhorias que um skatista pode ter, sem um lugar em cima do outro.
+	var lugares := TelaDaMochila.lugares()
+	_encher_mochila(999)
+	verificar(lugares.size() >= Corrida.melhorias.size(), "Há lugar para tudo (%d de %d)" % [lugares.size(), Corrida.melhorias.size()])
+	for i in lugares.size():
+		for j in range(i + 1, lugares.size()):
+			var d := (lugares[i] - lugares[j]).abs()
+			verificar(d.x >= TelaDaMochila.CELULA.x - 0.1 or d.y >= TelaDaMochila.CELULA.y - 0.1, "Lugares %d e %d sobrepostos" % [i, j])
+	for quantos in [0, 1, 12, 25]:
+		_encher_mochila(quantos)
+		mochila.abrir()
+		verificar(raiz.get_tree().paused and not hud.visible, "A mochila pausa e esconde o HUD (%d)" % quantos)
+		verificar_igual(mochila.botoes.size(), quantos, "Um objeto por melhoria (%d)" % quantos)
+		verificar_igual(mochila.find_child("Vazia", true, false) != null, quantos == 0, "Só a vazia diz que é só ar (%d)" % quantos)
+		verificar_igual(mochila.itens, Array(Corrida.melhorias.keys().map(func(k): return String(k)), TYPE_STRING, "", null), "Na ordem em que foram pegos")
+		for i in mochila.itens.size():
+			var caixa := PecasDasMelhorias.caixa_de(mochila._objetos[i])
+			verificar(caixa.size.length() > 0.5 and caixa.size[caixa.size.max_axis_index()] < 1.35, "%s: objeto de tamanho certo (%s)" % [mochila.itens[i], caixa.size])
+			mochila.escolher(i)
+			_conferir_textos_da_ficha(mochila, mochila.itens[i])
+		await _esperar(0.05)
+		mochila.fechar()
+		verificar(not raiz.get_tree().paused and hud.visible, "Fechar volta ao jogo (%d)" % quantos)
+		await _esperar(0.05)
+	# Todas, em todos os níveis (os outros skatistas têm poder próprio).
+	for nivel in range(1, 9):
+		Corrida.melhorias.clear()
+		for m: DadosDaMelhoria in BancoDeDados.melhorias():
+			Corrida.melhorias[String(m.id)] = mini(nivel, m.nivel_maximo)
+		mochila.abrir()
+		for i in mochila.itens.size():
+			mochila.escolher(i)
+			_conferir_textos_da_ficha(mochila, "%s nível %d" % [mochila.itens[i], nivel])
+		mochila.fechar()
+	await _esperar(0.05)
+	# Dica de fusão: nada sem ter uma parte; o que falta com uma; pronta com as duas; some com a fusão.
+	Corrida.melhorias.clear()
+	Corrida.melhorias["lixa_afiada"] = 2
+	for id in ["poder_boombox", "lixa_afiada", "poder_corrimao_eletrico"]:
+		verificar_igual(TelaDaMochila.dica_de_fusao(id), "", "Sem revelar fusão de quem não tem parte nenhuma (%s)" % id)
+	Corrida.melhorias["poder_boombox"] = 5
+	verificar_igual(TelaDaMochila.dica_de_fusao("poder_boombox"), "Falta Corrimão Elétrico no máximo para liberar Show de Alta Tensão.", "Falta uma metade")
+	verificar_igual(TelaDaMochila.dica_de_fusao("poder_corrimao_eletrico"), "", "Só fala pela parte que você tem")
+	Corrida.melhorias["poder_corrimao_eletrico"] = 5
+	verificar("já pode sair" in TelaDaMochila.dica_de_fusao("poder_boombox"), "Com as duas no máximo, a fusão está pronta")
+	Corrida.melhorias["fusao_show_de_alta_tensao"] = 1
+	verificar_igual(TelaDaMochila.dica_de_fusao("poder_boombox"), "", "Depois de pega, a dica some")
+	# Abrir e fechar: teclado, controle e mouse.
+	var vista := raiz.get_viewport()
+	for par: Array in [["tecla", KEY_I, KEY_I], ["tecla", KEY_I, KEY_ESCAPE], ["joy", JOY_BUTTON_LEFT_STICK, JOY_BUTTON_LEFT_STICK]]:
+		vista.push_input(_evento_de(par[0], par[1]))
+		verificar(mochila.visible, "%s %d abre a mochila" % [par[0], par[1]])
+		await _esperar(0.05)
+		vista.push_input(_evento_de(par[0], par[2]))
+		verificar(not mochila.visible and not jogo.menu_pausa.visible, "%s %d fecha a mochila (e não abre a pausa)" % [par[0], par[2]])
+		await _esperar(0.05)
+	await hud.rodape.acionar("mochila")
+	verificar(mochila.visible, "Clicar em MEUS ITENS no rodapé abre a mochila")
+	(mochila.find_child("Fechar", true, false) as Button).pressed.emit()
+	verificar(not mochila.visible, "O botão FECHAR fecha")
+	# Quando não abre.
+	jogo.melhorias.solicitar_escolha("bau")
+	await _esperar(0.1)
+	vista.push_input(_evento_de("tecla", KEY_I))
+	verificar(jogo.tela_melhorias.visible and not mochila.visible, "Não abre durante as cartas")
+	await _fechar_escolhas(jogo)
+	jogo._fila_de_apresentacoes.append([null, null])
+	verificar(not jogo.pode_abrir_mochila(), "Não abre na apresentação do chefe")
+	jogo._fila_de_apresentacoes.clear()
+	verificar(jogo.pode_abrir_mochila(), "Volta a abrir depois")
+	jogo.jogador.atributos.reducao_dano = 0.0
+	jogo.jogador.receber_dano(99999.0, Vector3.INF, true)
+	verificar(not jogo.pode_abrir_mochila(), "Não abre depois de morrer")
+	jogo.queue_free()
+	await _esperar(0.3)
+	raiz.get_tree().paused = false

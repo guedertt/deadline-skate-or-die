@@ -17,3 +17,4 @@ peso = 0.7
 fases = PackedInt32Array(4, 5)
 fases_destaque = PackedInt32Array(5)
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "lenta_mais_cedo", "nome": "Câmera ligeira", "texto": "A câmera lenta entra já no combo de 4."}, {"nivel": 5, "chave": "corta", "nome": "Corta!", "texto": "No fim da câmera lenta, uma onda de 8 m."}])
+frase = "Combo de 5: o mundo para pra assistir, e apanha mais."

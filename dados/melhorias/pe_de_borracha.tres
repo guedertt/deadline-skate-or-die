@@ -14,4 +14,5 @@ efeitos = {"estabilidade": 0.06, "equilibrio": 0.15}
 habilidade = "pe_de_borracha"
 icone = "⚓"
 peso = 0.9
+frase = "Sola chiclete: segura uma queda e balança menos."
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "sola_grudada", "nome": "Sola grudada", "texto": "Manual e grind batem 50% mais forte."}, {"nivel": 4, "chave": "quique", "nome": "Quique", "texto": "A queda evitada volta em 10 s e solta uma onda."}])

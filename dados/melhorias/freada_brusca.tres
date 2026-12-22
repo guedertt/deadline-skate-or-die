@@ -14,4 +14,5 @@ efeitos = {}
 habilidade = "freada_brusca"
 icone = "⊗"
 peso = 0.6
+frase = "Parar de repente também é um golpe."
 marcos = Array[Dictionary]([{"nivel": 3, "chave": "freada_que_puxa", "nome": "Freada que puxa", "texto": "Antes da onda, puxa quem está em volta."}, {"nivel": 4, "chave": "freada_dupla", "nome": "Freada dupla", "texto": "A onda da freada sai duas vezes."}])

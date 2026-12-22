@@ -17,6 +17,27 @@ func _initialize() -> void:
 	pasta = OS.get_environment("PASTA_FOTOS")
 	var roteiro := OS.get_environment("ROTEIRO")
 	match roteiro:
+		"cartas":
+			# As quatro raridades juntas (entrada, paradas e escolha) e os piores casos de texto.
+			passos = [["tutorial_visto"], ["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["sem_xp"], ["foto", "cartas_0"],
+				["carta", ["lixa_afiada", "fusao_inferno_de_rojao", "giro_mortal", "poder_boombox"]]]
+			for k in 7:
+				passos.append_array([["esperar", 0.12], ["foto", "cartas_entrada_%d" % k]])
+			passos.append_array([["esperar", 1.0], ["foto", "cartas_quatro"], ["foco_carta", 2], ["esperar", 0.3], ["foto", "cartas_foco"], ["escolher_carta", 1]])
+			for k in 5:
+				passos.append_array([["esperar", 0.09], ["foto", "cartas_escolha_%d" % k]])
+			passos.append_array([["esperar", 0.6], ["foto", "cartas_volta"],
+				["melhorias", {"aterrissagem_sismica": 2, "rolamentos_turbinados": 4, "folego_de_combo": 2, "corrente_de_combos": 4}],
+				["carta", ["aterrissagem_sismica", "rolamentos_turbinados", "folego_de_combo", "corrente_de_combos"]], ["esperar", 1.6], ["foto", "cartas_marcos"],
+				["carta", ["poder_trilha_de_gasolina", "joelheiras", "poder_chuva_de_tijolos", "fusao_show_de_alta_tensao"]], ["esperar", 1.6], ["foto", "cartas_nomes"],
+				["carta", ["_cura", "_latinhas"]], ["esperar", 1.4], ["foto", "cartas_bonus"], ["sair"]])
+		"mochila":
+			# Vazia, com 12 e com 25 itens (e todos os que existem).
+			passos = [["tutorial_visto"], ["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["sem_xp"], ["abrir_mochila"], ["esperar", 0.6], ["foto", "mochila_0"], ["abrir_mochila"]]
+			for quantos in [12, 25, 46]:
+				passos.append_array([["encher_mochila", quantos], ["esperar", 0.4], ["abrir_mochila"], ["esperar", 0.7], ["foto", "mochila_%d" % quantos],
+					["item_da_mochila", quantos - 2], ["esperar", 0.5], ["foto", "mochila_%d_b" % quantos], ["abrir_mochila"], ["esperar", 0.2]])
+			passos.append_array([["foto", "mochila_hud"], ["pausar_jogo"], ["esperar", 0.7], ["foto", "mochila_pausa"], ["sair"]])
 		"forca":
 			# A mesma manobra com a corrida no começo e com a montagem pronta; depois a explosão de nível.
 			passos = [["tutorial_visto"], ["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["sem_xp"]]
@@ -719,6 +740,32 @@ func _executar(p: Array) -> void:
 		"depurar_nivel":
 			var tela = current_scene.tela_melhorias
 			print("nivel texto=", tela._nivel.get_node("Texto").text, " corrida=", root.get_node("Corrida").nivel, " pend=", tela._sistema.pendentes, " mais=", tela._mais.visible)
+		"abrir_mochila":
+			var moc = current_scene.mochila
+			if moc.visible:
+				moc.fechar()
+			else:
+				moc.abrir()
+		"item_da_mochila":
+			current_scene.mochila.botoes[p[1]].grab_focus()
+		"encher_mochila":
+			var cm = root.get_node("Corrida")
+			cm.melhorias.clear()
+			var todos := []
+			for arquivo in DirAccess.get_files_at("res://dados/melhorias"):
+				var id = arquivo.trim_suffix(".tres")
+				if not id in ["poder_ratazanas", "poder_marmitas_bomba", "poder_microfonia", "poder_chuva_de_tijolos"]:
+					todos.append(id)
+			for k in p[1]:
+				var id2 = todos[(k * 17) % todos.size()]
+				var dm = load("res://dados/melhorias/%s.tres" % id2)
+				cm.melhorias[id2] = dm.nivel_maximo if dm.eh_evolucao() else 1 + k % dm.nivel_maximo
+			current_scene.jogador.recalcular_atributos()
+		"escolher_carta":
+			current_scene.tela_melhorias._escolher(p[1])
+		"melhorias":
+			for id in p[1]:
+				root.get_node("Corrida").melhorias[id] = p[1][id]
 		"escolher_uma":
 			current_scene.tela_melhorias._escolher(0)
 		"xp_muito":
@@ -1080,7 +1127,10 @@ func _executar(p: Array) -> void:
 			var gc = get_first_node_in_group("gerenciador_de_fases")
 			var cartas := []
 			for id in p[1]:
-				cartas.append(load("res://dados/melhorias/%s.tres" % id))
+				if String(id).begins_with("_"):
+					cartas.append(gc.melhorias._alternativas()[0 if id == "_cura" else 1])
+				else:
+					cartas.append(load("res://dados/melhorias/%s.tres" % id))
 			gc.melhorias.aberta = true
 			gc.melhorias.opcoes_atuais = cartas
 			gc.tela_melhorias.abrir(cartas, "nivel")

@@ -105,12 +105,14 @@ func _alternativas() -> Array:
 	cura.id = &"_cura"
 	cura.nome = "Kit de Primeiros Socorros"
 	cura.descricao = "Recupera 40% da vida máxima."
+	cura.frase = "Esparadrapo, mertiolate e fé."
 	cura.categoria = DadosDaMelhoria.Categoria.SOBREVIVENCIA
 	cura.icone = "✚"
 	var latinhas := DadosDaMelhoria.new()
 	latinhas.id = &"_latinhas"
 	latinhas.nome = "Saco de Latinhas"
 	latinhas.descricao = "+40 latinhas para gastar na garagem."
+	latinhas.frase = "Pra gastar na garagem. Reciclar também é punk."
 	latinhas.categoria = DadosDaMelhoria.Categoria.UTILIDADE
 	latinhas.icone = ""
 	return [cura, latinhas]
@@ -194,15 +196,3 @@ func escolher(melhoria: DadosDaMelhoria) -> void:
 	escolha_concluida.emit()
 	if not pendentes.is_empty():
 		_abrir_proxima.call_deferred()
-
-
-## Texto completo de uma opção para a interface (efeitos reais do próximo nível).
-static func descrever(melhoria: DadosDaMelhoria) -> String:
-	var nivel_atual := Corrida.nivel_da_melhoria(melhoria.id)
-	var texto := melhoria.descricao
-	var efeitos := melhoria.texto_dos_efeitos()
-	if efeitos != "":
-		texto += "\n" + efeitos
-	if melhoria.habilidade != "":
-		texto += "\n" + HabilidadesEspeciais.descrever(melhoria.habilidade, nivel_atual + 1)
-	return texto

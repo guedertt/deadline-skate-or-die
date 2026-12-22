@@ -880,6 +880,62 @@ def efeitos_v6():
     efeitos_malditos(rng)
 
 
+def sons_das_cartas():
+    """Cartas de melhoria (papelão, chapa, bueiro e fusão) e a mochila."""
+    rng = random.Random(909)
+
+    def batida(freq, d, brilho, corpo, metal=()):
+        n = int(d * TAXA)
+        fontes = [aplicar(seno(freq, d, freq * 0.6), envelope_exp(n, corpo)),
+                  escalar(aplicar(passa_faixa(ruido(d, rng), brilho, 0.5), envelope_exp(n, corpo * 0.6)), 1.2)]
+        for f, cai, g in metal:
+            fontes.append(escalar(aplicar(seno(f, d), envelope_exp(n, cai)), g))
+        return somar(*fontes)
+
+    salvar("interface", "carta_papelao", batida(150.0, 0.2, 700.0, 0.03), 0.6)
+    salvar("interface", "carta_metal", distorcer(batida(240.0, 0.5, 2600.0, 0.03, (
+        (613.0, 0.12, 0.5), (1187.0, 0.09, 0.4), (1931.0, 0.06, 0.3), (3170.0, 0.03, 0.25))), 1.3), 0.6)
+    # Tampa de bueiro: ferro pesado, sino grave desafinado e a gosma chapinhando depois.
+    d = 0.95
+    tampa = array("f", bytes(4 * int(d * TAXA)))
+    misturar(tampa, batida(74.0, d, 420.0, 0.09, ((211.0, 0.3, 0.5), (347.0, 0.24, 0.35), (559.0, 0.16, 0.25), (1022.0, 0.07, 0.2))), 0.0, 1.0)
+    for i in range(6):
+        g = 0.09
+        f = rng.uniform(260.0, 620.0)
+        misturar(tampa, aplicar(seno(f, g, f * 2.1), envelope_exp(int(g * TAXA), 0.02)), 0.16 + i * 0.09 + rng.uniform(0.0, 0.04), 0.4)
+    salvar("interface", "carta_bueiro", distorcer(tampa, 1.7), 0.8)
+    # Fusão: arco de solda, a pancada das duas peças e a brasa chiando.
+    d = 1.15
+    n = int(d * TAXA)
+    fusao = array("f", bytes(4 * n))
+    arco = passa_alta(distorcer(somar(escalar(serra(118.0, 0.34), 0.7), escalar(ruido(0.34, rng), 0.7)), 3.0), 700.0)
+    misturar(fusao, fade(arco, 0.02, 0.1), 0.0, 0.4)
+    misturar(fusao, batida(58.0, 0.8, 900.0, 0.13, ((174.0, 0.3, 0.6), (261.0, 0.26, 0.5), (392.0, 0.2, 0.4), (1480.0, 0.05, 0.3))), 0.02, 1.3)
+    misturar(fusao, aplicar(passa_faixa(ruido(1.0, rng), 2400.0, 0.4), envelope_exp(int(1.0 * TAXA), 0.3)), 0.1, 0.35)
+    salvar("interface", "carta_fusao", distorcer(fusao, 2.0), 0.9)
+    # Cartas quebrando: papelão rasgado e lata no chão.
+    d = 0.5
+    quebra = array("f", bytes(4 * int(d * TAXA)))
+    misturar(quebra, aplicar(passa_faixa(ruido(0.2, rng), 1900.0, 0.4), envelope_exp(int(0.2 * TAXA), 0.05)), 0.0, 1.0)
+    misturar(quebra, batida(90.0, 0.25, 500.0, 0.05), 0.0, 0.9)
+    for i in range(6):
+        g = 0.07
+        misturar(quebra, aplicar(somar(seno(rng.uniform(700.0, 1900.0), g), escalar(ruido(g, rng), 0.5)), envelope_exp(int(g * TAXA), 0.012)), 0.1 + i * 0.05, 0.4)
+    salvar("interface", "carta_quebra", quebra, 0.6)
+    # Zíper da mochila: dentes passando cada vez mais depressa (e o contrário para fechar).
+    for nome, sobe in (("mochila_abre", True), ("mochila_fecha", False)):
+        d = 0.42
+        ziper = array("f", bytes(4 * int(d * TAXA)))
+        t = 0.0
+        while t < d - 0.03:
+            k = t / d if sobe else 1.0 - t / d
+            g = 0.012
+            misturar(ziper, aplicar(passa_faixa(ruido(g, rng), 1300.0 + 2600.0 * k, 0.5), envelope_exp(int(g * TAXA), 0.003)), t, 0.8)
+            t += 0.017 - 0.009 * k
+        misturar(ziper, batida(130.0, 0.1, 500.0, 0.02), d - 0.1, 0.7)
+        salvar("interface", nome, ziper, 0.5)
+
+
 def ambiente_parque():
     """Glub Park: a bomba velha engasgando, goteiras nas piscinas e a festa abafada ao longe."""
     rng = random.Random(707)
@@ -932,6 +988,9 @@ def main():
     if alvo in ("tudo", "efeitos", "v6"):
         print("Sons da v6:")
         efeitos_v6()
+    if alvo in ("tudo", "efeitos", "cartas"):
+        print("Cartas e mochila:")
+        sons_das_cartas()
     if alvo in ("tudo", "efeitos", "v5"):
         print("Sons da v5:")
         efeitos_v5()

@@ -110,6 +110,14 @@ def marcos(melhoria):
         return json.load(arquivo).get(melhoria, [])
 
 
+def frase(melhoria):
+    """A frase da carta (até 60 letras): ferramentas/frases_das_cartas.json."""
+    with open(os.path.join(RAIZ, "ferramentas", "frases_das_cartas.json"), encoding="utf-8") as arquivo:
+        texto = json.load(arquivo)[melhoria]
+    assert len(texto) <= 60, "%s: frase com %d letras" % (melhoria, len(texto))
+    return texto
+
+
 def limpar_pasta(pasta):
     caminho = os.path.join(RAIZ, pasta)
     os.makedirs(caminho, exist_ok=True)
@@ -547,7 +555,7 @@ def gerar_melhorias():
             {
                 "id": SN(mid), "nome": nome, "descricao": desc, "categoria": cat, "raridade": rar,
                 "nivel_maximo": maximo, "efeitos": {k: float(v) for k, v in efeitos.items()}, "habilidade": hab,
-                "icone": icone, "peso": float(peso), "marcos": marcos(mid),
+                "icone": icone, "peso": float(peso), "frase": frase(mid), "marcos": marcos(mid),
             },
         )
 
