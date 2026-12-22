@@ -75,6 +75,16 @@
   atributos somados. Os adesivos saíram da pausa.
 - Corrigidos: cinto do poder do Tijolo (um disco de 2 m em volta do corpo) e latinhas da pochete flutuando em nível alto.
 
+### Loja e seleção (etapa 10)
+- **Loja arrumada**: sete pontos separados, na ordem da tela; a Oficina ganhou bancada própria, os recordes foram para um
+  fliperama com o ranking de verdade e o dono cochila no balcão. Saíram o neon "VOLTE SEMPRE" e a moldura: agora é um foco de
+  luz, o objeto se mexendo e o nome numa plaquinha.
+- O **mouse** só troca a escolha quando anda de verdade, e o teclado segue de onde ele deixou.
+- **Seleção sem cartas**: nomes pichados no chão, círculo de spray, quinze animações próprias (curta, completa e movimento
+  exclusivo de cada skatista) e vizinhos que reagem. Compra em dois toques.
+- **Ficha nova** num tapume, com uma cor só e pouco texto; Shift (LT) mostra tudo.
+- Corrigido: o fogo do Desabamento e a poça tóxica continuavam agendados depois que o chefe saía de cena.
+
 ## Versão 5.0.0 — O caminho da latinha (dezembro de 2026)
 
 ### História e cutscenes

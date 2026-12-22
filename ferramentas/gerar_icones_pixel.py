@@ -1594,6 +1594,84 @@ ESTATISTICAS = {"tempo": estat_tempo, "zumbis": estat_zumbis, "latinhas": moeda_
                 "nivel": estat_nivel, "pontos": estat_pontos, "multiplicador": estat_multiplicador}
 
 
+# --- Skatistas (ficha da seleção): passiva e movimento de cada um, soltos, sem moldura -----------
+def s_bode_passiva(a):  # tombou e levantou: queda riscada
+    tenis(a, 4, 12, 1.0, VERMELHO)
+    a.arco(13, 13, 10, 200, 400, 2.4, OSSO)
+    a.poli([(22, 16), (26, 20), (19, 22)], OSSO, liso=True)
+    estrela(a, 18, 7, 4, OURO)
+
+
+def s_bode_movimento(a):  # chifres em carga
+    a.poli([(5, 10), (13, 7), (21, 10), (18, 21), (13, 25), (8, 21)], OSSO)
+    a.arco(5, 8, 5, 60, 260, 3.4, MADEIRA)
+    a.arco(21, 8, 5, -80, 120, 3.4, MADEIRA)
+    a.ret(9, 13, 10, 15, PRETO, liso=True)
+    a.ret(16, 13, 17, 15, PRETO, liso=True)
+
+
+def s_rata_passiva(a):  # três manobras diferentes
+    for i, (x, y) in enumerate(((3, 4), (10, 11), (17, 4))):
+        a.elipse(x + 4, y + 5, 5, 5, [VERDE, OURO, VERMELHO][i])
+    a.traco([(13, 25), (13, 19)], 2.6, OSSO)
+    a.poli([(8, 21), (18, 21), (13, 16)], OSSO, liso=True)
+
+
+def s_rata_movimento(a):  # shape girando
+    shape(a, 4, 20, 20, 5)
+    a.arco(13, 13, 11, 20, 110, 2.0, OSSO)
+    a.arco(13, 13, 11, 200, 290, 2.0, OSSO)
+
+
+def s_tijolo_passiva(a):  # muro e seta voltando
+    for y in range(3):
+        for x in range(2):
+            a.ret(2 + x * 7 + (y % 2) * 2, 5 + y * 6, 7 + x * 7 + (y % 2) * 2, 9 + y * 6, VERMELHO)
+    a.traco([(17, 13), (23, 13)], 3.0, OSSO)
+    a.poli([(21, 7), (26, 13), (21, 19)], OSSO, liso=True)
+
+
+def s_tijolo_movimento(a):  # punho no chão
+    punho(a, 6, 2, 1.0, PELE)
+    a.ret(2, 19, 24, 21, CONCRETO)
+    for x0, x1 in ((13, 6), (13, 13), (13, 20)):
+        a.traco([(x0, 19), (x1, 25)], 1.6, PRETO, liso=True)
+
+
+def s_corre_passiva(a):  # latinha com asas de velocidade
+    lata(a, 13, 5, 16, 10, VERDE)
+    for y, x in ((8, 3), (13, 1), (18, 4)):
+        a.traco([(x, y), (10, y)], 1.8, OSSO, liso=True)
+
+
+def s_corre_movimento(a):  # bag girando
+    a.ret(8, 9, 18, 19, VERMELHO)
+    a.ret(8, 9, 18, 10, PRETO, liso=True)
+    a.ret(10, 13, 16, 15, OSSO, liso=True)
+    a.arco(13, 14, 11.5, 150, 330, 2.0, OSSO)
+    a.poli([(20, 5), (26, 7), (21, 12)], OSSO, liso=True)
+
+
+def s_marrom_passiva(a):  # punhos em sequência, cada vez maiores
+    punho(a, 0, 14, 0.5, PELE)
+    punho(a, 6, 8, 0.7, PELE)
+    punho(a, 13, 0, 0.95, PELE)
+
+
+def s_marrom_movimento(a):  # bota caindo em cima
+    a.ret(9, 1, 16, 13, PRETO)
+    a.poli([(9, 11), (16, 11), (23, 15), (23, 18), (9, 18)], PRETO)
+    a.ret(8, 18, 23, 20, OSSO)
+    ondas(a, 15, 17, (8, 11), OSSO, 20, 160)
+
+
+SKATISTAS = {
+    "bode": (s_bode_passiva, s_bode_movimento, "poder_berro_do_bode"), "rata": (s_rata_passiva, s_rata_movimento, "poder_ratazanas"),
+    "tijolo": (s_tijolo_passiva, s_tijolo_movimento, "poder_chuva_de_tijolos"), "corre": (s_corre_passiva, s_corre_movimento, "poder_marmitas_bomba"),
+    "marrom": (s_marrom_passiva, s_marrom_movimento, "poder_microfonia"),
+}
+
+
 def gravar_png(caminho, img):
     tamanho = QUADRO * AMPLIAR
     linhas = []
@@ -1636,6 +1714,12 @@ def gerar():
     gravar_png(os.path.join(PASTA, "moeda_latinha.png"), montar_solto(moeda_latinha()))
     for ident, desenho in ESTATISTICAS.items():
         gravar_png(os.path.join(PASTA, "estat_%s.png" % ident), montar_solto(desenho()))
+    for ident, (passiva, movimento, poder) in SKATISTAS.items():
+        for qual, desenho in (("passiva", passiva), ("movimento", movimento), ("poder", MELHORIAS[poder][0])):
+            arte = Arte()
+            desenho(arte)
+            gravar_png(os.path.join(PASTA, "skatista_%s_%s.png" % (ident, qual)), montar_solto(arte))
+            total += 1
     print("[Ícones pixel] %d ícones -> %s" % (total + 2 + len(ESTATISTICAS), os.path.normpath(PASTA)))
 
 

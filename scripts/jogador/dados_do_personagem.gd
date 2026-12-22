@@ -8,6 +8,11 @@ extends Resource
 ## Apelido/estilo exibido na seleção (ex.: "o equilibrado").
 @export var estilo: String = ""
 @export_multiline var descricao: String = ""
+## Ficha da seleção: uma frase (até 70 letras) e três resumos de até 5 palavras.
+@export var frase: String = ""
+@export var resumo_passiva: String = ""
+@export var resumo_exclusivo: String = ""
+@export var resumo_poder: String = ""
 @export var atributos: Dictionary = {}
 ## Aparência para o ModeloHumanoide (ver ModeloHumanoide.aparencia_padrao()).
 @export var aparencia: Dictionary = {}

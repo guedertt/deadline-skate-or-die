@@ -50,18 +50,17 @@ mouse (ou os gatilhos) para aproximar.
 ## Menus e mapa da cidade
 
 - **Abertura**: qualquer tecla (ou clique) pula o bode girando.
-- **Loja (menu principal)**: a faixa de baixo lembra os comandos. **A / D** (ou **← →**, ou o analógico)
-  acendem um objeto de cada vez: parede de shapes (Garagem), o seu skatista (Continuar, com corrida
-  salva), porta (Jogar), cortiça (Conquistas), TV (Configurações), balcão (Oficina) e caderno
-  (Recordes). **Enter / Espaço / A** entra; **ESC** abre o menu de zine (Configurações, Controles,
-  Cutscenes, Sair do jogo; ESC de novo fecha). Com o mouse, clique direto no objeto.
+- **Loja (menu principal)**: **A / D** (ou **← →**, ou o analógico) passam de um objeto ao vizinho: parede de shapes
+  (Garagem), o seu skatista (Continuar, com corrida salva), porta (Jogar), cortiça (Conquistas), TV (Configurações),
+  fliperama (Recordes) e bancada (Oficina). **Enter / Espaço / A** entra; **ESC** abre o menu de zine (Configurações,
+  Controles, Cutscenes, Sair do jogo; ESC de novo fecha). O mouse aponta e o clique entra.
 - **Lista de golpes (fitas)**: setas, mouse ou analógico escolhem a fita; **roda do mouse**, **Page Up / Page Down** ou
   **LB / RB** andam pela estante; **Enter / A / clique** põe a fita na filmadora. **ESC / B** volta para a mesma fita e, de
   novo, fecha a lista.
 - **Cutscenes**: **Enter / Espaço / clique** passam para a próxima fala; **ESC** pula a cutscene.
-- **Seleção de skatista**: **← →** (ou o mouse nas etiquetas) troca o skatista em foco; arraste o
-  mouse para girar; as pichações **Rolê / Quebrada / Deadline** escolhem a dificuldade (clique, ou ande até elas com as setas ou
-  o direcional); **DROPAR!** começa a corrida.
+- **Seleção de skatista**: **A / D** (ou **← →**) ou clique no boneco ou no nome pichado troca o skatista; **W / S** (ou **↑ ↓**)
+  ou clique troca a dificuldade; segure **Shift / LT** para ver a ficha completa; arraste o mouse para girar. **Enter / A** dropa
+  (de novo pula a animação) ou, num bloqueado, compra em dois toques; **ESC / B** volta.
 - **Portão de SAÍDA do Sufoco**: segure **E / Y** (interagir) por 1 segundo.
 - **Mapa da cidade**: **W A S D**, setas ou analógico andam até a parada vizinha naquela direção;
   **Espaço / Enter / A** entra na parada; **ESC / Start** salva e volta ao menu. Paradas com **?**

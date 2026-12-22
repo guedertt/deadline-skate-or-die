@@ -603,25 +603,24 @@ aviso de área proibida, aviso de conquista e lista de golpes (TAB).
 - **Números** na interface: sempre `FuncoesAuxiliares.numero_com_virgula(valor, casas)`, nunca `"%.1f"` direto.
 - **Abertura** (`inicializacao.gd`): só um **bode 3D low-poly** (`ModeloDoBode`) girando, e vai direto
   para a loja.
-- **Menu principal** (`menu_principal.gd` + `cenario_do_menu.gd`): o menu é uma **loja de skate de
-  bairro, à noite**, vista por dentro numa **visão geral** que mostra o skatista; A/D acendem os objetos
-  com uma leve virada de câmera e uma faixa embaixo explica os comandos. Cada opção é um objeto: a
-  **parede de shapes** com a placa GARAGEM, **o seu skatista** parado com o skate (Continuar, só com
-  corrida salva), a **porta de vidro** (Jogar, com a rua, o poste e zumbis passando lá fora), a **cortiça**
-  com a placa CONQUISTAS, a **TV de tubo** (Configurações), o **balcão** com a caixa registradora
-  (Oficina) e o **caderno de recordes** (Estatísticas). **A/D** (ou setas/analógico) passam de um objeto
-  ao vizinho nessa ordem, dando a volta; **Enter** entra; **Esc** abre o **menu de zine**
-  (`menu_da_loja.gd`: Configurações, Controles, Cutscenes e Sair do jogo). O objeto em foco
-  acende e o nome dele flutua por perto (`Label3D` de tamanho fixo na tela, em `POSICAO_DO_ROTULO`, longe
-  das placas do próprio objeto); no Continuar o nome traz a parada do mapa e o ciclo. O mouse acende o
-  objeto sob o cursor (só com movimento real do mouse: o objeto que passa sob o cursor parado quando a
-  câmera anda não rouba o foco) e o clique entra. Um tubo fluorescente falha, o neon treme e a TV chia.
-- **Seleção de skatista**: a câmera sai pela porta e se vira para a calçada, onde os cinco skatistas
-  estão lado a lado sob o poste. As etiquetas embaixo trocam o skatista em foco: a câmera desliza até
-  ele, que dá um passo à frente e manda uma manobra (o shape gira embaixo dele). Os bloqueados são
-  **silhuetas de xerox** (`silhueta_xerox.gdshader`) com carimbo. A **ficha de zine** mostra estilo,
-  descrição, **passiva**, **movimento exclusivo** (com a sequência em ícones), **poder exclusivo**, barras
-  de atributo e, para os bloqueados, a conquista que libera (com progresso) ou a compra com latinhas.
+- **Menu principal** (`menu_principal.gd` + `cenario_do_menu.gd`): uma **loja de skate de bairro, à noite**, em visão
+  geral. Sete pontos, da esquerda para a direita: **parede de shapes** (Garagem), **o seu skatista** (Continuar, só com
+  corrida salva), **porta de vidro** (Jogar), **cortiça** (Conquistas), **TV** em engradados (Configurações), **fliperama**
+  com o ranking de verdade (Recordes) e **bancada** (Oficina). O balcão é só cenário: o dono cochila e a caixa registradora
+  mostra as latinhas. Cada ponto está em `_pontos` (centro, tamanho, luz, móveis) e as áreas nunca se sobrepõem
+  (`area_na_tela`). O escolhido ganha um **foco de luz** e se mexe (porta abre, papéis voam, TV chia...), o resto da loja
+  escurece 35% e só ele tem nome, numa **plaquinha de madeira** 2D presa dentro da tela. A câmera vai em 0,35 s, sem passar
+  do ponto. O mouse só escolhe depois de andar mais de 6 px; vale o último que foi usado e A/D segue de onde ele deixou.
+  **Esc** abre o menu de zine (`menu_da_loja.gd`).
+- **Seleção de skatista** (`fila_de_skatistas.gd`): os cinco na calçada, com o **nome pichado no chão**; o escolhido fica verde
+  ácido, dá um passo à frente e um círculo de spray se fecha em volta (`circulo_de_spray.gdshader`). Bloqueado é silhueta e
+  "???". As animações são dado (`animacoes_de_skatista.gd`: curta, completa e exclusivo de cada um) e quem toca é
+  `AtuacaoDoSkatista`: curta ao passar, movimento exclusivo a cada 6 s parado, completa ao confirmar (a cena só troca no fim;
+  confirmar de novo pula). Vizinhos reagem. Não há foco de botão: cada tecla tem um papel (`MenuPrincipal._input`).
+- **Ficha do skatista** (`ficha_do_skatista.gd`): tapume 3D com a folha pregada e um objeto dele pendurado; uma cor só. Apelido,
+  frase (até 70 letras), três ícones com até 5 palavras (`frase`, `resumo_*` nos dados; ícones `skatista_<id>_<qual>`
+  impressos em duas cores por `duas_cores.gdshader`) e cinco barras. Segurar `detalhes` (Shift / LT) mostra os textos
+  completos, os números e a sequência. Bloqueado: conquista com progresso e compra em dois toques.
 - **Pausa** (`menu_de_pausa.gd`): uma **página de zine xerocada** (`papel_xerox.gdshader`) em cima de uma
   **mesa 3D low-poly** (`MesaDePausa`, renderizada em 1/3 da resolução e ampliada sem filtro, cara de PS1:
   lata de spray, Glub Cola, fita VHS, caneca, lápis, rolamentos, fita crepe e luminária), com fitas nos cantos, título de letras recortadas, opções escritas à mão (a escolhida ganha

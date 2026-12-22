@@ -362,22 +362,29 @@ func _initialize() -> void:
 			for i in 7:
 				passos += [["tecla", "mover_direita"], ["esperar", 1.5], ["foto", "ls_%d" % (i + 1)]]
 			passos += [["tecla", "ui_cancel"], ["esperar", 1.0], ["foto", "ls_esc"], ["sair"]]
-		"loja_continuar":
-			# Com uma corrida salva (só na memória): A a partir da porta chega ao seu skatista.
-			passos = [["corrida_falsa"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0],
-				["tecla", "mover_esquerda"], ["esperar", 1.6], ["foto", "lc_continuar"],
-				["tecla", "mover_esquerda"], ["esperar", 1.6], ["foto", "lc_garagem"],
-				["metodo_menu_arg", "_focar_ponto", "configuracoes"], ["esperar", 1.6], ["foto", "lc_tv"], ["sair"]]
 		"loja":
-			passos = [["liberar_alguns"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0], ["foto", "loja_geral"],
-				["metodo_menu_arg", "_focar_ponto", "garagem"], ["esperar", 1.6], ["foto", "loja_garagem"],
-				["metodo_menu_arg", "_focar_ponto", "conquistas"], ["esperar", 1.6], ["foto", "loja_conquistas"],
-				["metodo_menu_arg", "_focar_ponto", "oficina"], ["esperar", 1.6], ["foto", "loja_oficina"],
-				["metodo_menu_arg", "_focar_ponto", "configuracoes"], ["esperar", 1.6], ["foto", "loja_tv"],
-				["metodo_menu_arg", "_focar_ponto", "jogar"], ["esperar", 1.6], ["foto", "loja_porta"],
-				["metodo_menu", "_abrir_selecao"], ["esperar", 1.1], ["foto", "sel_saindo"], ["esperar", 2.0], ["foto", "sel_bode"],
-				["foco_personagem", 0], ["esperar", 0.4], ["foto", "sel_x"], ["foco_personagem", 3], ["esperar", 0.45], ["foto", "sel_pulo"], ["esperar", 1.5], ["foto", "sel_rata"],
-				["foco_personagem", 4], ["esperar", 1.6], ["foto", "sel_bloqueado"], ["sair"]]
+			passos = [["liberar_alguns"], ["corrida_falsa"], ["recordes_falsos"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0],
+				["metodo_cenario", "focar_ponto", ""], ["esperar", 0.8], ["foto", "loja_geral"]]
+			for ponto in ["garagem", "continuar", "jogar", "conquistas", "configuracoes", "estatisticas", "oficina"]:
+				passos.append_array([["metodo_menu_arg", "_focar_ponto", ponto], ["esperar", 0.9], ["foto", "loja_" + ponto]])
+			passos.append(["sair"])
+		"selecao":
+			# Cada um escolhido, a ficha com detalhes e um bloqueado.
+			passos = [["liberar_tudo"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.5], ["metodo_menu", "_abrir_selecao"], ["esperar", 2.6], ["foto", "sel_bode"]]
+			for quem in ["corre", "marrom", "rata", "tijolo"]:
+				passos.append_array([["focar_perso", quem], ["esperar", 0.4], ["foto", "sel_%s_curta" % quem], ["esperar", 1.0], ["foto", "sel_" + quem]])
+			for quem in ["bode", "corre", "marrom", "rata", "tijolo"]:
+				passos.append_array([["focar_perso", quem], ["pressionar", "detalhes"], ["esperar", 0.3], ["foto", "sel_%s_detalhes" % quem], ["soltar", "detalhes"]])
+			passos.append_array([["liberar_alguns"], ["metodo_menu", "_abrir_selecao"], ["focar_perso", "tijolo"], ["esperar", 1.0], ["foto", "sel_bloqueado"], ["sair"]])
+		"atuacoes":
+			# Quadros das animações (QUAL=completa, exclusivo ou curta) dos cinco.
+			var qual := OS.get_environment("QUAL") if OS.has_environment("QUAL") else "completa"
+			passos = [["liberar_tudo"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.5], ["metodo_menu", "_abrir_selecao"], ["esperar", 2.6]]
+			for quem in ["bode", "corre", "marrom", "rata", "tijolo"]:
+				passos.append_array([["focar_perso", quem], ["esperar", 0.9]])
+				for k in 8:
+					passos.append_array([["quadro_da_atuacao", quem, qual, (k + 0.5) / 8.0], ["foto", "at_%s_%s_%d" % [qual, quem, k]]])
+			passos.append(["sair"])
 		"debug":
 			passos = [["fase", 0], ["esperar", 3.0],
 				["camera", Vector3(14, 5, 108), Vector3(10, 5, 125)], ["esperar", 0.4], ["foto", "dbg1"],
@@ -668,8 +675,20 @@ func _executar(p: Array) -> void:
 			var hud_a = current_scene.find_child("HUD", true, false)
 			if hud_a:
 				hud_a.visible = false
-		"foco_personagem":
-			(current_scene.get_node("Interface/Menu")._cartas_personagens.get_child(p[1]) as Control).grab_focus()
+		"metodo_cenario":
+			current_scene.get_node("Cenario").call(p[1], p[2])
+		"recordes_falsos":
+			root.get_node("Salvamento").dados["recordes"] = [{"pontos": 184200, "personagem": "bode"}, {"pontos": 96350, "personagem": "rata"}, {"pontos": 41080, "personagem": "bode"}]
+		"quadro_da_atuacao":
+			# Congela a atuação num ponto (0 a 1), com os efeitos até ali.
+			var at = current_scene.get_node("Cenario").fila.skatistas[p[1]]["atuacao"]
+			at.set_process(false)
+			if at.tocando != p[2]:
+				at.tocar(p[2])
+			var ate: float = at.duracao() * p[3]
+			while at._t < ate:
+				at._process(0.02)
+			espera = 0.12
 		"corrida_falsa":
 			root.get_node("Salvamento").dados["corrida_salva"] = {"no_do_mapa": "pizzaria", "indice_fase": 1, "ciclo": 0}
 		"pecas_poucas":
@@ -1275,8 +1294,6 @@ func _executar(p: Array) -> void:
 			salv.dados["estatisticas"]["tempo_jogado"] = 1500.0
 		"focar_perso":
 			var menu = current_scene.get_node("Interface/Menu")
-			for c in menu._cartas_personagens.get_children():
-				pass
 			menu._focar_personagem(load("res://dados/personagens/%s.tres" % p[1]))
 		"abrir_menu":
 			current_scene.get_node("Interface/Menu")._abrir(p[1])
@@ -1287,6 +1304,7 @@ func _executar(p: Array) -> void:
 		"liberar_tudo":
 			var salv = root.get_node("Salvamento")
 			salv.dados = salv._dados_padrao()
+			salv.dados["personagens"] = ["bode", "rata", "tijolo", "corre", "marrom"]
 			for c in load("res://scripts/utilidades/banco_de_dados.gd").conquistas():
 				if c.id != &"primeiro_sangue" and c.id != &"rasteira":
 					salv.dados["conquistas"].append(String(c.id))

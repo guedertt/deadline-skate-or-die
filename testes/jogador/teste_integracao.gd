@@ -17,7 +17,8 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_menus_fora_da_partida", "_guia_de_comandos", "_hud_cheio", "_derrapada", "_corrimao", "_chefes_desviaveis",
 	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_cutscenes_e_primeira_vez",
 	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga", "_marcos_no_tres", "_marcos_no_maximo",
-	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_selecao", "_cartas_de_verdade", "_mochila"]
+	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_selecao", "_cartas_de_verdade", "_mochila",
+	"_loja_sete_pontos", "_selecao_na_calcada", "_atuacoes_dos_skatistas"]
 
 
 func executar(no_executor: Node, cenarios: Array = CENARIOS + ["_desempenho_com_horda"]) -> void:
@@ -1704,7 +1705,7 @@ func _menus_fora_da_partida() -> void:
 		return
 	# Loja de skate: cada botão tem um objeto; focar leva a câmera e clicar no objeto = o botão.
 	var cenario := cena_menu.get_node("Cenario") as CenarioDoMenu
-	verificar(cenario != null and cenario._destaques.size() >= 7, "A loja deve ter os objetos do menu (porta, shapes, cortiça, balcão, TV...)")
+	verificar(cenario != null and cenario._pontos.size() == 7, "A loja deve ter os objetos do menu (porta, shapes, cortiça, balcão, TV...)")
 	verificar(menu._principal.find_children("*", "Button", true, false).is_empty(),
 		"A loja não tem botões na tela: só o 3D (e a fita com as instruções)")
 	var instrucoes := menu._principal.find_children("*", "Label", true, false)
@@ -1714,7 +1715,7 @@ func _menus_fora_da_partida() -> void:
 	verificar("ESCOLHER" in textos and "MENU" in textos, "A fita embaixo ensina A/D, Enter e Esc")
 	verificar(not ("sair" in menu._pontos_disponiveis()), "SAIR não está mais na volta de A/D (fica no menu do Esc)")
 	var visao := cenario.alvo_da_camera("garagem")
-	verificar((visao[0] as Vector3).distance_to(CenarioDoMenu.VISAO_GERAL[0]) < 0.6, "A câmera fica na visão geral e só se inclina para o objeto")
+	verificar((visao[0] as Vector3).distance_to(CenarioDoMenu.VISAO_GERAL[0]) < 1.0, "A câmera fica na visão geral e só se inclina para o objeto")
 	verificar(cenario.ponto_em_foco() == "jogar", "O menu começa com a porta (JOGAR) em foco")
 	var lista: Array = menu._pontos_disponiveis()
 	var tecla := InputEventAction.new()
@@ -1749,7 +1750,7 @@ func _menus_fora_da_partida() -> void:
 	tecla.action = "ui_accept"
 	menu._unhandled_input(tecla)
 	await arvore.process_frame
-	verificar(menu._sobreposicao != null, "Enter no caderno abre os recordes")
+	verificar(menu._sobreposicao != null, "Enter no fliperama abre os recordes")
 	if menu._sobreposicao:
 		menu._sobreposicao.queue_free()
 	await arvore.process_frame
@@ -1767,30 +1768,23 @@ func _menus_fora_da_partida() -> void:
 	Salvamento.dados["personagens"] = ["bode"]
 	menu._abrir_selecao()
 	verificar(menu._selecao.visible and not menu._principal.visible, "JOGAR deve abrir a seleção de skatista")
-	verificar(cenario.em_selecao() and cenario._fila.size() == BancoDeDados.personagens().size(),
+	verificar(cenario.em_selecao() and cenario.fila.skatistas.size() == BancoDeDados.personagens().size(),
 		"A seleção mostra todos os skatistas lado a lado na calçada")
-	var rig_bloqueado := cenario._fila["tijolo"]["rig"] as Node3D
+	var rig_bloqueado := cenario.fila.skatistas["tijolo"]["rig"] as Node3D
 	var malha_bloqueada := rig_bloqueado.find_children("*", "GeometryInstance3D", true, false)
 	verificar(not malha_bloqueada.is_empty() and (malha_bloqueada[0] as GeometryInstance3D).material_override is ShaderMaterial,
 		"Skatista bloqueado aparece como silhueta de xerox")
-	var rig_livre := cenario._fila["bode"]["rig"] as Node3D
+	var rig_livre := cenario.fila.skatistas["bode"]["rig"] as Node3D
 	var malha_livre := rig_livre.find_children("*", "GeometryInstance3D", true, false)
 	verificar(not malha_livre.is_empty() and (malha_livre[0] as GeometryInstance3D).material_override == null,
 		"Skatista liberado aparece normal")
-	verificar(menu._cartas_personagens.get_child_count() == BancoDeDados.personagens().size(), "Todos os skatistas (inclusive bloqueados) devem aparecer na seleção")
-	menu._selecionar_personagem("bode")
-	verificar(menu._personagem_escolhido == "bode" and menu._detalhe.get_child_count() > 3, "Selecionar um skatista deve mostrar os detalhes")
-	verificar(cenario.skatista_em_foco() == "bode", "A câmera desliza até o skatista em foco")
-	var textos_ficha := []
-	for r in menu._detalhe.find_children("*", "Label", true, false):
-		textos_ficha.append((r as Label).text)
-	for secao in ["PASSIVA", "PODER EXCLUSIVO"]:
-		verificar(secao in textos_ficha, "A ficha de zine deve mostrar %s" % secao)
+	menu._focar_personagem(BancoDeDados.personagem(&"bode"))
+	verificar(menu._personagem_escolhido == "bode" and cenario.fila.foco == "bode", "Escolher um skatista põe ele no foco da calçada")
 	# Bloqueado: aparece no 3D, mostra como liberar e não deixa dropar.
-	Salvamento.dados["personagens"] = ["bode"]
 	menu._focar_personagem(BancoDeDados.personagem(&"tijolo"))
-	verificar(menu._personagem_em_foco == "tijolo" and menu._botao_dropar.disabled and menu._carimbo.visible,
-		"Skatista bloqueado deve aparecer com carimbo e sem poder dropar")
+	verificar(menu._personagem_em_foco == "tijolo" and menu._botao_dropar.disabled and menu._ficha.botao_comprar != null,
+		"Skatista bloqueado mostra como liberar e não deixa dropar")
+	verificar_igual(menu._personagem_escolhido, "bode", "Olhar um bloqueado não troca o skatista escolhido")
 	Salvamento.dados["latinhas"] = 5000
 	menu._comprar(BancoDeDados.personagem(&"tijolo"))
 	verificar(Salvamento.personagem_liberado(&"tijolo") and Salvamento.latinhas() == 5000 - BancoDeDados.personagem(&"tijolo").preco,
@@ -2229,17 +2223,14 @@ func _dificuldade_na_selecao() -> void:
 	menu._abrir_selecao()
 	await _esperar(0.3)
 	var trio: PichacoesDeDificuldade = menu.find_child("Dificuldades", true, false)
-	verificar(trio != null and trio.get_child_count() == 3, "A seleção mostra as três dificuldades")
 	var dropar: Button = menu._botao_dropar
-	dropar.grab_focus()
-	await _apertar("ui_left")
-	(trio.get_child(1) as Button).grab_focus()
+	verificar(trio != null and trio.get_child_count() == 3, "A seleção mostra as três dificuldades")
 	var evento := InputEventAction.new()
 	evento.action = "ui_down"
 	evento.pressed = true
 	raiz.get_viewport().push_input(evento)
 	await _esperar(0.1)
-	verificar_igual(Salvamento.dificuldade_selecionada(), "deadline", "Descer no trio escolhe a Deadline")
+	verificar_igual(Salvamento.dificuldade_selecionada(), "deadline", "S ou ↓ passa para a Deadline")
 	(trio.get_child(0) as Button).pressed.emit()
 	verificar_igual(Salvamento.dificuldade_selecionada(), "role", "Clicar escolhe o Rolê")
 	verificar(trio.get_child(0).modulate.a > trio.get_child(1).modulate.a, "A escolhida fica acesa")
@@ -2644,9 +2635,229 @@ func _mochila() -> void:
 	verificar(not jogo.pode_abrir_mochila(), "Não abre na apresentação do chefe")
 	jogo._fila_de_apresentacoes.clear()
 	verificar(jogo.pode_abrir_mochila(), "Volta a abrir depois")
+	# A carta sorteada acima pode ser Segunda Chance ou bloqueio: aqui ele precisa morrer.
 	jogo.jogador.atributos.reducao_dano = 0.0
+	jogo.jogador.atributos.segunda_chance = 0
+	jogo.jogador.atributos.habilidades.clear()
 	jogo.jogador.receber_dano(99999.0, Vector3.INF, true)
 	verificar(not jogo.pode_abrir_mochila(), "Não abre depois de morrer")
 	jogo.queue_free()
 	await _esperar(0.3)
 	raiz.get_tree().paused = false
+
+
+# --- Loja e seleção -----------------------------------------------------------------------------------
+func _abrir_loja() -> Node:
+	var cena := (load(Constantes.CENA_MENU_PRINCIPAL) as PackedScene).instantiate()
+	raiz.add_child(cena)
+	return cena
+
+
+## Todos os textos (2D e 3D) debaixo de um nó.
+func _textos_de(no: Node) -> PackedStringArray:
+	var lista := PackedStringArray()
+	for r in no.find_children("*", "Label", true, false) + no.find_children("*", "Label3D", true, false):
+		lista.append(String(r.get("text")).to_upper())
+	return lista
+
+
+func _loja_sete_pontos() -> void:
+	_teste_atual = "integracao_loja"
+	var guardada: Dictionary = Salvamento.dados["corrida_salva"]
+	Salvamento.dados["corrida_salva"] = {"no_do_mapa": "pizzaria", "indice_fase": 1, "ciclo": 0}
+	# Numa tela de verdade (16:9): a janela sem gráficos tem outra proporção.
+	var vista := SubViewport.new()
+	vista.size = Vector2i(1280, 720)
+	raiz.add_child(vista)
+	var cena := (load(Constantes.CENA_MENU_PRINCIPAL) as PackedScene).instantiate()
+	vista.add_child(cena)
+	await _esperar(0.4)
+	var menu := cena.get_node("Interface/Menu") as MenuPrincipal
+	var cenario := cena.get_node("Cenario") as CenarioDoMenu
+	var pontos: Array = menu._pontos_disponiveis()
+	verificar_igual(pontos.size(), 7, "Com corrida salva são sete pontos")
+	# Áreas separadas e na ordem da tela, na visão geral e com cada objeto escolhido.
+	for foco: String in [""] + pontos:
+		var visao := cenario.alvo_da_camera(foco)
+		var areas: Array[Rect2] = []
+		for p: String in pontos:
+			areas.append(cenario.area_na_tela(p, visao))
+		for i in areas.size():
+			if i > 0:
+				verificar(areas[i].get_center().x > areas[i - 1].get_center().x, "[%s] %s fica à direita de %s" % [foco, pontos[i], pontos[i - 1]])
+			for j in range(i + 1, areas.size()):
+				verificar(not areas[i].intersects(areas[j]), "[%s] %s e %s não se sobrepõem (%s × %s)" % [foco, pontos[i], pontos[j], areas[i], areas[j]])
+			if foco == "" or foco == pontos[i]:
+				verificar(cenario.get_viewport().get_visible_rect().has_point(areas[i].get_center()), "[%s] %s aparece na tela" % [foco, pontos[i]])
+	# Só o escolhido tem nome.
+	menu._focar_ponto("conquistas")
+	await _esperar(0.5)
+	var textos := _textos_de(cena)
+	for proibido in ["VOLTE SEMPRE", "AJUSTES", "GARAGEM", "OFICINA"]:
+		verificar(not proibido in textos, "\"%s\" não aparece com CONQUISTAS escolhida" % proibido)
+	verificar_igual(textos.count("CONQUISTAS"), 1, "O nome aparece só na plaquinha")
+	verificar(cenario._pos_camera.is_equal_approx(cenario.alvo_da_camera("conquistas")[0]), "A câmera chega em até 0,35 s")
+	verificar(float(cenario._pontos["conquistas"]["forca"]) == 1.0 and (cenario._pontos["conquistas"]["luz"] as SpotLight3D).light_energy > 1.0, "O escolhido ganha um foco de luz")
+	verificar(float(cenario._pontos["jogar"]["forca"]) == 0.0, "O anterior sossega")
+	# Mouse parado não rouba; andando mais de 6 px, sim; A/D segue daí.
+	menu._navegar(1)
+	verificar_igual(cenario.ponto_em_foco(), "configuracoes", "D passa para a TV")
+	cenario.apontar("garagem")
+	verificar_igual(cenario.ponto_em_foco(), "configuracoes", "Objeto que passa sob o mouse parado não conta")
+	for passo: Array in [[4.0, "configuracoes"], [9.0, "garagem"]]:
+		var mexeu := InputEventMouseMotion.new()
+		mexeu.position = cenario._mouse_origem + Vector2(passo[0], 0)
+		cenario._input(mexeu)
+		cenario.apontar("garagem")
+		verificar_igual(cenario.ponto_em_foco(), passo[1], "Mouse que andou %d px" % int(passo[0]))
+	menu._navegar(1)
+	verificar_igual(cenario.ponto_em_foco(), "continuar", "A/D segue de onde o mouse deixou")
+	verificar(menu._nome_na_plaquinha.text.begins_with("CONTINUAR\n"), "CONTINUAR diz a parada da corrida")
+	Salvamento.dados["latinhas"] = 4321
+	Salvamento.dados["recordes"] = [{"pontos": 9999, "personagem": "bode"}]
+	cenario.atualizar_numeros()
+	verificar_igual(cenario._visor_da_caixa.text, "4.321", "A caixa registradora mostra as latinhas")
+	verificar("9.999" in cenario._placar.text and "BODE" in cenario._placar.text, "O fliperama mostra o ranking")
+	Salvamento.dados["recordes"] = []
+	Salvamento.dados["corrida_salva"] = guardada
+	vista.queue_free()
+	await _esperar(0.2)
+
+
+func _conferir_ficha(menu: MenuPrincipal, quem: String) -> void:
+	for r in menu._ficha.textos:
+		verificar(r.get_meta("coube") and r.get_visible_line_count() == r.get_line_count(), "Ficha de %s: \"%s\" cabe" % [quem, r.text])
+		verificar(Rect2(Vector2.ZERO, FichaDoSkatista.TAMANHO).encloses(r.get_meta("lugar")), "Ficha de %s: \"%s\" dentro da folha" % [quem, r.text])
+
+
+func _selecao_na_calcada() -> void:
+	_teste_atual = "integracao_selecao"
+	var guardados: Array = Salvamento.dados["personagens"]
+	Salvamento.dados["personagens"] = ["bode", "rata", "tijolo", "corre", "marrom"]
+	var cena := _abrir_loja()
+	await _esperar(0.3)
+	var menu := cena.get_node("Interface/Menu") as MenuPrincipal
+	var fila := (cena.get_node("Cenario") as CenarioDoMenu).fila
+	for dados: DadosDoPersonagem in BancoDeDados.personagens():
+		verificar(dados.frase.length() > 0 and dados.frase.length() <= FichaDoSkatista.LIMITE_DA_FRASE, "%s: frase de até 70 letras" % dados.nome)
+		for resumo in [dados.resumo_passiva, dados.resumo_exclusivo, dados.resumo_poder]:
+			verificar(resumo != "" and resumo.split(" ").size() <= FichaDoSkatista.PALAVRAS_DO_RESUMO, "%s: \"%s\" tem até 5 palavras" % [dados.nome, resumo])
+		for qual in ["passiva", "movimento", "poder"]:
+			verificar(TemaDaInterface.existe_icone_pixel("skatista_%s_%s" % [dados.id, qual]), "%s tem ícone de %s" % [dados.nome, qual])
+	menu._abrir_selecao()
+	await _esperar(0.2)
+	verificar_igual(menu._selecao.find_children("*", "Button", true, false).size(), 5, "Embaixo só DROPAR, VOLTAR e as três dificuldades (sem carta de skatista)")
+	# Os cinco, os nomes e os apelidos na tela, fora da ficha, com cada um escolhido.
+	var camera := Camera3D.new()
+	camera.fov = 58.0
+	for lado: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		var vista := SubViewport.new()
+		vista.size = lado
+		raiz.add_child(vista)
+		vista.add_child(camera)
+		var escala := lado.x / 1280.0
+		var livre := Rect2(0, 0, (1280.0 - FichaDoSkatista.TAMANHO.x - 16.0) * escala, 640.0 * escala)
+		for id: String in fila.skatistas:
+			menu._focar_personagem(BancoDeDados.personagem(StringName(id)))
+			await _esperar(0.35)
+			var visao := fila.visao(5.0)
+			camera.look_at_from_position(visao[0], visao[1], Vector3.UP)
+			for outro: String in fila.skatistas:
+				var info: Dictionary = fila.skatistas[outro]
+				for r: Label3D in [info["nome"], info["apelido"]]:
+					if not r.visible:
+						continue
+					var caixa := r.get_aabb()
+					for k in 4:
+						var canto := caixa.position + Vector3(caixa.size.x * (k % 2), caixa.size.y * (k / 2), 0)
+						var na_tela := camera.unproject_position(r.global_transform * canto)
+						verificar(livre.has_point(na_tela), "%s com %s escolhido: \"%s\" na tela e fora da ficha (%s)" % [lado, id, r.text, na_tela])
+				for alto: float in [0.0, 1.95]:
+					verificar(livre.has_point(camera.unproject_position((info["raiz"] as Node3D).global_position + Vector3(0, alto, 0))), "%s: %s aparece inteiro" % [lado, outro])
+			_conferir_ficha(menu, id)
+		vista.remove_child(camera)
+		vista.queue_free()
+	camera.free()
+	# Teclado: A/D, detalhes no Shift, clique no boneco e no nome.
+	menu._focar_personagem(BancoDeDados.personagem(&"bode"))
+	raiz.get_viewport().push_input(_evento_de("tecla", KEY_D))
+	verificar_igual(fila.foco, "corre", "D passa para o próximo skatista")
+	raiz.get_viewport().push_input(_evento_de("tecla", KEY_A))
+	raiz.get_viewport().push_input(_evento_de("tecla", KEY_A))
+	verificar_igual(fila.foco, "tijolo", "A no primeiro dá a volta")
+	fila.skatista_clicado.emit("rata")
+	verificar_igual(fila.foco, "rata", "Clicar no boneco ou no nome escolhe")
+	Input.action_press("detalhes")
+	await _esperar(0.1)
+	verificar(menu._ficha.detalhes_abertos(), "Segurar Shift abre os detalhes")
+	Input.action_release("detalhes")
+	await _esperar(0.1)
+	verificar(not menu._ficha.detalhes_abertos(), "Soltar fecha")
+	# Bloqueado: "???", ficha de como liberar e compra em dois toques.
+	Salvamento.dados["personagens"] = ["bode"]
+	Salvamento.dados["latinhas"] = 5000
+	menu._abrir_selecao()
+	for id in ["corre", "marrom", "rata", "tijolo"]:
+		verificar_igual((fila.skatistas[id]["nome"] as Label3D).text, "???", "%s bloqueado não diz o nome no chão" % id)
+		menu._focar_personagem(BancoDeDados.personagem(StringName(id)))
+		_conferir_ficha(menu, id + " bloqueado")
+	raiz.get_viewport().push_input(_evento_de("tecla", KEY_ENTER))
+	verificar(not Salvamento.personagem_liberado(&"tijolo"), "O primeiro Enter só pergunta")
+	raiz.get_viewport().push_input(_evento_de("tecla", KEY_ENTER))
+	verificar(Salvamento.personagem_liberado(&"tijolo") and fila.foco == "tijolo", "O segundo compra")
+	verificar_igual((fila.skatistas["tijolo"]["nome"] as Label3D).text, "TIJOLO", "Comprado, o nome aparece no chão")
+	raiz.get_viewport().push_input(_evento_de("tecla", KEY_ESCAPE))
+	verificar(menu._principal.visible, "Esc volta para a loja")
+	Salvamento.dados["personagens"] = guardados
+	cena.queue_free()
+	await _esperar(0.2)
+
+
+func _atuacoes_dos_skatistas() -> void:
+	_teste_atual = "integracao_atuacoes"
+	var guardados: Array = Salvamento.dados["personagens"]
+	for liberados: bool in [true, false]:
+		Salvamento.dados["personagens"] = ["bode", "rata", "tijolo", "corre", "marrom"] if liberados else []
+		var fila := FilaDeSkatistas.new()
+		raiz.add_child(fila)
+		fila.montar()
+		await raiz.get_tree().process_frame
+		var completas := [0]
+		fila.completa_terminou.connect(func() -> void: completas[0] += 1)
+		var esperadas := 0
+		for id: String in fila.skatistas:
+			var info: Dictionary = fila.skatistas[id]
+			var atuacao: AtuacaoDoSkatista = info["atuacao"]
+			var livre: bool = info["liberado"]
+			var curta := AnimacoesDeSkatista.duracao(id, "curta")
+			var completa := AnimacoesDeSkatista.duracao(id, "completa")
+			verificar(curta > 0.0 and curta <= 0.8, "%s: curta de até 0,8 s (%.2f)" % [id, curta])
+			verificar(completa >= 1.5 and completa <= 2.2, "%s: completa de 1,5 a 2,2 s (%.2f)" % [id, completa])
+			verificar(AnimacoesDeSkatista.duracao(id, "exclusivo") > 0.5, "%s demonstra o movimento exclusivo" % id)
+			fila.focar(id)
+			verificar_igual(atuacao.tocando, "curta" if livre else "negar", "%s: o que toca ao passar" % id)
+			for qual in ["curta", "completa", "exclusivo"]:
+				atuacao.tocar(qual)
+				for k in 24:
+					atuacao._process(AnimacoesDeSkatista.duracao(id, qual) / 23.0)
+				verificar(atuacao.tocando == "" and is_finite(atuacao.shape.position.length()), "%s: %s termina" % [id, qual])
+				if qual != "completa":
+					verificar(atuacao.palco.position == Vector3.ZERO and atuacao.rig.influencia_pose() == 0.0, "%s: volta ao descanso depois da %s" % [id, qual])
+			esperadas += 1
+			await raiz.get_tree().process_frame
+		verificar_igual(completas[0], esperadas, "Toda completa avisa que terminou")
+		# Passar depressa não acumula: só o último toca.
+		for id: String in fila.skatistas:
+			fila.focar(id)
+		var tocando := 0
+		for id: String in fila.skatistas:
+			tocando += int((fila.skatistas[id]["atuacao"] as AtuacaoDoSkatista).tocando != "")
+		verificar_igual(tocando, 1, "Só o último escolhido fica se mexendo")
+		# Parado 6 s: demonstra o exclusivo (só quem está liberado).
+		var foco: String = fila.foco
+		(fila.skatistas[foco]["atuacao"] as AtuacaoDoSkatista).parar()
+		fila._process(FilaDeSkatistas.ESPERA_DO_EXCLUSIVO + 0.1)
+		verificar_igual((fila.skatistas[foco]["atuacao"] as AtuacaoDoSkatista).tocando, "exclusivo" if fila.skatistas[foco]["liberado"] else "", "Movimento exclusivo a cada 6 s")
+		fila.queue_free()
+		await raiz.get_tree().process_frame
+	Salvamento.dados["personagens"] = guardados

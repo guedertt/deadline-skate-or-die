@@ -101,15 +101,17 @@ com o Bode. Depois da primeira morte ou vitória, o JOGAR passa a abrir a seleç
 
 1. **Abertura**: só um bode 3D low-poly girando; qualquer tecla pula. Vai direto para a loja.
 2. **Menu = loja de skate de bairro, à noite**, vista por dentro numa visão geral que mostra o
-   skatista. **A/D** acendem os objetos, um de cada vez: parede de shapes (Garagem), o seu skatista
-   (Continuar, só com corrida salva), porta de vidro (Jogar, com a rua e zumbis passando lá fora),
-   cortiça (Conquistas), TV de tubo (Configurações), balcão com caixa registradora (Oficina) e caderno
-   (Recordes). Enter entra; **Esc** abre um menu de zine (Configurações, Controles, Cutscenes, Sair do
-   jogo). Uma faixa embaixo explica os comandos.
-3. **Seleção de skatista**: a câmera sai pela porta e mostra os 5 skatistas lado a lado na calçada,
-   sob o poste. O escolhido dá um passo à frente e manda uma manobra. Os bloqueados aparecem como
-   **silhueta de xerox** com carimbo. A ficha de zine mostra estilo, passiva, movimento e poder
-   exclusivos, atributos e como liberar. Três pichações ao lado de DROPAR escolhem a dificuldade.
+   skatista. **A/D** ou o mouse escolhem um objeto de cada vez: parede de shapes (Garagem), o seu
+   skatista (Continuar, só com corrida salva), porta de vidro (Jogar), cortiça (Conquistas), TV em
+   engradados (Configurações), fliperama com o ranking (Recordes) e bancada (Oficina). O escolhido ganha
+   um foco de luz, se mexe e mostra o nome numa plaquinha de madeira; o resto escurece. No balcão o dono
+   cochila. Enter entra; **Esc** abre um menu de zine (Configurações, Controles, Cutscenes, Sair).
+3. **Seleção de skatista**: os 5 lado a lado na calçada, com o nome pichado no chão. O escolhido dá um
+   passo à frente dentro de um círculo de spray e faz uma graça curta só dele; ao confirmar, faz a
+   completa antes de a cena trocar. Bloqueado é silhueta e "???". A ficha é uma folha pregada num tapume
+   com um objeto do skatista (chifre, ratoeira, tijolo, bag, baqueta quebrada): apelido, uma frase, três
+   ícones com poucas palavras e cinco barras; segurar Shift mostra tudo. Três pichações embaixo escolhem
+   a dificuldade.
 4. **Mapa da cidade**: uma maquete 3D numa mesa, com caminhos pintados de spray entre as paradas.
    O skatista anda **em cima do skate** de uma parada à outra.
 5. **Fase**: começa no **fim de tarde** e escurece com o relógio (6 a 10 min, conforme a fase). Os

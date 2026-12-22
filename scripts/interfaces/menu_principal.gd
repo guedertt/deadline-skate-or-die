@@ -1,38 +1,36 @@
 class_name MenuPrincipal
 extends Control
-## Menu principal dentro da loja de skate 3D (CenarioDoMenu): a câmera fica na visão geral, com o
-## skatista no quadro, e cada opção é um objeto da loja (parede de shapes = GARAGEM, seu skatista =
-## CONTINUAR, porta = JOGAR, cortiça = CONQUISTAS, TV = CONFIGURAÇÕES, balcão = OFICINA, caderno =
-## RECORDES). A/D (ou setas/analógico) passam de um objeto ao outro (ele acende e a câmera vira um
-## pouco), Enter entra e Esc abre o menu da loja (zine com configurações, controles, cutscenes e
-## sair do jogo). Uma tábua embaixo (GuiaDeComandos) ensina os comandos; o mouse clica direto nos objetos.
-## JOGAR abre a seleção de skatista lá fora, sob o poste: as etiquetas embaixo trocam o
-## skatista em foco (a câmera desliza e ele manda uma manobra; bloqueados são silhuetas de
-## xerox) e a ficha de zine à direita mostra estilo, PASSIVA, MOVIMENTO e PODER exclusivos,
-## atributos e, para os bloqueados, a conquista que libera (com progresso) ou a compra.
+## Menu principal dentro da loja de skate 3D (CenarioDoMenu): cada opção é um objeto da loja, e só o
+## escolhido mostra o nome, numa plaquinha de madeira. A/D (setas, analógico) passam de um ao outro na
+## ordem da tela, o mouse aponta (vale o último que foi usado), Enter ou clique entra e Esc abre o menu
+## da loja. Uma tábua embaixo (GuiaDeComandos) ensina os comandos.
+##
+## JOGAR abre a seleção na calçada (FilaDeSkatistas): A/D ou clique no boneco (ou no nome pichado)
+## escolhem, W/S trocam a dificuldade, Enter dropa (o skatista faz a graça dele antes; Enter de novo
+## pula) e segurar SHIFT abre os detalhes da ficha (FichaDoSkatista).
 
 @export var cenario_path: NodePath
 
-## Da esquerda para a direita: parede de shapes, o seu skatista, porta, cortiça, TV, balcão, caderno.
-const ORDEM_DOS_PONTOS := ["garagem", "continuar", "jogar", "conquistas", "configuracoes", "oficina", "estatisticas"]
-
-const EIXOS := [
-	["VELOCIDADE", "extra_roda"], ["VIDA", "suit_hearts"], ["MANOBRAS", "arrow_rotate"], ["NA MÃO", "hand"], ["SORTE", "suit_clubs"],
-]
+## Da esquerda para a direita, como a câmera vê.
+const ORDEM_DOS_PONTOS := ["garagem", "continuar", "jogar", "conquistas", "configuracoes", "estatisticas", "oficina"]
+const NOMES_DOS_PONTOS := {"garagem": "GARAGEM", "continuar": "CONTINUAR", "jogar": "JOGAR", "conquistas": "CONQUISTAS",
+	"configuracoes": "CONFIGURAÇÕES", "estatisticas": "RECORDES", "oficina": "OFICINA"}
 
 var _cenario: CenarioDoMenu
 var _principal: Control
+var _plaquinha: PanelContainer
+var _nome_na_plaquinha: Label
 var _selecao: Control
-var _cartas_personagens: HBoxContainer
-var _detalhe: VBoxContainer
+var _ficha: FichaDoSkatista
+var _dificuldades: PichacoesDeDificuldade
 var _botao_dropar: Button
-var _carimbo: PanelContainer
 var _personagem_escolhido := ""
 var _personagem_em_foco := ""
+var _dropando := false
 var _sobreposicao: Control
 var _arrastando := false
 var _acoes: Dictionary = {}
-var _ponto_atual := "jogar"
+var _ponto_atual := ""
 
 
 func _ready() -> void:
@@ -49,10 +47,12 @@ func _ready() -> void:
 	get_viewport().physics_object_picking = true
 	if _cenario:
 		_cenario.ponto_clicado.connect(_ao_clicar_ponto)
+		_cenario.ponto_apontado.connect(_ao_apontar_ponto)
+		_cenario.fila.skatista_clicado.connect(_ao_clicar_skatista)
+		_cenario.fila.completa_terminou.connect(_trocar_de_cena)
 
 
 func _montar() -> void:
-	# Sem texto na tela: só a loja 3D. O nome do objeto em foco flutua sobre ele (CenarioDoMenu).
 	_principal = Control.new()
 	_principal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_principal.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -67,12 +67,15 @@ func _montar() -> void:
 		"configuracoes": _abrir_configuracoes,
 	}
 	if _cenario:
-		var tem_corrida := Salvamento.tem_corrida_salva()
-		_cenario.ativar_ponto("continuar", tem_corrida)
-		if tem_corrida:
-			var salva := Salvamento.corrida_salva()
-			var no := String(salva.get("no_do_mapa", MapaDaCorrida.no_da_fase(int(salva.get("indice_fase", 0)))))
-			_cenario.definir_rotulo("continuar", "CONTINUAR\n%s · CICLO %d" % [MapaDaCorrida.nome(no).to_upper(), int(salva.get("ciclo", 0)) + 1])
+		_cenario.ativar_ponto("continuar", Salvamento.tem_corrida_salva())
+	_plaquinha = PanelContainer.new()
+	_plaquinha.name = "Plaquinha"
+	_plaquinha.add_theme_stylebox_override("panel", Sucata3D.estilo(Sucata3D.Peca.TABUA, "normal", 31, Vector4(26, 6, 26, 10)))
+	_plaquinha.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_nome_na_plaquinha = TemaDaInterface.rotulo_pixo("", 26, Constantes.COR_PAPEL, 6)
+	_nome_na_plaquinha.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_plaquinha.add_child(_nome_na_plaquinha)
+	_principal.add_child(_plaquinha)
 
 	_principal.add_child(_guia_de_comandos())
 
@@ -110,9 +113,38 @@ func _pontos_disponiveis() -> Array:
 
 
 func _focar_ponto(ponto: String) -> void:
+	var novo := ponto != _ponto_atual
 	_ponto_atual = ponto
 	if _cenario and not _selecao.visible:
 		_cenario.focar_ponto(ponto)
+	_nome_na_plaquinha.text = _nome_do_ponto(ponto)
+	if novo and is_inside_tree():
+		_plaquinha.reset_size()
+		_plaquinha.pivot_offset = Vector2(_plaquinha.size.x * 0.5, 0)
+		var t := _plaquinha.create_tween()
+		_plaquinha.rotation = deg_to_rad(7.0)
+		t.tween_property(_plaquinha, "rotation", deg_to_rad(-1.5), 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+## CONTINUAR diz também em que parada a corrida está.
+func _nome_do_ponto(ponto: String) -> String:
+	if ponto != "continuar" or not Salvamento.tem_corrida_salva():
+		return NOMES_DOS_PONTOS[ponto]
+	var salva := Salvamento.corrida_salva()
+	var no := String(salva.get("no_do_mapa", MapaDaCorrida.no_da_fase(int(salva.get("indice_fase", 0)))))
+	return "CONTINUAR\n%s · CICLO %d" % [MapaDaCorrida.nome(no).to_upper(), int(salva.get("ciclo", 0)) + 1]
+
+
+## A plaquinha acompanha o objeto escolhido, sem sair da tela.
+func _process(_delta: float) -> void:
+	if _cenario == null:
+		return
+	if _principal.visible:
+		_plaquinha.visible = _cenario.ponto_em_foco() != ""
+		var p := _cenario.lugar_da_plaquinha() - Vector2(_plaquinha.size.x * 0.5, _plaquinha.size.y + 6.0)
+		_plaquinha.position = p.clamp(Vector2(16, 16), size - _plaquinha.size - Vector2(16, 90))
+	elif _selecao.visible and not _dropando:
+		_ficha.abrir_detalhes(Input.is_action_pressed("detalhes"))
 
 
 ## D/A (ou setas, ou o analógico): passa para o objeto vizinho, dando a volta na loja.
@@ -148,97 +180,72 @@ func _ao_clicar_ponto(ponto: String) -> void:
 	_ativar(ponto)
 
 
+## O mouse andou até outro objeto: ele passa a ser o escolhido (A/D seguem daí).
+func _ao_apontar_ponto(ponto: String) -> void:
+	if _no_menu():
+		_focar_ponto(ponto)
+		Audio.tocar("clique", -14.0)
+
+
 # --- Seleção de personagem (lá fora, sob o poste) -----------------------------------------------------
 func _criar_selecao() -> Control:
 	var raiz := Control.new()
 	raiz.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var titulo := TemaDaInterface.titulo_pixo("QUEM VAI DROPAR?", 54, Constantes.COR_AMARELO)
+	var titulo := TemaDaInterface.titulo_pixo("QUEM VAI DROPAR?", 50, Constantes.COR_AMARELO)
 	titulo.centralizado = false
-	titulo.position = Vector2(44, 46)
+	titulo.position = Vector2(40, 34)
 	titulo.rotation = deg_to_rad(-2.0)
 	raiz.add_child(titulo)
-	var dica := HBoxContainer.new()
-	dica.position = Vector2(52, 120)
-	dica.add_theme_constant_override("separation", 6)
-	dica.add_child(TemaDaInterface.icone("arrow_rotate", 24, Constantes.COR_TEXTO))
-	dica.add_child(TemaDaInterface.rotulo_marcador("← → troca de skatista · arraste o mouse para girar", 15, Constantes.COR_TEXTO, 4))
-	raiz.add_child(dica)
-
-	# Carimbo de bloqueado por cima da silhueta.
-	_carimbo = TemaDaInterface.selo("BLOQUEADO", Constantes.COR_SANGUE.lightened(0.15), 40, Color.WHITE)
-	_carimbo.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	TemaDaInterface.posicionar_no_centro(_carimbo, Vector2(-300, -60))
-	_carimbo.rotation = deg_to_rad(-12.0)
-	_carimbo.visible = false
-	raiz.add_child(_carimbo)
-
-	# Ficha de zine à direita: papel xerocado colado com fita.
-	var ficha := PanelContainer.new()
-	var estilo := TemaDaInterface.caixa_estilo(Constantes.COR_PAPEL, Constantes.COR_PRETO, 3, 2, 18.0)
-	estilo.shadow_color = Color(0, 0, 0, 0.65)
-	estilo.shadow_size = 1
-	estilo.shadow_offset = Vector2(9, 9)
-	ficha.add_theme_stylebox_override("panel", estilo)
-	ficha.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
-	ficha.offset_left = -470
-	ficha.offset_right = -30
-	ficha.offset_top = 30
-	ficha.offset_bottom = -170
-	ficha.rotation = deg_to_rad(1.0)
-	raiz.add_child(ficha)
-	_detalhe = VBoxContainer.new()
-	_detalhe.add_theme_constant_override("separation", 3)
-	ficha.add_child(_detalhe)
-	var fita := ColorRect.new()
-	fita.color = Color(0.95, 0.92, 0.7, 0.75)
-	fita.size = Vector2(130, 30)
-	fita.rotation = deg_to_rad(-6.0)
-	fita.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	fita.position = Vector2(-330, 18)
-	fita.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	raiz.add_child(fita)
-
-	# Etiquetas dos skatistas embaixo (como preço de vitrine) e os botões.
-	var baixo := HBoxContainer.new()
-	baixo.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	baixo.offset_top = -150
-	baixo.offset_bottom = -20
-	baixo.offset_left = 30
-	baixo.offset_right = -30
-	baixo.add_theme_constant_override("separation", 12)
-	raiz.add_child(baixo)
-	_cartas_personagens = HBoxContainer.new()
-	_cartas_personagens.add_theme_constant_override("separation", 10)
-	_cartas_personagens.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_cartas_personagens.alignment = BoxContainer.ALIGNMENT_CENTER
-	baixo.add_child(_cartas_personagens)
-	var dificuldades := PichacoesDeDificuldade.new()
-	dificuldades.name = "Dificuldades"
-	dificuldades.alignment = BoxContainer.ALIGNMENT_END
-	baixo.add_child(dificuldades)
-	var acoes := VBoxContainer.new()
-	acoes.custom_minimum_size = Vector2(236, 0)
-	acoes.alignment = BoxContainer.ALIGNMENT_END
-	acoes.add_theme_constant_override("separation", 10)
-	baixo.add_child(acoes)
+	_ficha = FichaDoSkatista.new()
+	_ficha.comprar.connect(_comprar)
+	raiz.add_child(_ficha)
+	_ficha.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
+	_ficha.offset_left -= 16
+	_ficha.offset_right -= 16
+	_ficha.offset_top += 20
+	_ficha.offset_bottom += 20
+	_dificuldades = PichacoesDeDificuldade.new()
+	_dificuldades.name = "Dificuldades"
+	_dificuldades.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_dificuldades.offset_left = 34
+	_dificuldades.offset_top = -62
+	_dificuldades.offset_bottom = -20
+	raiz.add_child(_dificuldades)
+	var acoes := HBoxContainer.new()
+	acoes.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	acoes.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	acoes.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	acoes.offset_right = -18
+	acoes.offset_bottom = -16
+	acoes.offset_left = -18
+	acoes.offset_top = -16
+	acoes.add_theme_constant_override("separation", 14)
+	raiz.add_child(acoes)
+	var voltar := TemaDaInterface.botao("VOLTAR", _fechar_selecao, 22)
+	voltar.focus_mode = Control.FOCUS_NONE
+	acoes.add_child(voltar)
 	_botao_dropar = TemaDaInterface.botao_principal("DROPAR!", _iniciar_corrida, 34)
 	_botao_dropar.name = "Dropar"
+	_botao_dropar.focus_mode = Control.FOCUS_NONE
 	acoes.add_child(_botao_dropar)
-	acoes.add_child(TemaDaInterface.botao("VOLTAR PRA LOJA", _fechar_selecao, 20))
 	return raiz
 
 
 func _abrir_selecao() -> void:
 	_principal.visible = false
 	_selecao.visible = true
+	_dropando = false
 	if _cenario:
 		_cenario.focar_ponto("")
 		_cenario.modo_selecao(true)
-	_preencher_personagens()
+	_personagem_em_foco = ""
+	_focar_personagem(BancoDeDados.personagem(StringName(_personagem_escolhido)))
 
 
 func _fechar_selecao() -> void:
+	if _dropando:
+		return
 	_selecao.visible = false
 	_principal.visible = true
 	if _cenario:
@@ -247,227 +254,78 @@ func _fechar_selecao() -> void:
 	_focar_ponto("jogar")
 
 
-func _preencher_personagens() -> void:
-	for filho in _cartas_personagens.get_children():
-		_cartas_personagens.remove_child(filho)
-		filho.queue_free()
-	var escolhida: Button = null
-	_personagem_em_foco = ""
-	for p in BancoDeDados.personagens():
-		var dados := p as DadosDoPersonagem
-		var carta := _carta_personagem(dados)
-		_cartas_personagens.add_child(carta)
-		if String(dados.id) == _personagem_escolhido:
-			escolhida = carta
-	_focar_personagem(BancoDeDados.personagem(StringName(_personagem_escolhido)))
-	if escolhida:
-		_focar.call_deferred(escolhida)
-
-
-## Nome em fita de rotuladora (Dymo) colada num pedaço de papelão; a do escolhido tem borda
-## amarela e o bloqueado ganha cadeado e fita preta.
-func _carta_personagem(dados: DadosDoPersonagem) -> Button:
-	var liberado := Salvamento.personagem_liberado(dados.id)
-	var escolhido := String(dados.id) == _personagem_escolhido
-	var carta := Button.new()
-	carta.custom_minimum_size = Vector2(128, 92)
-	carta.focus_mode = Control.FOCUS_ALL
-	var cor := dados.cor_destaque if liberado else Color(0.45, 0.45, 0.44)
-	var papelao := Color(0.36, 0.29, 0.21, 0.92)
-	var normal := TemaDaInterface.caixa_estilo(papelao, Constantes.COR_AMARELO if escolhido else Color(0.18, 0.14, 0.1), 5 if escolhido else 2, 3, 8.0)
-	var foco := TemaDaInterface.caixa_estilo(papelao.lightened(0.12), cor, 5, 3, 8.0)
-	carta.add_theme_stylebox_override("normal", normal)
-	carta.add_theme_stylebox_override("hover", foco)
-	carta.add_theme_stylebox_override("focus", foco)
-	carta.add_theme_stylebox_override("pressed", foco)
-	var coluna := VBoxContainer.new()
-	coluna.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	coluna.offset_left = 6
-	coluna.offset_right = -6
-	coluna.offset_top = 4
-	coluna.offset_bottom = -4
-	coluna.alignment = BoxContainer.ALIGNMENT_CENTER
-	coluna.add_theme_constant_override("separation", 0)
-	coluna.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	carta.add_child(coluna)
-	var linha := HBoxContainer.new()
-	linha.alignment = BoxContainer.ALIGNMENT_CENTER
-	linha.add_theme_constant_override("separation", 4)
-	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	coluna.add_child(linha)
-	if not liberado:
-		linha.add_child(TemaDaInterface.icone("lock_closed", 22, Constantes.COR_PAPEL))
-	var cor_fita := dados.cor_destaque.darkened(0.45) if liberado else Color(0.08, 0.08, 0.09)
-	linha.add_child(TemaDaInterface.fita_dymo(dados.nome, cor_fita, 24, [-3.0, 2.0, -1.5, 3.0, -2.0][dados.nome.length() % 5]))
-	var estilo := TemaDaInterface.rotulo_marcador(dados.estilo if liberado else "???", 13, Constantes.COR_PAPEL, 0)
-	estilo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	estilo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	coluna.add_child(estilo)
-	carta.focus_entered.connect(_focar_personagem.bind(dados))
-	carta.mouse_entered.connect(func(): carta.grab_focus())
-	carta.pressed.connect(_selecionar_personagem.bind(String(dados.id)))
-	return carta
-
-
-## Mostra o personagem na calçada (mesmo bloqueado, como silhueta) e preenche a ficha.
+## Põe um skatista (mesmo bloqueado) no foco: ele dá o passo à frente e a ficha muda.
 func _focar_personagem(dados: DadosDoPersonagem) -> void:
-	if dados == null:
+	if dados == null or _dropando:
 		return
-	if _personagem_em_foco != String(dados.id) and _cenario:
-		_cenario.mostrar_personagem(String(dados.id))
-		if not _cenario.em_selecao():
-			_cenario.comemorar()
 	_personagem_em_foco = String(dados.id)
+	if _cenario:
+		_cenario.fila.focar(_personagem_em_foco)
 	var liberado := Salvamento.personagem_liberado(dados.id)
-	_carimbo.visible = not liberado
-	_botao_dropar.disabled = not liberado
-	_botao_dropar.text = "DROPAR!" if liberado else "BLOQUEADO"
-	for filho in _detalhe.get_children():
-		_detalhe.remove_child(filho)
-		filho.queue_free()
-	var tinta := Constantes.COR_PRETO
-	var cabeca := HBoxContainer.new()
-	cabeca.add_child(TemaDaInterface.fita_dymo(dados.nome, dados.cor_destaque.darkened(0.45), 40, -2.0))
-	_detalhe.add_child(cabeca)
-	_detalhe.add_child(TemaDaInterface.selo(dados.estilo.to_upper(), dados.cor_destaque, 16))
 	if liberado:
-		var descricao := TemaDaInterface.rotulo_marcador(dados.descricao, 15, tinta, 0)
-		descricao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		descricao.custom_minimum_size = Vector2(390, 0)
-		_detalhe.add_child(descricao)
-	_detalhe.add_child(_secao_da_ficha("PASSIVA", dados.nome_passiva, dados.descricao_passiva, Constantes.COR_VERDE_SPRAY))
-	var movimento := dados.movimento_exclusivo()
-	if movimento:
-		var tipo := "GOLPE EXCLUSIVO (A PÉ)" if movimento is DadosDoGolpe else "MANOBRA EXCLUSIVA"
-		var secao := _secao_da_ficha(tipo, String(movimento.get("nome")), "", Constantes.COR_ROSA)
-		var tokens := HBoxContainer.new()
-		tokens.add_theme_constant_override("separation", 3)
-		for token in movimento.get("sequencia") as PackedStringArray:
-			tokens.add_child(TemaDaInterface.icone_do_token(token, 26, Constantes.COR_PRETO))
-		secao.add_child(tokens)
-		_detalhe.add_child(secao)
-	var poder := BancoDeDados.melhoria(dados.poder)
-	if poder:
-		_detalhe.add_child(_secao_da_ficha("PODER EXCLUSIVO", poder.nome, SistemaDePoderes.descrever(poder.habilidade, 1), Constantes.COR_LARANJA))
-	if not liberado:
-		_detalhe.add_child(_como_liberar(dados))
-		return
-	var valores := MenuPrincipal.eixos_do_personagem(dados)
-	var grade := GridContainer.new()
-	grade.columns = 2
-	grade.add_theme_constant_override("h_separation", 8)
-	grade.add_theme_constant_override("v_separation", 1)
-	for i in EIXOS.size():
-		var r := TemaDaInterface.rotulo_marcador(EIXOS[i][0], 13, tinta, 0)
-		r.custom_minimum_size = Vector2(96, 0)
-		grade.add_child(r)
-		var barra := BarraSpray.criar(dados.cor_destaque, Vector2(250, 12), 5, 6.0)
-		barra.escorridos = false
-		barra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		barra.definir(valores[i], 1.0)
-		grade.add_child(barra)
-	_detalhe.add_child(grade)
+		_personagem_escolhido = _personagem_em_foco
+	_botao_dropar.disabled = not liberado
+	_ficha.mostrar(dados)
 
 
-## Bloco da ficha: título em fita colorida + nome + descrição curta.
-func _secao_da_ficha(rotulo: String, nome: String, descricao: String, cor: Color) -> VBoxContainer:
-	var caixa := VBoxContainer.new()
-	caixa.add_theme_constant_override("separation", 0)
-	var topo := HBoxContainer.new()
-	topo.add_theme_constant_override("separation", 8)
-	topo.add_child(TemaDaInterface.fita(rotulo, 14, cor))
-	topo.add_child(TemaDaInterface.rotulo_pixo(nome.to_upper(), 20, Constantes.COR_PRETO, 0))
-	caixa.add_child(topo)
-	if descricao != "":
-		var d := TemaDaInterface.rotulo_marcador(descricao, 14, Constantes.COR_PRETO, 0)
-		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		d.custom_minimum_size = Vector2(390, 0)
-		caixa.add_child(d)
-	return caixa
+func _passar_personagem(sentido: int) -> void:
+	var lista := BancoDeDados.personagens()
+	var i := lista.find(BancoDeDados.personagem(StringName(_personagem_em_foco)))
+	Audio.tocar("selecionar", -10.0)
+	_focar_personagem(lista[wrapi(i + sentido, 0, lista.size())])
 
 
-## Cinco eixos (0–1) a partir dos atributos do personagem, para as barras de comparação.
-static func eixos_do_personagem(dados: DadosDoPersonagem) -> Array:
-	var a := dados.atributos
-	var v := func(chave: String) -> float: return float(a.get(chave, 0.0))
-	return [
-		clampf(0.5 + v.call("velocidade_maxima") * 2.0 + v.call("aceleracao"), 0.1, 1.0),
-		clampf(0.5 + v.call("vida_maxima") / 80.0 + v.call("reducao_dano") * 2.0, 0.1, 1.0),
-		clampf(0.5 + v.call("manuseio") * 2.5 + v.call("mult_dano") * 1.5, 0.1, 1.0),
-		clampf(0.5 + v.call("dano_a_pe") * 1.2 + v.call("chance_critico") * 2.0, 0.1, 1.0),
-		clampf(0.5 + v.call("raio_coleta") * 0.4 + v.call("chance_drop_extra") * 2.0, 0.1, 1.0),
-	]
-
-
-func _como_liberar(dados: DadosDoPersonagem) -> Control:
-	var caixa := TemaDaInterface.painel(Color(0.06, 0.06, 0.06, 0.96), Constantes.COR_VERMELHO)
-	var coluna := VBoxContainer.new()
-	coluna.add_theme_constant_override("separation", 4)
-	caixa.add_child(coluna)
-	var topo := HBoxContainer.new()
-	topo.add_theme_constant_override("separation", 8)
-	topo.add_child(TemaDaInterface.icone("lock_closed", 24, Constantes.COR_ROSA))
-	topo.add_child(TemaDaInterface.rotulo_pixo("COMO LIBERAR", 20, Constantes.COR_ROSA, 5))
-	coluna.add_child(topo)
-	var conquista := BancoDeDados.conquista(dados.conquista) if dados.conquista != &"" else Salvamento.conquista_da_recompensa("personagem", dados.id)
-	if conquista:
-		coluna.add_child(TemaDaInterface.rotulo("CONQUISTA: " + conquista.nome.to_upper(), 17, Constantes.COR_AMARELO, true, 5))
-		var d := TemaDaInterface.rotulo(conquista.descricao, 13, Constantes.COR_TEXTO, false, 3)
-		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		d.custom_minimum_size = Vector2(340, 0)
-		coluna.add_child(d)
-		var linha := HBoxContainer.new()
-		linha.add_theme_constant_override("separation", 8)
-		var barra := BarraSpray.criar(Constantes.COR_ROSA, Vector2(220, 14), 0, 6.0)
-		barra.escorridos = false
-		barra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		barra.definir(Salvamento.valor_da_conquista(conquista), conquista.meta)
-		linha.add_child(barra)
-		linha.add_child(TemaDaInterface.rotulo("%s / %s" % [FuncoesAuxiliares.formatar_numero(int(Salvamento.valor_da_conquista(conquista))),
-			FuncoesAuxiliares.formatar_numero(int(conquista.meta))], 15, Constantes.COR_TEXTO_SECUNDARIO, true, 4))
-		coluna.add_child(linha)
-	if dados.preco > 0:
-		coluna.add_child(TemaDaInterface.rotulo_marcador("ou compre agora:", 14, Constantes.COR_TEXTO_SECUNDARIO, 4))
-		var pode := Salvamento.latinhas() >= dados.preco
-		var comprar := TemaDaInterface.botao("COMPRAR  %s" % FuncoesAuxiliares.formatar_numero(dados.preco), _comprar.bind(dados), 18)
-		TemaDaInterface.pintar_principal(comprar, pode)
-		TemaDaInterface.com_latinha(comprar)
-		comprar.disabled = not pode
-		if not pode:
-			comprar.tooltip_text = "Faltam %s latinhas." % FuncoesAuxiliares.formatar_numero(dados.preco - Salvamento.latinhas())
-		coluna.add_child(comprar)
-	return caixa
+func _ao_clicar_skatista(id: String) -> void:
+	if _selecao.visible and id != _personagem_em_foco:
+		Audio.tocar("selecionar", -10.0)
+		_focar_personagem(BancoDeDados.personagem(StringName(id)))
 
 
 func _comprar(dados: DadosDoPersonagem) -> void:
-	if Salvamento.comprar_personagem(dados):
-		Audio.tocar("compra", 0.0)
-		_personagem_em_foco = ""
-		_selecionar_personagem(String(dados.id))
+	if not Salvamento.comprar_personagem(dados):
+		Audio.tocar("erro", -4.0)
+		return
+	Audio.tocar("compra", 0.0)
+	if _cenario:
+		_cenario.fila.montar()
+	_focar_personagem(dados)
+
+
+## Enter: dropa, ou insiste na compra de quem está bloqueado.
+func _confirmar() -> void:
+	if _dropando:
+		_trocar_de_cena()
+	elif Salvamento.personagem_liberado(_personagem_em_foco):
+		_iniciar_corrida()
 	else:
-		Audio.tocar("erro", -4.0)
+		_ficha.pedir_compra()
 
 
-func _selecionar_personagem(id: String) -> void:
-	if not Salvamento.personagem_liberado(id):
-		Audio.tocar("erro", -4.0)
-		return
-	_personagem_escolhido = id
-	Salvamento.selecionar_personagem(id)
-	Audio.tocar("compra", -6.0)
-	_preencher_personagens()
-
-
+## DROPAR: o skatista faz a comemoração inteira e só então a cena troca.
 func _iniciar_corrida() -> void:
-	if not Salvamento.personagem_liberado(_personagem_em_foco if _personagem_em_foco != "" else _personagem_escolhido):
+	if _dropando:
+		_trocar_de_cena()
+		return
+	if not Salvamento.personagem_liberado(_personagem_em_foco):
 		Audio.tocar("erro", -4.0)
 		return
-	if _personagem_em_foco != "":
-		_personagem_escolhido = _personagem_em_foco
-		Salvamento.selecionar_personagem(_personagem_escolhido)
+	_dropando = true
+	_personagem_escolhido = _personagem_em_foco
+	Salvamento.selecionar_personagem(_personagem_escolhido)
+	Audio.tocar("compra", 0.0)
+	_ficha.abrir_detalhes(false)
+	if _cenario:
+		_cenario.fila.confirmar()
+	else:
+		_trocar_de_cena()
+
+
+func _trocar_de_cena() -> void:
+	if not _dropando:
+		return
+	_dropando = false
 	if Salvamento.tem_corrida_salva():
 		Salvamento.apagar_corrida_salva()
-	Audio.tocar("compra", 0.0)
 	Cenas.iniciar_nova_corrida(_personagem_escolhido)
 
 
@@ -518,24 +376,37 @@ func _unhandled_input(evento: InputEvent) -> void:
 			return
 		get_viewport().set_input_as_handled()
 		return
-	if evento.is_action_pressed("ui_cancel") and _selecao.visible and _sobreposicao == null:
-		_fechar_selecao()
-		get_viewport().set_input_as_handled()
-		return
-	# Arrastar com o mouse gira o personagem na seleção.
-	if not _selecao.visible or _cenario == null:
+	# Arrastar com o mouse gira o escolhido.
+	if not _na_selecao() or _cenario == null:
 		return
 	if evento is InputEventMouseButton and evento.button_index == MOUSE_BUTTON_LEFT:
 		_arrastando = evento.pressed
 	elif evento is InputEventMouseMotion and _arrastando:
-		_cenario.girar_personagem(evento.relative.x * 0.6)
+		_cenario.fila.girar(evento.relative.x * 0.6)
 
 
-func _sair() -> void:
-	Cenas.sair_do_jogo()
+func _na_selecao() -> bool:
+	return _selecao.visible and _sobreposicao == null
 
 
-## Foco adiado que não reclama se o controle já saiu da tela (menu fechado no mesmo quadro).
-func _focar(controle: Control) -> void:
-	if is_instance_valid(controle) and controle.is_inside_tree() and controle.is_visible_in_tree():
-		controle.grab_focus()
+## Na seleção não existe foco de botão: cada tecla tem um papel só.
+func _input(evento: InputEvent) -> void:
+	if not _na_selecao() or evento.is_echo():
+		return
+	if evento.is_action_pressed("ui_accept"):
+		_confirmar()
+	elif _dropando:
+		return
+	elif evento.is_action_pressed("mover_direita") or evento.is_action_pressed("ui_right"):
+		_passar_personagem(1)
+	elif evento.is_action_pressed("mover_esquerda") or evento.is_action_pressed("ui_left"):
+		_passar_personagem(-1)
+	elif evento.is_action_pressed("mover_tras") or evento.is_action_pressed("ui_down"):
+		_dificuldades.passar(1)
+	elif evento.is_action_pressed("mover_frente") or evento.is_action_pressed("ui_up"):
+		_dificuldades.passar(-1)
+	elif evento.is_action_pressed("ui_cancel"):
+		_fechar_selecao()
+	else:
+		return
+	get_viewport().set_input_as_handled()

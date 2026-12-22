@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapa 10 em andamento.
+Etapa 11 em andamento.
 
 ## Tarefas
 
@@ -82,12 +82,12 @@ Etapa 10 em andamento.
 - [x] B. Mochila
 - [x] Testes e capturas
 
-### [ ] 10 — Loja e seleção
-- [ ] A. Loja
-- [ ] B. Seleção na calçada
-- [ ] C. Animação própria
-- [ ] D. Ficha do skatista
-- [ ] Testes e capturas
+### [x] 10 — Loja e seleção
+- [x] A. Loja
+- [x] B. Seleção na calçada
+- [x] C. Animação própria
+- [x] D. Ficha do skatista
+- [x] Testes e capturas
 
 ### [ ] 11 — Mapa novo
 - [ ] Ilhas, mar de Glub e ligações
@@ -176,6 +176,7 @@ Etapa 10 em andamento.
 - **09**: 46 lugares fixos na mochila: cabe tudo o que um skatista pode ter, não só 25.
 - **09**: a dica de fusão cita as duas metades quando nenhuma está no máximo.
 - **09**: testes pulam a animação das cartas (`TelaDeMelhorias.instantanea`); o cenário `_cartas_de_verdade` testa com ela.
+- **Etapa 10**: a Oficina virou bancada e o balcão ficou de cenário; Recordes virou fliperama. W/S trocam a dificuldade e A/D o skatista (sem foco de botão). Comprar skatista pede dois toques. Defeito achado no caminho: fogo do Desabamento e poça tóxica disparavam depois de o chefe sair de cena (`AtaquesDeChefes.depois`).
 
 ## Travado
 
@@ -192,3 +193,4 @@ Etapa 10 em andamento.
 | 07 | 134 | 8769 | 0 | 78 s | 3,5 / 3,0 ms (Glub Park: 4,9 / 4,4 com 120 zumbis) |
 | 08 | 150 | 9653 | 0 | 83 s | 3,7 / 3,0 ms |
 | 09 | 158 | 31027 | 0 | 85 s | 3,4 / 3,3 ms |
+| 10 | 161 | 32202 | 0 | 90 s | 3,7 / 3,0 ms |

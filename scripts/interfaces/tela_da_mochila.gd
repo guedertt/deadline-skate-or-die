@@ -448,21 +448,8 @@ func _mover_objeto(i: int, para_cima: bool) -> void:
 		t.tween_property(o, "rotation:y", float(o.get_meta("giro")), 0.18)
 
 
-func _escrever(texto: String, lugar: Rect2, fonte: Font, maximo: int, minimo: int, cor := TINTA, linhas := 1, centro := false) -> void:
-	var r := TemaDaInterface.rotulo_com_fonte("", fonte, maximo, cor, 0)
-	r.position = lugar.position
-	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	r.add_theme_constant_override("line_spacing", -2)
-	if linhas > 1:
-		r.autowrap_mode = TextServer.AUTOWRAP_WORD
-	if centro:
-		r.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	r.size = lugar.size
-	r.text = texto
-	_ficha.add_child(r)
-	r.set_meta("coube", TemaDaInterface.caber(r, lugar.size, maximo, minimo, linhas))
-	r.size = lugar.size
-	textos.append([r, lugar])
+func _escrever(texto: String, lugar: Rect2, fonte: Font, maximo: int, minimo: int, cor := TINTA, linhas := 1) -> void:
+	textos.append([TemaDaInterface.texto_no_lugar(_ficha, texto, lugar, fonte, maximo, minimo, linhas, cor), lugar])
 
 
 func _escrever_ficha() -> void:

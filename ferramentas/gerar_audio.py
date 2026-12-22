@@ -983,6 +983,26 @@ def efeitos_malditos(rng):
     salvar("efeitos_sonoros", "maldita_impacto", distorcer(pancada, 2.2), 0.95)
 
 
+def sons_dos_skatistas():
+    """Seleção na calçada: bufada, estalo de dedos, toque de celular e acorde de guitarra."""
+    rng = random.Random(1010)
+    n = lambda d: int(d * TAXA)
+    ar = aplicar(passa_faixa(ruido(0.3, rng), 900.0, 0.6), envelope_exp(n(0.3), 0.09))
+    salvar("efeitos_sonoros", "bufada", somar(ar, escalar(aplicar(serra(92.0, 0.3), envelope_exp(n(0.3), 0.05)), 0.4)), 0.6)
+    estalos = array("f", bytes(4 * n(0.22)))
+    for i, quando in enumerate((0.0, 0.05, 0.085, 0.13)):
+        g = 0.03
+        misturar(estalos, aplicar(somar(passa_faixa(ruido(g, rng), 2300.0 + 300 * i, 0.4), escalar(seno(1150.0 + 170 * i, g), 0.5)), envelope_exp(n(g), 0.005)), quando, 1.0)
+    salvar("efeitos_sonoros", "estalo_dedos", estalos, 0.6)
+    toque = array("f", bytes(4 * n(0.34)))
+    for quando, f in ((0.0, 1318.5), (0.09, 1760.0), (0.18, 1568.0)):
+        misturar(toque, aplicar(seno(f, 0.1), envelope_exp(n(0.1), 0.035)), quando, 0.7)
+    salvar("efeitos_sonoros", "toque_celular", toque, 0.4)
+    d = 0.7
+    acorde = somar(*[aplicar(serra(f, d), envelope_exp(n(d), 0.22)) for f in (82.4, 123.5, 164.8, 165.9)])
+    salvar("efeitos_sonoros", "acorde", fade(distorcer(acorde, 4.0), 0.004, 0.15), 0.55)
+
+
 def main():
     alvo = sys.argv[1] if len(sys.argv) > 1 else "tudo"
     if alvo in ("tudo", "efeitos", "v6"):
@@ -991,6 +1011,9 @@ def main():
     if alvo in ("tudo", "efeitos", "cartas"):
         print("Cartas e mochila:")
         sons_das_cartas()
+    if alvo in ("tudo", "efeitos", "skatistas"):
+        print("Sons dos skatistas:")
+        sons_dos_skatistas()
     if alvo in ("tudo", "efeitos", "v5"):
         print("Sons da v5:")
         efeitos_v5()

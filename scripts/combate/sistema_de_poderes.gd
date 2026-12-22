@@ -923,7 +923,7 @@ static func descrever(habilidade: String, n: int) -> String:
 		"microfonia":
 			return "A cada %s s o amplificador solta 3 anéis de microfonia (%d de dano cada; dobra a pé)." % [FuncoesAuxiliares.numero_com_virgula(maxf(7.5 - 0.6 * n, 4.0)), 6 + 4 * n]
 		"ratazanas":
-			return "A cada %s s solta %d ratazana(s) que mordem zumbis (%d de dano, deixa tonto)." % [FuncoesAuxiliares.numero_com_virgula(maxf(5.0 - 0.4 * n, 2.5)), 1 + int(n / 2.0), 8 + 5 * n]
+			return "A cada %s s solta %s que mordem zumbis (%d de dano, deixa tonto)." % [FuncoesAuxiliares.numero_com_virgula(maxf(5.0 - 0.4 * n, 2.5)), "1 ratazana" if n < 2 else "%d ratazanas" % (1 + int(n / 2.0)), 8 + 5 * n]
 		"chuva_de_tijolos":
 			return "A cada %s s caem %d tijolos em zumbis perto (%d de dano cada)." % [FuncoesAuxiliares.numero_com_virgula(maxf(6.0 - 0.5 * n, 3.0)), 2 + n, 14 + 8 * n]
 		"inferno_de_rojao":

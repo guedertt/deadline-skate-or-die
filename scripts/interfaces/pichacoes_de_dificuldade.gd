@@ -1,8 +1,8 @@
 class_name PichacoesDeDificuldade
-extends VBoxContainer
+extends HBoxContainer
 ## As três dificuldades pichadas ao lado de DROPAR, cada uma com a sua frase. A escolhida fica
 ## acesa, com um risco de spray embaixo; as outras ficam quase apagadas no muro.
-## Mouse: clique. Teclado e controle: entrar no trio com ↑/↓ já escolhe.
+## Mouse: clique. Teclado e controle: ↑/↓ na seleção chamam `passar`.
 
 signal escolhida(id: String)
 
@@ -10,13 +10,12 @@ var _botoes: Dictionary = {}
 
 
 func _ready() -> void:
-	add_theme_constant_override("separation", 2)
-	custom_minimum_size = Vector2(252, 0)
+	add_theme_constant_override("separation", 14)
 	for d: DadosDaDificuldade in BancoDeDados.dificuldades():
 		var b := Button.new()
 		b.name = String(d.id).to_pascal_case()
 		b.flat = true
-		b.focus_mode = Control.FOCUS_ALL
+		b.focus_mode = Control.FOCUS_NONE
 		b.custom_minimum_size = Vector2(252, 42)
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		for estado in ["normal", "hover", "pressed", "focus", "disabled"]:
@@ -34,10 +33,15 @@ func _ready() -> void:
 		b.add_child(frase)
 		b.draw.connect(_desenhar.bind(b, d))
 		b.pressed.connect(_escolher.bind(String(d.id)))
-		b.focus_entered.connect(_escolher.bind(String(d.id)))
 		add_child(b)
 		_botoes[String(d.id)] = b
 	_atualizar()
+
+
+## Vai para a dificuldade vizinha (sem dar a volta).
+func passar(sentido: int) -> void:
+	var ids := _botoes.keys()
+	_escolher(ids[clampi(ids.find(Salvamento.dificuldade_selecionada()) + sentido, 0, ids.size() - 1)])
 
 
 func _escolher(id: String) -> void:

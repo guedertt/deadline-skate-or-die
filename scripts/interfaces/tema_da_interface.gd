@@ -589,6 +589,24 @@ static func fita(texto: String, tamanho: int = 16, cor_papel := Constantes.COR_P
 	return p
 
 
+
+## Rótulo preso num espaço fixo: a letra diminui de `maximo` até `minimo` para caber (meta "coube").
+static func texto_no_lugar(pai: Control, texto: String, lugar: Rect2, fonte: Font, maximo: int, minimo: int, linhas := 1, cor := Constantes.COR_PRETO) -> Label:
+	var r := rotulo_com_fonte("", fonte, maximo, cor, 0)
+	r.position = lugar.position
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.add_theme_constant_override("line_spacing", -2)
+	if linhas > 1:
+		r.autowrap_mode = TextServer.AUTOWRAP_WORD
+	r.size = lugar.size
+	r.text = texto
+	pai.add_child(r)
+	r.set_meta("coube", caber(r, lugar.size, maximo, minimo, linhas))
+	r.size = lugar.size
+	r.set_meta("lugar", lugar)
+	return r
+
+
 ## Diminui a letra de um Label até o texto caber em `area` (com quebra por palavra; nenhuma palavra é
 ## partida). Devolve falso se nem no `minimo` coube.
 static func caber(r: Label, area: Vector2, maximo: int, minimo: int, linhas := 9) -> bool:

@@ -96,6 +96,18 @@ static func peso_por_distancia(id: String, distancia: float) -> float:
 	return 1.0
 
 
+## Agenda uma ação no relógio da física. Se o chefe sair de cena antes, ela não acontece mais.
+static func depois(chefe: Chefe, segundos: float, acao: Callable) -> void:
+	var relogio := Timer.new()
+	relogio.process_callback = Timer.TIMER_PROCESS_PHYSICS
+	relogio.one_shot = true
+	relogio.wait_time = segundos
+	relogio.timeout.connect(acao)
+	relogio.timeout.connect(relogio.queue_free)
+	chefe.add_child(relogio)
+	relogio.start()
+
+
 static func _criar_poca(arvore: SceneTree, ponto: Vector3, dps: float) -> void:
 	ZonaDePerigo.criar(arvore, ponto, 2.6, dps, 7.0, "toxico")
 	Audio.tocar_em("cuspe", ponto, -4.0, 0.2)
@@ -334,7 +346,7 @@ class PocaToxica:
 				EfeitosVisuais.telegrafo_circulo(ponto, 2.6, 1.0, Color(0.5, 1.0, 0.1, 0.85))
 				var dps := chefe.dano_de_ataque(0.45)
 				var a := arvore()
-				a.create_timer(1.0, false).timeout.connect(AtaquesDeChefes._criar_poca.bind(a, ponto, dps))
+				AtaquesDeChefes.depois(chefe, 1.0, AtaquesDeChefes._criar_poca.bind(a, ponto, dps))
 			Audio.tocar_em("cuspe", chefe.global_position, 0.0)
 		return tempo > PREPARO + 1.1
 
@@ -790,7 +802,7 @@ class Desabamento:
 						Color(0.35, 0.3, 0.28), 0.0, 2.4, 3.0)
 					# O fogo só começa quando o entulho cai (antes acendia junto com o aviso).
 					var a := arvore()
-					a.create_timer(AVISO, false).timeout.connect(AtaquesDeChefes._criar_fogo.bind(a, base, chefe.dano_de_ataque(0.15)))
+					AtaquesDeChefes.depois(chefe, AVISO, AtaquesDeChefes._criar_fogo.bind(a, base, chefe.dano_de_ataque(0.15)))
 			return false
 		chefe.pose_ataque = {}
 		return tempo > DURACAO + 0.8
