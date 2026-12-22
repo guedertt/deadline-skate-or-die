@@ -5,7 +5,8 @@ extends Node
 
 signal dados_alterados
 
-const VERSAO := 1
+## Versão do arquivo. As migrações que não podem rodar duas vezes olham a versão lida (ver migrar()).
+const VERSAO := 6
 const MAXIMO_RECORDES := 10
 
 var dados: Dictionary = {}
@@ -60,6 +61,8 @@ func _dados_padrao() -> Dictionary:
 		## leva direto à Pista Velha com o Bode, sem seleção de skatista nem mapa.
 		"primeira_corrida_feita": false,
 		"cutscenes_vistas": [],
+		## Ids das fases vencidas alguma vez (nunca some, nem quando o ciclo recomeça).
+		"fases_vencidas": [],
 		"dicas_vistas": [],
 		"corrida_salva": {},
 		"conquistas": [],
@@ -108,6 +111,54 @@ static func migrar(conteudo: Dictionary) -> void:
 		conteudo["estrelas"] = _renomear_fases(conteudo["estrelas"])
 	if corrida is Dictionary:
 		conteudo["corrida_salva"] = _renomear_fases(corrida)
+	if int(conteudo.get("versao", 0)) < 6:
+		_migrar_para_v6(conteudo)
+	# _mesclar() copia o que está aqui por cima do padrão: a versão nova precisa ir junto.
+	conteudo["versao"] = VERSAO
+
+
+## v6: o Glub Park entrou entre o Metrô e a Usina, então a Usina foi do índice 3 para o 4 e o Marco Zero
+## do 4 para o 5. Só pode rodar uma vez por arquivo.
+static func _migrar_para_v6(conteudo: Dictionary) -> void:
+	var estatisticas = conteudo.get("estatisticas")
+	if estatisticas is Dictionary and int(estatisticas.get("maior_fase", 0)) > 0:
+		# "maior_fase" é índice + 1 + ciclo × total de fases (eram 5, agora são 6).
+		var total := int(estatisticas["maior_fase"]) - 1
+		estatisticas["maior_fase"] = _indice_v6(total % 5) + 1 + (total / 5) * 6
+	var vencidas: Array = []
+	if conteudo.get("estrelas") is Dictionary:
+		for id in conteudo["estrelas"]:
+			if int(conteudo["estrelas"][id]) > 0:
+				vencidas.append(String(id))
+	var corrida = conteudo.get("corrida_salva")
+	if corrida is Dictionary and not corrida.is_empty():
+		corrida["indice_fase"] = _indice_v6(int(corrida.get("indice_fase", 0)))
+		for item in corrida.get("historico_fases", []):
+			if item is Dictionary:
+				if item.has("indice"):
+					item["indice"] = _indice_v6(int(item["indice"]))
+				if item.has("indice_fase"):
+					item["indice_fase"] = _indice_v6(int(item["indice_fase"]))
+				vencidas.append(String(_renomear_fases(String(item.get("id_fase", "")))))
+		# Quem já estava da Usina para a frente não volta: o parque conta como concluído.
+		if corrida.has("nos_concluidos"):
+			var vistos: Array = (corrida["nos_concluidos"] as Array).duplicate()
+			vistos.append(String(corrida.get("no_do_mapa", "")))
+			for caminho in corrida.get("caminhos_vistos", []):
+				vistos.append_array(Array(String(caminho).split(">")))
+			var passou := vistos.has("usina") or vistos.has("revanche_do_rei") or vistos.has("marco_zero")
+			if passou and not (corrida["nos_concluidos"] as Array).has("glub_park"):
+				corrida["nos_concluidos"].append("glub_park")
+			vencidas.append_array(corrida["nos_concluidos"])
+	var lista: Array = []
+	for id: String in ["pista_velha", "pizzaria", "metro", "usina", "marco_zero"]:
+		if vencidas.has(id):
+			lista.append(id)
+	conteudo["fases_vencidas"] = lista
+
+
+static func _indice_v6(indice: int) -> int:
+	return indice + 1 if indice >= 3 else indice
 
 
 const FASES_RENOMEADAS := {"cidade_morta": "pizzaria", "zona_industrial": "metro", "subterraneo": "usina",
@@ -184,6 +235,16 @@ func salvar() -> void:
 func apagar_tudo() -> void:
 	dados = _dados_padrao()
 	salvar()
+
+
+## Marca a fase como vencida alguma vez (a loja muda com isso; ver etapa 14 da v6).
+func registrar_fase_vencida(id: String) -> void:
+	if id != "" and not fase_vencida(id):
+		dados["fases_vencidas"].append(id)
+
+
+func fase_vencida(id: String) -> bool:
+	return id in dados.get("fases_vencidas", [])
 
 
 # --- Moeda ---------------------------------------------------------------------------

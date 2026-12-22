@@ -29,6 +29,7 @@ const BAIRROS := {
 	"pista_velha": {"chao": Color(0.5, 0.34, 0.3), "predios": [Color(0.9, 0.5, 0.38), Color(0.95, 0.78, 0.4), Color(0.88, 0.55, 0.75)], "altura": 1.6},
 	"pizzaria": {"chao": Color(0.5, 0.3, 0.24), "predios": [Color(0.85, 0.32, 0.25), Color(0.95, 0.82, 0.55), Color(0.62, 0.36, 0.25)], "altura": 1.9},
 	"metro": {"chao": Color(0.25, 0.27, 0.34), "predios": [Color(0.5, 0.55, 0.68), Color(0.42, 0.44, 0.52), Color(0.62, 0.6, 0.58)], "altura": 3.6},
+	"glub_park": {"chao": Color(0.36, 0.5, 0.52), "predios": [Color(0.45, 0.68, 0.72), Color(0.92, 0.75, 0.32), Color(0.9, 0.5, 0.42)], "altura": 1.5},
 	"usina": {"chao": Color(0.3, 0.34, 0.24), "predios": [Color(0.55, 0.58, 0.5), Color(0.42, 0.45, 0.32), Color(0.75, 0.66, 0.3)], "altura": 2.1},
 	"marco_zero": {"chao": Color(0.2, 0.15, 0.14), "predios": [Color(0.36, 0.3, 0.3), Color(0.3, 0.26, 0.28), Color(0.42, 0.34, 0.3)], "altura": 2.8},
 }
@@ -281,6 +282,7 @@ func _montar_bairros() -> void:
 	_marco_pista_velha(_posicao_3d("pista_velha"))
 	_marco_pizzaria(_posicao_3d("pizzaria"))
 	_marco_metro(_posicao_3d("metro"))
+	_marco_parque(_posicao_3d("glub_park"))
 	_marco_usina(_posicao_3d("usina"))
 	_marco_cratera(_posicao_3d("marco_zero"))
 	_montar_detalhes(evitar)
@@ -288,6 +290,7 @@ func _montar_bairros() -> void:
 	_marco_show(_posicao_3d("show_de_manobras"))
 	_marco_revanche(_posicao_3d("revanche_do_rei"))
 	_marco_grind(_posicao_3d("trilho_energizado"), true)
+	_marco_grind(_posicao_3d("toboga_sem_fim"), false)
 
 
 func _bairro_mais_perto(p: Vector2) -> String:
@@ -380,6 +383,34 @@ func _marco_metro(c: Vector3) -> void:
 	letra.pixel_size = 0.009
 	_luz(o + Vector3(0, 1.2, 0.8), Color(0.5, 0.7, 1.0), 7.0, 1.6)
 	_luz(o + Vector3(-3.0, 0.6, 0.2), Color(1.0, 0.2, 0.15), 3.5, 1.2)
+
+
+## Glub Park: a torre com os tobogãs enrolados, as piscinas secas e o mascote na entrada.
+func _marco_parque(c: Vector3) -> void:
+	var m := MalhaLowPoly.new()
+	var o := c + Vector3(0, 0, -3.6)
+	m.cilindro(o + Vector3(1.6, 0, 0), 0.35, 3.4, 8, Color(0.92, 0.88, 0.74))
+	m.cilindro(o + Vector3(1.6, 3.4, 0), 0.75, 0.5, 8, Color(0.92, 0.45, 0.36), Vector3.ZERO, 0.0)
+	for faixa: Array in [[0.95, 3.1, Color(0.95, 0.75, 0.25)], [1.45, 2.5, Color(0.92, 0.5, 0.4)]]:
+		var raio: float = faixa[0]
+		var alto: float = faixa[1]
+		for i in 26:
+			var a := i * 0.32
+			var b := (i + 1) * 0.32
+			m.viga(o + Vector3(1.6 + cos(a) * raio, alto * (1.0 - i / 26.0) + 0.06, sin(a) * raio),
+				o + Vector3(1.6 + cos(b) * raio, alto * (1.0 - (i + 1) / 26.0) + 0.06, sin(b) * raio), Vector2(0.26, 0.1), faixa[2])
+	for p: Vector3 in [Vector3(-2.6, 0, -0.8), Vector3(-1.0, 0, 0.7), Vector3(-3.1, 0, 1.1)]:
+		m.cilindro(o + p, 0.85, 0.05, 10, Color(0.9, 0.9, 0.82))
+		m.cilindro(o + p + Vector3(0, 0.03, 0), 0.68, 0.03, 10, Color(0.36, 0.62, 0.68))
+	_instancia(m)
+	var gota := MalhaLowPoly.new()
+	gota.esfera(o + Vector3(-1.4, 0.75, -1.2), Vector3(0.62, 0.68, 0.6), Color.WHITE, 8, 5)
+	gota.cilindro(o + Vector3(-1.4, 1.2, -1.2), 0.42, 0.7, 7, Color.WHITE, Vector3.ZERO, 0.0)
+	_brilho(gota, Color(0.4, 0.95, 0.25), 1.6)
+	var oculos := MalhaLowPoly.new()
+	oculos.caixa(o + Vector3(-1.4, 0.95, -0.62), Vector3(0.9, 0.2, 0.1), Color(0.05, 0.05, 0.06))
+	_instancia(oculos)
+	_luz(o + Vector3(-0.5, 1.6, 1.0), Color(0.5, 1.0, 0.55), 7.0, 1.4)
 
 
 func _marco_usina(c: Vector3) -> void:
@@ -710,7 +741,7 @@ func _montar_nos() -> void:
 		pad.add_child(tampa)
 		# Bandeirinha com o número da fase (ou a estrela do bônus).
 		var dados := MapaDaCorrida.no(id)
-		var texto := str(int(dados["fase"]) + 1) if not bonus else "★"
+		var texto := str(MapaDaCorrida.indice_da_fase(id) + 1) if not bonus else "★"
 		var haste := MalhaLowPoly.new()
 		haste.viga(Vector3(1.0, 0, -0.5), Vector3(1.0, 1.9, -0.5), Vector2(0.05, 0.05), Color(0.8, 0.8, 0.8))
 		var haste_mi := MeshInstance3D.new()
@@ -1052,7 +1083,7 @@ func _atualizar_ficha() -> void:
 		return
 	var dados := MapaDaCorrida.no(no_atual)
 	var bonus := MapaDaCorrida.eh_bonus(no_atual)
-	var tag := "FASE %d" % (int(dados["fase"]) + 1)
+	var tag := "FASE %d" % (MapaDaCorrida.indice_da_fase(no_atual) + 1)
 	var cor_tag := Constantes.COR_AMARELO
 	if bonus:
 		var regras := {"grind": "PISTA BÔNUS · SÓ GRIND", "manobras": "PISTA BÔNUS · SÓ MANOBRAS", "revanche": "PISTA BÔNUS · REVANCHE"}
@@ -1065,7 +1096,7 @@ func _atualizar_ficha() -> void:
 	for filho in _ficha_estado.get_children():
 		filho.queue_free()
 	if not bonus:
-		var fase := BancoDeDados.fase(int(dados["fase"]))
+		var fase := BancoDeDados.fase(MapaDaCorrida.indice_da_fase(no_atual))
 		var estrelas := Salvamento.estrelas_da_fase(fase.id) if fase else 0
 		for i in 3:
 			_ficha_estado.add_child(TemaDaInterface.icone("extra_estrela", 30, Constantes.COR_AMARELO if i < estrelas else Color(0.55, 0.53, 0.5)))

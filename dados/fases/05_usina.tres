@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1")
 id = &"usina"
-indice = 3
+indice = 4
 nome = "Usina Nuclear"
-subtitulo = "Fase 4 — Ingrediente secreto"
+subtitulo = "Fase 5 — Ingrediente secreto"
 descricao = "A usina que fazia o ingrediente do refri: passarelas para ir pulando, tanques, esteiras, piscinas verdes e a torre de resfriamento que virou bowl."
 cena_pista = "res://cenas/pistas/usina.tscn"
 musica = "tensao"

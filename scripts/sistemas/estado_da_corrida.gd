@@ -88,7 +88,7 @@ func entrar_no(id: String) -> void:
 		return
 	no_do_mapa = id
 	no_em_jogo = id
-	indice_fase = int(dados.get("fase", 0))
+	indice_fase = MapaDaCorrida.indice_da_fase(id)
 	bonus_atual = id if MapaDaCorrida.eh_bonus(id) else ""
 
 
@@ -132,7 +132,7 @@ func nome_da_fase_atual() -> String:
 	return nome if ciclo == 0 else "%s (Ciclo %d)" % [nome, ciclo + 1]
 
 
-## Multiplicador de dificuldade do "ciclo" (Novo Jogo+ após vencer a fase 5).
+## Multiplicador de dificuldade do "ciclo" (Novo Jogo+ após vencer a última fase).
 func multiplicador_do_ciclo() -> float:
 	return 1.0 + 0.75 * ciclo
 
@@ -234,6 +234,7 @@ func registrar_fase_concluida(resultado: Dictionary) -> void:
 	Salvamento.incrementar("fases_concluidas")
 	Salvamento.incrementar_do_personagem("fases_concluidas")
 	Salvamento.registrar_maximo("maior_fase", indice_fase + 1 + ciclo * BancoDeDados.total_de_fases())
+	Salvamento.registrar_fase_vencida(String(resultado.get("id_fase", "")))
 	Salvamento.registrar_estrelas(resultado.get("id_fase", ""), int(resultado.get("estrelas", 0)))
 	transferir_latinhas()
 

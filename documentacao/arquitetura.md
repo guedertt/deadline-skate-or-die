@@ -143,7 +143,7 @@ Input ─► SistemaDeManobras ──reconhece──► RegistroDeManobras (dado
 | `scripts/visual/` | Modelo humanoide, corpo geométrico (bonecos), poses procedurais, aparências de zumbis, chefes, skate e peças da garagem, estampas, malhas low-poly, peças Kenney, luzes, efeitos e materiais |
 | `scripts/mapa/` | `MapaDaCorrida` (paradas, caminhos, saídas secretas — só dados) e `MapaMundi` (a maquete 3D) |
 | `scripts/fases/mundo/` | Pontos interativos do bairro (`PontoDoMundo`): lançadores, destrutíveis, gaps, fios de grind, máquina de refri, cofre, esconderijo, sobrevivente, sucateiro |
-| `scripts/fases/cenarios/` | `pista_velha.gd` e `pista_bonus.gd` (quarteirões do `ConstrutorDeBairro`); `pizzaria.gd`, `metro.gd`, `usina.gd` e `marco_zero.gd` (lugares livres sobre `ConstrutorDeLugar`) |
+| `scripts/fases/cenarios/` | `pista_velha.gd` e `pista_bonus.gd` (quarteirões do `ConstrutorDeBairro`); `pizzaria.gd`, `metro.gd`, `glub_park.gd`, `usina.gd` e `marco_zero.gd` (lugares livres sobre `ConstrutorDeLugar`) |
 | `scripts/cutscenes/` | `CatalogoDeCutscenes` (lista, títulos, fase de cada uma) e `CenaDeCutscene` (linha do tempo, atores, câmera, falas, quadros de zine e os roteiros) |
 | `cenas/cutscenes/` | `cutscene.tscn` (uma cena só; `Cenas.cutscene_atual` diz qual roteiro tocar) |
 | `recursos/shaders/` | `ps1.gdshader` (vértices tremidos, triplanar do atlas), `boneco.gdshader` (bonecos geométricos: cor chapada + traços do rosto), `ceu.gdshader`, `filtro_retro.gdshader`, `silhueta_xerox.gdshader` (skatista bloqueado), `papel_xerox.gdshader` (página da pausa) e outros |

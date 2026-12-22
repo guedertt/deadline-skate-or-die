@@ -23,6 +23,9 @@ var rumo := 0.0
 ## Empurrão (knockback) aplicado por golpes; decai rapidamente.
 var repulsao := Vector3.ZERO
 var atordoado := 0.0
+## Apito do Salva-Vidas: corre mais por alguns segundos.
+var _pressa := 1.0
+var _pressa_tempo := 0.0
 var _queimadura_dps := 0.0
 var _queimadura_tempo := 0.0
 var _tique_queimadura := 0.0
@@ -81,6 +84,7 @@ func ativar(novos_dados: DadosDoInimigo, posicao: Vector3, eh_elite: bool, mult_
 	velocidade = dados.velocidade * randf_range(0.88, 1.12) * (1.1 if elite else 1.0)
 	repulsao = Vector3.ZERO
 	atordoado = 0.0
+	_pressa_tempo = 0.0
 	_queimadura_tempo = 0.0
 	_flash = 0.0
 	morrendo = false
@@ -97,6 +101,11 @@ func ativar(novos_dados: DadosDoInimigo, posicao: Vector3, eh_elite: bool, mult_
 		_particulas_fogo.emitting = false
 	ia.reiniciar(self)
 	animador.reiniciar(self)
+
+
+func apressar(fator: float, segundos: float) -> void:
+	_pressa = fator
+	_pressa_tempo = segundos
 
 
 func _configurar_elite() -> void:
@@ -147,6 +156,7 @@ func _physics_process(delta: float) -> void:
 	if not ativo or morrendo:
 		return
 	atordoado = maxf(atordoado - delta, 0.0)
+	_pressa_tempo = maxf(_pressa_tempo - delta, 0.0)
 	# LOD: longe do jogador, o move_and_slide (a parte cara) roda a cada 2 ou 3 quadros com o
 	# tempo acumulado; a velocidade é escalada para percorrer a mesma distância.
 	_delta_acumulado += delta
@@ -156,7 +166,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var passo := _delta_acumulado
 	_delta_acumulado = 0.0
-	var desejada := Vector3.ZERO if atordoado > 0.0 else ia.velocidade_desejada
+	var desejada := Vector3.ZERO if atordoado > 0.0 else ia.velocidade_desejada * (_pressa if _pressa_tempo > 0.0 else 1.0)
 	repulsao = repulsao.move_toward(Vector3.ZERO, 14.0 * passo)
 	var horizontal := desejada + repulsao
 	velocity.x = horizontal.x

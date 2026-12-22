@@ -353,7 +353,7 @@ func trilho_para_encaixe() -> Trilho:
 		if distancia >= menor or altura < -0.6 or altura > 0.35:
 			continue
 		if horizontal.length() > 1.5:
-			var dir := FuncoesAuxiliares.achatar(trilho.direcao()).normalized()
+			var dir := FuncoesAuxiliares.achatar(trilho.direcao_em(t)).normalized()
 			if absf(horizontal.normalized().dot(dir)) < ALINHAMENTO_ENCAIXE:
 				continue
 		menor = distancia
@@ -391,17 +391,18 @@ func iniciar_grind(manobra: DadosDaManobra, escolhido: Trilho = null) -> bool:
 	_parametro_grind = clampf(trilho.parametro(j.global_position), 0.02, 0.98)
 	var horizontal := Vector3(j.velocity.x, 0.0, j.velocity.z)
 	var referencia := horizontal if horizontal.length() > 0.5 else j.direcao_frente()
-	_sentido_grind = 1.0 if referencia.dot(trilho.direcao()) >= 0.0 else -1.0
+	var direcao := trilho.direcao_em(_parametro_grind)
+	_sentido_grind = 1.0 if referencia.dot(direcao) >= 0.0 else -1.0
 	_velocidade_grind = maxf(horizontal.length(), VELOCIDADE_MINIMA_GRIND)
 	manobra_continua = manobra
 	estado = EstadoSkate.GRIND
 	Salvamento.incrementar("grinds")
 	equilibrio = 0.0
 	Eventos.equilibrio_alterado.emit(0.0, true, "grind")
-	j.rumo = FuncoesAuxiliares.rumo_da_direcao(trilho.direcao() * _sentido_grind)
+	j.rumo = FuncoesAuxiliares.rumo_da_direcao(direcao * _sentido_grind)
 	j.global_position = trilho.ponto_em(_parametro_grind)
 	j.animacoes.suavizar_encaixe(antes - j.global_position)
-	j.velocity = trilho.direcao() * _sentido_grind * _velocidade_grind
+	j.velocity = direcao * _sentido_grind * _velocidade_grind
 	Audio.tocar("aterrissagem", -6.0, 0.1, 1.4)
 	EfeitosVisuais.faiscas(j.global_position, Color(1.0, 0.8, 0.3), 12)
 	_velocidade_grind = maxf(_velocidade_grind, j.corrimao.entrar(trilho, manobra))
@@ -415,7 +416,7 @@ func _grind(delta: float) -> void:
 	if not is_instance_valid(trilho):
 		sair_do_grind(false)
 		return
-	var direcao := trilho.direcao() * _sentido_grind
+	var direcao := trilho.direcao_em(_parametro_grind) * _sentido_grind
 	var bal := BancoDeDados.balanceamento()
 	# O corrimão é uma turbina: acelera no plano, mais ainda na descida; subindo perde, mas não para.
 	_velocidade_grind += (bal.corrimao_aceleracao - direcao.y * GRAVIDADE_AR * 0.6) * delta
@@ -430,7 +431,11 @@ func _grind(delta: float) -> void:
 		sair_do_grind(false)
 		return
 	j.global_position = trilho.ponto_em(_parametro_grind)
-	j.velocity = direcao * _velocidade_grind
+	# Na curva o corpo acompanha o trilho (só o quanto ele virou: a manobra pode estar de lado).
+	var nova := trilho.direcao_em(_parametro_grind) * _sentido_grind
+	j.rumo = wrapf(j.rumo + FuncoesAuxiliares.diferenca_angular(FuncoesAuxiliares.rumo_da_direcao(direcao),
+		FuncoesAuxiliares.rumo_da_direcao(nova)), -PI, PI)
+	j.velocity = nova * _velocidade_grind
 	if trilho.tipo_trilho == Trilho.TipoDeTrilho.ENFERRUJADO and randf() < 0.4:
 		EfeitosVisuais.particulas(j.global_position, Trilho.COR_FERRUGEM.lightened(0.15), 2, 3.0, 0.12, 0.6, 14.0)
 
@@ -439,7 +444,7 @@ func sair_do_grind(pulando: bool) -> void:
 	if estado != EstadoSkate.GRIND:
 		return
 	var j := jogador
-	var direcao := trilho_atual.direcao() * _sentido_grind if is_instance_valid(trilho_atual) else j.direcao_frente()
+	var direcao := trilho_atual.direcao_em(_parametro_grind) * _sentido_grind if is_instance_valid(trilho_atual) else j.direcao_frente()
 	j.velocity = FuncoesAuxiliares.achatar(direcao).normalized() * _velocidade_grind
 	var mirado := j.corrimao.sair(pulando, trilho_atual, _parametro_grind, _sentido_grind, _velocidade_grind)
 	if mirado != Vector3.INF:

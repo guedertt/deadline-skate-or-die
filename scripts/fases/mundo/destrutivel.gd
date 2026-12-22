@@ -6,10 +6,16 @@ extends PontoDoMundo
 ##  - BARRIL: explode e queima os zumbis por perto.
 ##  - VITRINE: estilhaça e solta latinhas (e às vezes cura).
 ##  - POSTE: tomba para longe do jogador e esmaga (com choque) os zumbis na linha da queda.
+## Os do Glub Park:
+##  - GUARDA_SOL: fecha, sai girando e espeta quem estiver em volta.
+##  - QUIOSQUE: carrinho de lanche; espalha latinhas, cura e refri quente nos zumbis.
+##  - BOIA: boia gigante; estoura e joga todo mundo longe (e o skatista para o alto).
+##  - SORVETE: vitrine de sorvete; vidro, latinhas e uma poça gelada que atordoa.
 
-enum Tipo { HIDRANTE, BARRIL, VITRINE, POSTE }
+enum Tipo { HIDRANTE, BARRIL, VITRINE, POSTE, GUARDA_SOL, QUIOSQUE, BOIA, SORVETE }
 
-const PONTOS := {Tipo.HIDRANTE: 150, Tipo.BARRIL: 200, Tipo.VITRINE: 150, Tipo.POSTE: 250}
+const PONTOS := {Tipo.HIDRANTE: 150, Tipo.BARRIL: 200, Tipo.VITRINE: 150, Tipo.POSTE: 250,
+	Tipo.GUARDA_SOL: 120, Tipo.QUIOSQUE: 250, Tipo.BOIA: 180, Tipo.SORVETE: 200}
 const RAIO_IMPACTO := 3.6
 const VELOCIDADE_PARA_QUEBRAR := 6.0
 const DURACAO_GEISER := 7.0
@@ -59,6 +65,15 @@ func _ready() -> void:
 			# Fita de "risco elétrico" e o adesivo de aviso.
 			m.cilindro(Vector3(0, 1.4, 0), 0.105, 0.3, 6, Constantes.COR_AMARELO)
 			m.caixa(Vector3(0, 1.55, 0.11), Vector3(0.16, 0.16, 0.01), Constantes.COR_PRETO, Vector3(0, 0, 45))
+		Tipo.GUARDA_SOL:
+			_montar_guarda_sol(m)
+		Tipo.QUIOSQUE:
+			_montar_quiosque(m)
+		Tipo.BOIA:
+			_visual.add_child(BoiaDoRio.montar(Color(0.95, 0.5, 0.4), 1.7))
+			m.caixa(Vector3(0, 0.02, 0), Vector3(0.5, 0.03, 0.5), Color(0.3, 0.3, 0.3))
+		Tipo.SORVETE:
+			_montar_sorvete(m)
 	_visual.add_child(instancia_de(m))
 	if tipo == Tipo.POSTE:
 		var luz := OmniLight3D.new()
@@ -70,6 +85,50 @@ func _ready() -> void:
 		_visual.add_child(luz)
 	Eventos.manobra_executada.connect(_ao_manobrar)
 	Eventos.golpe_executado.connect(_ao_golpear)
+
+
+func _montar_guarda_sol(m: MalhaLowPoly) -> void:
+	var torto := Transform3D(Basis(Vector3.BACK, deg_to_rad(9.0)), Vector3.ZERO)
+	var antigo := m.base
+	m.base = antigo * torto
+	m.cilindro(Vector3.ZERO, 0.05, 2.5, 5, Color(0.9, 0.88, 0.8))
+	var gomos := 8
+	var cor: Color = [Color(0.93, 0.48, 0.38), Color(0.95, 0.76, 0.28), Color(0.42, 0.72, 0.78)][absi(hash(global_position.round())) % 3]
+	for i in gomos:
+		var a0 := TAU * i / gomos
+		var a1 := TAU * (i + 1) / gomos
+		var tom := cor if i % 2 == 0 else Color(0.94, 0.91, 0.82)
+		var topo := Vector3(0, 2.75, 0)
+		var p0 := Vector3(cos(a0) * 1.6, 2.15, sin(a0) * 1.6)
+		var p1 := Vector3(cos(a1) * 1.6, 2.15, sin(a1) * 1.6)
+		m.quad(topo, p0, p1, topo, tom, Vector3.UP)
+		m.quad(topo, p0, p1, topo, tom.darkened(0.3), Vector3.DOWN)
+	m.base = antigo
+
+
+func _montar_quiosque(m: MalhaLowPoly) -> void:
+	m.caixa(Vector3(0, 0.75, 0), Vector3(2.2, 0.9, 1.1), Color(0.93, 0.5, 0.4))
+	m.caixa(Vector3(0, 1.23, 0), Vector3(2.4, 0.08, 1.3), Color(0.94, 0.91, 0.82))
+	for x: float in [-1.0, 1.0]:
+		m.viga(Vector3(x, 1.2, 0), Vector3(x, 2.3, 0), Vector2(0.06, 0.06), Color(0.85, 0.83, 0.78))
+		m.cilindro(Vector3(x * 0.75, 0.3, 0.62), 0.3, 0.1, 8, Color(0.12, 0.12, 0.13), Vector3(90, 0, 0))
+	for i in 6:
+		m.caixa(Vector3(-1.1 + i * 0.44, 2.35, 0), Vector3(0.44, 0.12, 1.6), Color(0.95, 0.76, 0.28) if i % 2 == 0 else Color(0.94, 0.91, 0.82))
+	for i in 4:
+		m.cilindro(Vector3(-0.7 + i * 0.4, 1.27, 0.2), 0.09, 0.28, 6, Color(0.35, 0.85, 0.28))
+	var placa := placa_pichada("ESPETINHO", 44, Constantes.COR_AMARELO, true)
+	placa.position = Vector3(0, 0.8, 0.57)
+	_visual.add_child(placa)
+
+
+func _montar_sorvete(m: MalhaLowPoly) -> void:
+	m.caixa(Vector3(0, 0.45, 0), Vector3(2.6, 0.9, 1.0), Color(0.94, 0.91, 0.84))
+	m.caixa(Vector3(0, 1.25, 0.1), Vector3(2.5, 0.7, 0.8), Color(0.62, 0.84, 0.9))
+	var sabores := [Color(0.95, 0.6, 0.65), Color(0.45, 0.28, 0.18), Color(0.95, 0.9, 0.7), Color(0.5, 0.95, 0.35)]
+	for i in 4:
+		m.esfera(Vector3(-0.9 + i * 0.6, 1.66, 0.1), Vector3(0.22, 0.2, 0.22), sabores[i], 6, 3)
+	m.cilindro(Vector3(0, 1.8, -0.3), 0.02, 1.3, 6, Color(0.85, 0.6, 0.3), Vector3.ZERO, 0.36)
+	m.esfera(Vector3(0, 3.2, -0.3), Vector3(0.42, 0.38, 0.42), Color(0.95, 0.6, 0.65), 7, 4)
 
 
 func aparece_no_mapa() -> bool:
@@ -151,6 +210,50 @@ func quebrar() -> void:
 				soltar("cura", 20.0)
 		Tipo.POSTE:
 			_tombar()
+		Tipo.GUARDA_SOL:
+			_girar_guarda_sol()
+		Tipo.QUIOSQUE:
+			_visual.visible = false
+			_espalhar(4.2, 45.0, 8.0, Color(1.0, 0.7, 0.25))
+			soltar("latinha", 1.0 + floorf(Corrida.ciclo * 0.5), 3 + randi() % 3, 2.0)
+			soltar("cura", 15.0)
+			Audio.tocar("impacto_forte", -3.0, 0.1, 0.9)
+			EfeitosVisuais.texto_flutuante(global_position + Vector3(0, 2.4, 0), "FALIU!", COR_DESTRUTIVEL, 28)
+		Tipo.BOIA:
+			_visual.visible = false
+			_espalhar(5.0, 35.0, 16.0, Color(0.95, 0.6, 0.45))
+			Audio.tocar("explosao", -6.0, 0.1, 1.7)
+			EfeitosVisuais.texto_flutuante(global_position + Vector3(0, 2.0, 0), "POU!", Color(1.0, 0.7, 0.5), 32)
+			var quem := jogador()
+			if quem and quem.pode_agir() and distancia_ao_jogador() < 2.6 and not (quem.no_skate and quem.skate.estado == ControladorDoSkate.EstadoSkate.GRIND):
+				if quem.no_skate:
+					quem.skate._decolar()
+				quem.velocity.y = maxf(quem.velocity.y, 11.0)
+		Tipo.SORVETE:
+			_visual.visible = false
+			_espalhar(4.5, 20.0, 3.0, Color(0.75, 0.95, 1.0), 2.5)
+			soltar("latinha", 1.0 + floorf(Corrida.ciclo * 0.5), 3, 2.0)
+			Audio.tocar("impacto_forte", -4.0, 0.1, 1.6)
+			EfeitosVisuais.texto_flutuante(global_position + Vector3(0, 2.4, 0), "GELOU!", Color(0.7, 0.95, 1.0), 28)
+
+
+func _espalhar(raio: float, dano: float, repulsao: float, cor: Color, atordoamento := 0.0) -> void:
+	SistemaDeDano.aplicar_em_area(get_tree(), global_position, raio, dano * Corrida.multiplicador_do_ciclo(),
+		{"tipo": "especial", "classe": 2, "repulsao": repulsao, "origem": global_position, "cor": cor, "atordoamento": atordoamento})
+	EfeitosVisuais.particulas(global_position + Vector3(0, 1.0, 0), cor, 30, 6.0, 0.16, 0.9, 12.0)
+
+
+## Fecha, levanta e roda como um pião por um instante, furando quem estiver perto.
+func _girar_guarda_sol() -> void:
+	EfeitosVisuais.texto_flutuante(global_position + Vector3(0, 3.0, 0), "FECHOU O TEMPO!", COR_DESTRUTIVEL, 26)
+	Audio.tocar("manobra", -2.0, 0.1, 0.8)
+	var giro := create_tween()
+	giro.tween_property(_visual, "rotation:y", TAU * 5.0, 1.0)
+	giro.parallel().tween_property(_visual, "position:y", 0.8, 0.3)
+	giro.parallel().tween_property(_visual, "scale", Vector3(0.45, 1.1, 0.45), 1.0)
+	for i in 3:
+		giro.parallel().tween_callback(_espalhar.bind(3.4, 28.0, 7.0, Color(0.95, 0.75, 0.35))).set_delay(0.1 + i * 0.35)
+	giro.tween_callback(_visual.hide)
 
 
 func _montar_jato() -> void:

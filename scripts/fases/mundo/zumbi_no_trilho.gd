@@ -15,7 +15,7 @@ var _voo := Vector3.ZERO
 
 func _ready() -> void:
 	var ponto := trilho.ponto_em(parametro)
-	var direcao := FuncoesAuxiliares.achatar(trilho.direcao()).normalized()
+	var direcao := FuncoesAuxiliares.achatar(trilho.direcao_em(parametro)).normalized()
 	var lado := direcao.cross(Vector3.UP)
 	var consulta := PhysicsRayQueryParameters3D.create(ponto + lado * 0.75 + Vector3(0, 0.6, 0), ponto + lado * 0.75 - Vector3(0, 4.0, 0), Constantes.CAMADA_MUNDO)
 	var chao := get_world_3d().direct_space_state.intersect_ray(consulta)

@@ -4,7 +4,7 @@ class_name AtaquesDeChefes
 ## Ataques: pancada, investida, giro_cutelo, vomito_em_leque, poca_toxica, salto_esmagador,
 ## teleporte, onda_circular, invocar, chuva_de_destrocos, pancada_em_linha, emergir.
 ## Ataques do lugar (qualquer chefe ganha o do lugar em que luta, ver ataque_do_lugar):
-## pizza_giratoria (pizzaria), trem_fantasma (metrô), barris_radioativos (usina) e
+## pizza_giratoria (pizzaria), trem_fantasma (metrô), onda_da_piscina (Glub Park), barris_radioativos (usina) e
 ## desabamento (Marco Zero).
 
 const NOMES := {
@@ -14,10 +14,13 @@ const NOMES := {
 	"chuva_de_destrocos": "Chuva de Destroços", "pancada_em_linha": "Pancada em Linha", "emergir": "Emergir",
 	"pizza_giratoria": "Pizza Giratória", "trem_fantasma": "Trem Fantasma", "barris_radioativos": "Barris Radioativos",
 	"desabamento": "Desabamento",
+	"apito": "Apito", "boia": "Boia no Laço", "barrigada": "Barrigada no Molhado",
+	"quicada": "Quicada", "rolo": "Rolo", "jato_de_glub": "Jato de Glub", "encher": "Encher", "furo": "Furo",
+	"onda_da_piscina": "Onda da Piscina",
 }
 ## O ataque que o lugar empresta a qualquer chefe que lute nele (id da fase → ataque).
 const ATAQUE_DO_LUGAR := {
-	"pizzaria": "pizza_giratoria", "metro": "trem_fantasma", "usina": "barris_radioativos", "marco_zero": "desabamento",
+	"pizzaria": "pizza_giratoria", "metro": "trem_fantasma", "glub_park": "onda_da_piscina", "usina": "barris_radioativos", "marco_zero": "desabamento",
 }
 
 
@@ -43,6 +46,16 @@ static func criar(id: String, chefe: Chefe) -> Ataque:
 		"trem_fantasma": return TremFantasma.new(chefe)
 		"barris_radioativos": return BarrisRadioativos.new(chefe)
 		"desabamento": return Desabamento.new(chefe)
+	match id:
+		"apito": return Apito.new(chefe)
+		"boia": return Boia.new(chefe)
+		"barrigada": return Barrigada.new(chefe)
+		"quicada": return Quicada.new(chefe)
+		"rolo": return Rolo.new(chefe)
+		"jato_de_glub": return JatoDeGlub.new(chefe)
+		"encher": return Encher.new(chefe)
+		"furo": return Furo.new(chefe)
+		"onda_da_piscina": return OndaDaPiscina.new(chefe)
 	push_warning("Ataque de chefe desconhecido: %s" % id)
 	return Pancada.new(chefe)
 
@@ -66,8 +79,20 @@ static func peso_por_distancia(id: String, distancia: float) -> float:
 			return 1.1
 		"pizza_giratoria", "barris_radioativos":
 			return 1.6 if distancia > 4.0 else 0.7
-		"trem_fantasma", "desabamento":
+		"trem_fantasma", "desabamento", "onda_da_piscina":
 			return 1.3
+		"apito":
+			return 0.9
+		"boia", "rolo":
+			return 2.0 if distancia > 6.0 else 0.8
+		"barrigada", "quicada":
+			return 2.2 if distancia > 5.0 else 1.0
+		"jato_de_glub":
+			return 1.8 if distancia < 14.0 else 0.7
+		"encher":
+			return 1.5
+		"furo":
+			return 0.8
 	return 1.0
 
 
@@ -769,3 +794,465 @@ class Desabamento:
 			return false
 		chefe.pose_ataque = {}
 		return tempo > DURACAO + 0.8
+
+
+# =============================================================================================
+# Glub Park — O Salva-Vidas
+# --- Apito: chama reforço e acelera os zumbis de perto por alguns segundos ------------------------
+class Apito:
+	extends Ataque
+	const PREPARO := 0.9
+	const RAIO := 16.0
+	var apitou := false
+
+	func iniciar() -> void:
+		EfeitosVisuais.telegrafo_circulo(chefe.global_position, RAIO, PREPARO, Color(1.0, 0.85, 0.2, 0.35))
+
+	func atualizar(delta: float) -> bool:
+		tempo += delta
+		chefe.pose_ataque = {"braco_d": Vector3(-125, 0, 35), "antebraco_d": Vector3(-70, 0, 0), "tronco": Vector3(-14, 0, 0), "cabeca": Vector3(-10, 0, 0)}
+		if tempo >= PREPARO and not apitou:
+			apitou = true
+			Audio.tocar_em("sirene", chefe.global_position, -6.0, 0.0)
+			EfeitosVisuais.onda_de_impacto(chefe.global_position, RAIO, Color(1.0, 0.85, 0.2), 0.5, 1.2)
+			EfeitosVisuais.texto_flutuante(chefe.global_position + Vector3(0, escala() * 2.1, 0), "PRIIII!", Constantes.COR_AMARELO, 34)
+			var g := gerenciador()
+			if g:
+				for zumbi in g.alvos_no_raio(chefe.global_position, RAIO, 6.0):
+					if zumbi.has_method("apressar"):
+						zumbi.apressar(1.45, 5.0)
+				var dados_inimigo := BancoDeDados.inimigo(chefe.dados.invocacao)
+				var fase := Corrida.dados_da_fase()
+				var mult := Corrida.multiplicador_do_ciclo()
+				for i in 4 if chefe.fase2 else 3:
+					if dados_inimigo == null or not g.pode_gerar():
+						break
+					var ponto := g.ponto_navegavel(chefe.global_position + Vector3(6.5, 0, 0).rotated(Vector3.UP, TAU * i / 4.0))
+					EfeitosVisuais.poeira(ponto, 10)
+					g.gerar(dados_inimigo, ponto + Vector3(0, 0.2, 0), false, fase.mult_vida * mult, fase.mult_dano * mult)
+		return tempo > PREPARO + 0.7
+
+
+# --- Boia no Laço: arremessada em arco na marca; quem estiver no chão dentro dela fica preso 1 s ---
+class Boia:
+	extends Ataque
+	const PREPARO := 0.55
+	const VOO := 1.05
+	const RAIO := 1.9
+	var alvo := Vector3.ZERO
+	var origem := Vector3.ZERO
+	var boia: Node3D
+	var caiu := false
+
+	func iniciar() -> void:
+		encarar_jogador()
+
+	func atualizar(delta: float) -> bool:
+		tempo += delta
+		if tempo < PREPARO:
+			chefe.pose_ataque = {"braco_d": Vector3(-190.0 * tempo / PREPARO, 0, -20), "tronco": Vector3(-14, 25, 0)}
+			return false
+		if boia == null and not caiu:
+			var j := jogador()
+			alvo = pos_jogador() + FuncoesAuxiliares.achatar(j.velocity if j else Vector3.ZERO) * 0.45
+			var g := gerenciador()
+			if g:
+				alvo = g.ponto_navegavel(alvo)
+			origem = chefe.global_position + Vector3(0, escala() * 1.6, 0)
+			EfeitosVisuais.telegrafo_circulo(alvo, RAIO, VOO, Color(1.0, 0.45, 0.2, 0.85))
+			boia = BoiaDoRio.montar(Color(0.92, 0.25, 0.18), RAIO)
+			var pai := EfeitosVisuais.container(arvore())
+			(pai if pai else chefe.get_parent()).add_child(boia)
+			chefe.pose_ataque = {"braco_d": Vector3(-50, 0, -10), "tronco": Vector3(28, -20, 0)}
+			Audio.tocar_em("manobra", chefe.global_position, -2.0, 0.1)
+		var t := clampf((tempo - PREPARO) / VOO, 0.0, 1.0)
+		if boia:
+			boia.global_position = origem.lerp(alvo, t) + Vector3(0, sin(t * PI) * 5.0, 0)
+			boia.rotation = Vector3(sin(t * PI) * 0.6, tempo * 9.0, 0)
+		if t >= 1.0 and not caiu:
+			caiu = true
+			var j := jogador()
+			var perto := j != null and FuncoesAuxiliares.distancia_horizontal(j.global_position, alvo) < RAIO and absf(j.global_position.y - alvo.y) < 1.2
+			if perto and not j.esquivando() and j.receber_dano(chefe.dano_de_ataque(0.6), alvo):
+				j.prender(1.0)
+				EfeitosVisuais.texto_flutuante(j.global_position + Vector3(0, 2.0, 0), "PRESO!", Constantes.COR_VERMELHO, 30)
+			EfeitosVisuais.onda_de_impacto(alvo, RAIO * 1.3, Color(1.0, 0.6, 0.35), 0.3, 1.2)
+			Audio.tocar_em("impacto", alvo, -2.0, 0.1)
+		return tempo > PREPARO + VOO + 1.0
+
+	func encerrar() -> void:
+		if is_instance_valid(boia):
+			boia.queue_free()
+		boia = null
+		caiu = true
+
+
+# --- Barrigada: a faixa fica molhada e ele escorrega de barriga por ela -----------------------------
+class Barrigada:
+	extends Ataque
+	const PREPARO := 1.0
+	const COMPRIMENTO := 19.0
+	const LARGURA := 2.8
+	const RAPIDEZ := 21.0
+	var direcao := Vector3.FORWARD
+	var percorrido := 0.0
+	var acertou := false
+	var fim := -1.0
+
+	func iniciar() -> void:
+		encarar_jogador()
+		direcao = chefe.frente()
+		EfeitosVisuais.telegrafo_retangulo(chefe.global_position, direcao, COMPRIMENTO, LARGURA, PREPARO + 0.8, Color(0.35, 0.8, 1.0, 0.7))
+		Audio.tocar_em("chefe_rugido", chefe.global_position, -5.0, 0.05)
+
+	func atualizar(delta: float) -> bool:
+		tempo += delta
+		if tempo < PREPARO:
+			chefe.pose_ataque = {"quadril_pos": Vector3(0, -0.2, 0), "tronco": Vector3(-22, 0, 0), "braco_e": Vector3(-150, 0, 30), "braco_d": Vector3(-150, 0, -30)}
+			return false
+		if fim < 0.0:
+			chefe.pose_ataque = {"quadril_pos": Vector3(0, -0.55, 0), "tronco": Vector3(78, 0, 0), "cabeca": Vector3(-60, 0, 0), "braco_e": Vector3(-170, 0, 35),
+				"braco_d": Vector3(-170, 0, -35), "perna_e": Vector3(70, 0, 8), "perna_d": Vector3(70, 0, -8)}
+			chefe.velocidade_ataque = direcao * RAPIDEZ
+			percorrido += RAPIDEZ * delta
+			EfeitosVisuais.particulas(chefe.global_position + Vector3(0, 0.3, 0), Color(0.6, 0.95, 1.0), 4, 5.0, 0.18, 0.5)
+			if not acertou and jogador():
+				var perto := FuncoesAuxiliares.distancia_horizontal(pos_jogador(), chefe.global_position) < LARGURA * 0.5 + 0.4
+				if perto and pos_jogador().y - chefe.global_position.y < 1.3:
+					acertou = jogador().receber_dano(chefe.dano_de_ataque(1.05), chefe.global_position - direcao)
+			if percorrido >= COMPRIMENTO or (tempo - PREPARO > 0.2 and chefe.is_on_wall()):
+				fim = tempo
+				chefe.velocidade_ataque = Vector3.ZERO
+				Audio.tocar_em("chefe_pancada", chefe.global_position, -5.0)
+			return false
+		return tempo > fim + 1.1  # caído de barriga: hora de bater
+
+
+# =============================================================================================
+# Glub Park — O Glubão (o rig dele infla e murcha: ver RigDoGlubao)
+# --- Quicada: três pulos com a sombra marcando onde cai ----------------------------------------------
+class Quicada:
+	extends Ataque
+	const PREPARO := 0.45
+	const VOO := 0.95
+	var pulos := 0
+	var inicio := 0.0
+	var alvo := Vector3.ZERO
+	var origem := Vector3.ZERO
+	var no_ar := false
+	var raio := 3.4
+
+	func iniciar() -> void:
+		inicio = PREPARO
+		raio = 2.4 + escala() * 0.35
+
+	func atualizar(delta: float) -> bool:
+		tempo += delta
+		if not no_ar:
+			chefe.pose_ataque = {"esticar": Vector3(0, -0.35, 0)}
+			chefe.velocidade_ataque = Vector3.ZERO
+			if pulos >= 3:
+				return tempo > inicio + 0.45
+			if tempo < inicio:
+				return false
+			no_ar = true
+			inicio = tempo
+			origem = chefe.global_position
+			var salto := FuncoesAuxiliares.achatar(pos_jogador() - origem).limit_length(12.0)
+			alvo = origem + salto
+			var g := gerenciador()
+			if g:
+				alvo = g.ponto_navegavel(alvo)
+			EfeitosVisuais.telegrafo_circulo(alvo, raio, VOO, Color(0.1, 0.35, 0.05, 0.9))
+			chefe.velocity.y = Chefe.GRAVIDADE * VOO * 0.5
+			Audio.tocar_em("ollie", origem, 0.0, 0.05)
+			return false
+		chefe.pose_ataque = {"esticar": Vector3(0, 0.25, 0)}
+		chefe.velocidade_ataque = FuncoesAuxiliares.achatar(alvo - origem) / VOO if FuncoesAuxiliares.distancia_horizontal(chefe.global_position, alvo) > 0.4 else Vector3.ZERO
+		if (tempo - inicio > 0.3 and chefe.is_on_floor()) or tempo - inicio > VOO + 0.6:
+			no_ar = false
+			pulos += 1
+			inicio = tempo + 0.35
+			chefe.velocidade_ataque = Vector3.ZERO
+			ferir_area(chefe.global_position, raio, 0.95)
+			EfeitosVisuais.onda_de_impacto(chefe.global_position, raio * 1.3, Color(0.5, 1.0, 0.3), 0.35, 2.0)
+			EfeitosVisuais.particulas(chefe.global_position, Color(0.5, 1.0, 0.3), 16, 7.0, 0.25, 0.6, 14.0)
+			Audio.tocar_em("chefe_pancada", chefe.global_position, -3.0)
+			Eventos.tremer_camera.emit(0.35)
+		return false
+
+
+# --- Rolo: vira bola e atravessa a arena; na fase 2 vai e volta ---------------------------------------
+class Rolo:
+	extends Ataque
+	const PREPARO := 1.0
+	const COMPRIMENTO := 24.0
+	const RAPIDEZ := 17.0
+	var direcao := Vector3.FORWARD
+	var marcou := -1.0
+	var percorrido := 0.0
+	var acertou := false
+	var passadas := 0
+
+	func iniciar() -> void:
+		_marcar()
+
+	func _marcar() -> void:
+		encarar_jogador()
+		direcao = chefe.frente()
+		marcou = tempo
+		percorrido = 0.0
+		acertou = false
+		EfeitosVisuais.telegrafo_retangulo(chefe.global_position, direcao, COMPRIMENTO, chefe.dados.raio_colisao * 2.0 + 0.6, PREPARO, Color(0.6, 1.0, 0.2, 0.8))
+		Audio.tocar_em("chefe_rugido", chefe.global_position, -6.0, 0.05)
+
+	func atualizar(delta: float) -> bool:
+		tempo += delta
+		if marcou < 0.0:
+			return true
+		if tempo - marcou < PREPARO:
+			chefe.pose_ataque = {"bola": Vector3((tempo - marcou) / PREPARO, 0, 0), "rolar": Vector3((tempo - marcou) * -60.0, 0, 0)}
+			chefe.velocidade_ataque = Vector3.ZERO
+			return false
+		if percorrido < COMPRIMENTO:
+			chefe.pose_ataque = {"bola": Vector3(1, 0, 0), "rolar": Vector3(percorrido * 32.0, 0, 0)}
+			chefe.velocidade_ataque = direcao * RAPIDEZ
+			percorrido += RAPIDEZ * delta
+			if randf() < 0.5:
+				EfeitosVisuais.poeira(chefe.global_position, 2)
+			if not acertou and jogador() and FuncoesAuxiliares.distancia_horizontal(pos_jogador(), chefe.global_position) < chefe.dados.raio_colisao + 0.7 \
+					and pos_jogador().y - chefe.global_position.y < escala() * 1.4:
+				acertou = jogador().receber_dano(chefe.dano_de_ataque(1.1), chefe.global_position - direcao)
+			if tempo - marcou > PREPARO + 0.2 and chefe.is_on_wall():
+				percorrido = COMPRIMENTO
+				Eventos.tremer_camera.emit(0.4)
+				Audio.tocar_em("chefe_pancada", chefe.global_position, -2.0)
+			if percorrido >= COMPRIMENTO:
+				passadas += 1
+				marcou = tempo if passadas < (2 if chefe.fase2 else 1) else marcou
+				if passadas < (2 if chefe.fase2 else 1):
+					_marcar()
+			return false
+		chefe.velocidade_ataque = Vector3.ZERO
+		chefe.pose_ataque = {"tonto": Vector3(12, 0, 0)}
+		return tempo - marcou > PREPARO + COMPRIMENTO / RAPIDEZ + 1.0
+
+
+# --- Jato de Glub: o leque aparece no chão e o jato varre de um lado ao outro ----------------------------
+class JatoDeGlub:
+	extends Ataque
+	const PREPARO := 1.05
+	const VARRIDA := 1.0
+	const ALCANCE := 13.0
+	const RAIOS := 7
+	var base := 0.0
+	var feitos := 0
+	var acertou := false
+
+	func iniciar() -> void:
+		encarar_jogador()
+		base = chefe.rumo
+		for i in RAIOS:
+			EfeitosVisuais.telegrafo_retangulo(chefe.global_position, _direcao(i), ALCANCE, 1.9, PREPARO + VARRIDA * i / RAIOS, Color(0.5, 1.0, 0.2, 0.6))
+
+	func _direcao(i: int) -> Vector3:
+		return FuncoesAuxiliares.direcao_do_rumo(base + deg_to_rad(lerpf(-42.0, 42.0, i / float(RAIOS - 1))))
+
+	func atualizar(delta: float) -> bool:
+		tempo += delta
+		if tempo < PREPARO:
+			chefe.pose_ataque = {"inflar": Vector3(0.25 * tempo / PREPARO, 0, 0), "tronco": Vector3(-14, 0, 0)}
+			return false
+		chefe.pose_ataque = {"inflar": Vector3(-0.15, 0, 0), "tronco": Vector3(18, 0, 0)}
+		while feitos < RAIOS and tempo >= PREPARO + VARRIDA * feitos / RAIOS:
+			var d := _direcao(feitos)
+			chefe.rumo = FuncoesAuxiliares.rumo_da_direcao(d)
+			feitos += 1
+			for k in 6:
+				var p := chefe.global_position + d * (2.0 + k * 2.0)
+				EfeitosVisuais.particulas(p + Vector3(0, 0.6, 0), Color(0.5, 1.0, 0.25), 5, 4.0, 0.3, 0.5, 12.0)
+				if not acertou:
+					acertou = SistemaDeDano.ferir_jogador_em_area(arvore(), p, 1.1, chefe.dano_de_ataque(0.8), 1.3)
+			Audio.tocar_em("cuspe", chefe.global_position, -3.0, 0.1)
+		return tempo > PREPARO + VARRIDA + 0.7
+
+
+# --- Encher: puxa o ar (e o skatista), cresce e solta uma onda que se pula --------------------------------
+class Encher:
+	extends Ataque
+	const PREPARO := 1.7
+	const ALCANCE := 24.0
+	const DURACAO := 1.9
+	var soltou := -1.0
+	var centro := Vector3.ZERO
+	var acertou := false
+
+	func iniciar() -> void:
+		EfeitosVisuais.telegrafo_circulo(chefe.global_position, chefe.dados.raio_colisao + 3.0, PREPARO, Color(0.6, 1.0, 0.2, 0.85))
+		Eventos.aviso.emit(CentralDeAvisos.Tipo.PERIGO, "ELE VAI SOLTAR O AR: PULE!", {"duracao": 1.6})
+
+	func atualizar(delta: float) -> bool:
+		tempo += delta
+		var j := jogador()
+		if tempo < PREPARO:
+			chefe.pose_ataque = {"inflar": Vector3(0.55 * tempo / PREPARO, 0, 0)}
+			if j and j.pode_agir() and not j.esquivando():
+				var puxa := FuncoesAuxiliares.achatar(chefe.global_position - j.global_position)
+				if puxa.length() < 18.0 and puxa.length() > 3.0 and not (j.no_skate and j.skate.estado == ControladorDoSkate.EstadoSkate.GRIND):
+					j.velocity += puxa.normalized() * 5.0 * delta
+			if randf() < 0.6:
+				var a := randf() * TAU
+				EfeitosVisuais.particulas(chefe.global_position + Vector3(cos(a) * 6.0, 1.0, sin(a) * 6.0), Color(0.85, 1.0, 0.8), 1, 1.5, 0.12, 0.5, 0.0)
+			return false
+		if soltou < 0.0:
+			soltou = tempo
+			centro = chefe.global_position
+			EfeitosVisuais.onda_de_impacto(centro, ALCANCE, Color(0.5, 1.0, 0.3), DURACAO, 1.4)
+			Audio.tocar_em("explosao", centro, -4.0, 0.05)
+			Eventos.tremer_camera.emit(0.45)
+		chefe.pose_ataque = {"inflar": Vector3(-0.3, 0, 0), "esticar": Vector3(0, -0.15, 0)}
+		var t := (tempo - soltou) / DURACAO
+		if j and not acertou and t <= 1.0:
+			var d := FuncoesAuxiliares.distancia_horizontal(j.global_position, centro)
+			if absf(d - ALCANCE * t) < 0.9 and not j.esta_no_ar() and j.global_position.y - centro.y < 1.0:
+				acertou = j.receber_dano(chefe.dano_de_ataque(0.9), centro)
+		return tempo > soltou + DURACAO
+
+
+# --- Furo (fase 2): fura, sai voando pelo caminho marcado e murcha 4 s, levando dano em dobro ---------------
+class Furo:
+	extends Ataque
+	const PREPARO := 1.4
+	const RAPIDEZ := 19.0
+	const MURCHO := 4.0
+	const LARGURA := 3.4
+	var pontos: Array[Vector3] = []
+	var trecho := 0
+	var andou := 0.0
+	var acertou := false
+	var murchou := -1.0
+
+	func iniciar() -> void:
+		chefe.invulneravel = false
+		pontos = [chefe.global_position]
+		var g := gerenciador()
+		var arena := arvore().get_first_node_in_group(Constantes.GRUPO_ARENA) as ArenaDoChefe
+		var meio := arena.centro if arena else chefe.global_position
+		var raio := minf((arena.raio if arena else 18.0) - 5.0, 15.0)
+		var angulo := FuncoesAuxiliares.achatar(chefe.global_position - meio).signed_angle_to(Vector3.RIGHT, Vector3.DOWN)
+		for i in 4:
+			angulo += deg_to_rad(randf_range(120.0, 160.0))
+			var p := meio + Vector3(cos(angulo), 0, sin(angulo)) * raio
+			if i == 1:
+				p = pos_jogador()
+			if g:
+				p = g.ponto_navegavel(p)
+			pontos.append(p)
+		var chega := PREPARO
+		for i in pontos.size() - 1:
+			var d := FuncoesAuxiliares.achatar(pontos[i + 1] - pontos[i])
+			EfeitosVisuais.telegrafo_retangulo(pontos[i], d, d.length(), LARGURA, chega, Color(1.0, 0.35, 0.1, 0.75))
+			chega += d.length() / RAPIDEZ
+		Eventos.aviso.emit(CentralDeAvisos.Tipo.PERIGO, "FUROU! SAIA DO CAMINHO!", {"duracao": 1.8})
+		Audio.tocar_em("cuspe", chefe.global_position, 2.0, 0.0)
+
+	func atualizar(delta: float) -> bool:
+		tempo += delta
+		if tempo < PREPARO:
+			chefe.pose_ataque = {"tonto": Vector3(sin(tempo * 40.0) * 10.0, 0, 0), "inflar": Vector3(0.2, 0, 0)}
+			return false
+		if trecho < pontos.size() - 1:
+			var de := pontos[trecho]
+			var ate := pontos[trecho + 1]
+			var d := FuncoesAuxiliares.achatar(ate - de)
+			var total := maxf(d.length(), 0.1)
+			andou += RAPIDEZ * delta
+			var t := clampf(andou / total, 0.0, 1.0)
+			chefe.global_position = de.lerp(ate, t) + Vector3(0, 0.6, 0)
+			chefe.velocity = Vector3.ZERO
+			chefe.rumo = FuncoesAuxiliares.rumo_da_direcao(d)
+			var gasto := (trecho + t) / (pontos.size() - 1)
+			chefe.pose_ataque = {"inflar": Vector3(lerpf(0.2, -0.5, gasto), 0, 0), "rolar": Vector3(0, 0, tempo * 900.0), "tronco": Vector3(70, 0, 0)}
+			EfeitosVisuais.particulas(chefe.global_position + Vector3(0, 1.2, 0), Color(0.8, 1.0, 0.7), 3, 5.0, 0.25, 0.5, -1.0)
+			if not acertou and jogador() and FuncoesAuxiliares.distancia_horizontal(pos_jogador(), chefe.global_position) < LARGURA * 0.5 + 0.3 \
+					and absf(pos_jogador().y - chefe.global_position.y) < 2.4:
+				acertou = jogador().receber_dano(chefe.dano_de_ataque(1.0), chefe.global_position - d)
+			if t >= 1.0:
+				trecho += 1
+				andou = 0.0
+			return false
+		if murchou < 0.0:
+			murchou = tempo
+			chefe.mult_dano_recebido = 2.0
+			EfeitosVisuais.onda_de_impacto(chefe.global_position, 4.0, Color(1.0, 0.9, 0.3), 0.4, 1.2)
+			Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "MURCHOU: DANO EM DOBRO!", {})
+			Audio.tocar_em("queda", chefe.global_position, 0.0, 0.0)
+		var volta := clampf((tempo - murchou - MURCHO + 0.8) / 0.8, 0.0, 1.0)
+		chefe.pose_ataque = {"murcho": Vector3(1.0 - volta, 0, 0)}
+		return tempo > murchou + MURCHO
+
+	func encerrar() -> void:
+		chefe.mult_dano_recebido = 1.0
+
+
+# --- Onda da Piscina (Glub Park): uma onda verde curta atravessa a marca; pule (ou saia da faixa) ---------
+class OndaDaPiscina:
+	extends Ataque
+	const PREPARO := 1.3
+	const COMPRIMENTO := 30.0
+	const LARGURA := 11.0
+	const RAPIDEZ := 15.0
+	var origem := Vector3.ZERO
+	var direcao := Vector3.FORWARD
+	var onda: MeshInstance3D
+	var andou := 0.0
+	var acertou := false
+
+	func iniciar() -> void:
+		var alvo := pos_jogador()
+		direcao = FuncoesAuxiliares.achatar(alvo - chefe.global_position).normalized()
+		if direcao.length() < 0.1:
+			direcao = chefe.frente()
+		origem = alvo - direcao * COMPRIMENTO * 0.45
+		EfeitosVisuais.telegrafo_retangulo(origem, direcao, COMPRIMENTO, LARGURA, PREPARO + COMPRIMENTO / RAPIDEZ, Color(0.4, 1.0, 0.3, 0.55))
+		Audio.tocar_em("sirene", chefe.global_position, -8.0, 0.0)
+
+	func atualizar(delta: float) -> bool:
+		tempo += delta
+		chefe.pose_ataque = {"braco_e": Vector3(-150, 0, 25), "braco_d": Vector3(-150, 0, -25)} if tempo < PREPARO else {}
+		if tempo < PREPARO:
+			return false
+		if onda == null and andou == 0.0:
+			var m := MalhaLowPoly.new()
+			m.prisma(PackedVector2Array([Vector2(-1.6, 0), Vector2(0.9, 0), Vector2(0.5, 0.9), Vector2(1.0, 1.5), Vector2(0.2, 1.6), Vector2(-0.7, 0.9)]), LARGURA,
+				Color(0.3, 0.85, 0.25), Transform3D.IDENTITY, Color(0.85, 1.0, 0.75))
+			onda = MeshInstance3D.new()
+			onda.mesh = m.construir(Materiais.cenario())
+			onda.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var pai := EfeitosVisuais.container(arvore())
+			(pai if pai else chefe.get_parent()).add_child(onda)
+			onda.global_position = origem
+			onda.rotation.y = FuncoesAuxiliares.rumo_da_direcao(direcao)
+			Audio.tocar_em("cuspe", origem, 0.0, 0.0)
+		andou += RAPIDEZ * delta
+		var some := clampf((COMPRIMENTO - andou) / 4.0, 0.05, 1.0)
+		if is_instance_valid(onda):
+			onda.global_position = origem + direcao * andou
+			onda.scale.y = some * clampf(andou / 3.0, 0.1, 1.0)
+			EfeitosVisuais.particulas(onda.global_position + Vector3(randf_range(-4, 4), 1.2, 0), Color(0.75, 1.0, 0.6), 2, 4.0, 0.2, 0.5)
+		var j := jogador()
+		if j and not acertou and andou < COMPRIMENTO:
+			var l := j.global_position - (origem + direcao * andou)
+			var frente := l.dot(direcao)
+			var lado := (l - direcao * frente)
+			lado.y = 0.0
+			if absf(frente) < 0.9 and lado.length() < LARGURA * 0.5 and not j.esta_no_ar() and l.y < 0.8:
+				acertou = j.receber_dano(chefe.dano_de_ataque(0.75), origem)
+				if acertou:
+					j.velocity += direcao * 8.0
+		return andou >= COMPRIMENTO
+
+	func encerrar() -> void:
+		if is_instance_valid(onda):
+			onda.queue_free()
+		onda = null

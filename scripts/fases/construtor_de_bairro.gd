@@ -48,7 +48,7 @@ var _vitrines: Array = []
 var calcadas_livres: Array = []
 
 const ORDEM_DO_MUNDO := ["fio", "fio_eletrico", "colchao", "bueiro", "carro_capotado", "forno", "esconderijo", "sobrevivente",
-	"vitrine", "hidrante", "barril", "poste", "refri", "cofre", "sucateiro"]
+	"vitrine", "hidrante", "barril", "poste", "guarda_sol", "quiosque", "boia", "sorvete", "refri", "cofre", "sucateiro"]
 
 
 ## Monta o mapa inteiro. Chamado pelas pistas no fim de _construir().
@@ -445,10 +445,11 @@ func _distribuir_mundo(trechos_prontos: Array = [], vagas_prontas: Array = []) -
 					var c: Array = calcadas.pop_back()
 					var novo: PontoDoMundo
 					match tipo:
-						"hidrante", "barril", "poste":
+						"hidrante", "barril", "poste", "guarda_sol", "quiosque", "boia", "sorvete":
 							var d := Destrutivel.new()
 							d.tipo = {"hidrante": Destrutivel.Tipo.HIDRANTE, "barril": Destrutivel.Tipo.BARRIL,
-								"poste": Destrutivel.Tipo.POSTE}[tipo]
+								"poste": Destrutivel.Tipo.POSTE, "guarda_sol": Destrutivel.Tipo.GUARDA_SOL, "quiosque": Destrutivel.Tipo.QUIOSQUE,
+								"boia": Destrutivel.Tipo.BOIA, "sorvete": Destrutivel.Tipo.SORVETE}[tipo]
 							novo = d
 						"refri":
 							novo = MaquinaDeRefri.new()

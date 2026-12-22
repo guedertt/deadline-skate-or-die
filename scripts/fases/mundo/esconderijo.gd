@@ -7,6 +7,8 @@ extends PontoDoMundo
 const TAMANHO := 4.4
 const ALTURA := 2.4
 
+## No Glub Park o esconderijo é a cabine do salva-vidas (telhado listrado e boia na parede).
+var cabine := false
 var preco := 12
 var aberto := false
 var _portao: Node3D
@@ -58,10 +60,24 @@ func _ready() -> void:
 	_portao.add_child(instancia_de(folha))
 	add_child(_portao)
 	_corpo_portao = colisao(Vector3(0, ALTURA * 0.5, meia), Vector3(TAMANHO - 2.0, ALTURA, 0.2))
-	var placa := placa_pichada("PROPRIEDADE PRIVADA", 30, Constantes.COR_VERMELHO, true)
+	if cabine:
+		_montar_cabine()
+	var placa := placa_pichada("SÓ SALVA-VIDAS" if cabine else "PROPRIEDADE PRIVADA", 30, Constantes.COR_VERMELHO, true)
 	placa.position = Vector3(0, ALTURA + 0.35, meia + 0.05)
 	add_child(placa)
 	Eventos.manobra_executada.connect(_ao_manobrar)
+
+
+func _montar_cabine() -> void:
+	var m := MalhaLowPoly.new()
+	for i in 8:
+		var cor := Color(0.92, 0.45, 0.36) if i % 2 == 0 else Color(0.94, 0.91, 0.82)
+		m.caixa(Vector3(-TAMANHO * 0.5 + (i + 0.5) * TAMANHO / 8.0, ALTURA + 0.72, 0), Vector3(TAMANHO / 8.0, 0.1, TAMANHO + 0.6), cor, Vector3(-9, 0, 0))
+	add_child(instancia_de(m))
+	var boia := BoiaDoRio.montar(Color(0.92, 0.3, 0.22), 0.6)
+	boia.rotation.z = deg_to_rad(90.0)
+	boia.position = Vector3(TAMANHO * 0.5 + 0.3, 1.5, 0)
+	add_child(boia)
 
 
 func pode_interagir() -> bool:

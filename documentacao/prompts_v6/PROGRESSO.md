@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapa 07 em andamento.
+Etapa 08 em andamento.
 
 ## Tarefas
 
@@ -59,12 +59,12 @@ Etapa 07 em andamento.
 - [x] Número com vírgula em toda a interface
 - [x] Testes e capturas
 
-### [ ] 07 — Glub Park
-- [ ] A. Troca de índices e migração do save
-- [ ] B. O lugar, onda verde, pontos do mundo, dados
-- [ ] C. Zumbis banhistas, Salva-Vidas, Glubão
-- [ ] D. Mapa, saída secreta e Tobogã Sem Fim
-- [ ] Testes e capturas
+### [x] 07 — Glub Park
+- [x] A. Troca de índices e migração do save
+- [x] B. O lugar, onda verde, pontos do mundo, dados
+- [x] C. Zumbis banhistas, Salva-Vidas, Glubão
+- [x] D. Mapa, saída secreta e Tobogã Sem Fim
+- [x] Testes e capturas
 
 ### [ ] 08 — Força e dificuldade
 - [ ] 1. Régua (tabela de força)
@@ -157,6 +157,13 @@ Etapa 07 em andamento.
 - **06**: a manobra ao vivo na filmadora usa o skatista atual mesmo nas exclusivas dos outros (só aparecem na lista as que ele pode usar).
 - **06**: nome comprido com seis ou sete teclas usa a fonte estreita dos títulos na lombada, para não descer de 18 px.
 - **06**: a estante congela enquanto a filmadora está ligada, para só um SubViewport desenhar.
+- **07**: a onda verde não sai durante a luta com o chefe final (ele já traz a Onda da Piscina).
+- **07**: o furo da fase 2 é o ataque que abre a fúria do Glubão e volta de vez em quando depois dela.
+- **07**: a boia prende o movimento por 1 s, mas pulo, golpe e derrapada continuam valendo; só prende quem levou o dano.
+- **07**: no parque 90% dos zumbis comuns vêm de banhista (nos outros lugares, 55%).
+- **07**: cutscene de entrada GLUB DE GRAÇA curta, para a fase não ficar sem; a etapa 13 a reescreve.
+- **07**: na Goela vale pular zumbi agarrado e voltar para a mesma borda; cair, largar ou entrar no meio não vale.
+- **07**: a horda do teste de desempenho agora mede também o Glub Park.
 
 ## Travado
 
@@ -170,3 +177,4 @@ Etapa 07 em andamento.
 | 04 | 106 | 3130 | 0 | 47 s | 3,4 / 3,3 ms |
 | 05 | 114 | 3443 | 0 | 52 s | 3,6 / 3,2 ms |
 | 06 | 125 | 8449 | 0 | 50 s | 3,7 / 3,0 ms |
+| 07 | 134 | 8769 | 0 | 78 s | 3,5 / 3,0 ms (Glub Park: 4,9 / 4,4 com 120 zumbis) |

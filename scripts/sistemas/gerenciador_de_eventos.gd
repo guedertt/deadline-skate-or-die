@@ -49,6 +49,8 @@ signal amanheceu
 signal chefe_surgiu(chefe: Node, dados: DadosDoChefe)
 signal chefe_vida_alterada(atual: float, maxima: float)
 signal chefe_derrotado(dados: DadosDoChefe)
+## Um feito que a fase guarda no resultado (ex.: "goela_completa"). Abre saídas secretas.
+signal feito_da_fase(id: String)
 signal fase_concluida(resultado: Dictionary)
 signal corrida_encerrada(resultado: Dictionary)
 

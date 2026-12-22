@@ -78,8 +78,8 @@ func seguinte(sentido: float) -> Trilho:
 ## Grava em cada trilho qual é o próximo da linha nos dois sentidos.
 static func ligar_linhas(trilhos: Array) -> void:
 	for trilho: Trilho in trilhos:
-		trilho.proximo_pela_a = trilho._procurar_seguinte(trilhos, trilho._a, -trilho.direcao())
-		trilho.proximo_pela_b = trilho._procurar_seguinte(trilhos, trilho._b, trilho.direcao())
+		trilho.proximo_pela_a = trilho._procurar_seguinte(trilhos, trilho._a, -trilho.direcao_em(0.0))
+		trilho.proximo_pela_b = trilho._procurar_seguinte(trilhos, trilho._b, trilho.direcao_em(1.0))
 
 
 func _procurar_seguinte(trilhos: Array, ponta: Vector3, sentido: Vector3) -> Trilho:
@@ -89,9 +89,10 @@ func _procurar_seguinte(trilhos: Array, ponta: Vector3, sentido: Vector3) -> Tri
 	for outro: Trilho in trilhos:
 		if outro == self or outro.comprimento() < 1.5:
 			continue
-		if absf(FuncoesAuxiliares.achatar(outro.direcao()).normalized().dot(frente)) < ALINHAMENTO_DA_LINHA:
+		var pela_a := ponta.distance_squared_to(outro._a) < ponta.distance_squared_to(outro._b)
+		var perto := outro._a if pela_a else outro._b
+		if absf(FuncoesAuxiliares.achatar(outro.direcao_em(0.0 if pela_a else 1.0)).normalized().dot(frente)) < ALINHAMENTO_DA_LINHA:
 			continue
-		var perto := outro._a if ponta.distance_squared_to(outro._a) < ponta.distance_squared_to(outro._b) else outro._b
 		var ate := FuncoesAuxiliares.achatar(perto - ponta)
 		var ao_longo := ate.dot(frente)
 		var de_lado := (ate - frente * ao_longo).length()
@@ -128,6 +129,11 @@ func comprimento() -> float:
 
 func direcao() -> Vector3:
 	return (_b - _a).normalized()
+
+
+## Direção no parâmetro `t` (num trilho reto é sempre a mesma; ver TrilhoCurvo).
+func direcao_em(_t: float) -> Vector3:
+	return direcao()
 
 
 func parametro(p: Vector3) -> float:

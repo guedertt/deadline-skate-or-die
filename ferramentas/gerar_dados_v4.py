@@ -24,30 +24,30 @@ HABILIDADE = 4
 
 # ---------------------------------------------------------------------------
 # PODERES: (habilidade, nome, raridade, peso, ícone, fases, fases_destaque, descrição)
-# Fases: 0 Pista Velha, 1 Pizzaria 24h, 2 Metrô Linha Final, 3 Usina Nuclear, 4 Marco Zero.
+# Fases: 0 Pista Velha, 1 Pizzaria 24h, 2 Metrô Linha Final, 3 Glub Park, 4 Usina Nuclear, 5 Marco Zero.
 # ---------------------------------------------------------------------------
 PODERES = [
-    ("trilha_de_gasolina", "Trilha de Gasolina", 2, 0.9, "fire", [1, 2, 3, 4], [2],
+    ("trilha_de_gasolina", "Trilha de Gasolina", 2, 0.9, "fire", [1, 2, 4, 5], [2],
      "O tanque vaza: no skate você deixa poças de gasolina, e cada manobra põe fogo nelas."),
-    ("boombox", "Boombox Pirata", 2, 0.9, "exploding", [0, 1, 2, 4], [1],
+    ("boombox", "Boombox Pirata", 2, 0.9, "exploding", [0, 1, 2, 3, 5], [1, 3],
      "Larga uma boombox no chão: cada batida do grave empurra e machuca quem estiver perto."),
-    ("corrente", "Corrente com Cadeado", 1, 1.0, "extra_corrente", [0, 1, 2, 3, 4], [2],
+    ("corrente", "Corrente com Cadeado", 1, 1.0, "extra_corrente", [0, 1, 2, 3, 4, 5], [2],
      "Zumbi chegou perto? A corrente com cadeado gira em volta e manda ele embora."),
-    ("latas_bomba", "Latas-Bomba", 1, 1.0, "exploding", [0, 1, 2, 4], [1],
+    ("latas_bomba", "Latas-Bomba", 1, 1.0, "exploding", [0, 1, 2, 3, 5], [1],
      "Latas de spray viram granadas caseiras: você arremessa no zumbi mais perto."),
-    ("spray_toxico", "Spray Tóxico", 2, 0.9, "extra_gota", [1, 2, 3, 4], [1],
+    ("spray_toxico", "Spray Tóxico", 2, 0.9, "extra_gota", [1, 2, 3, 4, 5], [1],
      "Em manual ou grind você solta uma nuvem tóxica que corrói quem passar nela."),
-    ("corrimao_eletrico", "Corrimão Elétrico", 2, 0.9, "extra_raio", [2, 3, 4], [3],
+    ("corrimao_eletrico", "Corrimão Elétrico", 2, 0.9, "extra_raio", [2, 3, 4, 5], [3, 4],
      "Gambiarra na fiação: no grind, raios pulam do trilho para os zumbis em volta."),
-    ("cachorro_punk", "Cachorro Punk", 2, 0.9, "pawn_right", [0, 1, 3, 4], [0],
+    ("cachorro_punk", "Cachorro Punk", 2, 0.9, "pawn_right", [0, 1, 4, 5], [0],
      "Um vira-lata de coleira de spike te segue e morde qualquer zumbi que aparecer."),
-    ("rojao", "Rojão no Ollie", 1, 1.0, "flag_triangle", [0, 1, 2, 3, 4], [0],
+    ("rojao", "Rojão no Ollie", 1, 1.0, "flag_triangle", [0, 1, 2, 3, 4, 5], [0],
      "Todo ollie solta um rojão teleguiado no zumbi mais perto."),
-    ("shape_bumerangue", "Shape-Bumerangue", 1, 1.0, "extra_skate", [0, 1, 2, 3, 4], [0],
+    ("shape_bumerangue", "Shape-Bumerangue", 1, 1.0, "extra_skate", [0, 1, 2, 3, 4, 5], [0],
      "A pé, você arremessa o shape como bumerangue: acerta na ida e na volta."),
-    ("camera_lenta", "Câmera Lenta", 3, 0.7, "hourglass", [3, 4], [4],
+    ("camera_lenta", "Câmera Lenta", 3, 0.7, "hourglass", [4, 5], [5],
      "Combo de 5 ou mais: o mundo desacelera e as manobras machucam mais. Vídeo de skate dos anos 90."),
-    ("clone_fantasma", "Clone Fantasma", 3, 0.7, "flip_head", [2, 3, 4], [3],
+    ("clone_fantasma", "Clone Fantasma", 3, 0.7, "flip_head", [2, 3, 4, 5], [4],
      "Um eco fantasma seu repete cada manobra logo depois, no mesmo lugar."),
 ]
 

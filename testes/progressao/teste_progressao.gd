@@ -157,6 +157,44 @@ func teste_migracao_das_fases_v5() -> void:
 	verificar_igual(corrida["caminhos_vistos"], ["pista_velha>pizzaria", "pizzaria>show_de_manobras"], "Caminhos renomeados")
 
 
+## v6: Glub Park no índice 3. Cada save é um jogador parado num lugar diferente.
+func teste_migracao_do_glub_park() -> void:
+	# Antes do Metrô: nada muda.
+	var antes := {"versao": 5, "estrelas": {"pista_velha": 2}, "estatisticas": {"maior_fase": 2},
+		"corrida_salva": {"indice_fase": 1, "no_do_mapa": "pizzaria", "nos_concluidos": ["pista_velha"], "historico_fases": [{"indice": 0, "id_fase": "pista_velha"}]}}
+	Salvamento.migrar(antes)
+	verificar_igual(antes["corrida_salva"]["indice_fase"], 1, "Pizzaria continua no índice 1")
+	verificar(not antes["corrida_salva"]["nos_concluidos"].has("glub_park"), "Quem não passou do Metrô ainda joga o parque")
+	verificar_igual(antes["estatisticas"]["maior_fase"], 2, "Maior fase igual antes do parque")
+	verificar_igual(antes["fases_vencidas"], ["pista_velha"], "Fases vencidas saem das estrelas")
+	# Na Usina.
+	var usina := {"versao": 5, "estatisticas": {"maior_fase": 4}, "estrelas": {},
+		"corrida_salva": {"indice_fase": 3, "no_do_mapa": "usina", "nos_concluidos": ["pista_velha", "pizzaria", "metro"],
+			"historico_fases": [{"indice": 2, "id_fase": "metro"}, {"indice": 3, "id_fase": "usina"}]}}
+	Salvamento.migrar(usina)
+	verificar_igual(usina["corrida_salva"]["indice_fase"], 4, "Usina vai para o índice 4")
+	verificar(usina["corrida_salva"]["nos_concluidos"].has("glub_park"), "Quem está na Usina não fica preso")
+	verificar_igual(usina["corrida_salva"]["historico_fases"][0]["indice"], 2, "Metrô no histórico igual")
+	verificar_igual(usina["corrida_salva"]["historico_fases"][1]["indice"], 4, "Usina no histórico anda um")
+	verificar_igual(usina["estatisticas"]["maior_fase"], 5, "Maior fase acompanha")
+	verificar(not usina["fases_vencidas"].has("glub_park"), "O parque não conta como vencido")
+	# No Marco Zero.
+	var marco := {"versao": 5, "estatisticas": {"maior_fase": 5}, "corrida_salva": {"indice_fase": 4, "no_do_mapa": "marco_zero", "nos_concluidos": ["metro", "usina"]}}
+	Salvamento.migrar(marco)
+	verificar_igual(marco["corrida_salva"]["indice_fase"], 5, "Marco Zero vai para o índice 5")
+	verificar_igual(marco["estatisticas"]["maior_fase"], 6, "Maior fase no Marco Zero")
+	# Ciclo 2: 5 × 1 + Metrô (índice 2) + 1 = 8, que vira 6 × 1 + 3 = 9.
+	var ciclo := {"versao": 5, "estatisticas": {"maior_fase": 8}, "corrida_salva": {"indice_fase": 2, "ciclo": 1, "no_do_mapa": "metro", "nos_concluidos": []}}
+	Salvamento.migrar(ciclo)
+	verificar_igual(ciclo["estatisticas"]["maior_fase"], 9, "Maior fase em ciclo 2 usa seis fases")
+	verificar_igual(ciclo["corrida_salva"]["indice_fase"], 2, "Metrô em ciclo 2 fica no índice 2")
+	# Já migrado: rodar de novo não anda mais um.
+	var copia := usina.duplicate(true)
+	Salvamento.migrar(usina)
+	verificar_igual(usina, copia, "Migrar duas vezes não muda nada")
+	verificar_igual(int(usina["versao"]), Salvamento.VERSAO, "A versão nova fica gravada")
+
+
 func teste_estatisticas_da_tela_de_morte() -> void:
 	var resumo := {"tempo_total": 754.4, "abates": 1377, "latinhas": 245, "nivel": 19, "pontuacao": 63500,
 		"maior_multiplicador": 2.35}

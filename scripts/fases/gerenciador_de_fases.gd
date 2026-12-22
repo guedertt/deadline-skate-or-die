@@ -60,6 +60,8 @@ var _resultado: Dictionary = {}
 var _fila_de_apresentacoes: Array = []
 ## Maior combo feito nesta fase (saída secreta do Metrô).
 var melhor_combo_da_fase := 0
+## Feitos que abrem saídas secretas (Eventos.feito_da_fase): entram no resultado da fase.
+var feitos: Dictionary = {}
 ## Regras da pista bônus (null numa fase normal).
 var bonus: ModoBonus
 
@@ -149,6 +151,7 @@ func _configurar_sistemas() -> void:
 	Eventos.horda_iniciada.connect(_ao_iniciar_horda)
 	Eventos.dano_causado.connect(_ao_causar_dano)
 	Eventos.combo_atualizado.connect(_ao_atualizar_combo)
+	Eventos.feito_da_fase.connect(func(id: String) -> void: feitos[id] = true)
 
 
 func _ao_atualizar_combo(contagem: int, _mult: float, _nomes: PackedStringArray, _pontos: int) -> void:
@@ -380,6 +383,7 @@ func _concluir(tempo_final: float, amanheceu: bool) -> void:
 		"metas": SistemaDeEstrelas.texto_das_metas(fase), "ultima_fase": fase.indice == BancoDeDados.total_de_fases() - 1,
 		"melhor_combo_da_fase": melhor_combo_da_fase,
 	}
+	_resultado.merge(feitos)
 	Corrida.registrar_fase_concluida(_resultado)
 	var no_concluido := Corrida.no_em_jogo if Corrida.no_em_jogo != "" else MapaDaCorrida.no_da_fase(fase.indice)
 	var mapa := Corrida.concluir_no(_resultado)

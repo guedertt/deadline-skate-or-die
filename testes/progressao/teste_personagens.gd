@@ -59,7 +59,7 @@ func teste_poderes_por_fase_e_fusoes() -> void:
 	var camera := BancoDeDados.melhoria(&"poder_camera_lenta")
 	Corrida.indice_fase = 0
 	verificar(not camera.disponivel_na_corrida(), "Câmera Lenta não aparece na Pista Velha")
-	Corrida.indice_fase = 4
+	Corrida.indice_fase = BancoDeDados.indice_da_fase("marco_zero")
 	verificar(camera.disponivel_na_corrida(), "Câmera Lenta aparece no Marco Zero")
 	Corrida.indice_fase = 0
 	Corrida.melhorias["poder_camera_lenta"] = 1

@@ -18,7 +18,7 @@ var _porta: Node3D
 
 func _ready() -> void:
 	super()
-	manobras_necessarias = 4 + mini(Corrida.indice_fase, 4) + Corrida.ciclo
+	manobras_necessarias = 4 + roundi(4.0 * Corrida.indice_fase / maxi(BancoDeDados.total_de_fases() - 1, 1)) + Corrida.ciclo
 	var m := MalhaLowPoly.new()
 	m.caixa(Vector3(0, 0.6, 0), Vector3(1.1, 1.2, 0.9), Color(0.3, 0.33, 0.3))
 	m.caixa(Vector3(0, 0.02, 0), Vector3(1.2, 0.04, 1.0), Color(0.2, 0.2, 0.2))

@@ -2,7 +2,7 @@ class_name MapaDaCorrida
 extends RefCounted
 ## Regras do mapa-múndi da corrida (a parte visual é o MapaMundi).
 ##
-## O mapa é um grafo de NÓS (as 5 fases e as pistas bônus) ligados por CAMINHOS pichados.
+## O mapa é um grafo de NÓS (as fases e as pistas bônus) ligados por CAMINHOS pichados.
 ## Cada caminho abre de um jeito:
 ##   "normal"  — ao concluir o nó de origem;
 ##   "secreta" — ao concluir a fase de origem cumprindo a saída secreta dela (SEGREDOS);
@@ -17,23 +17,27 @@ const INICIO := "pista_velha"
 ## Pistas bônus: "regra" (grind, manobras ou revanche), "duracao" em segundos e "meta"
 ## (latinhas no grind, pontos no show de manobras; na revanche, derrotar o chefe).
 const NOS := {
-	"pista_velha": {"tipo": "fase", "fase": 0, "pos": Vector2(-27.0, 9.0)},
-	"corrimao_sem_fim": {"tipo": "bonus", "regra": "grind", "fase": 0, "pos": Vector2(-24.0, -7.5),
+	"pista_velha": {"tipo": "fase", "fase": "pista_velha", "pos": Vector2(-32.0, 9.0)},
+	"corrimao_sem_fim": {"tipo": "bonus", "regra": "grind", "fase": "pista_velha", "pos": Vector2(-28.0, -7.5),
 		"nome": "Corrimão Sem Fim", "duracao": 75.0, "meta": 40,
 		"descricao": "Só grind. Corrimãos e fios de ponta a ponta com latinhas em cima. Pegue %s antes do tempo acabar."},
-	"pizzaria": {"tipo": "fase", "fase": 1, "pos": Vector2(-12.0, 4.0)},
-	"show_de_manobras": {"tipo": "bonus", "regra": "manobras", "fase": 1, "pos": Vector2(-7.0, -10.0),
+	"pizzaria": {"tipo": "fase", "fase": "pizzaria", "pos": Vector2(-20.0, 4.0)},
+	"show_de_manobras": {"tipo": "bonus", "regra": "manobras", "fase": "pizzaria", "pos": Vector2(-14.5, -10.0),
 		"nome": "Show de Manobras", "duracao": 90.0, "meta": 25000,
 		"descricao": "Só manobras. A plateia é morta-viva e chega sem parar. Faça %s pontos antes do tempo acabar."},
-	"metro": {"tipo": "fase", "fase": 2, "pos": Vector2(3.0, 9.0)},
-	"trilho_energizado": {"tipo": "bonus", "regra": "grind", "fase": 2, "pos": Vector2(9.0, -4.0),
+	"metro": {"tipo": "fase", "fase": "metro", "pos": Vector2(-7.0, 9.0)},
+	"trilho_energizado": {"tipo": "bonus", "regra": "grind", "fase": "metro", "pos": Vector2(-1.5, -5.0),
 		"nome": "Trilho Energizado", "duracao": 70.0, "meta": 50,
 		"descricao": "Só grind, nos trilhos do metrô. Corrimãos tortos e enferrujados com latinhas em cima. Pegue %s."},
-	"usina": {"tipo": "fase", "fase": 3, "pos": Vector2(16.0, 6.0)},
-	"revanche_do_rei": {"tipo": "bonus", "regra": "revanche", "fase": 3, "chefe": "rei_do_transito", "pos": Vector2(20.0, -9.0),
+	"glub_park": {"tipo": "fase", "fase": "glub_park", "pos": Vector2(7.0, 7.0)},
+	"toboga_sem_fim": {"tipo": "bonus", "regra": "grind", "fase": "glub_park", "pos": Vector2(12.0, -8.0),
+		"nome": "Tobogã Sem Fim", "duracao": 75.0, "meta": 50,
+		"descricao": "Só grind, nas bordas dos tobogãs da Glub. Espirais, canaletas e latinhas em cima. Pegue %s antes do tempo acabar."},
+	"usina": {"tipo": "fase", "fase": "usina", "pos": Vector2(20.5, 8.0)},
+	"revanche_do_rei": {"tipo": "bonus", "regra": "revanche", "fase": "usina", "chefe": "rei_do_transito", "pos": Vector2(25.0, -8.5),
 		"nome": "Revanche: Rei do Trânsito", "duracao": 150.0, "meta": 1,
 		"descricao": "Ele voltou, e mais bravo. A arena fecha na hora: derrube o Rei do Trânsito antes do tempo acabar."},
-	"marco_zero": {"tipo": "fase", "fase": 4, "pos": Vector2(29.0, -1.0)},
+	"marco_zero": {"tipo": "fase", "fase": "marco_zero", "pos": Vector2(33.0, -0.5)},
 }
 
 ## [de, para, como abre, curva do traçado (desvio lateral em metros)].
@@ -44,9 +48,12 @@ const CAMINHOS := [
 	["pizzaria", "metro", "normal", -2.5],
 	["pizzaria", "show_de_manobras", "secreta", 2.5],
 	["show_de_manobras", "metro", "bonus", -3.0],
-	["metro", "usina", "normal", 2.0],
+	["metro", "glub_park", "normal", 2.0],
 	["metro", "trilho_energizado", "secreta", -2.0],
-	["trilho_energizado", "usina", "bonus", 2.0],
+	["trilho_energizado", "glub_park", "bonus", 2.0],
+	["glub_park", "usina", "normal", -2.0],
+	["glub_park", "toboga_sem_fim", "secreta", 2.0],
+	["toboga_sem_fim", "usina", "bonus", -2.0],
 	["usina", "marco_zero", "normal", -2.5],
 	["usina", "revanche_do_rei", "normal", 2.0],
 	["revanche_do_rei", "marco_zero", "bonus", -2.5],
@@ -57,6 +64,7 @@ const SEGREDOS := {
 	"pista_velha": {"condicao": "amanheceu", "dica": "Quem vê o sol nascer na pista acha um caminho escondido."},
 	"pizzaria": {"condicao": "estrelas_3", "dica": "Três estrelas nesta fase abrem um palco escondido."},
 	"metro": {"condicao": "combo_20", "dica": "Um combo de 20 no escuro acende um trilho escondido."},
+	"glub_park": {"condicao": "goela_completa", "dica": "Quem desce a Goela do Glubão inteira no grind, sem cair, sai em outro lugar."},
 }
 
 
@@ -68,9 +76,14 @@ static func eh_bonus(id: String) -> bool:
 	return String(no(id).get("tipo", "")) == "bonus"
 
 
+## Índice da fase do nó (a própria fase ou, na pista bônus, a fase de base dela).
+static func indice_da_fase(id: String) -> int:
+	return BancoDeDados.indice_da_fase(String(no(id).get("fase", INICIO)))
+
+
 static func no_da_fase(indice: int) -> String:
 	for id in NOS:
-		if String(NOS[id]["tipo"]) == "fase" and int(NOS[id]["fase"]) == indice:
+		if String(NOS[id]["tipo"]) == "fase" and indice_da_fase(id) == indice:
 			return id
 	return INICIO
 
@@ -84,7 +97,7 @@ static func nome(id: String) -> String:
 	if dados.is_empty():
 		return "?"
 	if dados["tipo"] == "fase":
-		var fase := BancoDeDados.fase(int(dados["fase"]))
+		var fase := BancoDeDados.fase(indice_da_fase(id))
 		return fase.nome if fase else "?"
 	return String(dados["nome"])
 
@@ -94,7 +107,7 @@ static func descricao(id: String) -> String:
 	if dados.is_empty():
 		return ""
 	if dados["tipo"] == "fase":
-		var fase := BancoDeDados.fase(int(dados["fase"]))
+		var fase := BancoDeDados.fase(indice_da_fase(id))
 		return fase.descricao if fase else ""
 	var texto := String(dados["descricao"])
 	if "%" in texto:
@@ -214,6 +227,8 @@ static func condicao_cumprida(id: String, resultado: Dictionary) -> bool:
 			return bool(resultado.get("amanheceu", false))
 		"estrelas_3":
 			return int(resultado.get("estrelas", 0)) >= 3
+		"goela_completa":
+			return bool(resultado.get("goela_completa", false))
 		"combo_20":
 			return int(resultado.get("melhor_combo_da_fase", 0)) >= 20
 	return false

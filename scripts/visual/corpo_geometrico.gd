@@ -944,7 +944,7 @@ func _cabelo(base: float, rx: float, rz: float) -> void:
 		cor = _roupa(cor)
 	var tem_gorro := false
 	for item in a.get("acessorios", []):
-		if String(item) in ["gorro", "bone", "capacete_obra", "chapeu_chef", "quepe", "capacete_bombeiro"]:
+		if String(item) in ["gorro", "bone", "capacete_obra", "chapeu_chef", "quepe", "capacete_bombeiro", "touca", "cabeca_mascote"]:
 			tem_gorro = true
 	var topo := base + 0.345
 	if nome != "" and not tem_gorro:
@@ -1079,6 +1079,34 @@ func _cabeca_acessorios(base: float, rx: float, rz: float, z_frente: float) -> v
 					anel(Vector3(0, base + 0.41, -0.01), rx * 0.3, rz * 0.3, vermelho, "Head")], 8, Vector3.BACK)
 				caixa(Vector3(0, base + 0.33, rz + 0.04), Vector3(0.07, 0.07, 0.01), Color(0.95, 0.8, 0.25), "Head", Basis.IDENTITY, METAL)
 				_topo = maxf(_topo, base + 0.42)
+			"touca":
+				# Touca de natação de borracha, com a faixa no meio.
+				solido([anel(Vector3(0, testa - 0.015, -0.008), rx + 0.02, rz + 0.02, detalhe, "Head"),
+					anel(Vector3(0, base + 0.33, -0.012), rx * 0.88 + 0.02, rz * 0.88 + 0.02, detalhe, "Head"),
+					anel(Vector3(0, base + 0.385, -0.014), rx * 0.45, rz * 0.45, detalhe, "Head")], 8, Vector3.BACK, {"ponta_fim": 0.01})
+				caixa(Vector3(0, base + 0.31, rz * 0.9 + 0.02), Vector3(0.035, 0.1, 0.02), Color(0.95, 0.93, 0.86), "Head", Basis(Vector3.RIGHT, -0.45))
+				_topo = maxf(_topo, base + 0.4)
+			"protetor_nariz":
+				caixa(Vector3(0, _olhos.y - 0.05, z_frente + 0.03), Vector3(0.06, 0.05, 0.05), Color(0.97, 0.97, 0.95), "Head")
+				for lado in [-1.0, 1.0]:
+					caixa(Vector3(0.085 * lado, _olhos.y - 0.06, z_frente + 0.012), Vector3(0.05, 0.014, 0.01), Color(0.97, 0.97, 0.95), "Head")
+			"snorkel":
+				caixa(Vector3(0, _olhos.y, z_frente + 0.03), Vector3(0.25, 0.1, 0.05), Color(0.1, 0.12, 0.14), "Head", Basis.IDENTITY, BORRACHA)
+				caixa(Vector3(0, _olhos.y, z_frente + 0.058), Vector3(0.21, 0.065, 0.01), Color(0.5, 0.85, 0.95), "Head", Basis.IDENTITY, METAL)
+				caixa(Vector3(rx + 0.035, _olhos.y + 0.09, 0.05), Vector3(0.035, 0.42, 0.035), Color(0.95, 0.5, 0.15), "Head", Basis(Vector3.BACK, 0.12))
+				caixa(Vector3(rx + 0.012, _olhos.y + 0.3, 0.05), Vector3(0.05, 0.04, 0.05), Color(0.95, 0.9, 0.3), "Head", Basis(Vector3.BACK, 0.12))
+			"cabeca_mascote":
+				# Fantasia do Glubão em tamanho de gente: gota de espuma furada com óculos escuros.
+				var espuma := _roupa(Color(0.38, 0.85, 0.3))
+				solido([anel(Vector3(0, base + 0.0, 0), rx * 1.1, rz * 1.1, espuma.darkened(0.15), "Head"),
+					anel(Vector3(0, base + 0.12, 0), rx + 0.14, rz + 0.14, espuma, "Head"),
+					anel(Vector3(0, base + 0.28, 0), rx + 0.13, rz + 0.13, espuma, "Head"),
+					anel(Vector3(0, base + 0.43, 0), rx * 0.75, rz * 0.75, espuma, "Head"),
+					anel(Vector3(0.03, base + 0.56, 0), rx * 0.2, rz * 0.2, espuma.lightened(0.1), "Head")], 9, Vector3.BACK, {"ponta_fim": 0.04})
+				for lado in [-1.0, 1.0]:
+					caixa(Vector3(0.09 * lado, base + 0.25, rz + 0.14), Vector3(0.14, 0.1, 0.05), Color(0.05, 0.05, 0.07), "Head", Basis.IDENTITY, METAL)
+				caixa(Vector3(0, base + 0.1, rz + 0.145), Vector3(0.2, 0.04, 0.02), Color(0.95, 0.93, 0.86), "Head")
+				_topo = maxf(_topo, base + 0.6)
 			"moicano":
 				for i in 6:
 					var t := float(i) / 5.0
@@ -1133,6 +1161,30 @@ func _acessorios() -> void:
 				caixa(Vector3(0, y3 - 0.04, z - 0.158), Vector3(0.1, 0.06, 0.01), detalhe2, "spine_03")
 				for lado in [-1.0, 1.0]:
 					caixa(Vector3(0.12 * lado, ombro_y - 0.02, 0.0), Vector3(0.045, 0.02, 0.32), detalhe2, "spine_03", Basis(Vector3.RIGHT, 0.2))
+			"boia_patinho":
+				# Boia de patinho na cintura, com a cabeça na frente.
+				var yb := _p("pelvis").y + 0.1
+				var amarelo := _roupa(Color(0.97, 0.8, 0.25))
+				for i in 12:
+					var a0 := TAU * i / 12.0
+					var meio := Vector3(sin(a0) * 0.29, yb, cos(a0) * 0.25)
+					caixa(meio, Vector3(0.17, 0.13, 0.14), amarelo if i % 3 != 0 else amarelo.lightened(0.15), "pelvis", Basis(Vector3.UP, a0), BORRACHA)
+				caixa(Vector3(0, yb + 0.17, 0.33), Vector3(0.09, 0.2, 0.1), amarelo, "pelvis", Basis(Vector3.RIGHT, 0.2), BORRACHA)
+				caixa(Vector3(0, yb + 0.29, 0.37), Vector3(0.15, 0.13, 0.16), amarelo, "pelvis", Basis.IDENTITY, BORRACHA)
+				caixa(Vector3(0, yb + 0.27, 0.48), Vector3(0.1, 0.035, 0.09), Color(0.95, 0.5, 0.15), "pelvis")
+				for lado in [-1.0, 1.0]:
+					caixa(Vector3(0.076 * lado, yb + 0.32, 0.41), Vector3(0.01, 0.03, 0.03), Color(0.05, 0.05, 0.06), "pelvis")
+			"pe_de_pato":
+				for sufixo in ["_l", "_r"]:
+					var pe := _p("foot" + sufixo)
+					caixa(Vector3(pe.x, 0.035, pe.z + 0.24), Vector3(0.24, 0.025, 0.3), _roupa(_cor("tenis")), "foot" + sufixo, Basis.IDENTITY, BORRACHA)
+					caixa(Vector3(pe.x, 0.05, pe.z + 0.12), Vector3(0.15, 0.06, 0.1), _roupa(_cor("tenis")).darkened(0.2), "foot" + sufixo, Basis.IDENTITY, BORRACHA)
+			"colete_salva_vidas":
+				for z in [0.17, -0.17]:
+					caixa(Vector3(0, y3 - 0.03, z), Vector3(0.38, 0.36, 0.08), detalhe, "spine_03", Basis.IDENTITY)
+				for y in [-0.12, 0.06]:
+					caixa(Vector3(0, y3 + y, 0.215), Vector3(0.38, 0.035, 0.01), Color(0.12, 0.12, 0.13), "spine_03")
+					caixa(Vector3(0, y3 + y, 0.225), Vector3(0.05, 0.05, 0.015), COR_METAL, "spine_03", Basis.IDENTITY, METAL)
 			"mochila":
 				caixa(Vector3(0, y3 - 0.06, -0.22), Vector3(0.3, 0.36, 0.15), detalhe, "spine_03")
 				caixa(Vector3(0, y3 - 0.17, -0.3), Vector3(0.24, 0.13, 0.04), detalhe.darkened(0.25), "spine_03")

@@ -880,6 +880,30 @@ def efeitos_v6():
     efeitos_malditos(rng)
 
 
+def ambiente_parque():
+    """Glub Park: a bomba velha engasgando, goteiras nas piscinas e a festa abafada ao longe."""
+    rng = random.Random(707)
+    dur = 12.0
+    n = int(dur * TAXA)
+    motor = somar(escalar(seno(48.0, dur), 0.6), escalar(seno(96.0, dur), 0.25), escalar(passa_baixa(ruido(dur, rng), 260.0, 0.3), 0.8))
+    motor = array("f", (x * (0.55 + 0.45 * max(0.0, math.sin(DOIS_PI * 1.5 * i / TAXA)) ** 2) for i, x in enumerate(motor)))
+    parque = escalar(motor, 0.55)
+    for _ in range(16):
+        t = rng.uniform(0.0, dur - 0.3)
+        freq = rng.uniform(900.0, 1700.0)
+        gota = aplicar(seno(freq, 0.12, freq * 1.6), envelope_exp(int(0.12 * TAXA), 0.03))
+        for eco in range(3):
+            misturar(parque, gota, t + eco * 0.09, 0.3 * 0.45 ** eco)
+    # A festa: bumbo e um baixo de três notas atrás de muita parede (120 bpm, 6 compassos exatos).
+    festa = array("f", bytes(4 * n))
+    for b in range(24):
+        misturar(festa, aplicar(seno(70.0, 0.22, 42.0), envelope_exp(int(0.22 * TAXA), 0.08)), b * 0.5, 0.9)
+        grave = aplicar(quadrada(nota([0, 0, 3, 5][(b // 4) % 4], 82.4), 0.2), envelope_exp(int(0.2 * TAXA), 0.12))
+        misturar(festa, grave, b * 0.5 + 0.25, 0.4)
+    parque = somar(parque, escalar(passa_baixa(festa, 230.0, 0.2), 0.7))
+    salvar("ambiente", "ambiente_parque", loop_suave(parque, 1.0), 0.5)
+
+
 def efeitos_malditos(rng):
     """Manobras: impacto grave (classes 4 e 5) e os sons da classe Maldita."""
     d = 0.7
@@ -911,6 +935,9 @@ def main():
     if alvo in ("tudo", "efeitos", "v5"):
         print("Sons da v5:")
         efeitos_v5()
+    if alvo in ("tudo", "efeitos", "parque"):
+        print("Ambiente do Glub Park:")
+        ambiente_parque()
     if alvo in ("tudo", "efeitos", "v4"):
         print("Sons da v4:")
         efeitos_v4()

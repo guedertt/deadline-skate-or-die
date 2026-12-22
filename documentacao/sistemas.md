@@ -243,18 +243,24 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
 | A Pista Velha | O Açougueiro | **O Zelador** | 3.200 |
 | Pizzaria 24h | O Inchado | **Rei do Trânsito** | 5.200 |
 | Metrô Linha Final | Brutamontes | **Mãe do Metrô** | 10.500 |
+| Glub Park | O Salva-Vidas | **O Glubão** (mascote inflável) | 9.000 |
 | Usina Nuclear | O Vulto | **A Prensa** | 7.800 |
 | Marco Zero | Brutamontes | **O Pro Morto** | 15.000 |
 
 - Modelos humanoides com adereços próprios (`scripts/visual/construtor_de_chefes.gd`); a Mãe do Metrô
-  é uma criatura montada por peças (`RigProcedural`).
+  é uma criatura montada por peças (`RigProcedural`) e o Glubão é um `RigDoGlubao`, que infla, murcha, estica e vira bola pela escala das juntas.
 - **12 ataques** reutilizáveis em `ataques_de_chefes.gd` (investida, pancada, pancada em linha, salto
   esmagador, giro de cutelo, vômito em leque, chuva de destroços, poça tóxica, onda circular, invocar,
   teleporte, emergir). Todos têm **telegrafia** no chão (área vermelha que enche antes do golpe).
 - **Visual e ataque do lugar** (v5): o chefe ganha adereços do lugar onde aparece
   (`ConstrutorDeChefes.acessorios_do_lugar`: chapéu de chef na pizzaria, quepe no metrô, máscara de gás
   na usina, capacete de bombeiro no Marco Zero) e um ataque a mais do lugar (`ATAQUE_DO_LUGAR`):
-  **pizza giratória**, **trem fantasma**, **barris radioativos** e **desabamento**.
+  **pizza giratória**, **trem fantasma**, **onda da piscina**, **barris radioativos** e **desabamento**.
+- **O Salva-Vidas** (v6): Apito (chama reforço e acelera por 5 s os zumbis no círculo, `Inimigo.apressar`), Boia no Laço
+  (arco com a marca no chão; prende por 1 s, `Jogador.prender`) e Barrigada no Molhado (faixa azul).
+- **O Glubão** (v6): Quicada (três saltos com sombra), Rolo (atravessa a arena; em fúria vai e volta), Jato de Glub (leque),
+  Encher (puxa o ar e solta uma onda que se pula). Aos 50% ele **fura** (`Furo`): voa pelo caminho marcado e murcha por 4 s,
+  levando **dano em dobro** (`Chefe.mult_dano_recebido`). Derrotado, estoura e deixa a casca com o cano da Usina (`CascaDoGlubao`).
 - **Segunda fase** com 50% de vida: ataques extras, mais dano e velocidade, aviso na tela.
 - Barra de vida própria no topo do HUD, cartão de apresentação com nome e título, música de chefe.
 - **Recompensas**: muitos pontos (5.000 chefe / 1.500 minichefe), XP, latinhas; minichefes deixam um **baú**
@@ -273,11 +279,12 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
 | 1 | A Pista Velha | 6:00 | 15.000 / 40.000 / 80.000 |
 | 2 | Pizzaria 24h | 7:00 | 20.000 / 54.000 / 108.000 |
 | 3 | Metrô Linha Final | 8:00 | 27.500 / 73.000 / 146.000 |
-| 4 | Usina Nuclear | 9:00 | 37.000 / 98.500 / 197.000 |
-| 5 | Marco Zero | 10:00 | 50.000 / 133.000 / 265.500 |
+| 4 | Glub Park | 8:30 | 32.000 / 85.000 / 170.000 |
+| 5 | Usina Nuclear | 9:00 | 37.000 / 98.500 / 197.000 |
+| 6 | Marco Zero | 10:00 | 50.000 / 133.000 / 265.500 |
 
 A história (v5) segue uma latinha de **Glub Cola**, um refrigerante verde: a Pista Velha (rua e
-skatepark) é o bairro do Bode; as outras quatro são lugares de verdade, cada um com o seu construtor
+skatepark) é o bairro do Bode; as outras cinco são lugares de verdade, cada um com o seu construtor
 (`ConstrutorDeLugar`, abaixo), e vão mostrando o caminho até a cidade destruída do fim.
 
 ### Relógio da fase e Sufoco — `gerenciador_de_fases.gd`, `sistema_de_estrelas.gd`
@@ -290,7 +297,7 @@ skatepark) é o bairro do Bode; as outras quatro são lugares de verdade, cada u
   leva o prêmio do que aguentou e vai para a próxima fase com a vida cheia.
 - **Estrelas** pelas metas de pontos feitos na fase (o HUD mostra quanto falta para a próxima).
 
-### Lugares (fases 2 a 5) — `construtor_de_lugar.gd` + `scripts/fases/cenarios/`
+### Lugares (fases 2 a 6) — `construtor_de_lugar.gd` + `scripts/fases/cenarios/`
 `ConstrutorDeLugar` (filho de `ConstrutorDeBairro`) monta um mapa livre, do tamanho que o tema pede,
 sem a grade de quarteirões: `iniciar_lugar(meio, inicio, rumo)`, `cercar`, `fundo_do_lugar`, `piso_xadrez`,
 `parede` (com vãos), `balcao` (bordas grindáveis), `rampa_entre`, `guarda_corpo`, `neon`, `moto`,
@@ -301,12 +308,22 @@ sem a grade de quarteirões: `iniciar_lugar(meio, inicio, rumo)`, `cercar`, `fun
 |---|---|---|
 | **Pizzaria 24h** (`pizzaria.gd`) | 150 × 130 m | estacionamento com motos de entrega (PULO DO DELIVERY), salão de piso xadrez sem teto com balcão de inox, **cozinha com 3 fornos** que lançam o skatista (`Lancador.Tipo.FORNO`, "FUUUM!"), estoque com telhado andável e a pizza gigante, beco de carga, terraço com half-pipe e o drive-thru |
 | **Metrô Linha Final** (`metro.gd`) | 180 × 110 m | estação a céu aberto em dois andares: vala com plataformas, trem parado (teto grindável), **trem que não para** (`TremDaLinha`: luz vermelha e buzina 3,2 s antes; atropela zumbis e empurra o skatista), terceiro trilho eletrificado, 4 escadas rolantes com gap, passarelas e as praças de cima (catracas, banca, ônibus, o caminhão da Glub caído na vala) |
+| **Glub Park** (`glub_park.gd`, v6) | 170 × 140 m | parque aquático abandonado: portal na boca do mascote, **quatro piscinas secas** (rim, redonda, gota e raia) ligadas por canaletas, **rio lento** seco em anel com boias que empurram, palco (arena do chefe), piscina de ondas, praça de quiosques com telhado andável, parquinho com balde gigante e cogumelos, e a **torre com quatro tobogãs** — o mais alto é a **Goela do Glubão**, a linha de grind mais longa do jogo |
 | **Usina Nuclear** (`usina.gd`) | 160 × 160 m | vertical: casa de bombas, passarelas, 3 tanques (PULO RADIOATIVO), esteiras, sala de controle no alto, cano inclinado comprido para grind, **torre de resfriamento** que é um bowl, cúpula do reator, chaminés listradas e piscinas verdes |
 | **Marco Zero** (`marco_zero.gd`) | 200 × 200 m | a cidade destruída: a **cratera** no meio é um bowl redondo de 6 m (arena do Pro Morto), prédio tombado que vira rampa de 14 m, viaduto quebrado com vão, torre deitada (50 m de grind), acampamento dos sobreviventes, outdoor caído da Glub, fogo e carros amassados; ao longe, a torre da usina partida |
 
-Cada lugar tem o seu **som ambiente** (`ambiente_pizzaria/metro/usina/destrocos`), zumbis com o
+**Onda verde** (`mundo/onda_verde.gd`, Glub Park): a cada 40 a 55 s a sirene toca, as luzes amarelas giram e uma marca no chão
+mostra até onde ela vai (3,5 s). Ela carrega zumbis, dá um tranco e dano leve no skatista; quem está **no ar em cima do skate**
+quando ela chega **surfa** (velocidade e pontos). Lugar alto fica a salvo; na luta com o chefe a máquina espera.
+
+**Trilhos curvos** (`TrilhoCurvo`): borda de tobogã e canto de canal são um trilho só, com direção por ponto
+(`Trilho.direcao_em`); o corpo acompanha a curva. `GoelaDoGlubao` vigia a descida inteira e emite `Eventos.feito_da_fase`;
+os feitos entram no resultado da fase e podem abrir saídas secretas. Ferramentas novas do `ConstrutorDeLugar`:
+`chao_com_buracos`, `piscina`, `canaleta`, `canal_em_anel`, `toboga`, `trilho_curvo`.
+
+Cada lugar tem o seu **som ambiente** (`ambiente_pizzaria/metro/parque/usina/destrocos`), zumbis com o
 figurino do lugar misturados aos comuns (`AparenciaDeZumbis.FIGURINOS_DO_LUGAR`: cozinheiros, entregadores,
-seguranças do metrô, macacões com máscara de gás, bombeiros) e céu/luz próprios (`dados/fases/*.tres`).
+seguranças do metrô, banhistas de boia de patinho, macacões com máscara de gás, bombeiros) e céu/luz próprios (`dados/fases/*.tres`).
 
 ### Bairro (Pista Velha e pistas bônus) — `construtor_de_bairro.gd`
 - **200 × 200 m** em **3 × 3 quarteirões** de 56 m ligados por ruas, cercados por uma **avenida de
@@ -360,13 +377,15 @@ Glub Cola em cima da mesa. O skatista vai **em cima do skate**, em postura de sk
 inclinando nas curvas), com as rodas no chão da maquete; ao chegar dá um ollie para cima do disco.
 A ficha da parada cresce para cima e nunca sai da tela. Os caminhos são pintados com spray:
 
-- **Paradas** são as 5 fases e as 4 pistas bônus. Caminho rosa = normal, verde = **saída secreta**,
+- **Paradas** são as 6 fases e as 5 pistas bônus. Caminho rosa = normal, verde = **saída secreta**,
   ciano = volta de uma pista bônus; cinza = ainda fechado. Caminhos novos aparecem pintados traço a traço.
 - **Saídas secretas** (`SEGREDOS`): A Pista Velha abre a sua se você **aguentar até o amanhecer**; a
-  Pizzaria, com **3 estrelas**; o Metrô, com um **combo de 20**. A ficha da parada dá a pista.
+  Pizzaria, com **3 estrelas**; o Metrô, com um **combo de 20**; o Glub Park, com a
+  **Goela do Glubão descida inteira no grind**. A ficha da parada dá a pista.
 - A **Usina** sempre oferece a **Revanche do Rei** como desvio antes do Marco Zero.
 - Salvamentos antigos são migrados (`Salvamento.migrar`, `FASES_RENOMEADAS`): estrelas e corrida salva
-  das fases de antes da v5 passam para os ids novos.
+  das fases de antes da v5 passam para os ids novos. Na v6 (`VERSAO = 6`) a Usina e o Marco Zero andaram um índice por causa
+  do Glub Park; quem já tinha passado do Metrô recebe o parque como concluído. `fases_vencidas` guarda as fases já vencidas.
 - Controles: direções andam até a parada vizinha naquele sentido; pular/confirmar entra; Esc volta ao menu.
 - O progresso fica em `Corrida` (`no_do_mapa`, `nos_concluidos`, `saidas_secretas`, `caminhos_vistos`) e é salvo com a corrida.
 - **Modo de teste**: com `"mapa_liberado": true` no `salvamento.json`, todos os caminhos ficam abertos em
@@ -383,6 +402,7 @@ escolha de melhoria; a pista fica concluída. Ao falhar (tempo ou morte), dá pa
 | Corrimão Sem Fim (depois da Pista Velha) | grind | latinhas em fila sobre os corrimões e fios; só contam **grindando**; cair custa 3 s |
 | Show de Manobras (saída secreta da Pizzaria) | manobras | palco e skatepark com plateia de zumbis; meta de pontos |
 | Trilho Energizado (saída secreta do Metrô) | grind | como o Corrimão Sem Fim, com fios elétricos |
+| Tobogã Sem Fim (saída secreta do Glub Park) | grind | duas espirais e uma calha que dá a volta na pista; 75 s, 50 latinhas; desemboca na Usina |
 | Revanche do Rei (desvio depois da Usina) | revanche | o Rei do Trânsito de novo, numa arena pintada; vencer é a meta |
 
 ### Primeira vez e cutscenes — `scripts/cutscenes/`, `Cenas.iniciar_primeira_corrida`
@@ -402,6 +422,7 @@ escolha de melhoria; a pista fica concluída. Ao falhar (tempo ou morte), dá pa
 | A LATINHA (intro) | primeiro JOGAR | fim de tarde na Pista Velha: o Bode se despede da turma, pega a mochila e o shape, acha uma Glub Cola fechada no chão, agacha para pegar... e dá de cara com o primeiro zumbi |
 | ENTREGA ATRASADA | 1ª vez na Pizzaria | o Corre está numa entrega; o estoque inteiro de Glub Cola chegou hoje e os zumbis vêm atrás do refri |
 | ÚLTIMA COMPOSIÇÃO | 1ª vez no Metrô | a Rata seguiu o caminhão da Glub até a vala do metrô; o trem que não para passa |
+| GLUB DE GRAÇA | 1ª vez no Glub Park | a Marrom, no palco vazio, conta como acabou a festa de lançamento |
 | INGREDIENTE SECRETO | 1ª vez na Usina | o Tijolo mostra a Glub Química: o "sabor exclusivo" é lixo radioativo |
 | O DIA SEGUINTE | 1ª vez no Marco Zero | a usina explode; o Bode e a Marrom chegam à cratera, o Pro Morto espera lá no fundo; o Bode larga a latinha |
 | AMANHECEU (final) | depois do chefe do Marco Zero, a 1ª vez | a turma sentada na beira da cratera ao nascer do sol, o Bode joga a lata fora; depois os créditos |

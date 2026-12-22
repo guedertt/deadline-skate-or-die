@@ -88,6 +88,7 @@ vez** e pode ser revista no menu do Esc da loja.
 | A LATINHA (intro) | primeiro JOGAR | Fim de tarde na Pista Velha. O Bode se despede da turma, pega a mochila e o shape, acha uma Glub Cola fechada no chão, agacha para pegar... e dá de cara com o primeiro zumbi |
 | ENTREGA ATRASADA | 1ª vez na Pizzaria | O Corre está numa entrega; o estoque inteiro de Glub Cola chegou hoje e os zumbis vêm atrás do refri |
 | ÚLTIMA COMPOSIÇÃO | 1ª vez no Metrô | A Rata seguiu o caminhão da Glub até a vala do metrô; passa o trem que não para |
+| GLUB DE GRAÇA | 1ª vez no Glub Park | A Marrom, no palco vazio, conta como acabou a festa de lançamento |
 | INGREDIENTE SECRETO | 1ª vez na Usina | O Tijolo mostra a Glub Química: o "sabor exclusivo" é lixo radioativo |
 | O DIA SEGUINTE | 1ª vez no Marco Zero | A usina explode; o Bode e a Marrom chegam à cratera, o Pro Morto espera no fundo; o Bode larga a latinha |
 | AMANHECEU (final) | depois do chefe do Marco Zero, na 1ª vez | A turma sentada na beira da cratera ao nascer do sol; o Bode joga a lata fora. Depois, os créditos |
@@ -248,6 +249,7 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
 | A Pista Velha | O Açougueiro | **O Zelador** | 3.200 |
 | Pizzaria 24h | O Inchado | **Rei do Trânsito** | 5.200 |
 | Metrô Linha Final | Brutamontes | **Mãe do Metrô** (criatura montada por peças) | 10.500 |
+| Glub Park | O Salva-Vidas | **O Glubão** (mascote inflável que fura, voa e murcha) | 9.000 |
 | Usina Nuclear | O Vulto | **A Prensa** | 7.800 |
 | Marco Zero | Brutamontes | **O Pro Morto** | 15.000 |
 
@@ -255,7 +257,7 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
   vômito em leque, chuva de destroços, poça tóxica, onda circular, invocar, teleporte, emergir), todos
   com **telegrafia** no chão (área vermelha que enche antes do golpe).
 - Na v5, cada chefe ganha um adereço do lugar (chapéu de chef, quepe do metrô, máscara de gás,
-  capacete de bombeiro) e um **ataque do lugar**: pizza giratória, trem fantasma, barris radioativos,
+  capacete de bombeiro) e um **ataque do lugar**: pizza giratória, trem fantasma, onda da piscina, barris radioativos,
   desabamento.
 - **Segunda fase** com 50% de vida (mais ataques, dano e velocidade). Barra de vida no topo, cartão de
   apresentação com nome e título, música própria. Minichefes deixam um **baú** (escolha extra de melhoria).
@@ -267,11 +269,12 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
 | 1 | **A Pista Velha** (rua e skatepark) | 200 × 200 m, 3 × 3 quarteirões | 6 min | bairro com skatepark, bowl, half-pipe, telhados ligados por pontes, praça, obras, posto; cercado por uma avenida proibida |
 | 2 | **Pizzaria 24h** | 150 × 130 m | 7 min | estacionamento com motos de entrega, salão xadrez sem teto com balcão de inox, cozinha com **3 fornos que lançam** o skatista, estoque com telhado andável e pizza gigante, terraço com half-pipe, drive-thru |
 | 3 | **Metrô Linha Final** | 180 × 110 m | 8 min | estação a céu aberto em dois andares: vala com plataformas, trem parado com teto grindável, **trem que não para** (luz vermelha e buzina 3,2 s antes; atropela zumbis e empurra o skatista), terceiro trilho eletrificado, escadas rolantes com gap, praças em cima |
-| 4 | **Usina Nuclear** | 160 × 160 m | 9 min | vertical: passarelas, 3 tanques, esteiras, sala de controle no alto, cano inclinado comprido para grind, **torre de resfriamento que é um bowl**, cúpula do reator, piscinas verdes |
-| 5 | **Marco Zero** (a cidade destruída) | 200 × 200 m | 10 min | a **cratera** no meio é um bowl de 6 m (arena do Pro Morto), prédio tombado que vira rampa de 14 m, viaduto quebrado com vão, torre deitada (50 m de grind), acampamento de sobreviventes, fogo e carros amassados |
+| 4 | **Glub Park** (v6) | 170 × 140 m | 8,5 min | parque aquático abandonado: quatro piscinas secas ligadas, rio lento em anel, palco, torre com quatro tobogãs (a **Goela do Glubão** é o maior grind do jogo) e a **onda verde** que varre a praça a cada 40 a 55 s (3,5 s de aviso; no ar, dá para surfar) |
+| 5 | **Usina Nuclear** | 160 × 160 m | 9 min | vertical: passarelas, 3 tanques, esteiras, sala de controle no alto, cano inclinado comprido para grind, **torre de resfriamento que é um bowl**, cúpula do reator, piscinas verdes |
+| 6 | **Marco Zero** (a cidade destruída) | 200 × 200 m | 10 min | a **cratera** no meio é um bowl de 6 m (arena do Pro Morto), prédio tombado que vira rampa de 14 m, viaduto quebrado com vão, torre deitada (50 m de grind), acampamento de sobreviventes, fogo e carros amassados |
 
 - Metas de estrelas (pontos na fase): de 15.000 / 40.000 / 80.000 na Fase 1 até 50.000 / 133.000 /
-  265.500 na Fase 5. A dificuldade cresce com o relógio e com o nível do jogador.
+  265.500 na Fase 6. A dificuldade cresce com o relógio e com o nível do jogador.
 - **Pontos do mundo**, diferentes em cada fase: lançadores (colchão, bueiro, carro capotado, forno),
   destrutíveis (hidrante, barril, vitrine, poste que tomba), **gaps** com nome e bônus, **fios** altos
   para grind (elétricos no Metrô e na Usina), **máquina de refri** (paga latinhas e cura, ou chute e
@@ -280,7 +283,7 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
   de suprimentos e muros de grafite (tecla E).
 - **Viatura**: patrulha a avenida da Pista Velha (e das pistas bônus de bairro). Cruzou a linha
   vermelha, o HUD avisa "VOLTA PRA ÁREA!" com contagem de 5 s; se zerar, a viatura atropela. Os lugares
-  das fases 2 a 5 são cercados e não têm viatura.
+  das fases 2 a 6 são cercados e não têm viatura.
 - Céu e luz seguem o relógio (sol laranja → noite → madrugada quase preta); clima sorteado (neblina,
   chuva com relâmpagos, nublado); som ambiente próprio em cada lugar.
 
@@ -291,10 +294,10 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
   gigante de Glub Cola em cima da mesa.
 - Caminhos em spray: rosa = normal, verde = **saída secreta**, ciano = volta de pista bônus, cinza =
   fechado. Saídas secretas: aguentar até o amanhecer na Pista Velha, 3 estrelas na Pizzaria, combo de 20
-  no Metrô. A Usina sempre oferece um desvio.
-- **4 pistas bônus** (curtas, sem horda, com relógio e meta; cada uma com o visual do lugar mais perto):
+  no Metrô, Goela do Glubão inteira no grind no Glub Park. A Usina sempre oferece um desvio.
+- **5 pistas bônus** (curtas, sem horda, com relógio e meta; cada uma com o visual do lugar mais perto):
   Corrimão Sem Fim (latinhas que só contam grindando), Show de Manobras (meta de pontos com plateia de
-  zumbis), Trilho Energizado (grind em fios elétricos) e Revanche do Rei (o Rei do Trânsito de novo).
+  zumbis), Trilho Energizado (grind em fios elétricos), Tobogã Sem Fim (espirais) e Revanche do Rei (o Rei do Trânsito de novo).
 
 ## 14. Progressão
 

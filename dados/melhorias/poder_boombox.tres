@@ -14,5 +14,5 @@ efeitos = {}
 habilidade = "boombox"
 icone = "exploding"
 peso = 0.9
-fases = PackedInt32Array(0, 1, 2, 4)
-fases_destaque = PackedInt32Array(1)
+fases = PackedInt32Array(0, 1, 2, 3, 5)
+fases_destaque = PackedInt32Array(1, 3)

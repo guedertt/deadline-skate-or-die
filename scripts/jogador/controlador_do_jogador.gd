@@ -40,6 +40,7 @@ var tempo := 0.0
 var _invencivel_ate := 0.0
 ## Invencibilidade da esquiva (rolamento): não pisca como a de depois do dano.
 var _esquiva_ate := 0.0
+var _preso_ate := -10.0
 var _interativo_proximo: Node = null
 var _aviso_de_interacao := false
 var _verificar_interacao := 0.0
@@ -117,6 +118,9 @@ func _physics_process(delta: float) -> void:
 	if atributos.regeneracao > 0.0 and vida < atributos.vida_maxima:
 		curar(atributos.regeneracao * delta, false)
 	_troca_de_modo = max(_troca_de_modo - delta, 0.0)
+	if preso():
+		velocity.x = 0.0
+		velocity.z = 0.0
 	if no_skate:
 		skate.processar_fisica(delta)
 	else:
@@ -171,6 +175,16 @@ func piscando() -> bool:
 
 
 ## No meio de uma esquiva (rolamento a pé ou derrapada).
+## Preso no lugar por `segundos` (a boia do Salva-Vidas): não anda nem embala, mas pula, bate e derrapa.
+func prender(segundos: float) -> void:
+	_preso_ate = tempo + segundos
+	velocity = Vector3(0, minf(velocity.y, 0.0), 0)
+
+
+func preso() -> bool:
+	return tempo < _preso_ate
+
+
 func esquivando() -> bool:
 	return tempo < _esquiva_ate
 
@@ -296,6 +310,8 @@ func esta_no_ar() -> bool:
 
 ## Direção de entrada (WASD/analógico) convertida para o mundo, relativa à câmera.
 func entrada_no_mundo() -> Vector3:
+	if preso():
+		return Vector3.ZERO
 	var entrada := Input.get_vector("mover_esquerda", "mover_direita", "mover_frente", "mover_tras")
 	if entrada.length() < 0.05:
 		return Vector3.ZERO

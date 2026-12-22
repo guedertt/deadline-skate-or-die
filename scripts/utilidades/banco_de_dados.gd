@@ -123,6 +123,14 @@ static func fase(indice: int) -> DadosDaFase:
 	return lista[clampi(indice, 0, lista.size() - 1)]
 
 
+## Índice da fase pelo id (0 se não existir). Prefira o id a números fixos: a ordem pode mudar.
+static func indice_da_fase(id: String) -> int:
+	for f: DadosDaFase in fases():
+		if String(f.id) == id:
+			return f.indice
+	return 0
+
+
 static func total_de_fases() -> int:
 	return fases().size()
 

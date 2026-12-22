@@ -66,6 +66,7 @@ func _ready() -> void:
 	match id:
 		"pizzaria": _roteiro_pizzaria()
 		"metro": _roteiro_metro()
+		"glub_park": _roteiro_glub_park()
 		"usina": _roteiro_usina()
 		"marco_zero": _roteiro_marco_zero()
 		"final": _roteiro_final()
@@ -137,8 +138,8 @@ func _terminar() -> void:
 
 # --- Lugar, câmera e bonecos -------------------------------------------------------------------------------
 ## Monta a pista da fase e o céu na hora pedida (0 fim de tarde · 0.55 noite · 2 amanhecer).
-func _lugar(indice_fase: int, hora: float, clima := "limpo") -> void:
-	var fase := BancoDeDados.fase(indice_fase)
+func _lugar(id_fase: String, hora: float, clima := "limpo") -> void:
+	var fase := BancoDeDados.fase(BancoDeDados.indice_da_fase(id_fase))
 	if fase == null:
 		return
 	AparenciaDeZumbis.lugar = String(fase.id)
@@ -540,7 +541,7 @@ const POSE_ARREMESSO := {
 ## Intro — A LATINHA: fim de tarde na Pista Velha. O Bode se despede da turma, pega as coisas, acha
 ## uma Glub Cola fechada no chão... e dá de cara com o primeiro zumbi.
 func _roteiro_intro() -> void:
-	_lugar(0, 0.12, "por_do_sol")
+	_lugar("pista_velha", 0.12, "por_do_sol")
 	_musica(0.0, "menu")
 	_ator("bode", Vector3(0, 0, 0), Vector3(0, 0, -3))
 	_ator("rata", Vector3(-2.2, 0, -3.0), Vector3(0, 0, 0))
@@ -617,7 +618,7 @@ func _roteiro_intro() -> void:
 ## Pizzaria — ENTREGA ATRASADA: o Corre está fazendo entrega na pizzaria 24h. O estoque inteiro
 ## chegou hoje: Glub Cola. E os zumbis vêm atrás do refri.
 func _roteiro_pizzaria() -> void:
-	_lugar(1, 0.35)
+	_lugar("pizzaria", 0.35)
 	_musica(0.0, "tensao")
 	_ator("bode", Vector3(0, 0, -4), Vector3(0, 0, 10))
 	_skate_nas_costas("bode")
@@ -673,7 +674,7 @@ func _roteiro_pizzaria() -> void:
 ## Metrô — ÚLTIMA COMPOSIÇÃO: o caminhão da Glub fugiu e despencou na vala do metrô. A Rata
 ## seguiu ele até ali. O trem que não para passa por cima da carga.
 func _roteiro_metro() -> void:
-	_lugar(2, 0.5)
+	_lugar("metro", 0.5)
 	_musica(0.0, "tensao")
 	_ator("bode", Vector3(-1.0, 0, 10.6), Vector3(-1.0, 0, 20))
 	_skate_nas_costas("bode")
@@ -714,10 +715,44 @@ func _agendar_trem(segundos: float) -> void:
 		(no as TremDaLinha).agendar(segundos)
 
 
+## Glub Park: a festa de lançamento acabou mal, e a Marrom ainda está no palco.
+func _roteiro_glub_park() -> void:
+	_lugar("glub_park", 0.45)
+	_musica(0.0, "tensao")
+	_ator("bode", Vector3(1, 0, 58), Vector3(0, 0, 75))
+	_skate_nas_costas("bode")
+	_ator("marrom", Vector3(-1.6, 1.4, 73.6), Vector3(0, 0, 52))
+	for i in 5:
+		_zumbi("z%d" % i, "comum", Vector3(-9.0 + i * 4.5, 0, 38.0 - (i % 2) * 3.0), Vector3(0, 0, 62), 1.0, i)
+
+	_quadro_em(0.0, "GLUB DE GRAÇA", "a nota de entrega dizia: glub park, hoje, festa de lançamento.", 3.0)
+	_cam(0.0, Vector3(-10, 4, 48), Vector3(0, 2.2, 72))
+	_fala_em(3.0, "bode", "Ô de casa! A festa ainda tá rolando?", 2.4)
+	_cam(3.0, Vector3(-4.5, 2.4, 53), Vector3(0.5, 1.8, 68), 3.0)
+	_cam(5.6, Vector3(1.4, 2.6, 68.4), Vector3(-1.6, 2.6, 73.6), 0.0)
+	_fala_em(5.6, "marrom", "Acabou no primeiro gole. Todo mundo brindou junto.", 3.0)
+	_expressao(8.6, "marrom", RostoExpressivo.Expressao.RAIVA)
+	_fala_em(8.6, "marrom", "Eu só não bebi porque tava passando o som.", 2.6)
+	_cam(11.2, Vector3(-1.4, 1.6, 61.4), Vector3(1, 1.4, 58), 0.0)
+	_fala_em(11.2, "bode", "E a multidão foi pra onde?", 2.0)
+	_som(13.2, "zumbi_gemido", -2.0)
+	_cam(13.2, Vector3(0, 2, 61), Vector3(0, 0.9, 38), 0.0)
+	_virar(13.2, "bode", Vector3(0, 0, 38))
+	for i in 5:
+		_andar(13.2, "z%d" % i, Vector3(-5.0 + i * 2.5, 0, 48.0), 6.0)
+	_expressao(13.4, "bode", RostoExpressivo.Expressao.MEDO)
+	_fala_em(13.4, "bode", "...aquilo é uma boia de patinho?", 2.4)
+	_cam(16.0, Vector3(0.6, 2.4, 69.4), Vector3(-1.6, 2.7, 73.6), 0.0)
+	_pose(16.0, "marrom", POSE_APONTA)
+	_fala_em(16.0, "marrom", "Se a sirene tocar, sobe em alguma coisa. Ou pula.", 2.8)
+	_quadro_em(18.8, "GLUB PARK", "fase 4 — piscina vazia, tobogã e uma onda que ninguém desligou", 2.8)
+	_fim(21.6)
+
+
 ## Usina — INGREDIENTE SECRETO: os trilhos levam até a usina da Glub Química. O Tijolo descobre
 ## o que é o "sabor exclusivo".
 func _roteiro_usina() -> void:
-	_lugar(3, 0.4)
+	_lugar("usina", 0.4)
 	_musica(0.0, "tensao")
 	_ator("bode", Vector3(-1.0, 0, 3), Vector3(0, 0, 12))
 	_skate_nas_costas("bode")
@@ -747,14 +782,14 @@ func _roteiro_usina() -> void:
 		_andar(17.2, "z%d" % i, Vector3(-3.0 + i * 3.0, 0, 14.0), 6.0)
 	_expressao(17.6, "tijolo", RostoExpressivo.Expressao.MEDO)
 	_fala_em(17.8, "tijolo", "Ih, sirene. Até os zumbis daqui usam máscara.", 2.8)
-	_quadro_em(20.8, "USINA NUCLEAR", "fase 4 — passarelas, tanques e muita gosma verde", 2.8)
+	_quadro_em(20.8, "USINA NUCLEAR", "fase 5 — passarelas, tanques e muita gosma verde", 2.8)
 	_fim(23.6)
 
 
 ## Marco Zero — O DIA SEGUINTE: a usina não aguentou. O centro da cidade virou uma cratera, e o
 ## Pro Morto espera lá no fundo.
 func _roteiro_marco_zero() -> void:
-	_lugar(4, 0.3)
+	_lugar("marco_zero", 0.3)
 	_musica(0.0, "tensao")
 	_ator("bode", Vector3(-1.0, 0, 30), Vector3(0, 0, 60))
 	_skate_nas_costas("bode")
@@ -794,13 +829,13 @@ func _roteiro_marco_zero() -> void:
 	_soltar(26.6, lata, Vector3(-0.6, 0, 57.4))
 	_expressao(27.2, "marrom", RostoExpressivo.Expressao.FELIZ)
 	_fala_em(27.4, "marrom", "Bora acabar com isso. Último bowl da cidade.", 2.6)
-	_quadro_em(30.0, "MARCO ZERO", "fase 5 — o último chefe espera no fundo da cratera", 2.8)
+	_quadro_em(30.0, "MARCO ZERO", "fase 6 — o último chefe espera no fundo da cratera", 2.8)
 	_fim(32.8)
 
 
 ## Final — AMANHECEU: a turma toda na beira da cratera, o sol nascendo. Depois, os créditos.
 func _roteiro_final() -> void:
-	_lugar(4, 1.95)
+	_lugar("marco_zero", 1.95)
 	_musica(0.0, "menu")
 	var lugares := [Vector3(-3.2, 0, 56), Vector3(-1.6, 0, 56.4), Vector3(0, 0, 56.2), Vector3(1.6, 0, 56.6), Vector3(3.2, 0, 56)]
 	for i in SKATISTAS.size():

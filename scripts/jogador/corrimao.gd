@@ -244,7 +244,7 @@ func sair(pulando: bool, trilho: Trilho, parametro: float, sentido: float, veloc
 
 func _mirar(trilho: Trilho, parametro: float, sentido: float, velocidade: float) -> Vector3:
 	var de := jogador.global_position
-	var direcao := FuncoesAuxiliares.achatar(trilho.direcao() * sentido).normalized()
+	var direcao := FuncoesAuxiliares.achatar(trilho.direcao_em(parametro) * sentido).normalized()
 	# Segurando para o lado, o jogador quer sair da linha.
 	var entrada := jogador.entrada_no_mundo()
 	if entrada.length() > 0.5 and entrada.normalized().dot(direcao) < 0.4:
@@ -261,13 +261,14 @@ func _mirar(trilho: Trilho, parametro: float, sentido: float, velocidade: float)
 	var proximo := trilho.seguinte(sentido)
 	if proximo == null:
 		return Vector3.INF
-	var volta := 1.0 if proximo.direcao().dot(direcao) >= 0.0 else -1.0
-	var ponta := proximo.a_global() if volta > 0.0 else proximo.b_global()
+	var pela_a := FuncoesAuxiliares.distancia_horizontal(de, proximo.a_global()) < FuncoesAuxiliares.distancia_horizontal(de, proximo.b_global())
+	var ponta := proximo.a_global() if pela_a else proximo.b_global()
 	var comprimento := proximo.comprimento()
 	var ate_a_ponta := FuncoesAuxiliares.distancia_horizontal(de, ponta)
 	var margem := maxf(0.5, comprimento * 0.05)
 	var dentro := clampf(alcance - ate_a_ponta, margem, maxf(comprimento * 0.85, margem))
-	var destino := ponta + proximo.direcao() * volta * dentro
+	var fracao := dentro / comprimento
+	var destino := proximo.ponto_em(fracao if pela_a else 1.0 - fracao)
 	var impulso_da_linha := _impulso_ate(de, destino)
 	if impulso_da_linha == Vector3.INF or impulso_da_linha.length() > velocidade * 1.5 + 1.0:
 		return Vector3.INF

@@ -49,7 +49,7 @@ func configurar(fase: DadosDaFase, clima_forcado: String = "") -> void:
 	_criar_particulas(fase.particulas)
 	# Som ambiente de cada lugar (a chuva cobre tudo quando cai).
 	var ambientes := {"pizzaria": ["ambiente_pizzaria", -9.0], "metro": ["ambiente_metro", -7.0],
-		"usina": ["ambiente_usina", -8.0], "marco_zero": ["ambiente_destrocos", -7.0]}
+		"glub_park": ["ambiente_parque", -8.0], "usina": ["ambiente_usina", -8.0], "marco_zero": ["ambiente_destrocos", -7.0]}
 	if clima == "chuva":
 		_criar_chuva()
 		Audio.tocar_ambiente("chuva", -10.0)

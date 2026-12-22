@@ -437,7 +437,7 @@ func trilho(a: Vector3, b: Vector3, nome: String = "Corrimão") -> Trilho:
 func tipo_de_trilho(a: Vector3, b: Vector3, nome: String) -> Trilho.TipoDeTrilho:
 	var sorteio := RandomNumberGenerator.new()
 	sorteio.seed = hash(Vector3i(a.round())) ^ hash(Vector3i(b.round())) ^ hash(name)
-	var dificuldade := clampf(0.2 + (Corrida.indice_fase + Corrida.ciclo * 5) * 0.06, 0.2, 0.45)
+	var dificuldade := clampf(0.2 + (Corrida.indice_fase + Corrida.ciclo * BancoDeDados.total_de_fases()) * 0.05, 0.2, 0.45)
 	if a.distance_to(b) < 4.0:
 		dificuldade *= 0.4
 	var sorte := sorteio.randf()
@@ -1042,7 +1042,7 @@ func semaforo(base: Vector3, rotacao_y := 0.0) -> void:
 	colisao_caixa(base + Vector3(0, 2.3, 0), Vector3(0.3, 4.6, 0.3))
 
 
-func palco(centro: Vector3, rotacao_y := 0.0) -> void:
+func palco(centro: Vector3, rotacao_y := 0.0, letreiro := "ÚLTIMO SHOW", pichacao := "SKATE OR DIE") -> void:
 	var t := _transformacao(centro, rotacao_y)
 	plataforma(centro, Vector3(16, 1.4, 6), Color(0.15, 0.13, 0.12), rotacao_y, MAT_MADEIRA)
 	for x in [-7.5, 7.5]:
@@ -1050,6 +1050,6 @@ func palco(centro: Vector3, rotacao_y := 0.0) -> void:
 	malha.caixa(t * Vector3(0, 9, -2.5), Vector3(16, 0.6, 0.6), Color(0.2, 0.2, 0.22), Vector3(0, rotacao_y, 0))
 	for x in [-5.0, 5.0]:
 		malha.caixa(t * Vector3(x, 2.4, -1.5), Vector3(1.6, 2.0, 1.2), Color(0.06, 0.06, 0.07), Vector3(0, rotacao_y, 0))
-	placa(t * Vector3(0, 7.5, -2.1), rotacao_y, "ÚLTIMO SHOW", Color(0.5, 0.05, 0.15), Color(1.0, 0.8, 0.9), 10.0, true)
-	grafite(t * Vector3(0, 0.6, 3.05), rotacao_y, "SKATE OR DIE", 120, Color(0.95, 0.2, 0.5))
+	placa(t * Vector3(0, 7.5, -2.1), rotacao_y, letreiro, Color(0.5, 0.05, 0.15), Color(1.0, 0.8, 0.9), 10.0, true, 2.0)
+	grafite(t * Vector3(0, 0.6, 3.05), rotacao_y, pichacao, 120, Color(0.95, 0.2, 0.5))
 	luz(t * Vector3(0, 6, 2), Color(1.0, 0.2, 0.45), 18.0, 2.0)

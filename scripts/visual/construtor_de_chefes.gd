@@ -4,7 +4,8 @@ class_name ConstrutorDeChefes
 ## Trânsito (portas de carro, cone e placa de PARE), A Prensa (máscara de solda e braço
 ## hidráulico), Pro Morto (em cima de um skate gigante), Açougueiro (avental e cutelo),
 ## Inchado (barriga tóxica), Brutamontes (segurança de punhos enormes) e Vulto (garras).
-## A Mãe do Metrô (aranha de seis patas) continua um RigProcedural.
+## O Salva-Vidas (regata, apito e boia nas costas) mora no Glub Park. A Mãe do Metrô (aranha de seis
+## patas) é um RigProcedural e o Glubão, um RigDoGlubao (infla e murcha).
 ## Os dois tipos expõem raiz, aplicar(), definir_flash() e definir_tinta().
 ## Além dos adereços próprios, cada chefe humanoide veste o LUGAR em que luta (id_fase):
 ## chapéu e avental de pizzaiolo, quepe e colete do metrô, máscara e tanque da usina ou
@@ -17,6 +18,10 @@ static func construir(dados: DadosDoChefe, id_fase := "") -> Object:
 		_aranha(rig, dados.cor_principal, dados.cor_secundaria, dados.cor_detalhe)
 		rig.raiz.scale = Vector3.ONE * dados.escala
 		return rig
+	if dados.modelo == "glubao":
+		var inflavel := RigDoGlubao.new(dados.cor_principal, dados.cor_secundaria, dados.cor_detalhe)
+		inflavel.raiz.scale = Vector3.ONE * dados.escala
+		return inflavel
 	var modelo := ModeloHumanoide.criar(aparencia(dados))
 	modelo.name = "ModeloChefe"
 	_aderecos(modelo, dados)
@@ -57,6 +62,15 @@ static func acessorios_do_lugar(modelo: ModeloHumanoide, dados: DadosDoChefe, id
 			brilho.caixa(Vector3(0, 1.26, 0.172), Vector3(0.44, 0.04, 0.01), Color.WHITE)
 			brilho.caixa(Vector3(0, 1.12, 0.172), Vector3(0.44, 0.04, 0.01), Color.WHITE)
 			cor_brilho = Color(0.85, 0.9, 0.95)
+		"glub_park":
+			# Touca de natação, protetor branco no nariz e a boia de patinho na cintura.
+			if not tem_chapeu:
+				cabeca.esfera(Vector3(0, topo - r.y * 0.55, c.z), Vector3(r.x * 1.12, r.y * 0.72, r.z * 1.12), Color(0.94, 0.5, 0.4), 9, 4)
+			cabeca.caixa(Vector3(0, modelo.olhos.y - 0.055, modelo.olhos.z + 0.045), Vector3(0.06, 0.03, 0.03), Color(0.97, 0.97, 0.95))
+			if dados.modelo != "salva_vidas":
+				tronco.tubo(Vector3(0, 0.92, 0), 0.36, 0.2, 0.13, 10, Color(0.97, 0.8, 0.25))
+				tronco.esfera(Vector3(0, 1.12, 0.34), Vector3(0.1, 0.1, 0.1), Color(0.97, 0.8, 0.25), 6, 4)
+				tronco.caixa(Vector3(0, 1.1, 0.45), Vector3(0.09, 0.03, 0.07), Color(0.95, 0.5, 0.15))
 		"usina":
 			# Máscara de gás com filtro e tanque nas costas; manchas verdes brilhando.
 			cabeca.caixa(Vector3(0, modelo.olhos.y - 0.06, modelo.olhos.z + 0.04), Vector3(r.x * 1.5, r.y * 0.9, 0.08), Color(0.15, 0.15, 0.16))
@@ -93,7 +107,7 @@ static func clipe_andar(dados: DadosDoChefe) -> StringName:
 			return &"agachado_andar"
 		"brutamontes", "rei_do_transito":
 			return &"andar_carregando"
-		"inchado", "acougueiro":
+		"inchado", "acougueiro", "salva_vidas":
 			return &"zumbi_andar"
 		"pro_morto":
 			return &"parado"
@@ -122,6 +136,21 @@ static func aparencia(dados: DadosDoChefe) -> Dictionary:
 	a["cabelo"] = ""
 	a["escala"] = dados.escala
 	match dados.modelo:
+		"salva_vidas":
+			a["pele"] = c1
+			a["zumbi"] = 0.6
+			a["camisa"] = Color(0.95, 0.78, 0.25)
+			a["tipo_manga"] = 1
+			a["estampa_camisa"] = 1
+			a["detalhe"] = c2
+			a["calca"] = c2
+			a["tipo_calca"] = 1
+			a["tenis"] = Color(0.3, 0.3, 0.32)
+			a["cabelo"] = "Hair_SimpleParted"
+			a["cor_cabelo"] = Color(0.9, 0.78, 0.35)
+			a["barba"] = false
+			a["detalhe2"] = Color(0.05, 0.05, 0.06)
+			a["acessorios"] = ["oculos", "corrente"]
 		"zelador":
 			a["camisa"] = c2
 			a["calca"] = c2
@@ -221,6 +250,20 @@ static func _aderecos(modelo: ModeloHumanoide, dados: DadosDoChefe) -> void:
 	var brilho := MalhaLowPoly.new()
 	var cor_brilho := c3
 	match dados.modelo:
+		"salva_vidas":
+			var boia := MalhaLowPoly.new()
+			# Boia vermelha e branca atravessada nas costas.
+			for i in 12:
+				var a0 := TAU * i / 12.0
+				var a1 := TAU * (i + 1) / 12.0
+				boia.viga(Vector3(cos(a0) * 0.36, 1.18 + sin(a0) * 0.36, -0.26), Vector3(cos(a1) * 0.36, 1.18 + sin(a1) * 0.36, -0.26), Vector2(0.15, 0.15),
+					Color(0.9, 0.2, 0.14) if i % 3 != 0 else Color(0.95, 0.94, 0.9))
+			boia.esfera(Vector3(0, 1.0, 0.12), Vector3(0.25, 0.2, 0.17), Color(0.95, 0.78, 0.25), 8, 5)
+			modelo.adicionar_malha_no_osso("spine_03", boia.construir())
+			var apito := MalhaLowPoly.new()
+			apito.caixa(Vector3(0, modelo.olhos.y - 0.13, modelo.olhos.z + 0.07), Vector3(0.05, 0.04, 0.1), Color(0.95, 0.8, 0.15))
+			apito.cilindro(Vector3(0, modelo.olhos.y - 0.13, modelo.olhos.z + 0.12), 0.035, 0.05, 7, Color(0.95, 0.8, 0.15), Vector3(0, 0, 90))
+			modelo.adicionar_malha_no_osso("Head", apito.construir())
 		"zelador":
 			var vassoura := MalhaLowPoly.new()
 			vassoura.cilindro(mao + Vector3(0, 0, -0.25), 0.035, 1.9, 6, madeira, Vector3(90, 0, 0))

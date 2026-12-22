@@ -14,5 +14,5 @@ efeitos = {}
 habilidade = "rojao"
 icone = "flag_triangle"
 peso = 1.0
-fases = PackedInt32Array(0, 1, 2, 3, 4)
+fases = PackedInt32Array(0, 1, 2, 3, 4, 5)
 fases_destaque = PackedInt32Array(0)

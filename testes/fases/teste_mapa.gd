@@ -28,7 +28,7 @@ func teste_dados_do_mapa_consistentes() -> void:
 		verificar(dados.has("pos") and dados.has("fase"), "%s sem posição ou fase" % id)
 		verificar(MapaDaCorrida.nome(id) != "?" and MapaDaCorrida.descricao(id) != "", "%s sem nome ou descrição" % id)
 		if dados["tipo"] == "fase":
-			fases[int(dados["fase"])] = id
+			fases[MapaDaCorrida.indice_da_fase(id)] = id
 		else:
 			verificar(String(dados["regra"]) in ["grind", "manobras", "revanche"], "%s com regra desconhecida" % id)
 			verificar(not "%" in MapaDaCorrida.descricao(id), "%s: descrição com meta sem preencher" % id)
@@ -83,6 +83,10 @@ func teste_caminhos_abrem_ao_concluir() -> void:
 	verificar(MapaDaCorrida.alcancaveis().has("show_de_manobras"), "O Show de Manobras aparece")
 	verificar(not _concluir("metro", {"melhor_combo_da_fase": 12})["secreta"], "Combo 12 não acha o trilho")
 	verificar(_concluir("metro", {"melhor_combo_da_fase": 22})["secreta"], "Combo 20+ no Metrô acha o Trilho Energizado")
+	verificar(MapaDaCorrida.alcancaveis().has("glub_park") and not MapaDaCorrida.alcancaveis().has("usina"), "O Metrô leva ao Glub Park, e só depois à Usina")
+	verificar(not _concluir("glub_park", {"goela_completa": false})["secreta"], "Sem descer a Goela, nada de Tobogã")
+	verificar(_concluir("glub_park", {"goela_completa": true})["secreta"], "A Goela inteira acha o Tobogã Sem Fim")
+	verificar(MapaDaCorrida.alcancaveis().has("toboga_sem_fim"), "O Tobogã Sem Fim aparece")
 	_concluir("usina")
 	verificar(MapaDaCorrida.alcancaveis().has("revanche_do_rei") and MapaDaCorrida.alcancaveis().has("marco_zero"),
 		"A Usina abre a bifurcação: revanche ou Marco Zero")
@@ -91,7 +95,7 @@ func teste_caminhos_abrem_ao_concluir() -> void:
 
 func teste_fim_do_ciclo_reinicia_o_mapa() -> void:
 	_zerar()
-	for id in ["pista_velha", "pizzaria", "metro", "usina"]:
+	for id in ["pista_velha", "pizzaria", "metro", "glub_park", "usina"]:
 		_concluir(id)
 	var vitorias := int(Salvamento.dados["estatisticas"]["vitorias"])
 	var saida := _concluir("marco_zero")

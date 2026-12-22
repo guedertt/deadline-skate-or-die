@@ -3,6 +3,7 @@ extends SceneTree
 ## Rode por ferramentas/qa/foto_jogo.sh (ROTEIRO=<nome>, veja os roteiros no match abaixo).
 ## Nunca grava o salvamento do jogador (Salvamento.gravacao_ativa = false).
 
+const ARENA_DE_FOTO := Vector3(0, 0.3, 14)
 var passos: Array = []
 var indice := 0
 var espera := 0.0
@@ -41,7 +42,7 @@ func _initialize() -> void:
 			passos += [["medir_pernas", "remando"], ["folha", "remar"], ["soltar", "mover_frente"], ["sair"]]
 		"ceu":
 			var fase_c := int(OS.get_environment("FASE"))
-			passos = [["fase", fase_c], ["esperar", 3.0], ["segurar", "mover_frente", 1.2], ["esperar", 0.8]]
+			passos = [["fase", fase_c], ["esperar", 3.0], ["sem_xp"], ["segurar", "mover_frente", 1.2 if fase_c != 3 else 0.2], ["esperar", 0.8]]
 			for h in [0.0, 0.25, 0.4, 0.55, 1.0, 1.85]:
 				passos += [["hora", h], ["esperar", 0.5], ["foto", "ceu%d_%03d" % [fase_c, int(h * 100)]]]
 			passos += [["camera", Vector3(-40, 3, 36), Vector3(40, 1, 32)], ["hora", 1.0], ["esperar", 0.6], ["foto", "ceu%d_rua_noite" % fase_c], ["sair"]]
@@ -177,6 +178,42 @@ func _initialize() -> void:
 				passos += [["esperar", t - anterior], ["foto", "cs_%s_%04.1f" % [qual, t]]]
 				anterior = t
 			passos += [["sair"]]
+		"parque":
+			# Glub Park, zona por zona.
+			# PARTE=0..2 roda um terço das vistas (dá para abrir as três ao mesmo tempo); sem PARTE, todas.
+			passos = [["foto", "pq_entrada"],
+				["camera", Vector3(0, 150, 118), Vector3(0, 0, 2)], ["esperar", 0.5], ["foto", "pq_cima"],
+				["camera", Vector3(-34, 20, 34), Vector3(-66, -2, -6)], ["esperar", 0.4], ["foto", "pq_piscinas"],
+				["camera", Vector3(-82, 7, -28), Vector3(-62, -2, 2)], ["esperar", 0.4], ["foto", "pq_canaleta"],
+				["camera", Vector3(-22, 7, 45), Vector3(8, 0, 30)], ["esperar", 0.4], ["foto", "pq_rio"],
+				["camera", Vector3(14, 8, 24), Vector3(-2, 2, -14)], ["esperar", 0.4], ["foto", "pq_palco"],
+				["camera", Vector3(20, 12, -26), Vector3(-6, -1, -60)], ["esperar", 0.4], ["foto", "pq_ondas"],
+				["camera", Vector3(26, 22, -10), Vector3(60, 6, -44)], ["esperar", 0.4], ["foto", "pq_torre"],
+				["camera", Vector3(48, 15, -38), Vector3(40, 6, 0)], ["esperar", 0.4], ["foto", "pq_goela"],
+				["camera", Vector3(46, 9, 26), Vector3(70, 2, 4)], ["esperar", 0.4], ["foto", "pq_praca"],
+				["camera", Vector3(48, 8, 66), Vector3(68, 3, 50)], ["esperar", 0.4], ["foto", "pq_infantil"],
+				["camera", Vector3(-10, 5, 68), Vector3(2, 4, 50)], ["esperar", 0.4], ["foto", "pq_portal"]]
+			var parte := OS.get_environment("PARTE")
+			if parte != "":
+				var cortes := [0, 13, 25, passos.size()]
+				passos = passos.slice(cortes[int(parte)], cortes[int(parte) + 1])
+			passos = [["fase", 3], ["esperar", 4.0], ["sem_ondas"]] + passos + [["sair"]]
+		"onda":
+			# Onda verde: aviso, no meio da piscina, entrando no palco com o skatista surfando.
+			passos = [["fase", 3], ["esperar", 3.0], ["sem_ondas"], ["sem_xp"], ["jogador_em", Vector3(0, 0.3, -30), 0.0], ["zumbis_anel", 8], ["onda", 3.0],
+				["camera", Vector3(20, 9, -22), Vector3(-4, 0, -44)], ["esperar", 1.4], ["foto", "onda_aviso"], ["esperar", 2.6], ["foto", "onda_piscina"],
+				["esperar", 0.7], ["apertar", "pular"], ["esperar", 0.45], ["foto", "onda_surfe"], ["esperar", 0.6], ["foto", "onda_surfe2"], ["sair"]]
+		"ataques_do_chefe":
+			# FASE, MINI=1 para o minichefe, ATAQUES="quicada,rolo" e FURIA=1. Três fotos por ataque.
+			passos = [["fase", int(OS.get_environment("FASE"))], ["esperar", 3.0], ["sem_ondas"], ["jogador_em", ARENA_DE_FOTO, PI], ["esperar", 0.3], ["minichefe" if OS.get_environment("MINI") != "" else "chefe"], ["esperar", 6.5], ["jogador_em", ARENA_DE_FOTO, PI]]
+			for at in OS.get_environment("ATAQUES").split(",", false):
+				passos += [["limpar_zumbis"], ["ataque_do_chefe", at]]
+				for k in 3:
+					passos += [["esperar", float(OS.get_environment("INTERVALO")) if OS.get_environment("INTERVALO") != "" else 0.8], ["seguir_chefe" if OS.get_environment("SEGUIR") != "" else "nada"], ["foto", "at_%s_%d" % [at, k]]]
+			if OS.get_environment("DERROTA") != "":
+				passos += [["matar_chefes"], ["esperar", 1.0], ["foto", "derrota_0"], ["esperar", 0.8], ["foto", "derrota_1"], ["esperar", 1.5], ["foto", "derrota_2"]]
+			passos += [["sair"]]
+
 		"panorama":
 			var fase := int(OS.get_environment("FASE"))
 			passos = [["fase", fase], ["esperar", 4.0], ["foto", "p%d_jogador" % fase],
@@ -274,7 +311,7 @@ func _initialize() -> void:
 				["orbita", 30, 1.1, 2.0, 0.8], ["foto", "pd_frente"], ["orbita", 150, 0.5, 1.3, 0.2], ["foto", "pd_rabeta"], ["sair"]]
 		"mapa":
 			passos = [["mapa_estado"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 1.2], ["foto", "mapa_1"], ["esperar", 2.8], ["foto", "mapa_2"],
-				["metodo_mapa", "viajar_para", "usina"], ["esperar", 0.7], ["foto", "mapa_3"], ["esperar", 1.8], ["foto", "mapa_4"],
+				["metodo_mapa", "viajar_para", "glub_park"], ["esperar", 1.8], ["foto", "mapa_parque"], ["metodo_mapa", "viajar_para", "usina"], ["esperar", 0.7], ["foto", "mapa_3"], ["esperar", 1.8], ["foto", "mapa_4"],
 				["metodo_mapa", "viajar_para", "marco_zero"], ["esperar", 2.2], ["foto", "mapa_5"], ["sair"]]
 		"bonus":
 			var regra_b := OS.get_environment("BONUS")
@@ -570,10 +607,10 @@ func _executar(p: Array) -> void:
 		"mapa_estado":
 			var cor_m = root.get_node("Corrida")
 			cor_m.nova_corrida("bode")
-			cor_m.nos_concluidos = ["pista_velha", "pizzaria", "metro", "usina"]
+			cor_m.nos_concluidos = ["pista_velha", "pizzaria", "metro", "glub_park", "usina"]
 			cor_m.saidas_secretas = ["pista_velha"]
 			cor_m.no_do_mapa = "metro"
-			cor_m.caminhos_vistos = ["pista_velha>pizzaria", "pista_velha>corrimao_sem_fim", "corrimao_sem_fim>pizzaria", "pizzaria>metro", "metro>usina"]
+			cor_m.caminhos_vistos = ["pista_velha>pizzaria", "pista_velha>corrimao_sem_fim", "corrimao_sem_fim>pizzaria", "pizzaria>metro", "metro>glub_park"]
 		"metodo_mapa":
 			current_scene.call(p[1], p[2])
 		"bonus":
@@ -698,6 +735,35 @@ func _executar(p: Array) -> void:
 			cam_r.global_position = Vector3(0, 201.7, 3.2)
 			cam_r.look_at(Vector3(0, 201.64, 0), Vector3.UP)
 			cam_r.current = true
+		"onda":
+			(current_scene.find_child("OndaVerde", true, false)).agendar(p[1] + 0.0)
+		"sem_xp":
+			# Nada de subir de nível no meio das fotos.
+			current_scene.recompensas.process_mode = Node.PROCESS_MODE_DISABLED
+		"seguir_chefe":
+			var cs = current_scene.chefes.chefes_vivos
+			if has_meta("cam_chefe") and not cs.is_empty():
+				var cv: Camera3D = get_meta("cam_chefe")
+				cv.global_position = cs[0].global_position + Vector3(6, 4.5, 9)
+				cv.look_at(cs[0].global_position + Vector3(0, 1.5, 0), Vector3.UP)
+		"limpar_zumbis":
+			current_scene.inimigos.limpar_todos(false)
+		"ataque_do_chefe":
+			var ch = current_scene.chefes.chefes_vivos[0]
+			if ch.ataque_atual:
+				ch._terminar_ataque()
+			ch.fase2 = OS.get_environment("FURIA") != ""
+			ch.global_position = current_scene.jogador.global_position + Vector3(0, 0.1, -9)
+			ch._ataque_marcado = p[1]
+			ch._iniciar_ataque(9.0)
+			if not has_meta("cam_chefe"):
+				var cc := Camera3D.new()
+				cc.fov = 60.0
+				current_scene.add_child(cc)
+				cc.global_position = current_scene.jogador.global_position + Vector3(11, 6.5, 9)
+				cc.look_at(current_scene.jogador.global_position + Vector3(0, 1.5, -6), Vector3.UP)
+				cc.current = true
+				set_meta("cam_chefe", cc)
 		"camera":
 			var cam := Camera3D.new()
 			cam.far = 600.0

@@ -27,11 +27,15 @@ var ataque_atual: AtaquesDeChefes.Ataque = null
 ## Pose sobrescrita pelo ataque atual (dicionário de pose do rig).
 var pose_ataque: Dictionary = {}
 var velocidade_ataque := Vector3.ZERO
+## Dobra enquanto o Glubão está murcho (ver AtaquesDeChefes.Furo).
+var mult_dano_recebido := 1.0
 
 var _tempo_estado := 0.0
 var _recarga_ataque := 2.0
 var _recarga_contato := 0.0
 var _ultimo_ataque := ""
+## Ataque que sai antes de qualquer sorteio (o furo do Glubão ao entrar na fase 2).
+var _ataque_marcado := ""
 var _flash := 0.0
 var _ciclo := 0.0
 var _cambaleio := 0.0
@@ -206,6 +210,9 @@ func _iniciar_ataque(distancia: float) -> void:
 			peso *= 0.25
 		pesos[id] = pesos.get(id, 0.0) + peso
 	var escolhido: String = FuncoesAuxiliares.escolher_ponderado(pesos)
+	if _ataque_marcado != "":
+		escolhido = _ataque_marcado
+		_ataque_marcado = ""
 	_ultimo_ataque = escolhido
 	ataque_atual = AtaquesDeChefes.criar(escolhido, self)
 	estado = Estado.ATACANDO
@@ -231,6 +238,7 @@ func _terminar_ataque() -> void:
 func receber_dano(quantidade: float, info: Dictionary) -> float:
 	if estado == Estado.MORRENDO or invulneravel or quantidade <= 0.0:
 		return 0.0
+	quantidade *= mult_dano_recebido
 	vida -= quantidade
 	_flash = 1.0
 	if quantidade > vida_maxima * 0.025:
@@ -270,6 +278,9 @@ func _atualizar_status(delta: float) -> void:
 
 func _entrar_fase2() -> void:
 	fase2 = true
+	if "furo" in dados.ataques_fase2:
+		_ataque_marcado = "furo"
+		_recarga_ataque = minf(_recarga_ataque, 0.4)
 	rig.definir_tinta(Color(0.9, 0.1, 0.05, 0.35))
 	Audio.tocar("chefe_rugido", 2.0, 0.0, 0.85)
 	Eventos.tremer_camera.emit(0.45)
@@ -294,6 +305,16 @@ func _morrer() -> void:
 
 
 func _morrendo(delta: float) -> void:
+	if rig is RigDoGlubao:
+		# Estufa, estoura e fica só o pano em cima do cano da Usina.
+		rig.aplicar({"inflar": Vector3(0.9, 0, 0), "tonto": Vector3(sin(_tempo_estado * 45.0) * 12.0, 0, 0)}, 4.0, delta)
+		rig.definir_flash(0.5 + 0.5 * sin(_tempo_estado * 30.0))
+		if _tempo_estado >= 1.3:
+			Audio.tocar("explosao", 2.0)
+			Eventos.tremer_camera.emit(0.8)
+			CascaDoGlubao.criar(get_parent(), global_position)
+			queue_free()
+		return
 	var t := clampf(_tempo_estado / 2.2, 0.0, 1.0)
 	if rig is ModeloHumanoide:
 		if _tempo_estado <= delta * 1.5:
@@ -336,7 +357,11 @@ func _animar(delta: float) -> void:
 	var s := sin(_ciclo)
 	var andando := clampf(vel / max(velocidade, 0.5), 0.0, 1.0)
 	var pose: Dictionary
-	if dados.modelo == "mae_do_metro":
+	if rig is RigDoGlubao:
+		pose = {"quadril_pos": Vector3(0, absf(s) * 0.09 * andando, 0), "tronco": Vector3(4.0, 0, s * 7.0 * andando),
+			"braco_e": Vector3(0, 0, 20.0 + s * 18.0), "braco_d": Vector3(0, 0, -20.0 + s * 18.0),
+			"pe_e": Vector3(s * 34.0 * andando, 0, 0), "pe_d": Vector3(-s * 34.0 * andando, 0, 0)}
+	elif dados.modelo == "mae_do_metro":
 		pose = {"quadril_pos": Vector3(0, absf(s) * 0.05, 0), "tronco": Vector3(-10 + s * 4.0, 0, 0),
 			"braco_e": Vector3(-60 + s * 20.0, 0, 20), "braco_d": Vector3(-60 - s * 20.0, 0, -20)}
 		for i in 6:

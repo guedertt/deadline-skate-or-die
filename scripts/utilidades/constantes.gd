@@ -57,6 +57,7 @@ const GRUPO_XP := "sistema_de_xp"
 const GRUPO_PONTUACAO := "sistema_de_pontuacao"
 const GRUPO_FASE := "gerenciador_de_fases"
 const GRUPO_PERIGOS := "perigos"
+const GRUPO_ARENA := "arena_do_chefe"
 const GRUPO_MANOBRA_DA_VEZ := "manobra_da_vez"
 
 # --- Classes de manobra -------------------------------------------------------

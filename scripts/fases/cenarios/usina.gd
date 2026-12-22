@@ -1,5 +1,5 @@
 extends ConstrutorDeLugar
-## Fase 4 — Usina Nuclear: a usina da Glub Química, onde se fazia o "ingrediente secreto" do
+## Fase 5 — Usina Nuclear: a usina da Glub Química, onde se fazia o "ingrediente secreto" do
 ## refrigerante. Um mapa vertical, para ir pulando de um lugar para outro:
 ##  - Portão no sul (o skatista começa aqui), com a guarita e os caminhões da Glub.
 ##  - Circuito alto: rampa até a casa de bombas → passarela → três tanques (pule de um para

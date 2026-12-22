@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DadosDoChefe" format=3]
+
+[ext_resource type="Script" path="res://scripts/chefes/dados_do_chefe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"glubao"
+modelo = "glubao"
+nome = "O Glubão"
+titulo = "Chefe do Glub Park"
+eh_mini = false
+vida = 9000.0
+velocidade = 2.9
+dano_contato = 17.0
+dano_ataques = 30.0
+escala = 3.0
+raio_colisao = 1.7
+ataques = PackedStringArray("quicada", "rolo", "jato_de_glub", "encher")
+ataques_fase2 = PackedStringArray("furo")
+intervalo_entre_ataques = 2.1
+invocacao = &"comum"
+xp = 110
+latinhas = 80
+pontos = 10500
+cor_principal = Color(0.36, 0.92, 0.26, 1.0)
+cor_secundaria = Color(0.94, 0.92, 0.8, 1.0)
+cor_detalhe = Color(0.7, 1.0, 0.3, 1.0)
+descricao = "O mascote inflável do parque. Remendado, sorridente e cheio de Glub até a tampa."

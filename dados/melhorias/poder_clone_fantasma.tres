@@ -14,5 +14,5 @@ efeitos = {}
 habilidade = "clone_fantasma"
 icone = "flip_head"
 peso = 0.7
-fases = PackedInt32Array(2, 3, 4)
-fases_destaque = PackedInt32Array(3)
+fases = PackedInt32Array(2, 3, 4, 5)
+fases_destaque = PackedInt32Array(4)

@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1")
 id = &"marco_zero"
-indice = 4
+indice = 5
 nome = "Marco Zero"
-subtitulo = "Fase 5 — O dia seguinte"
+subtitulo = "Fase 6 — O dia seguinte"
 descricao = "O que sobrou da cidade depois que a usina explodiu: prédios caídos viraram rampas, fogo por todo lado e a cratera que virou o último bowl. O Pro Morto espera lá no fundo."
 cena_pista = "res://cenas/pistas/marco_zero.tscn"
 musica = "exploracao"

@@ -122,15 +122,15 @@ def main():
     cena_simples("cenas/inimigos/zumbi.tscn", "Zumbi", "CharacterBody3D", "res://scripts/inimigos/controlador_de_inimigos.gd")
     cena_simples("cenas/inimigos/projetil.tscn", "Projetil", "Node3D", "res://scripts/inimigos/projetil_inimigo.gd")
     cena_simples("cenas/chefes/chefe.tscn", "Chefe", "CharacterBody3D", "res://scripts/chefes/controlador_de_chefes.gd")
-    for arquivo, nome, tipo in [("radio_pirata", "RadioPirata", 0), ("caixa_de_suprimentos", "CaixaDeSuprimentos", 1),
-                                ("muro_de_grafite", "MuroDeGrafite", 2)]:
+    for arquivo, nome, tipo in [("caixa_de_suprimentos", "CaixaDeSuprimentos", 0),
+                                ("muro_de_grafite", "MuroDeGrafite", 1)]:
         cena_simples("cenas/itens/%s.tscn" % arquivo, nome, "Node3D", "res://scripts/fases/interativo.gd",
                      "tipo = %d\n" % tipo)
 
     # --- ambiente, pistas, efeitos ---------------------------------------------------------------
     cena_simples("cenas/ambientes/ambiente.tscn", "Ambiente", "Node3D", "res://scripts/fases/sistema_de_clima.gd")
     for arquivo, nome in [("pista_velha", "PistaVelha"), ("pizzaria", "Pizzaria"),
-                          ("metro", "Metro"), ("usina", "Usina"), ("marco_zero", "MarcoZero")]:
+                          ("metro", "Metro"), ("glub_park", "GlubPark"), ("usina", "Usina"), ("marco_zero", "MarcoZero")]:
         cena_simples("cenas/pistas/%s.tscn" % arquivo, nome, "Node3D", "res://scripts/fases/cenarios/%s.gd" % arquivo)
 
     c = Cena()

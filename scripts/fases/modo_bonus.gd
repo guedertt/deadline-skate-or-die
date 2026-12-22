@@ -110,12 +110,9 @@ func _espalhar_latinhas() -> void:
 		var t := trilho as Trilho
 		if t == null or not t.is_inside_tree():
 			continue
-		var a := t.global_transform * t.ponto_a
-		var b := t.global_transform * t.ponto_b
-		var comprimento := a.distance_to(b)
-		var quantidade := maxi(int(comprimento / ESPACO_LATINHAS), 1)
+		var quantidade := maxi(int(t.comprimento() / ESPACO_LATINHAS), 1)
 		for i in quantidade:
-			var p := a.lerp(b, (float(i) + 0.5) / quantidade)
+			var p := t.ponto_em((float(i) + 0.5) / quantidade)
 			gerente.recompensas.soltar("latinha", p + Vector3(0, 0.15, 0), 1.0, true)
 			total += 1
 	total_de_latinhas = total

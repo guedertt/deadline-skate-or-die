@@ -15,6 +15,9 @@ var _quadro := 0
 var _acumulado := 0.0
 var _clipe_andar: StringName = &"zumbi_andar"
 var _variacao_ritmo := 1.0
+## Pé de pato: anda gingando e batendo a nadadeira.
+var _pato := false
+var _ginga := 0.0
 
 
 func reiniciar(dono: Inimigo) -> void:
@@ -27,6 +30,9 @@ func reiniciar(dono: Inimigo) -> void:
 	_variacao_ritmo = randf_range(0.85, 1.15)
 	_clipe_andar = AparenciaDeZumbis.clipe_andar(inimigo.dados)
 	var modelo := inimigo.rig
+	_pato = modelo != null and "pe_de_pato" in modelo.aparencia.get("acessorios", [])
+	if _pato:
+		_clipe_andar = &"andar"
 	if modelo:
 		modelo.position = Vector3.ZERO
 		modelo.rotation = Vector3(0, inimigo.rumo, 0)
@@ -103,6 +109,10 @@ func _process(delta: float) -> void:
 	modelo.rotation.y = lerp_angle(modelo.rotation.y, inimigo.rumo, 1.0 - exp(-12.0 * passo))
 	var d := inimigo.dados
 	var velocidade := FuncoesAuxiliares.achatar(inimigo.velocity).length()
+	if _pato:
+		_ginga += passo * (2.0 + velocidade * 3.0)
+		modelo.rotation.z = sin(_ginga) * 0.17
+		modelo.position.y = absf(cos(_ginga)) * 0.07
 	_golpe = maxf(_golpe - passo * 1.4, 0.0)
 	_tranco = maxf(_tranco - passo * 3.5, 0.0)
 	# Locomoção (só quando não está golpeando ou reagindo).

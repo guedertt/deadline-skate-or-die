@@ -1,5 +1,5 @@
 extends ConstrutorDeLugar
-## Fase 5 — Marco Zero: o dia seguinte. A usina explodiu e o centro da cidade virou isto:
+## Fase 6 — Marco Zero: o dia seguinte. A usina explodiu e o centro da cidade virou isto:
 ##  - No meio, a CRATERA: um bowl redondo gigante (6 m de fundo) onde o Pro Morto espera; a
 ##    borda é um anel de entulho com passagens nas avenidas.
 ##  - Quatro avenidas rachadas chegam à cratera (o skatista vem pela do sul).

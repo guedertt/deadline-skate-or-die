@@ -77,8 +77,14 @@ func _montar() -> void:
 			for id in ["comum", "comum", "comum", "corredor", "tanque", "explosivo", "cuspidor", "mutante"]:
 				var dados: DadosDoInimigo = load("res://dados/inimigos/%s.tres" % id)
 				lista.append(AparenciaDeZumbis.gerar(dados, lista.size() == 2, lista.size()))
+		"parque":
+			AparenciaDeZumbis.lugar = "glub_park"
+			for f: Dictionary in AparenciaDeZumbis.FIGURINOS_DO_LUGAR["glub_park"]:
+				var a := AparenciaDeZumbis.gerar(load("res://dados/inimigos/comum.tres"), false, 0).duplicate(true)
+				a.merge(f, true)
+				lista.append(a)
 		"chefes":
-			for id in ["zelador", "rei_do_transito", "a_prensa", "pro_morto", "acougueiro", "inchado", "brutamontes", "vulto"]:
+			for id in ["zelador", "rei_do_transito", "a_prensa", "pro_morto", "acougueiro", "inchado", "brutamontes", "vulto", "salva_vidas"]:
 				var dados: DadosDoChefe = load("res://dados/chefes/%s.tres" % id)
 				lista.append(ConstrutorDeChefes.aparencia(dados))
 	var n := lista.size()

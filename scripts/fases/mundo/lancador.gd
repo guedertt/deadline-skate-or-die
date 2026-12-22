@@ -7,11 +7,15 @@ extends PontoDoMundo
 ##  - CARRO_CAPOTADO: carro de cabeça para baixo servindo de rampa; lança para a frente.
 ##  - FORNO: forno de pizza gigante (pizzaria); de tempos em tempos solta uma labareda pela boca
 ##    e quem estiver na pá na frente dele sobe junto (como o bueiro, mas com fogo).
+##  - COGUMELO: cogumelo de borracha do parquinho (Glub Park); trampolim macio, quica sempre.
+##  - RALO: ralo de piscina entupido de Glub; o jato sobe a cada poucos segundos, como o bueiro.
 
-enum Tipo { COLCHAO, BUEIRO, CARRO_CAPOTADO, FORNO }
+enum Tipo { COLCHAO, BUEIRO, CARRO_CAPOTADO, FORNO, COGUMELO, RALO }
 
-const IMPULSO := {Tipo.COLCHAO: 13.0, Tipo.BUEIRO: 14.5, Tipo.CARRO_CAPOTADO: 10.0, Tipo.FORNO: 15.5}
-const RAIO := {Tipo.COLCHAO: 1.15, Tipo.BUEIRO: 0.9, Tipo.CARRO_CAPOTADO: 1.1, Tipo.FORNO: 1.3}
+const IMPULSO := {Tipo.COLCHAO: 13.0, Tipo.BUEIRO: 14.5, Tipo.CARRO_CAPOTADO: 10.0, Tipo.FORNO: 15.5,
+	Tipo.COGUMELO: 13.5, Tipo.RALO: 15.0}
+const RAIO := {Tipo.COLCHAO: 1.15, Tipo.BUEIRO: 0.9, Tipo.CARRO_CAPOTADO: 1.1, Tipo.FORNO: 1.3,
+	Tipo.COGUMELO: 1.6, Tipo.RALO: 1.0}
 const CICLO_BUEIRO := 4.2
 const JATO_BUEIRO := 1.3
 
@@ -39,10 +43,15 @@ func _ready() -> void:
 			_montar_carro()
 		Tipo.FORNO:
 			_montar_forno()
+		Tipo.COGUMELO:
+			_montar_cogumelo()
+		Tipo.RALO:
+			_montar_bueiro()
+			_vapor.color = Color(0.5, 1.0, 0.3, 0.75)
 
 
 func _ciclico() -> bool:
-	return tipo == Tipo.BUEIRO or tipo == Tipo.FORNO
+	return tipo in [Tipo.BUEIRO, Tipo.FORNO, Tipo.RALO]
 
 
 func cor_no_mapa() -> Color:
@@ -60,6 +69,18 @@ func _montar_colchao() -> void:
 	m.caixa(Vector3(0.35, 0.59, 0.25), Vector3(0.5, 0.012, 0.4), Color(0.62, 0.5, 0.25))
 	m.caixa(Vector3(-0.5, 0.59, -0.3), Vector3(0.3, 0.012, 0.25), Color(0.55, 0.45, 0.3))
 	m.cilindro(Vector3(-0.2, 0.58, 0.1), 0.05, 0.18, 5, Color(0.6, 0.6, 0.62))
+	_visual.add_child(instancia_de(m))
+
+
+func _montar_cogumelo() -> void:
+	var m := MalhaLowPoly.new()
+	var cor: Color = [Color(0.92, 0.45, 0.36), Color(0.95, 0.75, 0.28), Color(0.4, 0.7, 0.78)][absi(hash(global_position.round())) % 3]
+	m.cilindro(Vector3.ZERO, 0.5, 0.5, 8, Color(0.94, 0.9, 0.78), Vector3.ZERO, 0.4)
+	m.cilindro(Vector3(0, 0.42, 0), 1.6, 0.2, 10, cor.darkened(0.15), Vector3.ZERO, 1.5)
+	m.cilindro(Vector3(0, 0.62, 0), 1.5, 0.22, 10, cor, Vector3.ZERO, 0.9)
+	for i in 6:
+		var a := TAU * i / 6.0
+		m.cilindro(Vector3(cos(a) * 1.05, 0.71, sin(a) * 1.05), 0.2, 0.06, 6, Color(0.95, 0.93, 0.86))
 	_visual.add_child(instancia_de(m))
 
 
@@ -202,7 +223,7 @@ func _atualizar_bueiro(delta: float) -> void:
 		_vapor.initial_velocity_min = 7.0 if ativo else 1.0
 		_vapor.initial_velocity_max = 10.0 if ativo else 2.0
 		if ativo and distancia_ao_jogador() < 30.0:
-			Audio.tocar("cuspe" if tipo == Tipo.BUEIRO else "explosao", -10.0, 0.1, 0.5 if tipo == Tipo.BUEIRO else 1.6)
+			Audio.tocar("cuspe" if tipo != Tipo.FORNO else "explosao", -10.0, 0.1, 0.5 if tipo != Tipo.FORNO else 1.6)
 	if _tampa == null:
 		return
 	# Antes do jato a tampa treme; durante, flutua girando.
@@ -228,14 +249,14 @@ func lancar(j: Jogador) -> void:
 		j.skate._decolar()
 	j.global_position.y += 0.15
 	j.velocity = horizontal + Vector3.UP * impulso
-	Audio.tocar("ollie", -2.0, 0.1, 0.7 if tipo == Tipo.COLCHAO else 1.0)
+	Audio.tocar("ollie", -2.0, 0.1, 0.7 if tipo in [Tipo.COLCHAO, Tipo.COGUMELO] else 1.0)
 	EfeitosVisuais.poeira(global_position + Vector3(0, 0.3, 0), 8)
-	if tipo == Tipo.COLCHAO:
+	if tipo in [Tipo.COLCHAO, Tipo.COGUMELO]:
 		_visual.scale = Vector3(1.15, 0.5, 1.15)
 		var t := create_tween()
 		t.tween_property(_visual, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 		EfeitosVisuais.texto_flutuante(global_position + Vector3(0, 1.8, 0), "BOING!", COR_LANCADOR, 26)
-	elif tipo == Tipo.BUEIRO:
+	elif tipo in [Tipo.BUEIRO, Tipo.RALO]:
 		EfeitosVisuais.texto_flutuante(global_position + Vector3(0, 2.2, 0), "FSSSH!", Color(0.9, 0.9, 1.0), 26)
 	elif tipo == Tipo.FORNO:
 		EfeitosVisuais.texto_flutuante(global_position + Vector3(0, 2.4, 0), "FUUUM!", Color(1.0, 0.55, 0.15), 28)

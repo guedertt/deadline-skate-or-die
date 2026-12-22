@@ -4,8 +4,8 @@ Roguelite 3D de sobrevivência zumbi em que **as manobras de skate são a sua ar
 você desce do shape, **a briga é na mão**. Você rema, pula, gira o shape, desliza em corrimãos e
 encadeia combos: cada manobra concluída solta uma **onda de impacto** que fere os zumbis em volta.
 A pé, você luta com golpes e sequências no estilo jogo de luta. A história segue uma latinha de
-**Glub Cola** pelo caminho do Bode: a pista velha do bairro, uma pizzaria 24h, o metrô, a usina
-nuclear e, no fim, o que sobrou da cidade.
+**Glub Cola** pelo caminho do Bode: a pista velha do bairro, uma pizzaria 24h, o metrô, um
+parque aquático, a usina nuclear e, no fim, o que sobrou da cidade.
 
 - **Engine:** Godot 4.8 (GDScript, renderizador Forward+, física Jolt)
 - **Plataforma alvo:** Windows (roda também em Linux/macOS pelo editor)
@@ -67,9 +67,9 @@ O código de saída é `0` quando tudo passa. Resultado mais recente:
 | **A pé** | Luta estilo jogo de luta: 14 golpes (três exclusivos; soco, chute, gancho, voadora, rasteira, golpe com o shape...) com sequências e encadeamentos. Começa só com o **Soco**. |
 | **Conquistas** | 38 conquistas permanentes liberam manobras, golpes, personagens, shapes e latinhas. |
 | **Skatistas** | 5 personagens com atributos, porte e animações próprios: **Bode**, **Rata**, **Tijolo**, **Corre** e **Marrom**, cada um com **passiva**, **movimento exclusivo**, **poder exclusivo** e conquistas que liberam shapes próprios. Os bloqueados aparecem como silhueta de xerox e são liberados por conquista ou comprados com latinhas. |
-| **Lugares** | **Pista Velha** (bairro de 200 × 200 m com skatepark, bowl, half-pipe e telhados), **Pizzaria 24h** (fornos que lançam, balcão de inox, estoque com telhado andável), **Metrô Linha Final** (vala com trem que não para, escadas rolantes, terceiro trilho), **Usina Nuclear** (passarelas, tanques, torre de resfriamento que é um bowl) e **Marco Zero** (a cidade destruída, com a cratera como arena final). Cada um com zumbis vestidos do lugar e brinquedos diferentes: colchões e bueiros que lançam, fios de grind, vitrines e postes que quebram, cofres, esconderijos, sobreviventes e o Sucateiro. Cruzou a linha vermelha da avenida? A **viatura** avisa e, depois de 5 s, atropela. |
+| **Lugares** | **Pista Velha** (bairro de 200 × 200 m com skatepark, bowl, half-pipe e telhados), **Pizzaria 24h** (fornos que lançam, balcão de inox, estoque com telhado andável), **Metrô Linha Final** (vala com trem que não para, escadas rolantes, terceiro trilho), **Glub Park** (piscinas secas, tobogãs grindáveis e uma onda verde que dá para surfar), **Usina Nuclear** (passarelas, tanques, torre de resfriamento que é um bowl) e **Marco Zero** (a cidade destruída, com a cratera como arena final). Cada um com zumbis vestidos do lugar e brinquedos diferentes: colchões e bueiros que lançam, fios de grind, vitrines e postes que quebram, cofres, esconderijos, sobreviventes e o Sucateiro. Cruzou a linha vermelha da avenida? A **viatura** avisa e, depois de 5 s, atropela. |
 | **Zumbis** | 6 tipos com várias aparências cada (civis, presidiário-bomba, tropa de choque...) + **Elite**. Parte deles vaga espalhada pelo bairro e só persegue quando percebe você. |
-| **Chefes** | 4 minichefes e 5 chefes com ataques telegrafados e segunda fase. |
+| **Chefes** | 5 minichefes e 6 chefes com ataques telegrafados e segunda fase. |
 | **Progressão** | Latinhas para a **Oficina** (melhorias permanentes) e a **Garagem** (shape, trucks, rodas e rolamentos com atributos reais, vistos de todos os ângulos). |
 | **Visual das melhorias** | Cada melhoria aparece no personagem ou no skate: capacete, joelheiras, asinhas, corrente, serra no nariz do shape, rodas elétricas, fogo na rabeta... |
 
@@ -105,7 +105,7 @@ bode/
 │   ├── progressao/          XP, níveis, melhorias, conquistas, pontuação, recompensas
 │   ├── skate/               garagem, componentes, atributos, vitrine 3D
 │   ├── fases/               gerenciador da fase, bairro, viatura, ondas, dificuldade, clima, tutorial
-│   │   └── cenarios/        o cenário de cada uma das 5 fases e das pistas bônus
+│   │   └── cenarios/        o cenário de cada uma das 6 fases e das pistas bônus
 │   ├── cutscenes/           catálogo e cena das cutscenes (roteiros com bonecos e quadros de zine)
 │   ├── interfaces/          HUD, menus e telas (estilo pixação)
 │   ├── sistemas/            autoloads (eventos, áudio, cenas, salvamento, configurações, corrida)

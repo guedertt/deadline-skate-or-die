@@ -6,27 +6,31 @@ extends ConstrutorDeLugar
 ##   grind     — "Corrimão Sem Fim" / "Trilho Energizado": corrimãos em série com vãos, pirâmide
 ##               com escadas, bordas no muro e fios altos com colchão (o ModoBonus põe latinhas
 ##               em cima de tudo que dá grind);
+##               No Glub Park é o "Tobogã Sem Fim": duas espirais e uma calha dando a volta na pista;
 ##   manobras  — "Show de Manobras": o skatepark inteiro, com palco e plateia (morta-viva);
 ##   revanche  — arena redonda pintada no asfalto, quarter pipes nos cantos e barris pegando fogo.
 
 var _regra := "grind"
-var _fase_base := 0
+var _fase_base := ""
 
 
 func _construir() -> void:
 	var id := Corrida.bonus_atual
 	var dados := MapaDaCorrida.no(id)
 	_regra = String(dados.get("regra", "grind"))
-	_fase_base = int(dados.get("fase", 0))
+	_fase_base = String(dados.get("fase", ""))
 	paleta["nome"] = MapaDaCorrida.nome(id).to_upper() if not dados.is_empty() else "BÔNUS"
 	match _fase_base:
-		1:
+		"pizzaria":
 			paleta.merge({"concreto": Color(0.72, 0.66, 0.58), "muro": Color(0.62, 0.3, 0.22), "fundo": Color(0.22, 0.16, 0.24),
 				"luz": Color(1.0, 0.72, 0.42), "destaques": [Color(1.0, 0.25, 0.2), Color(1.0, 0.85, 0.2), VERDE_GLUB]}, true)
-		2:
+		"metro":
 			paleta.merge({"concreto": Color(0.62, 0.66, 0.72), "muro": Color(0.5, 0.52, 0.58), "fundo": Color(0.12, 0.12, 0.2),
 				"luz": Color(0.85, 0.92, 1.0), "janelas": 0.3, "destaques": [Color(1.0, 0.85, 0.15), Color(0.25, 0.6, 1.0), Color(0.95, 0.25, 0.2)]}, true)
-		3:
+		"glub_park":
+			paleta.merge({"concreto": Color(0.74, 0.8, 0.78), "muro": Color(0.42, 0.66, 0.7), "fundo": Color(0.12, 0.2, 0.22),
+				"luz": Color(0.75, 1.0, 0.8), "janelas": 0.1, "destaques": [Color(0.96, 0.76, 0.3), Color(0.94, 0.5, 0.4), VERDE_GLUB]}, true)
+		"usina":
 			paleta.merge({"concreto": Color(0.66, 0.66, 0.62), "muro": Color(0.55, 0.57, 0.54), "fundo": Color(0.1, 0.14, 0.1),
 				"luz": Color(0.85, 1.0, 0.7), "janelas": 0.05, "destaques": [Color(0.95, 0.78, 0.12), VERDE_GLUB, Color(1.0, 0.5, 0.15)]}, true)
 	malha.tamanho_bloco = 40.0
@@ -36,7 +40,10 @@ func _construir() -> void:
 		"revanche":
 			_montar_revanche()
 		_:
-			_montar_grind()
+			if _fase_base == "glub_park":
+				_montar_toboga()
+			else:
+				_montar_grind()
 
 
 # --- Comum --------------------------------------------------------------------------------------
@@ -81,7 +88,7 @@ func _montar_grind() -> void:
 	var c := _cor("concreto")
 	chao(Rect2(-meia, -meia, meia * 2.0, meia * 2.0), 0.0, c, c.darkened(0.08), 4.0, 1.0, true, MAT_CONCRETO)
 	_cercar(meia)
-	var eletrico := _fase_base == 2
+	var eletrico := _fase_base == "metro"
 	# Corrimãos em série, com vãos para pular de um para o outro.
 	for x: float in [-22.0, -8.0, 8.0, 22.0]:
 		var z := -24.0
@@ -126,6 +133,46 @@ func _montar_grind() -> void:
 	_adornos_do_lugar(meia)
 	barril(Vector3(-28, 0, 26), Color(0.5, 0.18, 0.1), true)
 	barril(Vector3(28, 0, -26), Color(0.5, 0.18, 0.1), true)
+
+
+# --- Tobogã Sem Fim (Glub Park) ---------------------------------------------------------------------
+## Um deque no meio, duas espirais que descem dele e a calha comprida que dá a volta na pista inteira.
+func _montar_toboga() -> void:
+	var meia := 34.0
+	var c := _cor("concreto")
+	chao(Rect2(-meia, -meia, meia * 2.0, meia * 2.0), 0.0, c, c.darkened(0.08), 4.0, 1.0, true, MAT_AZULEJO)
+	_cercar(meia)
+	var alto := 4.2
+	plataforma(Vector3(0, 0, -4), Vector3(9, alto, 7), Color(0.5, 0.72, 0.76), 0.0, MAT_AZULEJO)
+	rampa_entre(Vector3(0, 0, 13), Vector3(0, alto, -0.5), 4.0, _destaque(), MAT_CONCRETO)
+	rampa_entre(Vector3(0, 0, -21), Vector3(0, alto, -7.5), 4.0, _destaque(), MAT_CONCRETO)
+	var verde := Color(0.36, 0.82, 0.28)
+	var creme := Color(0.92, 0.89, 0.79)
+	for lado: float in [-1.0, 1.0]:
+		var caminho := PackedVector2Array([Vector2(lado * 4.6, -4), Vector2(lado * 8.0, -4)])
+		# Duas voltas que vão fechando.
+		for i in 17:
+			var a := -PI * 0.5 + TAU * i / 8.0
+			var raio := lerpf(8.0, 4.6, i / 16.0)
+			caminho.append(Vector2(lado * (15.5 + cos(a) * raio), 3.0 + sin(a) * raio))
+		toboga(descida_suave(caminho, alto + 0.05, 0.25), 2.2, verde if lado < 0.0 else Color(0.92, 0.5, 0.4), creme, "Espiral", 1.0)
+	# A volta inteira: começa no deque do canto e só acaba do lado dele.
+	var b := meia - 4.0
+	plataforma(Vector3(-b, 0, b - 3.0), Vector3(4, 2.6, 4), Color(0.93, 0.74, 0.32), 0.0, MAT_AZULEJO)
+	rampa_entre(Vector3(-b + 12.0, 0, b - 3.0), Vector3(-b + 2.0, 2.6, b - 3.0), 3.4, _destaque(), MAT_CONCRETO)
+	toboga(descida_suave(PackedVector2Array([Vector2(-b, b - 5.2), Vector2(-b, 10), Vector2(-b, -10), Vector2(-b, -b + 8), Vector2(-b + 8, -b), Vector2(-10, -b), Vector2(10, -b),
+		Vector2(b - 8, -b), Vector2(b, -b + 8), Vector2(b, -10), Vector2(b, 10), Vector2(b, b - 10)]), 2.65, 0.3), 2.4, Color(0.93, 0.74, 0.32), verde, "Tobogã Sem Fim", 1.0)
+	for x: float in [-22.0, 22.0]:
+		corrimao(Vector3(x, 0, -24), Vector3(x, 0, -12), 0.55)
+		corrimao(Vector3(x, 0, 17), Vector3(x, 0, 25), 0.65)
+	ledge(Vector3(-8, 0, 21), Vector3(8, 0, 21), 0.45, 0.8, _destaque())
+	for x: float in [-8.0, 8.0]:
+		corrimao(Vector3(x, 0, -26), Vector3(x, 0, -13), 0.55)
+	for p: Vector3 in [Vector3(-6, 0, 14), Vector3(6, 0, 14), Vector3(0, 0, -25)]:
+		var cogumelo := Lancador.new()
+		cogumelo.tipo = Lancador.Tipo.COGUMELO
+		ponto_do_mundo(cogumelo, p)
+	_adornos_do_lugar(meia)
 
 
 # --- Show de manobras -----------------------------------------------------------------------------
@@ -182,16 +229,19 @@ func _montar_revanche() -> void:
 func _adornos_do_lugar(meia: float) -> void:
 	var junto := meia - 1.6
 	match _fase_base:
-		1:
+		"pizzaria":
 			for i in 4:
 				moto(Vector3(-junto + 2.0 + i * 1.8, 0, junto), 180.0 + i * 6.0, Color(0.82, 0.16, 0.12) if i % 2 == 0 else Color(0.95, 0.75, 0.15))
 			engradados(Vector3(junto - 1.0, 0, junto - 1.0), 0.0, 3, 3)
 			engradados(Vector3(-junto + 1.0, 0, -junto + 1.5), 90.0, 2, 3)
 			neon(Vector3(0, 3.0, -meia + 0.35), 0.0, "PIZZA 24H", Color(1.0, 0.4, 0.25), 0.014)
-		2:
+		"metro":
 			for x: float in [-meia * 0.5, meia * 0.5]:
 				placa(Vector3(x, 2.2, meia - 0.3), 180.0, MARCA + " — A SEDE NÃO ESPERA", Color(0.08, 0.3, 0.1), VERDE_GLUB, 7.0, true, 0.9)
-		3:
+		"glub_park":
+			neon(Vector3(0, 3.0, -meia + 0.35), 0.0, "TOBOGÃ SEM FIM", VERDE_GLUB, 0.014)
+			placa(Vector3(0, 2.4, meia - 0.3), 180.0, "PROIBIDO DESCER EM PÉ", Color(0.92, 0.89, 0.79), Color(0.7, 0.16, 0.12), 7.0, false, 0.9)
+		"usina":
 			for p: Vector3 in [Vector3(-junto, 0, junto), Vector3(junto, 0, -junto), Vector3(junto, 0, junto)]:
 				for k in 3:
 					barril(p + Vector3((k - 1) * 0.9, 0, 0), Color(0.3, 0.6, 0.2), false)

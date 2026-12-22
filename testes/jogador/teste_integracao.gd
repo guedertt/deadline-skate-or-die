@@ -15,7 +15,8 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_grind_e_queda", "_distribuicao_de_zumbis", "_visual_das_melhorias", "_queda_no_sufoco", "_morte_e_fim_de_jogo",
 	"_rolamento_e_interacao", "_todas_as_fases_carregam", "_mapa_da_corrida", "_bonus_grind", "_bonus_manobras", "_bonus_revanche", "_menus_da_partida",
 	"_menus_fora_da_partida", "_guia_de_comandos", "_hud_cheio", "_derrapada", "_corrimao", "_chefes_desviaveis",
-	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_cutscenes_e_primeira_vez"]
+	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_cutscenes_e_primeira_vez",
+	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga"]
 
 
 func executar(no_executor: Node, cenarios: Array = CENARIOS + ["_desempenho_com_horda"]) -> void:
@@ -989,8 +990,8 @@ func _ensaiar_ataques(fase2: bool, cargas: int) -> void:
 	var ensaio := EnsaioDeChefe.new(pista)
 	for ataque: String in AtaquesDeChefes.NOMES:
 		var r: Dictionary = await ensaio.procurar(ataque, fase2, cargas)
-		if ataque == "invocar":
-			verificar(not r["acerta"], "Invocar não fere direto")
+		if ataque in ["invocar", "apito"]:
+			verificar(not r["acerta"], "%s não fere direto" % ataque)
 			continue
 		verificar(r["acerta"], "%s deveria acertar quem fica parado no pior ponto" % ataque)
 		verificar(not (r["saida"] as Array).is_empty(), "%s: nenhuma derrapada tira o skatista ileso (%d tentativas)" % [ataque, r["tentativas"]])
@@ -1292,12 +1293,20 @@ func _patrulha_policial() -> void:
 
 func _desempenho_com_horda() -> void:
 	_teste_atual = "integracao_desempenho"
-	var jogo := _novo_jogo(4)
+	await _medir_horda("glub_park")
+	await _medir_horda("marco_zero")
+
+
+func _medir_horda(lugar: String) -> void:
+	var jogo := _novo_jogo(BancoDeDados.indice_da_fase(lugar))
 	await _esperar(1.5)
 	if jogo.jogador == null:
 		jogo.queue_free()
 		return
 	jogo.ondas.ativo = false
+	# No parque o skatista nasce junto do muro: parte da horda surgiria do lado de fora e cairia no vazio.
+	if lugar == "glub_park":
+		jogo.jogador.global_position = jogo.pista.ponto_arena + Vector3(0, 0.2, 0)
 	# Sem explosivos aqui: as explosões em cadeia matariam a horda no meio da medição.
 	var tipos := ["comum", "corredor", "tanque", "cuspidor", "mutante"]
 	var quantidade := mini(jogo.inimigos.limite, 120)
@@ -1322,6 +1331,7 @@ func _desempenho_com_horda() -> void:
 	var media_fisica := soma_fisica / maxf(quadros, 1) * 1000.0
 	var media_processo := soma_processo / maxf(quadros, 1) * 1000.0
 	tempos_medidos = {"zumbis": jogo.inimigos.quantidade_viva(), "fisica_ms": media_fisica, "processo_ms": media_processo}
+	print("    %s: %d zumbis, física %.2f ms, processo %.2f ms" % [lugar, jogo.inimigos.quantidade_viva(), media_fisica, media_processo])
 	verificar(jogo.inimigos.quantidade_viva() >= quantidade * 0.8, "A horda deve continuar viva durante a medição")
 	verificar(media_fisica < 12.0, "Física + IA da horda acima de 12 ms por quadro (%.2f ms)" % media_fisica)
 	jogo.queue_free()
@@ -1885,3 +1895,243 @@ func _cutscenes_e_primeira_vez() -> void:
 	Cenas._depois_da_cutscene = Callable()
 	Salvamento.dados = Salvamento._dados_padrao()
 	Salvamento.dados["tutorial_concluido"] = true
+
+
+## Fecha as telas de "subiu de nível" abertas (elas pausam o jogo).
+func _fechar_escolhas(jogo: GerenciadorDeFases) -> void:
+	while jogo.tela_melhorias.visible:
+		jogo.tela_melhorias._escolher(0)
+		await _esperar(0.4)
+
+
+# --- Glub Park --------------------------------------------------------------------------------------
+func _jogo_no_parque() -> GerenciadorDeFases:
+	return _novo_jogo(BancoDeDados.indice_da_fase("glub_park"))
+
+
+## Onda verde (aviso, tranco, dano nos zumbis, surfe, banco a salvo) e caminho dos zumbis até o
+## fundo das piscinas, o rio e o alto da torre.
+func _parque_onda_e_navegacao() -> void:
+	_teste_atual = "parque_onda"
+	var jogo := _jogo_no_parque()
+	await _esperar(1.5)
+	jogo.ondas.ativo = false
+	var j := jogo.jogador
+	j.atributos.regeneracao = 0.0
+	# Os abates da onda dariam nível, e a tela de escolha pausa o jogo no meio da medição.
+	jogo.recompensas.process_mode = Node.PROCESS_MODE_DISABLED
+	for destino: Array in [["piscina redonda", Vector3(-68, -2.8, -18)], ["piscina do rim", Vector3(-58, -2.2, 14)], ["piscina de raia", Vector3(-60, -1.8, -48)],
+			["piscina em gota", Vector3(-64, -2.0, 44)], ["rio", Vector3(0, -1.1, 36.5)], ["piscina de ondas", Vector3(0, -1.6, -55)], ["torre", Vector3(61, 10.4, -47)], ["telhado", Vector3(61, 10.4, -38)]]:
+		var alvo: Vector3 = destino[1]
+		var caminho := jogo.inimigos.calcular_caminho(Vector3(0, 0, 10), alvo)
+		var chegou := caminho[caminho.size() - 1] if caminho.size() > 0 else Vector3.INF
+		verificar(chegou.distance_to(alvo) < 2.2, "Zumbi chega: %s (parou em %s)" % [destino[0], chegou])
+	var onda := jogo.find_child("OndaVerde", true, false) as OndaVerde
+	verificar(onda != null, "O parque tem a onda verde")
+	if onda == null:
+		jogo.queue_free()
+		return
+	verificar(OndaVerde.INTERVALO == Vector2(40, 55) and is_equal_approx(OndaVerde.AVISO, 3.5), "Onda a cada 40 a 55 s, com 3,5 s de aviso")
+	# No chão: leva dano e é empurrado para o sul; o zumbi também.
+	j.global_position = Vector3(6, 0.1, -30)
+	j.velocity = Vector3.ZERO
+	var vida := j.vida
+	var z := jogo.inimigos.gerar(BancoDeDados.inimigo(&"tanque"), Vector3(-14, 0.1, -32), false, 1.0, 0.0)
+	var vida_z := z.vida
+	onda.agendar(3.4)
+	await _esperar(0.3)
+	verificar(onda.em_aviso() and not onda.passando, "Primeiro o aviso, depois a onda")
+	verificar_igual(j.vida, vida, "O aviso não machuca")
+	var espera := 0.0
+	while j.vida >= vida and espera < 9.0:
+		await _esperar(0.1)
+		espera += 0.1
+	verificar(j.vida < vida and vida - j.vida < 15.0, "A onda causa dano leve (%.1f)" % (vida - j.vida))
+	await _esperar(0.4)
+	verificar(j.global_position.z > -29.0, "A onda empurra o skatista (z = %.1f)" % j.global_position.z)
+	await _esperar(0.6)
+	verificar(not z.esta_vivo() or z.vida < vida_z, "A onda fere o zumbi")
+	while onda.passando:
+		await _esperar(0.2)
+	verificar(onda._espera >= 39.0, "Depois dela, uma folga de 40 a 55 s")
+	# Num lugar alto: não acontece nada.
+	await _esperar(1.0)
+	jogo.inimigos.limpar_todos(false)
+	j.global_position = Vector3(0, 1.5, -13)
+	j.velocity = Vector3.ZERO
+	vida = j.vida
+	onda.agendar(0.1)
+	await _esperar(1.0)
+	while onda.passando:
+		await _esperar(0.2)
+	verificar_igual(j.vida, vida, "Em cima do palco a onda não pega")
+	# No ar na hora certa: surfa.
+	await _fechar_escolhas(jogo)
+	j.global_position = Vector3(4, 0.1, -28)
+	j.velocity = Vector3.ZERO
+	vida = j.vida
+	var pontos := Corrida.pontuacao
+	onda.agendar(0.05)
+	espera = 0.0
+	while espera < 6.0 and not (onda.passando and onda.position.z + onda.z > j.global_position.z - 3.6):
+		await raiz.get_tree().physics_frame
+		espera += 1.0 / 60.0
+	await _apertar("pular", 0.08)
+	espera = 0.0
+	while not onda.surfando and espera < 1.2:
+		await raiz.get_tree().physics_frame
+		espera += 1.0 / 60.0
+	verificar(onda.surfando, "Ollie na hora certa surfa a onda")
+	await _esperar(0.6)
+	verificar(j.vida >= vida, "Quem surfa não se machuca")
+	verificar(FuncoesAuxiliares.achatar(j.velocity).length() > 11.0, "Surfar dá velocidade")
+	while onda.passando:
+		await _esperar(0.2)
+	await _esperar(1.5)
+	verificar(Corrida.pontuacao > pontos, "Surfar rende pontos")
+	raiz.get_tree().paused = false
+	jogo.queue_free()
+	await _esperar(0.3)
+
+
+## Desce a Goela de verdade no grind (o equilíbrio fica travado no meio) e confere que o feito entra no
+## resultado; depois confere que ele abre a saída secreta.
+func _parque_goela() -> void:
+	_teste_atual = "parque_goela"
+	var jogo := _jogo_no_parque()
+	await _esperar(1.5)
+	jogo.ondas.ativo = false
+	jogo.inimigos.limpar_todos(false)
+	for no in raiz.get_tree().get_nodes_in_group(Constantes.GRUPO_PERIGOS):
+		no.queue_free()
+	var goela := jogo.find_child("GoelaDoGlubao", true, false) as GoelaDoGlubao
+	var borda := goela.trilhos[0]
+	verificar(borda.comprimento() > 100.0, "É a linha de grind mais longa (%.0f m)" % borda.comprimento())
+	for t in raiz.get_tree().get_nodes_in_group(Constantes.GRUPO_TRILHOS):
+		verificar(t == borda or (t as Trilho).comprimento() < borda.comprimento(), "Nenhum trilho passa da Goela")
+	var j := jogo.jogador
+	j.global_position = borda.ponto_em(0.01) + Vector3(0, 0.1, 0)
+	j.velocity = borda.direcao_em(0.01) * 9.0
+	j.rumo = FuncoesAuxiliares.rumo_da_direcao(borda.direcao_em(0.01))
+	j.skate._decolar()
+	await raiz.get_tree().physics_frame
+	verificar(j.skate.iniciar_grind(BancoDeDados.manobra(&"fifty_fifty"), borda), "Encaixa na borda da Goela")
+	var espera := 0.0
+	var pior := 0.0
+	while not goela.completa and espera < 30.0:
+		j.corrimao.equilibrio._proxima = 99.0
+		j.corrimao._proximo_zumbi = 99.0
+		jogo.inimigos.limpar_todos(false)
+		if jogo.tela_melhorias.visible:
+			jogo.tela_melhorias._escolher(0)
+		await raiz.get_tree().physics_frame
+		espera += 1.0 / 60.0
+		if j.skate.estado == ControladorDoSkate.EstadoSkate.GRIND:
+			pior = maxf(pior, borda.ponto_em(j.skate._parametro_grind).distance_to(j.global_position))
+	verificar(goela.completa, "Descer inteira no grind completa a Goela (parou em %.2f)" % j.skate._parametro_grind)
+	verificar(pior < 1.2, "O skatista acompanha a curva (afastou %.2f m)" % pior)
+	verificar(jogo.feitos.has("goela_completa"), "O feito fica guardado na fase")
+	jogo._concluir(300.0, true)
+	verificar(jogo._resultado.get("goela_completa", false), "O feito entra no resultado da fase")
+	verificar(bool(jogo._resultado["secreta"]), "Goela inteira abre a saída secreta")
+	raiz.get_tree().paused = false
+	jogo.queue_free()
+	await _esperar(0.3)
+
+
+## Minichefe, chefe e fim da fase no parque.
+func _parque_partida() -> void:
+	_teste_atual = "parque_partida"
+	var jogo := _jogo_no_parque()
+	await _esperar(1.5)
+	verificar_igual(String(jogo.fase.id), "glub_park", "Fase certa")
+	var espera := 0.0
+	while jogo.inimigos.quantidade_viva() == 0 and espera < 10.0:
+		await _esperar(0.5)
+		espera += 0.5
+	verificar(jogo.inimigos.quantidade_viva() > 0, "Banhistas aparecem sozinhos")
+	jogo.jogador.atributos.reducao_dano = 1.0
+	jogo.tempo = jogo.fase.duracao * jogo.fase.fracao_minichefe + 0.1
+	await _esperar(0.3)
+	verificar_igual(jogo.chefes.minichefes_gerados, 1, "O Salva-Vidas chega de noite")
+	jogo.tempo = jogo.fase.duracao + 0.1
+	await _esperar(0.3)
+	var chefe := await _chefe_vulneravel()
+	verificar(chefe != null and chefe.dados.id == &"glubao", "O chefe é o Glubão")
+	if chefe:
+		chefe.receber_dano(chefe.vida_maxima * 3.0, {"tipo": "manobra", "classe": 5})
+		await _esperar_sufoco(jogo)
+		verificar_igual(jogo.etapa, GerenciadorDeFases.Etapa.SUFOCO, "Glubão estourado abre o sufoco")
+		verificar(jogo.find_children("*", "CascaDoGlubao", true, false).size() == 1, "Fica a casca com o cano da Usina")
+		jogo.tempo_sufoco = GerenciadorDeFases.DURACAO_SUFOCO - 0.2
+		espera = 0.0
+		while not jogo.tela_fase_concluida.visible and espera < 14.0:
+			if jogo.tela_melhorias.visible:
+				jogo.tela_melhorias._escolher(0)
+			await _esperar(0.5)
+			espera += 0.5
+		verificar(jogo.tela_fase_concluida.visible, "A fase conclui no amanhecer")
+		verificar(Salvamento.fase_vencida("glub_park"), "O parque entra nas fases vencidas")
+	raiz.get_tree().paused = false
+	jogo.queue_free()
+	await _esperar(0.3)
+
+
+## O Glubão nas duas fases: infla, fura aos 50%, voa, murcha e leva dano em dobro por 4 s.
+func _parque_glubao() -> void:
+	_teste_atual = "parque_glubao"
+	var jogo := _jogo_no_parque()
+	await _esperar(1.5)
+	jogo.ondas.ativo = false
+	jogo.jogador.atributos.reducao_dano = 1.0
+	jogo.tempo = jogo.fase.duracao + 0.1
+	await _esperar(0.3)
+	var chefe := await _chefe_vulneravel()
+	verificar(chefe != null and chefe.rig is RigDoGlubao, "O Glubão tem rig próprio")
+	if chefe == null:
+		jogo.queue_free()
+		return
+	verificar(not chefe.fase2, "Começa na fase 1")
+	var vida := chefe.vida
+	chefe.receber_dano(100.0, {"tipo": "manobra", "classe": 1})
+	var normal := vida - chefe.vida
+	chefe.receber_dano(chefe.vida - chefe.vida_maxima * 0.49, {"tipo": "manobra", "classe": 1})
+	await _esperar(0.2)
+	verificar(chefe.fase2, "Aos 50% entra na fase 2")
+	var espera := 0.0
+	while chefe.mult_dano_recebido < 2.0 and espera < 25.0:
+		if jogo.tela_melhorias.visible:
+			jogo.tela_melhorias._escolher(0)
+		await _esperar(0.1)
+		espera += 0.1
+	verificar_igual(chefe._ultimo_ataque, "furo", "A fase 2 abre com o furo")
+	verificar_igual(chefe.mult_dano_recebido, 2.0, "Murcho leva dano em dobro")
+	verificar(not chefe.invulneravel, "Murcho está vulnerável")
+	vida = chefe.vida
+	chefe.receber_dano(100.0, {"tipo": "manobra", "classe": 1})
+	verificar_proximo((vida - chefe.vida) / maxf(normal, 0.01), 2.0, 0.05, "O mesmo golpe tira o dobro")
+	await _esperar(1.0)
+	var corpo := (chefe.rig as RigDoGlubao).junta("tronco")
+	verificar(corpo.scale.y < 0.5, "O corpo murcha (altura %.2f)" % corpo.scale.y)
+	await _esperar(4.5)
+	verificar_igual(chefe.mult_dano_recebido, 1.0, "Depois de encher de novo o dano volta ao normal")
+	raiz.get_tree().paused = false
+	jogo.queue_free()
+	await _esperar(0.3)
+
+
+func _bonus_toboga() -> void:
+	_teste_atual = "integracao_bonus_toboga"
+	Corrida.nova_corrida("bode")
+	Corrida.entrar_no("toboga_sem_fim")
+	var jogo := (load(Constantes.CENA_JOGO) as PackedScene).instantiate() as GerenciadorDeFases
+	raiz.add_child(jogo)
+	await _esperar(1.0)
+	verificar(jogo.bonus != null and jogo.jogador.is_on_floor(), "O Tobogã Sem Fim abre no modo bônus")
+	verificar_igual(jogo.bonus.meta, 50, "Meta de 50 latinhas")
+	verificar(jogo.bonus.restante > 70.0 and jogo.bonus.restante <= 75.0, "75 segundos")
+	verificar(jogo.bonus.total_de_latinhas > 80, "Latinhas de sobra nas calhas (%d)" % jogo.bonus.total_de_latinhas)
+	var curvos := raiz.get_tree().get_nodes_in_group(Constantes.GRUPO_TRILHOS).filter(func(t: Node) -> bool: return t is TrilhoCurvo)
+	verificar(curvos.size() >= 3, "Duas espirais e a volta inteira")
+	jogo.queue_free()
+	await _esperar(0.3)

@@ -42,6 +42,14 @@
 - **Filmadora**: a fita escolhida passa ao vivo na telinha, com o seu skatista, em velocidade normal e em câmera lenta.
 - Todo número da interface usa vírgula.
 
+### Glub Park (etapa 07)
+- **Fase nova entre o Metrô e a Usina**: parque aquático da Glub Cola com piscinas secas ligadas, rio lento, palco, praça,
+  parquinho e a torre dos tobogãs. O jogo passa a ter 6 fases; saves antigos são migrados sem prender ninguém.
+- **Onda verde**: sirene, luzes e marca no chão; arrasta zumbis, empurra e pode ser **surfada**.
+- **Trilhos curvos**: a borda dos tobogãs é grindável; a **Goela do Glubão** inteira abre a pista bônus **Tobogã Sem Fim**.
+- Minichefe **O Salva-Vidas** e chefe **O Glubão**, inflável, que fura, sai voando e murcha (dano em dobro).
+- Zumbis banhistas, cogumelo e jato de ralo que lançam, guarda-sol, quiosque, boia e vitrine de sorvete que quebram.
+
 ## Versão 5.0.0 — O caminho da latinha (dezembro de 2026)
 
 ### História e cutscenes

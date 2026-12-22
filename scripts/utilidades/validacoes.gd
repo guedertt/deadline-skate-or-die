@@ -5,7 +5,8 @@ class_name Validacoes
 
 const TOKENS_VALIDOS := ["C", "B", "E", "D", "F", "G", "R", "P", "M"]
 const TIPOS_DE_ATAQUE_CONHECIDOS := ["pancada", "investida", "giro_cutelo", "vomito_em_leque", "poca_toxica",
-	"salto_esmagador", "teleporte", "onda_circular", "invocar", "chuva_de_destrocos", "pancada_em_linha", "emergir"]
+	"salto_esmagador", "teleporte", "onda_circular", "invocar", "chuva_de_destrocos", "pancada_em_linha", "emergir",
+	"apito", "boia", "barrigada", "quicada", "rolo", "jato_de_glub", "encher", "furo", "onda_da_piscina"]
 
 
 static func validar_tudo() -> PackedStringArray:
@@ -128,8 +129,8 @@ static func validar_chefes() -> PackedStringArray:
 static func validar_fases() -> PackedStringArray:
 	var problemas: PackedStringArray = []
 	var fases := BancoDeDados.fases()
-	if fases.size() != 5:
-		problemas.append("Esperadas 5 fases, encontradas %d." % fases.size())
+	if fases.size() != 6:
+		problemas.append("Esperadas 6 fases, encontradas %d." % fases.size())
 	for i in fases.size():
 		var fase := fases[i] as DadosDaFase
 		if fase.indice != i:

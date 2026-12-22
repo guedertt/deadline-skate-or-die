@@ -44,6 +44,8 @@ const CIVIS := [
 ## Figurinos do lugar (v5): em cada mapa, parte dos zumbis comuns e corredores veste quem
 ## trabalhava ou passava ali. Misturados com os civis de sempre (CHANCE_DO_LUGAR).
 const CHANCE_DO_LUGAR := 0.55
+## Lugares em que quase todo mundo está a caráter (ninguém vai de terno ao parque aquático).
+const CHANCES_PROPRIAS := {"glub_park": 0.9}
 const FIGURINOS_DO_LUGAR := {
 	"pizzaria": [
 		{"camisa": Color(0.95, 0.94, 0.9), "calca": Color(0.9, 0.88, 0.84), "tenis": Color(0.2, 0.2, 0.2), "detalhe": Color(0.85, 0.12, 0.1),
@@ -60,6 +62,18 @@ const FIGURINOS_DO_LUGAR := {
 			"tipo_manga": 3, "tipo_calca": 2, "estampa_camisa": 4, "estampa_calca": 0, "acessorios": ["fone"]},
 		{"camisa": Color(0.55, 0.3, 0.6), "calca": Color(0.25, 0.3, 0.45), "tenis": Color(0.9, 0.9, 0.9), "detalhe": Color(0.95, 0.7, 0.2),
 			"tipo_manga": 2, "tipo_calca": 2, "estampa_camisa": 1, "estampa_calca": 1, "acessorios": ["mochila"], "corpo": "feminino"},
+	],
+	"glub_park": [
+		{"camisa": Color(0.6, 0.62, 0.48), "calca": Color(0.92, 0.45, 0.36), "tenis": Color(0.45, 0.5, 0.42), "detalhe": Color(0.97, 0.8, 0.25),
+			"tipo_manga": 0, "tipo_calca": 1, "estampa_camisa": 0, "estampa_calca": 0, "acessorios": ["boia_patinho", "touca", "protetor_nariz"], "corpo": "masculino"},
+		{"camisa": Color(0.3, 0.45, 0.62), "calca": Color(0.3, 0.45, 0.62), "tenis": Color(0.95, 0.75, 0.2), "detalhe": Color(0.94, 0.9, 0.8),
+			"tipo_manga": 1, "tipo_calca": 1, "estampa_camisa": 1, "estampa_calca": 0, "acessorios": ["snorkel", "pe_de_pato"]},
+		{"camisa": Color(0.93, 0.76, 0.32), "calca": Color(0.93, 0.76, 0.32), "tenis": Color(0.4, 0.7, 0.75), "detalhe": Color(0.92, 0.45, 0.36),
+			"tipo_manga": 1, "tipo_calca": 1, "estampa_camisa": 1, "estampa_calca": 0, "acessorios": ["touca", "boia_patinho"], "corpo": "feminino"},
+		{"camisa": Color(0.93, 0.9, 0.82), "calca": Color(0.2, 0.42, 0.46), "tenis": Color(0.9, 0.9, 0.88), "detalhe": Color(0.95, 0.5, 0.15),
+			"tipo_manga": 2, "tipo_calca": 2, "estampa_camisa": 0, "estampa_calca": 0, "acessorios": ["colete_salva_vidas", "bone"]},
+		{"camisa": Color(0.36, 0.8, 0.28), "calca": Color(0.36, 0.8, 0.28), "tenis": Color(0.92, 0.45, 0.36), "detalhe": Color(0.94, 0.92, 0.8),
+			"tipo_manga": 3, "tipo_calca": 2, "estampa_camisa": 0, "estampa_calca": 0, "acessorios": ["cabeca_mascote"], "luvas": true},
 	],
 	"usina": [
 		{"camisa": Color(0.95, 0.78, 0.1), "calca": Color(0.95, 0.78, 0.1), "tenis": Color(0.12, 0.12, 0.12), "detalhe": Color(0.2, 0.2, 0.2),
@@ -110,7 +124,7 @@ static func gerar(dados: DadosDoInimigo, elite: bool, variante: int) -> Dictiona
 	a["acessorios"] = (civil.get("acessorios", []) as Array).duplicate()
 	var tipo := dados.comportamento if dados else DadosDoInimigo.Comportamento.COMUM
 	var do_lugar: Array = FIGURINOS_DO_LUGAR.get(lugar, [])
-	if not do_lugar.is_empty() and tipo == DadosDoInimigo.Comportamento.COMUM and rng.randf() < CHANCE_DO_LUGAR:
+	if not do_lugar.is_empty() and tipo == DadosDoInimigo.Comportamento.COMUM and rng.randf() < float(CHANCES_PROPRIAS.get(lugar, CHANCE_DO_LUGAR)):
 		var figurino: Dictionary = do_lugar[rng.randi() % do_lugar.size()]
 		a.merge(figurino, true)
 		a["acessorios"] = (figurino.get("acessorios", []) as Array).duplicate()

@@ -17,6 +17,7 @@ var _descendo := false
 
 ## Monta a arena entre o jogador e o chefe (os dois ficam dentro, com folga).
 func montar(jogador_pos: Vector3, chefe_pos: Vector3) -> void:
+	add_to_group(Constantes.GRUPO_ARENA)
 	centro = Vector3((jogador_pos.x + chefe_pos.x) * 0.5, minf(jogador_pos.y, chefe_pos.y), (jogador_pos.z + chefe_pos.z) * 0.5)
 	raio = clampf(FuncoesAuxiliares.distancia_horizontal(jogador_pos, chefe_pos) * 0.5 + 11.0, 18.0, 30.0)
 	global_position = Vector3(centro.x, centro.y - 0.2, centro.z)

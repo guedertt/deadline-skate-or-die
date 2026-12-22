@@ -9,6 +9,7 @@ const LISTA := [
 	{"id": "intro", "titulo": "A LATINHA", "fase": "pista_velha", "resumo": "Fim de tarde na Pista Velha. Uma latinha no chão."},
 	{"id": "pizzaria", "titulo": "ENTREGA ATRASADA", "fase": "pizzaria", "resumo": "A turma se esconde na pizzaria onde o Corre faz entrega."},
 	{"id": "metro", "titulo": "ÚLTIMA COMPOSIÇÃO", "fase": "metro", "resumo": "O caminhão do refri desce para o metrô."},
+	{"id": "glub_park", "titulo": "GLUB DE GRAÇA", "fase": "glub_park", "resumo": "A nota de entrega leva para uma festa."},
 	{"id": "usina", "titulo": "INGREDIENTE SECRETO", "fase": "usina", "resumo": "Os vagões levam direto para a usina."},
 	{"id": "marco_zero", "titulo": "O DIA SEGUINTE", "fase": "marco_zero", "resumo": "A usina não aguentou."},
 	{"id": "final", "titulo": "AMANHECEU", "fase": "marco_zero", "resumo": "Depois do último chefe."},
