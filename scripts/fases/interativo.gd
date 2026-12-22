@@ -157,5 +157,5 @@ func _taguear(_jogador: Jogador) -> void:
 		pontuacao.multiplicador = min(pontuacao.multiplicador + 0.5, BancoDeDados.balanceamento().multiplicador_rua_maximo)
 		pontuacao.adicionar(750, global_position + Vector3(0, 2.5, 0))
 	EfeitosVisuais.particulas(global_position + Vector3(0, 1.5, 0.4), cor, 24, 3.0, 0.15, 0.8, 2.0)
-	Eventos.mensagem.emit("MURO TAGUEADO! +Multiplicador de Rua", cor, 1.6)
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "MURO TAGUEADO! +Multiplicador de Rua", {})
 	Audio.tocar("cuspe", -4.0, 0.0, 1.6)

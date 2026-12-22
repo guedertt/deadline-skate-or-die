@@ -16,7 +16,7 @@ var _total := 0
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_CENTER_LEFT)
-	TemaDaInterface.posicionar_no_centro(self, Vector2(22, -66), Vector2(400, 0))
+	TemaDaInterface.posicionar_no_centro(self, Vector2(22, -74), Vector2(400, 0))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 	_montar()
@@ -43,9 +43,9 @@ func _montar() -> void:
 	_pontos.add_theme_constant_override("separation", 4)
 	_pontos.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	topo.add_child(_pontos)
-	_titulo = TemaDaInterface.titulo_pixo("REMA!", 40, Constantes.COR_AMARELO)
+	_titulo = TemaDaInterface.titulo_pixo("REMA!", 32, Constantes.COR_AMARELO)
 	_titulo.centralizado = false
-	_titulo.custom_minimum_size = Vector2(360, 48)
+	_titulo.custom_minimum_size = Vector2(360, 38)
 	coluna.add_child(_titulo)
 	_texto = TemaDaInterface.rotulo("", 17, Constantes.COR_TEXTO, false, 4)
 	_texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -54,11 +54,15 @@ func _montar() -> void:
 	coluna.add_child(_texto)
 	_teclas = HBoxContainer.new()
 	_teclas.add_theme_constant_override("separation", 6)
-	coluna.add_child(_teclas)
+	var linha := HBoxContainer.new()
+	coluna.add_child(linha)
+	linha.add_child(_teclas)
+	_teclas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var rodape := HBoxContainer.new()
 	rodape.add_theme_constant_override("separation", 6)
 	rodape.modulate = Color(1, 1, 1, 0.75)
-	coluna.add_child(rodape)
+	rodape.size_flags_vertical = Control.SIZE_SHRINK_END
+	linha.add_child(rodape)
 	rodape.add_child(TemaDaInterface.tecla("pular_tutorial", 26.0))
 	var pular := TemaDaInterface.rotulo_marcador("pular tutorial", 15, Constantes.COR_TEXTO_SECUNDARIO, 4)
 	pular.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -78,7 +82,7 @@ func _ao_passo(indice: int, total: int, titulo: String, texto: String, acoes: Pa
 	for filho in _teclas.get_children():
 		filho.queue_free()
 	for acao in acoes:
-		_teclas.add_child(TemaDaInterface.tecla(acao, 40.0))
+		_teclas.add_child(TemaDaInterface.tecla(acao, 34.0))
 	for filho in _pontos.get_children():
 		filho.queue_free()
 	for i in total:
@@ -93,6 +97,11 @@ func _ao_passo(indice: int, total: int, titulo: String, texto: String, acoes: Pa
 	var tween := create_tween().set_parallel()
 	tween.tween_property(_cartao, "position:x", 0.0, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_cartao, "modulate:a", 1.0, 0.2)
+
+
+## Área ocupada na tela (vazia sem tutorial), para o resto do HUD desviar.
+func area() -> Rect2:
+	return _cartao.get_global_rect() if visible else Rect2()
 
 
 func _process(_delta: float) -> void:

@@ -757,9 +757,11 @@ func _pescoco_e_cabeca() -> void:
 	var pele := _pele()
 	var pescoco := _p("neck_01")
 	var cabeca := _p("Head")
-	solido([anel(Vector3(0, pescoco.y - 0.06, -0.03), 0.07, 0.066, pele, "spine_03", "neck_01", 0.4),
-		anel(Vector3(0, pescoco.y + 0.02, -0.02), 0.058, 0.056, pele, "neck_01"),
-		anel(Vector3(0, cabeca.y + 0.02, -0.01), 0.056, 0.054, pele, "Head", "neck_01", 0.3)], 6, Vector3.BACK, {"tipo": PELE})
+	var feitio := feitio_do_rosto(a)
+	var gp: float = 1.0 if _zumbi else feitio["pescoco"]
+	solido([anel(Vector3(0, pescoco.y - 0.06, -0.03), 0.07 * gp, 0.066 * gp, pele, "spine_03", "neck_01", 0.4),
+		anel(Vector3(0, pescoco.y + 0.02, -0.02), 0.058 * gp, 0.056 * gp, pele, "neck_01"),
+		anel(Vector3(0, cabeca.y + 0.02, -0.01), 0.056 * gp, 0.054 * gp, pele, "Head", "neck_01", 0.3)], 6, Vector3.BACK, {"tipo": PELE})
 	if _zumbi:
 		# Pescoço torto: a cabeça inteira (com cabelo e adereços) sai tombada e caída.
 		var pivo := Vector3(0, cabeca.y, -0.02)
@@ -769,11 +771,14 @@ func _pescoco_e_cabeca() -> void:
 		_xf = Transform3D(giro, pivo - giro * pivo)
 	var base := cabeca.y - 0.045
 	var fem := 0.93 if _fem else 1.0
-	var rx := 0.138 * fem
+	var rx: float = 0.138 * (fem if _zumbi else float(feitio["largura"]))
 	var rz := 0.13 * fem
 	var mandibula := Vector3.ZERO
 	if _zumbi:
 		mandibula = Vector3(_rng.randf_range(-0.03, 0.03), -_rng.randf_range(0.015, 0.04), _rng.randf_range(0.0, 0.02))
+	if not _zumbi:
+		_cabeca_humana(base, rx, rz)
+		return
 	var aneis := [
 		anel(Vector3(0, base + 0.008, 0.026) + mandibula, 0.09 * fem, 0.08, pele, "Head"),
 		anel(Vector3(0, base + 0.055, 0.012) + mandibula * 0.6, 0.126 * fem if not _fem else 0.11, 0.118, pele, "Head"),
@@ -793,12 +798,98 @@ func _pescoco_e_cabeca() -> void:
 		caixa(Vector3(rx * 0.97 * lado, base + 0.15, -0.015), Vector3(0.028, 0.06, 0.045), pele, "Head", Basis.IDENTITY, PELE)
 	# Nariz (cunha).
 	var nariz_y := base + 0.125
-	if not (_zumbi and _rng.randf() < 0.4):
+	if _rng.randf() >= 0.4:
 		espinho(Vector3(0, nariz_y + 0.02, z_frente - 0.004), Vector3(0, -0.35, 1), 0.017, 0.032, pele.darkened(0.06), "Head", PELE)
 	_rosto(y_olhos, z_frente, base, mandibula)
 	_cabelo(base, rx, rz)
 	_cabeca_acessorios(base, rx, rz, z_frente)
 	_xf = Transform3D.IDENTITY
+
+
+## Distância dos olhos até a boca no rosto humano.
+const QUEDA_DA_BOCA := 0.098
+
+## Feitio do rosto de cada skatista (aparencia.rosto), com os valores de um rosto comum.
+## largura/pescoco/olho/boca/sobrancelha são multiplicadores; queixo = quanto ele desce (m) e
+## queixo_largo = largura dele; nariz = [largura, comprimento]; maca = saliência da maçã do rosto.
+static func feitio_do_rosto(aparencia: Dictionary) -> Dictionary:
+	var f := {"largura": 0.93 if String(aparencia.get("corpo", "")) == "feminino" else 1.0, "pescoco": 1.0, "olho": 1.0, "boca": 1.0,
+		"sobrancelha": 1.0, "queixo": 0.0, "queixo_largo": 1.0, "nariz": Vector2.ONE, "maca": 1.0, "cavanhaque": false,
+		"pescoco_tatuado": false, "iris": Color(0.36, 0.2, 0.08)}
+	f.merge(aparencia.get("rosto", {}), true)
+	return f
+
+
+## Cabeça humana: crânio de anéis e, na frente, uma máscara facetada com arcada das
+## sobrancelhas, cavidade dos olhos, maçãs, boca e queixo; nariz em cunha.
+func _cabeca_humana(base: float, rx: float, rz: float) -> void:
+	var pele := _pele()
+	var f := feitio_do_rosto(a)
+	var desce: float = f["queixo"]
+	var ql: float = f["queixo_largo"]
+	var maca: float = f["maca"]
+	solido([
+		anel(Vector3(0, base + 0.014, 0.0), 0.075 * ql, 0.07, pele, "Head"),
+		anel(Vector3(0, base + 0.06, -0.008), rx * 0.86, rz * 0.82, pele, "Head"),
+		anel(Vector3(0, base + 0.12, -0.012), rx * 0.95, rz * 0.86, pele, "Head"),
+		anel(Vector3(0, base + 0.195, -0.012), rx, rz * 0.88, pele, "Head"),
+		anel(Vector3(0, base + 0.27, -0.006), rx * 0.96, rz * 0.93, pele, "Head"),
+		anel(Vector3(0, base + 0.32, -0.008), rx * 0.74, rz * 0.76, pele, "Head"),
+		anel(Vector3(0, base + 0.345, -0.01), rx * 0.42, rz * 0.42, pele, "Head"),
+	], 8, Vector3.BACK, {"tipo": PELE, "ponta_ini": 0.01, "ponta_fim": 0.008})
+	var z := rz * cos(PI / 8.0)
+	# Linhas da máscara, de cima para baixo: [y, z do meio, x1, z1, x2, z2, x3, z3].
+	var linhas := [
+		[base + 0.262, z - 0.006, 0.42 * rx, z - 0.01, 0.76 * rx, z - 0.045, 1.0 * rx, -0.01],
+		[base + 0.208, z + 0.012, 0.44 * rx, z + 0.014, 0.8 * rx, z - 0.012, 1.02 * rx, 0.0],
+		[base + 0.172, z + 0.002, 0.42 * rx, z - 0.004, 0.8 * rx, z - 0.022, 1.0 * rx, 0.0],
+		[base + 0.118, z + 0.006, 0.44 * rx, z + 0.006, 0.8 * rx * maca, z - 0.014 + 0.006 * maca, 0.99 * rx, 0.004],
+		[base + 0.07, z + 0.01, 0.4 * rx, z + 0.006, 0.7 * rx * lerpf(1.0, ql, 0.6), z - 0.02, 0.9 * rx * lerpf(1.0, ql, 0.4), -0.004],
+		[base + 0.03 - desce * 0.5, z + 0.004, 0.32 * rx * ql, z + 0.004, 0.55 * rx * ql, z - 0.026, 0.76 * rx * ql, -0.006],
+		[base + 0.002 - desce, z + 0.012, 0.24 * rx * ql, z + 0.004, 0.4 * rx * ql, z - 0.034, 0.56 * rx * ql, -0.004],
+		[base + 0.004 - desce * 0.4, 0.02, 0.2 * rx * ql, 0.02, 0.34 * rx * ql, 0.01, 0.5 * rx * ql, -0.004],
+	]
+	var tons := [0.0, 0.05, -0.05, 0.02, -0.02, 0.0, -0.1]
+	for i in linhas.size() - 1:
+		var c: Array = linhas[i]
+		var b: Array = linhas[i + 1]
+		for lado: float in [-1.0, 1.0]:
+			var pc := [Vector3(0, c[0], c[1]), Vector3(c[2] * lado, c[0], c[3]), Vector3(c[4] * lado, c[0], c[5]), Vector3(c[6] * lado, c[0], c[7])]
+			var pb := [Vector3(0, b[0], b[1]), Vector3(b[2] * lado, b[0], b[3]), Vector3(b[4] * lado, b[0], b[5]), Vector3(b[6] * lado, b[0], b[7])]
+			for k in 3:
+				var tom: float = tons[i] - 0.03 * k
+				var cor := pele.lightened(tom) if tom > 0.0 else pele.darkened(-tom)
+				var saida: Vector3 = (pc[k] + pb[k + 1]) * 0.5 - Vector3(0, base + 0.12, -0.02)
+				_tri(pc[k], pc[k + 1], pb[k + 1], saida, cor, PELE, 0.0, "Head")
+				_tri(pc[k], pb[k + 1], pb[k], saida, cor.darkened(0.03), PELE, 0.0, "Head")
+	_olhos = Vector3(0, base + 0.166, z)
+	for lado: float in [-1.0, 1.0]:
+		caixa(Vector3((rx * 0.97 + 0.004) * lado, base + 0.15, -0.015), Vector3(0.028, 0.062, 0.046), pele.darkened(0.04), "Head", Basis.IDENTITY, PELE)
+	# Nariz em cunha: nasce entre os olhos, abre embaixo e tem ponta.
+	var nl: float = 0.02 * float(f["nariz"].x)
+	var nc: float = 0.034 * float(f["nariz"].y)
+	var alto := Vector3(0, base + 0.186, z + 0.008)
+	var ponta := Vector3(0, base + 0.12, z + 0.006 + nc)
+	var meio := Vector3(0, base + 0.107, z + 0.006)
+	for lado: float in [-1.0, 1.0]:
+		var asa := Vector3(nl * lado, base + 0.108, z + 0.005)
+		_tri(alto, ponta, asa, Vector3(lado, 0.2, 0.6), pele.lightened(0.07) if lado > 0.0 else pele.darkened(0.05), PELE, 0.0, "Head")
+		_tri(asa, ponta, meio, Vector3(0, -1, 0.2), pele.darkened(0.24), PELE, 0.0, "Head")
+	if bool(f["cavanhaque"]):
+		# Cavanhaque de bode: tufo comprido no queixo.
+		var pelo := _cor("cor_cabelo", COR_TRACO).lightened(0.04)
+		var fundo := base - desce
+		solido([anel(Vector3(0, fundo + 0.026, z - 0.004), 0.034, 0.02, pelo, "Head"), anel(Vector3(0, fundo - 0.006, z + 0.002), 0.03, 0.022, pelo, "Head"),
+			anel(Vector3(0.002, fundo - 0.05, z + 0.012), 0.013, 0.011, pelo.darkened(0.1), "Head")], 6, Vector3.BACK, {"tipo": CABELO, "ponta_fim": 0.012})
+	if bool(f["pescoco_tatuado"]):
+		var tinta := Color(0.1, 0.16, 0.2)
+		var y := _p("neck_01").y + 0.035
+		for item: Array in [[-0.03, 0.0, 0.02, 0.5], [-0.012, 0.014, 0.024, -0.5], [0.012, -0.004, 0.024, 0.6], [0.032, 0.012, 0.02, -0.4], [0.0, -0.014, 0.05, 0.0]]:
+			placa(Vector3(item[0], y + item[1], 0.05 * float(f["pescoco"]) - absf(item[0]) * 0.3), item[2], 0.007, Vector3(item[0] * 9.0, 0, 1), Vector3.UP, tinta, "neck_01",
+				TECIDO, Rect2(), item[3])
+	_rosto(base + 0.166, z, base, Vector3.ZERO)
+	_cabelo(base, rx, rz)
+	_cabeca_acessorios(base, rx, rz, z)
 
 
 ## Traços do rosto (superfície 1): olhos de ponto, sobrancelhas com atitude, boca de canto.
@@ -808,21 +899,21 @@ func _rosto(y_olhos: float, z_frente: float, base: float, mandibula: Vector3) ->
 	var n := Vector3.BACK
 	var olho_x := 0.04
 	if not _zumbi:
-		var cor_olho := COR_TRACO
-		for lado in [-1.0, 1.0]:
-			placa(Vector3(olho_x * lado, y_olhos, z), 0.03, 0.042, n, Vector3.UP, cor_olho, "Head")
-			placa(Vector3(olho_x * lado - 0.006, y_olhos + 0.01, z + 0.001), 0.01, 0.01, n, Vector3.UP, Color(0.95, 0.94, 0.9), "Head")
-			# Sobrancelha: grossa e caída para o meio (cara de quem não leva desaforo).
-			placa(Vector3(olho_x * lado, y_olhos + 0.042, z), 0.052, 0.014 if not _fem else 0.01, n, Vector3.UP,
-				_cor("cor_cabelo", COR_TRACO).darkened(0.3), "Head", CABELO, Rect2(), -0.18 * lado)
-			if _fem:
-				placa(Vector3((olho_x + 0.012) * lado, y_olhos + 0.016, z + 0.0005), 0.012, 0.006, n, Vector3.UP, COR_TRACO, "Head",
-					TECIDO, Rect2(), 0.5 * lado)
+		# Rosto fixo (longe da câmera): os mesmos traços do RostoExpressivo, em peças simples.
+		var f := feitio_do_rosto(a)
+		var olho: float = f["olho"]
+		for lado: float in [-1.0, 1.0]:
+			var vira := Vector3(0.22 * lado, 0, 1)
+			var c := Vector3(0.05 * lado, y_olhos, z + 0.006)
+			placa(c, 0.074 * olho, 0.054 * olho, vira, Vector3.UP, COR_TRACO, "Head")
+			placa(c + Vector3(0, -0.005, 0.002), 0.062 * olho, 0.034 * olho, vira, Vector3.UP, Color(0.95, 0.94, 0.9), "Head")
+			placa(c + Vector3(-0.003 * lado, -0.004, 0.004), 0.022 * olho, 0.032 * olho, vira, Vector3.UP, COR_TRACO, "Head")
+			placa(c + Vector3(0.002 * lado, 0.046, 0.009), 0.074, 0.02 * float(f["sobrancelha"]), vira, Vector3.UP,
+				_cor("cor_cabelo", COR_TRACO).darkened(0.25), "Head", CABELO, Rect2(), 0.14 * lado)
 		# Boca de canto (meio sorriso torto).
-		placa(Vector3(0.006, base + 0.075, z - 0.004), 0.042, 0.008, n, Vector3.UP, COR_TRACO.lerp(_pele(), 0.25), "Head", TECIDO,
-			Rect2(), 0.06)
-		placa(Vector3(0.03, base + 0.08, z - 0.004), 0.012, 0.007, n, Vector3.UP, COR_TRACO.lerp(_pele(), 0.25), "Head", TECIDO,
-			Rect2(), 0.5)
+		var by := y_olhos - QUEDA_DA_BOCA
+		placa(Vector3(-0.004, by, z + 0.016), 0.074 * float(f["boca"]), 0.011, n, Vector3.UP, COR_TRACO, "Head", TECIDO, Rect2(), 0.05)
+		placa(Vector3(0.038 * float(f["boca"]), by + 0.007, z + 0.014), 0.018, 0.01, n, Vector3.UP, COR_TRACO, "Head", TECIDO, Rect2(), 0.6)
 	else:
 		var cor_olho := _cor("olhos", Color(1, 0.95, 0.4))
 		var maior := 1.0 if _rng.randf() < 0.5 else -1.0
@@ -853,7 +944,7 @@ func _cabelo(base: float, rx: float, rz: float) -> void:
 		cor = _roupa(cor)
 	var tem_gorro := false
 	for item in a.get("acessorios", []):
-		if String(item) in ["gorro", "capacete_obra", "chapeu_chef", "quepe", "capacete_bombeiro"]:
+		if String(item) in ["gorro", "bone", "capacete_obra", "chapeu_chef", "quepe", "capacete_bombeiro"]:
 			tem_gorro = true
 	var topo := base + 0.345
 	if nome != "" and not tem_gorro:
@@ -888,12 +979,14 @@ func _cabelo(base: float, rx: float, rz: float) -> void:
 			"Hair_BuzzedFemale":
 				caixa(Vector3(-0.06, base + 0.3, rz * 0.7), Vector3(0.12, 0.05, 0.1), cor, "Head", Basis(Vector3.BACK, 0.3), CABELO)
 	if bool(a.get("barba", false)):
-		# Barba em bloco no queixo e costeletas.
+		# Barba em bloco: queixo, os dois lados do rosto, costeletas e bigode.
 		var b := cor.darkened(0.1)
-		solido([anel(Vector3(0, base - 0.012, 0.035), 0.08, 0.08, b, "Head"), anel(Vector3(0, base + 0.05, 0.02), 0.125, 0.118, b, "Head"),
-			anel(Vector3(0, base + 0.065, 0.02), 0.124, 0.117, b, "Head")], 8, Vector3.BACK, {"tipo": CABELO, "ponta_ini": 0.01})
-		for lado in [-1.0, 1.0]:
-			caixa(Vector3(0.125 * lado, base + 0.12, 0.02), Vector3(0.022, 0.1, 0.05), b, "Head", Basis.IDENTITY, CABELO)
+		var z := rz * cos(PI / 8.0)
+		solido([anel(Vector3(0, base + 0.03, 0.02), rx * 0.86, z + 0.004, b, "Head"), anel(Vector3(0, base - 0.012, 0.028), rx * 0.72, z - 0.012, b.darkened(0.1), "Head"),
+			anel(Vector3(0, base - 0.036, 0.034), rx * 0.42, z - 0.05, b.darkened(0.18), "Head")], 8, Vector3.BACK, {"tipo": CABELO, "ponta_fim": 0.01})
+		for lado: float in [-1.0, 1.0]:
+			caixa(Vector3(rx * 0.78 * lado, base + 0.06, z - 0.045), Vector3(0.045, 0.09, 0.07), b, "Head", Basis(Vector3.UP, 0.5 * lado), CABELO)
+			caixa(Vector3(rx * 0.99 * lado, base + 0.13, 0.03), Vector3(0.022, 0.1, 0.05), b, "Head", Basis.IDENTITY, CABELO)
 
 
 func _cabeca_acessorios(base: float, rx: float, rz: float, z_frente: float) -> void:

@@ -8,7 +8,7 @@ extends Node
 ## A forma não estica: cada tamanho de botão ganha a sua própria peça. O texto fica fora daqui
 ## (Label por cima). Sem tela (--headless), `estilo` devolve um StyleBoxFlat com as mesmas margens.
 
-enum Peca { TABUA, TABUA_PINTADA, PLACA, CHAPA, PAPELAO, TECLA }
+enum Peca { TABUA, TABUA_PINTADA, PLACA, CHAPA, PAPELAO, TECLA, MOLDURA }
 
 ## Estados de uma peça: a foto é uma só; os outros saem dela por contraste, brilho e contorno.
 const ESTADOS := ["normal", "foco", "apertado", "desligado"]
@@ -66,7 +66,7 @@ static func textura(peca: Peca, tamanho: Vector2, estado := "normal", semente :=
 		var lado := (t + Vector2i.ONE * FOLGA * 2)
 		for e: String in ESTADOS:
 			var vazia := Image.create(lado.x, lado.y, false, Image.FORMAT_RGBA8)
-			vazia.fill_rect(Rect2i(Vector2i.ONE * FOLGA, t), TECLA_COR if peca == Peca.TECLA else MADEIRA_SOMBRA)
+			vazia.fill_rect(Rect2i(Vector2i.ONE * FOLGA, t if peca != Peca.MOLDURA else Vector2i.ZERO), TECLA_COR if peca == Peca.TECLA else MADEIRA_SOMBRA)
 			fotos[e] = ImageTexture.create_from_image(vazia)
 		_cache[base] = fotos
 		_pedir({"peca": peca, "tamanho": t, "semente": semente, "fotos": fotos})
@@ -249,6 +249,8 @@ static func montar(peca: Peca, tamanho: Vector2, semente: int) -> ArrayMesh:
 			_papelao(m, tamanho, rng)
 		Peca.TECLA:
 			_tecla(m, tamanho)
+		Peca.MOLDURA:
+			_moldura(m, tamanho, rng)
 	return m.construir(_material_da_oficina())
 
 
@@ -327,6 +329,20 @@ static func _ripa(m: MalhaLowPoly, t: Vector2, rng: RandomNumberGenerator, cor: 
 			var lado := -1.0 if rng.randf() < 0.5 else 1.0
 			var c := Vector3(lado * rng.randf_range(hx * 0.78, hx * 0.92), rng.randf_range(-hy, hy) * 0.7, 4.8)
 			m.quad(c + Vector3(-3, 0.8, 0), c + Vector3(2.5, 1.2, 0), c + Vector3(3.4, -0.8, 0), c + Vector3(-2, -1.2, 0), cor, Vector3.BACK)
+
+
+## Moldura de quatro ripas pregadas nos cantos, com o meio vazado.
+static func _moldura(m: MalhaLowPoly, t: Vector2, rng: RandomNumberGenerator) -> void:
+	var g := 6.5
+	for lado: float in [-1.0, 1.0]:
+		m.base = Transform3D(Basis(Vector3.BACK, PI * 0.5 + deg_to_rad(rng.randf_range(-0.8, 0.8))), Vector3(lado * (t.x * 0.5 - g * 0.5), 0, 0))
+		_ripa(m, Vector2(t.y - 2.0, g), rng, MADEIRA.darkened(0.08), false)
+	for lado: float in [1.0, -1.0]:
+		m.base = Transform3D(Basis(Vector3.BACK, deg_to_rad(rng.randf_range(-1.2, 1.2))), Vector3(0, lado * (t.y * 0.5 - g * 0.5), 6.0))
+		_ripa(m, Vector2(t.x + 3.0, g), rng, MADEIRA.lightened(0.05), false)
+	m.base = Transform3D.IDENTITY
+	for canto: Vector2 in [Vector2(-1, 1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, -1)]:
+		_prego(m, Vector3(canto.x * (t.x * 0.5 - g * 0.6), canto.y * (t.y * 0.5 - g * 0.5), 12.0), rng)
 
 
 static func _prego(m: MalhaLowPoly, p: Vector3, rng: RandomNumberGenerator) -> void:

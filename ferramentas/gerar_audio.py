@@ -860,6 +860,14 @@ def efeitos_v6():
     misturar(tecla, aplicar(passa_faixa(ruido(0.02, rng), 3200.0, 0.5), envelope_exp(int(0.02 * TAXA), 0.003)), 0.0, 0.7)
     misturar(tecla, aplicar(somar(escalar(seno(420.0, 0.05, 260.0), 0.6), passa_faixa(ruido(0.05, rng), 1500.0, 0.4)), envelope_exp(int(0.05 * TAXA), 0.007)), 0.018, 1.0)
     salvar("interface", "tecla_velha", tecla, 0.5)
+    # Combo perdido: um estalo seco e os cacos caindo.
+    cacos = array("f", bytes(4 * int(0.55 * TAXA)))
+    misturar(cacos, aplicar(passa_alta(ruido(0.09, rng), 900.0), envelope_exp(int(0.09 * TAXA), 0.014)), 0.0, 1.0)
+    for i in range(7):
+        d = 0.05
+        toque = aplicar(somar(seno(rng.uniform(900.0, 2400.0), d), escalar(ruido(d, rng), 0.4)), envelope_exp(int(d * TAXA), 0.009))
+        misturar(cacos, toque, 0.16 + i * 0.045 + rng.uniform(0.0, 0.02), 0.5 - i * 0.05)
+    salvar("interface", "combo_quebra", cacos, 0.55)
 
 
 def main():

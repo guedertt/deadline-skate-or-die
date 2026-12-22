@@ -74,7 +74,7 @@ func _ao_fechar_combo(contagem: int, pontos_combo: int, interrompido: bool) -> v
 		Audio.tocar("combo", -4.0, 0.0, 1.0 + min(contagem, 10) * 0.04)
 
 
-func _ao_ferir(_dano: float) -> void:
+func _ao_ferir(_dano: float, _origem: Vector3) -> void:
 	multiplicador = max(1.0, multiplicador * 0.7)
 	_emitir()
 

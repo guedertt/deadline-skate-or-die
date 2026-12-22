@@ -37,9 +37,9 @@ func _montar(rotulo: String) -> void:
 	ancora.custom_minimum_size = Vector2(0, 0)
 	ancora.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(ancora)
-	_flutuante = TemaDaInterface.rotulo_pixo("", 20, _cor, 6)
+	_flutuante = TemaDaInterface.rotulo_pixo("", 16, _cor, 5)
 	_flutuante.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_flutuante.position = Vector2(-220, 8)
+	_flutuante.position = Vector2(-216, 18)
 	_flutuante.size = Vector2(210, 30)
 	_flutuante.modulate.a = 0.0
 	ancora.add_child(_flutuante)
@@ -66,9 +66,9 @@ func definir(novo: int) -> void:
 	_tempo_soma = JANELA_SOMA
 	_flutuante.text = "+%d %s" % [_soma, _singular if _soma == 1 else _plural]
 	_flutuante.modulate.a = 1.0
-	_flutuante.position.y = 8.0
+	_flutuante.position.y = 18.0
 	var tween := _flutuante.create_tween()
-	tween.tween_property(_flutuante, "position:y", -14.0, 0.7).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_flutuante, "position:y", 6.0, 0.7).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(_flutuante, "modulate:a", 0.0, 0.35).set_delay(0.45)
 	# Pulinho no ícone e no número.
 	for alvo: Control in [_icone, _numero]:

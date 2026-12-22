@@ -84,7 +84,7 @@ func interagir(_j: Jogador) -> void:
 	if gastar_latinhas(preco):
 		abrir()
 	else:
-		Eventos.mensagem.emit("Faltam latinhas: estoure o cadeado com um FLIP!", Constantes.COR_TEXTO_SECUNDARIO, 2.0)
+		Eventos.aviso.emit(CentralDeAvisos.Tipo.DICA, "Faltam latinhas: estoure o cadeado com um FLIP!", {})
 
 
 func _ao_manobrar(manobra: DadosDaManobra, _dano: float, _pontos: int, _critico: bool) -> void:
@@ -102,7 +102,7 @@ func abrir() -> void:
 	var t := create_tween()
 	t.tween_property(_portao, "rotation:y", deg_to_rad(100.0), 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	Audio.tocar("impacto_forte", -4.0, 0.0, 1.4)
-	Eventos.mensagem.emit("ESCONDERIJO ABERTO!", Constantes.COR_OURO, 1.8)
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "ESCONDERIJO ABERTO!", {})
 	recompensar(600, 10.0)
 	var dentro := to_global(Vector3(0, 0.9, -0.6))
 	var recompensas := get_tree().get_first_node_in_group(Constantes.GRUPO_RECOMPENSAS) as SistemaDeRecompensas

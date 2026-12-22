@@ -51,8 +51,7 @@ func configurar(novo_gerente: GerenciadorDeFases, id_no: String) -> void:
 			restante = duracao
 	Eventos.item_coletado.connect(_ao_coletar)
 	gerente.chefes.chefe_final_derrotado.connect(_ao_derrotar_chefe)
-	Eventos.mensagem.emit("BÔNUS: %s" % MapaDaCorrida.nome(id).to_upper(), Constantes.COR_CIANO, 3.0)
-	Eventos.mensagem.emit(texto_da_meta(), Constantes.COR_AMARELO, 4.0)
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.DICA, texto_da_meta(), {})
 
 
 func texto_da_meta() -> String:
@@ -135,7 +134,7 @@ func _ao_cair(_motivo: String) -> void:
 	if encerrado:
 		return
 	restante = maxf(restante - PENALIDADE_QUEDA, 0.0)
-	Eventos.mensagem.emit("CAIU! -%d s" % int(PENALIDADE_QUEDA), Constantes.COR_VERMELHO, 1.2)
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.ERRO, "−%d s" % int(PENALIDADE_QUEDA), {})
 
 
 func _ao_coletar(tipo: String, _valor: float) -> void:
@@ -179,9 +178,9 @@ func encerrar(conseguiu: bool) -> void:
 		premio_latinhas = int(80 * (1.0 + Corrida.ciclo * 0.5))
 		Corrida.latinhas_coletadas += premio_latinhas
 		Eventos.latinhas_alterados.emit(Corrida.latinhas_coletadas)
-		Eventos.mensagem.emit("BÔNUS CONCLUÍDO! +%d LATINHAS" % premio_latinhas, Constantes.COR_OURO, 3.0)
+		Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "BÔNUS CONCLUÍDO! +%d LATINHAS" % premio_latinhas, {"fixo": true})
 		Audio.tocar("estrela", 0.0)
 		gerente.melhorias.solicitar_escolha("bonus")
 	else:
-		Eventos.mensagem.emit("NÃO DEU... O BÔNUS FECHOU.", Constantes.COR_LARANJA, 3.0)
+		Eventos.aviso.emit(CentralDeAvisos.Tipo.DICA, "NÃO DEU... O BÔNUS FECHOU.", {})
 	terminou.emit(conseguiu)

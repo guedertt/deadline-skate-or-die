@@ -23,7 +23,7 @@ signal medidor_de_grind(centro: float, largura: float, desequilibrio: float, emb
 # --- Combate --------------------------------------------------------------------------
 signal dano_causado(posicao: Vector3, valor: float, critico: bool, cor: Color)
 signal inimigo_morto(posicao: Vector3, dados: DadosDoInimigo, elite: bool)
-signal jogador_ferido(dano: float)
+signal jogador_ferido(dano: float, origem: Vector3)
 signal vida_alterada(atual: float, maxima: float)
 signal jogador_morreu
 signal jogador_reviveu
@@ -54,7 +54,7 @@ signal corrida_encerrada(resultado: Dictionary)
 
 # --- Apresentação -------------------------------------------------------------------
 signal tremer_camera(intensidade: float)
-signal mensagem(texto: String, cor: Color, duracao: float)
+signal aviso(tipo: int, texto: String, dados: Dictionary)
 ## Tutorial: passo atual (título, explicação e ações/teclas), passo concluído e fim (pulado ou não).
 signal tutorial_passo(indice: int, total: int, titulo: String, texto: String, acoes: PackedStringArray)
 signal tutorial_passo_concluido(indice: int)

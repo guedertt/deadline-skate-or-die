@@ -63,7 +63,7 @@ func texto_interacao() -> String:
 func interagir(_j: Jogador) -> void:
 	_desafio = TEMPO
 	_melhor = 0
-	Eventos.mensagem.emit("COFRE: combo de %d manobras!" % manobras_necessarias, COR_DESAFIO, 2.2)
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.DICA, "COFRE: combo de %d manobras!" % manobras_necessarias, {})
 	Audio.tocar("nivel_acima", -6.0, 0.0, 0.8)
 
 
@@ -73,7 +73,7 @@ func _process(delta: float) -> void:
 		_desafio -= delta
 		if _desafio <= 0.0 and not aberto:
 			_espera = ESPERA_APOS_FALHA
-			Eventos.mensagem.emit("O cofre continua trancado...", Constantes.COR_TEXTO_SECUNDARIO, 1.6)
+			Eventos.aviso.emit(CentralDeAvisos.Tipo.DICA, "O cofre continua trancado...", {})
 	_atualizar_placa()
 
 
@@ -105,7 +105,7 @@ func abrir() -> void:
 	var t := create_tween()
 	t.tween_property(_porta, "rotation:y", deg_to_rad(-110.0), 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	EfeitosVisuais.particulas(global_position + Vector3(0, 1.0, 0.6), Constantes.COR_OURO, 30, 5.0, 0.15, 0.8, 6.0, true)
-	Eventos.mensagem.emit("COFRE ABERTO!", Constantes.COR_OURO, 2.0)
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "COFRE ABERTO!", {})
 	Audio.tocar("estrela", 0.0)
 	recompensar(1500, 25.0)
 	soltar("latinha", 2.0 + Corrida.ciclo, 5, 1.2)

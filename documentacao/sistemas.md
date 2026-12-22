@@ -475,7 +475,9 @@ Cada peça é um componente independente que só lê sinais e dados reais (nada 
 | | `ContadorPunk` ×2 | Abates (caveira, números vermelhos) e latinhas (latinha 3D girando, verde ácido), com "+N ABATES / +N LATINHAS" somados na janela de 0,45 s. |
 | Topo central | (hud.gd) | Pontos, Multiplicador de Rua, meta da próxima estrela, recorde e barras de chefe. |
 | Centro | `PainelDeManobras` | Nome da manobra com entrada animada, classe/dano/pontos, combo (×N, pontos × multiplicador reais), janela do combo, histórico das últimas manobras e o carimbo final "COMBO ×N +ganho" (`Eventos.combo_pontuado`) ou "PERDIDO". |
-| Baixo esquerdo | `RetratoDeVida` | Retrato 3D do skatista escolhido (SubViewport, quase de frente) com **rosto expressivo** (`RostoExpressivo`: normal, feliz, dor, raiva, medo, concentrado, morto com olhos em X; olhos em pixel art 34×14 com íris, brilho e sobrancelha grossa), barra de vida vermelha inclinada, modo (no skate / a pé) e escudo. |
+| Baixo esquerdo | `RetratoDeVida` | Retrato 3D (cabeça e ombros) em moldura de tábuas. Rosto `RostoExpressivo` com 10 expressões e `definir_estrago(0..3)`: >75% limpo, 75–50% arranhão e curativo, 50–25% olho roxo e gosma, <25% dente faltando. Vira para o lado do dano (`jogador_ferido(dano, origem)`), grita no combo ≥10, sua abaixo de 30%, língua no grind. Ao lado: nome, vida e modo. |
+| Perto do skatista | `PertoDoSkatista` | Teclas digitadas no lado livre e adesivo de manobra no outro (desvia do tutorial). |
+| Vários | `CentralDeAvisos` | `Eventos.aviso(tipo, texto, dados)`: PERIGO (placa no topo), MANOBRA (adesivo), PREMIO (papelão à direita), ERRO (combo racha), DICA (rodapé). Fila por tipo, perigo na frente, descarte após 3 s salvo `fixo`. O terço central da tela fica sem texto. |
 | Baixo direito | `RodapeDeAcoes` | "[TAB] LISTA DE GOLPES", "[ESC] ABRIR MENU", "[Q] SAIR DO SKATE" com as **teclas configuradas**; clicar aciona a ação de verdade. |
 
 Também: contador de HITS na luta a pé, sequência digitada, equilíbrio, mensagens, cartão do tutorial,

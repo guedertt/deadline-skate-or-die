@@ -112,7 +112,7 @@ func _cercar() -> void:
 			_cercando.append(z)
 			if z.ia:
 				z.ia.alertar()
-	Eventos.mensagem.emit("SOBREVIVENTE CERCADO! Limpe a área em %ds" % int(TEMPO_LIMITE), COR_AJUDA, 2.4)
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.PERIGO, "SOBREVIVENTE CERCADO! Limpe a área em %ds" % int(TEMPO_LIMITE), {})
 	Audio.tocar("zumbi_gemido", -2.0, 0.1, 0.8)
 
 
@@ -124,7 +124,7 @@ func _salvar() -> void:
 	recompensar(2000, 30.0)
 	soltar("cura", 35.0, 1, 1.0)
 	soltar("latinha", 2.0 + Corrida.ciclo, 4, 1.5)
-	Eventos.mensagem.emit("SOBREVIVENTE SALVO!", Constantes.COR_VERDE_ACIDO, 2.0)
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "SOBREVIVENTE SALVO!", {})
 	Audio.tocar("estrela", 0.0)
 	Salvamento.incrementar("sobreviventes")
 	Eventos.sobrevivente_resolvido.emit(true)
@@ -139,7 +139,7 @@ func _salvar() -> void:
 func _perder() -> void:
 	estado = Estado.PERDIDO
 	_modelo.visible = false
-	Eventos.mensagem.emit("Tarde demais... ele virou zumbi.", Constantes.COR_VERMELHO, 2.0)
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.DICA, "Tarde demais... ele virou zumbi.", {})
 	Eventos.sobrevivente_resolvido.emit(false)
 	var fase := get_tree().get_first_node_in_group(Constantes.GRUPO_FASE)
 	var inimigos: GerenciadorDeInimigos = fase.inimigos if fase else null

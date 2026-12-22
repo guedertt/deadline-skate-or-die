@@ -1,11 +1,13 @@
 class_name RetratoDeVida
 extends Control
-## Canto inferior esquerdo do HUD: retrato 3D do personagem escolhido (cabeça e ombros, com a
-## animação de parado) cujo rosto muda conforme o que acontece — leva dano (dor), acerta
-## manobra ou fecha combo (feliz), dá golpe a pé (raiva), vida baixa ou chefe na área (medo),
-## grind/manual (concentrado) e morte (olhos em X). Ao lado: nome em fita de papel, barra de
-## vida vermelha inclinada (com rastro do dano), modo (skate/a pé) e o Escudo de Bueiro.
-## Tudo vem dos eventos reais (vida_alterada, jogador_ferido, manobra_executada...).
+## Canto inferior esquerdo do HUD: retrato 3D do personagem escolhido (cabeça e ombros, de frente
+## e um pouco de lado) numa moldura de tábuas com pregos. O rosto conta a vida sem ler o número:
+## - reações: dano (dor, treme e vira para o lado do golpe), manobra (feliz), golpe a pé (raiva),
+##   combo de 10 ou mais (grito), combo fechado grande (provoca), queda (careta), grind (língua de
+##   lado), chefe chegando (medo), vida baixa (sua e ofega), morte (olhos em X);
+## - estrago em quatro estágios conforme a vida (RostoExpressivo.definir_estrago), que a cura desfaz.
+## Ao lado: nome em fita de papel, barra de vida (com rastro do dano), modo (skate/a pé) e o
+## Escudo de Bueiro. Tudo vem dos eventos reais (vida_alterada, jogador_ferido, manobra_executada...).
 
 const LADO_RETRATO := 138.0
 const RESOLUCAO := 192
@@ -31,6 +33,10 @@ var _chefe_perto := 0.0
 var _temporaria := RostoExpressivo.Expressao.NORMAL
 var _tempo_temporaria := 0.0
 var _tremor := 0.0
+## Para onde a cabeça vira ao levar um golpe (−1 esquerda, 1 direita) e quanto falta para voltar.
+var _virada := 0.0
+var _frente := Vector3.BACK
+var _combo := 0
 var _flash := 0.0
 var _vida_anterior := -1.0
 
@@ -53,15 +59,19 @@ func _ready() -> void:
 	_retrato.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_retrato.stretch_mode = TextureRect.STRETCH_SCALE
 	_retrato.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_retrato.position = Vector2(4, 4)
-	_retrato.size = Vector2(LADO_RETRATO - 8, LADO_RETRATO - 8)
+	_retrato.position = Vector2(8, 8)
+	_retrato.size = Vector2(LADO_RETRATO - 16, LADO_RETRATO - 16)
 	_retrato.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_retrato.material = _material_recorte()
 	add_child(_retrato)
-	var moldura := Control.new()
+	var moldura := Panel.new()
+	moldura.name = "Moldura"
 	moldura.size = Vector2(LADO_RETRATO, LADO_RETRATO)
 	moldura.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	moldura.draw.connect(func(): _desenhar_moldura(moldura))
+	if DisplayServer.get_name() != "headless":
+		moldura.add_theme_stylebox_override("panel", Sucata3D.estilo(Sucata3D.Peca.MOLDURA, "normal", 5, Vector4.ZERO))
+	else:
+		moldura.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	add_child(moldura)
 
 	var coluna := VBoxContainer.new()
@@ -98,12 +108,18 @@ func _ready() -> void:
 	linha_chips.add_child(_escudo)
 
 	Eventos.vida_alterada.connect(_ao_alterar_vida)
-	Eventos.jogador_ferido.connect(func(_dano): _reagir(RostoExpressivo.Expressao.DOR, 0.75, 1.0))
+	Eventos.jogador_ferido.connect(_ao_ferir)
 	Eventos.manobra_executada.connect(func(_m, _d, _p, critico): _reagir(RostoExpressivo.Expressao.FELIZ, 1.2 if critico else 0.8))
-	Eventos.manobra_falhou.connect(func(_motivo): _reagir(RostoExpressivo.Expressao.DOR, 0.8))
+	Eventos.manobra_falhou.connect(func(motivo: String):
+		if motivo.begins_with("Aterrissou") or motivo.begins_with("Perdeu"):
+			_reagir(RostoExpressivo.Expressao.DOR, 1.1, 0.7))
+	Eventos.combo_atualizado.connect(func(contagem: int, _m, _n, _p):
+		if contagem >= 10 and contagem != _combo:
+			_reagir(RostoExpressivo.Expressao.GRITO, 1.1)
+		_combo = contagem)
 	Eventos.combo_pontuado.connect(func(contagem, _g):
 		if contagem >= 3:
-			_reagir(RostoExpressivo.Expressao.FELIZ, 1.5))
+			_reagir(RostoExpressivo.Expressao.PROVOCANDO, 1.6))
 	Eventos.golpe_executado.connect(func(_g, _a, _s): _reagir(RostoExpressivo.Expressao.RAIVA, 0.6))
 	Eventos.subiu_de_nivel.connect(func(_n): _reagir(RostoExpressivo.Expressao.FELIZ, 1.2))
 	Eventos.chefe_surgiu.connect(func(_c, _d):
@@ -134,23 +150,23 @@ func _montar_vista(personagem: DadosDoPersonagem) -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_CLEAR_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.62, 0.6, 0.66)
-	env.ambient_light_energy = 0.75
+	env.ambient_light_color = Color(0.5, 0.5, 0.62)
+	env.ambient_light_energy = 0.42
 	ambiente.environment = env
 	_vista.add_child(ambiente)
 	var chave := DirectionalLight3D.new()
-	chave.rotation = Vector3(deg_to_rad(-25.0), deg_to_rad(28.0), 0)
-	chave.light_color = Color(1.0, 0.86, 0.72)
-	chave.light_energy = 1.25
+	chave.rotation = Vector3(deg_to_rad(-32.0), deg_to_rad(48.0), 0)
+	chave.light_color = Color(1.0, 0.84, 0.64)
+	chave.light_energy = 1.05
 	_vista.add_child(chave)
 	# Luz de recorte verde ácido por trás (a "luz da rua" à noite).
 	var recorte := DirectionalLight3D.new()
-	recorte.rotation = Vector3(deg_to_rad(-10.0), deg_to_rad(200.0), 0)
+	recorte.rotation = Vector3(deg_to_rad(-14.0), deg_to_rad(212.0), 0)
 	recorte.light_color = Constantes.COR_VERDE_ACIDO
-	recorte.light_energy = 1.4
+	recorte.light_energy = 1.3
 	_vista.add_child(recorte)
 	_camera = Camera3D.new()
-	_camera.fov = 23.0
+	_camera.fov = 24.0
 	_vista.add_child(_camera)
 	var aparencia := personagem.aparencia_completa() if personagem else ModeloHumanoide.aparencia_padrao()
 	_modelo = ModeloHumanoide.criar(aparencia)
@@ -165,33 +181,43 @@ func _montar_vista(personagem: DadosDoPersonagem) -> void:
 	_posicionar_camera(1.0)
 
 
-## Centro da cabeça no mundo do retrato (acompanha a animação e a altura do personagem).
+## Centro da cabeça (com cabelo e chapéu) no mundo do retrato, acompanhando a animação.
 func _posicao_cabeca() -> Vector3:
 	if _osso_cabeca < 0:
 		return Vector3(0, _modelo.altura_topo * _modelo.scale.y - 0.12, 0)
-	var pose := _modelo.esqueleto.get_bone_global_pose(_osso_cabeca)
-	# O boneco tem cabeça grande: o centro fica ~13 cm acima do osso.
-	return _modelo.esqueleto.global_transform * (pose.origin + pose.basis.y * 0.13)
+	var esqueleto := _modelo.esqueleto
+	var pose := esqueleto.get_bone_global_pose(_osso_cabeca) * esqueleto.get_bone_global_rest(_osso_cabeca).affine_inverse()
+	return esqueleto.global_transform * (pose * _modelo.cabeca.get_center())
+
+
+## Para onde o rosto aponta, no plano: a câmera fica de frente para ele mesmo se a pose for torta.
+func _frente_da_cabeca() -> Vector3:
+	if _osso_cabeca < 0:
+		return Vector3.BACK
+	var esqueleto := _modelo.esqueleto
+	var giro := (esqueleto.get_bone_global_pose(_osso_cabeca) * esqueleto.get_bone_global_rest(_osso_cabeca).affine_inverse()).basis
+	var frente := (esqueleto.global_basis.orthonormalized() * giro.orthonormalized()).z
+	return Vector3(frente.x, clampf(frente.y, -0.5, 0.2), frente.z).normalized()
 
 
 func _posicionar_camera(peso: float) -> void:
 	_alvo_camera = _alvo_camera.lerp(_posicao_cabeca(), peso)
-	var tremor := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _tremor * 0.02
-	var olho := _alvo_camera + Vector3(0.22, 0.03, 1.0) + tremor
-	_camera.transform = Transform3D(Basis.looking_at(_alvo_camera + Vector3(0, -0.05, 0) - olho, Vector3.UP), olho)
+	var tremor := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _tremor * (0.008 if Configuracoes.reduzir_efeitos else 0.03)
+	# Cabeça inteira e ombros, com respiro em cima; o golpe vira a cabeça para o lado de onde veio.
+	var altura := _modelo.cabeca.size.y * _modelo.scale.y
+	var alvo := _alvo_camera + Vector3(0, -altura * 0.12, 0)
+	_frente = _frente.lerp(_frente_da_cabeca(), peso).normalized()
+	var olho := alvo + _frente.rotated(Vector3.UP, 0.36 - _virada * 0.75) * altura * 3.45 + tremor
+	_camera.transform = Transform3D(Basis.looking_at(alvo + tremor - olho, Vector3.UP), olho)
 
 
-## Recorte do retrato num paralelogramo (o mesmo do fundo) e posterização leve (cara de PS1).
+## Posterização leve (cara de PS1).
 func _material_recorte() -> ShaderMaterial:
 	var s := Shader.new()
 	s.code = """shader_type canvas_item;
-uniform float inclinacao = 0.12;
 uniform float flash = 0.0;
 void fragment() {
 	vec4 c = texture(TEXTURE, UV);
-	float x0 = inclinacao * (1.0 - UV.y);
-	float x1 = 1.0 - inclinacao * UV.y;
-	if (UV.x < x0 || UV.x > x1) { c.a = 0.0; }
 	c.rgb = floor(c.rgb * 24.0 + 0.5) / 24.0;
 	c.rgb = mix(c.rgb, vec3(0.95, 0.12, 0.1), flash * c.a);
 	COLOR = c;
@@ -201,40 +227,28 @@ void fragment() {
 	return m
 
 
-func _forma(margem: float) -> PackedVector2Array:
-	var l := LADO_RETRATO
-	var inc := l * 0.12
-	return PackedVector2Array([Vector2(inc - margem, -margem), Vector2(l + margem, -margem), Vector2(l - inc + margem, l + margem),
-		Vector2(-margem, l + margem)])
-
-
+## Retícula na cor do personagem (degradê de xerox) atrás do rosto.
 func _desenhar_fundo() -> void:
-	var sombra := _forma(0.0)
-	for i in sombra.size():
-		sombra[i] += Vector2(6, 6)
-	_fundo.draw_colored_polygon(sombra, Color(0, 0, 0, 0.7))
-	_fundo.draw_colored_polygon(_forma(0.0), _cor_destaque.darkened(0.55))
-	# Retícula na cor do personagem (degradê de xerox).
+	var area := Rect2(6, 6, LADO_RETRATO - 12, LADO_RETRATO - 12)
+	_fundo.draw_rect(area, _cor_destaque.darkened(0.68))
 	var passo := 6.0
-	var y := 2.0
-	while y < LADO_RETRATO:
-		var x := 2.0
-		while x < LADO_RETRATO:
+	var y := area.position.y + 2.0
+	while y < area.end.y - 2.0:
+		var x := area.position.x + 2.0
+		while x < area.end.x - 2.0:
 			var forca := clampf((x + LADO_RETRATO - y) / (LADO_RETRATO * 2.0), 0.0, 1.0)
-			var inc := LADO_RETRATO * 0.12
-			if x > inc * (1.0 - y / LADO_RETRATO) + 3.0 and x < LADO_RETRATO - inc * y / LADO_RETRATO - 3.0:
-				_fundo.draw_circle(Vector2(x, y), 2.4 * forca, _cor_destaque.darkened(0.15))
+			_fundo.draw_circle(Vector2(x, y), 2.2 * forca, _cor_destaque.darkened(0.42))
 			x += passo
 		y += passo
 
 
-func _desenhar_moldura(alvo: Control) -> void:
-	var contorno := _forma(0.0)
-	contorno.append(contorno[0])
-	alvo.draw_polyline(contorno, Constantes.COR_PRETO, 6.0)
-	var dentro := _forma(-4.0)
-	dentro.append(dentro[0])
-	alvo.draw_polyline(dentro, Constantes.COR_PAPEL, 2.0)
+func _ao_ferir(_dano: float, origem: Vector3) -> void:
+	_reagir(RostoExpressivo.Expressao.DOR, 0.75, 1.0)
+	var jogador := get_tree().get_first_node_in_group(Constantes.GRUPO_JOGADOR) as Node3D
+	var camera := get_viewport().get_camera_3d()
+	if jogador and camera and origem != Vector3.INF:
+		var lado := camera.global_basis.x.dot(origem - jogador.global_position)
+		_virada = 1.0 if lado > 0.0 else -1.0
 
 
 func _process(delta: float) -> void:
@@ -248,6 +262,7 @@ func _process(delta: float) -> void:
 			_atualizar_rosto()
 	_tremor = move_toward(_tremor, 0.0, delta * 4.0)
 	_flash = move_toward(_flash, 0.0, delta * 3.0)
+	_virada = move_toward(_virada, 0.0, delta * 1.8)
 	(_retrato.material as ShaderMaterial).set_shader_parameter("flash", _flash * 0.55)
 	_posicionar_camera(1.0 - exp(-10.0 * delta))
 	if _concentrado != (_rosto.expressao == RostoExpressivo.Expressao.CONCENTRADO) and _tempo_temporaria <= 0.0:
@@ -265,7 +280,7 @@ func _reagir(expressao: RostoExpressivo.Expressao, duracao: float, tremor := 0.0
 	_atualizar_rosto()
 
 
-## Escolhe a expressão: morte > reação passageira > estado (medo, concentrado) > normal.
+## Escolhe a expressão: morte > reação passageira > estado (concentrado, medo, cansado) > normal.
 func _atualizar_rosto() -> void:
 	var e := RostoExpressivo.Expressao.NORMAL
 	if _morto:
@@ -274,8 +289,10 @@ func _atualizar_rosto() -> void:
 		e = _temporaria
 	elif _concentrado:
 		e = RostoExpressivo.Expressao.CONCENTRADO
-	elif _fracao_vida < 0.3 or _chefe_perto > 0.0:
+	elif _chefe_perto > 0.0:
 		e = RostoExpressivo.Expressao.MEDO
+	elif _fracao_vida < 0.3:
+		e = RostoExpressivo.Expressao.CANSADO
 	if e != _rosto.expressao:
 		_rosto.definir(e)
 
@@ -292,6 +309,8 @@ func _ao_alterar_vida(atual: float, maxima: float) -> void:
 		_numero.scale = Vector2.ONE * 1.25
 		_numero.create_tween().tween_property(_numero, "scale", Vector2.ONE, 0.25)
 	_vida_anterior = atual
+	_rosto.definir_estrago(RostoExpressivo.estagio_do_estrago(_fracao_vida))
+	_rosto.definir_suor(_fracao_vida < 0.3 and not _morto)
 	_atualizar_rosto()
 
 

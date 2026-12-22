@@ -152,7 +152,7 @@ func gerar_horda() -> void:
 	quantidade = mini(quantidade, maxi(_limite_atual() + 6 - gerenciador.contar_por_estado().x, 4))
 	var angulo := _rng.randf() * TAU
 	var direcao := Vector3(cos(angulo), 0, sin(angulo))
-	Eventos.mensagem.emit("UMA HORDA ESTÁ CHEGANDO!", Constantes.COR_SANGUE, 2.2)
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.PERIGO, "UMA HORDA ESTÁ CHEGANDO!", {})
 	Eventos.horda_iniciada.emit()
 	Audio.tocar("zumbi_gemido", 0.0, 0.0, 0.8)
 	for i in quantidade:

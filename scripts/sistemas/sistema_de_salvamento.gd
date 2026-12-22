@@ -475,6 +475,16 @@ func marcar_tutorial_concluido() -> void:
 	salvar()
 
 
+## Dicas que aparecem só nas primeiras vezes: soma uma e diz quantas já foram.
+func contar_dica(id: String) -> int:
+	if not dados.has("dicas_contadas"):
+		dados["dicas_contadas"] = {}
+	var contagem: Dictionary = dados["dicas_contadas"]
+	contagem[id] = int(contagem.get(id, 0)) + 1
+	salvar()
+	return contagem[id]
+
+
 ## Dicas de primeira vez (corrimão enferrujado, sucateiro, cofre...): aparecem uma vez só.
 func dica_vista(id: String) -> bool:
 	return id in (dados.get("dicas_vistas", []) as Array)

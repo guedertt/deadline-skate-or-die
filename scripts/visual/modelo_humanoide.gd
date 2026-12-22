@@ -35,10 +35,6 @@ var altura_topo := 1.8
 ## Caixa da cabeça em repouso (coordenadas do modelo) e altura/frente dos olhos.
 var cabeca := AABB(Vector3(-0.09, 1.58, -0.1), Vector3(0.18, 0.23, 0.2))
 var olhos := Vector3(0, 1.7, 0.09)
-## Tamanho do rosto desenhado (RostoExpressivo) relativo ao rosto realista antigo, e distância
-## dos olhos até a boca.
-var escala_rosto := 1.2
-var queda_da_boca := 0.1
 var _corpo: Node3D
 var _anexos: Dictionary = {}
 var _deslocamento := 0.0

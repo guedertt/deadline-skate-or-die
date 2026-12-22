@@ -56,7 +56,7 @@ func _gerar_minichefe(id: StringName) -> void:
 		return
 	var posicao := _ponto_perto_do_jogador(13.0, 18.0)
 	var chefe := _criar(dados, posicao)
-	Eventos.mensagem.emit("MINICHEFE: %s" % dados.nome.to_upper(), Constantes.COR_LARANJA, 2.5)
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.PERIGO, "MINICHEFE: %s" % dados.nome.to_upper(), {})
 	Eventos.chefe_surgiu.emit(chefe, dados)
 
 
@@ -118,7 +118,7 @@ func _ao_derrotar(chefe: Chefe) -> void:
 	if dados.eh_mini:
 		Corrida.minichefes_derrotados += 1
 		Salvamento.incrementar("minichefes")
-		Eventos.mensagem.emit("%s DERROTADO!" % dados.nome.to_upper(), Constantes.COR_TOXICO, 2.5)
+		Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "%s DERROTADO!" % dados.nome.to_upper(), {"fixo": true})
 	else:
 		Corrida.chefes_derrotados += 1
 		Salvamento.incrementar("chefes")

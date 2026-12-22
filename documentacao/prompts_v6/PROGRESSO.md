@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapa 03 em andamento.
+Etapa 04 em andamento.
 
 ## Tarefas
 
@@ -24,14 +24,14 @@ Etapa 03 em andamento.
 - [x] 7. Opções "Reduzir efeitos" e "Avisos na tela"
 - [x] Testes e capturas
 
-### [ ] 03 — HUD
-- [ ] 1. Avisos por tipo
-- [ ] 2. Queda e combo perdido
-- [ ] 3. Teclas digitadas perto do skatista
-- [ ] 4. Manobra da Vez
-- [ ] 5. Retrato e rostos
-- [ ] 6. Roteiro hud_cheio
-- [ ] Testes e capturas
+### [x] 03 — HUD
+- [x] 1. Avisos por tipo
+- [x] 2. Queda e combo perdido
+- [x] 3. Teclas digitadas perto do skatista
+- [x] 4. Manobra da Vez
+- [x] 5. Retrato e rostos
+- [x] 6. Roteiro hud_cheio
+- [x] Testes e capturas
 
 ### [ ] 04 — Movimento
 - [ ] A. Derrapada (controle, direções, cargas, ar, desvio perfeito)
@@ -142,6 +142,9 @@ Etapa 03 em andamento.
 - **02**: a tecla da lista de golpes (Tab) virou ação de verdade (`lista_de_golpes`), redefinível; no controle é o LB (durante o
   tutorial o LB continua pulando o tutorial).
 - **02**: o balanço do botão é proporcional à largura (tábua larga gira menos); com "Reduzir efeitos" só cresce, sem balançar.
+- 03: na luta com chefe a linha da meta de pontos some, para o topo não invadir o meio da tela.
+- 03: o histórico do combo ficou em uma linha só (a manobra mais antiga sai); adesivo de manobra comprido quebra em duas linhas.
+- 03: Corre ganhou o boné; feitio de cada rosto em `aparencia.rosto` (`gerar_dados.py`).
 
 ## Travado
 
@@ -151,3 +154,4 @@ Etapa 03 em andamento.
 | base 5.0.0 | 58 | 1871 | 0 | 159 s (um processo) | 8,0 / 7,4 ms com 96 zumbis |
 | 01 | 77 (contando um por processo) | 1871 | 0 | 45 s | 8,0 / 7,4 ms |
 | 02 | 85 | 2114 | 0 | 45 s | 8,5 / 7,5 ms |
+| 03 | 94 | 2853 | 0 | 42 s, 23 processos; folhas `retratos_expressoes`, `retratos_estrago` e `hud_cheio` olhadas |

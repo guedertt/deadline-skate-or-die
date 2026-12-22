@@ -12,6 +12,13 @@
 - Teclas 3D de teclado velho em toda a interface; viram botões do controle assim que ele é usado e afundam quando apertadas.
 - Guia de comandos da loja numa tábua que some depois do uso; opções **Reduzir efeitos** e **Avisos na tela**.
 
+### HUD, avisos e rostos (etapa 03)
+- Os avisos têm **tipo e lugar** (`Eventos.aviso`): perigo em placa no topo, manobra em adesivo ao lado do skatista, prêmio
+  em papelão à direita, dica no rodapé, erro sem frase (o contador de combo racha). Nada mais no meio da tela.
+- Teclas digitadas acompanham o skatista; a Manobra da Vez acende as teclas certas uma a uma e carimba ×3.
+- **Rostos novos** no jogo inteiro: nariz, maçãs, arcada e queixo facetados, feitio próprio para cada skatista, 10 expressões.
+- Retrato em moldura de tábua com quatro estágios de estrago, que a cura desfaz; vira para o lado do golpe, grita, sua.
+
 ## Versão 5.0.0 — O caminho da latinha (dezembro de 2026)
 
 ### História e cutscenes

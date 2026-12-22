@@ -118,7 +118,7 @@ func _buzinar() -> void:
 	var j := get_tree().get_first_node_in_group(Constantes.GRUPO_JOGADOR) as Node3D
 	if j and absf(j.global_position.z - global_position.z) < 60.0:
 		Audio.tocar("trem", -4.0, 0.05)
-		Eventos.mensagem.emit("SAI DO TRILHO!", Constantes.COR_VERMELHO, 1.6)
+		Eventos.aviso.emit(CentralDeAvisos.Tipo.PERIGO, "SAI DO TRILHO!", {"duracao": 1.6})
 
 
 func _partir() -> void:

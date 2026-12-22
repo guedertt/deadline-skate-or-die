@@ -42,6 +42,12 @@ func _initialize() -> void:
 			for i in 6:
 				passos.append(["quadro"]); passos.append(["esperar", 0.1])
 			passos += [["medir_pernas", "derrapando"], ["folha", "freio"], ["soltar", "frear"], ["soltar", "mover_frente"], ["sair"]]
+		"retratos":
+			# Folha dos 5 skatistas × todas as expressões e folha dos 4 estágios de estrago.
+			passos = [["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 1.0], ["folha_de_retratos", false], ["esperar", 1.0], ["enquadrar_retratos"], ["esperar", 0.2], ["foto", "retratos_expressoes"],
+				["folha_de_retratos", true], ["esperar", 1.2], ["foto", "retratos_estrago"], ["sair"]]
+		"hud_cheio":
+			passos = [["liberar_tudo"], ["fase", 0], ["esperar", 3.6], ["sem_ondas"], ["hud_cheio"], ["esperar", 0.45], ["foto", "hud_cheio"], ["esperar", 0.6], ["foto", "hud_cheio_2"], ["sair"]]
 		"sucata":
 			# Folha dos 3 tipos de botão × 4 estados, as teclas (teclado e controle) e as chapas.
 			passos = [["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 1.0], ["folha_de_sucata"], ["esperar", 0.8], ["foto", "sucata"], ["sair"]]
@@ -344,6 +350,44 @@ func _executar(p: Array) -> void:
 			folha.save_png(pasta.path_join(p[1] + ".png"))
 			_quadros.clear()
 			print("folha: ", p[1])
+		"folha_de_retratos":
+			var antiga := current_scene.get_node_or_null("FolhaRetratos")
+			if antiga:
+				antiga.free()
+			var camada := CanvasLayer.new()
+			camada.name = "FolhaRetratos"
+			camada.layer = 90
+			current_scene.add_child(camada)
+			var pano := ColorRect.new()
+			pano.color = Color(0.2, 0.2, 0.23)
+			pano.set_anchors_preset(Control.PRESET_FULL_RECT)
+			camada.add_child(pano)
+			var quem := ["bode", "rata", "tijolo", "corre", "marrom"]
+			var colunas := 4 if p[1] else 10
+			for l in 5:
+				root.get_node("Corrida").personagem_id = quem[l]
+				for c in colunas:
+					var r = load("res://scripts/interfaces/hud/retrato_de_vida.gd").new()
+					camada.add_child(r)
+					r.scale = Vector2.ONE * (1.0 if p[1] else 0.9)
+					r.position = Vector2(6 + c * (230 if p[1] else 127), 4 + l * 143)
+					if not p[1]:
+						r.get_child(r.get_child_count() - 1).visible = false
+						r._rosto.definir(c)
+						r.set_process(false)
+						r._rosto._process(0.0)
+					else:
+						r._ao_alterar_vida([100.0, 60.0, 40.0, 10.0][c], 100.0)
+						r.get_child(r.get_child_count() - 1).visible = false
+						if c < 3:
+							r._rosto.definir(0)
+		"enquadrar_retratos":
+			for r in current_scene.get_node("FolhaRetratos").get_children():
+				if r.has_method("_posicionar_camera"):
+					r._posicionar_camera(1.0)
+		"hud_cheio":
+			# Tudo do HUD ao mesmo tempo (também usado pelo teste de sobreposição).
+			load("res://testes/interface/hud_cheio.gd").encher(current_scene.get_node("Interface/HUD"))
 		"folha_de_sucata":
 			var tema = load("res://scripts/interfaces/tema_da_interface.gd")
 			var fundo := CanvasLayer.new()

@@ -67,7 +67,7 @@ func _ao_combo(contagem: int, _multiplicador: float, _nomes: PackedStringArray, 
 	var nt := nivel("turbo")
 	if nt > 0 and contagem >= 4 and contagem % 4 == 0:
 		jogador.skate.ativar_turbo(1.25, 2.0 + nt)
-		Eventos.mensagem.emit("NITRO PUNK!", Color(1.0, 0.5, 0.1), 1.0)
+		Eventos.aviso.emit(CentralDeAvisos.Tipo.MANOBRA, "NITRO PUNK!", {"cor": Color(1.0, 0.5, 0.1)})
 		Audio.tocar("combo", -4.0, 0.0, 1.3)
 
 

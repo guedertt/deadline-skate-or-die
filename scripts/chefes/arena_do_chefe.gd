@@ -102,7 +102,7 @@ func montar(jogador_pos: Vector3, chefe_pos: Vector3) -> void:
 	_visual.position.y = -ALTURA - 1.0
 	Eventos.chefe_derrotado.connect(_ao_derrotar_chefe)
 	Audio.tocar("impacto_forte", -2.0, 0.0, 0.6)
-	Eventos.mensagem.emit("A ARENA SE FECHOU!", Constantes.COR_VERMELHO, 2.2)
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.PERIGO, "A ARENA SE FECHOU!", {})
 
 
 func dentro(ponto: Vector3) -> bool:
@@ -135,4 +135,4 @@ func abrir() -> void:
 	_descendo = true
 	if is_instance_valid(_corpo):
 		_corpo.queue_free()
-	Eventos.mensagem.emit("A ARENA ABRIU!", Constantes.COR_VERDE_ACIDO, 1.6)
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "A ARENA ABRIU!", {})

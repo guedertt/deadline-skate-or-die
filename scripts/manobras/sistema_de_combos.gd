@@ -133,5 +133,5 @@ func interromper(motivo: String) -> void:
 	if contagem == 0:
 		return
 	if motivo != "":
-		Eventos.mensagem.emit("COMBO PERDIDO — %s" % motivo, Color(1.0, 0.3, 0.25), 1.6)
+		Eventos.aviso.emit(CentralDeAvisos.Tipo.ERRO, "", {})
 	finalizar(true)

@@ -255,15 +255,15 @@ func _coletar(item: Dictionary) -> void:
 			Audio.tocar("coleta_moeda", -4.0, 0.0, 0.7)
 		"ima":
 			_ima_ativo = 6.0
-			Eventos.mensagem.emit("ÍMÃ! Todo o XP vem até você.", Color(0.5, 0.7, 1.0), 1.5)
+			Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "ÍMÃ! Todo o XP vem até você.", {})
 			Audio.tocar("coleta_moeda", -2.0, 0.0, 1.4)
 		"bau":
-			Eventos.mensagem.emit("BAÚ DO SUCATEIRO!", Constantes.COR_OURO, 1.6)
+			Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "BAÚ DO SUCATEIRO!", {})
 			Audio.tocar("estrela", 0.0)
 			if sistema_melhorias:
 				sistema_melhorias.solicitar_escolha("bau")
 		"fita":
-			Eventos.mensagem.emit("FITA MISTERIOSA! Escolha uma melhoria.", Constantes.COR_OURO, 1.6)
+			Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "FITA MISTERIOSA! Escolha uma melhoria.", {})
 			Audio.tocar("estrela", -2.0, 0.0, 1.2)
 			if sistema_melhorias:
 				sistema_melhorias.solicitar_escolha("fita")

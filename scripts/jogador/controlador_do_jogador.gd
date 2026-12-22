@@ -180,7 +180,7 @@ func receber_dano(quantidade: float, origem: Vector3 = Vector3.INF, ignorar_inve
 	animacoes.ao_receber_dano()
 	Audio.tocar("jogador_ferido", -2.0)
 	Eventos.tremer_camera.emit(0.35)
-	Eventos.jogador_ferido.emit(dano)
+	Eventos.jogador_ferido.emit(dano, origem)
 	ferido.emit(dano)
 	if vida <= 0.0:
 		vida = 0.0
@@ -210,7 +210,7 @@ func _morrer() -> void:
 		SistemaDeDano.aplicar_em_area(get_tree(), global_position, 9.0, 80.0 * atributos.mult_dano,
 			{"tipo": "explosao", "repulsao": 12.0, "cor": Color(0.5, 1.0, 0.5)})
 		EfeitosVisuais.explosao(global_position, 9.0, Color(0.5, 1.0, 0.5))
-		Eventos.mensagem.emit("SEGUNDA CHANCE!", Color(0.5, 1.0, 0.5), 2.0)
+		Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "SEGUNDA CHANCE!", {"fixo": true})
 		Eventos.jogador_reviveu.emit()
 		Audio.tocar("nivel_acima")
 		return

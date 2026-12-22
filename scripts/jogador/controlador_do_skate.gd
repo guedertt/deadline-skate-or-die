@@ -351,8 +351,8 @@ func iniciar_grind(manobra: DadosDaManobra) -> bool:
 	_deriva = randf_range(-0.3, 0.3)
 	if trilho.tipo_trilho != Trilho.TipoDeTrilho.NORMAL and not Salvamento.dica_vista("trilho_%d" % trilho.tipo_trilho):
 		Salvamento.marcar_dica("trilho_%d" % trilho.tipo_trilho)
-		Eventos.mensagem.emit("CORRIMÃO ENFERRUJADO: martele o Grind (L)!" if trilho.tipo_trilho == Trilho.TipoDeTrilho.ENFERRUJADO
-			else "CORRIMÃO TORTO: siga a zona verde!", Constantes.COR_AMARELO, 2.4)
+		Eventos.aviso.emit(CentralDeAvisos.Tipo.DICA, "CORRIMÃO ENFERRUJADO: martele o Grind (L)!" if trilho.tipo_trilho == Trilho.TipoDeTrilho.ENFERRUJADO
+			else "CORRIMÃO TORTO: siga a zona verde!", {})
 	j.rumo = FuncoesAuxiliares.rumo_da_direcao(trilho.direcao() * _sentido_grind)
 	j.global_position = trilho.ponto_em(_parametro_grind)
 	j.animacoes.suavizar_encaixe(antes - j.global_position)

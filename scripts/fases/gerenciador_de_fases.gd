@@ -89,7 +89,6 @@ func _ready() -> void:
 	if Corrida.em_bonus():
 		_iniciar_bonus()
 		return
-	Eventos.mensagem.emit("Clima: %s" % clima.nome_do_clima(), Constantes.COR_TEXTO_SECUNDARIO, 3.0)
 	if fase.indice == 0 and Corrida.ciclo == 0 and Configuracoes.mostrar_tutorial and not Salvamento.tutorial_concluido():
 		tutorial.iniciar(jogador)
 
@@ -268,11 +267,11 @@ func _avancar_relogio() -> void:
 	var progresso := progresso_do_tempo()
 	if not _minichefe_chamado and progresso >= fase.fracao_minichefe:
 		_minichefe_chamado = true
-		Eventos.mensagem.emit("ANOITECEU. TEM COISA GRANDE NA RUA...", Constantes.COR_LARANJA, 3.0)
+		Eventos.aviso.emit(CentralDeAvisos.Tipo.PERIGO, "ANOITECEU. TEM COISA GRANDE NA RUA...", {})
 		chefes.gerar_minichefe_da_fase()
 	if progresso >= 1.0:
 		etapa = Etapa.CHEFE
-		Eventos.mensagem.emit("MADRUGADA! O CHEFE CHEGOU.", Constantes.COR_SANGUE, 3.0)
+		Eventos.aviso.emit(CentralDeAvisos.Tipo.PERIGO, "MADRUGADA! O CHEFE CHEGOU.", {})
 		Audio.tocar("chefe_rugido", -6.0, 0.0, 0.7)
 		chefes.invocar_chefe_final()
 
@@ -283,7 +282,7 @@ func _iniciar_sufoco() -> void:
 	tempo_sufoco = 0.0
 	dificuldade.chefe_em_combate = false
 	dificuldade.sufoco = true
-	Eventos.mensagem.emit("SUFOCO! AGUENTA ATÉ O AMANHECER.", Constantes.COR_SANGUE, 3.5)
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.PERIGO, "SUFOCO! AGUENTA ATÉ O AMANHECER.", {})
 	Audio.tocar_musica("horda", 1.0)
 	_musica_horda = 0.0
 	ondas.gerar_horda()
@@ -308,7 +307,7 @@ func _avancar_sufoco(delta: float) -> void:
 		baus_sufoco += 1
 		var lado := jogador.direcao_frente().rotated(Vector3.UP, randf_range(-0.8, 0.8))
 		recompensas.soltar("bau", jogador.global_position + lado * 4.0, 1.0)
-		Eventos.mensagem.emit("BAÚ DO SUFOCO! (%d)" % baus_sufoco, Constantes.COR_OURO, 2.0)
+		Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "BAÚ DO SUFOCO! (%d)" % baus_sufoco, {})
 	if tempo_sufoco >= DURACAO_SUFOCO:
 		_encerrar_sufoco(true)
 
@@ -325,11 +324,11 @@ func _encerrar_sufoco(amanheceu: bool) -> void:
 		latinhas_sufoco += bonus
 		Corrida.latinhas_coletadas += bonus
 		Eventos.latinhas_alterados.emit(Corrida.latinhas_coletadas)
-		Eventos.mensagem.emit("AMANHECEU! +%d LATINHAS" % bonus, Constantes.COR_OURO, 3.0)
+		Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "AMANHECEU! +%d LATINHAS" % bonus, {"fixo": true})
 		Audio.tocar_musica("vitoria", 1.0)
 		Eventos.amanheceu.emit()
 	else:
-		Eventos.mensagem.emit("O SUFOCO TE PEGOU... MAS VOCÊ AGUENTOU %s" % FuncoesAuxiliares.formatar_tempo(tempo_sufoco), Constantes.COR_LARANJA, 3.0)
+		Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "O SUFOCO TE PEGOU... MAS VOCÊ AGUENTOU %s" % FuncoesAuxiliares.formatar_tempo(tempo_sufoco), {"fixo": true})
 	var tempo_final := tempo
 	await get_tree().create_timer(1.2).timeout
 	inimigos.limpar_todos(true)
@@ -347,7 +346,7 @@ func _encerrar_sufoco(amanheceu: bool) -> void:
 func _ao_derrotar_chefe_final(_dados: DadosDoChefe, _posicao: Vector3) -> void:
 	if encerrada or etapa == Etapa.SUFOCO or bonus:
 		return
-	Eventos.mensagem.emit("CHEFE DERROTADO!", Constantes.COR_OURO, 2.5)
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "CHEFE DERROTADO!", {"fixo": true})
 	await get_tree().create_timer(2.5).timeout
 	if not encerrada:
 		_iniciar_sufoco()

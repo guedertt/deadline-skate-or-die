@@ -35,7 +35,7 @@ func _ao_concluir_manobra(manobra: DadosDaManobra) -> void:
 	var calculo := CalculadoraDeDano.calcular_manobra(manobra, info, jogador.atributos)
 	if info.get("manobra_da_vez", false):
 		calculo["dano"] = float(calculo["dano"]) * ManobraDaVez.BONUS_DANO
-		Eventos.mensagem.emit("MANOBRA DA VEZ! ×3", Constantes.COR_VERDE_ACIDO, 1.4)
+		Eventos.aviso.emit(CentralDeAvisos.Tipo.MANOBRA, "MANOBRA DA VEZ! ×3", {})
 		Audio.tocar("nivel_acima", -6.0, 0.0, 1.3)
 	# Câmera lenta (poder) e variedade (passiva da Rata).
 	calculo["dano"] = float(calculo["dano"]) * jogador.poderes.mult_dano_manobra() * jogador.passiva.mult_variedade(int(info.get("variedade", 1)))

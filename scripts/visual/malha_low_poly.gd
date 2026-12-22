@@ -36,6 +36,13 @@ func construir(material: Material = null) -> ArrayMesh:
 	return malha
 
 
+## Atalho: a malha já dentro de um MeshInstance3D.
+func instancia(material: Material = null) -> MeshInstance3D:
+	var no := MeshInstance3D.new()
+	no.mesh = construir(material if material else Materiais.personagem())
+	return no
+
+
 ## Uma malha por bloco (só com tamanho_bloco > 0), na ordem das chaves.
 func construir_blocos(material_da_malha: Material = null) -> Array[ArrayMesh]:
 	var resultado: Array[ArrayMesh] = []

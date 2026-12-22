@@ -423,7 +423,7 @@ class OndaCircular:
 	func iniciar() -> void:
 		quantidade = 2 if chefe.fase2 else 1
 		EfeitosVisuais.telegrafo_circulo(chefe.global_position, chefe.dados.raio_colisao + 2.0, PREPARO, Color(1.0, 0.6, 0.1, 0.85))
-		Eventos.mensagem.emit("PULE A ONDA DE CHOQUE!", Color(1.0, 0.7, 0.2), 1.4)
+		Eventos.aviso.emit(CentralDeAvisos.Tipo.PERIGO, "PULE A ONDA DE CHOQUE!", {"duracao": 1.4})
 
 	func atualizar(delta: float) -> bool:
 		tempo += delta

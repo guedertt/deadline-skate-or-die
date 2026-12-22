@@ -273,7 +273,7 @@ func _entrar_fase2() -> void:
 	rig.definir_tinta(Color(0.9, 0.1, 0.05, 0.35))
 	Audio.tocar("chefe_rugido", 2.0, 0.0, 0.85)
 	Eventos.tremer_camera.emit(0.45)
-	Eventos.mensagem.emit("%s ESTÁ FURIOSO!" % dados.nome.to_upper(), Color(1.0, 0.25, 0.15), 2.2)
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.PERIGO, "%s ESTÁ FURIOSO!" % dados.nome.to_upper(), {})
 	EfeitosVisuais.onda_de_impacto(global_position, 7.0, Color(1.0, 0.2, 0.1), 0.6, 2.5)
 
 

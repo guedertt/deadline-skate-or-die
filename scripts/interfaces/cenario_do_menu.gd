@@ -514,6 +514,7 @@ func mostrar_personagem(id: String) -> void:
 	_personagem.rotation.y = deg_to_rad(_giro)
 	_suporte.add_child(_personagem)
 	_personagem.tocar(dados.animacao_parado)
+	RostoExpressivo.prender(_personagem)
 	_dados_atuais = dados
 	_comemorando = 0.0
 
@@ -580,7 +581,9 @@ func _montar_fila() -> void:
 		prancha.position = Vector3(0.55, 0.42, 0.1)
 		prancha.rotation = Vector3(deg_to_rad(-90.0), deg_to_rad(90.0), deg_to_rad(-10.0))
 		raiz.add_child(prancha)
-		if not liberado:
+		if liberado:
+			RostoExpressivo.prender(boneco)
+		else:
 			_xerox(boneco)
 			_xerox(prancha)
 		_fila[String(dados.id)] = {"raiz": raiz, "rig": boneco, "prancha": prancha, "x": x, "dados": dados,

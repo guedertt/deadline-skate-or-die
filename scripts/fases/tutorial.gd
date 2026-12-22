@@ -91,7 +91,7 @@ func _encerrar(foi_pulado: bool) -> void:
 	_pausar_hordas(false)
 	Eventos.tutorial_encerrado.emit(foi_pulado)
 	if not foi_pulado:
-		Eventos.mensagem.emit("TUTORIAL CONCLUÍDO! AGORA É COM VOCÊ.", Constantes.COR_TOXICO, 2.5)
+		Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "TUTORIAL CONCLUÍDO! AGORA É COM VOCÊ.", {})
 	Salvamento.marcar_tutorial_concluido()
 	for sinal_e_metodo in [[Eventos.manobra_executada, _ao_executar], [Eventos.golpe_executado, _ao_golpe],
 			[Eventos.inimigo_morto, _ao_matar]]:

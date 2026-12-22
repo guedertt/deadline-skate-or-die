@@ -14,7 +14,7 @@ var tempos_medidos: Dictionary = {}
 const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pontos_do_mundo", "_poderes_em_acao",
 	"_grind_e_queda", "_distribuicao_de_zumbis", "_visual_das_melhorias", "_queda_no_sufoco", "_morte_e_fim_de_jogo",
 	"_rolamento_e_interacao", "_todas_as_fases_carregam", "_mapa_da_corrida", "_bonus_grind", "_bonus_manobras", "_bonus_revanche", "_menus_da_partida",
-	"_menus_fora_da_partida", "_guia_de_comandos", "_cutscenes_e_primeira_vez"]
+	"_menus_fora_da_partida", "_guia_de_comandos", "_hud_cheio", "_cutscenes_e_primeira_vez"]
 
 
 func executar(no_executor: Node, cenarios: Array = CENARIOS + ["_desempenho_com_horda"]) -> void:
@@ -770,6 +770,33 @@ func _todas_as_fases_carregam() -> void:
 
 
 ## Aciona os botões do menu de pausa, das configurações e o guia de manobras (TAB) numa partida real.
+func _hud_cheio() -> void:
+	var jogo := _novo_jogo(0)
+	await _esperar(3.6)
+	jogo.ondas.ativo = false
+	var hud := jogo.get_node("Interface/HUD") as HUD
+	for tamanho in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		raiz.get_window().size = tamanho
+		HudCheio.encher(hud)
+		await _esperar(0.5)
+		var pecas := HudCheio.retangulos(hud)
+		verificar(pecas.size() >= 14, "HUD cheio com poucos componentes medidos (%d)" % pecas.size())
+		var nomes := pecas.keys()
+		for i in nomes.size():
+			for k in range(i + 1, nomes.size()):
+				var a: Rect2 = pecas[nomes[i]]
+				var b: Rect2 = pecas[nomes[k]]
+				verificar(not a.grow(-2.0).intersects(b.grow(-2.0)), "%s: %s %s por cima de %s %s" % [tamanho, nomes[i], a, nomes[k], b])
+			var tela := hud.get_viewport_rect()
+			verificar(tela.grow(4.0).encloses(pecas[nomes[i]]), "%s: %s sai da tela %s" % [tamanho, nomes[i], pecas[nomes[i]]])
+			# Terço central: só o que fica colado no skatista.
+			if nomes[i] not in ["teclas", "adesivo de manobra"]:
+				var meio := Rect2(tela.size / 3.0, tela.size / 3.0)
+				verificar(not meio.grow(-1.0).intersects(pecas[nomes[i]]), "%s: %s invade o meio da tela %s" % [tamanho, nomes[i], pecas[nomes[i]]])
+	jogo.queue_free()
+	await _esperar(0.2)
+
+
 func _guia_de_comandos() -> void:
 	var guia := GuiaDeComandos.criar([["ui_accept", "ENTRAR"]])
 	raiz.add_child(guia)

@@ -7,6 +7,8 @@ extends Control
 const VERMELHO := Color(0.95, 0.15, 0.2)
 const AZUL := Color(0.2, 0.4, 1.0)
 
+## Onde o cartão fica (o HUD entrega o espaço dos avisos de perigo).
+var lugar: Control
 var _borda: ColorRect
 var _cartao: PanelContainer
 var _estilo: StyleBoxFlat
@@ -27,6 +29,7 @@ func _ready() -> void:
 	Eventos.area_proibida.connect(_ao_mudar)
 	modulate.a = 0.0
 	visible = false
+	_cartao.visible = false
 
 
 func _montar() -> void:
@@ -47,37 +50,37 @@ void fragment() {
 	_borda.material = material
 	add_child(_borda)
 
-	var ancora := Control.new()
-	ancora.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	TemaDaInterface.posicionar_no_centro(ancora, Vector2(-290, 150), Vector2(580, 150))
-	ancora.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(ancora)
 	_cartao = PanelContainer.new()
-	_estilo = TemaDaInterface.adesivo(VERMELHO, Constantes.COR_TINTA, 5, 7, -0.1, 14.0)
+	_estilo = TemaDaInterface.adesivo(VERMELHO, Constantes.COR_TINTA, 5, 7, -0.1, 5.0)
 	_cartao.add_theme_stylebox_override("panel", _estilo)
 	_cartao.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cartao.rotation_degrees = -2.5
-	ancora.add_child(_cartao)
+	if lugar == null:
+		lugar = Control.new()
+		lugar.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		TemaDaInterface.posicionar_no_centro(lugar, Vector2(-270, 100), Vector2(540, 0))
+		add_child(lugar)
+	lugar.add_child(_cartao)
 	var linha := HBoxContainer.new()
 	linha.add_theme_constant_override("separation", 14)
 	linha.alignment = BoxContainer.ALIGNMENT_CENTER
 	_cartao.add_child(linha)
-	_icone = TemaDaInterface.icone("extra_viatura", 84.0)
+	_icone = TemaDaInterface.icone("extra_viatura", 50.0)
 	_icone.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	linha.add_child(_icone)
 	var coluna := VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 0)
 	coluna.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	linha.add_child(coluna)
-	_titulo = TemaDaInterface.titulo_pixo("VOLTA PRA ÁREA!", 46, Color.WHITE)
+	_titulo = TemaDaInterface.titulo_pixo("VOLTA PRA ÁREA!", 30, Color.WHITE)
 	_titulo.escorridos = false
-	_titulo.custom_minimum_size = Vector2(330, 54)
+	_titulo.custom_minimum_size = Vector2(230, 36)
 	coluna.add_child(_titulo)
-	_legenda = TemaDaInterface.rotulo_marcador("a polícia chega em", 20, Constantes.COR_AMARELO, 6)
+	_legenda = TemaDaInterface.rotulo_marcador("a polícia chega em", 15, Constantes.COR_AMARELO, 6)
 	_legenda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	coluna.add_child(_legenda)
-	_contagem = TemaDaInterface.rotulo_pixo("5", 86, Constantes.COR_AMARELO, 14)
-	_contagem.custom_minimum_size = Vector2(84, 0)
+	_contagem = TemaDaInterface.rotulo_pixo("5", 46, Constantes.COR_AMARELO, 10)
+	_contagem.custom_minimum_size = Vector2(50, 0)
 	_contagem.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_contagem.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	linha.add_child(_contagem)
@@ -111,9 +114,13 @@ func _process(delta: float) -> void:
 		return
 	_alfa = move_toward(_alfa, 1.0 if _ativo else 0.0, delta * 5.0)
 	modulate.a = _alfa
+	_cartao.modulate.a = _alfa
+	_cartao.position.x = (lugar.size.x - _cartao.size.x) * 0.5
 	if _alfa <= 0.0:
 		visible = false
+		_cartao.visible = false
 		return
+	_cartao.visible = true
 	_tempo += delta
 	# Giroflex: alterna vermelho/azul.
 	var vermelho := fmod(_tempo * 3.0, 2.0) < 1.0

@@ -173,7 +173,7 @@ func _ao_combo(contagem: int, _multiplicador: float, _nomes: PackedStringArray, 
 		return
 	_camera_lenta = 1.6 + 0.3 * n
 	Engine.time_scale = 0.55
-	Eventos.mensagem.emit("CÂMERA LENTA!", COR_FANTASMA, 1.2)
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.MANOBRA, "CÂMERA LENTA!", {"cor": COR_FANTASMA})
 	Audio.tocar("combo_especial", -6.0, 0.0, 0.6)
 
 

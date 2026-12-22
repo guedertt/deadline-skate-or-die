@@ -66,7 +66,7 @@ func completar() -> void:
 	var valor := pontos if primeira else pontos / 2
 	recompensar(valor, 12.0 if primeira else 3.0, jogador().global_position + Vector3(0, 2.6, 0))
 	var texto := ("NOVO GAP! %s" if primeira else "GAP: %s") % nome_do_gap
-	Eventos.mensagem.emit(texto, Constantes.COR_AMARELO if primeira else Constantes.COR_PAPEL, 1.8)
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.MANOBRA, texto, {"cor": Constantes.COR_VERDE_ACIDO if primeira else Constantes.COR_PAPEL})
 	Audio.tocar("estrela" if primeira else "coleta_moeda", -4.0, 0.0, 1.2)
 	_seta.modulate = Color(Constantes.COR_VERDE_ACIDO, 0.6)
 	Salvamento.incrementar("gaps")
