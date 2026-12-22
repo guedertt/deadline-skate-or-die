@@ -28,6 +28,12 @@
 - Chefes: todo ataque dá para desviar. A chuva de destroços caía antes do fim do aviso e o desabamento acendia fogo junto
   com o aviso; os dois foram corrigidos.
 
+### Manobras: classes, Lendárias e Malditas (etapa 05)
+- **Cada classe tem o seu efeito** ao aterrissar, da poeira à câmera lenta de vídeo de skate com nome em 3D e tela em xerox.
+- **Lendárias misturam J e K** e saem **transformando** a manobra que já está no ar; as cinco têm sequência nova.
+- **Classe 6, Maldita** (tecla H / RB): seis manobras com pose e efeito próprios, para combos de 10 ou mais; seis conquistas
+  novas liberam uma para todos e uma para cada skatista.
+
 ## Versão 5.0.0 — O caminho da latinha (dezembro de 2026)
 
 ### História e cutscenes

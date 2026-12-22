@@ -59,14 +59,14 @@ MOLDURA = {
     "abates": (0.85, 0.16, 0.14), "manobras": (0.55, 0.85, 0.12), "a_pe": (0.92, 0.48, 0.14),
     "chefes": (0.95, 0.75, 0.18), "grind": (0.3, 0.55, 0.78), "jornada": (0.7, 0.68, 0.62),
     "poder": (0.62, 0.3, 0.88), "fusao": (0.62, 0.92, 0.18), "personagem": (0.95, 0.4, 0.62),
-    "travado": (0.35, 0.35, 0.36),
+    "travado": (0.35, 0.35, 0.36), "maldita": (0.36, 0.85, 0.2),
 }
 # Material da moldura de cada categoria.
 MATERIAL = {
     "movimento": "lixa", "combate": "ferrugem", "sobrevivencia": "papelao", "utilidade": "zebrado",
     "habilidade": "spray", "poder": "spray", "fusao": "ouro_toxico", "oficina": "madeira",
     "abates": "ferrugem", "manobras": "lixa", "a_pe": "madeira", "chefes": "ouro", "grind": "trilho",
-    "jornada": "concreto", "personagem": "xerox", "travado": "concreto",
+    "jornada": "concreto", "personagem": "xerox", "maldita": "lixa", "travado": "concreto",
 }
 
 
@@ -1213,6 +1213,58 @@ def c_sem_chefe_sem_patrao(a):
     selo(a, "5", 25, 25, OURO)
 
 
+# --- v6: conquistas que liberam as Malditas ---
+MALDITO = [(0.12, 0.03, 0.18), (0.27, 0.1, 0.38), (0.42, 0.95, 0.25), (0.8, 1.0, 0.6)]
+
+
+def c_pacto_com_o_asfalto(a):
+    shape(a, 3, 23, 23, 3, 5.4, VERMELHO)
+    shape(a, 3, 3, 23, 23, 5.4, PRETO)
+    caveira(a, 8, 7, 0.95, OSSO)
+    a.ret(10, 12, 12, 13, MALDITO[2:] + MALDITO[2:], liso=True)
+    a.ret(15, 12, 17, 13, MALDITO[2:] + MALDITO[2:], liso=True)
+
+
+def c_chifre_quente(a):
+    chama(a, 6, 11, 5, 9)
+    chama(a, 19, 11, 5, 9)
+    cabeca_bode(a, 12.5, 15, 1.0, OSSO, FOGO)
+
+
+def c_coroa_de_esgoto(a):
+    a.elipse(13, 19, 11, 5, METAL)
+    for x in (6, 10, 14, 18):
+        a.ret(x, 16, x + 1, 22, PRETO, liso=True)
+    a.poli([(4, 15), (3, 4), (8, 9), (13, 2), (18, 9), (23, 4), (22, 15)], OURO)
+    for x, y in ((8, 11.5), (13, 9.5), (18, 11.5)):
+        a.elipse(x, y, 1.3, 1.3, VERDE, liso=True)
+    a.traco([(20, 14), (20.5, 19)], 1.6, VERDE, liso=True)
+
+
+def c_alvara_vencido(a):
+    a.poli([(4, 1), (19, 1), (22, 5), (22, 24), (4, 24)], OSSO)
+    for y in (6, 9, 12):
+        a.linha(7, y, 18, y, PRETO[2])
+    a.anel(13, 17, 6.5, 4.8, VERMELHO)
+    a.traco([(8, 20), (18, 14)], 2.4, VERMELHO)
+    tijolo(a, 20, 21, -15, 9, 4.4)
+
+
+def c_cinco_estrelas(a):
+    caixa_de_entrega(a, 4, 7, 0.95, LARANJA)
+    for x, y in ((3, 6), (8, 3), (13, 2), (18, 3), (23, 6)):
+        estrela(a, x, y, 2.7, OURO, 5, 0.42)
+
+
+def c_ultima_musica(a):
+    a.traco([(8, 18), (20, 3)], 2.6, MADEIRA)
+    a.ret(18, 1, 23, 4, PRETO)
+    a.elipse(8, 18, 6.5, 5.5, VERMELHO)
+    a.elipse(11, 14, 4, 3.6, VERMELHO)
+    a.elipse(8.5, 17.5, 1.9, 1.9, PRETO, liso=True)
+    raio(a, 14, 11, 0.8, OURO)
+
+
 # Tabela: (grupo, id) -> (desenho, categoria da moldura)
 MELHORIAS = {
     "rastro_de_borracha": (m_rastro_de_borracha, "habilidade"), "roda_reserva": (m_roda_reserva, "movimento"),
@@ -1271,6 +1323,9 @@ CONQUISTAS = {
     "obra_embargada": (c_obra_embargada, "personagem"), "parede_de_tijolo": (c_parede_de_tijolo, "personagem"),
     "rainha_do_esgoto": (c_rainha_do_esgoto, "personagem"), "rata_de_pista": (c_rata_de_pista, "personagem"),
     "roda_punk": (c_roda_punk, "personagem"), "sem_chefe_sem_patrao": (c_sem_chefe_sem_patrao, "personagem"),
+    "pacto_com_o_asfalto": (c_pacto_com_o_asfalto, "maldita"), "chifre_quente": (c_chifre_quente, "maldita"),
+    "coroa_de_esgoto": (c_coroa_de_esgoto, "maldita"), "alvara_vencido": (c_alvara_vencido, "maldita"),
+    "cinco_estrelas": (c_cinco_estrelas, "maldita"), "ultima_musica": (c_ultima_musica, "maldita"),
 }
 
 

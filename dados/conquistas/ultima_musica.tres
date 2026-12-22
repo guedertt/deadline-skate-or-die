@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"ultima_musica"
+nome = "Última Música"
+descricao = "Com a Marrom, derrote um chefe terminando a pé. Libera a Roda Infernal."
+estatistica = "chefes_a_pe_marrom"
+meta = 1.0
+icone = "sword"
+recompensas = PackedStringArray("manobra:roda_infernal")
+ordem = 32

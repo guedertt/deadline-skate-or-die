@@ -41,9 +41,10 @@ const DESCRICAO_DO_PAPEL := {
 @export var id: StringName = &""
 @export var nome: String = ""
 @export_multiline var descricao: String = ""
-@export_range(1, 5) var classe: int = 1
+@export_range(1, 6) var classe: int = 1
 @export var tipo: Tipo = Tipo.AEREA
-## Sequência de tokens: C/B/E/D (direções), F (flip), G (giro), R (grind), P (pulo).
+## Sequência de tokens: C/B/E/D (direções), F (flip), G (giro), R (grind), P (pulo), M (maldita).
+## Com um botão no meio, a manobra sai por transformação no ar (ver SistemaDeManobras).
 @export var sequencia: PackedStringArray = PackedStringArray()
 ## Tempo máximo (s) entre dois comandos consecutivos da sequência.
 @export var janela_entrada: float = 0.45
@@ -64,10 +65,30 @@ const DESCRICAO_DO_PAPEL := {
 @export var desbloqueada_inicialmente: bool = true
 ## Exclusiva de um personagem: liberada desde o início só para ele, invisível para os outros.
 @export var personagem: StringName = &""
+## Poses-chave do corpo e do shape durante a manobra (vazio = pose normal de voo). Cada quadro tem "t"
+## (0–1), juntas em graus, "shape_pos", "shape_rot" e "corpo" (ver AnimacoesDoJogador).
+@export var quadros: Array[Dictionary] = []
 
 
 func eh_continua() -> bool:
 	return tipo == Tipo.GRIND or tipo == Tipo.SOLO
+
+
+## Mistura botões (ex.: ← FLIP ← ← FLIP): só sai transformando a manobra que já está no ar.
+func eh_mista() -> bool:
+	return primeiro_botao() >= 0 and primeiro_botao() < sequencia.size() - 1
+
+
+## Posição do primeiro botão na sequência (-1 = nenhum).
+func primeiro_botao() -> int:
+	for i in sequencia.size():
+		if not sequencia[i] in RegistroDeManobras.TOKENS_DIRECAO:
+			return i
+	return -1
+
+
+func eh_maldita() -> bool:
+	return classe >= 6
 
 
 func texto_da_sequencia() -> String:

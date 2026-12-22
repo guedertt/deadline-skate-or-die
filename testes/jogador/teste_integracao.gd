@@ -15,7 +15,7 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_grind_e_queda", "_distribuicao_de_zumbis", "_visual_das_melhorias", "_queda_no_sufoco", "_morte_e_fim_de_jogo",
 	"_rolamento_e_interacao", "_todas_as_fases_carregam", "_mapa_da_corrida", "_bonus_grind", "_bonus_manobras", "_bonus_revanche", "_menus_da_partida",
 	"_menus_fora_da_partida", "_guia_de_comandos", "_hud_cheio", "_derrapada", "_corrimao", "_chefes_desviaveis",
-	"_chefes_desviaveis_enfurecidos", "_cutscenes_e_primeira_vez"]
+	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_cutscenes_e_primeira_vez"]
 
 
 func executar(no_executor: Node, cenarios: Array = CENARIOS + ["_desempenho_com_horda"]) -> void:
@@ -381,6 +381,9 @@ func _montar_ensaio() -> PistaDeEnsaio:
 func _desmontar_ensaio(pista: PistaDeEnsaio) -> void:
 	PistaDeEnsaio.soltar_teclas()
 	Corrimao.sortear_zumbis = true
+	if pista._passos_antes > 0:
+		pista.velocidade_normal()
+		Configuracoes.reduzir_efeitos = false
 	Engine.time_scale = 1.0
 	pista.queue_free()
 	await raiz.get_tree().process_frame
@@ -535,6 +538,314 @@ func _equilibrar(pista: PistaDeEnsaio, quadros: int) -> void:
 			PistaDeEnsaio.soltar_teclas()
 		await pista.passos(1)
 	PistaDeEnsaio.soltar_teclas()
+
+
+## Digita tokens no sistema de manobras, um a cada `intervalo` quadros de física.
+func _digitar(pista: PistaDeEnsaio, tokens: Array, intervalo := 7) -> void:
+	var m := pista.jogador.manobras
+	for token: String in tokens:
+		if token in RegistroDeManobras.TOKENS_DIRECAO:
+			m._adicionar_direcao(token)
+		elif token == Constantes.TOKEN_MALDITA:
+			m._pressionou_maldita()
+		else:
+			m._pressionou_botao(token)
+		await pista.passos(intervalo)
+
+
+func _ate_pousar(pista: PistaDeEnsaio) -> void:
+	for i in 200:
+		if pista.jogador.skate.estado != ControladorDoSkate.EstadoSkate.NO_AR:
+			break
+		await pista.passos(1)
+	await pista.passos(2)
+
+
+## Libera todas as manobras (sem gravar) e devolve as conquistas de antes.
+func _liberar_manobras() -> Array:
+	var antes: Array = Salvamento.dados["conquistas"].duplicate()
+	for c: DadosDaConquista in BancoDeDados.conquistas():
+		if not String(c.id) in Salvamento.dados["conquistas"]:
+			Salvamento.dados["conquistas"].append(String(c.id))
+	return antes
+
+
+## Física 5× mais rápida com o mesmo passo. "Reduzir efeitos" impede a câmera lenta de mexer no relógio.
+func _acelerar_ensaio(pista: PistaDeEnsaio) -> void:
+	Configuracoes.reduzir_efeitos = true
+	pista.acelerar(5)
+
+
+func _novo_salto(pista: PistaDeEnsaio) -> void:
+	pista.colocar(Vector3.ZERO, 0.0, 6.0)
+	pista.jogador.manobras._historico.clear()
+	await pista.passos(40)
+
+
+func _transformar_no_ar() -> void:
+	_teste_atual = "integracao_transformar"
+	var antes := _liberar_manobras()
+	var pista: PistaDeEnsaio = await _montar_ensaio()
+	_acelerar_ensaio(pista)
+	var j := pista.jogador
+	j.manobras.atualizar_disponiveis()
+	j.passiva.segurar_queda()
+	var combo := j.combos
+	# Certa: cada Lendária sai do chão plano, digitada em ritmo humano, e conta uma vez só.
+	for id: StringName in [&"kickflip_triplo", &"ghetto_bird", &"bode_flip", &"apocalipse_900"]:
+		await _novo_salto(pista)
+		var m := BancoDeDados.manobra(id)
+		await _digitar(pista, Array(m.sequencia))
+		verificar(j.manobras.manobra_atual == m, "%s se transforma no ar" % m.nome)
+		await _ate_pousar(pista)
+		verificar(j.skate.estado == ControladorDoSkate.EstadoSkate.ROLANDO, "%s cabe no pulo" % m.nome)
+		verificar_igual(Array(combo.ids), [String(id)], "%s conta uma vez só" % m.nome)
+	# Sem estalo: o giro continua de onde estava.
+	await _novo_salto(pista)
+	await _digitar(pista, ["E", "F", "E", "E"])
+	var giro := j.manobras.rotacao_da_prancha()
+	verificar(giro.length() > 100.0, "O kickflip já girou")
+	j.manobras._pressionou_botao("F")
+	verificar_proximo(j.manobras.rotacao_da_prancha().distance_to(giro), 0.0, 0.5, "A transformação não dá estalo")
+	await _ate_pousar(pista)
+	# Errada: a primeira termina normalmente.
+	await _novo_salto(pista)
+	await _digitar(pista, ["E", "F", "E", "D"])
+	await _ate_pousar(pista)
+	verificar_igual(Array(combo.ids), ["kickflip"], "Errou o resto: sai o Kickflip, sem punição")
+	verificar(j.skate.estado == ControladorDoSkate.EstadoSkate.ROLANDO, "Errar a transformação não derruba")
+	# Tarde demais: depois de pousar não transforma.
+	await _novo_salto(pista)
+	await _digitar(pista, ["E", "F"])
+	await _ate_pousar(pista)
+	await _digitar(pista, ["E", "E"], 2)
+	verificar(j.manobras._digitando == null, "No chão nada está sendo transformado")
+	verificar_igual(Array(combo.ids), ["kickflip"], "Tarde demais: ficou o Kickflip")
+	# Ollie neutro: sem nada liberado para o botão, sai um ollie que ainda se transforma.
+	await _novo_salto(pista)
+	var todas := j.manobras._disponiveis
+	j.manobras._disponiveis = [BancoDeDados.manobra(&"kickflip_triplo")]
+	await _digitar(pista, ["E", "F"])
+	verificar(j.skate.estado == ControladorDoSkate.EstadoSkate.NO_AR and j.manobras.manobra_atual == null, "Sai um ollie neutro")
+	await _digitar(pista, ["E", "E", "F"])
+	verificar(j.manobras.manobra_atual != null and j.manobras.manobra_atual.id == &"kickflip_triplo", "O ollie neutro se transforma")
+	await _ate_pousar(pista)
+	await _novo_salto(pista)
+	await _digitar(pista, ["E", "F"])
+	await _ate_pousar(pista)
+	verificar_igual(Array(combo.ids), ["ollie"], "Ollie neutro sem transformar conta como Ollie")
+	j.manobras._disponiveis = todas
+	# No trilho: o Darkslide encaixa no fim, conta uma vez e ninguém digita manobra mista grindando.
+	var trilho := pista.trilho(Vector3(0, 0.5, 9), Vector3(0, 0.5, 60))
+	pista.colocar(Vector3(0, 0, 0), 0.0, 13.0)
+	await pista.passos(3)
+	await _digitar(pista, ["C", "B", "F", "C", "R"], 5)
+	for i in 90:
+		if j.skate.estado == ControladorDoSkate.EstadoSkate.GRIND:
+			break
+		await pista.passos(1)
+	verificar(j.skate.estado == ControladorDoSkate.EstadoSkate.GRIND, "O Darkslide encaixa no trilho")
+	verificar_igual(Array(combo.ids), ["darkslide"], "Darkslide conta uma vez só")
+	var ids := combo.ids.size()
+	await _digitar(pista, ["E", "F"], 2)
+	verificar(j.manobras._digitando == null and not "kickflip_triplo" in combo.ids.slice(ids), "Grindando não há o que transformar")
+	trilho.queue_free()
+	Salvamento.dados["conquistas"] = antes
+	await _desmontar_ensaio(pista)
+
+
+## Enche o combo até `quantas` manobras sem repetir a física do jogo.
+func _encher_combo(j: Jogador, quantas: int) -> void:
+	var base := [&"kickflip", &"heelflip", &"shove_it", &"hardflip"]
+	for i in quantas:
+		j.combos.registrar(BancoDeDados.manobra(base[i % base.size()]))
+
+
+func _malditas() -> void:
+	_teste_atual = "integracao_malditas"
+	var antes := _liberar_manobras()
+	for quem in ["bode", "rata", "tijolo", "corre", "marrom"]:
+		Corrimao.sortear_zumbis = false
+		var pista := PistaDeEnsaio.new()
+		raiz.add_child(pista)
+		pista.montar(quem)
+		await pista.passos(10)
+		_acelerar_ensaio(pista)
+		var j := pista.jogador
+		j.manobras.atualizar_disponiveis()
+		j.passiva.segurar_queda()
+		var minhas := j.manobras._disponiveis.filter(func(m: DadosDaManobra) -> bool: return m.eh_maldita())
+		verificar_igual(minhas.size(), 2, "%s tem a Maldita de todos e a dele" % quem)
+		for m: DadosDaManobra in minhas:
+			await _novo_salto(pista)
+			_encher_combo(j, 10)
+			var zumbi := pista.gerenciador.gerar(BancoDeDados.inimigo(&"tanque"), j.global_position + Vector3(4, 0, 6))
+			await _digitar(pista, Array(m.sequencia))
+			verificar(j.manobras.manobra_atual == m, "%s sai com combo 10" % m.nome)
+			await _ate_pousar(pista)
+			verificar(j.skate.estado == ControladorDoSkate.EstadoSkate.ROLANDO, "%s cabe num pulo sem rampa" % m.nome)
+			verificar_igual(j.combos.contagem, 11, "%s conta uma vez" % m.nome)
+			verificar(zumbi.vida < zumbi.vida_maxima, "%s acerta a horda em volta" % m.nome)
+			# De novo no mesmo combo: não vale e não derruba.
+			await pista.passos(5)
+			await _digitar(pista, Array(m.sequencia))
+			verificar(j.manobras.manobra_atual != m, "%s não repete no mesmo combo" % m.nome)
+			await _ate_pousar(pista)
+			verificar(j.combos.contagem >= 11, "Repetir não derruba nem zera o combo")
+		if quem != "bode":
+			# Dono errado: a sequência da Chifrada com outro skatista é sequência errada.
+			await _novo_salto(pista)
+			_encher_combo(j, 10)
+			await _digitar(pista, Array(BancoDeDados.manobra(&"chifrada_do_capeta").sequencia))
+			verificar(j.skate.estado == ControladorDoSkate.EstadoSkate.CAIDO, "Maldita de outro dono derruba (%s)" % quem)
+		await _desmontar_ensaio(pista)
+	Salvamento.dados["conquistas"] = antes
+
+
+func _malditas_erradas() -> void:
+	_teste_atual = "integracao_malditas_erradas"
+	var antes := _liberar_manobras()
+	var pista: PistaDeEnsaio = await _montar_ensaio()
+	_acelerar_ensaio(pista)
+	var j := pista.jogador
+	var m := BancoDeDados.manobra(&"skate_or_die")
+	j.manobras.atualizar_disponiveis()
+	j.passiva.segurar_queda()
+	# Combo 9: o H só faz um som; a manobra em curso termina.
+	await _novo_salto(pista)
+	_encher_combo(j, 9)
+	verificar(not j.manobras.pode_maldita(), "Combo 9 ainda não libera")
+	await _digitar(pista, ["E", "F", "M"])
+	verificar(j.manobras.manobra_atual == null or not j.manobras.manobra_atual.eh_maldita(), "Com combo 9 não sai")
+	await _ate_pousar(pista)
+	verificar(j.combos.contagem >= 9, "Com combo 9 o H não derruba")
+	# Sequência errada com combo 10: queda feia, mais longa, e adeus combo.
+	await _novo_salto(pista)
+	_encher_combo(j, 10)
+	verificar(j.manobras.pode_maldita(), "Combo 10 libera")
+	await _digitar(pista, ["E", "F", "M"])
+	verificar(j.skate.estado == ControladorDoSkate.EstadoSkate.CAIDO, "H errado derruba")
+	verificar(j.skate.duracao_da_queda > BancoDeDados.balanceamento().duracao_queda * 1.4, "A queda é mais longa")
+	verificar_igual(j.combos.contagem, 0, "Perde o combo")
+	# Chão no meio da Maldita: queda feia também.
+	await _novo_salto(pista)
+	_encher_combo(j, 10)
+	await _digitar(pista, ["C", "B", "F"])
+	await pista.passos(12)
+	await _digitar(pista, ["G", "M"], 2)
+	verificar(j.manobras.manobra_atual == m, "A Maldita começou")
+	j.manobras.progresso = 0.1
+	j.manobras._ao_aterrissar(0.5, 5.0)
+	verificar(j.skate.estado == ControladorDoSkate.EstadoSkate.CAIDO, "Tocar o chão no meio derruba")
+	verificar(j.skate.duracao_da_queda > 1.2, "E é queda feia")
+	# Teclas de verdade: ↑ ↓ J K H.
+	await _novo_salto(pista)
+	_encher_combo(j, 10)
+	for acao in ["manobra_cima", "manobra_baixo", "manobra_flip", "manobra_giro", "manobra_maldita"]:
+		Input.action_press(acao)
+		await pista.passos(4)
+		Input.action_release(acao)
+		await pista.passos(3)
+	verificar(j.manobras.manobra_atual == m, "Skate or Die sai pelas teclas de verdade")
+	await _ate_pousar(pista)
+	# Sem nenhuma Maldita liberada o H não faz nada.
+	var todas := j.manobras._disponiveis
+	j.manobras._disponiveis = todas.filter(func(x: DadosDaManobra) -> bool: return not x.eh_maldita())
+	await _novo_salto(pista)
+	_encher_combo(j, 10)
+	await _digitar(pista, ["E", "F", "M"])
+	await _ate_pousar(pista)
+	verificar(j.skate.estado == ControladorDoSkate.EstadoSkate.ROLANDO, "Sem Maldita liberada o H não derruba")
+	Salvamento.dados["conquistas"] = antes
+	await _desmontar_ensaio(pista)
+
+
+func _efeitos_de_manobra() -> void:
+	_teste_atual = "integracao_efeitos_de_manobra"
+	var pista: PistaDeEnsaio = await _montar_ensaio()
+	var j := pista.jogador
+	var e := j.efeitos_de_manobra
+	var lendaria := BancoDeDados.manobra(&"kickflip_triplo")
+	var reduzir := Configuracoes.reduzir_efeitos
+	Configuracoes.reduzir_efeitos = false
+	for classe in [1, 2, 3]:
+		e.efeito_da_classe(RegistroDeManobras.por_classe()[classe][0], j.global_position, 4.0)
+		verificar_proximo(Engine.time_scale, 1.0, 0.001, "Classe %d não mexe no tempo" % classe)
+	# Classe 4 congela um instante e devolve.
+	e.efeito_da_classe(BancoDeDados.manobra(&"tre_flip"), j.global_position, 6.0)
+	verificar(Engine.time_scale < 0.1, "Especialista congela a imagem")
+	await _esperar(0.25)
+	verificar_proximo(Engine.time_scale, 1.0, 0.001, "O congelamento acaba")
+	# Classe 5: câmera lenta uma vez a cada 10 s.
+	e.recarga_da_lenta = 0.0
+	e.efeito_da_classe(lendaria, j.global_position, 8.0)
+	verificar(Engine.time_scale < 0.5, "Lendária em câmera lenta")
+	await _esperar(0.2)
+	verificar(j.camera.tomada > 0.5, "A câmera desce para a tomada")
+	await _esperar(0.9)
+	verificar_proximo(Engine.time_scale, 1.0, 0.001, "A câmera lenta acaba")
+	verificar_proximo(j.camera.tomada, 0.0, 0.01, "A câmera volta ao normal")
+	for i in 5:
+		e.efeito_da_classe(lendaria, j.global_position, 8.0)
+		verificar_proximo(Engine.time_scale, 1.0, 0.001, "Antes dos 10 s não repete")
+	verificar_igual(e.lentas, 1, "Uma câmera lenta só")
+	verificar(e.recarga_da_lenta > 8.0, "Faltam quase 10 s (%.1f)" % e.recarga_da_lenta)
+	# Reduzir efeitos: sem mexer no tempo.
+	e.recarga_da_lenta = 0.0
+	Configuracoes.reduzir_efeitos = true
+	e.efeito_da_classe(lendaria, j.global_position, 8.0)
+	e.efeito_da_classe(BancoDeDados.manobra(&"tre_flip"), j.global_position, 6.0)
+	verificar_proximo(Engine.time_scale, 1.0, 0.001, "Reduzir efeitos troca por brilho")
+	Configuracoes.reduzir_efeitos = false
+	# Pausa no meio.
+	e.efeito_da_classe(lendaria, j.global_position, 8.0)
+	verificar(Engine.time_scale < 0.5, "Câmera lenta de novo")
+	raiz.get_tree().paused = true
+	await _esperar(0.1)
+	verificar_proximo(Engine.time_scale, 1.0, 0.001, "Pausar devolve o tempo")
+	raiz.get_tree().paused = false
+	# Morte no meio.
+	e.recarga_da_lenta = 0.0
+	e.efeito_da_classe(lendaria, j.global_position, 8.0)
+	e.devolver_o_tempo()
+	verificar_proximo(Engine.time_scale, 1.0, 0.001, "Morrer devolve o tempo")
+	verificar(Eventos.jogador_morreu.is_connected(e.devolver_o_tempo), "A morte está ligada a isso")
+	# Outro sistema assume o tempo: os efeitos largam.
+	e.recarga_da_lenta = 0.0
+	e.efeito_da_classe(lendaria, j.global_position, 8.0)
+	Engine.time_scale = 0.55
+	await _esperar(0.9)
+	verificar_proximo(Engine.time_scale, 0.55, 0.001, "Não rouba a câmera lenta de outro sistema")
+	Engine.time_scale = 1.0
+	# Horda de 60 com combo rápido: nada de peças se acumulando.
+	for i in 60:
+		pista.gerenciador.gerar(BancoDeDados.inimigo(&"tanque"), Vector3(randf_range(-9, 9), 0, randf_range(-9, 9)), false, 50.0, 0.0)
+	var pior := 0.0
+	for i in 40:
+		var m: DadosDaManobra = [lendaria, BancoDeDados.manobra(&"tre_flip"), BancoDeDados.manobra(&"kickflip"), BancoDeDados.manobra(&"skate_or_die")][i % 4]
+		var comeco := Time.get_ticks_usec()
+		e.ao_concluir(m, {"raio": 8.0, "critico": i % 3 == 0}, j.global_position, Color.WHITE)
+		if i > 3:
+			pior = maxf(pior, (Time.get_ticks_usec() - comeco) / 1000.0)
+		await pista.passos(3)
+	verificar(e._emissores.size() <= EfeitosDeManobra.MAXIMO_EMISSORES, "Emissores reaproveitados")
+	verificar(e._rachaduras.size() <= EfeitosDeManobra.MAXIMO_RACHADURAS, "Rachaduras reaproveitadas")
+	verificar(EfeitosVisuais._pool_aneis.size() <= EfeitosVisuais.MAXIMO_ANEIS, "Anéis reaproveitados")
+	verificar(pior < 8.0, "O efeito não trava o quadro (%.1f ms no pior)" % pior)
+	await _esperar(1.5)
+	var sobras := EfeitosVisuais.container(raiz.get_tree()).get_children().filter(func(n: Node) -> bool: return n.name.begins_with("Maldita"))
+	verificar_igual(sobras.size(), 0, "Os objetos das Malditas somem")
+	# Troca de cena no meio da câmera lenta.
+	e.devolver_o_tempo()
+	e.recarga_da_lenta = 0.0
+	e.efeito_da_classe(lendaria, j.global_position, 8.0)
+	verificar(Engine.time_scale < 0.5, "Lenta antes de sair")
+	pista.queue_free()
+	await raiz.get_tree().process_frame
+	await raiz.get_tree().process_frame
+	verificar_proximo(Engine.time_scale, 1.0, 0.001, "Sair da cena devolve o tempo")
+	Configuracoes.reduzir_efeitos = reduzir
+	Corrimao.sortear_zumbis = true
 
 
 func _corrimao() -> void:

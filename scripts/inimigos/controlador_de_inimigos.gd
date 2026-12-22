@@ -289,6 +289,11 @@ func _morrer(info: Dictionary) -> void:
 	if _particulas_fogo:
 		_particulas_fogo.emitting = false
 	animador.ao_morrer()
+	# Difícil para cima: o corpo (já fora do jogo) voa mais longe.
+	var classe: int = info.get("classe", 0)
+	if classe >= 3 and String(info.get("tipo", "")) in ["manobra", "especial"]:
+		var para_fora := FuncoesAuxiliares.achatar(global_position - (info.get("origem", global_position) as Vector3)).normalized()
+		velocity = para_fora * (5.0 + classe * 1.5) + Vector3(0, 3.0 + classe * 0.8, 0)
 	EfeitosVisuais.sangue(global_position + Vector3(0, 0.8, 0), 1.6, _cor_sangue())
 	Audio.tocar_em("zumbi_morte", global_position, -6.0, 0.2)
 	if dados.comportamento == DadosDoInimigo.Comportamento.EXPLOSIVO:

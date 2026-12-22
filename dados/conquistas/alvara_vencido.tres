@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"alvara_vencido"
+nome = "Alvará Vencido"
+descricao = "Com o Tijolo, abata 1.000 zumbis. Libera o Embargo Total."
+estatistica = "abates_tijolo"
+meta = 1000.0
+icone = "dice_skull"
+recompensas = PackedStringArray("manobra:embargo_total")
+ordem = 30

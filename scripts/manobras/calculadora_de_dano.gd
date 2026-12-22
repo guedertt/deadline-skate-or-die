@@ -20,7 +20,7 @@ class_name CalculadoraDeDano
 static func calcular_manobra(manobra: DadosDaManobra, info: Dictionary, atributos: AtributosDoJogador,
 		rolar_critico: bool = true) -> Dictionary:
 	var bal := BancoDeDados.balanceamento()
-	var classe := clampi(manobra.classe, 1, 5)
+	var classe := clampi(manobra.classe, 1, 6)
 	var base := bal.dano_por_classe[classe - 1] * manobra.multiplicador_dano
 	var multiplicador: float = info.get("multiplicador", 1.0)
 	var classe_anterior: int = info.get("classe_anterior", 0)
@@ -50,7 +50,7 @@ static func calcular_manobra(manobra: DadosDaManobra, info: Dictionary, atributo
 static func dano_continuo(manobra: DadosDaManobra, multiplicador_combo: float, atributos: AtributosDoJogador,
 		manual: bool) -> float:
 	var bal := BancoDeDados.balanceamento()
-	var classe := clampi(manobra.classe if manobra else 1, 1, 5)
+	var classe := clampi(manobra.classe if manobra else 1, 1, 6)
 	var fator := bal.fator_dano_grind * (0.5 if manual else 1.0)
 	var dano := bal.dano_por_classe[classe - 1] * fator * multiplicador_combo * atributos.mult_dano
 	if classe >= 3:

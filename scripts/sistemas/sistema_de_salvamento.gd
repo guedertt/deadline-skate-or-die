@@ -19,7 +19,8 @@ func _ready() -> void:
 
 
 ## Estatísticas contadas também por personagem ("<chave>_<id do personagem>").
-const ESTATISTICAS_POR_PERSONAGEM := ["fases_concluidas", "chefes", "latinhas", "abates_a_pe", "melhor_combo", "teimosias"]
+const ESTATISTICAS_POR_PERSONAGEM := ["fases_concluidas", "chefes", "latinhas", "abates_a_pe", "melhor_combo", "teimosias",
+	"abates", "manobras_fortes", "variedade", "chefes_a_pe"]
 
 
 func _dados_padrao() -> Dictionary:
@@ -36,7 +37,7 @@ func _dados_padrao() -> Dictionary:
 		"manobras": 0, "melhor_combo": 0, "maior_pontuacao": 0, "latinhas_totais": 0,
 		"tempo_jogado": 0.0, "fases_concluidas": 0, "maior_fase": 0, "combos_especiais": 0,
 		"golpes_a_pe": 0, "abates_a_pe": 0, "grinds": 0, "elites": 0, "melhor_sequencia_a_pe": 0,
-		"bonus_concluidos": 0,
+		"bonus_concluidos": 0, "combos_15": 0,
 	}
 	for p in BancoDeDados.personagens():
 		if p.inicial:
@@ -242,6 +243,10 @@ func definir_nivel_permanente(id, nivel: int) -> void:
 
 
 func manobra_desbloqueada(manobra: DadosDaManobra) -> bool:
+	# Maldita: exige a conquista e, se tiver dono, jogar com ele.
+	if manobra.eh_maldita():
+		return (manobra.personagem == &"" or String(manobra.personagem) == _personagem_em_jogo()) \
+			and _recompensa_obtida("manobra", manobra.id)
 	if manobra.personagem != &"":
 		return String(manobra.personagem) == _personagem_em_jogo()
 	if manobra.desbloqueada_inicialmente:
@@ -270,6 +275,11 @@ func incrementar_do_personagem(chave: String, valor = 1) -> void:
 
 func registrar_maximo_do_personagem(chave: String, valor) -> void:
 	registrar_maximo("%s_%s" % [chave, _personagem_em_jogo()], valor)
+
+
+## O skatista da vez tem alguma Maldita (classe 6) para usar?
+func tem_maldita_liberada() -> bool:
+	return BancoDeDados.manobras().any(func(m: DadosDaManobra) -> bool: return m.eh_maldita() and manobra_desbloqueada(m))
 
 
 func _recompensa_obtida(tipo: String, id) -> bool:

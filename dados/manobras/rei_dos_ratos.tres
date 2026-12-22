@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosDaManobra" format=3]
+
+[ext_resource type="Script" path="res://scripts/manobras/dados_da_manobra.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rei_dos_ratos"
+nome = "Rei dos Ratos"
+descricao = "Exclusiva da Rata. Gira o shape na ponta do dedo e chama a maré: os ratos jogam todo mundo pro alto."
+classe = 6
+tipo = 1
+sequencia = PackedStringArray("D", "E", "G", "B", "F", "M")
+janela_entrada = 0.6
+tempo_maximo = 2.6
+duracao = 0.95
+pontos = 6000
+multiplicador_dano = 1.0
+rotacao_prancha = Vector3(0.0, 1080.0, 0.0)
+rotacao_corpo = 360.0
+pose = ""
+som = "maldita"
+desbloqueada_inicialmente = false
+personagem = &"rata"
+quadros = Array[Dictionary]([{"t": 0.0}, {"t": 0.3, "tronco": Vector3(48.0, 0.0, 0.0), "cabeca": Vector3(-40.0, 0.0, 0.0), "braco_e": Vector3(-50.0, 0.0, 60.0), "braco_d": Vector3(-50.0, 0.0, -60.0), "antebraco_e": Vector3(-95.0, 0.0, 0.0), "antebraco_d": Vector3(-95.0, 0.0, 0.0), "perna_e": Vector3(-105.0, 0.0, 30.0), "canela_e": Vector3(130.0, 0.0, 0.0), "perna_d": Vector3(-105.0, 0.0, -30.0), "canela_d": Vector3(130.0, 0.0, 0.0)}, {"t": 0.6, "tronco": Vector3(-8.0, 0.0, 14.0), "cabeca": Vector3(-28.0, 0.0, 0.0), "braco_e": Vector3(10.0, 0.0, 80.0), "braco_d": Vector3(-176.0, 0.0, -6.0), "antebraco_e": Vector3(-100.0, 0.0, 0.0), "antebraco_d": Vector3(0.0, 0.0, 0.0), "perna_e": Vector3(-80.0, 0.0, 10.0), "canela_e": Vector3(115.0, 0.0, 0.0), "perna_d": Vector3(8.0, 0.0, -4.0), "canela_d": Vector3(15.0, 0.0, 0.0), "shape_pos": Vector3(-0.15, 2.05, 0.0)}, {"t": 0.82, "tronco": Vector3(20.0, 0.0, 0.0), "cabeca": Vector3(10.0, 0.0, 0.0), "braco_e": Vector3(-20.0, 0.0, 105.0), "braco_d": Vector3(-20.0, 0.0, -105.0), "perna_e": Vector3(-30.0, 0.0, 34.0), "canela_e": Vector3(70.0, 0.0, 0.0), "perna_d": Vector3(-30.0, 0.0, -34.0), "canela_d": Vector3(70.0, 0.0, 0.0), "shape_pos": Vector3(0.0, 0.5, 0.0)}, {"t": 1.0}])

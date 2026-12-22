@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapa 05 em andamento.
+Etapa 06 em andamento.
 
 ## Tarefas
 
@@ -46,11 +46,11 @@ Etapa 05 em andamento.
 - [x] B6. Sem troca de manobra
 - [x] Testes e capturas
 
-### [ ] 05 — Manobras
-- [ ] A. Efeitos por classe
-- [ ] B. Transformar no ar e sequências novas das Lendárias
-- [ ] C. Classe 6 Maldita (6 manobras, conquistas, efeitos)
-- [ ] Testes e capturas
+### [x] 05 — Manobras
+- [x] A. Efeitos por classe
+- [x] B. Transformar no ar e sequências novas das Lendárias
+- [x] C. Classe 6 Maldita (6 manobras, conquistas, efeitos)
+- [x] Testes e capturas
 
 ### [ ] 06 — Animações e filmadora
 - [ ] A. Manobras reconhecíveis (dados de pose, rastro por família)
@@ -149,6 +149,11 @@ Etapa 05 em andamento.
 - **04**: linhas ligam pontas a até 7 m com folga lateral de 1,2 m + metade da distância; a Pista Velha tem poucas (os trilhos dela são cruzados), a etapa 12 cria mais.
 - **04**: gemas e latinhas em até 10 trilhos por fase, recolhidas longe do skatista, para não pesar. Subir de nível em cima do trilho pausa o jogo como sempre.
 - **04**: chuva de destroços e desabamento dos chefes causavam dano antes do fim do aviso; o aviso ficou mais longo (1,1 s), sem mexer na invencibilidade.
+- **05**: transformar vale a partir do primeiro toque depois do botão; antes disso o Kickflip comum continua igual (sem espera nem gravidade leve).
+- **05**: duração das Lendárias baixou (0,72 a 0,80 s) para caberem num ollie sem rampa digitando a ~0,12 s por toque; antes só cabiam em rampa.
+- **05**: o Darkslide digitado antes do trilho fica guardado 0,8 s e encaixa ao chegar.
+- **05**: os objetos das Malditas aparecem à frente do skatista e somem do lado da câmera, para não tampar a tela; o nome em 3D ficou só na Lendária.
+- **05**: a contagem para as Malditas vê o combo no momento do H; a manobra ainda no ar não conta.
 
 ## Travado
 
@@ -160,3 +165,4 @@ Etapa 05 em andamento.
 | 02 | 85 | 2114 | 0 | 45 s | 8,5 / 7,5 ms |
 | 03 | 94 | 2853 | 0 | 42 s | 3,7 / 3,3 ms |
 | 04 | 106 | 3130 | 0 | 47 s | 3,4 / 3,3 ms |
+| 05 | 114 | 3443 | 0 | 52 s | 3,6 / 3,2 ms |

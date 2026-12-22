@@ -18,8 +18,9 @@ static func manobras_disponiveis() -> Array:
 	return lista
 
 
-## Contexto: {"no_chao": bool, "trilho": bool, "em_grind": bool}
-## Histórico: Array de {"token": String, "t": float} (apenas direções), do mais antigo ao mais recente.
+## Contexto: {"no_chao": bool, "trilho": bool, "em_grind": bool, "transformavel": bool}
+## "transformavel" = há uma manobra (ou ollie neutro) no ar: só assim valem as que misturam botões.
+## Histórico: Array de {"token": String, "t": float} (direções e botões), do mais antigo ao mais recente.
 static func reconhecer(historico: Array, botao: String, agora: float, contexto: Dictionary,
 		disponiveis: Array = []) -> DadosDaManobra:
 	if disponiveis.is_empty():
@@ -41,7 +42,26 @@ static func reconhecer(historico: Array, botao: String, agora: float, contexto: 
 	return melhor
 
 
+## Manobra mista (a de maior classe) que o jogador está no meio de digitar: o fim do histórico é o começo
+## da sequência dela, já tem algum toque depois do primeiro botão e o último ainda está na janela. null = nenhuma.
+static func em_andamento(historico: Array, agora: float, disponiveis: Array) -> DadosDaManobra:
+	var melhor: DadosDaManobra = null
+	if historico.is_empty():
+		return null
+	for m in disponiveis:
+		var manobra := m as DadosDaManobra
+		if (melhor and manobra.classe <= melhor.classe) or not manobra.eh_mista():
+			continue
+		for n in range(mini(manobra.sequencia.size() - 1, historico.size()), manobra.primeiro_botao() + 1, -1):
+			if _fim_confere(historico, manobra.sequencia.slice(0, n), agora, manobra):
+				melhor = manobra
+				break
+	return melhor
+
+
 static func _contexto_valido(m: DadosDaManobra, contexto: Dictionary) -> bool:
+	if m.eh_mista() and not bool(contexto.get("transformavel", false)):
+		return false
 	match m.tipo:
 		DadosDaManobra.Tipo.GRIND:
 			return bool(contexto.get("trilho", false)) and not bool(contexto.get("em_grind", false))
@@ -52,9 +72,13 @@ static func _contexto_valido(m: DadosDaManobra, contexto: Dictionary) -> bool:
 	return true
 
 
-## Confere se as direções da manobra batem com o final do histórico, dentro do tempo.
+## Confere se a sequência da manobra (sem o botão final) bate com o final do histórico, dentro do tempo.
 static func _sequencia_confere(historico: Array, m: DadosDaManobra, agora: float) -> bool:
-	var necessarias := m.sequencia.size() - 1
+	return _fim_confere(historico, m.sequencia.slice(0, m.sequencia.size() - 1), agora, m)
+
+
+static func _fim_confere(historico: Array, tokens: PackedStringArray, agora: float, m: DadosDaManobra) -> bool:
+	var necessarias := tokens.size()
 	if necessarias == 0:
 		return true
 	if historico.size() < necessarias:
@@ -63,7 +87,7 @@ static func _sequencia_confere(historico: Array, m: DadosDaManobra, agora: float
 	var primeiro_tempo := agora
 	for i in necessarias:
 		var entrada: Dictionary = historico[historico.size() - 1 - i]
-		var esperado: String = m.sequencia[necessarias - 1 - i]
+		var esperado: String = tokens[necessarias - 1 - i]
 		if entrada["token"] != esperado:
 			return false
 		var t: float = entrada["t"]

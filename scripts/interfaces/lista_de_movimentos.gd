@@ -208,7 +208,7 @@ func _adicionar_linha(nome: String, tokens: PackedStringArray, bloqueado: bool, 
 	elif classe > 0:
 		var ponto := ColorRect.new()
 		ponto.custom_minimum_size = Vector2(8, 26)
-		ponto.color = FuncoesAuxiliares.cor_da_classe(classe)
+		ponto.color = FuncoesAuxiliares.cor_viva_da_classe(classe)
 		ponto.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		ponto.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		linha.add_child(ponto)
@@ -348,7 +348,7 @@ func _detalhar_golpe(g: DadosDoGolpe) -> void:
 
 func _detalhar_manobra(m: DadosDaManobra) -> void:
 	var bloqueada := not Salvamento.manobra_desbloqueada(m)
-	var cor := FuncoesAuxiliares.cor_da_classe(m.classe)
+	var cor := FuncoesAuxiliares.cor_viva_da_classe(m.classe)
 	_cabecalho(m.nome, cor, FuncoesAuxiliares.nome_da_classe(m.classe), cor)
 	_comando(PackedStringArray(["P"]) if m.tipo == DadosDaManobra.Tipo.OLLIE else m.sequencia, bloqueada)
 	_texto(m.descricao)
@@ -363,6 +363,11 @@ func _detalhar_manobra(m: DadosDaManobra) -> void:
 		_texto("Precisa de corrimão, borda ou banco perto. Quando o corpo pender, dê UM toque para o lado contrário (← →). Deslizar carrega; o pouso explode.", 15, Constantes.COR_TEXTO_SECUNDARIO)
 	elif m.tipo == DadosDaManobra.Tipo.SOLO:
 		_texto("Manobra de chão: equilibre com ↑ ↓ enquanto rola.", 15, Constantes.COR_TEXTO_SECUNDARIO)
+	elif m.eh_maldita():
+		_texto("Só no ar e com combo de %d ou mais. Digite tudo no mesmo voo e feche no %s. Errou a sequência ou tocou o chão no meio: queda feia." %
+			[SistemaDeManobras.COMBO_DA_MALDITA, Configuracoes.texto_da_acao("manobra_maldita")], 15, Constantes.COR_TEXTO_SECUNDARIO)
+	elif m.eh_mista():
+		_texto("O primeiro botão já solta uma manobra; complete o resto antes de ela acabar e ela se transforma. Errou? A primeira sai normal.", 15, Constantes.COR_TEXTO_SECUNDARIO)
 	elif m.tipo == DadosDaManobra.Tipo.AEREA:
 		_texto("No chão, o ollie sai sozinho antes da manobra.", 15, Constantes.COR_TEXTO_SECUNDARIO)
 	if bloqueada:
@@ -388,7 +393,7 @@ func _detalhar_controle(acao: String, nome: String) -> void:
 	var j := Configuracoes.texto_da_acao("manobra_flip")
 	var k := Configuracoes.texto_da_acao("manobra_giro")
 	var l := Configuracoes.texto_da_acao("manobra_grind")
-	_texto("Sequências: toque as direções (WASD ou setas) e finalize no botão. No skate: %s = FLIP, %s = GIRO, %s = GRIND. A pé: %s = SOCO, %s = CHUTE, %s = SHAPE." % [j, k, l, j, k, l],
+	_texto("Sequências: toque as direções (WASD ou setas) e finalize no botão. No skate: %s = FLIP, %s = GIRO, %s = GRIND. A pé: %s = SOCO, %s = CHUTE, %s = SHAPE. %s fecha as Malditas." % [j, k, l, j, k, l, Configuracoes.texto_da_acao("manobra_maldita")],
 		15, Constantes.COR_TEXTO_SECUNDARIO)
 
 

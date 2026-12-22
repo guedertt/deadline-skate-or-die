@@ -64,6 +64,9 @@ func registrar(manobra: DadosDaManobra) -> Dictionary:
 		"variedade": variedade,
 	}
 	classe_anterior = manobra.classe
+	if manobra.classe >= 4:
+		Salvamento.incrementar_do_personagem("manobras_fortes")
+	Salvamento.registrar_maximo_do_personagem("variedade", variedade)
 	if contagem > Corrida.melhor_combo:
 		Corrida.melhor_combo = contagem
 	Salvamento.registrar_maximo_do_personagem("melhor_combo", contagem)
@@ -140,6 +143,8 @@ func finalizar(interrompido: bool) -> void:
 	classe_anterior = 0
 	if not interrompido:
 		Salvamento.registrar_maximo("melhor_combo", contagem_final)
+		if contagem_final >= 15:
+			Salvamento.incrementar("combos_15")
 	Eventos.combo_finalizado.emit(contagem_final, total, interrompido)
 	Eventos.combo_tempo.emit(0.0, 1.0, false)
 

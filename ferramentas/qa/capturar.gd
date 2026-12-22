@@ -188,6 +188,12 @@ func _initialize() -> void:
 				["derrubar", 11.0], ["quadro"], ["esperar", 0.1], ["quadro"], ["esperar", 0.1], ["quadro"],
 				["esperar", 0.15], ["quadro"], ["esperar", 0.15], ["quadro"], ["esperar", 0.2], ["quadro"],
 				["esperar", 0.2], ["quadro"], ["esperar", 0.25], ["quadro"], ["esperar", 0.3], ["quadro"], ["folha", "queda"], ["sair"]]
+		"classes":
+			passos = [["tutorial_visto"], ["fase", 0], ["esperar", 2.5], ["sem_ondas"], ["liberar_manobras"], ["classes"], ["folha", "classes" + OS.get_environment("SO")], ["sair"]]
+		"malditas":
+			# PERSONAGEM=bode|rata|tijolo|corre|marrom  MALDITA=id da manobra
+			var maldita := OS.get_environment("MALDITA")
+			passos = [["tutorial_visto"], ["fase", 0], ["esperar", 2.5], ["sem_ondas"], ["liberar_manobras"], ["maldita", maldita], ["folha", "maldita_" + maldita], ["sair"]]
 		"derrapadas":
 			passos = [["fase", 0], ["esperar", 2.5], ["sem_ondas"], ["derrapada_quadros", "direita"], ["folha", "derrapada_direita"],
 				["derrapada_quadros", "tras"], ["folha", "derrapada_tras"], ["derrapada_quadros", "frente"], ["folha", "derrapada_frente"], ["sair"]]
@@ -332,7 +338,8 @@ func _executar(p: Array) -> void:
 			change_scene_to_file("res://cenas/cutscenes/cutscene.tscn")
 			espera = 0.0
 		"fase":
-			root.get_node("Corrida").nova_corrida("bode")
+			var quem := OS.get_environment("PERSONAGEM")
+			root.get_node("Corrida").nova_corrida(quem if quem != "" else "bode")
 			root.get_node("Corrida").indice_fase = p[1]
 			change_scene_to_file("res://cenas/principal/jogo.tscn")
 			espera = 0.5
@@ -522,7 +529,7 @@ func _executar(p: Array) -> void:
 			var ja = current_scene.jogador
 			for i in p[1]:
 				var ang2 := TAU * float(i) / float(p[1])
-				current_scene.inimigos.gerar(load("res://dados/inimigos/comum.tres"), ja.global_position + Vector3(cos(ang2), 0, sin(ang2)) * (5.0 + (i % 3) * 2.5), false, 3.0, 0.0)
+				current_scene.inimigos.gerar(load("res://dados/inimigos/comum.tres"), ja.global_position + Vector3(cos(ang2), 0, sin(ang2)) * (5.0 + (i % 3) * 2.5), false, p[2] if p.size() > 2 else 3.0, 0.0)
 		"melhorias_visuais":
 			var corrida = root.get_node("Corrida")
 			for mid in p[1]:
@@ -684,6 +691,8 @@ func _executar(p: Array) -> void:
 			var hud = current_scene.find_child("HUD", true, false)
 			if hud:
 				hud.visible = false
+		"tutorial_visto":
+			root.get_node("Salvamento").dados["tutorial_concluido"] = true
 		"sem_tutorial_visto":
 			root.get_node("Salvamento").dados["tutorial_concluido"] = false
 			root.get_node("Configuracoes").mostrar_tutorial = true
@@ -745,6 +754,77 @@ func _executar(p: Array) -> void:
 			cam2.global_position = jl.global_position + lado * 4.5 + jl.direcao_frente() * 2.0 + Vector3(0, 1.4, 0)
 			cam2.look_at(jl.global_position + jl.direcao_frente() * 1.5 + Vector3(0, 0.6, 0), Vector3.UP)
 			cam2.current = true
+		"liberar_manobras":
+			for c in load("res://scripts/utilidades/banco_de_dados.gd").conquistas():
+				if not String(c.id) in root.get_node("Salvamento").dados["conquistas"]:
+					root.get_node("Salvamento").dados["conquistas"].append(String(c.id))
+			current_scene.jogador.manobras.atualizar_disponiveis()
+		"preparar_salto":
+			var js = current_scene.jogador
+			for z in current_scene.inimigos.get_children():
+				if z.has_method("receber_dano") and z.ativo:
+					current_scene.inimigos.devolver(z)
+			js.combos.finalizar(false)
+			js.velocity = Vector3.ZERO
+			js.global_position = current_scene.pista.ponto_inicial
+			js.rumo = current_scene.pista.rumo_inicial
+			js.camera._yaw = js.rumo + PI
+			js.vida = js.atributos.vida_maxima
+			await create_timer(0.7).timeout
+			await _executar(["zumbis_anel", 16, 400.0])
+			await create_timer(0.2).timeout
+		"classes":
+			for idm in ["boneless", "kickflip", "hardflip", "tre_flip", "kickflip_triplo", "skate_or_die"]:
+				if OS.get_environment("SO") not in ["", idm]:
+					continue
+				await _executar(["preparar_salto"])
+				var jc = current_scene.jogador
+				var man = load("res://dados/manobras/%s.tres" % idm)
+				if man == null:
+					continue
+				jc.efeitos_de_manobra.recarga_da_lenta = 0.0
+				jc.skate.ollie()
+				jc.manobras._iniciar_aerea(man)
+				for i in 90:
+					await physics_frame
+					if jc.is_on_floor() and i > 10:
+						break
+				print("foto: ", idm, " classe ", man.classe, " pousou")
+				for espera_c in [0.02, 0.1, 0.16] if OS.get_environment("SO") == "" else [0.02, 0.12, 0.12, 0.12, 0.15, 0.2]:
+					await create_timer(espera_c, true, false, true).timeout
+					await _executar(["quadro"])
+				await create_timer(1.2, true, false, true).timeout
+		"maldita":
+			await _executar(["preparar_salto"])
+			var jm2 = current_scene.jogador
+			var mal = load("res://dados/manobras/%s.tres" % p[1])
+			for i in 10:
+				jm2.combos.registrar(load("res://dados/manobras/kickflip.tres"))
+			for t_m in mal.sequencia:
+				if t_m == "M":
+					jm2.manobras._pressionou_maldita()
+				elif t_m in ["F", "G", "R"]:
+					jm2.manobras._pressionou_botao(t_m)
+				else:
+					jm2.manobras._adicionar_direcao(t_m)
+				for i in 5:
+					await physics_frame
+			print("foto: em curso ", jm2.manobras.manobra_atual.id if jm2.manobras.manobra_atual else "nada")
+			Engine.time_scale = 0.12
+			for alvo_m in [0.3, 0.6, 0.85]:
+				for i in 400:
+					if jm2.manobras.manobra_atual != mal or jm2.manobras.progresso >= alvo_m:
+						break
+					await process_frame
+				await _executar(["quadro"])
+			for i in 400:
+				if jm2.manobras.manobra_atual != mal:
+					break
+				await process_frame
+			for i in 6:
+				await create_timer(0.17).timeout
+				await _executar(["quadro"])
+			Engine.time_scale = 1.0
 		"derrapada_quadros":
 			# Câmera lenta e um quadro a cada 0,045 s do jogo, com a câmera normal atrás do skatista.
 			var jd = current_scene.jogador

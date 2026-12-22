@@ -59,6 +59,8 @@ var _parametro_grind := 0.0
 var _sentido_grind := 1.0
 var _deriva := 0.0
 var _tempo_caido := 0.0
+## Duração do tombo em andamento.
+var duracao_da_queda := 0.9
 var _recarga_grind := 0.0
 var _tempo_na_continua := 0.0
 var _tempo_sem_chao := 0.0
@@ -247,7 +249,7 @@ func _no_ar(delta: float) -> void:
 		return
 	var entrada := j.entrada_no_mundo() if j.pode_agir() else Vector3.ZERO
 	var v := j.velocity
-	v.y -= GRAVIDADE_AR * delta
+	v.y -= GRAVIDADE_AR * j.manobras.mult_gravidade() * delta
 	# Voando para o próximo trilho da linha, a correção já está no pulo.
 	if entrada.length() > 0.1 and jogador.corrimao.alvo == null:
 		var taxa := CONTROLE_AEREO * j.atributos.controle_aereo
@@ -473,7 +475,8 @@ func _encerrar_continua() -> void:
 
 
 # --- Queda (bail) ------------------------------------------------------------------------------
-func cair(motivo: String) -> void:
+## `fator` alonga o tombo (queda feia da Maldita).
+func cair(motivo: String, fator := 1.0) -> void:
 	if estado == EstadoSkate.CAIDO:
 		return
 	jogador.derrapada.cancelar()
@@ -492,7 +495,8 @@ func cair(motivo: String) -> void:
 		jogador.velocity.y = 2.0
 	_encerrar_continua()
 	estado = EstadoSkate.CAIDO
-	_tempo_caido = BancoDeDados.balanceamento().duracao_queda
+	duracao_da_queda = BancoDeDados.balanceamento().duracao_queda * fator
+	_tempo_caido = duracao_da_queda
 	jogador.velocity.x *= 0.45
 	jogador.velocity.z *= 0.45
 	jogador.manobras.cancelar()

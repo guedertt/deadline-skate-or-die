@@ -47,6 +47,7 @@ func _ao_matar(_posicao: Vector3, dados: DadosDoInimigo, elite: bool) -> void:
 	abates += 1
 	Corrida.abates = abates
 	Salvamento.incrementar("abates")
+	Salvamento.incrementar_do_personagem("abates")
 	if elite:
 		Salvamento.incrementar("elites")
 	_tempo_sem_acao = 0.0

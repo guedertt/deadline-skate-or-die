@@ -21,6 +21,9 @@ var _detalhe: Label
 var _combo: VBoxContainer
 var _combo_contagem: Label
 var _combo_placar: Label
+var _chama: ChamaMaldita
+## Tecla da Maldita: só para quem já liberou alguma.
+var _tecla_maldita: TeclaDeSucata
 var _historico: HBoxContainer
 var _janela: BarraSpray
 var _final: VBoxContainer
@@ -73,10 +76,16 @@ func _ready() -> void:
 	fita.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	linha.add_child(fita)
 	_combo_contagem = TemaDaInterface.rotulo_xerox("x0", 38, Constantes.COR_VERDE_ACIDO, 4)
+	_chama = ChamaMaldita.new()
+	_chama.visible = false
+	linha.add_child(_chama)
 	linha.add_child(_combo_contagem)
 	_combo_placar = TemaDaInterface.rotulo_xerox("", 26, Constantes.COR_PAPEL, 3)
 	_combo_placar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	linha.add_child(_combo_placar)
+	_tecla_maldita = TeclaDeSucata.criar("manobra_maldita", 38.0)
+	_tecla_maldita.visible = false
+	linha.add_child(_tecla_maldita)
 	var linha_barra := HBoxContainer.new()
 	linha_barra.alignment = BoxContainer.ALIGNMENT_CENTER
 	linha_barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -151,7 +160,7 @@ func mostrar(texto: String, detalhe: String, cor: Color, duracao := 1.3, escala 
 func _ao_iniciar_manobra(manobra: DadosDaManobra) -> void:
 	if manobra.tipo == DadosDaManobra.Tipo.AEREA:
 		mostrar(manobra.nome + "...", FuncoesAuxiliares.nome_da_classe(manobra.classe),
-			FuncoesAuxiliares.cor_da_classe(manobra.classe).darkened(0.2), 0.6, 0.85)
+			FuncoesAuxiliares.cor_viva_da_classe(manobra.classe).darkened(0.2), 0.6, 0.85)
 
 
 func _ao_executar_manobra(manobra: DadosDaManobra, dano: float, pontos: int, critico: bool) -> void:
@@ -181,6 +190,12 @@ func _ao_atualizar_combo(contagem: int, multiplicador: float, nomes: PackedStrin
 	_combo.visible = contagem >= 1
 	_final.modulate.a = 0.0
 	_tempo_final = 0.0
+	var maldito := contagem >= SistemaDeManobras.COMBO_DA_MALDITA
+	if maldito and not _chama.visible:
+		_tecla_maldita.visible = Salvamento.tem_maldita_liberada()
+	elif not maldito:
+		_tecla_maldita.visible = false
+	_chama.visible = maldito
 	_combo_contagem.text = "x%d" % contagem
 	_combo_placar.text = "%s × %s" % [FuncoesAuxiliares.formatar_numero(pontos), numero_com_virgula(multiplicador, 2)]
 	_combo_contagem.pivot_offset = _combo_contagem.size * 0.5

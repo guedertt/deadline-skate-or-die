@@ -56,7 +56,17 @@ O jogador digita direções e finaliza com um botão (Flip, Giro ou Grind). O re
 entre comandos e o **tempo máximo** da sequência de cada manobra. O contexto importa: Grind perto de um
 trilho = grind; no chão = manual. Manobras aéreas digitadas no chão saem com ollie automático.
 
-**31 manobras** em 5 classes (lista completa, com a conquista que libera cada uma, em [controles.md](controles.md)).
+**Transformar no ar** (Lendárias e Malditas misturam botões, ex.: ← F ← ← F): o primeiro botão começa a manobra normal e,
+se o resto da sequência chega antes de ela acabar, ela **vira** a maior (`_transformar`): o giro continua de onde está, o
+tempo gasto é descontado e só a final conta no combo. `RegistroDeManobras.em_andamento` diz o que está sendo digitado: a
+manobra atual espera no fim do giro e a gravidade cai (15% na Lendária, 35% na Maldita). Errou o resto, a primeira termina
+normal. Botão sem manobra liberada sai como **ollie neutro**, que também se transforma.
+
+**Malditas** (classe 6, botão **H / RB**, token `M`): só no ar, com combo de **10 ou mais** e a conquista feita (as
+exclusivas pedem também o dono: `Salvamento.manobra_desbloqueada`). O H é o último botão. H com sequência errada ou chão no
+meio = **queda feia** (1,7× mais longa). Não repete no mesmo combo. As poses vêm de `DadosDaManobra.quadros`.
+
+**39 manobras** em 6 classes (lista completa, com a conquista que libera cada uma, em [controles.md](controles.md)).
 O jogador **começa só com o Ollie e o 50-50**.
 
 | Classe | Dano-base | Raio da onda | Exemplos |
@@ -66,6 +76,14 @@ O jogador **começa só com o Ollie e o 50-50**.
 | 3 · Difícil | 32 | 5,5 m | Hardflip, Varial Kickflip, Boardslide |
 | 4 · Especialista | 55 | 6,5 m | 360 Flip, Laser Flip, Smith Grind |
 | 5 · Lendária | 95 | 8 m | Kickflip Triplo, 900 do Apocalipse, Bode Flip |
+| 6 · Maldita | 150 | 9,5 m | Skate or Die (todos) e uma exclusiva por skatista |
+
+### Efeitos por classe — `scripts/visual/efeitos_de_manobra.gd`, `efeitos_malditos.gd`
+Só visual e som. Ao concluir sai a onda; ao **aterrissar** sai o efeito da maior classe do voo: 1 poeira, 2 faíscas, 3
+rachadura (4 s) e corpos voando mais longe, 4 imagem congelada 0,06 s com raios ou fogo na cor do skatista, 5 câmera lenta
+de 0,6 s com tomada baixa, nome em 3D, xerox de 0,2 s e explosão, 6 objeto próprio de cada Maldita (na conclusão).
+Câmera lenta no máximo a cada 10 s; "Reduzir efeitos" troca tudo isso por um brilho. `Engine.time_scale` volta a 1 na pausa,
+na morte e na troca de cena, e o nó larga o tempo se outro sistema assumir.
 
 ### Dano — `scripts/manobras/calculadora_de_dano.gd`
 Cada manobra **concluída** solta uma onda de impacto (`scripts/combate/sistema_de_combate.gd`):

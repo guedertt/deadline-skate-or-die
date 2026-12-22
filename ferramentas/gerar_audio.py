@@ -877,6 +877,30 @@ def efeitos_v6():
     # Sem carga: o pé bate no chão e nada acontece.
     seco = aplicar(somar(seno(120.0, 0.09, 80.0), escalar(passa_faixa(ruido(0.09, rng), 380.0, 0.5), 1.1)), envelope_exp(int(0.09 * TAXA), 0.014))
     salvar("efeitos_sonoros", "derrapada_vazia", seco, 0.55)
+    efeitos_malditos(rng)
+
+
+def efeitos_malditos(rng):
+    """Manobras: impacto grave (classes 4 e 5) e os sons da classe Maldita."""
+    d = 0.7
+    grave = somar(aplicar(seno(74.0, d, 34.0), envelope_exp(int(d * TAXA), 0.2)),
+                  escalar(aplicar(passa_baixa(ruido(d, rng), 420.0), envelope_exp(int(d * TAXA), 0.07)), 0.8))
+    salvar("efeitos_sonoros", "impacto_grave", distorcer(grave, 1.9), 0.9)
+    # Transformar em Maldita: acorde torto subindo, com sopro.
+    d = 0.6
+    acorde = somar(escalar(seno(98.0, d, 147.0), 0.6), escalar(serra(104.0, d), 0.25), escalar(seno(139.0, d, 233.0), 0.45),
+                   escalar(passa_faixa(ruido(d, rng), 900.0, 0.4), 0.7))
+    salvar("efeitos_sonoros", "maldita", fade(passa_baixa(distorcer(acorde, 2.4), 2600.0), 0.05, 0.25), 0.75)
+    # H sem combo: tecla abafada, como soco em travesseiro.
+    abafado = aplicar(somar(seno(92.0, 0.16, 58.0), escalar(passa_baixa(ruido(0.16, rng), 260.0), 0.8)), envelope_exp(int(0.16 * TAXA), 0.035))
+    salvar("efeitos_sonoros", "maldita_vazia", passa_baixa(abafado, 420.0), 0.6)
+    # Impacto da Maldita: pancada, sino rachado e cauda.
+    d = 1.3
+    n = int(d * TAXA)
+    sino = somar(*[aplicar(seno(f, d), envelope_exp(n, t)) for f, t in ((116.5, 0.6), (174.0, 0.4), (247.0, 0.28), (331.0, 0.2))])
+    pancada = somar(aplicar(seno(62.0, d, 27.0), envelope_exp(n, 0.32)), escalar(sino, 0.28),
+                    escalar(aplicar(passa_baixa(ruido(d, rng), 1500.0), envelope_exp(n, 0.13)), 0.9))
+    salvar("efeitos_sonoros", "maldita_impacto", distorcer(pancada, 2.2), 0.95)
 
 
 def main():

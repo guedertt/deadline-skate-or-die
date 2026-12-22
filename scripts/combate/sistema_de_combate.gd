@@ -9,7 +9,6 @@ const RAIO_PULSO_GRIND := 3.3
 const RAIO_PULSO_MANUAL := 2.6
 const ALCANCE_PANCADA := 2.6
 const RECARGA_PANCADA := 0.5
-const TREMOR_POR_CLASSE := [0.06, 0.1, 0.18, 0.3, 0.5]
 
 @onready var jogador: Jogador = get_parent()
 
@@ -41,13 +40,13 @@ func _ao_concluir_manobra(manobra: DadosDaManobra) -> void:
 	calculo["dano"] = float(calculo["dano"]) * jogador.poderes.mult_dano_manobra() * jogador.passiva.mult_variedade(int(info.get("variedade", 1))) \
 		* jogador.derrapada.usar_bonus(manobra)
 	var centro := jogador.global_position
-	var cor := FuncoesAuxiliares.cor_da_classe(manobra.classe)
+	var cor := FuncoesAuxiliares.cor_viva_da_classe(manobra.classe)
 	var dados := {
 		"tipo": "manobra", "critico": calculo["critico"], "classe": manobra.classe,
 		"repulsao": 3.0 + manobra.classe * 1.6, "origem": centro, "cor": cor,
 	}
 	var atingidos := _aplicar_por_familia(manobra, calculo, centro, dados)
-	_efeitos_da_manobra(manobra, calculo, centro, cor)
+	jogador.efeitos_de_manobra.ao_concluir(manobra, calculo, centro, cor)
 	Eventos.manobra_executada.emit(manobra, calculo["dano"], info["pontos"], calculo["critico"])
 	if info["especial"]:
 		_executar_especial(info["especial"], calculo, centro)
@@ -63,6 +62,10 @@ func _ao_concluir_manobra(manobra: DadosDaManobra) -> void:
 func _aplicar_por_familia(manobra: DadosDaManobra, calculo: Dictionary, centro: Vector3, dados: Dictionary) -> Array:
 	var raio: float = calculo["raio"]
 	var dano: float = calculo["dano"]
+	if manobra.eh_maldita():
+		# Fora das famílias: a horda inteira em volta leva o dano cheio.
+		dados["repulsao"] = float(dados["repulsao"]) * 1.4
+		return SistemaDeDano.aplicar_em_area(get_tree(), centro, raio, dano, dados, 7.0)
 	match manobra.familia():
 		DadosDaManobra.Familia.FLIP:
 			var alvo := _mais_proximo(centro, raio * 1.8)
@@ -107,24 +110,6 @@ func _mais_proximo(centro: Vector3, raio: float) -> Node3D:
 				menor = d
 				melhor = chefe
 	return melhor
-
-
-func _efeitos_da_manobra(manobra: DadosDaManobra, calculo: Dictionary, centro: Vector3, cor: Color) -> void:
-	var classe: int = calculo["classe"]
-	var raio: float = calculo["raio"]
-	EfeitosVisuais.onda_de_impacto(centro, raio, cor, 0.28 + classe * 0.05, 0.8 + classe * 0.3)
-	if classe >= 2:
-		EfeitosVisuais.particulas(centro + Vector3(0, 0.6, 0), cor, 6 + classe * 4, 4.0 + classe, 0.12, 0.45, 6.0, true)
-	if classe >= 4:
-		EfeitosVisuais.onda_de_impacto(centro, raio * 0.6, Color.WHITE, 0.25, 2.0)
-		EfeitosVisuais.luz_rapida(centro + Vector3(0, 1.5, 0), cor, raio * 2.0, 0.25)
-	if classe >= 5:
-		EfeitosVisuais.explosao(centro, raio, cor)
-	var tremor: float = TREMOR_POR_CLASSE[classe - 1] + (0.12 if calculo["critico"] else 0.0)
-	Eventos.tremer_camera.emit(tremor)
-	Audio.tocar("impacto" if classe <= 2 else "impacto_forte", -4.0 + classe, 0.08)
-	if calculo["critico"]:
-		Audio.tocar("critico", -2.0)
 
 
 func _executar_especial(especial: DadosDoComboEspecial, calculo: Dictionary, centro: Vector3) -> void:

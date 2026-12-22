@@ -64,6 +64,8 @@ def fmt(valor):
         return "PackedFloat32Array(%s)" % ", ".join(fmt(float(x)) for x in valor)
     if isinstance(valor, PI):
         return "PackedInt32Array(%s)" % ", ".join(str(int(x)) for x in valor)
+    if isinstance(valor, list) and valor and all(isinstance(x, dict) for x in valor):
+        return "Array[Dictionary]([%s])" % ", ".join(fmt(x) for x in valor)
     if isinstance(valor, list):
         return "PackedStringArray(%s)" % ", ".join(fmt(str(x)) for x in valor)
     if isinstance(valor, dict):
@@ -157,20 +159,102 @@ MANOBRAS = [
      "Flip com 360 shove-it enquanto o corpo gira 180°."),
     ("smith_grind", "Smith Grind", 4, 3, ["B", "E", "R"], 0.0, 650, (0, 0, 0), 0, "grind_smith", True,
      "Grind no truck de trás com o nose apontado para baixo."),
-    ("bode_flip", "Bode Flip", 5, 1, ["C", "B", "E", "D", "F"], 0.85, 2000, (1080, 360, 0), 360, "", False,
+    ("bode_flip", "Bode Flip", 5, 1, ["C", "B", "F", "E", "D", "G"], 0.76, 2000, (1080, 360, 0), 360, "", False,
      "Manobra assinatura do Bode: triplo flip com giro completo do corpo. Lendária."),
-    ("kickflip_triplo", "Kickflip Triplo", 5, 1, ["E", "E", "E", "E", "F"], 0.80, 1600, (1080, 0, 0), 0, "", False,
+    ("kickflip_triplo", "Kickflip Triplo", 5, 1, ["E", "F", "E", "E", "F"], 0.72, 1600, (1080, 0, 0), 0, "", False,
      "Três voltas de kickflip. Precisa de MUITO tempo no ar."),
-    ("apocalipse_900", "900 do Apocalipse", 5, 1, ["E", "D", "E", "D", "G"], 0.95, 2500, (0, 360, 0), 900, "", False,
+    ("apocalipse_900", "900 do Apocalipse", 5, 1, ["E", "D", "G", "E", "D", "G", "F"], 0.80, 2500, (0, 360, 0), 900, "", False,
      "Duas voltas e meia no ar. Só para quem tem rampa grande e coragem."),
-    ("darkslide", "Darkslide", 5, 3, ["C", "B", "C", "R"], 0.0, 1800, (0, 0, 0), 0, "grind_dark", False,
+    ("darkslide", "Darkslide", 5, 3, ["C", "B", "F", "C", "R"], 0.0, 1800, (0, 0, 0), 0, "grind_dark", False,
      "Grind com o shape de cabeça para baixo. Lendário e destruidor de lixa."),
-    ("ghetto_bird", "Ghetto Bird", 5, 1, ["C", "C", "B", "B", "F"], 0.85, 2200, (360, 180, 180), 180, "", False,
+    ("ghetto_bird", "Ghetto Bird", 5, 1, ["C", "G", "B", "B", "F"], 0.76, 2200, (360, 180, 180), 180, "", False,
      "Hardflip com 180 de corpo. Manobra de rua pura."),
 ]
 
-JANELA_POR_CLASSE = {1: 0.50, 2: 0.45, 3: 0.42, 4: 0.40, 5: 0.38}
-TEMPO_MAXIMO_POR_CLASSE = {1: 0.8, 2: 1.0, 3: 1.3, 4: 1.6, 5: 2.0}
+# Classe 6 (Maldita): (dono ou "", poses-chave). As poses são quadros: "t" de 0 a 1 e, em cada um, as
+# juntas (graus), "shape_pos" (m, a partir dos pés), "shape_rot" (graus, somada ao giro) e "corpo"
+# (inclinação do corpo inteiro em X e Z, graus). O que falta num quadro vem da pose normal de voo.
+MALDITAS = {
+    "skate_or_die": ("", "Skate or Die", ["C", "B", "F", "G", "M"], (0, 720, 0), 0,
+        "Ergue o shape acima da cabeça e crava no chão. Uma caveira de shapes quebrados sobe e fecha a boca.", [
+        {"t": 0.0},
+        {"t": 0.3, "tronco": V3((-18, 0, 0)), "cabeca": V3((-25, -20, 0)), "braco_e": V3((-165, 0, 22)), "braco_d": V3((-165, 0, -22)),
+         "antebraco_e": V3((-10, 0, 0)), "antebraco_d": V3((-10, 0, 0)), "perna_e": V3((-15, 0, 28)), "canela_e": V3((70, 0, 0)),
+         "perna_d": V3((-15, 0, -28)), "canela_d": V3((70, 0, 0)), "shape_pos": V3((0, 1.75, 0.1)), "shape_rot": V3((0, 0, 0))},
+        {"t": 0.6, "tronco": V3((-28, 0, 0)), "cabeca": V3((-10, 0, 0)), "braco_e": V3((-178, 0, 14)), "braco_d": V3((-178, 0, -14)),
+         "perna_e": V3((-70, 0, 34)), "canela_e": V3((100, 0, 0)), "perna_d": V3((-70, 0, -34)), "canela_d": V3((100, 0, 0)),
+         "shape_pos": V3((0, 1.95, 0.0)), "shape_rot": V3((25, 0, 0))},
+        {"t": 0.85, "tronco": V3((62, 0, 0)), "cabeca": V3((-30, 0, 0)), "braco_e": V3((-60, 0, 10)), "braco_d": V3((-60, 0, -10)),
+         "perna_e": V3((-60, 0, 40)), "canela_e": V3((80, 0, 0)), "perna_d": V3((-60, 0, -40)), "canela_d": V3((80, 0, 0)),
+         "shape_pos": V3((0, 0.1, 0.25)), "shape_rot": V3((-10, 0, 0))},
+        {"t": 1.0, "shape_pos": V3((0, 0, 0))}]),
+    "chifrada_do_capeta": ("bode", "Chifrada do Capeta", ["E", "D", "F", "C", "G", "M"], (360, 360, 0), 0,
+        "Exclusiva do Bode. Recolhe o corpo e dá a cabeçada: um bode de fumaça verde atravessa a rua.", [
+        {"t": 0.0},
+        {"t": 0.35, "tronco": V3((-42, 0, 0)), "cabeca": V3((-35, 0, 0)), "braco_e": V3((55, 0, 50)), "braco_d": V3((55, 0, -50)),
+         "antebraco_e": V3((-80, 0, 0)), "antebraco_d": V3((-80, 0, 0)), "perna_e": V3((-85, 0, 12)), "canela_e": V3((120, 0, 0)),
+         "perna_d": V3((-20, 0, -12)), "canela_d": V3((95, 0, 0)), "corpo": V3((-22, 0, 0))},
+        {"t": 0.65, "tronco": V3((78, 0, 0)), "cabeca": V3((35, 0, 0)), "braco_e": V3((-150, 0, 40)), "braco_d": V3((-150, 0, -40)),
+         "antebraco_e": V3((-70, 0, 0)), "antebraco_d": V3((-70, 0, 0)), "perna_e": V3((35, 0, 14)), "canela_e": V3((25, 0, 0)),
+         "perna_d": V3((35, 0, -14)), "canela_d": V3((25, 0, 0)), "corpo": V3((30, 0, 0)), "shape_pos": V3((0, 0.05, -0.35))},
+        {"t": 0.85, "tronco": V3((55, 0, 0)), "cabeca": V3((15, 0, 0)), "braco_e": V3((40, 0, 70)), "braco_d": V3((40, 0, -70)),
+         "corpo": V3((12, 0, 0))},
+        {"t": 1.0}]),
+    "rei_dos_ratos": ("rata", "Rei dos Ratos", ["D", "E", "G", "B", "F", "M"], (0, 1080, 0), 360,
+        "Exclusiva da Rata. Gira o shape na ponta do dedo e chama a maré: os ratos jogam todo mundo pro alto.", [
+        {"t": 0.0},
+        {"t": 0.3, "tronco": V3((48, 0, 0)), "cabeca": V3((-40, 0, 0)), "braco_e": V3((-50, 0, 60)), "braco_d": V3((-50, 0, -60)),
+         "antebraco_e": V3((-95, 0, 0)), "antebraco_d": V3((-95, 0, 0)), "perna_e": V3((-105, 0, 30)), "canela_e": V3((130, 0, 0)),
+         "perna_d": V3((-105, 0, -30)), "canela_d": V3((130, 0, 0))},
+        {"t": 0.6, "tronco": V3((-8, 0, 14)), "cabeca": V3((-28, 0, 0)), "braco_e": V3((10, 0, 80)), "braco_d": V3((-176, 0, -6)),
+         "antebraco_e": V3((-100, 0, 0)), "antebraco_d": V3((0, 0, 0)), "perna_e": V3((-80, 0, 10)), "canela_e": V3((115, 0, 0)),
+         "perna_d": V3((8, 0, -4)), "canela_d": V3((15, 0, 0)), "shape_pos": V3((-0.15, 2.05, 0))},
+        {"t": 0.82, "tronco": V3((20, 0, 0)), "cabeca": V3((10, 0, 0)), "braco_e": V3((-20, 0, 105)), "braco_d": V3((-20, 0, -105)),
+         "perna_e": V3((-30, 0, 34)), "canela_e": V3((70, 0, 0)), "perna_d": V3((-30, 0, -34)), "canela_d": V3((70, 0, 0)), "shape_pos": V3((0, 0.5, 0))},
+        {"t": 1.0}]),
+    "embargo_total": ("tijolo", "Embargo Total", ["B", "B", "F", "D", "G", "M"], (360, 0, 360), 0,
+        "Exclusiva do Tijolo. Cruza os braços, junta os punhos e marreta: um muro sobe em volta e desaba.", [
+        {"t": 0.0},
+        {"t": 0.3, "tronco": V3((-6, 0, 0)), "cabeca": V3((8, 0, 0)), "braco_e": V3((-70, 0, -25)), "braco_d": V3((-70, 0, 25)),
+         "antebraco_e": V3((-85, 0, 0)), "antebraco_d": V3((-85, 0, 0)), "perna_e": V3((-10, 0, 24)), "canela_e": V3((25, 0, 0)),
+         "perna_d": V3((-10, 0, -24)), "canela_d": V3((25, 0, 0))},
+        {"t": 0.58, "tronco": V3((-38, 0, 0)), "cabeca": V3((-10, 0, 0)), "braco_e": V3((-172, 0, -12)), "braco_d": V3((-172, 0, 12)),
+         "antebraco_e": V3((-35, 0, 0)), "antebraco_d": V3((-35, 0, 0)), "perna_e": V3((-95, 0, 26)), "canela_e": V3((115, 0, 0)),
+         "perna_d": V3((-95, 0, -26)), "canela_d": V3((115, 0, 0))},
+        {"t": 0.84, "tronco": V3((72, 0, 0)), "cabeca": V3((-35, 0, 0)), "braco_e": V3((-45, 0, -14)), "braco_d": V3((-45, 0, 14)),
+         "antebraco_e": V3((-5, 0, 0)), "antebraco_d": V3((-5, 0, 0)), "perna_e": V3((-55, 0, 34)), "canela_e": V3((75, 0, 0)),
+         "perna_d": V3((-55, 0, -34)), "canela_d": V3((75, 0, 0))},
+        {"t": 1.0}]),
+    "entrega_final": ("corre", "Entrega Final", ["D", "D", "G", "E", "F", "M"], (0, 360, 0), 0,
+        "Exclusiva do Corre. Pilota uma moto que não existe mais e joga a bag: a rua inteira vira marmita.", [
+        {"t": 0.0},
+        {"t": 0.28, "tronco": V3((34, 0, 0)), "cabeca": V3((-28, 0, 0)), "braco_e": V3((-72, 0, 24)), "braco_d": V3((-72, 0, -24)),
+         "antebraco_e": V3((-20, 0, 0)), "antebraco_d": V3((-20, 0, 0)), "perna_e": V3((-82, 0, 26)), "canela_e": V3((95, 0, 0)),
+         "perna_d": V3((-82, 0, -26)), "canela_d": V3((95, 0, 0)), "corpo": V3((-28, 0, 0)), "shape_rot": V3((-28, 0, 0))},
+        {"t": 0.55, "tronco": V3((30, 0, 0)), "cabeca": V3((-28, 0, 0)), "braco_e": V3((-72, 0, 24)), "braco_d": V3((40, 0, -60)),
+         "antebraco_d": V3((-90, 0, 0)), "perna_e": V3((-82, 0, 26)), "canela_e": V3((95, 0, 0)),
+         "perna_d": V3((-82, 0, -26)), "canela_d": V3((95, 0, 0)), "corpo": V3((-10, 0, 22)), "shape_rot": V3((-8, 0, 20))},
+        {"t": 0.8, "tronco": V3((44, -35, 0)), "cabeca": V3((-20, 0, 0)), "braco_e": V3((30, 0, 65)), "braco_d": V3((-100, 0, -12)),
+         "antebraco_d": V3((0, 0, 0)), "perna_e": V3((-40, 0, 16)), "canela_e": V3((60, 0, 0)), "perna_d": V3((25, 0, -14)),
+         "canela_d": V3((40, 0, 0))},
+        {"t": 1.0}]),
+    "roda_infernal": ("marrom", "Roda Infernal", ["C", "C", "G", "B", "F", "M"], (0, 0, 360), 720,
+        "Exclusiva da Marrom. Deita no ar, vira hélice e abre a roda: sombras giram e o amplificador estoura.", [
+        {"t": 0.0},
+        {"t": 0.28, "tronco": V3((40, 0, 0)), "cabeca": V3((20, 0, 0)), "braco_e": V3((-70, 0, 20)), "braco_d": V3((-70, 0, -20)),
+         "antebraco_e": V3((-120, 0, 0)), "antebraco_d": V3((-120, 0, 0)), "perna_e": V3((-110, 0, 8)), "canela_e": V3((135, 0, 0)),
+         "perna_d": V3((-110, 0, -8)), "canela_d": V3((135, 0, 0))},
+        {"t": 0.6, "tronco": V3((-10, 0, 0)), "cabeca": V3((-40, 0, 0)), "braco_e": V3((0, 0, 100)), "braco_d": V3((0, 0, -100)),
+         "antebraco_e": V3((0, 0, 0)), "antebraco_d": V3((0, 0, 0)), "perna_e": V3((0, 0, 48)), "canela_e": V3((0, 0, 0)),
+         "perna_d": V3((0, 0, -48)), "canela_d": V3((0, 0, 0)), "corpo": V3((72, 0, 0)), "shape_pos": V3((0, -0.1, 0))},
+        {"t": 0.82, "tronco": V3((26, 0, 0)), "cabeca": V3((30, 0, 0)), "braco_e": V3((-120, 0, 40)), "braco_d": V3((-30, 0, -30)),
+         "antebraco_d": V3((-110, 0, 0)), "perna_e": V3((-20, 0, 30)), "canela_e": V3((40, 0, 0)), "perna_d": V3((-90, 0, -10)),
+         "canela_d": V3((100, 0, 0))},
+        {"t": 1.0}]),
+}
+
+JANELA_POR_CLASSE = {1: 0.50, 2: 0.45, 3: 0.42, 4: 0.40, 5: 0.50, 6: 0.60}
+TEMPO_MAXIMO_POR_CLASSE = {1: 0.8, 2: 1.0, 3: 1.3, 4: 1.6, 5: 2.0, 6: 2.6}
 MULT_DANO = {"tre_flip": 1.05, "laser_flip": 1.1, "apocalipse_900": 1.15, "bode_flip": 1.2}
 
 
@@ -187,6 +271,16 @@ def gerar_manobras():
                 "multiplicador_dano": MULT_DANO.get(mid, 1.0), "rotacao_prancha": V3(rotp),
                 "rotacao_corpo": float(rotc), "pose": pose, "som": som,
                 "desbloqueada_inicialmente": mid in INICIAIS,
+            },
+        )
+    for mid, (dono, nome, seq, rotp, rotc, desc, quadros) in MALDITAS.items():
+        escrever_tres(
+            "dados/manobras/%s.tres" % mid, "DadosDaManobra", "res://scripts/manobras/dados_da_manobra.gd",
+            {
+                "id": SN(mid), "nome": nome, "descricao": desc, "classe": 6, "tipo": 1, "sequencia": seq,
+                "janela_entrada": JANELA_POR_CLASSE[6], "tempo_maximo": TEMPO_MAXIMO_POR_CLASSE[6], "duracao": 0.95,
+                "pontos": 6000, "multiplicador_dano": 1.0, "rotacao_prancha": V3(rotp), "rotacao_corpo": float(rotc),
+                "pose": "", "som": "maldita", "desbloqueada_inicialmente": False, "personagem": SN(dono), "quadros": quadros,
             },
         )
 
@@ -817,6 +911,18 @@ CONQUISTAS = [
      "Abata 10 zumbis de elite."),
     ("sucateiro", "Ferro-Velho", "latinhas_totais", 2500, "resource_iron", ["latinhas:500"],
      "Junte 2.500 latinhas ao longo das corridas."),
+    ("pacto_com_o_asfalto", "Pacto com o Asfalto", "combos_15", 25, "cards_skull", ["manobra:skate_or_die"],
+     "Feche 25 combos de 15 ou mais. Libera a Maldita Skate or Die."),
+    ("chifre_quente", "Chifre Quente", "manobras_fortes_bode", 150, "fire", ["manobra:chifrada_do_capeta"],
+     "Com o Bode, acerte 150 Lendárias ou Especialistas. Libera a Chifrada do Capeta."),
+    ("coroa_de_esgoto", "Coroa de Esgoto", "variedade_rata", 12, "crown_a", ["manobra:rei_dos_ratos"],
+     "Com a Rata, faça um combo com 12 manobras diferentes. Libera o Rei dos Ratos."),
+    ("alvara_vencido", "Alvará Vencido", "abates_tijolo", 1000, "dice_skull", ["manobra:embargo_total"],
+     "Com o Tijolo, abata 1.000 zumbis. Libera o Embargo Total."),
+    ("cinco_estrelas", "Cinco Estrelas", "latinhas_corre", 6000, "award", ["manobra:entrega_final"],
+     "Com o Corre, pegue 6.000 latinhas. Libera a Entrega Final."),
+    ("ultima_musica", "Última Música", "chefes_a_pe_marrom", 1, "sword", ["manobra:roda_infernal"],
+     "Com a Marrom, derrote um chefe terminando a pé. Libera a Roda Infernal."),
     ("lenda", "Lenda do Apocalipse", "vitorias", 1, "crown_a", ["manobra:apocalipse_900", "latinhas:1000"],
      "Vença o Marco Zero."),
 ]

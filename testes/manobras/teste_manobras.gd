@@ -52,7 +52,7 @@ func teste_grind_exige_trilho() -> void:
 
 func teste_todas_as_classes_tem_manobras() -> void:
 	var grupos := RegistroDeManobras.por_classe()
-	for classe in [1, 2, 3, 4, 5]:
+	for classe in [1, 2, 3, 4, 5, 6]:
 		verificar(grupos.has(classe) and grupos[classe].size() > 0, "Classe %d sem manobras" % classe)
 
 
@@ -67,13 +67,77 @@ func teste_todas_reconheciveis() -> void:
 		var manobra := m as DadosDaManobra
 		if manobra.tipo == DadosDaManobra.Tipo.OLLIE:
 			continue
-		var contexto := {"no_chao": manobra.tipo != DadosDaManobra.Tipo.AEREA, "trilho": manobra.tipo == DadosDaManobra.Tipo.GRIND}
+		var contexto := {"no_chao": manobra.tipo != DadosDaManobra.Tipo.AEREA, "trilho": manobra.tipo == DadosDaManobra.Tipo.GRIND,
+			"transformavel": manobra.eh_mista()}
 		var direcoes: Array = []
 		for i in manobra.sequencia.size() - 1:
 			direcoes.append(manobra.sequencia[i])
 		var agora := direcoes.size() * 0.1 + 0.05
 		var obtida := RegistroDeManobras.reconhecer(_hist(direcoes, 0.0, 0.1), manobra.botao_final(), agora, contexto, _todas())
 		verificar(obtida == manobra, "%s não é reconhecível pela própria sequência (saiu %s)" % [manobra.nome, obtida.nome if obtida else "nada"])
+
+
+func teste_mista_so_com_manobra_no_ar() -> void:
+	var historico := _hist(["E", "F", "E", "E"])
+	var sem := RegistroDeManobras.reconhecer(historico, "F", 0.5, {"no_chao": false}, _todas())
+	verificar(sem != null and not sem.eh_mista(), "Sem manobra em curso, nada se transforma")
+	var com := RegistroDeManobras.reconhecer(historico, "F", 0.5, {"no_chao": false, "transformavel": true}, _todas())
+	verificar(com != null and com.id == &"kickflip_triplo", "Com manobra em curso vira Kickflip Triplo")
+	com = RegistroDeManobras.reconhecer(historico, "F", 1.1, {"no_chao": false, "transformavel": true}, _todas())
+	verificar(com == null or not com.eh_mista(), "Tarde demais não transforma")
+
+
+func teste_manobra_em_andamento() -> void:
+	var casos := [[["E", "F"], &""], [["E", "F", "E"], &"kickflip_triplo"], [["C", "B", "F", "G"], &"skate_or_die"],
+		[["C", "B", "F", "D"], &""], [["C", "B", "F"], &""], [["E", "F", "E", "E"], &"kickflip_triplo"]]
+	for caso: Array in casos:
+		var m := RegistroDeManobras.em_andamento(_hist(caso[0]), 0.12 * caso[0].size(), _todas())
+		if caso[1] == &"":
+			verificar(m == null, "%s não segura nada (veio %s)" % [caso[0], m.id if m else &""])
+		else:
+			verificar(m != null and m.id == caso[1], "%s está digitando %s (veio %s)" % [caso[0], caso[1], m.id if m else &"nada"])
+	verificar(RegistroDeManobras.em_andamento(_hist(["E", "F", "E"]), 2.0, _todas()) == null, "Depois da janela não segura mais nada")
+
+
+func teste_malditas_pedem_dono_e_conquista() -> void:
+	var antes: Array = Salvamento.dados["conquistas"].duplicate()
+	var corrida := [Corrida.ativa, Corrida.personagem_id]
+	Corrida.ativa = true
+	var donos := {}
+	for m: DadosDaManobra in _todas():
+		if m.eh_maldita():
+			donos[m.id] = String(m.personagem)
+	verificar_igual(donos.size(), 6, "São seis Malditas")
+	for id: StringName in donos:
+		var m := BancoDeDados.manobra(id)
+		var c := Salvamento.conquista_da_recompensa("manobra", id)
+		verificar(c != null, "%s tem conquista" % id)
+		for quem in ["bode", "rata", "tijolo", "corre", "marrom"]:
+			Corrida.personagem_id = quem
+			Salvamento.dados["conquistas"] = []
+			verificar(not Salvamento.manobra_desbloqueada(m), "%s bloqueada sem a conquista (%s)" % [id, quem])
+			Salvamento.dados["conquistas"] = [String(c.id)]
+			verificar_igual(Salvamento.manobra_desbloqueada(m), donos[id] in ["", quem], "%s com a conquista, jogando de %s" % [id, quem])
+	# As exclusivas antigas continuam vindo com o personagem.
+	Salvamento.dados["conquistas"] = []
+	Corrida.personagem_id = "rata"
+	verificar(Salvamento.manobra_desbloqueada(BancoDeDados.manobra(&"rata_flip")), "Rata Flip continua dela sem conquista")
+	Salvamento.dados["conquistas"] = antes
+	Corrida.ativa = corrida[0]
+	Corrida.personagem_id = corrida[1]
+
+
+func teste_poses_das_malditas() -> void:
+	for m: DadosDaManobra in _todas():
+		if not m.eh_maldita():
+			continue
+		var fortes := 0
+		var t := -1.0
+		for q in m.quadros:
+			verificar(float(q["t"]) > t, "%s: quadros em ordem" % m.id)
+			t = q["t"]
+			fortes += 1 if q.size() >= 6 else 0
+		verificar(fortes >= 3, "%s tem pelo menos três poses marcantes (%d)" % [m.id, fortes])
 
 
 func teste_combo_especial() -> void:

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"chifre_quente"
+nome = "Chifre Quente"
+descricao = "Com o Bode, acerte 150 Lendárias ou Especialistas. Libera a Chifrada do Capeta."
+estatistica = "manobras_fortes_bode"
+meta = 150.0
+icone = "fire"
+recompensas = PackedStringArray("manobra:chifrada_do_capeta")
+ordem = 28

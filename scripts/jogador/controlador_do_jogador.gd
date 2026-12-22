@@ -26,6 +26,7 @@ var poderes: SistemaDePoderes
 var passiva: PassivaDoPersonagem
 ## O dash do skate e o que acontece em cima do trilho (criados em _ready).
 var derrapada: Derrapada
+var efeitos_de_manobra: EfeitosDeManobra
 var corrimao: Corrimao
 
 var dados_personagem: DadosDoPersonagem
@@ -68,6 +69,9 @@ func _ready() -> void:
 	corrimao = Corrimao.new()
 	corrimao.name = "Corrimao"
 	add_child(corrimao)
+	efeitos_de_manobra = EfeitosDeManobra.new()
+	efeitos_de_manobra.name = "EfeitosDeManobra"
+	add_child(efeitos_de_manobra)
 	derrapada = Derrapada.new()
 	derrapada.name = "Derrapada"
 	add_child(derrapada)

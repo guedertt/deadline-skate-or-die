@@ -496,7 +496,7 @@ static func posicionar_no_centro(controle: Control, deslocamento: Vector2, taman
 
 ## Ação de cada símbolo de sequência (skate e luta a pé) para mostrar a tecla certa.
 const ACAO_DO_TOKEN := {
-	"F": "manobra_flip", "G": "manobra_giro", "R": "manobra_grind", "P": "pular",
+	"F": "manobra_flip", "G": "manobra_giro", "R": "manobra_grind", "P": "pular", "M": "manobra_maldita",
 	"S": "manobra_flip", "K": "manobra_giro", "X": "manobra_grind",
 }
 const SETA_DO_TOKEN := {"C": "cima", "B": "baixo", "E": "esquerda", "D": "direita"}

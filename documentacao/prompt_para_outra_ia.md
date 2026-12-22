@@ -152,9 +152,9 @@ dentro de uma janela de tempo. No chão, as aéreas saem com ollie automático. 
 **terminar antes de tocar o chão**; aterrissar no meio dela = queda (o skatista rola, o shape voa) e o
 combo se perde.
 
-**33 manobras em 5 classes** (2 delas exclusivas de skatista). O jogador começa só com o **Ollie** e o
+**39 manobras em 6 classes** (7 delas exclusivas de skatista). O jogador começa só com o **Ollie** e o
 **50-50**; o resto vem de **conquistas permanentes**.
-Sequências (↑ ↓ ← → direções; F = Flip, G = Giro, R = Grind, P = Pulo):
+Sequências (↑ ↓ ← → direções; F = Flip, G = Giro, R = Grind, P = Pulo, H = Maldita):
 
 | Classe (dano-base / raio) | Manobras |
 |---|---|
@@ -162,7 +162,11 @@ Sequências (↑ ↓ ← → direções; F = Flip, G = Giro, R = Grind, P = Pulo
 | 2 · Média (18 / 4,5 m) | Kickflip (← F), Heelflip (→ F), Impossible (↑ F), 180 Ollie (← G), Frontside Shove-it (→ G), Pop Shove-it (↓ G), 50-50 Grind (R) |
 | 3 · Difícil (32 / 5,5 m) | Hardflip (↑ ↓ F), Varial Kickflip (↓ ← F), Varial Heelflip (↓ → F), Kickflip Duplo (← ← F), Heelflip Duplo (→ → F), 360 Ollie (← ← G), 360 Shove-it (↓ ↓ G), Boardslide (→ R), Nosegrind (↑ R) |
 | 4 · Especialista (55 / 6,5 m) | 360 Flip (↓ ↓ ← F), Laser Flip (↓ ↓ → F), Bigspin Flip (← ↓ ← F), Inward Heelflip (↑ ↓ → F), Smith Grind (↓ ← R); exclusivas: Rata Flip (→ ← F), Entrega 540 (→ → G) |
-| 5 · Lendária (95 / 8 m) | Kickflip Triplo (← ← ← ← F), Ghetto Bird (↑ ↑ ↓ ↓ F), Bode Flip (↑ ↓ ← → F), 900 do Apocalipse (← → ← → G), Darkslide (↑ ↓ ↑ R) |
+| 5 · Lendária (95 / 8 m) | Kickflip Triplo (← F ← ← F), Ghetto Bird (↑ G ↓ ↓ F), Bode Flip (↑ ↓ F ← → G), 900 do Apocalipse (← → G ← → G F), Darkslide (↑ ↓ F ↑ R) |
+| 6 · Maldita (150 / 9,5 m) | Skate or Die (↑ ↓ F G H, todos), Chifrada do Capeta (← → F ↑ G H, Bode), Rei dos Ratos (→ ← G ↓ F H, Rata), Embargo Total (↓ ↓ F → G H, Tijolo), Entrega Final (→ → G ← F H, Corre), Roda Infernal (↑ ↑ G ↓ F H, Marrom) |
+
+**Transformar no ar**: nas que misturam botões, o primeiro botão solta uma manobra comum; completar o resto antes de ela acabar
+a transforma na maior. **Malditas**: só no ar, com combo de 10 ou mais, liberadas por conquista; errar o H é queda feia.
 
 **Dano de cada onda**:
 

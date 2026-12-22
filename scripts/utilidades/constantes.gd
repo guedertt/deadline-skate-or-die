@@ -60,7 +60,7 @@ const GRUPO_PERIGOS := "perigos"
 const GRUPO_MANOBRA_DA_VEZ := "manobra_da_vez"
 
 # --- Classes de manobra -------------------------------------------------------
-const NOMES_CLASSES := ["", "FÁCIL", "MÉDIA", "DIFÍCIL", "ESPECIALISTA", "LENDÁRIA"]
+const NOMES_CLASSES := ["", "FÁCIL", "MÉDIA", "DIFÍCIL", "ESPECIALISTA", "LENDÁRIA", "MALDITA"]
 const CORES_CLASSES := [
 	Color(1, 1, 1),
 	Color(0.80, 0.85, 0.80),   # 1 — Fácil: cinza esverdeado
@@ -68,6 +68,7 @@ const CORES_CLASSES := [
 	Color(0.30, 0.70, 1.00),   # 3 — Difícil: azul elétrico
 	Color(0.85, 0.35, 1.00),   # 4 — Especialista: roxo
 	Color(1.00, 0.60, 0.10),   # 5 — Lendária: laranja fogo
+	Color(0.20, 0.06, 0.28),   # 6 — Maldita: roxo quase preto (o brilho é COR_BRILHO_MALDITO)
 ]
 
 # --- Tokens de entrada das manobras -------------------------------------------
@@ -79,9 +80,11 @@ const TOKEN_FLIP := "F"
 const TOKEN_GIRO := "G"
 const TOKEN_GRIND := "R"
 const TOKEN_PULO := "P"
+const TOKEN_MALDITA := "M"
+const COR_BRILHO_MALDITO := Color(0.45, 1.0, 0.25)
 const SIMBOLOS_TOKENS := {
 	"C": "↑", "B": "↓", "E": "←", "D": "→",
-	"F": "FLIP", "G": "GIRO", "R": "GRIND", "P": "PULO",
+	"F": "FLIP", "G": "GIRO", "R": "GRIND", "P": "PULO", "M": "MALDITA",
 }
 
 # --- Paleta zine punk (v3) ------------------------------------------------------

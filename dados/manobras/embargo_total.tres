@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosDaManobra" format=3]
+
+[ext_resource type="Script" path="res://scripts/manobras/dados_da_manobra.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"embargo_total"
+nome = "Embargo Total"
+descricao = "Exclusiva do Tijolo. Cruza os braços, junta os punhos e marreta: um muro sobe em volta e desaba."
+classe = 6
+tipo = 1
+sequencia = PackedStringArray("B", "B", "F", "D", "G", "M")
+janela_entrada = 0.6
+tempo_maximo = 2.6
+duracao = 0.95
+pontos = 6000
+multiplicador_dano = 1.0
+rotacao_prancha = Vector3(360.0, 0.0, 360.0)
+rotacao_corpo = 0.0
+pose = ""
+som = "maldita"
+desbloqueada_inicialmente = false
+personagem = &"tijolo"
+quadros = Array[Dictionary]([{"t": 0.0}, {"t": 0.3, "tronco": Vector3(-6.0, 0.0, 0.0), "cabeca": Vector3(8.0, 0.0, 0.0), "braco_e": Vector3(-70.0, 0.0, -25.0), "braco_d": Vector3(-70.0, 0.0, 25.0), "antebraco_e": Vector3(-85.0, 0.0, 0.0), "antebraco_d": Vector3(-85.0, 0.0, 0.0), "perna_e": Vector3(-10.0, 0.0, 24.0), "canela_e": Vector3(25.0, 0.0, 0.0), "perna_d": Vector3(-10.0, 0.0, -24.0), "canela_d": Vector3(25.0, 0.0, 0.0)}, {"t": 0.58, "tronco": Vector3(-38.0, 0.0, 0.0), "cabeca": Vector3(-10.0, 0.0, 0.0), "braco_e": Vector3(-172.0, 0.0, -12.0), "braco_d": Vector3(-172.0, 0.0, 12.0), "antebraco_e": Vector3(-35.0, 0.0, 0.0), "antebraco_d": Vector3(-35.0, 0.0, 0.0), "perna_e": Vector3(-95.0, 0.0, 26.0), "canela_e": Vector3(115.0, 0.0, 0.0), "perna_d": Vector3(-95.0, 0.0, -26.0), "canela_d": Vector3(115.0, 0.0, 0.0)}, {"t": 0.84, "tronco": Vector3(72.0, 0.0, 0.0), "cabeca": Vector3(-35.0, 0.0, 0.0), "braco_e": Vector3(-45.0, 0.0, -14.0), "braco_d": Vector3(-45.0, 0.0, 14.0), "antebraco_e": Vector3(-5.0, 0.0, 0.0), "antebraco_d": Vector3(-5.0, 0.0, 0.0), "perna_e": Vector3(-55.0, 0.0, 34.0), "canela_e": Vector3(75.0, 0.0, 0.0), "perna_d": Vector3(-55.0, 0.0, -34.0), "canela_d": Vector3(75.0, 0.0, 0.0)}, {"t": 1.0}])

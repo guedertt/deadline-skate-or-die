@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1")
-dano_por_classe = PackedFloat32Array(10, 18, 32, 55, 95)
-raio_por_classe = PackedFloat32Array(3.5, 4.5, 5.5, 6.5, 8)
+dano_por_classe = PackedFloat32Array(10, 18, 32, 55, 95, 150)
+raio_por_classe = PackedFloat32Array(3.5, 4.5, 5.5, 6.5, 8, 9.5)
 crescimento_combo = 0.25
 multiplicador_combo_maximo = 6.0
 fator_transicao = 0.25

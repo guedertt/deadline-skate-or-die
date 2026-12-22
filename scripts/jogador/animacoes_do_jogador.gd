@@ -215,9 +215,10 @@ func _pose_skate(delta: float) -> Dictionary:
 			if m:
 				var p := manobras.progresso
 				var e := p * p * (3.0 - 2.0 * p)
-				pivo_skate.rotation = Vector3(deg_to_rad(m.rotacao_prancha.z * e), deg_to_rad(m.rotacao_prancha.y * e), deg_to_rad(m.rotacao_prancha.x * e))
-				pivo_skate.position.y = ALTURA_PIVO_SKATE + 0.14 + sin(e * PI) * 0.34
-				giro_corpo.rotation.y = deg_to_rad(m.rotacao_corpo * e)
+				var giro := manobras.rotacao_da_prancha()
+				pivo_skate.rotation = Vector3(deg_to_rad(giro.z), deg_to_rad(giro.y), deg_to_rad(giro.x))
+				pivo_skate.position = Vector3(0, ALTURA_PIVO_SKATE + 0.14 + sin(e * PI) * 0.34, 0)
+				giro_corpo.rotation = Vector3(0, deg_to_rad(manobras.giro_do_corpo()), 0)
 				pose["perna_e"] = Vector3(-68, 0, 16)
 				pose["canela_e"] = Vector3(105, 0, 0)
 				pose["perna_d"] = Vector3(-68, 0, -16)
@@ -230,8 +231,10 @@ func _pose_skate(delta: float) -> Dictionary:
 					pose["braco_d"] = Vector3(20, 0, -8)
 					pose["antebraco_d"] = Vector3(-10, 0, 0)
 					pivo_skate.rotation.x = deg_to_rad(-25.0 * sin(e * PI))
+				if not m.quadros.is_empty():
+					_aplicar_quadros(pose, m.quadros, p)
 				rastro.emitting = true
-				rastro.color = FuncoesAuxiliares.cor_da_classe(m.classe)
+				rastro.color = FuncoesAuxiliares.cor_viva_da_classe(m.classe)
 				return pose
 		ControladorDoSkate.EstadoSkate.GRIND:
 			pose["quadril_pos"] = Vector3(0, 0.05, 0)
@@ -286,6 +289,29 @@ func _pose_skate(delta: float) -> Dictionary:
 	_queda = move_toward(_queda, alvo_queda, delta * 4.0)
 	giro_corpo.rotation.x = -_queda * deg_to_rad(70.0)
 	return pose
+
+
+## Poses-chave da manobra (DadosDaManobra.quadros): mistura os dois quadros em volta de `p` por cima
+## da pose de voo. Junta ausente num quadro vale a da pose de voo.
+func _aplicar_quadros(pose: Dictionary, quadros: Array[Dictionary], p: float) -> void:
+	var i := 0
+	while i < quadros.size() - 2 and p > float(quadros[i + 1]["t"]):
+		i += 1
+	var de := quadros[i]
+	var ate := quadros[mini(i + 1, quadros.size() - 1)]
+	var s := smoothstep(float(de["t"]), maxf(float(ate["t"]), float(de["t"]) + 0.001), p)
+	_suavidade_pose = SUAVIDADE_IK
+	for junta: String in ate.merged(de):
+		if junta in ["t", "shape_pos", "shape_rot", "corpo"]:
+			continue
+		var base: Vector3 = pose.get(junta, Vector3.ZERO)
+		pose[junta] = (de.get(junta, base) as Vector3).lerp(ate.get(junta, base), s)
+	pivo_skate.position += (de.get("shape_pos", Vector3.ZERO) as Vector3).lerp(ate.get("shape_pos", Vector3.ZERO), s)
+	var extra := (de.get("shape_rot", Vector3.ZERO) as Vector3).lerp(ate.get("shape_rot", Vector3.ZERO), s)
+	pivo_skate.rotation += extra * (PI / 180.0)
+	var corpo := (de.get("corpo", Vector3.ZERO) as Vector3).lerp(ate.get("corpo", Vector3.ZERO), s)
+	giro_corpo.rotation.x = deg_to_rad(corpo.x)
+	giro_corpo.rotation.z = deg_to_rad(corpo.z)
 
 
 # --- Remada, freio e derrapagem (IK das pernas) ----------------------------------------------
@@ -570,7 +596,7 @@ func em_acao() -> bool:
 ## Bail: rolamento para a frente (até 62% da queda) e, no fim, volta à base em cima do shape.
 func _animar_queda(delta: float) -> void:
 	_caido_tempo += delta
-	var duracao := BancoDeDados.balanceamento().duracao_queda
+	var duracao := jogador.skate.duracao_da_queda
 	var fim_do_rolamento := duracao * FIM_DO_ROLAMENTO
 	if _caido_tempo < fim_do_rolamento:
 		_misturar_influencia(0.0, delta, 14.0)
@@ -584,7 +610,7 @@ func _animar_queda(delta: float) -> void:
 ## Shape durante a queda: voa girando até o ponto de parada, quica, fica virado e, no fim,
 ## desliza de volta para os pés (desvira no caminho). Posição calculada no mundo.
 func _posicionar_skate_da_queda() -> void:
-	var duracao := BancoDeDados.balanceamento().duracao_queda
+	var duracao := jogador.skate.duracao_da_queda
 	var t := _caido_tempo
 	var mundo: Vector3
 	var rotacao: Vector3
@@ -670,7 +696,7 @@ func ao_concluir_manobra(manobra: DadosDaManobra) -> void:
 	if giro == 180:
 		_fakie = not _fakie
 		visual.rotation.y += PI
-	giro_corpo.rotation.y = 0.0
+	giro_corpo.rotation = Vector3.ZERO
 	pivo_skate.rotation = Vector3.ZERO
 
 

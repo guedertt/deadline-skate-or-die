@@ -115,11 +115,16 @@ static func sequencia_para_texto(sequencia: PackedStringArray) -> String:
 
 ## Nome de uma classe de manobra.
 static func nome_da_classe(classe: int) -> String:
-	return Constantes.NOMES_CLASSES[clampi(classe, 0, 5)]
+	return Constantes.NOMES_CLASSES[clampi(classe, 0, 6)]
 
 
 static func cor_da_classe(classe: int) -> Color:
-	return Constantes.CORES_CLASSES[clampi(classe, 0, 5)]
+	return Constantes.CORES_CLASSES[clampi(classe, 0, 6)]
+
+
+## Cor da classe para luz, onda e texto sobre fundo escuro (a Maldita é quase preta: usa o brilho verde).
+static func cor_viva_da_classe(classe: int) -> Color:
+	return Constantes.COR_BRILHO_MALDITO if classe >= 6 else cor_da_classe(classe)
 
 
 ## Formata o valor de um atributo para exibição ("+12%", "+20", "+0,4 s").

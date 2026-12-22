@@ -21,6 +21,8 @@ var _ruido := FastNoiseLite.new()
 var _tempo := 0.0
 var _tempo_sem_mouse := 10.0
 var _distancia_alvo := DISTANCIA
+var _distancia_atual := DISTANCIA
+var _fov_atual := 72.0
 
 
 func _ready() -> void:
@@ -56,6 +58,10 @@ func _ready() -> void:
 	Eventos.chefe_derrotado.connect(func(_d): _distancia_alvo = DISTANCIA)
 
 
+## Tomada de vídeo de skate: câmera baixa e perto, lente aberta. `peso` 0–1 (0 = câmera normal).
+var tomada := 0.0
+
+
 func yaw() -> float:
 	return _yaw
 
@@ -84,17 +90,19 @@ func _process(delta: float) -> void:
 	if Configuracoes.camera_automatica and jogador.no_skate and _tempo_sem_mouse > 1.3 and velocidade > 5.0:
 		var direcao := FuncoesAuxiliares.rumo_da_direcao(Vector3(jogador.velocity.x, 0, jogador.velocity.z))
 		_yaw = lerp_angle(_yaw, direcao + PI, 1.0 - exp(-1.4 * delta))
-	var alvo := jogador.global_position + Vector3(0, ALTURA, 0)
+	var alvo := jogador.global_position + Vector3(0, lerpf(ALTURA, 0.75, tomada), 0)
 	var posicao := global_position
 	posicao.x = lerpf(posicao.x, alvo.x, 1.0 - exp(-16.0 * delta))
 	posicao.z = lerpf(posicao.z, alvo.z, 1.0 - exp(-16.0 * delta))
-	posicao.y = lerpf(posicao.y, alvo.y, 1.0 - exp(-9.0 * delta))
+	posicao.y = lerpf(posicao.y, alvo.y, 1.0 - exp(-lerpf(9.0, 40.0, tomada) * delta))
 	global_position = posicao
 	rotation = Vector3(0, _yaw, 0)
-	_pivo_inclinacao.rotation = Vector3(_inclinacao, 0, 0)
-	_braco.spring_length = lerpf(_braco.spring_length, _distancia_alvo, 1.0 - exp(-2.0 * delta))
+	_pivo_inclinacao.rotation = Vector3(lerp_angle(_inclinacao, deg_to_rad(7.0), tomada), 0, 0)
+	_distancia_atual = lerpf(_distancia_atual, _distancia_alvo, 1.0 - exp(-2.0 * delta))
+	_braco.spring_length = lerpf(_distancia_atual, 3.1, tomada)
 	var fov_alvo := 70.0 + clampf(velocidade / 13.0, 0.0, 1.4) * 11.0
-	camera.fov = lerpf(camera.fov, fov_alvo, 1.0 - exp(-4.0 * delta))
+	_fov_atual = lerpf(_fov_atual, fov_alvo, 1.0 - exp(-4.0 * delta))
+	camera.fov = lerpf(_fov_atual, 98.0, tomada)
 	_trauma = max(_trauma - delta * 1.7, 0.0)
 	var forca := _trauma * _trauma * Configuracoes.forca_do_tremor()
 	camera.h_offset = forca * 0.55 * _ruido.get_noise_2d(_tempo * 40.0, 0.0)

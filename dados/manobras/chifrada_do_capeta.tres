@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosDaManobra" format=3]
+
+[ext_resource type="Script" path="res://scripts/manobras/dados_da_manobra.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"chifrada_do_capeta"
+nome = "Chifrada do Capeta"
+descricao = "Exclusiva do Bode. Recolhe o corpo e dá a cabeçada: um bode de fumaça verde atravessa a rua."
+classe = 6
+tipo = 1
+sequencia = PackedStringArray("E", "D", "F", "C", "G", "M")
+janela_entrada = 0.6
+tempo_maximo = 2.6
+duracao = 0.95
+pontos = 6000
+multiplicador_dano = 1.0
+rotacao_prancha = Vector3(360.0, 360.0, 0.0)
+rotacao_corpo = 0.0
+pose = ""
+som = "maldita"
+desbloqueada_inicialmente = false
+personagem = &"bode"
+quadros = Array[Dictionary]([{"t": 0.0}, {"t": 0.35, "tronco": Vector3(-42.0, 0.0, 0.0), "cabeca": Vector3(-35.0, 0.0, 0.0), "braco_e": Vector3(55.0, 0.0, 50.0), "braco_d": Vector3(55.0, 0.0, -50.0), "antebraco_e": Vector3(-80.0, 0.0, 0.0), "antebraco_d": Vector3(-80.0, 0.0, 0.0), "perna_e": Vector3(-85.0, 0.0, 12.0), "canela_e": Vector3(120.0, 0.0, 0.0), "perna_d": Vector3(-20.0, 0.0, -12.0), "canela_d": Vector3(95.0, 0.0, 0.0), "corpo": Vector3(-22.0, 0.0, 0.0)}, {"t": 0.65, "tronco": Vector3(78.0, 0.0, 0.0), "cabeca": Vector3(35.0, 0.0, 0.0), "braco_e": Vector3(-150.0, 0.0, 40.0), "braco_d": Vector3(-150.0, 0.0, -40.0), "antebraco_e": Vector3(-70.0, 0.0, 0.0), "antebraco_d": Vector3(-70.0, 0.0, 0.0), "perna_e": Vector3(35.0, 0.0, 14.0), "canela_e": Vector3(25.0, 0.0, 0.0), "perna_d": Vector3(35.0, 0.0, -14.0), "canela_d": Vector3(25.0, 0.0, 0.0), "corpo": Vector3(30.0, 0.0, 0.0), "shape_pos": Vector3(0.0, 0.05, -0.35)}, {"t": 0.85, "tronco": Vector3(55.0, 0.0, 0.0), "cabeca": Vector3(15.0, 0.0, 0.0), "braco_e": Vector3(40.0, 0.0, 70.0), "braco_d": Vector3(40.0, 0.0, -70.0), "corpo": Vector3(12.0, 0.0, 0.0)}, {"t": 1.0}])

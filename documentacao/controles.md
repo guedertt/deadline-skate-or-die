@@ -17,6 +17,7 @@ mostrados no HUD, no tutorial e na lista de golpes acompanham a redefinição.
 | Botão de Flip / SOCO | **J** ou **clique esquerdo** | Finaliza manobras de flip | Soco |
 | Botão de Giro / CHUTE | **K** ou **clique direito** | Finaliza manobras de giro (shove-it, 180, 360) | Chute |
 | Botão de Grind / SHAPE | **L** ou **F** | Grind perto de corrimão/borda; manual no chão | Golpe com o skate |
+| Botão Maldito | **H** | Fecha as Malditas: só no ar, com combo de 10 ou mais e alguma já liberada | — |
 | Direções de manobra e de golpe | **W A S D** ou **setas** | ↑ ↓ ← → nas sequências | idem |
 | Câmera | **Mouse** | Órbita livre; a câmera volta para trás do skate sozinha (opção) | idem |
 | Lista de golpes | **TAB** (redefinível; **LB** no controle) | Abre/fecha a lista de manobras e golpes (o que está liberado e como liberar o resto) | idem |
@@ -34,6 +35,7 @@ mostrados no HUD, no tutorial e na lista de golpes acompanham a redefinição.
 | Flip / Soco | X |
 | Giro / Chute | B |
 | Grind, manual / Shape | Y |
+| Botão Maldito | RB |
 | Acelerar | RT |
 | Derrapada (a pé: rolamento) | LT |
 | Interagir | LB |
@@ -74,11 +76,15 @@ mouse (ou os gatilhos) para aproximar.
    rápido o toque, melhor (reação perfeita carrega o corrimão). Corrimão **enferrujado** ou **torto** pende
    mais. **Espaço** sai com ollie; pulando perto da ponta, o skatista mira o próximo corrimão da **linha**.
 5. **Manual:** no chão, com velocidade, pressione **Grind** (↑ + Grind = Nose Manual). Equilibre com **W/S**.
-6. A sequência que você está digitando aparece na parte de baixo da tela.
+6. **Lendárias transformam no ar:** o primeiro botão já solta uma manobra; complete o resto antes de ela acabar e ela vira a
+   maior. Errou? A primeira sai normal, sem punição.
+7. **Malditas:** com combo de 10 ou mais (chama verde no contador), digite a sequência no mesmo voo e feche no **H**. Errar o H
+   ou tocar o chão no meio é queda feia.
+8. A sequência que você está digitando aparece na parte de baixo da tela.
 
 ### Lista de manobras
 
-Sequência: ↑ ↓ ← → = direções; **F** = Flip, **G** = Giro, **R** = Grind, **P** = Pulo.
+Sequência: ↑ ↓ ← → = direções; **F** = Flip, **G** = Giro, **R** = Grind, **P** = Pulo, **H** = Maldita.
 Você começa só com o **Ollie** e o **50-50**; as outras são liberadas por **conquistas** (permanentes,
 valem para todos os personagens).
 
@@ -110,13 +116,19 @@ valem para todos os personagens).
 | 4 · Especialista | Inward Heelflip | ↑ ↓ → F | aérea | **Combo de Vinte** (faça um combo de 20 manobras) |
 | 4 · Especialista | Laser Flip | ↓ ↓ → F | aérea | **Caçador de Minichefes** (derrote 3 minichefes) |
 | 4 · Especialista | Smith Grind | ↓ ← R | grind | **Rei do Corrimão** (faça 50 grinds) |
-| 5 · Lendária | 900 do Apocalipse | ← → ← → G | aérea | **Lenda do Apocalipse** (vença o Marco Zero) |
-| 5 · Lendária | Bode Flip | ↑ ↓ ← → F | aérea | **Sobrevivente** (conclua 5 fases) |
-| 5 · Lendária | Darkslide | ↑ ↓ ↑ R | grind | **Especialista** (dispare 5 combos especiais) |
-| 5 · Lendária | Ghetto Bird | ↑ ↑ ↓ ↓ F | aérea | **Combo de Vinte** (faça um combo de 20 manobras) |
+| 5 · Lendária | 900 do Apocalipse | ← → G ← → G F | aérea | **Lenda do Apocalipse** (vença o Marco Zero) |
+| 5 · Lendária | Bode Flip | ↑ ↓ F ← → G | aérea | **Sobrevivente** (conclua 5 fases) |
+| 5 · Lendária | Darkslide | ↑ ↓ F ↑ R | grind | **Especialista** (dispare 5 combos especiais) |
+| 5 · Lendária | Ghetto Bird | ↑ G ↓ ↓ F | aérea | **Combo de Vinte** (faça um combo de 20 manobras) |
 | 4 · Especialista | Rata Flip | → ← F | aérea | **exclusiva da Rata** |
 | 4 · Especialista | Entrega 540 | → → G | aérea | **exclusiva do Corre** |
-| 5 · Lendária | Kickflip Triplo | ← ← ← ← F | aérea | **Exterminador** (abata 1.500 zumbis) |
+| 5 · Lendária | Kickflip Triplo | ← F ← ← F | aérea | **Exterminador** (abata 1.500 zumbis) |
+| 6 · Maldita | Skate or Die | ↑ ↓ F G H | aérea | **Pacto com o Asfalto** (feche 25 combos de 15 ou mais) |
+| 6 · Maldita | Chifrada do Capeta | ← → F ↑ G H | aérea | Bode · **Chifre Quente** (150 Lendárias ou Especialistas com o Bode) |
+| 6 · Maldita | Rei dos Ratos | → ← G ↓ F H | aérea | Rata · **Coroa de Esgoto** (combo com 12 manobras diferentes) |
+| 6 · Maldita | Embargo Total | ↓ ↓ F → G H | aérea | Tijolo · **Alvará Vencido** (1.000 abates com o Tijolo) |
+| 6 · Maldita | Entrega Final | → → G ← F H | aérea | Corre · **Cinco Estrelas** (6.000 latinhas com o Corre) |
+| 6 · Maldita | Roda Infernal | ↑ ↑ G ↓ F H | aérea | Marrom · **Última Música** (derrote um chefe terminando a pé) |
 
 ## Luta a pé
 

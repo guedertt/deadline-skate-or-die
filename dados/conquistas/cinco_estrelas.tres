@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cinco_estrelas"
+nome = "Cinco Estrelas"
+descricao = "Com o Corre, pegue 6.000 latinhas. Libera a Entrega Final."
+estatistica = "latinhas_corre"
+meta = 6000.0
+icone = "award"
+recompensas = PackedStringArray("manobra:entrega_final")
+ordem = 31

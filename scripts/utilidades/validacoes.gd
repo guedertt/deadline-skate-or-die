@@ -3,7 +3,7 @@ class_name Validacoes
 ## modo de depuração, na inicialização). Cada função devolve uma lista de problemas em
 ## português; lista vazia = tudo certo.
 
-const TOKENS_VALIDOS := ["C", "B", "E", "D", "F", "G", "R", "P"]
+const TOKENS_VALIDOS := ["C", "B", "E", "D", "F", "G", "R", "P", "M"]
 const TIPOS_DE_ATAQUE_CONHECIDOS := ["pancada", "investida", "giro_cutelo", "vomito_em_leque", "poca_toxica",
 	"salto_esmagador", "teleporte", "onda_circular", "invocar", "chuva_de_destrocos", "pancada_em_linha", "emergir"]
 
@@ -55,7 +55,7 @@ static func validar_manobras() -> PackedStringArray:
 		var manobra := m as DadosDaManobra
 		if manobra.nome == "":
 			problemas.append("Manobra %s sem nome." % manobra.id)
-		if manobra.classe < 1 or manobra.classe > 5:
+		if manobra.classe < 1 or manobra.classe > 6:
 			problemas.append("Manobra %s com classe inválida (%d)." % [manobra.id, manobra.classe])
 		classes[manobra.classe] = true
 		if manobra.sequencia.is_empty():
@@ -67,9 +67,10 @@ static func validar_manobras() -> PackedStringArray:
 		if sequencias.has(chave):
 			problemas.append("Manobras %s e %s têm a mesma sequência." % [sequencias[chave], manobra.id])
 		sequencias[chave] = manobra.id
+		problemas.append_array(_validar_mista(manobra))
 		if manobra.tempo_maximo <= 0.0 or manobra.janela_entrada <= 0.0:
 			problemas.append("Manobra %s com tempos inválidos." % manobra.id)
-	for classe in [1, 2, 3, 4, 5]:
+	for classe in [1, 2, 3, 4, 5, 6]:
 		if not classes.has(classe):
 			problemas.append("Nenhuma manobra da classe %d." % classe)
 	for c in BancoDeDados.combos_especiais():
@@ -77,6 +78,23 @@ static func validar_manobras() -> PackedStringArray:
 		for id in combo.sequencia:
 			if BancoDeDados.manobra(StringName(id)) == null:
 				problemas.append("Combo %s referencia manobra inexistente %s." % [combo.id, id])
+	return problemas
+
+
+## Manobras que misturam botões: Lendárias e Malditas, com o H sempre no fim e só nas Malditas.
+static func _validar_mista(m: DadosDaManobra) -> PackedStringArray:
+	var problemas: PackedStringArray = []
+	var h := m.sequencia.find(Constantes.TOKEN_MALDITA)
+	if m.eh_maldita() != (h >= 0) or (h >= 0 and h != m.sequencia.size() - 1):
+		problemas.append("Manobra %s: o botão Maldita só vale no fim de uma classe 6." % m.id)
+	if m.classe >= 5 and not m.eh_mista():
+		problemas.append("Manobra %s de classe %d deveria misturar botões." % [m.id, m.classe])
+	if m.eh_mista():
+		for b in BancoDeDados.manobras():
+			# Uma manobra simples que casasse no botão final antes da mista a tornaria impossível.
+			if b != m and b.sequencia.size() >= m.sequencia.size() and b.botao_final() == m.botao_final() \
+					and b.sequencia.slice(b.sequencia.size() - m.sequencia.size()) == m.sequencia:
+				problemas.append("Manobra %s é engolida por %s." % [m.id, b.id])
 	return problemas
 
 

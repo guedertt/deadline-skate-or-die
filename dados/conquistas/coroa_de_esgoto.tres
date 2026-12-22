@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"coroa_de_esgoto"
+nome = "Coroa de Esgoto"
+descricao = "Com a Rata, faça um combo com 12 manobras diferentes. Libera o Rei dos Ratos."
+estatistica = "variedade_rata"
+meta = 12.0
+icone = "crown_a"
+recompensas = PackedStringArray("manobra:rei_dos_ratos")
+ordem = 29

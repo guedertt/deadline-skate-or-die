@@ -5,9 +5,9 @@ extends Resource
 
 @export_group("Dano das manobras")
 ## Dano-base por classe de manobra (índice 0 = classe 1).
-@export var dano_por_classe: PackedFloat32Array = PackedFloat32Array([10.0, 18.0, 32.0, 55.0, 95.0])
+@export var dano_por_classe: PackedFloat32Array = PackedFloat32Array([10.0, 18.0, 32.0, 55.0, 95.0, 150.0])
 ## Raio (m) da onda de impacto por classe.
-@export var raio_por_classe: PackedFloat32Array = PackedFloat32Array([3.5, 4.5, 5.5, 6.5, 8.0])
+@export var raio_por_classe: PackedFloat32Array = PackedFloat32Array([3.5, 4.5, 5.5, 6.5, 8.0, 9.5])
 ## Quanto cada manobra adicional aumenta o multiplicador do combo.
 @export var crescimento_combo: float = 0.25
 @export var multiplicador_combo_maximo: float = 6.0

@@ -4,9 +4,11 @@ class_name EfeitosVisuais
 ## Os efeitos são criados no nó do grupo "efeitos" da cena atual e se destroem sozinhos.
 
 const MAXIMO_NUMEROS := 48
+const MAXIMO_ANEIS := 28
 
 static var _pool_numeros: Array[Label3D] = []
 static var _indice_numero := 0
+static var _pool_aneis: Array = []
 static var _malha_anel: Mesh
 static var _malha_esfera: Mesh
 static var _malha_disco: Mesh
@@ -60,17 +62,40 @@ static func onda_de_impacto(posicao: Vector3, raio: float, cor: Color, duracao: 
 	var pai := container(_arvore())
 	if pai == null:
 		return
-	var anel := MeshInstance3D.new()
-	anel.mesh = _anel()
+	var anel := _proximo_anel(pai)
 	anel.material_override = Materiais.translucido(cor)
-	anel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	pai.add_child(anel)
 	anel.global_position = posicao + Vector3(0, 0.15, 0)
 	anel.scale = Vector3(0.3, espessura, 0.3)
 	var tween := anel.create_tween().set_parallel(true)
+	anel.set_meta("tween", tween)
 	tween.tween_property(anel, "scale", Vector3(raio, espessura * 0.4, raio), duracao).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(anel, "transparency", 1.0, duracao).set_ease(Tween.EASE_IN)
-	tween.chain().tween_callback(anel.queue_free)
+	tween.chain().tween_callback(anel.hide)
+
+
+## Anel livre (escondido) da reserva, ou o mais antigo quando todos estão em uso.
+static func _proximo_anel(pai: Node) -> MeshInstance3D:
+	_pool_aneis = _pool_aneis.filter(func(a) -> bool: return is_instance_valid(a) and a.is_inside_tree())
+	var anel: MeshInstance3D = null
+	for a in _pool_aneis:
+		if not a.visible:
+			anel = a
+			break
+	if anel == null and _pool_aneis.size() < MAXIMO_ANEIS:
+		anel = MeshInstance3D.new()
+		anel.mesh = _anel()
+		anel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pai.add_child(anel)
+	else:
+		if anel == null:
+			anel = _pool_aneis[0]
+		if anel.has_meta("tween"):
+			(anel.get_meta("tween") as Tween).kill()
+	_pool_aneis.erase(anel)
+	_pool_aneis.append(anel)
+	anel.visible = true
+	anel.transparency = 0.0
+	return anel
 
 
 ## Explosão: esfera de luz, anel, partículas e uma luz rápida.
