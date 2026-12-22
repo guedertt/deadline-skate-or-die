@@ -441,12 +441,17 @@ aviso de área proibida, aviso de conquista e lista de golpes (TAB).
   luta, com os comandos em ícones de tecla, separada em skate e a pé, mostrando o que está liberado e
   como liberar o resto.
 - **Menu principal** (`menu_principal.gd` + `cenario_do_menu.gd`): o menu é uma **loja de skate de
-  bairro, à noite**, vista por dentro. Cada opção é um objeto: a **porta de vidro** (Jogar/Continuar, com a
-  rua, o poste e zumbis passando lá fora), a **parede de shapes** (Garagem), a **cortiça** com fotos e
-  recortes (Conquistas), o **balcão** com a caixa registradora (Oficina), o **caderno de recordes**
-  (Estatísticas), a **TV de tubo** (Configurações) e o neon "VOLTE SEMPRE" em cima da porta (Sair).
-  Focar um botão leva a câmera até o objeto e acende o contorno; o mouse por cima de um objeto mostra o
-  nome; clicar no objeto faz o mesmo que o botão. Um tubo fluorescente falha, o neon treme e a TV chia.
+  bairro, à noite**, vista por dentro, **sem nenhum texto na tela** (nem título, nem botões, nem faixa
+  de latinhas). Cada opção é um objeto: a **parede de shapes** (Garagem), **o seu skatista** parado com o
+  skate (Continuar, só com corrida salva), a **porta de vidro** (Jogar, com a rua, o poste e zumbis
+  passando lá fora), o neon "VOLTE SEMPRE" em cima da porta (Sair), a **cortiça** com fotos e recortes
+  (Conquistas), a **TV de tubo** (Configurações), o **balcão** com a caixa registradora (Oficina) e o
+  **caderno de recordes** (Estatísticas). **A/D** (ou setas/analógico) levam a câmera de um objeto ao
+  vizinho nessa ordem, dando a volta; **Enter** entra; **Esc** leva ao neon de Sair. O objeto em foco
+  acende e o nome dele flutua por perto (`Label3D` de tamanho fixo na tela, em `POSICAO_DO_ROTULO`, longe
+  das placas do próprio objeto); no Continuar o nome traz a parada do mapa e o ciclo. O mouse acende o
+  objeto sob o cursor (só com movimento real do mouse: o objeto que passa sob o cursor parado quando a
+  câmera anda não rouba o foco) e o clique entra. Um tubo fluorescente falha, o neon treme e a TV chia.
 - **Seleção de skatista**: a câmera sai pela porta e se vira para a calçada, onde os cinco skatistas
   estão lado a lado sob o poste. As etiquetas embaixo trocam o skatista em foco: a câmera desliza até
   ele, que dá um passo à frente e manda uma manobra (o shape gira embaixo dele). Os bloqueados são

@@ -20,14 +20,23 @@ const Z_CALCADA := -7.2
 ## [posição da câmera, para onde olha] de cada objeto da loja.
 const PONTOS := {
 	"": [Vector3(0.2, 1.75, 4.4), Vector3(-1.2, 1.35, -3.0)],
-	"jogar": [Vector3(-0.7, 1.7, 1.9), Vector3(-1.5, 1.45, -5.0)],
-	"continuar": [Vector3(-0.5, 1.7, 2.1), Vector3(-1.3, 1.45, -5.0)],
+	"jogar": [Vector3(0.3, 1.65, -0.2), Vector3(0.0, 1.4, -5.0)],
+	"continuar": [Vector3(-0.1, 1.65, 1.7), Vector3(-1.4, 1.05, -0.6)],
 	"garagem": [Vector3(-1.6, 1.7, 1.4), Vector3(-6.0, 1.6, -1.2)],
 	"conquistas": [Vector3(2.0, 1.7, -0.6), Vector3(3.8, 1.7, -5.0)],
 	"oficina": [Vector3(0.4, 2.0, 4.2), Vector3(3.2, 1.1, 0.4)],
 	"estatisticas": [Vector3(2.6, 2.0, 2.8), Vector3(4.9, 1.05, 0.5)],
 	"configuracoes": [Vector3(0.2, 1.7, 3.0), Vector3(1.6, 1.45, 0.5)],
-	"sair": [Vector3(0.4, 1.8, 2.6), Vector3(-1.0, 2.8, -4.9)],
+	"sair": [Vector3(0.2, 1.8, 0.4), Vector3(-0.1, 2.9, -5.0)],
+}
+## Onde flutua o nome de cada objeto, longe das placas que o objeto já tem (MURAL DA FAMA, SHAPES...).
+const POSICAO_DO_ROTULO := {
+	"jogar": Vector3(0, 2.3, -4.8),
+	"continuar": Vector3(-1.4, 2.25, -0.6),
+	"garagem": Vector3(-5.8, 0.55, -1.7),
+	"conquistas": Vector3(3.8, 0.5, -4.8),
+	"sair": Vector3(-0.2, 3.62, -4.85),
+	"configuracoes": Vector3(2.8, 2.05, 0.6),
 }
 
 var _personagem: ModeloHumanoide
@@ -47,6 +56,8 @@ var _olhar_camera := Vector3.ZERO
 var _destaques: Dictionary = {}
 var _rotulos: Dictionary = {}
 var _sob_mouse := ""
+var _desligados: Array = []
+var _mouse_mexeu_em := -10.0
 var _neon: Array = []
 var _tubos: Array = []
 var _tela_tv: StandardMaterial3D
@@ -119,7 +130,8 @@ func _montar_loja() -> void:
 	_neon.append(_letreiro(Vector3(0, 3.1, -4.9), 0.0, "VOLTE SEMPRE", Constantes.COR_ROSA, 0.004))
 	_destaque("sair", Vector3(-0.2, 3.05, -4.92), Vector3(3.2, 0.7, 0.05))
 	_destaque("jogar", Vector3(0, 1.35, -4.95), Vector3(1.9, 2.7, 0.05))
-	_destaque("continuar", Vector3(0, 1.35, -4.95), Vector3(1.9, 2.7, 0.05))
+	# CONTINUAR = o seu skatista, parado na loja com o skate (ver _suporte).
+	_destaque("continuar", Vector3(-1.4, 0.98, -0.95), Vector3(1.3, 1.95, 0.05))
 
 	# Parede de shapes (esquerda): ganchos com decks pintados.
 	var cores := [Color(0.95, 0.3, 0.55), Color(0.2, 0.8, 0.9), Color(0.98, 0.82, 0.2), Color(0.5, 0.9, 0.3),
@@ -243,11 +255,9 @@ func _destaque(nome: String, centro: Vector3, tamanho: Vector3) -> void:
 
 
 func _montar_pontos_clicaveis() -> void:
-	var nomes := {"jogar": "JOGAR", "garagem": "GARAGEM", "conquistas": "CONQUISTAS", "oficina": "OFICINA",
-		"estatisticas": "RECORDES", "configuracoes": "CONFIGURAÇÕES", "sair": "SAIR"}
+	var nomes := {"jogar": "JOGAR", "continuar": "CONTINUAR", "garagem": "GARAGEM", "conquistas": "CONQUISTAS",
+		"oficina": "OFICINA", "estatisticas": "RECORDES", "configuracoes": "CONFIGURAÇÕES", "sair": "SAIR"}
 	for nome in _destaques:
-		if nome == "continuar":
-			continue
 		var info: Dictionary = _destaques[nome]
 		var area := Area3D.new()
 		area.name = "Clique_" + nome
@@ -261,27 +271,27 @@ func _montar_pontos_clicaveis() -> void:
 		area.add_child(forma)
 		area.position = info["centro"]
 		add_child(area)
-		area.mouse_entered.connect(_ao_passar_mouse.bind(nome, true))
 		area.mouse_exited.connect(_ao_passar_mouse.bind(nome, false))
-		area.input_event.connect(_ao_clicar_area.bind(nome))
+		area.input_event.connect(_ao_mouse_na_area.bind(nome))
 		var rotulo := Label3D.new()
 		rotulo.text = String(nomes.get(nome, nome.to_upper()))
 		rotulo.font = TemaDaInterface.fonte_pixo()
 		rotulo.font_size = 64
-		rotulo.pixel_size = 0.0022
+		rotulo.fixed_size = true  # mesmo tamanho na tela, perto ou longe
+		rotulo.pixel_size = 0.0008
 		rotulo.outline_size = 14
 		rotulo.modulate = Constantes.COR_AMARELO
 		rotulo.outline_modulate = Constantes.COR_PRETO
 		rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		rotulo.no_depth_test = true
-		rotulo.position = (info["centro"] as Vector3) + Vector3(0, (info["tamanho"] as Vector3).y * 0.5 + 0.25, 0.2)
+		rotulo.position = POSICAO_DO_ROTULO.get(nome, (info["centro"] as Vector3) + Vector3(0, (info["tamanho"] as Vector3).y * 0.5 + 0.25, 0.2))
 		rotulo.visible = false
 		add_child(rotulo)
 		_rotulos[nome] = rotulo
 
 
 func _ao_passar_mouse(nome: String, dentro: bool) -> void:
-	if _selecao:
+	if _selecao or nome in _desligados:
 		return
 	if dentro:
 		_sob_mouse = nome
@@ -289,17 +299,42 @@ func _ao_passar_mouse(nome: String, dentro: bool) -> void:
 		_sob_mouse = ""
 
 
-func _ao_clicar_area(_camera_evento: Node, evento: InputEvent, _posicao: Vector3, _normal: Vector3, _forma: int, nome: String) -> void:
-	if _selecao:
+## Só um movimento de verdade do mouse acende o objeto. Quando a câmera anda (A/D), o Godot repete
+## o último movimento para atualizar o picking; esse objeto que passa sob o cursor parado não pode
+## roubar o foco do teclado.
+func _input(evento: InputEvent) -> void:
+	if evento is InputEventMouseMotion:
+		_mouse_mexeu_em = _tempo
+
+
+func _ao_mouse_na_area(_camera_evento: Node, evento: InputEvent, _posicao: Vector3, _normal: Vector3, _forma: int, nome: String) -> void:
+	if _selecao or nome in _desligados:
 		return
-	if evento is InputEventMouseButton and evento.pressed and evento.button_index == MOUSE_BUTTON_LEFT:
+	if evento is InputEventMouseMotion:
+		if _tempo - _mouse_mexeu_em < 0.15:
+			_ao_passar_mouse(nome, true)
+	elif evento is InputEventMouseButton and evento.pressed and evento.button_index == MOUSE_BUTTON_LEFT:
 		ponto_clicado.emit(nome)
 
 
 ## Leva a câmera até um objeto da loja ("" = visão geral). O mouse por cima de um objeto só
-## acende o contorno (mover a câmera com o mouse faria o objeto fugir do cursor).
+## acende o contorno e mostra o nome (mover a câmera com o mouse faria o objeto fugir do cursor).
 func focar_ponto(nome: String) -> void:
 	_ponto = nome if PONTOS.has(nome) else ""
+	_sob_mouse = ""
+
+
+## Liga/desliga um objeto (ex.: CONTINUAR sem corrida salva): desligado não acende nem responde ao clique.
+func ativar_ponto(nome: String, ativo: bool) -> void:
+	_desligados.erase(nome)
+	if not ativo:
+		_desligados.append(nome)
+
+
+## Troca o nome que flutua sobre o objeto em foco (o único texto da loja).
+func definir_rotulo(nome: String, texto: String) -> void:
+	if _rotulos.has(nome):
+		(_rotulos[nome] as Label3D).text = texto
 
 
 func ponto_em_foco() -> String:
@@ -587,7 +622,7 @@ func _atualizar_destaques(delta: float) -> void:
 			alvo = 0.06 + 0.03 * sin(_tempo * 6.0)
 		material.albedo_color.a = move_toward(material.albedo_color.a, alvo, delta * 1.2)
 	for nome in _rotulos:
-		(_rotulos[nome] as Label3D).visible = nome == _sob_mouse and not _selecao
+		(_rotulos[nome] as Label3D).visible = nome == foco and foco != ""
 
 
 func _atualizar_fila(delta: float) -> void:

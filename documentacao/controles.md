@@ -46,8 +46,11 @@ mouse (ou os gatilhos) para aproximar.
 
 ## Menus e mapa da cidade
 
-- **Loja (menu principal)**: setas/analógico ou mouse nos botões; passar o mouse ou clicar num objeto
-  da loja (porta, parede de shapes, cortiça, balcão, caderno, TV, neon) faz o mesmo que o botão.
+- **Loja (menu principal)**: não há botões, só a loja. **A / D** (ou **← →**, ou o analógico) levam a
+  câmera de um objeto ao outro: parede de shapes (Garagem), o seu skatista (Continuar, com corrida
+  salva), porta (Jogar), neon (Sair), cortiça (Conquistas), TV (Configurações), balcão (Oficina) e
+  caderno (Recordes). **Enter / Espaço / A** entra; **ESC** vai até o neon de Sair. Com o mouse, clique
+  direto no objeto.
 - **Seleção de skatista**: **← →** (ou o mouse nas etiquetas) troca o skatista em foco; arraste o
   mouse para girar; **DROPAR!** começa a corrida.
 - **Mapa da cidade**: **W A S D**, setas ou analógico andam até a parada vizinha naquela direção;

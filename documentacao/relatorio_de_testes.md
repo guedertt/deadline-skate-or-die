@@ -6,7 +6,7 @@
 ## Resultado
 
 ```text
-Testes: 57 | verificações: 1808 | falhas: 0 | tempo: ≈150 s
+Testes: 57 | verificações: 1817 | falhas: 0 | tempo: ≈150 s
 TODOS OS TESTES PASSARAM.
 ```
 
@@ -31,7 +31,7 @@ sintaxe. Resultado: **385 arquivos, 0 com problema**. Também roda `Validacoes.v
 | `testes/inimigos/teste_inimigos.gd` | 4 | Dados válidos; os 6 tipos obrigatórios existem; todos os modelos constroem (com aparências variadas); o pool reaproveita instâncias |
 | `testes/fases/teste_fases.gd` | 3 | Dados válidos; as 5 fases montam o bairro (ponto inicial e arena dentro dos limites, muitas colisões, caixas de suprimentos, trilhos de grind); climas válidos; Último Parque tem elites |
 
-### Integração (`testes/jogador/teste_integracao.gd`) — 299 verificações na cena real
+### Integração (`testes/jogador/teste_integracao.gd`) — 308 verificações na cena real
 
 1. **Tutorial:** começa depois da apresentação da fase, segura as hordas, mostra o cartão no HUD, avança
    ao remar, é pulado com Backspace, solta as hordas e fica marcado como concluído.
@@ -66,7 +66,9 @@ sintaxe. Resultado: **385 arquivos, 0 com problema**. Também roda `Validacoes.v
 10. **Menus da partida:** pausa (pausa a árvore) como página de zine com relatório, adesivos das
     melhorias e dica; lista de golpes, Configurações (abas preenchidas), confirmação de ações
     destrutivas, Continuar e lista pelo TAB.
-11. **Menus fora da partida:** a loja do menu tem os objetos, focar um botão leva a câmera ao objeto e
+11. **Menus fora da partida:** a loja do menu tem os objetos e nenhum texto nem botão na tela; começa na
+    porta; **D/A** passam ao objeto vizinho e dão a volta; Continuar só entra na volta com corrida salva;
+    **Esc** vai ao neon de Sair; **Enter** no caderno abre os recordes e, ao fechar, volta ao mesmo objeto;
     clicar no objeto abre a tela; seleção com os 5 skatistas na calçada (bloqueado como silhueta de xerox,
     liberado normal, câmera no escolhido, ficha com PASSIVA e PODER EXCLUSIVO), Oficina,
     Conquistas, Estatísticas, Configurações e a Garagem percorrendo os 4 tipos e as 19 peças (a vitrine
@@ -82,7 +84,8 @@ sintaxe. Resultado: **385 arquivos, 0 com problema**. Também roda `Validacoes.v
 ## Verificação visual
 
 Além dos testes automáticos, o jogo foi executado com gráficos (capturas 1920×1080 com entradas
-simuladas e gravação do salvamento desligada) em: loja do menu (cada objeto em foco), seleção na
+simuladas e gravação do salvamento desligada) em: loja do menu sem texto (volta completa com D, Esc e o
+skatista de Continuar com corrida salva; roteiros `loja_sem_texto` e `loja_continuar`), loja do menu (cada objeto em foco), seleção na
 calçada (escolhido, manobra, bloqueado), mapa da cidade, as três pistas bônus, página de pausa e
 post-it, poderes em ação e peças dos poderes no corpo, ícones novos, menu principal e seleção de skatista, Garagem (cada
 tipo de peça e vistas), as 5 fases (vistas aéreas e de rua), tutorial, luta a pé, tela de nível, grind

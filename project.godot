@@ -7,7 +7,7 @@ config_version=5
 
 config/name="DEADLINE: SKATE OR DIE"
 config/description="Roguelite 3D de sobrevivência zumbi onde as manobras de skate são a sua arma."
-config/version="4.0.0"
+config/version="4.0.1"
 run/main_scene="res://cenas/principal/inicializacao.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://recursos/icones/icone.svg"

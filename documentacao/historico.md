@@ -1,5 +1,16 @@
 # Histórico de desenvolvimento
 
+## Versão 4.0.1 — A loja sem letreiro de menu (dezembro de 2026)
+
+- **Menu principal só com o 3D**: saíram o título, os botões, a faixa de latinhas/estrelas/recorde e a
+  versão. **A/D** (ou setas/analógico) levam a câmera de objeto em objeto na loja, dando a volta; **Enter**
+  entra; **Esc** vai até o neon de Sair; o mouse continua clicando direto nos objetos.
+- **Continuar** agora é o seu skatista parado na loja (só aparece na volta com corrida salva); o nome
+  dele mostra a parada do mapa e o ciclo.
+- O nome do objeto em foco flutua com o mesmo tamanho na tela, fora das placas (MURAL DA FAMA, SHAPES).
+- Correção: o objeto que passa sob o cursor parado enquanto a câmera anda não rouba mais o foco.
+- Testes: navegação por A/D, volta completa, Esc, Enter e a tela sem texto nem botões.
+
 ## Versão 4.0.0 — A cidade inteira (dezembro de 2026)
 
 ### Modelos novos

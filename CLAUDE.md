@@ -2,7 +2,7 @@
 
 Guia para quem (humano ou Claude) for continuar o **DEADLINE: SKATE OR DIE** (o dono chama de
 "BODE"): roguelite 3D de sobrevivência zumbi em que as manobras de skate são a arma, feito em
-**Godot 4.8 + GDScript**. Versão atual: **4.0.0**. Leia também o `README.md` e a pasta `documentacao/`.
+**Godot 4.8 + GDScript**. Versão atual: **4.0.1**. Leia também o `README.md` e a pasta `documentacao/`.
 
 ## Regras do dono do projeto (obrigatórias)
 
@@ -65,7 +65,7 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 - Roteiros de QA disponíveis em `ferramentas/qa/capturar.gd` (bloco `match roteiro`): `menu`, `loja`,
   `mapa`, `bonus` (com `BONUS=...`), `pausa_zine`, `poderes`, `pecas_poderes`, `mundo`, `intro_chefe`,
   `intro_mini`, `hud`, `hud_v4`, `morte`, `luta`, `grind`, `queda`, `garagem`, `oficina`, `tutorial`,
-  `policia`, `distribuicao`, `visual_melhorias`, `ceu` (com `FASE=n`) e outros. Para um caso novo,
+  `policia`, `distribuicao`, `visual_melhorias`, `ceu` (com `FASE=n`), `loja_sem_texto`, `loja_continuar` e outros. Para um caso novo,
   acrescente um roteiro com os passos que já existem (`cena`, `fase`, `esperar`, `foto`, `pressionar`,
   `apertar`, `metodo_menu`, `no`, `zumbis`, `melhorias_visuais`...).
 
@@ -107,16 +107,18 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 - `grab_focus` adiado num controle que pode sair da árvore: use o `_focar(controle)` dos menus.
 - Escala da interface: base 1280×720 com `stretch canvas_items` (tamanhos de UI pensados nessa base).
 
-## Estado atual (v4.0.0, dezembro de 2026)
+## Estado atual (v4.0.1, dezembro de 2026)
 
-Feito e testado (57 testes, 1.808 verificações, 0 falhas):
+Feito e testado (57 testes, 1.817 verificações, 0 falhas):
 - Bonecos geométricos (humanos organizados; zumbis assimétricos), lo-fi desligado por padrão, correções de HUD.
 - Rolamento a pé (Ctrl), famílias de manobra, Manobra da Vez, grind com zona verde e corrimãos enferrujados/tortos.
 - Pontos do mundo diferentes por fase; poderes (11 de rua, 5 exclusivos, 5 fusões); drops de cura e fita misteriosa.
 - Skatistas com passiva, movimento e poder exclusivos e shapes próprios por conquista.
 - Apresentação de chefe (cutscene curta) e arena que fecha no chefe final.
 - Mapa da cidade (maquete 3D, caminhos de spray, saídas secretas) e 4 pistas bônus.
-- Menu = loja de skate 3D; seleção na calçada sob o poste; pausa = página de zine; ícones "trash".
+- Menu = loja de skate 3D **sem nenhum texto na tela** (4.0.1): A/D passam pelos objetos, Enter entra,
+  Esc vai ao neon de Sair, o mouse clica direto; só o nome do objeto em foco flutua sobre ele.
+- Seleção na calçada sob o poste; pausa = página de zine; ícones "trash".
 - Modo de teste: `"mapa_liberado": true` no salvamento abre o mapa todo (`MapaDaCorrida.liberado()`).
 
 Pendências conhecidas:

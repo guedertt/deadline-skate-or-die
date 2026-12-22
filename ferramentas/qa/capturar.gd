@@ -204,6 +204,18 @@ func _initialize() -> void:
 			var regra_b := OS.get_environment("BONUS")
 			passos = [["bonus", regra_b], ["esperar", 4.0], ["foto", "bonus_%s_1" % regra_b], ["segurar", "mover_frente", 1.5], ["esperar", 2.0], ["foto", "bonus_%s_2" % regra_b],
 				["camera_alta"], ["esperar", 0.4], ["foto", "bonus_%s_alto" % regra_b], ["sair"]]
+		"loja_sem_texto":
+			# Menu só com o 3D: D passa por todos os objetos da loja (fotos em cada um).
+			passos = [["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0], ["foto", "ls_0_jogar"]]
+			for i in 8:
+				passos += [["tecla", "mover_direita"], ["esperar", 1.5], ["foto", "ls_%d" % (i + 1)]]
+			passos += [["tecla", "ui_cancel"], ["esperar", 1.5], ["foto", "ls_esc"], ["sair"]]
+		"loja_continuar":
+			# Com uma corrida salva (só na memória): A a partir da porta chega ao seu skatista.
+			passos = [["corrida_falsa"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0],
+				["tecla", "mover_esquerda"], ["esperar", 1.6], ["foto", "lc_continuar"],
+				["tecla", "mover_esquerda"], ["esperar", 1.6], ["foto", "lc_garagem"],
+				["metodo_menu_arg", "_focar_ponto", "configuracoes"], ["esperar", 1.6], ["foto", "lc_tv"], ["sair"]]
 		"loja":
 			passos = [["liberar_alguns"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0], ["foto", "loja_geral"],
 				["metodo_menu_arg", "_focar_ponto", "garagem"], ["esperar", 1.6], ["foto", "loja_garagem"],
@@ -334,6 +346,17 @@ func _executar(p: Array) -> void:
 			Input.action_press(p[1])
 			await create_timer(p[2]).timeout
 			Input.action_release(p[1])
+		"tecla":
+			# Evento de ação de verdade (passa por _unhandled_input, como uma tecla).
+			var ev_acao := InputEventAction.new()
+			ev_acao.action = p[1]
+			ev_acao.pressed = true
+			Input.parse_input_event(ev_acao)
+			await physics_frame
+			var ev_solta := InputEventAction.new()
+			ev_solta.action = p[1]
+			ev_solta.pressed = false
+			Input.parse_input_event(ev_solta)
 		"apertar":
 			Input.action_press(p[1])
 			await create_timer(0.05).timeout
@@ -420,6 +443,8 @@ func _executar(p: Array) -> void:
 				hud_a.visible = false
 		"foco_personagem":
 			(current_scene.get_node("Interface/Menu")._cartas_personagens.get_child(p[1]) as Control).grab_focus()
+		"corrida_falsa":
+			root.get_node("Salvamento").dados["corrida_salva"] = {"no_do_mapa": "cidade_morta", "indice_fase": 1, "ciclo": 0}
 		"liberar_alguns":
 			var sal = root.get_node("Salvamento")
 			sal.dados["personagens"] = ["bode", "corre", "marrom", "rata"]

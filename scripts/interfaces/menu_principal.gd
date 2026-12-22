@@ -1,9 +1,10 @@
 class_name MenuPrincipal
 extends Control
-## Menu principal dentro da loja de skate 3D (CenarioDoMenu): logo em pixo, botões-adesivo e a
-## faixa de latinhas/estrelas/recorde. Cada botão tem um objeto na loja (porta, parede de
-## shapes, cortiça, balcão, TV...): focar o botão leva a câmera até ele, e clicar no objeto
-## faz o mesmo que o botão.
+## Menu principal dentro da loja de skate 3D (CenarioDoMenu), sem nenhum texto na tela: cada opção
+## é um objeto da loja (parede de shapes = GARAGEM, seu skatista = CONTINUAR, porta = JOGAR, neon =
+## SAIR, cortiça = CONQUISTAS, TV = CONFIGURAÇÕES, balcão = OFICINA, caderno = RECORDES). A/D (ou
+## setas/analógico) levam a câmera de um objeto ao outro, Enter entra, Esc vai até o neon de SAIR;
+## o mouse acende o objeto e o clique entra. Só o nome do objeto em foco flutua sobre ele.
 ## JOGAR abre a seleção de skatista lá fora, sob o poste: as etiquetas embaixo trocam o
 ## skatista em foco (a câmera desliza e ele manda uma manobra; bloqueados são silhuetas de
 ## xerox) e a ficha de zine à direita mostra estilo, PASSIVA, MOVIMENTO e PODER exclusivos,
@@ -11,13 +12,15 @@ extends Control
 
 @export var cenario_path: NodePath
 
+## Da esquerda para a direita: parede de shapes, o seu skatista, porta, neon, cortiça, TV, balcão, caderno.
+const ORDEM_DOS_PONTOS := ["garagem", "continuar", "jogar", "sair", "conquistas", "configuracoes", "oficina", "estatisticas"]
+
 const EIXOS := [
 	["VELOCIDADE", "extra_roda"], ["VIDA", "suit_hearts"], ["MANOBRAS", "arrow_rotate"], ["NA MÃO", "hand"], ["SORTE", "suit_clubs"],
 ]
 
 var _cenario: CenarioDoMenu
 var _principal: Control
-var _botoes: VBoxContainer
 var _selecao: Control
 var _cartas_personagens: HBoxContainer
 var _detalhe: VBoxContainer
@@ -25,10 +28,10 @@ var _botao_dropar: Button
 var _carimbo: PanelContainer
 var _personagem_escolhido := ""
 var _personagem_em_foco := ""
-var _latinhas: Label
 var _sobreposicao: Control
-var _rodape: HBoxContainer
 var _arrastando := false
+var _acoes: Dictionary = {}
+var _ponto_atual := "jogar"
 
 
 func _ready() -> void:
@@ -42,138 +45,87 @@ func _ready() -> void:
 	_personagem_escolhido = Salvamento.personagem_selecionado()
 	_montar()
 	Audio.tocar_musica("menu", 1.0)
-	Salvamento.dados_alterados.connect(_atualizar_latinhas)
 	get_viewport().physics_object_picking = true
 	if _cenario:
 		_cenario.ponto_clicado.connect(_ao_clicar_ponto)
 
 
 func _montar() -> void:
-	# Sombra à esquerda para os botões lerem bem sobre o 3D.
-	var gradiente := TextureRect.new()
-	var textura := GradientTexture2D.new()
-	var g := Gradient.new()
-	g.set_color(0, Color(0.04, 0.04, 0.04, 0.72))
-	g.set_color(1, Color(0.04, 0.04, 0.04, 0.0))
-	textura.gradient = g
-	textura.fill_from = Vector2(0, 0)
-	textura.fill_to = Vector2(0.42, 0)
-	gradiente.texture = textura
-	gradiente.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	gradiente.stretch_mode = TextureRect.STRETCH_SCALE
-	gradiente.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(gradiente)
-
+	# Sem texto na tela: só a loja 3D. O nome do objeto em foco flutua sobre ele (CenarioDoMenu).
 	_principal = Control.new()
 	_principal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_principal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_principal)
-	var coluna := VBoxContainer.new()
-	coluna.position = Vector2(56, 22)
-	coluna.add_theme_constant_override("separation", 0)
-	_principal.add_child(coluna)
-	var titulo := TemaDaInterface.titulo_pixo("DEADLINE:", 40, Constantes.COR_AMARELO)
-	titulo.centralizado = false
-	titulo.rotation = deg_to_rad(-3.0)
-	coluna.add_child(titulo)
-	var titulo2 := TemaDaInterface.titulo_pixo("SKATE OR DIE", 70, Constantes.COR_ROSA)
-	titulo2.centralizado = false
-	titulo2.rotation = deg_to_rad(-3.0)
-	coluna.add_child(titulo2)
-	coluna.add_child(TemaDaInterface.rotulo_marcador("o apocalipse chegou. suas manobras são sua única arma.", 17, Constantes.COR_TEXTO, 5))
-	coluna.add_child(TemaDaInterface.espacador(10))
-	_botoes = VBoxContainer.new()
-	_botoes.custom_minimum_size = Vector2(380, 0)
-	_botoes.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_botoes.add_theme_constant_override("separation", 6)
-	coluna.add_child(_botoes)
-	var jogar := TemaDaInterface.botao_principal("JOGAR", _abrir_selecao, 30)
-	_botoes.add_child(jogar)
-	_ligar_ponto(jogar, "jogar")
-	var continuar := TemaDaInterface.botao("CONTINUAR", _continuar, 20)
-	if Salvamento.tem_corrida_salva():
-		var salva := Salvamento.corrida_salva()
-		var no := String(salva.get("no_do_mapa", MapaDaCorrida.no_da_fase(int(salva.get("indice_fase", 0)))))
-		continuar.text = "CONTINUAR  (%s, CICLO %d)" % [MapaDaCorrida.nome(no).to_upper(), int(salva.get("ciclo", 0)) + 1]
-	else:
-		continuar.disabled = true
-		continuar.tooltip_text = "Nenhuma corrida salva. Ao concluir uma fase, escolha \"Salvar e sair\"."
-	_botoes.add_child(continuar)
-	_ligar_ponto(continuar, "continuar")
-	var opcoes := [
-		["CONQUISTAS", _abrir.bind("res://scripts/interfaces/tela_de_conquistas.gd"), "conquistas"],
-		["GARAGEM (SKATE)", Cenas.ir_para_garagem, "garagem"],
-		["OFICINA (MELHORIAS)", _abrir.bind("res://scripts/interfaces/tela_de_desbloqueios.gd"), "oficina"],
-		["ESTATÍSTICAS", _abrir.bind("res://scripts/interfaces/tela_de_estatisticas.gd"), "estatisticas"],
-		["CONFIGURAÇÕES", _abrir_configuracoes, "configuracoes"],
-	]
-	for o in opcoes:
-		var botao := TemaDaInterface.botao(o[0], o[1], 20)
-		_botoes.add_child(botao)
-		_ligar_ponto(botao, o[2])
-	var sair := TemaDaInterface.botao("SAIR", _sair, 20, Constantes.COR_VERMELHO)
-	_botoes.add_child(sair)
-	_ligar_ponto(sair, "sair")
-	for i in _botoes.get_child_count():
-		var b := _botoes.get_child(i) as Control
-		b.rotation = deg_to_rad(-1.2 if i % 2 == 0 else 1.0)
-		if i > 0:
-			b.custom_minimum_size.y = 46
-	_focar.call_deferred((_botoes.get_child(0) as Control))
-
-	# Faixa de progresso (ancorada no topo à direita por offsets — funciona em qualquer resolução).
-	_rodape = HBoxContainer.new()
-	_rodape.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	TemaDaInterface.posicionar_no_centro(_rodape, Vector2(-860, 30), Vector2(820, 44))
-	_rodape.alignment = BoxContainer.ALIGNMENT_END
-	_rodape.add_theme_constant_override("separation", 12)
-	_principal.add_child(_rodape)
-	_rodape.add_child(TemaDaInterface.icone_latinha(34))
-	_latinhas = TemaDaInterface.rotulo("", 26, Color(0.85, 0.88, 0.92), true, 6)
-	_rodape.add_child(_latinhas)
-	_rodape.add_child(TemaDaInterface.selo("★ %d / 15" % Salvamento.total_de_estrelas(), Constantes.COR_AMARELO, 18))
-	_rodape.add_child(TemaDaInterface.selo("RECORDE %s" % FuncoesAuxiliares.formatar_numero(Salvamento.melhor_pontuacao()), Constantes.COR_ROSA, 18))
-	_rodape.add_child(TemaDaInterface.selo("CONQUISTAS %d / %d" % [Salvamento.total_de_conquistas(), BancoDeDados.conquistas().size()], Constantes.COR_CIANO, 18))
-	_atualizar_latinhas()
-	var info := Engine.get_version_info()
-	var versao_jogo: String = ProjectSettings.get_setting("application/config/version", "1.0.0")
-	var versao := TemaDaInterface.rotulo_marcador("v%s — feito em Godot %d.%d" % [versao_jogo, info["major"], info["minor"]], 13, Constantes.COR_TEXTO_SECUNDARIO, 4)
-	versao.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	versao.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	TemaDaInterface.posicionar_no_centro(versao, Vector2(-420, -34), Vector2(400, 24))
-	_principal.add_child(versao)
+	_acoes = {
+		"jogar": _abrir_selecao,
+		"continuar": _continuar,
+		"garagem": Cenas.ir_para_garagem,
+		"conquistas": _abrir.bind("res://scripts/interfaces/tela_de_conquistas.gd"),
+		"oficina": _abrir.bind("res://scripts/interfaces/tela_de_desbloqueios.gd"),
+		"estatisticas": _abrir.bind("res://scripts/interfaces/tela_de_estatisticas.gd"),
+		"configuracoes": _abrir_configuracoes,
+		"sair": _sair,
+	}
+	if _cenario:
+		var tem_corrida := Salvamento.tem_corrida_salva()
+		_cenario.ativar_ponto("continuar", tem_corrida)
+		if tem_corrida:
+			var salva := Salvamento.corrida_salva()
+			var no := String(salva.get("no_do_mapa", MapaDaCorrida.no_da_fase(int(salva.get("indice_fase", 0)))))
+			_cenario.definir_rotulo("continuar", "CONTINUAR\n%s · CICLO %d" % [MapaDaCorrida.nome(no).to_upper(), int(salva.get("ciclo", 0)) + 1])
 
 	_selecao = _criar_selecao()
 	_selecao.visible = false
 	add_child(_selecao)
+	_focar_ponto("jogar")
 
 
-## Focar o botão leva a câmera até o objeto dele na loja.
-func _ligar_ponto(botao: Control, ponto: String) -> void:
-	botao.set_meta("ponto", ponto)
-	botao.focus_entered.connect(_focar_ponto.bind(ponto))
-	botao.mouse_entered.connect(_focar_ponto.bind(ponto))
+## Objetos da loja na ordem em que A/D passam por eles (CONTINUAR só com corrida salva).
+func _pontos_disponiveis() -> Array:
+	var lista := []
+	for ponto in ORDEM_DOS_PONTOS:
+		if ponto != "continuar" or Salvamento.tem_corrida_salva():
+			lista.append(ponto)
+	return lista
 
 
 func _focar_ponto(ponto: String) -> void:
+	_ponto_atual = ponto
 	if _cenario and not _selecao.visible:
 		_cenario.focar_ponto(ponto)
 
 
-## Clique num objeto da loja = o botão correspondente.
-func _ao_clicar_ponto(ponto: String) -> void:
-	if _sobreposicao != null or _selecao.visible or not _principal.visible:
+## D/A (ou setas, ou o analógico): passa para o objeto vizinho, dando a volta na loja.
+func _navegar(passo: int) -> void:
+	var lista := _pontos_disponiveis()
+	var i := lista.find(_ponto_atual)
+	if i < 0:
+		i = lista.find("jogar")
+	_focar_ponto(String(lista[wrapi(i + passo, 0, lista.size())]))
+	Audio.tocar("clique", -12.0)
+
+
+## Enter ou clique: faz o que o objeto representa.
+func _ativar(ponto: String) -> void:
+	if not _acoes.has(ponto):
 		return
-	for b in _botoes.get_children():
-		if b.get_meta("ponto", "") == ponto and not (b as Button).disabled:
-			Audio.tocar("clique", -6.0)
-			(b as Button).pressed.emit()
-			return
+	if ponto == "continuar" and not Salvamento.tem_corrida_salva():
+		Audio.tocar("erro", -4.0)
+		return
+	Audio.tocar("clique", -6.0)
+	(_acoes[ponto] as Callable).call()
 
 
-func _atualizar_latinhas() -> void:
-	if _latinhas:
-		_latinhas.text = FuncoesAuxiliares.formatar_numero(Salvamento.latinhas())
+func _no_menu() -> bool:
+	return _principal.visible and _sobreposicao == null and not _selecao.visible
+
+
+## Clique num objeto da loja: foca e entra.
+func _ao_clicar_ponto(ponto: String) -> void:
+	if not _no_menu():
+		return
+	_focar_ponto(ponto)
+	_ativar(ponto)
 
 
 # --- Seleção de personagem (lá fora, sob o poste) -----------------------------------------------------
@@ -268,7 +220,7 @@ func _fechar_selecao() -> void:
 	if _cenario:
 		_cenario.modo_selecao(false)
 		_cenario.mostrar_personagem(_personagem_escolhido)
-	_focar.call_deferred((_botoes.get_child(0) as Control))
+	_focar_ponto("jogar")
 
 
 func _preencher_personagens() -> void:
@@ -519,16 +471,30 @@ func _mostrar_sobreposicao(tela: Control) -> void:
 	add_child(tela)
 	# Telas criadas por script.new() nascem sem âncoras: ocupa a tela inteira.
 	tela.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	tela.tree_exited.connect(func():
-		_sobreposicao = null
-		if is_inside_tree():
-			_principal.visible = true
-			_atualizar_latinhas()
-			_focar.call_deferred((_botoes.get_child(0) as Control))
-	)
+	tela.tree_exited.connect(_ao_fechar_sobreposicao)
+
+
+func _ao_fechar_sobreposicao() -> void:
+	_sobreposicao = null
+	if is_inside_tree():
+		_principal.visible = true
+		_focar_ponto(_ponto_atual)
 
 
 func _unhandled_input(evento: InputEvent) -> void:
+	if _no_menu():
+		if evento.is_action_pressed("mover_direita") or evento.is_action_pressed("ui_right"):
+			_navegar(1)
+		elif evento.is_action_pressed("mover_esquerda") or evento.is_action_pressed("ui_left"):
+			_navegar(-1)
+		elif evento.is_action_pressed("ui_accept"):
+			_ativar(_ponto_atual)
+		elif evento.is_action_pressed("ui_cancel"):
+			_focar_ponto("sair")
+		else:
+			return
+		get_viewport().set_input_as_handled()
+		return
 	if evento.is_action_pressed("ui_cancel") and _selecao.visible and _sobreposicao == null:
 		_fechar_selecao()
 		get_viewport().set_input_as_handled()

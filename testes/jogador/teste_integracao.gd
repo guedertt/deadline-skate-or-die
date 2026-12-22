@@ -944,6 +944,36 @@ func _menus_fora_da_partida() -> void:
 	# Loja de skate: cada botão tem um objeto; focar leva a câmera e clicar no objeto = o botão.
 	var cenario := cena_menu.get_node("Cenario") as CenarioDoMenu
 	verificar(cenario != null and cenario._destaques.size() >= 7, "A loja deve ter os objetos do menu (porta, shapes, cortiça, balcão, TV...)")
+	verificar(menu._principal.find_children("*", "Label", true, false).is_empty() and menu._principal.find_children("*", "Button", true, false).is_empty(),
+		"A loja não tem texto nem botões na tela: só o 3D")
+	verificar(cenario.ponto_em_foco() == "jogar", "O menu começa com a porta (JOGAR) em foco")
+	var lista: Array = menu._pontos_disponiveis()
+	var tecla := InputEventAction.new()
+	tecla.pressed = true
+	tecla.action = "mover_direita"
+	menu._unhandled_input(tecla)
+	verificar(cenario.ponto_em_foco() == "sair", "D passa para o objeto à direita (neon de SAIR)")
+	tecla.action = "mover_esquerda"
+	menu._unhandled_input(tecla)
+	menu._unhandled_input(tecla)
+	verificar(cenario.ponto_em_foco() == lista[lista.find("jogar") - 1], "A volta para o objeto à esquerda da porta")
+	verificar(("continuar" in lista) == Salvamento.tem_corrida_salva(), "CONTINUAR (o seu skatista) só entra na volta com corrida salva")
+	menu._focar_ponto(lista[lista.size() - 1])
+	tecla.action = "mover_direita"
+	menu._unhandled_input(tecla)
+	verificar(cenario.ponto_em_foco() == lista[0], "D no último objeto dá a volta na loja")
+	tecla.action = "ui_cancel"
+	menu._unhandled_input(tecla)
+	verificar(cenario.ponto_em_foco() == "sair", "Esc leva a câmera ao neon de SAIR")
+	menu._focar_ponto("estatisticas")
+	tecla.action = "ui_accept"
+	menu._unhandled_input(tecla)
+	await arvore.process_frame
+	verificar(menu._sobreposicao != null, "Enter no caderno abre os recordes")
+	if menu._sobreposicao:
+		menu._sobreposicao.queue_free()
+	await arvore.process_frame
+	verificar(cenario.ponto_em_foco() == "estatisticas", "Fechar a tela volta ao objeto em que estava")
 	menu._focar_ponto("garagem")
 	verificar(cenario.ponto_em_foco() == "garagem", "Focar GARAGEM leva a câmera à parede de shapes")
 	verificar(raiz.get_viewport().physics_object_picking, "Os objetos da loja devem ser clicáveis")
@@ -986,7 +1016,7 @@ func _menus_fora_da_partida() -> void:
 	verificar(Salvamento.personagem_liberado(&"tijolo") and Salvamento.latinhas() == 5000 - BancoDeDados.personagem(&"tijolo").preco,
 		"Comprar com latinhas deve liberar o skatista")
 	menu._fechar_selecao()
-	verificar(menu._principal.visible, "VOLTAR deve retornar aos botões")
+	verificar(menu._principal.visible, "VOLTAR deve retornar à loja")
 	for caminho in ["res://scripts/interfaces/tela_de_desbloqueios.gd", "res://scripts/interfaces/tela_de_estatisticas.gd",
 			"res://scripts/interfaces/tela_de_conquistas.gd"]:
 		menu._abrir(caminho)
