@@ -14,3 +14,4 @@ efeitos = {}
 habilidade = "giro_mortal"
 icone = "✺"
 peso = 0.6
+marcos = Array[Dictionary]([{"nivel": 3, "chave": "laminas_longas", "nome": "Lâminas longas", "texto": "O anel de lâminas alcança 4,8 m."}, {"nivel": 5, "chave": "laminas_soltas", "nome": "Lâminas soltas", "texto": "No fim, as lâminas voam em 7 m."}])

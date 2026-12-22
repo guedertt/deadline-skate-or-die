@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapa 08 em andamento.
+Etapa 09 em andamento.
 
 ## Tarefas
 
@@ -66,16 +66,16 @@ Etapa 08 em andamento.
 - [x] D. Mapa, saída secreta e Tobogã Sem Fim
 - [x] Testes e capturas
 
-### [ ] 08 — Força e dificuldade
-- [ ] 1. Régua (tabela de força)
-- [ ] 2. Zumbis
-- [ ] 3. Jogador, marcos e cartas fracas
-- [ ] 4. Força visível
-- [ ] 5. Explosão ao subir de nível
-- [ ] 6. Três dificuldades
-- [ ] 7. Ritmo em ondas
-- [ ] 8. Relógio e Sufoco
-- [ ] Testes e tabela depois
+### [x] 08 — Força e dificuldade
+- [x] 1. Régua (tabela de força)
+- [x] 2. Zumbis
+- [x] 3. Jogador, marcos e cartas fracas
+- [x] 4. Força visível
+- [x] 5. Explosão ao subir de nível
+- [x] 6. Três dificuldades
+- [x] 7. Ritmo em ondas
+- [x] 8. Relógio e Sufoco
+- [x] Testes e tabela depois
 
 ### [ ] 09 — Cartas e mochila
 - [ ] A. Cartas em 3D
@@ -164,6 +164,13 @@ Etapa 08 em andamento.
 - **07**: cutscene de entrada GLUB DE GRAÇA curta, para a fase não ficar sem; a etapa 13 a reescreve.
 - **07**: na Goela vale pular zumbi agarrado e voltar para a mesma borda; cair, largar ou entrar no meio não vale.
 - **07**: a horda do teste de desempenho agora mede também o Glub Park.
+- **08**: curva de XP de 1,11 para 1,07 por nível, senão as três primeiras cartas não chegavam em 90 s nem os marcos no fim da corrida.
+- **08**: a explosão de nível também mata o corredor (menos vida que o comum); chefe perde 1% e nunca morre com ela.
+- **08**: "rara garantida" nos baús do Sufoco = pelo menos esse tanto de cartas raras ou melhores; o amanhecer paga um sexto baú.
+- **08**: latinha do Sufoco é tudo que entra durante ele (por segundo e apanhada); cair custa metade.
+- **08**: vida dos chefes ajustada pela régua (65 a 111 s na Quebrada, montagem média) e conferida com o robô (78 a 82 s em lutas de verdade). A revanche do Rei passou a 180 s.
+- **08**: na carta com marco, o texto do marco substitui a descrição comum, para caber.
+- **08**: o portão procura lugar aberto na borda da arena e chega mais perto do centro se não achar.
 
 ## Travado
 
@@ -178,3 +185,4 @@ Etapa 08 em andamento.
 | 05 | 114 | 3443 | 0 | 52 s | 3,6 / 3,2 ms |
 | 06 | 125 | 8449 | 0 | 50 s | 3,7 / 3,0 ms |
 | 07 | 134 | 8769 | 0 | 78 s | 3,5 / 3,0 ms (Glub Park: 4,9 / 4,4 com 120 zumbis) |
+| 08 | 150 | 9653 | 0 | 83 s | 3,7 / 3,0 ms |

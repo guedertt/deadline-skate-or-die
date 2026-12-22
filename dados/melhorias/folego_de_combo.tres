@@ -14,3 +14,4 @@ efeitos = {"janela_combo": 0.4}
 habilidade = ""
 icone = "⏱"
 peso = 1.0
+marcos = Array[Dictionary]([{"nivel": 3, "chave": "segundo_folego", "nome": "Segundo fôlego", "texto": "A cada 5 manobras no combo você recupera 5% da vida."}, {"nivel": 5, "chave": "combo_teimoso", "nome": "Combo teimoso", "texto": "A cada 12 s, uma pancada não quebra o combo."}])

@@ -16,3 +16,4 @@ icone = "exploding"
 peso = 0.9
 fases = PackedInt32Array(0, 1, 2, 3, 5)
 fases_destaque = PackedInt32Array(1, 3)
+marcos = Array[Dictionary]([{"nivel": 3, "chave": "grave_tonto", "nome": "Grave tonto", "texto": "O grave deixa tonto por 0,5 s."}, {"nivel": 5, "chave": "dueto", "nome": "Dueto", "texto": "Duas caixas por vez, uma de cada lado."}])

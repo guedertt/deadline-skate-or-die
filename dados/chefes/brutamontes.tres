@@ -6,10 +6,11 @@
 script = ExtResource("1")
 id = &"brutamontes"
 modelo = "brutamontes"
+ataque_extra = "onda_circular"
 nome = "Brutamontes"
 titulo = "Minichefe"
 eh_mini = true
-vida = 1200.0
+vida = 3000.0
 velocidade = 2.8
 dano_contato = 14.0
 dano_ataques = 28.0

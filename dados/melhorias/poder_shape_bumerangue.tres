@@ -16,3 +16,4 @@ icone = "extra_skate"
 peso = 1.0
 fases = PackedInt32Array(0, 1, 2, 3, 4, 5)
 fases_destaque = PackedInt32Array(0)
+marcos = Array[Dictionary]([{"nivel": 3, "chave": "bumerangue_no_skate", "nome": "Também no skate", "texto": "O bumerangue sai também em cima do skate."}, {"nivel": 5, "chave": "bumerangue_duplo", "nome": "Bumerangue duplo", "texto": "Dois shapes, um para cada lado."}])

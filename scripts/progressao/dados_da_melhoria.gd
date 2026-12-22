@@ -27,6 +27,9 @@ enum Categoria { MOVIMENTO, COMBATE, SOBREVIVENCIA, UTILIDADE, HABILIDADE }
 @export var fases_destaque: PackedInt32Array = PackedInt32Array()
 ## Evolução (fusão): ids das duas melhorias que precisam estar no nível máximo.
 @export var evolucao_de: PackedStringArray = PackedStringArray()
+## Marcos: [{nivel, chave, nome, texto}] no nível 3 e no máximo. A `chave` liga um efeito de verdade
+## (MarcosDeMelhoria, HabilidadesEspeciais ou SistemaDePoderes). Tabela: ferramentas/marcos_das_melhorias.json.
+@export var marcos: Array[Dictionary] = []
 
 
 func eh_evolucao() -> bool:
@@ -46,6 +49,22 @@ func disponivel_na_corrida() -> bool:
 	if not fases.is_empty() and Corrida.nivel_da_melhoria(id) == 0 and not (Corrida.indice_fase in fases):
 		return false
 	return true
+
+
+## Marco que este nível libera ({} se nenhum).
+func marco_do_nivel(nivel: int) -> Dictionary:
+	for m in marcos:
+		if int(m["nivel"]) == nivel:
+			return m
+	return {}
+
+
+## Próximo marco depois de `nivel` ({} se já passou de todos).
+func proximo_marco(nivel: int) -> Dictionary:
+	for m in marcos:
+		if int(m["nivel"]) > nivel:
+			return m
+	return {}
 
 
 ## Texto com os efeitos numéricos reais de UM nível desta melhoria.

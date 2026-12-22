@@ -242,6 +242,12 @@ func tocar_musica(nome: String, transicao: float = 1.5) -> void:
 		entrada.tween_property(nova, "volume_db", 0.0, transicao)
 
 
+## Baixa a trilha que está tocando (respiro entre ondas) ou devolve o volume (0 dB).
+func baixar_musica(volume_db: float, duracao := 1.5) -> void:
+	if _musica_ativa and _musica_ativa.playing:
+		create_tween().tween_property(_musica_ativa, "volume_db", volume_db, duracao)
+
+
 func parar_musica(transicao: float = 1.0) -> void:
 	_nome_musica = ""
 	for player in [_musica_a, _musica_b]:

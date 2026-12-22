@@ -16,6 +16,7 @@ fracao_minichefe = 0.55
 metas_de_pontos = PackedInt32Array(50000, 133000, 265500)
 minichefes = PackedStringArray("brutamontes")
 chefe = &"pro_morto"
+primeira_onda = {"comum": 2.0, "corredor": 3.0, "explosivo": 2.0}
 composicao = {"comum": 5.0, "corredor": 5.0, "tanque": 3.0, "explosivo": 3.0, "cuspidor": 3.0, "mutante": 3.5}
 tempo_liberacao = {"cuspidor": 10.0, "mutante": 20.0}
 mult_vida = 4.0

@@ -16,6 +16,9 @@ enum Comportamento {
 @export_multiline var descricao: String = ""
 @export var comportamento: Comportamento = Comportamento.COMUM
 @export var vida: float = 20.0
+## Quanto do multiplicador de vida da fase este tipo sente (0 = nada, 1 = tudo). Comum e corredor
+## quase não endurecem: é neles que o jogador sente que ficou mais forte.
+@export_range(0.0, 1.0) var escala_vida: float = 1.0
 @export var velocidade: float = 2.5
 @export var dano: float = 8.0
 @export var alcance_ataque: float = 1.5
@@ -32,3 +35,8 @@ enum Comportamento {
 @export var cor_pele: Color = Color(0.45, 0.55, 0.38)
 @export var cor_roupa: Color = Color(0.30, 0.28, 0.35)
 @export var cor_detalhe: Color = Color(0.5, 0.1, 0.1)
+
+
+## Vida final com o multiplicador da dificuldade (só o que passa de 1 é amortecido).
+func vida_com(mult: float) -> float:
+	return vida * (1.0 + (mult - 1.0) * escala_vida) if mult > 1.0 else vida * mult

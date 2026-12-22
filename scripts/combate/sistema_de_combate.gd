@@ -38,19 +38,24 @@ func _ao_concluir_manobra(manobra: DadosDaManobra) -> void:
 		Audio.tocar("nivel_acima", -6.0, 0.0, 1.3)
 	# Câmera lenta (poder) e variedade (passiva da Rata).
 	calculo["dano"] = float(calculo["dano"]) * jogador.poderes.mult_dano_manobra() * jogador.passiva.mult_variedade(int(info.get("variedade", 1))) \
-		* jogador.derrapada.usar_bonus(manobra)
+		* jogador.derrapada.usar_bonus(manobra) * jogador.marcos.mult_dano_manobra()
+	# A onda cresce de verdade com a força da corrida (até +15%).
+	calculo["raio"] = float(calculo["raio"]) * (1.0 + 0.15 * jogador.atributos.forca)
 	var centro := jogador.global_position
 	var cor := FuncoesAuxiliares.cor_viva_da_classe(manobra.classe)
 	var dados := {
 		"tipo": "manobra", "critico": calculo["critico"], "classe": manobra.classe,
-		"repulsao": 3.0 + manobra.classe * 1.6, "origem": centro, "cor": cor,
+		"repulsao": (3.0 + manobra.classe * 1.6) * (1.0 + 0.7 * jogador.atributos.forca), "origem": centro, "cor": cor,
+		"forca": jogador.atributos.forca,
 	}
+	jogador.marcos.antes_da_onda(centro, float(calculo["raio"]))
 	var atingidos := _aplicar_por_familia(manobra, calculo, centro, dados)
 	jogador.efeitos_de_manobra.ao_concluir(manobra, calculo, centro, cor)
 	Eventos.manobra_executada.emit(manobra, calculo["dano"], info["pontos"], calculo["critico"])
 	if info["especial"]:
 		_executar_especial(info["especial"], calculo, centro)
 	jogador.habilidades.ao_concluir_manobra(manobra, calculo, atingidos)
+	jogador.marcos.ao_manobrar(manobra, calculo, centro, dados, atingidos)
 	Corrida.manobras_executadas += 1
 	Salvamento.incrementar("manobras")
 
@@ -150,6 +155,7 @@ func _physics_process(delta: float) -> void:
 			var dano := CalculadoraDeDano.dano_continuo(skate.manobra_continua, jogador.combos.multiplicador, jogador.atributos, em_manual)
 			if em_grind:
 				dano *= jogador.corrimao.mult_do_pulso()
+			dano *= jogador.marcos.mult_do_pulso()
 			var raio := (RAIO_PULSO_MANUAL if em_manual else RAIO_PULSO_GRIND) * jogador.atributos.raio_impacto_mult
 			var cor := Color(1.0, 0.75, 0.3) if em_grind else Color(0.7, 1.0, 0.5)
 			var info := {"tipo": "manobra", "classe": 2, "repulsao": 2.0, "cor": cor}
@@ -190,9 +196,10 @@ func _verificar_atropelo() -> void:
 		if jogador.tempo - float(_ultimos_atropelos.get(id, -10.0)) < 0.5:
 			continue
 		_ultimos_atropelos[id] = jogador.tempo
-		var dano := (bal.dano_atropelo_base + velocidade * 0.35) * jogador.atributos.mult_dano * (3.0 if turbo else 1.0)
-		SistemaDeDano.aplicar(alvo, dano, {"tipo": "atropelo", "repulsao": 6.0 + velocidade * 0.4,
-			"origem": jogador.global_position - direcao, "cor": Color(0.9, 0.9, 0.9)})
+		var dano := (bal.dano_atropelo_base + velocidade * 0.35) * jogador.atributos.mult_dano * (3.0 if turbo else 1.0) * jogador.marcos.mult_atropelo()
+		SistemaDeDano.aplicar(alvo, dano, {"tipo": "atropelo", "repulsao": (6.0 + velocidade * 0.4) * (1.6 if jogador.marcos.tem("atropelo_pesado") else 1.0),
+			"origem": jogador.global_position - direcao, "cor": Color(0.9, 0.9, 0.9), "forca": jogador.atributos.forca})
+		jogador.marcos.ao_atropelar(alvo, dano)
 		EfeitosVisuais.sangue(alvo.global_position + Vector3(0, 1.0, 0), 0.6)
 		Audio.tocar("impacto", -8.0, 0.2, 0.8)
 	if _ultimos_atropelos.size() > 300:

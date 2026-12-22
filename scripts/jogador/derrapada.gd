@@ -38,6 +38,8 @@ var _usou_no_ar := false
 var _recarga_perfeito := 0.0
 var _tempo_lento := 0.0
 var _tique_de_fogo := 0.0
+## Por onde o rastro de fogo passou (marco Rastro que explode).
+var _rastro: Array[Vector3] = []
 var _marcas: MeshInstance3D
 var _pontos: PackedVector3Array = []
 var _ultimo_aviso := Vector3(-1, -1, -1)
@@ -86,6 +88,12 @@ func _physics_process(delta: float) -> void:
 	if aviso != _ultimo_aviso:
 		_ultimo_aviso = aviso
 		Eventos.cargas_da_derrapada.emit(cargas, maximo, aviso.z)
+
+
+## Adianta a volta da próxima carga (marco Troco de roda).
+func adiantar_recarga(segundos: float) -> void:
+	if cargas < cargas_maximas():
+		_recarga += segundos
 
 
 func _ao_concluir_manobra(manobra: DadosDaManobra) -> void:
@@ -212,7 +220,11 @@ func _avancar(delta: float) -> void:
 		_tique_de_fogo -= delta
 		if _tique_de_fogo <= 0.0:
 			_tique_de_fogo = 0.07
-			jogador.habilidades.criar_zona(jogador.global_position, 1.3, HabilidadesEspeciais.fogo_da_borracha(fogo) * jogador.atributos.mult_dano, 2.4, "fogo")
+			jogador.habilidades.criar_zona(jogador.global_position, 1.3, HabilidadesEspeciais.fogo_da_borracha(fogo) * jogador.atributos.mult_dano, 2.4,
+				"fogo_grudento" if jogador.marcos.tem("borracha_derretida") else "fogo")
+			if jogador.marcos.tem("borracha_derretida"):
+				jogador.marcos.usou("borracha_derretida")
+			_rastro.append(jogador.global_position)
 	if _tempo >= BancoDeDados.balanceamento().derrapada_duracao - 0.001:
 		_terminar()
 
@@ -221,7 +233,25 @@ func _terminar() -> void:
 	ativa = false
 	extra_no_ar = Vector3.ZERO
 	_soltar_marcas()
+	if jogador.marcos.tem("rastro_que_explode") and not _rastro.is_empty():
+		jogador.marcos.usou("rastro_que_explode")
+		for ponto in [_rastro[0], _rastro[_rastro.size() / 2], _rastro[-1]]:
+			jogador.marcos.area(ponto, 2.4, 18.0, {"repulsao": 6.0})
+			EfeitosVisuais.explosao(ponto, 1.8, Color(1.0, 0.5, 0.15))
+		Audio.tocar("explosao", -10.0, 0.1, 1.2)
+	_rastro.clear()
 	var n := jogador.habilidades.nivel("freada_brusca")
+	if n > 0:
+		if jogador.marcos.tem("freada_que_puxa"):
+			jogador.marcos.usou("freada_que_puxa")
+			jogador.marcos.puxar(jogador.global_position, HabilidadesEspeciais.raio_da_freada(n) * 1.8, 9.0)
+		_onda_da_freada(n)
+		if jogador.marcos.tem("freada_dupla"):
+			jogador.marcos.usou("freada_dupla")
+			jogador.marcos.depois(0.3, _onda_da_freada.bind(n))
+
+
+func _onda_da_freada(n: int) -> void:
 	if n > 0:
 		var raio := HabilidadesEspeciais.raio_da_freada(n) * jogador.atributos.raio_impacto_mult
 		var centro := jogador.global_position

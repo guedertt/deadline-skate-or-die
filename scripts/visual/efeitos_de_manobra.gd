@@ -14,6 +14,7 @@ const VOLTA_DA_LENTA := 0.2
 const INTERVALO_DA_LENTA := 10.0
 const ESCALA_CONGELADA := 0.02
 const DURACAO_CONGELADA := 0.06
+const COR_DA_FORCA := Color(1.0, 0.95, 0.72)
 const DURACAO_XEROX := 0.2
 const DURACAO_RACHADURA := 4.0
 const MAXIMO_RACHADURAS := 6
@@ -111,10 +112,12 @@ func ao_concluir(manobra: DadosDaManobra, calculo: Dictionary, centro: Vector3, 
 	var classe := clampi(manobra.classe, 1, 6)
 	var raio: float = calculo["raio"]
 	# A Lendária usa onda rasteira e rápida: logo depois a câmera desce até quase o chão.
+	var forca := jogador.atributos.forca
 	if classe == 5:
 		EfeitosVisuais.onda_de_impacto(centro, raio, cor, 0.24, 0.25)
 	else:
-		EfeitosVisuais.onda_de_impacto(centro, raio, cor, 0.28 + classe * 0.05, 0.8 + classe * 0.3)
+		EfeitosVisuais.onda_de_impacto(centro, raio, cor.lerp(COR_DA_FORCA, forca * 0.45), 0.28 + classe * 0.05, (0.8 + classe * 0.3) * (1.0 + forca))
+		_mostrar_forca(centro, raio, forca)
 	Eventos.tremer_camera.emit(TREMOR_POR_CLASSE[classe - 1] + (0.12 if calculo["critico"] else 0.0))
 	Audio.tocar("impacto" if classe <= 2 else "impacto_forte", -4.0 + minf(classe, 5.0), 0.08)
 	if calculo["critico"]:
@@ -127,6 +130,19 @@ func ao_concluir(manobra: DadosDaManobra, calculo: Dictionary, centro: Vector3, 
 		_raio_pendente = raio
 	if jogador.skate.estado != ControladorDoSkate.EstadoSkate.NO_AR:
 		_soltar_pendente()
+
+
+## Corrida forte aparece na tela: segundo anel por dentro, estilhaços do chão e pancada grave.
+## Nada disso cobre os avisos: o anel some em 0,2 s e os estilhaços voam para cima.
+func _mostrar_forca(centro: Vector3, raio: float, forca: float) -> void:
+	if forca < 0.15:
+		return
+	Audio.tocar("impacto_grave", lerpf(-22.0, -5.0, forca), 0.06, lerpf(1.25, 0.85, forca))
+	if forca > 0.4:
+		EfeitosVisuais.onda_de_impacto(centro, raio * 0.65, COR_DA_FORCA, 0.2, 0.4 + forca)
+	var quantidade := int(26.0 * forca * (0.4 if Configuracoes.reduzir_efeitos else 1.0))
+	if quantidade > 0:
+		_soltar(centro + Vector3(0, 0.2, 0), Color(0.2, 0.18, 0.18), quantidade, 4.0 + 5.0 * forca, 0.14, 0.7, 13.0, false, 40.0, raio * 0.35)
 
 
 func _soltar_pendente() -> void:

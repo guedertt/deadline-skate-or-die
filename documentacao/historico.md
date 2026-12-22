@@ -50,6 +50,23 @@
 - Minichefe **O Salva-Vidas** e chefe **O Glubão**, inflável, que fura, sai voando e murcha (dano em dobro).
 - Zumbis banhistas, cogumelo e jato de ralo que lançam, guarda-sol, quiosque, boia e vitrine de sorvete que quebram.
 
+### Força, dificuldade e Sufoco (etapa 08)
+- **Você sente que ficou mais forte**: +4% de dano por nível, Lixa Afiada +20% por carta, e **90 marcos**: toda melhoria e todo
+  poder ganha efeito novo no nível 3 e no máximo. A onda cresce, esquenta, joga mais longe e o shape acende.
+- **Subir de nível explode** e limpa os zumbis comuns em volta antes das cartas.
+- **Três dificuldades** pichadas ao lado de DROPAR: Rolê, Quebrada e Deadline.
+- **Ondas com respiro**: aperta, pico com horda, pausa para respirar; cada volta mais forte.
+- **Sufoco refeito**: 3 minutos, baús cada vez melhores, portão para sair com tudo; cair custa metade das latinhas dele.
+- Freio de Mão entrou em Trucks Soltos e Asa-Delta em Mola no Shape (corridas salvas são migradas).
+- Antes e depois, com a montagem média (tabela inteira em `tabela_de_forca.md`):
+
+| | Antes | Depois |
+|---|---|---|
+| Manobras fáceis para um comum: começo da Fase 1 | 3 | 3 |
+| Meio da Fase 1 | 3 | 2 |
+| Fim do Marco Zero | 12 | 1 |
+| Segundos por chefe (fases 1 a 6) | 43 · 76 · 167 · 139 · 133 · 315 | 65 · 71 · 80 · 86 · 90 · 111 |
+
 ## Versão 5.0.0 — O caminho da latinha (dezembro de 2026)
 
 ### História e cutscenes

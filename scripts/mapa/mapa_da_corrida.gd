@@ -35,7 +35,7 @@ const NOS := {
 		"descricao": "Só grind, nas bordas dos tobogãs da Glub. Espirais, canaletas e latinhas em cima. Pegue %s antes do tempo acabar."},
 	"usina": {"tipo": "fase", "fase": "usina", "pos": Vector2(20.5, 8.0)},
 	"revanche_do_rei": {"tipo": "bonus", "regra": "revanche", "fase": "usina", "chefe": "rei_do_transito", "pos": Vector2(25.0, -8.5),
-		"nome": "Revanche: Rei do Trânsito", "duracao": 150.0, "meta": 1,
+		"nome": "Revanche: Rei do Trânsito", "duracao": 180.0, "meta": 1,
 		"descricao": "Ele voltou, e mais bravo. A arena fecha na hora: derrube o Rei do Trânsito antes do tempo acabar."},
 	"marco_zero": {"tipo": "fase", "fase": "marco_zero", "pos": Vector2(33.0, -0.5)},
 }

@@ -6,10 +6,11 @@
 script = ExtResource("1")
 id = &"inchado"
 modelo = "inchado"
+ataque_extra = "salto_esmagador"
 nome = "O Inchado"
 titulo = "Minichefe"
 eh_mini = true
-vida = 900.0
+vida = 2300.0
 velocidade = 2.2
 dano_contato = 10.0
 dano_ataques = 18.0

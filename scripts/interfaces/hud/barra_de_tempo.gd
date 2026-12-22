@@ -4,8 +4,9 @@ extends Control
 ## - ANOITECENDO: enche de 0 a 100% em verde ácido (progresso_do_tempo), com o tempo da fase
 ##   em MM:SS, a hora do dia (FIM DE TARDE → ANOITECENDO → NOITE) e as marcas do mini-chefe
 ##   (na fração da fase) e do chefe final (no fim);
-## - CHEFE: barra cheia piscando, "MADRUGADA — CHEFE!";
-## - SUFOCO: vira vermelha e enche até o amanhecer, mostrando quanto falta.
+## - CHEFE: some (só a barra de vida do chefe importa);
+## - SUFOCO: volta caindo com um baque, contando de 3:00 para trás. A cor vai de vermelho a dourado
+##   junto com o céu, e cada baú é uma tampinha na barra.
 
 const ALTURA_BARRA := 15.0
 const INCLINACAO := 9.0
@@ -17,8 +18,12 @@ var _fase: GerenciadorDeFases
 var _valor := 0.0
 var _cor := Constantes.COR_VERDE_ACIDO
 var _marca_minichefe := -1.0
-var _piscar := false
-var _relogio := 0.0
+const COR_DO_SUFOCO := [Color(0.92, 0.12, 0.1), Color(1.0, 0.5, 0.1), Color(1.0, 0.82, 0.25)]
+
+## A barra está escondida por causa do chefe.
+var escondida := false
+var _tampinhas := false
+var _casa := Vector2.INF
 var _espera := 0.0
 
 
@@ -49,9 +54,6 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_relogio += delta
-	if _piscar:
-		_barra.queue_redraw()
 	_espera -= delta
 	if _espera > 0.0:
 		return
@@ -80,19 +82,20 @@ static func nome_da_hora(progresso: float, fracao_minichefe: float) -> String:
 func _atualizar(g: GerenciadorDeFases) -> void:
 	_tempo.text = mm_ss(g.tempo_da_fase())
 	_marca_minichefe = g.fase.fracao_minichefe
-	_piscar = false
+	_tampinhas = false
+	if g.etapa == GerenciadorDeFases.Etapa.CHEFE:
+		escondida = true
+		visible = false
+		return
+	if escondida:
+		escondida = false
+		_cair()
 	match g.etapa:
 		GerenciadorDeFases.Etapa.ANOITECENDO:
 			_valor = g.progresso_do_tempo()
 			_cor = Constantes.COR_VERDE_ACIDO
 			_etapa.text = nome_da_hora(_valor, g.fase.fracao_minichefe)
 			_etapa.add_theme_color_override("font_color", Constantes.COR_VERDE_ACIDO)
-		GerenciadorDeFases.Etapa.CHEFE:
-			_valor = 1.0
-			_cor = Constantes.COR_VERDE_ACIDO
-			_piscar = true
-			_etapa.text = "MADRUGADA — CHEFE!"
-			_etapa.add_theme_color_override("font_color", Constantes.COR_VERMELHO)
 		GerenciadorDeFases.Etapa.BONUS:
 			_valor = g.progresso_do_tempo()
 			_cor = Constantes.COR_CIANO
@@ -103,12 +106,35 @@ func _atualizar(g: GerenciadorDeFases) -> void:
 			_etapa.add_theme_color_override("font_color", Constantes.COR_CIANO)
 		GerenciadorDeFases.Etapa.SUFOCO:
 			_valor = clampf(g.tempo_sufoco / GerenciadorDeFases.DURACAO_SUFOCO, 0.0, 1.0)
-			_cor = Constantes.COR_VERMELHO
+			_cor = cor_do_sufoco(_valor)
 			_marca_minichefe = -1.0
-			_tempo.text = mm_ss(GerenciadorDeFases.DURACAO_SUFOCO - g.tempo_sufoco)
-			_etapa.text = "SUFOCO — ATÉ AMANHECER"
-			_etapa.add_theme_color_override("font_color", Constantes.COR_VERMELHO)
+			_tampinhas = true
+			var falta := int(ceilf(GerenciadorDeFases.DURACAO_SUFOCO - g.tempo_sufoco))
+			_tempo.text = "%d:%02d" % [falta / 60, falta % 60]
+			_etapa.text = "SUFOCO"
+			_etapa.add_theme_color_override("font_color", _cor)
 	_barra.queue_redraw()
+
+
+## Vermelho → laranja → dourado conforme o sufoco passa (0 a 1).
+static func cor_do_sufoco(progresso: float) -> Color:
+	var p := clampf(progresso, 0.0, 1.0) * 2.0
+	return (COR_DO_SUFOCO[0] as Color).lerp(COR_DO_SUFOCO[1], p) if p < 1.0 else (COR_DO_SUFOCO[1] as Color).lerp(COR_DO_SUFOCO[2], p - 1.0)
+
+
+## O relógio volta caindo do alto e bate no lugar.
+func _cair() -> void:
+	visible = true
+	if _casa == Vector2.INF:
+		_casa = position
+	position = _casa + Vector2(0, -_casa.y - 90.0)
+	var t := create_tween()
+	t.tween_property(self, "position", _casa, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_callback(func() -> void:
+		Audio.tocar("impacto_grave", -2.0, 0.0, 0.8)
+		Eventos.tremer_camera.emit(0.25))
+	t.tween_property(self, "position", _casa + Vector2(0, -12), 0.08)
+	t.tween_property(self, "position", _casa, 0.09)
 
 
 func _forma(x0: float, x1: float, y0: float, y1: float) -> PackedVector2Array:
@@ -126,8 +152,6 @@ func _desenhar_barra() -> void:
 	_barra.draw_colored_polygon(_forma(-3, largura + 3, y0 - 3, y1 + 3), Constantes.COR_PRETO)
 	_barra.draw_colored_polygon(_forma(0, largura, y0, y1), Color(0.16, 0.16, 0.15))
 	var cor := _cor
-	if _piscar and fmod(_relogio, 0.6) < 0.3:
-		cor = Constantes.COR_VERMELHO
 	if _valor > 0.0:
 		_barra.draw_colored_polygon(_forma(0, largura * _valor, y0, y1), cor)
 		# Faixa clara de cima (brilho de tinta de xerox).
@@ -139,7 +163,29 @@ func _desenhar_barra() -> void:
 	# Marca do mini-chefe e do chefe final.
 	if _marca_minichefe > 0.0:
 		_marca(largura * _marca_minichefe, y0, y1, Constantes.COR_PAPEL)
-	_marca(largura, y0, y1, Constantes.COR_VERMELHO)
+	if not _tampinhas:
+		_marca(largura, y0, y1, Constantes.COR_VERMELHO)
+		return
+	for i in range(1, 7):
+		var fracao := i * GerenciadorDeFases.INTERVALO_BAU_SUFOCO / GerenciadorDeFases.DURACAO_SUFOCO
+		_tampinha(Vector2(largura * fracao + INCLINACAO * 0.5, (y0 + y1) * 0.5), 6.0 + i * 0.6, _valor >= fracao - 0.001, i)
+
+
+## Tampinha de garrafa: apagada até o baú cair; as dos baús raros e épicos têm a cor da raridade.
+func _tampinha(centro: Vector2, raio: float, aberta: bool, numero: int) -> void:
+	var garantida := int(SistemaDeMelhorias.BAUS_DO_SUFOCO[numero - 1]["garantida"])
+	var cor: Color = Constantes.COR_PAPEL if garantida == 1 else Constantes.CORES_RARIDADE[garantida]
+	if not aberta:
+		cor = cor.darkened(0.45)
+	var borda := PackedVector2Array()
+	for i in 24:
+		var a := TAU * i / 24.0
+		borda.append(centro + Vector2(cos(a), sin(a)) * (raio + (1.6 if i % 2 == 0 else 0.0)))
+	_barra.draw_circle(centro, raio + 3.0, Constantes.COR_PRETO)
+	_barra.draw_colored_polygon(borda, cor)
+	_barra.draw_circle(centro, raio * 0.6, cor.darkened(0.25))
+	if aberta:
+		_barra.draw_circle(centro, raio * 0.28, Color.WHITE)
 
 
 func _marca(x: float, y0: float, y1: float, cor: Color) -> void:

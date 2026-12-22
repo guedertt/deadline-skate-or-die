@@ -6,11 +6,12 @@
 script = ExtResource("1")
 id = &"mola_no_shape"
 nome = "Mola no Shape"
-descricao = "Ollies mais altos = mais tempo para manobras difíceis."
+descricao = "Ollie mais alto e com direção no ar: sobra tempo para manobra difícil."
 categoria = 0
 raridade = 2
 nivel_maximo = 4
-efeitos = {"impulso_pulo": 0.08}
+efeitos = {"impulso_pulo": 0.1, "controle_aereo": 0.25}
 habilidade = ""
 icone = "⇡"
-peso = 0.8
+peso = 0.9
+marcos = Array[Dictionary]([{"nivel": 3, "chave": "queda_pesada", "nome": "Queda pesada", "texto": "Pousar depois de 0,5 s no ar joga os zumbis para cima."}, {"nivel": 4, "chave": "planar", "nome": "Planar", "texto": "Na descida do ollie você plana por um instante."}])

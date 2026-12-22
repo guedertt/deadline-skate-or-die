@@ -378,7 +378,7 @@ func _jogar_novamente() -> void:
 	if not botoes_liberados():
 		return
 	get_tree().paused = false
-	Cenas.iniciar_nova_corrida(Corrida.personagem_id)
+	Cenas.iniciar_nova_corrida(Corrida.personagem_id, Corrida.dificuldade_id)
 
 
 func _voltar_ao_menu() -> void:

@@ -20,6 +20,8 @@ extends Resource
 @export var ataques: PackedStringArray = PackedStringArray()
 ## Ataques adicionais liberados abaixo de 50% de vida (fase 2, enfurecido).
 @export var ataques_fase2: PackedStringArray = PackedStringArray()
+## Golpe a mais, só na dificuldade Deadline.
+@export var ataque_extra: String = ""
 @export var intervalo_entre_ataques: float = 2.2
 ## Tipo de zumbi invocado pelo ataque "invocar".
 @export var invocacao: StringName = &"comum"

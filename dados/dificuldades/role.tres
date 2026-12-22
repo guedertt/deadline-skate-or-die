@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosDaDificuldade" format=3]
+
+[ext_resource type="Script" path="res://scripts/fases/dados_da_dificuldade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"role"
+indice = 0
+nome = "Rolê"
+frase = "Só dar um rolê. Dá tempo de errar."
+cor = Color(0.45, 0.85, 1.0, 1.0)
+mult_quantidade = 0.65
+mult_intervalo = 1.35
+mult_vida = 0.9
+mult_dano = 0.7
+mult_latinhas = 0.8

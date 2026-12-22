@@ -98,7 +98,8 @@ func _criar(dados: DadosDoChefe, posicao: Vector3) -> Chefe:
 	var chefe := (load(Constantes.CENA_CHEFE) as PackedScene).instantiate() as Chefe
 	chefe.name = "Chefe_%s" % dados.id
 	var mult := Corrida.multiplicador_do_ciclo()
-	chefe.configurar(dados, jogador, fase.mult_vida * mult, fase.mult_dano * sqrt(mult))
+	var d := Corrida.dificuldade()
+	chefe.configurar(dados, jogador, fase.mult_vida * mult * d.mult_vida, fase.mult_dano * sqrt(mult) * d.mult_dano)
 	add_child(chefe)
 	chefe.global_position = posicao + Vector3(0, 0.3, 0)
 	chefe.derrotado.connect(_ao_derrotar)

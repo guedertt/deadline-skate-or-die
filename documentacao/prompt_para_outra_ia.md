@@ -109,14 +109,15 @@ com o Bode. Depois da primeira morte ou vitória, o JOGAR passa a abrir a seleç
 3. **Seleção de skatista**: a câmera sai pela porta e mostra os 5 skatistas lado a lado na calçada,
    sob o poste. O escolhido dá um passo à frente e manda uma manobra. Os bloqueados aparecem como
    **silhueta de xerox** com carimbo. A ficha de zine mostra estilo, passiva, movimento e poder
-   exclusivos, atributos e como liberar.
+   exclusivos, atributos e como liberar. Três pichações ao lado de DROPAR escolhem a dificuldade.
 4. **Mapa da cidade**: uma maquete 3D numa mesa, com caminhos pintados de spray entre as paradas.
    O skatista anda **em cima do skate** de uma parada à outra.
 5. **Fase**: começa no **fim de tarde** e escurece com o relógio (6 a 10 min, conforme a fase). Os
    zumbis aumentam; XP sobe o nível, que pausa o jogo e oferece 3 cartas de melhoria. A 55% do relógio
    é **noite** e chega um **minichefe**. No fim é **madrugada** e chega o **chefe**, com uma cutscene
    curta de apresentação e uma **arena de sucata** que sobe do chão e fecha a luta. Derrubou o chefe?
-   Aguente o **Sufoco** (5 min de hordas sem trégua) até o amanhecer, por latinhas e baús.
+   Aguente o **Sufoco** (3 min de hordas sem trégua) até o amanhecer, com um
+   baú melhor a cada 30 s; dá para sair antes pelo portão, com tudo, ou cair e perder metade das latinhas.
 6. **Fim de fase**: estrelas por metas de pontos e volta ao mapa. **Morte**: câmera lenta até o rosto
    do skatista (olhos em X), som abafado e a tela **"SE FERROU!"** com as estatísticas da partida.
 7. Depois da última parada, a corrida recomeça num **ciclo** mais difícil (Novo Jogo+).
@@ -274,7 +275,7 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
 | 6 | **Marco Zero** (a cidade destruída) | 200 × 200 m | 10 min | a **cratera** no meio é um bowl de 6 m (arena do Pro Morto), prédio tombado que vira rampa de 14 m, viaduto quebrado com vão, torre deitada (50 m de grind), acampamento de sobreviventes, fogo e carros amassados |
 
 - Metas de estrelas (pontos na fase): de 15.000 / 40.000 / 80.000 na Fase 1 até 50.000 / 133.000 /
-  265.500 na Fase 6. A dificuldade cresce com o relógio e com o nível do jogador.
+  265.500 na Fase 6. Três dificuldades: **Rolê**, **Quebrada** (padrão) e **Deadline**. Zumbis em ondas: aperta, pico, respiro. A dificuldade cresce com o relógio e com o nível do jogador.
 - **Pontos do mundo**, diferentes em cada fase: lançadores (colchão, bueiro, carro capotado, forno),
   destrutíveis (hidrante, barril, vitrine, poste que tomba), **gaps** com nome e bônus, **fios** altos
   para grind (elétricos no Metrô e na Usina), **máquina de refri** (paga latinhas e cura, ou chute e
@@ -302,12 +303,13 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
 ## 14. Progressão
 
 **Na corrida (roguelite)**
-- XP para o próximo nível: (6 + 4·n) × 1,11ⁿ. Subir de nível pausa e oferece 3 cartas (4 com baú),
+- XP para o próximo nível: (6 + 4·n) × 1,07ⁿ. Cada nível dá +4% de dano e solta uma explosão que limpa os zumbis comuns. Toda
+  melhoria tem um **marco** no nível 3 e outro no máximo, com efeito novo. Subir de nível pausa e oferece 3 cartas (4 com baú),
   com raridade (comum, rara, épica) e fichas de efeito curtas.
 - **31 melhorias** em 5 categorias, todas com efeito real e uma **peça visual** no personagem ou no
   skate que cresce com o nível (capacete rachado, asinhas, serra circular no nariz do shape, fogo na
   rabeta, rodas elétricas...):
-  - Movimento: Rolamentos Turbinados, Remada Forte, Trucks Soltos, Mola no Shape, Freio de Mão, Asa-Delta,
+  - Movimento: Rolamentos Turbinados, Remada Forte, Trucks Soltos, Mola no Shape,
     Rastro de Borracha, Roda Reserva, Freada Brusca.
   - Combate: Lixa Afiada, Impacto Amplo, Pancada Brutal, Estilo Lendário, Olho de Lince, Corrente de
     Combos, Fôlego de Combo, Pés Ligeiros.

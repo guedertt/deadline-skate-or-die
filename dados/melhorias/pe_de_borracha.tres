@@ -6,11 +6,12 @@
 script = ExtResource("1")
 id = &"pe_de_borracha"
 nome = "Pé de Borracha"
-descricao = "Aterrisse manobras incompletas sem cair e equilibre melhor em grinds e manuais."
+descricao = "Sola que gruda: segura uma queda e equilibra melhor."
 categoria = 2
 raridade = 1
 nivel_maximo = 4
 efeitos = {"estabilidade": 0.06, "equilibrio": 0.15}
-habilidade = ""
+habilidade = "pe_de_borracha"
 icone = "⚓"
 peso = 0.9
+marcos = Array[Dictionary]([{"nivel": 3, "chave": "sola_grudada", "nome": "Sola grudada", "texto": "Manual e grind batem 50% mais forte."}, {"nivel": 4, "chave": "quique", "nome": "Quique", "texto": "A queda evitada volta em 10 s e solta uma onda."}])

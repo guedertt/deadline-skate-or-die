@@ -91,6 +91,19 @@ static func melhoria_permanente(id: StringName) -> DadosDaMelhoriaPermanente:
 	return _indice_por_id(Constantes.PASTA_MELHORIAS_PERMANENTES).get(StringName(id))
 
 
+## As três dificuldades, da mais fácil para a mais difícil.
+static func dificuldades() -> Array:
+	var lista := _carregar_pasta(Constantes.PASTA_DIFICULDADES).duplicate()
+	lista.sort_custom(func(a, b): return a.indice < b.indice)
+	return lista
+
+
+## Id desconhecido (salvamento antigo) = Quebrada.
+static func dificuldade(id: String) -> DadosDaDificuldade:
+	var todas := _indice_por_id(Constantes.PASTA_DIFICULDADES)
+	return todas.get(StringName(id), todas.get(StringName(Constantes.DIFICULDADE_PADRAO)))
+
+
 # --- Skate ------------------------------------------------------------------------
 static func componentes() -> Array:
 	return _carregar_pasta(Constantes.PASTA_COMPONENTES)

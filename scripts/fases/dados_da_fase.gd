@@ -34,6 +34,9 @@ extends Resource
 @export var composicao: Dictionary = {}
 ## Tempo (s) a partir do qual cada tipo pode surgir nesta fase: {id: segundos}.
 @export var tempo_liberacao: Dictionary = {}
+## Tipos da primeira onda {id: peso}, sem elites: gente que dava trabalho antes e agora cai fácil.
+## Vazio (Pista Velha) = o sorteio normal.
+@export var primeira_onda: Dictionary = {}
 @export var mult_vida: float = 1.0
 @export var mult_dano: float = 1.0
 @export var taxa_spawn_base: float = 1.0

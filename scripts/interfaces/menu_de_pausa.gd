@@ -147,6 +147,7 @@ func _preencher_relatorio() -> void:
 	var linhas := [
 		["SKATISTA", dados.nome if dados else Corrida.personagem_id],
 		["PARADA", Corrida.nome_da_fase_atual()],
+		["DIFICULDADE", Corrida.dificuldade().nome],
 		["CICLO", str(Corrida.ciclo + 1)],
 		["NÍVEL", str(Corrida.nivel)],
 		["ABATES", str(Corrida.abates)],
@@ -315,7 +316,7 @@ func _reiniciar() -> void:
 	var personagem := Corrida.personagem_id
 	Corrida.encerrar("abandono")
 	Salvamento.salvar()
-	Cenas.iniciar_nova_corrida(personagem)
+	Cenas.iniciar_nova_corrida(personagem, Corrida.dificuldade_id)
 
 
 func _ir_ao_menu() -> void:

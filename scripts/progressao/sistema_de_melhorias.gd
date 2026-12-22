@@ -13,6 +13,17 @@ signal escolha_concluida
 const PESO_RARIDADE := {1: 1.0, 2: 0.45, 3: 0.18}
 const PESO_RARIDADE_BAU := {1: 0.35, 2: 0.8, 3: 0.6}
 
+## Baús do Sufoco (origem "sufoco_1" a "sufoco_6"), cada um melhor: cartas na mesa, menor raridade
+## garantida em pelo menos uma delas e quantas escolhas ele dá. O 6 é o do amanhecer.
+const BAUS_DO_SUFOCO := [
+	{"cartas": 3, "garantida": 1, "escolhas": 1},
+	{"cartas": 4, "garantida": 1, "escolhas": 1},
+	{"cartas": 4, "garantida": 2, "escolhas": 1},
+	{"cartas": 4, "garantida": 2, "escolhas": 2},
+	{"cartas": 4, "garantida": 3, "escolhas": 1},
+	{"cartas": 4, "garantida": 3, "escolhas": 1},
+]
+
 var jogador: Jogador
 var pendentes: Array[String] = []
 var opcoes_atuais: Array = []
@@ -33,7 +44,9 @@ func configurar(novo_jogador: Jogador) -> void:
 
 ## Gera opções (DadosDaMelhoria) disponíveis.
 func gerar_opcoes(quantidade: int, origem: String = "nivel") -> Array:
-	var pesos_raridade := PESO_RARIDADE_BAU if origem == "bau" else PESO_RARIDADE
+	var numero := numero_do_bau(origem)
+	var garantida := int(BAUS_DO_SUFOCO[numero - 1]["garantida"]) if numero > 0 else 1
+	var pesos_raridade := PESO_RARIDADE_BAU if origem == "bau" or numero >= 3 else PESO_RARIDADE
 	var candidatas := {}
 	for m in BancoDeDados.melhorias():
 		var melhoria := m as DadosDaMelhoria
@@ -58,6 +71,17 @@ func gerar_opcoes(quantidade: int, origem: String = "nivel") -> Array:
 				peso *= 0.35
 		candidatas[melhoria] = peso
 	var opcoes: Array = []
+	# Baú com raridade garantida: a primeira carta sai só das que servem (ou das melhores que sobraram).
+	while garantida > 1 and opcoes.is_empty():
+		var boas := {}
+		for m: DadosDaMelhoria in candidatas:
+			if m.raridade >= garantida:
+				boas[m] = candidatas[m]
+		if boas.is_empty():
+			garantida -= 1
+			continue
+		opcoes.append(FuncoesAuxiliares.escolher_ponderado(boas, _rng))
+		candidatas.erase(opcoes[0])
 	while opcoes.size() < quantidade and not candidatas.is_empty():
 		var escolhida = FuncoesAuxiliares.escolher_ponderado(candidatas, _rng)
 		opcoes.append(escolhida)
@@ -92,10 +116,22 @@ func _alternativas() -> Array:
 	return [cura, latinhas]
 
 
-## Agenda uma escolha de melhoria (nível ou baú). Abre a tela se nenhuma estiver aberta.
-func solicitar_escolha(origem: String) -> void:
-	pendentes.append(origem)
-	if not aberta:
+## 1 a 6 para um baú do Sufoco; 0 para as outras origens.
+static func numero_do_bau(origem: String) -> int:
+	return clampi(origem.trim_prefix("sufoco_").to_int(), 0, BAUS_DO_SUFOCO.size()) if origem.begins_with("sufoco_") else 0
+
+
+## Agenda uma escolha de melhoria (nível ou baú). Abre a tela se nenhuma estiver aberta, depois
+## de `atraso` segundos de jogo.
+func solicitar_escolha(origem: String, atraso := 0.0) -> void:
+	var numero := numero_do_bau(origem)
+	for i in (int(BAUS_DO_SUFOCO[numero - 1]["escolhas"]) if numero > 0 else 1):
+		pendentes.append(origem)
+	if aberta:
+		return
+	if atraso > 0.0:
+		get_tree().create_timer(atraso, false).timeout.connect(_abrir_proxima)
+	else:
 		_abrir_proxima.call_deferred()
 
 
@@ -106,10 +142,21 @@ func _abrir_proxima() -> void:
 		pendentes.clear()
 		return
 	origem_atual = pendentes.pop_front()
-	var quantidade := BancoDeDados.balanceamento().opcoes_de_melhoria + (1 if origem_atual == "bau" else 0)
+	var quantidade := quantidade_de_cartas(origem_atual)
 	opcoes_atuais = gerar_opcoes(quantidade, origem_atual)
 	aberta = true
 	escolha_solicitada.emit(opcoes_atuais, origem_atual)
+
+
+func quantidade_de_cartas(origem: String) -> int:
+	var numero := numero_do_bau(origem)
+	if numero > 0:
+		return int(BAUS_DO_SUFOCO[numero - 1]["cartas"])
+	var quantidade := BancoDeDados.balanceamento().opcoes_de_melhoria + (1 if origem == "bau" else 0)
+	if origem == "nivel" and jogador and jogador.marcos.tem("quarta_folha"):
+		jogador.marcos.usou("quarta_folha")
+		quantidade += 1
+	return quantidade
 
 
 func rerrolagens_disponiveis() -> int:

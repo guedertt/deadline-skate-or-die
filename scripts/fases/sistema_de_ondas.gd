@@ -1,9 +1,11 @@
 class_name SistemaDeOndas
 extends Node
-## Surgimento procedural dos zumbis, em dois grupos com lotação própria:
+## Surgimento procedural dos zumbis, em ondas e em dois grupos com lotação própria:
 ## - PERSEGUIDORES: fluxo contínuo (taxa da dificuldade) num anel ao redor do jogador, de
 ##   preferência fora da visão da câmera e em grupinhos de 1 a 3; mais hordas periódicas que
 ##   chegam de uma direção só.
+## - RITMO: aperta (o surgimento sobe) → pico (horda) → respiro (só vagantes). Cada volta é mais
+##   forte que a anterior. Com o chefe em campo e no Sufoco o ritmo é outro (ver _atualizar_ritmo).
 ## - VAGANTES: espalhados pelo bairro inteiro (longe do jogador e uns dos outros), zanzando
 ##   até perceberem o jogador. Quem explora encontra zumbis em todo canto, sem um "bolo".
 ## A lotação total cresce com o tempo até o teto da fase (menor nas primeiras fases). Quando
@@ -12,7 +14,19 @@ extends Node
 const RAIO_MIN := 24.0
 const RAIO_MAX := 40.0
 const DISTANCIA_SEGURA := 16.0
-const INTERVALO_HORDA := 55.0
+enum Ritmo { APERTA, PICO, RESPIRO, CHEFE, SUFOCO }
+
+## Duração de cada parte da onda (mínimo, máximo), em segundos.
+const DURACAO_APERTA := Vector2(35.0, 45.0)
+const DURACAO_PICO := 14.0
+const DURACAO_RESPIRO := Vector2(12.0, 15.0)
+## Surgimento no começo e no fim do aperto, e durante o pico (que já traz a horda).
+const FATOR_APERTA := Vector2(0.75, 1.5)
+const FATOR_PICO := 0.8
+## Quanto cada volta fica mais forte que a anterior.
+const CRESCIMENTO_POR_CICLO := 0.12
+const INTERVALO_HORDA_CHEFE := 40.0
+const INTERVALO_HORDA_SUFOCO := 20.0
 ## Segundos iniciais sem surgimentos: tempo para o jogador se situar na pista.
 const CARENCIA_INICIAL := 4.0
 ## Teto de zumbis vivos (qualidade média) antes do multiplicador da fase (max_inimigos_mult:
@@ -34,7 +48,14 @@ var ativo := true
 var tempo := 0.0
 
 var _acumulador := 0.0
-var _proxima_horda := INTERVALO_HORDA
+var _proxima_horda := 0.0
+var ritmo := Ritmo.APERTA
+var tempo_no_ritmo := 0.0
+var duracao_do_ritmo := 40.0
+## Voltas completas (aperta → pico → respiro) desde o começo da fase.
+var ciclo_de_onda := 0
+## Perseguidores que surgiram em cada volta (testes e régua).
+var surgidos_por_ciclo: Array[int] = [0]
 var _espera_vagantes := 0.0
 var _populou := false
 var _rng := RandomNumberGenerator.new()
@@ -72,15 +93,18 @@ func _physics_process(delta: float) -> void:
 		_populou = true
 		for i in int(alvo_vagantes * 0.5):
 			gerar_vagante()
+	_atualizar_ritmo(delta)
 	# Perseguidores: fluxo contínuo, em grupinhos.
-	_acumulador += dificuldade.taxa_de_surgimento() * delta
+	_acumulador += dificuldade.taxa_de_surgimento() * fator_do_ritmo() * delta
 	var tentativas := 0
 	while _acumulador >= 1.0 and tentativas < 3:
 		_acumulador -= 1.0
 		tentativas += 1
 		if contagem.x >= lotacao - alvo_vagantes:
 			break
-		contagem.x += _gerar_grupinho(mini(1 + _rng.randi() % 3, lotacao - alvo_vagantes - contagem.x))
+		var novos := _gerar_grupinho(mini(1 + _rng.randi() % 3, lotacao - alvo_vagantes - contagem.x))
+		contagem.x += novos
+		surgidos_por_ciclo[ciclo_de_onda] += novos
 	_acumulador = min(_acumulador, 3.0)
 	# Vagantes: repõe aos poucos.
 	_espera_vagantes -= delta
@@ -88,10 +112,70 @@ func _physics_process(delta: float) -> void:
 		_espera_vagantes = INTERVALO_VAGANTES
 		if contagem.y < alvo_vagantes:
 			gerar_vagante()
-	_proxima_horda -= delta
-	if _proxima_horda <= 0.0:
-		_proxima_horda = INTERVALO_HORDA * _rng.randf_range(0.85, 1.15) * (0.5 if dificuldade.sufoco else 1.0)
-		gerar_horda()
+
+
+# --- Ritmo -----------------------------------------------------------------------------------------
+## Quanto do surgimento de perseguidores vale agora.
+func fator_do_ritmo() -> float:
+	var volta := 1.0 + CRESCIMENTO_POR_CICLO * ciclo_de_onda
+	match ritmo:
+		Ritmo.APERTA:
+			return lerpf(FATOR_APERTA.x, FATOR_APERTA.y, clampf(tempo_no_ritmo / duracao_do_ritmo, 0.0, 1.0)) * volta
+		Ritmo.PICO:
+			return FATOR_PICO * volta
+		Ritmo.RESPIRO:
+			return 0.0
+	return 1.0
+
+
+## Aperta → pico → respiro, em voltas. Chefe: fluxo baixo e meia horda de tempos em tempos.
+## Sufoco: uma horda atrás da outra, sem respiro.
+func _atualizar_ritmo(delta: float) -> void:
+	tempo_no_ritmo += delta
+	if dificuldade.sufoco or dificuldade.chefe_em_combate:
+		var novo := Ritmo.SUFOCO if dificuldade.sufoco else Ritmo.CHEFE
+		var intervalo := INTERVALO_HORDA_SUFOCO if dificuldade.sufoco else INTERVALO_HORDA_CHEFE
+		if ritmo != novo:
+			_mudar_ritmo(novo, INF)
+			_proxima_horda = intervalo
+		_proxima_horda -= delta
+		if _proxima_horda <= 0.0:
+			_proxima_horda = intervalo * _rng.randf_range(0.85, 1.15)
+			gerar_horda(1.0 if dificuldade.sufoco else 0.5)
+		return
+	if ritmo == Ritmo.SUFOCO or ritmo == Ritmo.CHEFE:
+		_mudar_ritmo(Ritmo.APERTA, _rng.randf_range(DURACAO_APERTA.x, DURACAO_APERTA.y))
+	if tempo_no_ritmo < duracao_do_ritmo:
+		return
+	match ritmo:
+		Ritmo.APERTA:
+			_mudar_ritmo(Ritmo.PICO, DURACAO_PICO)
+			gerar_horda()
+		Ritmo.PICO:
+			_mudar_ritmo(Ritmo.RESPIRO, _rng.randf_range(DURACAO_RESPIRO.x, DURACAO_RESPIRO.y))
+			_acumulador = 0.0
+			Eventos.respiro_iniciado.emit(duracao_do_ritmo)
+		Ritmo.RESPIRO:
+			ciclo_de_onda += 1
+			surgidos_por_ciclo.append(0)
+			_mudar_ritmo(Ritmo.APERTA, _rng.randf_range(DURACAO_APERTA.x, DURACAO_APERTA.y))
+
+
+func _mudar_ritmo(novo: Ritmo, duracao: float) -> void:
+	if ritmo == Ritmo.RESPIRO:
+		Eventos.respiro_terminado.emit()
+	ritmo = novo
+	tempo_no_ritmo = 0.0
+	duracao_do_ritmo = duracao
+
+
+## Da segunda fase em diante, a primeira volta só tem gente conhecida.
+func em_primeira_onda() -> bool:
+	return ciclo_de_onda == 0 and ritmo < Ritmo.CHEFE and not fase.primeira_onda.is_empty()
+
+
+func _chance_de_elite() -> float:
+	return 0.0 if em_primeira_onda() else dificuldade.chance_elite()
 
 
 ## Lotação de agora: teto da fase (escala com a qualidade e o ciclo) × crescimento com o tempo.
@@ -117,6 +201,8 @@ func _gerar_grupinho(quantidade: int) -> int:
 
 
 func tipos_liberados() -> Dictionary:
+	if em_primeira_onda():
+		return fase.primeira_onda
 	var pesos := {}
 	for id in fase.composicao:
 		var liberacao: float = float(fase.tempo_liberacao.get(id, 0.0))
@@ -141,13 +227,14 @@ func gerar_um(posicao: Variant = null) -> Inimigo:
 	var ponto: Variant = posicao if posicao != null else ponto_de_surgimento()
 	if ponto == null:
 		return null
-	var elite := _rng.randf() < dificuldade.chance_elite()
+	var elite := _rng.randf() < _chance_de_elite()
 	return gerenciador.gerar(dados, ponto, elite, dificuldade.mult_vida(), dificuldade.mult_dano())
 
 
 ## Horda: um grupo grande vindo de uma direção só.
-func gerar_horda() -> void:
-	var quantidade := 8 + int(tempo / 45.0) + Corrida.ciclo * 4
+func gerar_horda(tamanho := 1.0) -> void:
+	var base_da_horda := 8.0 + tempo / 45.0 + ciclo_de_onda + Corrida.ciclo * 4
+	var quantidade := maxi(int(round(base_da_horda * tamanho * Corrida.dificuldade().mult_quantidade)), 4)
 	# A horda não passa da lotação (recicla vagantes distantes se precisar).
 	quantidade = mini(quantidade, maxi(_limite_atual() + 6 - gerenciador.contar_por_estado().x, 4))
 	var angulo := _rng.randf() * TAU
@@ -168,7 +255,8 @@ func gerar_horda() -> void:
 				break
 		var id: String = FuncoesAuxiliares.escolher_ponderado(tipos_liberados(), _rng)
 		var dados := BancoDeDados.inimigo(StringName(id))
-		gerenciador.gerar(dados, ponto, _rng.randf() < dificuldade.chance_elite() * 0.5, dificuldade.mult_vida(), dificuldade.mult_dano())
+		if gerenciador.gerar(dados, ponto, _rng.randf() < _chance_de_elite() * 0.5, dificuldade.mult_vida(), dificuldade.mult_dano()):
+			surgidos_por_ciclo[ciclo_de_onda] += 1
 
 
 ## Vagante: surge num ponto espalhado do bairro e fica zanzando por ali.
@@ -182,7 +270,7 @@ func gerar_vagante() -> Inimigo:
 	var dados := BancoDeDados.inimigo(StringName(id))
 	if dados == null:
 		return null
-	var inimigo := gerenciador.gerar(dados, ponto, _rng.randf() < dificuldade.chance_elite(), dificuldade.mult_vida(), dificuldade.mult_dano())
+	var inimigo := gerenciador.gerar(dados, ponto, _rng.randf() < _chance_de_elite(), dificuldade.mult_vida(), dificuldade.mult_dano())
 	if inimigo and inimigo.ia:
 		inimigo.ia.vagar_em(ponto)
 	return inimigo

@@ -90,6 +90,7 @@ Cada manobra **concluída** solta uma onda de impacto (`scripts/combate/sistema_
 
 ```text
 dano = base_da_classe × multiplicador_da_manobra × multiplicador_do_combo
+       × (1 + 0,04 × (nível − 1))
        × transição (1 + 0,25 × máx(0, classe_anterior + classe − 2))
        × 0,6 ^ repetições_no_combo × bônus_de_dano × bônus_especial × crítico
 ```
@@ -231,7 +232,10 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
   jogador, **de preferência fora da visão da câmera**, em **grupinhos de 1 a 3**; nunca a menos de 16 m.
 - **Vagantes (40%)**: espalhados pelo bairro inteiro, a mais de 38 m do jogador e a mais de 9 m uns dos
   outros. Metade já aparece no início; o resto é reposto aos poucos.
-- **Hordas** a cada ~55 s vindas de uma direção (a música muda), limitadas à lotação.
+- **Ritmo em voltas** (`Ritmo`): **aperta** por 35 a 45 s (o surgimento sobe de 0,75 a 1,5 vez a taxa), **pico** de 14 s
+  com uma horda vinda de uma direção (a música muda) e **respiro** de 12 a 15 s, em que só surgem vagantes (música baixa,
+  uma cura cai perto). Cada volta traz 12% mais gente. Chefe: fluxo baixo e meia horda a cada 40 s; Sufoco: horda a cada 20 s.
+- **Primeira onda** (`DadosDaFase.primeira_onda`): da segunda fase em diante, a primeira volta só tem tipos já vistos, sem elites.
 - Lotado? O **vagante mais distante** (> 58 m) é reciclado para abrir vaga perto da ação. Zumbis a mais
   de 95 m do jogador reaparecem como vagantes em outro canto do bairro.
 - 4 s de carência no início da fase; o tutorial segura as hordas até terminar.
@@ -292,9 +296,13 @@ skatepark) é o bairro do Bode; as outras cinco são lugares de verdade, cada um
   **noite** e chega o **minichefe**; no fim do relógio é **madrugada** e chega o **chefe final**. A
   dificuldade (surgimento, vida e dano dos zumbis) cresce junto com o tempo.
 - Etapas: `ANOITECENDO` → `CHEFE` → `SUFOCO`. A barra de tempo do HUD enche com o relógio (não com abates).
-- **Sufoco** (depois do chefe): 5 minutos até o amanhecer, muito difícil (hordas sem trégua). Quem
-  aguenta ganha **0,6 latinha/s** e **um baú por minuto**; cair no sufoco **não encerra a corrida** —
-  leva o prêmio do que aguentou e vai para a próxima fase com a vida cheia.
+- Com o **chefe em campo** a barra de tempo some; ela volta no Sufoco com seis tampinhas, uma por baú.
+- **Sufoco** (depois do chefe): 3 minutos até o amanhecer, 2,5 a 3,75 vezes mais zumbis. Paga **1 latinha/s** e um **baú a
+  cada 30 s, cada um melhor** (`BAUS_DO_SUFOCO`: mais cartas, mais cartas raras garantidas e, no quarto, escolha dupla).
+  Aos 10 s sobe o **portão de SAÍDA** (`PortaoDoSufoco`) na borda da arena, sempre em lugar aberto:
+  - segurar **interagir** por 1 s: sai com tudo;
+  - amanhecer: tudo, mais o bônus e o sexto baú;
+  - cair: **não encerra a corrida**, mas custa metade das latinhas do Sufoco. A próxima fase começa com a vida cheia.
 - **Estrelas** pelas metas de pontos feitos na fase (o HUD mostra quanto falta para a próxima).
 
 ### Lugares (fases 2 a 6) — `construtor_de_lugar.gd` + `scripts/fases/cenarios/`
@@ -358,7 +366,15 @@ seguranças do metrô, banhistas de boia de patinho, macacões com máscara de g
   volta para o bairro, tremor e som) e tenta de novo enquanto ele continuar fora.
 
 ### Outros
-- **Dificuldade** (`sistema_de_dificuldade.gd`): taxa de surgimento, lotação, vida e dano crescem com o relógio
+- **Três dificuldades** (`dados/dificuldades/`, `DadosDaDificuldade`), pichadas ao lado de DROPAR (`PichacoesDeDificuldade`):
+  **Rolê** (menos zumbis, ataques espaçados, 0,8× latinhas), **Quebrada** (o padrão) e **Deadline** (zumbis emendam golpes,
+  chefes com um ataque a mais, 1,5× latinhas). A escolha fica no salvamento, aparece na pausa e nos recordes; corridas antigas
+  entram na Quebrada.
+- **Vida dos zumbis**: `vida = base × (1 + (mult_vida − 1) × escala_vida)`. Comum e corredor quase não engordam (0,25); tanque
+  engorda por inteiro (1,0). Assim o skatista passa a atravessar a horda e só os pesados seguram.
+- **Régua**: `ferramentas/qa/tabela_de_forca.gd` conta golpes por zumbi e segundos por chefe com o código real e grava
+  `documentacao/tabela_de_forca.md`. Um robô (`testes/partida_simulada.gd`) joga a fase de verdade para conferir o ritmo.
+- **Dificuldade da fase** (`sistema_de_dificuldade.gd`): taxa de surgimento, lotação, vida e dano crescem com o relógio
   da fase e com o nível do jogador; chance de elite por fase. Durante o chefe, a taxa cai; no sufoco, dispara.
 - **Céu e luz** (`sistema_de_clima.gd`): o céu procedural segue o relógio — sol baixo e laranja no fim de
   tarde, azul de anoitecer, noite e madrugada quase preta. O mundo fica **escuro com bolsões de luz**
@@ -439,15 +455,23 @@ Sinais: `Eventos.tutorial_passo`, `tutorial_passo_concluido`, `tutorial_encerrad
 
 ## 9. Progressão da corrida (roguelite) — `scripts/progressao/`
 
-- **XP** vem das gemas deixadas pelos zumbis (atraídas pelo raio de coleta). XP para o próximo nível: (6 + 4·n) × 1,11ⁿ.
+- **XP** vem das gemas deixadas pelos zumbis (atraídas pelo raio de coleta). XP para o próximo nível: (6 + 4·n) × 1,07ⁿ.
+  As três primeiras melhorias chegam em até 90 s na Fase 1.
+- **Cada nível dá +4% de dano** (`dano_por_nivel`) e solta uma **explosão de 7 m** que mata comuns e corredores, empurra o
+  resto e cura 10%; chefe perde só 1% e nunca morre com ela. As cartas abrem 0,4 s depois.
+- **Marcos** (`DadosDaMelhoria.marcos`, tabela em `ferramentas/marcos_das_melhorias.json`): toda melhoria e todo poder ganha um
+  efeito novo no nível 3 e outro no máximo (nas curtas, no 2 e no 3). A carta avisa. Efeitos em `MarcosDeMelhoria`,
+  `HabilidadesEspeciais`, `Derrapada` e `SistemaDePoderes`; `MarcosDeMelhoria.usos` conta quantas vezes cada um agiu.
+- **Força visível** (`AtributosDoJogador.forca`, 0 a 1, de dano, área e níveis): aumenta e esquenta a onda, joga os zumbis mais
+  longe, engrossa o som, solta mais estilhaços e acende o shape.
 - **Subir de nível pausa o jogo** e oferece 3 melhorias em cartas (4 com baú) — teclas 1–4 ou clique.
   Cada carta tem ícone, raridade e **fichas de efeito** curtas (ícone + valor) em vez de texto longo.
   **Rerrolagem** disponível via Oficina. Níveis acumulados abrem escolhas em sequência.
-- **31 melhorias** em 5 categorias, todas com efeito real nos atributos ou habilidades:
+- **29 melhorias** em 5 categorias, todas com efeito real nos atributos ou habilidades:
 
 | Categoria | Melhorias |
 |---|---|
-| Movimento | Rolamentos Turbinados, Remada Forte, Trucks Soltos, Mola no Shape, Freio de Mão, Asa-Delta, Rastro de Borracha, Roda Reserva, Freada Brusca |
+| Movimento | Rolamentos Turbinados, Remada Forte, Trucks Soltos, Mola no Shape, Rastro de Borracha, Roda Reserva, Freada Brusca |
 | Combate | Lixa Afiada, Impacto Amplo, Pancada Brutal, Estilo Lendário, Olho de Lince, Corrente de Combos, Fôlego de Combo, Pés Ligeiros |
 | Sobrevivência | Capacete Rachado, Joelheiras Remendadas, Pé de Borracha, Energético Vencido, Escudo de Bueiro |
 | Utilidade | Ímã de Geladeira, Leitura de Rua, Olho Grande, Trevo Podre |
@@ -471,7 +495,7 @@ Cada melhoria aparece no personagem ou no skate, e a peça cresce, ganha detalhe
 
 | No corpo | No skate |
 |---|---|
-| Capacete (rachado → adesivos → faixa dourada), óculos de proteção com lentes verdes (Olho de Lince), óculos de leitura, coroa (Estilo Lendário), corrente dourada com pingente, broche de trevo, asinhas nas costas (Asa-Delta), tampa de bueiro no antebraço, munhequeiras com espinhos (Lixa Afiada), relógio no pulso (Fôlego de Combo), mãos enfaixadas, luvas de slide, ombreiras, joelheiras e cotoveleiras, polainas listradas, solado de borracha, biqueira de aço, asinhas no tênis (Pés Ligeiros), latinha de energético, pochete de latinhas, ímã de ferradura, chave de boca | Molas embaixo do shape, serra circular girando no nariz (Giro Mortal), tanque de nitro na rabeta, aros azuis e faíscas nas rodas (Rodas Elétricas), calotas laranja (Rolamentos Turbinados), brilho de fogo embaixo e chamas saindo da rabeta (Skate Flamejante) |
+| Capacete (rachado → adesivos → faixa dourada), óculos de proteção com lentes verdes (Olho de Lince), óculos de leitura, coroa (Estilo Lendário), corrente dourada com pingente, broche de trevo, asinhas nas costas (Mola no Shape), tampa de bueiro no antebraço, munhequeiras com espinhos (Lixa Afiada), relógio no pulso (Fôlego de Combo), mãos enfaixadas, luvas de slide, ombreiras, joelheiras e cotoveleiras, polainas listradas, solado de borracha, biqueira de aço, asinhas no tênis (Pés Ligeiros), latinha de energético, pochete de latinhas, ímã de ferradura, chave de boca | Molas embaixo do shape, serra circular girando no nariz (Giro Mortal), tanque de nitro na rabeta, aros azuis e faíscas nas rodas (Rodas Elétricas), calotas laranja (Rolamentos Turbinados), brilho de fogo embaixo e chamas saindo da rabeta (Skate Flamejante) |
 
 As peças do corpo ficam presas aos ossos do esqueleto (acompanham as animações). Ao escolher uma
 melhoria, a peça surge com um "pop", o corpo pisca na cor da categoria e sai uma onda de cor. Com 6+

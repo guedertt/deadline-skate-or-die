@@ -75,9 +75,15 @@ extends Resource
 @export var corrimao_pontos_por_cima: int = 400
 
 @export_group("Progressão")
+## Dano a mais por nível do jogador, à parte das cartas.
+@export var dano_por_nivel: float = 0.04
+## Explosão de subir de nível: raio e dano (× mult_dano); comum e corredor morrem direto.
+@export var raio_da_explosao_de_nivel: float = 7.0
+@export var dano_da_explosao_de_nivel: float = 25.0
+@export var cura_da_explosao_de_nivel: float = 0.1
 @export var xp_nivel_base: float = 6.0
 @export var xp_crescimento_linear: float = 4.0
-@export var xp_crescimento_exponencial: float = 1.11
+@export var xp_crescimento_exponencial: float = 1.07
 @export var opcoes_de_melhoria: int = 3
 
 @export_group("Pontuação")

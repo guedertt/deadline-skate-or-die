@@ -78,7 +78,7 @@ func ativar(novos_dados: DadosDoInimigo, posicao: Vector3, eh_elite: bool, mult_
 		_forma.position = Vector3(0, capsula.height * 0.5, 0)
 		_configurar_elite()
 	var fator_elite := 3.5 if elite else 1.0
-	vida_maxima = dados.vida * mult_vida * fator_elite
+	vida_maxima = dados.vida_com(mult_vida) * fator_elite
 	vida = vida_maxima
 	dano = dados.dano * mult_dano * (1.5 if elite else 1.0)
 	velocidade = dados.velocidade * randf_range(0.88, 1.12) * (1.1 if elite else 1.0)
@@ -304,11 +304,20 @@ func _morrer(info: Dictionary) -> void:
 	if classe >= 3 and String(info.get("tipo", "")) in ["manobra", "especial"]:
 		var para_fora := FuncoesAuxiliares.achatar(global_position - (info.get("origem", global_position) as Vector3)).normalized()
 		velocity = para_fora * (5.0 + classe * 1.5) + Vector3(0, 3.0 + classe * 0.8, 0)
+	# Quanto mais forte a corrida, mais longe voa quem morre.
+	var forca: float = info.get("forca", 0.0)
+	if forca > 0.0:
+		if velocity.length() < 4.0:
+			var de: Vector3 = info.get("origem", global_position)
+			velocity = FuncoesAuxiliares.achatar(global_position - de).normalized() * 5.0 + Vector3(0, 2.5, 0)
+		velocity *= 1.0 + 0.9 * forca
 	EfeitosVisuais.sangue(global_position + Vector3(0, 0.8, 0), 1.6, _cor_sangue())
 	Audio.tocar_em("zumbi_morte", global_position, -6.0, 0.2)
 	if dados.comportamento == DadosDoInimigo.Comportamento.EXPLOSIVO:
 		# Explode ao morrer: machuca o jogador E os outros zumbis por perto (reação em cadeia).
 		_explodir_ao_morrer.call_deferred()
+	if _queimadura_tempo > 0.0 and gerenciador and is_instance_valid(gerenciador.jogador):
+		gerenciador.jogador.marcos.ao_morrer_queimando(global_position, _queimadura_dps)
 	morreu.emit(self)
 	Eventos.inimigo_morto.emit(global_position, dados, elite)
 

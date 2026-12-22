@@ -14,3 +14,4 @@ efeitos = {}
 habilidade = "escudo"
 icone = "⛨"
 peso = 0.7
+marcos = Array[Dictionary]([{"nivel": 3, "chave": "estilhacos", "nome": "Estilhaços", "texto": "O escudo quebra jogando estilhaços em 6 zumbis."}, {"nivel": 4, "chave": "tampa_arremessada", "nome": "Tampa arremessada", "texto": "Ao voltar, a tampa voa em 3 zumbis."}])

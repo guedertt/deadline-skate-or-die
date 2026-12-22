@@ -15,3 +15,4 @@ habilidade = "berro_do_bode"
 icone = "suit_clubs"
 peso = 1.0
 personagem = &"bode"
+marcos = Array[Dictionary]([{"nivel": 3, "chave": "berro_que_joga", "nome": "Berro que joga", "texto": "O berro joga os zumbis para cima."}, {"nivel": 5, "chave": "bis", "nome": "Bis", "texto": "O berro sai duas vezes."}])

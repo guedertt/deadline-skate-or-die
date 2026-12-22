@@ -249,7 +249,7 @@ func _no_ar(delta: float) -> void:
 		return
 	var entrada := j.entrada_no_mundo() if j.pode_agir() else Vector3.ZERO
 	var v := j.velocity
-	v.y -= GRAVIDADE_AR * j.manobras.mult_gravidade() * delta
+	v.y -= GRAVIDADE_AR * j.manobras.mult_gravidade() * j.marcos.mult_gravidade() * delta
 	# Voando para o próximo trilho da linha, a correção já está no pulo.
 	if entrada.length() > 0.1 and jogador.corrimao.alvo == null:
 		var taxa := CONTROLE_AEREO * j.atributos.controle_aereo
@@ -486,8 +486,8 @@ func cair(motivo: String, fator := 1.0) -> void:
 		return
 	jogador.derrapada.cancelar()
 	jogador.corrimao.ao_cair()
-	# Teimosia do Bode: de tempos em tempos ele se segura e o combo continua.
-	if jogador.passiva and jogador.passiva.segurar_queda():
+	# Teimosia do Bode e Pé de Borracha: de tempos em tempos ele se segura e o combo continua.
+	if (jogador.passiva and jogador.passiva.segurar_queda()) or jogador.marcos.segurar_queda():
 		if estado == EstadoSkate.GRIND:
 			sair_do_grind(false)
 		elif estado == EstadoSkate.MANUAL:

@@ -17,6 +17,24 @@ func _initialize() -> void:
 	pasta = OS.get_environment("PASTA_FOTOS")
 	var roteiro := OS.get_environment("ROTEIRO")
 	match roteiro:
+		"forca":
+			# A mesma manobra com a corrida no começo e com a montagem pronta; depois a explosão de nível.
+			passos = [["tutorial_visto"], ["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["sem_xp"]]
+			for quando in ["fraco", "forte"]:
+				if quando == "forte":
+					passos.append(["corrida_forte"])
+				passos.append_array([["zumbis_anel", 10], ["esperar", 0.5], ["manobra_direta", "heelflip"], ["esperar", 0.1], ["foto", "forca_%s_1" % quando],
+					["esperar", 0.18], ["foto", "forca_%s_2" % quando], ["esperar", 1.2]])
+			passos.append_array([["zumbis_anel", 10], ["esperar", 0.5], ["explosao_de_nivel"], ["esperar", 0.1], ["foto", "forca_nivel_1"], ["esperar", 0.15], ["foto", "forca_nivel_2"], ["sair"]])
+		"sufoco":
+			passos = [["tutorial_visto"], ["fase", 0], ["esperar", 3.0], ["sem_xp"], ["chefe"], ["esperar", 7.0], ["foto", "sufoco_chefe"], ["matar_chefes"], ["esperar", 2.75], ["foto", "sufoco_caindo"],
+				["esperar", 1.0], ["foto", "sufoco_inicio"], ["ao_sufoco", 9.8], ["esperar", 2.0], ["ver_saida"], ["esperar", 0.5], ["foto", "sufoco_portao"],
+				["pressionar", "interagir"], ["esperar", 0.6], ["foto", "sufoco_segurando"], ["camera_no_portao"], ["esperar", 0.3], ["foto", "sufoco_portao_perto"], ["camera_do_jogo"], ["soltar", "interagir"],
+				["ao_sufoco", 100.0], ["esperar", 1.0], ["foto", "sufoco_meio"], ["ao_sufoco", 165.0], ["esperar", 1.0], ["foto", "sufoco_fim"], ["sair"]]
+		"dificuldade":
+			passos = [["liberar_alguns"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0], ["metodo_menu", "_abrir_selecao"], ["esperar", 2.5], ["foto", "dificuldade_selecao"],
+				["fase", 1], ["esperar", 3.0], ["corrida_forte"], ["melhoria_no_nivel", "lixa_afiada", 2], ["melhoria_no_nivel", "olho_de_lince", 2], ["carta", ["lixa_afiada", "impacto_amplo", "olho_de_lince"]], ["esperar", 1.0], ["foto", "dificuldade_carta"],
+				["escolher"], ["esperar", 0.6], ["pausar_jogo"], ["esperar", 1.2], ["foto", "dificuldade_pausa"], ["sair"]]
 		"fitas":
 			# SO=id mostra só a filmadora daquele movimento.
 			passos = [["tutorial_visto"], ["fase", 0], ["esperar", 2.0], ["tab"], ["esperar", 0.8]]
@@ -297,7 +315,7 @@ func _initialize() -> void:
 				["zumbis_anel", 14], ["seguir_lado", 7.0], ["esperar", 1.2], ["foto", "poder_1"], ["esperar", 0.7], ["foto", "poder_2"], ["esperar", 0.9], ["foto", "poder_3"],
 				["esperar", 1.3], ["foto", "poder_4"], ["poderes_fusao"], ["esperar", 1.0], ["foto", "poder_5"], ["esperar", 0.8], ["foto", "poder_6"], ["sair"]]
 		"pausa_zine":
-			passos = [["fase", 1], ["esperar", 3.0], ["sem_ondas"], ["melhorias_visuais", ["asa_delta", "capacete_rachado", "energetico", "escudo_de_bueiro", "folego_de_combo", "corrente_de_combos"]],
+			passos = [["fase", 1], ["esperar", 3.0], ["sem_ondas"], ["melhorias_visuais", ["mola_no_shape", "capacete_rachado", "energetico", "escudo_de_bueiro", "folego_de_combo", "corrente_de_combos"]],
 				["esperar", 0.5], ["no", "Interface/MenuDePausa", "abrir"], ["esperar", 0.7], ["foto", "zine_pausa"],
 				["no_arg", "Interface/MenuDePausa", "_confirmar", "Abandonar a corrida? As latinhas coletadas serão guardadas."], ["esperar", 0.6], ["foto", "zine_postit"],
 				["no", "Interface/MenuDePausa", "_cancelar_confirmacao"], ["esperar", 0.3], ["no", "Interface/MenuDePausa", "_abrir_controles"], ["esperar", 0.8],
@@ -1025,6 +1043,49 @@ func _executar(p: Array) -> void:
 		"hora":
 			var gf = get_first_node_in_group("gerenciador_de_fases")
 			gf.clima.hora_fixa = float(p[1])
+		"corrida_forte":
+			var c = root.get_node("Corrida")
+			c.melhorias = {"lixa_afiada": 6, "impacto_amplo": 4, "corrente_de_combos": 4, "olho_de_lince": 4, "poder_rojao": 3, "estilo_lendario": 3, "remada_forte": 4}
+			c.nivel = 34
+			get_first_node_in_group("jogador").recalcular_atributos()
+		"manobra_direta":
+			var jm = get_first_node_in_group("jogador")
+			jm.combate._ao_concluir_manobra(load("res://dados/manobras/%s.tres" % p[1]))
+		"explosao_de_nivel":
+			get_first_node_in_group("gerenciador_de_fases").xp.explodir()
+		"ao_sufoco":
+			var gs = get_first_node_in_group("gerenciador_de_fases")
+			gs.tempo_sufoco = float(p[1])
+			gs.dificuldade.tempo_sufoco = float(p[1])
+			gs._proximo_bau = ceilf(float(p[1]) / 30.0) * 30.0 + 0.01
+			gs.baus_sufoco = int(float(p[1]) / 30.0)
+			gs.jogador.esquivar(60.0)
+		"ver_saida":
+			var gv = get_first_node_in_group("gerenciador_de_fases")
+			var porta = gv.saida_do_sufoco
+			gv.jogador.global_position = porta.global_position + porta.global_basis.z * 2.4 + Vector3(0, 0.2, 0)
+			gv.jogador.velocity = Vector3.ZERO
+			gv.jogador.rumo = porta.rotation.y + PI
+		"melhoria_no_nivel":
+			root.get_node("Corrida").melhorias[p[1]] = p[2]
+		"camera_no_portao":
+			var porta2 = get_first_node_in_group("gerenciador_de_fases").saida_do_sufoco
+			_executar(["camera", porta2.global_position + porta2.global_basis.z * 8.0 + Vector3(0, 2.6, 0), porta2.global_position + Vector3(0, 1.8, 0)])
+		"camera_do_jogo":
+			for c3 in current_scene.get_children():
+				if c3 is Camera3D and c3.current:
+					c3.queue_free()
+			current_scene.find_child("HUD", true, false).visible = true
+		"carta":
+			var gc = get_first_node_in_group("gerenciador_de_fases")
+			var cartas := []
+			for id in p[1]:
+				cartas.append(load("res://dados/melhorias/%s.tres" % id))
+			gc.melhorias.aberta = true
+			gc.melhorias.opcoes_atuais = cartas
+			gc.tela_melhorias.abrir(cartas, "nivel")
+		"pausar_jogo":
+			get_first_node_in_group("gerenciador_de_fases").menu_pausa.abrir()
 		"adiantar_tempo":
 			var jg = get_first_node_in_group("gerenciador_de_fases")
 			jg.ondas.tempo = float(p[1])

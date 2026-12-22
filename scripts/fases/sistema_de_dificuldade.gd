@@ -12,6 +12,7 @@ var nivel_jogador := 1
 ## sobrevive; o resto cai, mas leva o prêmio do que aguentou.
 var sufoco := false
 var tempo_sufoco := 0.0
+const CRESCIMENTO_DA_VIDA := 0.35
 
 
 func configurar(nova_fase: DadosDaFase) -> void:
@@ -24,9 +25,9 @@ func _process(delta: float) -> void:
 		tempo_sufoco += delta
 
 
-## Peso extra do sufoco: 1 no começo, ~1.5 no fim (cinco minutos depois).
+## Peso extra do sufoco: 1 no começo, 1,5 no amanhecer.
 func _peso_sufoco() -> float:
-	return 1.0 + clampf(tempo_sufoco / 300.0, 0.0, 1.0) * 0.5 if sufoco else 1.0
+	return 1.0 + clampf(tempo_sufoco / GerenciadorDeFases.DURACAO_SUFOCO, 0.0, 1.0) * 0.5 if sufoco else 1.0
 
 
 func multiplicador_ciclo() -> float:
@@ -36,28 +37,28 @@ func multiplicador_ciclo() -> float:
 ## Zumbis por segundo.
 func taxa_de_surgimento() -> float:
 	var taxa := fase.taxa_spawn_base * (1.0 + fase.taxa_spawn_crescimento * tempo)
-	taxa *= 1.0 + 0.35 * Corrida.ciclo
+	taxa *= (1.0 + 0.35 * Corrida.ciclo) * Corrida.dificuldade().mult_quantidade
 	taxa *= 1.0 + clampf((nivel_jogador - 5) * 0.03, 0.0, 0.6)
 	if chefe_em_combate:
 		taxa *= 0.45
 	if sufoco:
-		taxa *= 2.2 * _peso_sufoco()
+		taxa *= 2.5 * _peso_sufoco()
 	return taxa
 
 
 ## Fração (0–1) do limite de zumbis permitida agora (começa vazio e lota com o tempo).
 func fator_lotacao() -> float:
-	var fator := clampf(0.35 + tempo / 200.0, 0.35, 1.0)
+	var fator := clampf(0.35 + tempo / 200.0, 0.35, 1.0) * Corrida.dificuldade().mult_quantidade
 	return fator * 1.55 if sufoco else fator
 
 
 func mult_vida() -> float:
-	var mult := fase.mult_vida * multiplicador_ciclo() * (1.0 + tempo / 420.0 * 0.6)
+	var mult := fase.mult_vida * multiplicador_ciclo() * (1.0 + tempo / 420.0 * CRESCIMENTO_DA_VIDA) * Corrida.dificuldade().mult_vida
 	return mult * 1.45 * _peso_sufoco() if sufoco else mult
 
 
 func mult_dano() -> float:
-	var mult := fase.mult_dano * sqrt(multiplicador_ciclo()) * (1.0 + tempo / 600.0 * 0.3)
+	var mult := fase.mult_dano * sqrt(multiplicador_ciclo()) * (1.0 + tempo / 600.0 * 0.3) * Corrida.dificuldade().mult_dano
 	return mult * 1.35 * _peso_sufoco() if sufoco else mult
 
 

@@ -34,7 +34,9 @@ func registrar(manobra: DadosDaManobra) -> Dictionary:
 		if id == String(manobra.id):
 			repeticoes += 1
 	var fator_repeticao := pow(bal.penalidade_repeticao, repeticoes)
-	if contagem > 0:
+	if contagem == 0:
+		multiplicador = jogador.marcos.multiplicador_inicial()
+	else:
 		var crescimento := bal.crescimento_combo + a.crescimento_combo
 		multiplicador = min(multiplicador + crescimento * (1.0 if repeticoes == 0 else 0.25),
 			bal.multiplicador_combo_maximo + a.crescimento_combo * 4.0)
@@ -134,6 +136,8 @@ func finalizar(interrompido: bool) -> void:
 		return
 	var total := 0 if interrompido else int(pontos_acumulados * multiplicador)
 	var contagem_final := contagem
+	if not interrompido:
+		jogador.marcos.ao_fechar_combo(multiplicador)
 	contagem = 0
 	ids = PackedStringArray()
 	nomes_no_combo.clear()

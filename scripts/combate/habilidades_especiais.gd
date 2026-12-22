@@ -42,6 +42,14 @@ func _ao_aterrissar(tempo_no_ar: float, _velocidade_vertical: float) -> void:
 	SistemaDeDano.aplicar_em_area(get_tree(), centro, raio, dano, {"tipo": "onda", "repulsao": 9.0, "cor": Color(1.0, 0.6, 0.2)})
 	EfeitosVisuais.onda_de_impacto(centro, raio, Color(1.0, 0.55, 0.2), 0.4, 2.2)
 	EfeitosVisuais.poeira(centro, 14)
+	if jogador.marcos.tem("replica"):
+		jogador.marcos.usou("replica")
+		jogador.marcos.depois(0.28, func() -> void:
+			SistemaDeDano.aplicar_em_area(get_tree(), centro, raio * 1.3, dano * 0.6, {"tipo": "onda", "repulsao": 7.0, "cor": Color(1.0, 0.6, 0.2)})
+			EfeitosVisuais.onda_de_impacto(centro, raio * 1.3, Color(1.0, 0.7, 0.3), 0.35, 1.6))
+	if jogador.marcos.tem("cratera"):
+		jogador.marcos.usou("cratera")
+		criar_zona(centro, raio * 0.7, 16.0 * jogador.atributos.mult_dano, 2.5, "fogo")
 	Eventos.tremer_camera.emit(0.25)
 	Audio.tocar("chefe_pancada", -8.0, 0.1, 1.3)
 
@@ -58,7 +66,15 @@ func ao_concluir_manobra(manobra: DadosDaManobra, calculo: Dictionary, atingidos
 			EfeitosVisuais.particulas(centro + Vector3(0, 0.4, 0), Color(1.0, 0.45, 0.1), 10, 5.0, 0.2, 0.5, -3.0, true)
 	var ne := nivel("impacto_eletrico")
 	if ne > 0 and manobra.tipo != DadosDaManobra.Tipo.OLLIE:
-		corrente_eletrica(centro, float(calculo["dano"]) * (0.35 + 0.05 * ne), 1 + ne, atingidos, Color(0.5, 0.85, 1.0))
+		var tonto := 0.0
+		if jogador.marcos.tem("choque_tonto"):
+			jogador.marcos.usou("choque_tonto")
+			tonto = 0.7
+		var descarga := corrente_eletrica.bind(centro, float(calculo["dano"]) * (0.35 + 0.05 * ne), 1 + ne, atingidos, Color(0.5, 0.85, 1.0), tonto)
+		descarga.call()
+		if jogador.marcos.tem("raio_dobrado"):
+			jogador.marcos.usou("raio_dobrado")
+			jogador.marcos.depois(0.18, descarga)
 	var ng := nivel("giro_mortal")
 	if ng > 0 and manobra.tem_giro_completo():
 		_ativar_laminas(ng)
@@ -68,6 +84,10 @@ func _ao_combo(contagem: int, _multiplicador: float, _nomes: PackedStringArray, 
 	var nt := nivel("turbo")
 	if nt > 0 and contagem >= 4 and contagem % 4 == 0:
 		jogador.skate.ativar_turbo(1.25, 2.0 + nt)
+		if jogador.marcos.tem("escapamento"):
+			jogador.marcos.usou("escapamento")
+			jogador.marcos.area(jogador.global_position, 4.0, 30.0, {"repulsao": 9.0}, Color(1.0, 0.5, 0.1))
+			EfeitosVisuais.explosao(jogador.global_position, 3.4, Color(1.0, 0.5, 0.1))
 		Eventos.aviso.emit(CentralDeAvisos.Tipo.MANOBRA, "NITRO PUNK!", {"cor": Color(1.0, 0.5, 0.1)})
 		Audio.tocar("combo", -4.0, 0.0, 1.3)
 
@@ -85,6 +105,15 @@ func tentar_bloquear(origem: Vector3) -> bool:
 	if origem != Vector3.INF:
 		SistemaDeDano.aplicar_em_area(get_tree(), pos, 3.0, 10.0 * jogador.atributos.mult_dano, {"tipo": "escudo", "repulsao": 10.0})
 	Audio.tocar("impacto_forte", -4.0, 0.0, 1.5)
+	if jogador.marcos.tem("estilhacos"):
+		jogador.marcos.usou("estilhacos")
+		var acertados := 0
+		for alvo in jogador.marcos.alvos(pos, 8.0):
+			if acertados >= 6:
+				break
+			acertados += 1
+			EfeitosVisuais.raio_eletrico(pos + Vector3(0, 1.0, 0), alvo.global_position + Vector3(0, 1.0, 0), Color(0.75, 0.8, 0.85))
+			SistemaDeDano.aplicar(alvo, 22.0 * jogador.atributos.mult_dano, {"tipo": "escudo", "repulsao": 5.0, "origem": pos})
 	Eventos.escudo_alterado.emit(false)
 	return true
 
@@ -100,6 +129,9 @@ func _physics_process(delta: float) -> void:
 		_recarga_escudo -= delta
 		if _recarga_escudo <= 0.0:
 			_escudo_pronto = true
+			if jogador.marcos.tem("tampa_arremessada") and jogador.pode_agir():
+				jogador.marcos.usou("tampa_arremessada")
+				jogador.poderes.arremessar_tampas(3)
 			Eventos.escudo_alterado.emit(true)
 	_atualizar_laminas(delta)
 	_atualizar_rastro_de_fogo(delta)
@@ -110,21 +142,25 @@ func _atualizar_rastro_de_fogo(delta: float) -> void:
 	var n := nivel("skate_flamejante")
 	if n == 0 or not jogador.no_skate or not jogador.is_on_floor():
 		return
-	if jogador.velocidade_horizontal() < 9.0:
+	var em_brasa := jogador.marcos.tem("asfalto_em_brasa")
+	if jogador.velocidade_horizontal() < (5.0 if em_brasa else 9.0):
 		return
+	if em_brasa:
+		jogador.marcos.usou("asfalto_em_brasa")
 	_tempo_rastro -= delta
 	if _tempo_rastro <= 0.0:
 		_tempo_rastro = 0.22
-		criar_zona(jogador.global_position, 1.3, (4.0 + 2.0 * n) * jogador.atributos.mult_dano, 1.6, "fogo")
+		criar_zona(jogador.global_position, 1.3, (4.0 + 2.0 * n) * jogador.atributos.mult_dano, 3.2 if em_brasa else 1.6, "fogo")
 
 
-## Cria uma zona de dano contínuo (fogo, gás tóxico ou furacão que puxa os zumbis).
+## Cria uma zona de dano contínuo: fogo, fogo grudento (deixa tonto), corte, gás tóxico ou furacão
+## (puxa os zumbis).
 func criar_zona(posicao: Vector3, raio: float, dano_por_segundo: float, duracao: float, tipo: String) -> void:
 	var pai := EfeitosVisuais.container(get_tree())
 	if pai == null:
 		return
 	var visual := CPUParticles3D.new()
-	visual.amount = 10 if tipo == "fogo" else 26
+	visual.amount = 26 if tipo in ["toxico", "furacao"] else 10
 	visual.lifetime = 0.6
 	visual.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	visual.emission_sphere_radius = raio * 0.7
@@ -133,10 +169,11 @@ func criar_zona(posicao: Vector3, raio: float, dano_por_segundo: float, duracao:
 	visual.gravity = Vector3(0, 3.0, 0)
 	visual.initial_velocity_min = 0.5
 	visual.initial_velocity_max = 2.0
-	var cores := {"fogo": Color(1.0, 0.45, 0.08), "toxico": Color(0.5, 1.0, 0.2), "furacao": Color(0.7, 1.0, 0.85)}
+	var cores := {"fogo": Color(1.0, 0.45, 0.08), "toxico": Color(0.5, 1.0, 0.2), "furacao": Color(0.7, 1.0, 0.85),
+		"fogo_grudento": Color(0.85, 0.25, 0.06), "corte": Color(0.85, 0.95, 1.0)}
 	var cor: Color = cores.get(tipo, Color.WHITE)
 	visual.color = cor
-	visual.mesh = Materiais.malha_particula(0.3 if tipo == "fogo" else 0.45, true)
+	visual.mesh = Materiais.malha_particula(0.45 if tipo in ["toxico", "furacao"] else (0.12 if tipo == "corte" else 0.3), true)
 	if tipo == "furacao":
 		visual.orbit_velocity_min = 1.5
 		visual.orbit_velocity_max = 2.5
@@ -155,7 +192,8 @@ func _atualizar_zonas(delta: float) -> void:
 		zona["tique"] -= delta
 		if zona["tique"] <= 0.0:
 			zona["tique"] = 0.3
-			var info := {"tipo": zona["tipo"], "repulsao": 0.0, "cor": Color(1.0, 0.6, 0.2)}
+			var info := {"tipo": zona["tipo"], "repulsao": 0.0, "cor": Color(1.0, 0.6, 0.2),
+				"atordoamento": 0.45 if zona["tipo"] == "fogo_grudento" else 0.0}
 			var alvos := SistemaDeDano.aplicar_em_area(get_tree(), zona["pos"], zona["raio"], zona["dps"] * 0.3, info, 3.0)
 			if zona["tipo"] == "furacao":
 				for alvo in alvos:
@@ -172,7 +210,7 @@ func _atualizar_zonas(delta: float) -> void:
 
 
 ## Raios que saltam de alvo em alvo (habilidade elétrica e combo "raio").
-func corrente_eletrica(origem: Vector3, dano: float, saltos: int, ignorar: Array, cor: Color) -> void:
+func corrente_eletrica(origem: Vector3, dano: float, saltos: int, ignorar: Array, cor: Color, tonto := 0.0) -> void:
 	var gerenciador := get_tree().get_first_node_in_group(Constantes.GRUPO_GERENCIADOR_INIMIGOS)
 	if gerenciador == null:
 		return
@@ -185,7 +223,7 @@ func corrente_eletrica(origem: Vector3, dano: float, saltos: int, ignorar: Array
 		ja_atingidos.append(alvo)
 		var destino := alvo.global_position + Vector3(0, 1.0, 0)
 		EfeitosVisuais.raio_eletrico(atual, destino, cor)
-		SistemaDeDano.aplicar(alvo, dano, {"tipo": "eletrico", "repulsao": 1.0, "cor": cor})
+		SistemaDeDano.aplicar(alvo, dano, {"tipo": "eletrico", "repulsao": 1.0, "cor": cor, "atordoamento": tonto})
 		atual = destino
 	if saltos > 0:
 		Audio.tocar("raio", -6.0)
@@ -209,13 +247,24 @@ func _ativar_laminas(n: int) -> void:
 		_visual_laminas.add_child(instancia)
 		add_child(_visual_laminas)
 	_visual_laminas.visible = true
+	_visual_laminas.scale = Vector3.ONE * alcance_das_laminas() / 3.4
 	Audio.tocar("manobra", -2.0, 0.0, 1.6)
+
+
+func alcance_das_laminas() -> float:
+	if jogador.marcos.tem("laminas_longas"):
+		jogador.marcos.usou("laminas_longas")
+		return 4.8
+	return 3.4
 
 
 func _atualizar_laminas(delta: float) -> void:
 	if _tempo_laminas <= 0.0:
 		return
 	_tempo_laminas -= delta
+	if _tempo_laminas <= 0.0 and jogador.marcos.tem("laminas_soltas") and jogador.pode_agir():
+		jogador.marcos.usou("laminas_soltas")
+		jogador.marcos.area(jogador.global_position, 7.0, 14.0 + 10.0 * _nivel_laminas, {"tipo": "laminas", "repulsao": 6.0}, Color(0.7, 0.95, 1.0))
 	if _visual_laminas:
 		_visual_laminas.global_position = jogador.global_position + Vector3(0, 0.8, 0)
 		_visual_laminas.rotation.y += delta * 9.0
@@ -226,7 +275,7 @@ func _atualizar_laminas(delta: float) -> void:
 	if gerenciador == null:
 		return
 	var dano := (10.0 + 8.0 * _nivel_laminas) * jogador.atributos.mult_dano
-	for alvo in gerenciador.alvos_no_raio(jogador.global_position, 3.4, 2.5):
+	for alvo in gerenciador.alvos_no_raio(jogador.global_position, alcance_das_laminas(), 2.5):
 		var distancia := FuncoesAuxiliares.distancia_horizontal(alvo.global_position, jogador.global_position)
 		if distancia < 1.6:
 			continue
@@ -270,6 +319,10 @@ static func descrever(habilidade: String, n: int) -> String:
 			return "Bloqueia um golpe a cada %d s e empurra os zumbis próximos." % [int(max(14 - 2 * n, 5))]
 		"rastro_de_borracha":
 			return "A derrapada deixa um rastro de fogo no chão: %d/s por 2,4 s." % int(fogo_da_borracha(n))
+		"pe_de_borracha":
+			return "Uma queda a cada 20 s vira quique: você não cai e o combo continua."
+		"olho_grande":
+			return "Cada latinha que você pega cura %d de vida." % int(MarcosDeMelhoria.cura_da_latinha(n))
 		"roda_reserva":
 			return "+%d carga%s de derrapada." % [n, "" if n == 1 else "s"]
 		"freada_brusca":

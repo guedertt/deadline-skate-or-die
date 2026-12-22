@@ -65,6 +65,13 @@ func nivel(id: String) -> int:
 	return jogador.atributos.nivel_habilidade(id) if jogador and jogador.atributos else 0
 
 
+func _marco(chave: String) -> bool:
+	if not jogador.marcos.tem(chave):
+		return false
+	jogador.marcos.usou(chave)
+	return true
+
+
 func _mult() -> float:
 	return jogador.atributos.mult_dano
 
@@ -116,6 +123,9 @@ func _physics_process(delta: float) -> void:
 		if _camera_lenta <= 0.0 or not jogador.pode_agir():
 			_camera_lenta = 0.0
 			Engine.time_scale = 1.0
+			if jogador.pode_agir() and _marco("corta"):
+				jogador.marcos.area(jogador.global_position, 8.0, 45.0, {"repulsao": 10.0}, COR_FANTASMA)
+				Audio.tocar("impacto_grave", -2.0, 0.0, 1.2)
 	_atualizar_projeteis(delta)
 	_atualizar_pocas(delta)
 	_atualizar_boomboxes(delta)
@@ -145,7 +155,7 @@ func _ao_decolar() -> void:
 	var n := nivel("rojao")
 	if n == 0 or not _pronto("rojao", 0.35):
 		return
-	var quantos := 2 if nivel("inferno_de_rojao") > 0 else 1
+	var quantos := (2 if nivel("inferno_de_rojao") > 0 else 1) + (1 if _marco("rojao_duplo") else 0)
 	var ignorar: Array = []
 	for i in quantos:
 		var alvo := _mais_proximo(jogador.global_position, 18.0, ignorar)
@@ -163,11 +173,13 @@ func _ao_manobrar(manobra: DadosDaManobra, dano: float, _pontos: int, _critico: 
 	var nc := nivel("clone_fantasma")
 	if nc > 0 and dano > 0.0 and manobra.tipo != DadosDaManobra.Tipo.OLLIE and _pronto("clone_fantasma", 0.5):
 		_fantasmas.append({"t": 0.45, "pos": jogador.global_position, "dano": dano * (0.35 + 0.07 * nc), "manobra": manobra.nome})
+		if _marco("eco_do_eco"):
+			_fantasmas.append({"t": 0.95, "pos": jogador.global_position, "dano": dano * (0.35 + 0.07 * nc), "manobra": manobra.nome})
 
 
 func _ao_combo(contagem: int, _multiplicador: float, _nomes: PackedStringArray, _pontos: int) -> void:
 	var n := nivel("camera_lenta")
-	if n == 0 or contagem < 5 or _camera_lenta > 0.0:
+	if n == 0 or contagem < (4 if _marco("lenta_mais_cedo") else 5) or _camera_lenta > 0.0:
 		return
 	if not _pronto("camera_lenta", maxf(22.0 - 2.0 * n, 12.0)):
 		return
@@ -183,6 +195,8 @@ func _ao_sair_do_grind() -> void:
 		return
 	jogador.habilidades.corrente_eletrica(jogador.global_position, (10.0 + 6.0 * n) * _mult(), 2 + n, [], COR_ELETRICO)
 	EfeitosVisuais.faiscas(jogador.global_position + Vector3(0, 0.3, 0), COR_ELETRICO, 16)
+	if _marco("curto_circuito"):
+		_explodir(jogador.global_position, 4.5, (20.0 + 8.0 * n) * _mult(), COR_ELETRICO)
 
 
 # --- Trilha de gasolina (fusão: Inferno de Rojão) -----------------------------------------------
@@ -194,7 +208,8 @@ func _trilha_de_gasolina() -> void:
 		return
 	var visual := MeshInstance3D.new()
 	var malha := MalhaLowPoly.new()
-	malha.cilindro(Vector3.ZERO, randf_range(0.55, 0.8), 0.02, 7, Color(0.16, 0.12, 0.1))
+	var larga := 1.5 if _marco("poca_larga") else 1.0
+	malha.cilindro(Vector3.ZERO, randf_range(0.55, 0.8) * larga, 0.02, 7, Color(0.16, 0.12, 0.1))
 	visual.mesh = malha.construir(Materiais.cenario())
 	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_container().add_child(visual)
@@ -228,7 +243,9 @@ func _acender_trilha(centro: Vector3, raio: float) -> void:
 		var p: Dictionary = _pocas[i]
 		if (p["pos"] as Vector3).distance_to(centro) > raio:
 			continue
-		jogador.habilidades.criar_zona(p["pos"], 1.5, (6.0 + 3.0 * n) * _mult(), duracao, "fogo")
+		jogador.habilidades.criar_zona(p["pos"], 2.25 if _marco("poca_larga") else 1.5, (6.0 + 3.0 * n) * _mult(), duracao, "fogo")
+		if acesas < 5 and _marco("gasolina_explosiva"):
+			_explodir(p["pos"], 2.6, (10.0 + 5.0 * n) * _mult(), COR_FOGO)
 		if is_instance_valid(p["visual"]):
 			p["visual"].queue_free()
 		_pocas.remove_at(i)
@@ -245,6 +262,16 @@ func _boombox() -> void:
 		return
 	if not _pronto("boombox", maxf(14.0 - n, 8.0)):
 		return
+	if _marco("dueto"):
+		var lado := jogador.direcao_frente().cross(Vector3.UP) * 2.6
+		_largar_boombox(jogador.global_position + lado, n)
+		_largar_boombox(jogador.global_position - lado, n)
+	else:
+		_largar_boombox(jogador.global_position, n)
+	Audio.tocar("combo", -8.0, 0.0, 0.7)
+
+
+func _largar_boombox(ponto: Vector3, n: int) -> void:
 	var malha := MalhaLowPoly.new()
 	malha.caixa(Vector3(0, 0.3, 0), Vector3(0.9, 0.5, 0.32), Color(0.12, 0.12, 0.13))
 	malha.cilindro(Vector3(-0.24, 0.3, 0.16), 0.16, 0.03, 8, Color(0.75, 0.75, 0.7), Vector3(90, 0, 0))
@@ -254,10 +281,9 @@ func _boombox() -> void:
 	var visual := MeshInstance3D.new()
 	visual.mesh = malha.construir(Materiais.personagem())
 	_container().add_child(visual)
-	visual.global_position = jogador.global_position
+	visual.global_position = ponto
 	visual.rotation.y = jogador.rotation.y
 	_boomboxes.append({"visual": visual, "vida": 5.0 + n, "pulso": 0.0, "n": n})
-	Audio.tocar("combo", -8.0, 0.0, 0.7)
 
 
 func _atualizar_boomboxes(delta: float) -> void:
@@ -279,7 +305,7 @@ func _atualizar_boomboxes(delta: float) -> void:
 			var raio := 4.5 + 0.3 * n
 			var centro := visual.global_position
 			SistemaDeDano.aplicar_em_area(get_tree(), centro, raio, (5.0 + 3.0 * n) * _mult(),
-				{"tipo": "som", "repulsao": 7.0, "origem": centro, "cor": COR_SOM})
+				{"tipo": "som", "repulsao": 7.0, "origem": centro, "cor": COR_SOM, "atordoamento": 0.5 if _marco("grave_tonto") else 0.0})
 			EfeitosVisuais.onda_de_impacto(centro + Vector3(0, 0.2, 0), raio, Color(COR_SOM, 0.55), 0.3, 0.5)
 			Audio.tocar("impacto", -14.0, 0.05, 0.5)
 			if nivel("show_de_alta_tensao") > 0 and jogador.habilidades:
@@ -295,9 +321,15 @@ func _corrente() -> void:
 		return
 	if not _pronto("corrente", maxf(2.2 - 0.2 * n, 1.0)):
 		return
+	_volta_da_corrente(n, 3.8)
+	if _marco("volta_larga"):
+		jogador.marcos.depois(0.3, _volta_da_corrente.bind(n, 5.6))
+
+
+func _volta_da_corrente(n: int, raio: float) -> void:
 	var centro := jogador.global_position
-	SistemaDeDano.aplicar_em_area(get_tree(), centro, 3.8, (9.0 + 6.0 * n) * _mult(),
-		{"tipo": "corrente", "repulsao": 6.0, "origem": centro, "cor": Color(0.8, 0.8, 0.85)})
+	SistemaDeDano.aplicar_em_area(get_tree(), centro, raio, (9.0 + 6.0 * n) * _mult(),
+		{"tipo": "corrente", "repulsao": 6.0, "origem": centro, "cor": Color(0.8, 0.8, 0.85), "lancamento": 6.0 if _marco("cadeado_pesado") else 0.0})
 	var giro := Node3D.new()
 	var malha := MalhaLowPoly.new()
 	for k in 9:
@@ -308,6 +340,7 @@ func _corrente() -> void:
 	giro.add_child(instancia)
 	_container().add_child(giro)
 	giro.global_position = centro + Vector3(0, 0.9, 0)
+	giro.scale = Vector3.ONE * raio / 3.8
 	var t := giro.create_tween()
 	t.tween_property(giro, "rotation:y", giro.rotation.y - TAU, 0.3)
 	t.tween_callback(giro.queue_free)
@@ -355,11 +388,22 @@ func _latas_bomba() -> void:
 	var alvo := _mais_proximo(jogador.global_position, 14.0)
 	if alvo == null or not _pronto("latas_bomba", maxf(4.6 - 0.4 * n, 2.2)):
 		return
+	_arremessar_lata(alvo, n)
+	if _marco("lata_dupla"):
+		var outro := _mais_proximo(jogador.global_position, 14.0, [alvo])
+		_arremessar_lata(outro if outro else alvo, n)
+
+
+func _arremessar_lata(alvo: Node3D, n: int) -> void:
 	var malha := MalhaLowPoly.new()
 	malha.cilindro(Vector3(0, -0.14, 0), 0.08, 0.28, 7, Color(0.85, 0.15, 0.2))
 	malha.cilindro(Vector3(0, 0.14, 0), 0.05, 0.06, 6, Color(0.8, 0.8, 0.8))
 	var ao_chegar := func(p: Vector3) -> void:
 		_explodir(p, 2.4 + 0.2 * n, (14.0 + 8.0 * n) * _mult(), Color(1.0, 0.6, 0.2))
+		if _marco("lata_de_fragmento"):
+			for i in 3:
+				var perto := p + Vector3(cos(TAU * i / 3.0), 0, sin(TAU * i / 3.0)) * 2.6
+				jogador.marcos.depois(0.12 + 0.08 * i, _explodir.bind(perto, 1.8, (8.0 + 4.0 * n) * _mult(), Color(1.0, 0.8, 0.3)))
 		if nivel("nuvem_quimica") > 0 and jogador.habilidades:
 			jogador.habilidades.criar_zona(p, 3.0, 12.0 * _mult(), 4.0, "toxico")
 	_lancar(_visual_de(malha), jogador.global_position + Vector3(0, 1.4, 0), alvo, 0.6, 2.4, Vector3(9, 0, 6), ao_chegar)
@@ -371,11 +415,14 @@ func _spray_toxico() -> void:
 	if n == 0 or not jogador.no_skate or not jogador.habilidades:
 		return
 	var estado := jogador.skate.estado
+	var solto := jogador.velocidade_horizontal() > 7.0 and jogador.marcos.tem("spray_solto")
 	if estado != ControladorDoSkate.EstadoSkate.MANUAL and estado != ControladorDoSkate.EstadoSkate.GRIND:
-		return
+		if not solto:
+			return
+		jogador.marcos.usou("spray_solto")
 	if not _pronto("spray_toxico", 0.45):
 		return
-	var raio := 2.3 if nivel("nuvem_quimica") > 0 else 1.5
+	var raio := (2.3 if nivel("nuvem_quimica") > 0 else 1.5) * (1.5 if _marco("nuvem_grossa") else 1.0)
 	jogador.habilidades.criar_zona(jogador.global_position, raio, (4.0 + 3.0 * n) * _mult(), 3.0, "toxico")
 
 
@@ -392,7 +439,7 @@ func _corrimao_eletrico() -> void:
 	for i in mini(alvos.size(), 1 + n):
 		var alvo: Node3D = alvos[i]
 		EfeitosVisuais.raio_eletrico(origem, alvo.global_position + Vector3(0, 1.0, 0), COR_ELETRICO)
-		SistemaDeDano.aplicar(alvo, (7.0 + 5.0 * n) * _mult(), {"tipo": "eletrico", "repulsao": 1.0, "cor": COR_ELETRICO, "atordoamento": 0.2})
+		SistemaDeDano.aplicar(alvo, (7.0 + 5.0 * n) * _mult(), {"tipo": "eletrico", "repulsao": 1.0, "cor": COR_ELETRICO, "atordoamento": 0.8 if _marco("trilho_que_prende") else 0.2})
 	if not alvos.is_empty():
 		Audio.tocar("raio", -12.0, 0.1)
 
@@ -401,7 +448,7 @@ func _corrimao_eletrico() -> void:
 func _atualizar_caes(delta: float) -> void:
 	var n := nivel("cachorro_punk")
 	var matilha := nivel("matilha_fantasma") > 0
-	var quantos := 0 if n == 0 else (3 if matilha else 1)
+	var quantos := 0 if n == 0 else (3 if matilha else 1) + (1 if _marco("dupla_de_rua") else 0)
 	while _caes.size() > quantos:
 		var sobra: Dictionary = _caes.pop_back()
 		if is_instance_valid(sobra["visual"]):
@@ -473,6 +520,8 @@ func _mover_cao(cao: Dictionary, indice: int, n: int, delta: float) -> void:
 				var dano := (10.0 + 6.0 * n) * _mult() * (1.3 if cao["fantasma"] else 1.0)
 				SistemaDeDano.aplicar(alvo, dano, {"tipo": "mordida", "repulsao": 2.0, "atordoamento": 0.5,
 					"origem": visual.global_position, "cor": COR_FANTASMA if cao["fantasma"] else Color(0.95, 0.3, 0.3)})
+				if _marco("mordida_que_espalha"):
+					SistemaDeDano.aplicar_em_area(get_tree(), destino, 2.0, dano * 0.7, {"tipo": "mordida", "repulsao": 4.0, "atordoamento": 0.5}, 3.0, [alvo])
 				EfeitosVisuais.texto_flutuante(visual.global_position + Vector3(0, 1.2, 0), "AU!", Constantes.COR_PAPEL, 22)
 				cao["estado"] = 0
 				cao["recarga"] = maxf(1.6 - 0.15 * n, 0.7)
@@ -501,6 +550,10 @@ func _disparar_rojao(alvo: Node3D, n: int) -> void:
 	var ao_chegar := func(p: Vector3) -> void:
 		_explodir(p, 2.2 + 0.2 * n, (12.0 + 7.0 * n) * _mult(), Color(1.0, 0.3, 0.6))
 		EfeitosVisuais.particulas(p + Vector3(0, 1.0, 0), Color(1.0, 0.9, 0.3), 16, 7.0, 0.12, 0.6, 4.0, true)
+		if _marco("rojao_de_vara"):
+			for alvo_da_faisca in _alvos(p, 7.0).slice(0, 3):
+				EfeitosVisuais.raio_eletrico(p + Vector3(0, 0.8, 0), alvo_da_faisca.global_position + Vector3(0, 1.0, 0), Color(1.0, 0.85, 0.3))
+				SistemaDeDano.aplicar(alvo_da_faisca, (8.0 + 4.0 * n) * _mult(), {"tipo": "explosao", "repulsao": 4.0, "origem": p, "cor": Color(1.0, 0.85, 0.3)})
 		if nivel("inferno_de_rojao") > 0:
 			_acender_trilha(p, 6.0)
 			if jogador.habilidades:
@@ -512,17 +565,23 @@ func _disparar_rojao(alvo: Node3D, n: int) -> void:
 # --- Shape-bumerangue a pé (fusão: Shape Acorrentado) -------------------------------------------------
 func _shape_bumerangue() -> void:
 	var n := nivel("shape_bumerangue")
-	if n == 0 or jogador.no_skate or nivel("shape_acorrentado") > 0:
+	if n == 0 or (jogador.no_skate and not _marco("bumerangue_no_skate")) or nivel("shape_acorrentado") > 0:
 		return
 	var alvo := _mais_proximo(jogador.global_position, 12.0)
 	if alvo == null or not _pronto("shape_bumerangue", maxf(3.4 - 0.3 * n, 1.6)):
 		return
+	var direcao := FuncoesAuxiliares.achatar(alvo.global_position - jogador.global_position).normalized()
+	_arremessar_shape(direcao, n)
+	if _marco("bumerangue_duplo"):
+		_arremessar_shape(-direcao, n)
+
+
+func _arremessar_shape(direcao: Vector3, n: int) -> void:
 	var malha := MalhaLowPoly.new()
 	malha.caixa(Vector3.ZERO, Vector3(0.36, 0.05, 1.25), Color(0.95, 0.75, 0.2))
 	malha.caixa(Vector3(0, -0.06, 0.38), Vector3(0.3, 0.07, 0.09), Color(0.3, 0.3, 0.3))
 	malha.caixa(Vector3(0, -0.06, -0.38), Vector3(0.3, 0.07, 0.09), Color(0.3, 0.3, 0.3))
 	var visual := _visual_de(malha)
-	var direcao := FuncoesAuxiliares.achatar(alvo.global_position - jogador.global_position).normalized()
 	_bumerangues.append({"visual": visual, "t": 0.0, "direcao": direcao, "n": n, "acertos": {}})
 	Audio.tocar("manobra", -6.0, 0.1, 1.2)
 
@@ -579,6 +638,8 @@ func _atualizar_fantasmas(delta: float) -> void:
 		t.tween_property(visual, "position:y", visual.position.y + 1.2, 0.6)
 		t.tween_property(visual, "scale", Vector3(1.3, 1.3, 1.3), 0.6)
 		t.chain().tween_callback(visual.queue_free)
+		if _marco("eco_que_puxa"):
+			jogador.marcos.puxar(pos, 6.0, 8.0)
 		SistemaDeDano.aplicar_em_area(get_tree(), pos, 3.0, f["dano"], {"tipo": "fantasma", "repulsao": 5.0, "origem": pos, "cor": COR_FANTASMA})
 		EfeitosVisuais.onda_de_impacto(pos, 3.0, COR_FANTASMA, 0.3, 1.2)
 		EfeitosVisuais.texto_flutuante(pos + Vector3(0, 2.4, 0), "ECO: " + String(f["manobra"]).to_upper(), COR_FANTASMA, 22)
@@ -592,10 +653,17 @@ func _berro_do_bode() -> void:
 		return
 	if not _pronto("berro_do_bode", maxf(11.0 - n, 6.0)):
 		return
+	_berrar(n)
+	if _marco("bis"):
+		jogador.marcos.depois(0.7, _berrar.bind(n))
+
+
+func _berrar(n: int) -> void:
 	var centro := jogador.global_position
 	var raio := 5.0 + 0.5 * n
 	SistemaDeDano.aplicar_em_area(get_tree(), centro, raio, (8.0 + 5.0 * n) * _mult(),
-		{"tipo": "berro", "repulsao": 9.0, "atordoamento": 1.2, "origem": centro, "cor": Constantes.COR_AMARELO})
+		{"tipo": "berro", "repulsao": 9.0, "atordoamento": 1.2, "origem": centro, "cor": Constantes.COR_AMARELO,
+			"lancamento": 7.0 if _marco("berro_que_joga") else 0.0})
 	EfeitosVisuais.onda_de_impacto(centro + Vector3(0, 1.0, 0), raio, Constantes.COR_AMARELO, 0.4, 2.0)
 	EfeitosVisuais.onda_de_impacto(centro + Vector3(0, 1.4, 0), raio * 0.7, Constantes.COR_AMARELO, 0.3, 1.2)
 	EfeitosVisuais.texto_flutuante(centro + Vector3(0, 2.6, 0), "BÉÉÉÉÉÉ!", Constantes.COR_AMARELO, 40)
@@ -610,12 +678,21 @@ func _marmitas_bomba() -> void:
 		return
 	if not _pronto("marmitas_bomba", maxf(2.8 - 0.2 * n, 1.4)):
 		return
+	var tras := jogador.global_position - jogador.direcao_frente() * 0.8
+	_largar_marmita(tras, n)
+	if _marco("combo_da_casa"):
+		var lado := jogador.direcao_frente().cross(Vector3.UP) * 1.8
+		_largar_marmita(tras + lado, n)
+		_largar_marmita(tras - lado, n)
+
+
+func _largar_marmita(ponto: Vector3, n: int) -> void:
 	var malha := MalhaLowPoly.new()
 	malha.caixa(Vector3(0, 0.18, 0), Vector3(0.5, 0.36, 0.5), Color(0.95, 0.4, 0.1))
 	malha.caixa(Vector3(0, 0.38, 0), Vector3(0.52, 0.05, 0.52), Color(0.95, 0.85, 0.3))
 	malha.caixa(Vector3(0, 0.2, 0.26), Vector3(0.22, 0.1, 0.01), Constantes.COR_PAPEL)
 	var visual := _visual_de(malha)
-	visual.global_position = jogador.global_position - jogador.direcao_frente() * 0.8
+	visual.global_position = ponto
 	_marmitas.append({"visual": visual, "t": 0.0, "n": n})
 
 
@@ -632,6 +709,8 @@ func _atualizar_marmitas(delta: float) -> void:
 		if (armada and not _alvos(visual.global_position, 1.8).is_empty()) or m["t"] > 12.0:
 			var n: int = m["n"]
 			_explodir(visual.global_position, 3.0, (16.0 + 8.0 * n) * _mult(), Color(1.0, 0.55, 0.15))
+			if _marco("marmita_quente"):
+				jogador.habilidades.criar_zona(visual.global_position, 2.2, (8.0 + 3.0 * n) * _mult(), 2.5, "fogo")
 			visual.queue_free()
 			_marmitas.remove_at(i)
 
@@ -646,7 +725,7 @@ func _microfonia() -> void:
 	var dano := (6.0 + 4.0 * n) * _mult() * (1.6 if not jogador.no_skate else 1.0)
 	EfeitosVisuais.texto_flutuante(jogador.global_position + Vector3(0, 2.6, 0), "ÍÍÍÓÓÓÓNNN!", COR_SOM, 34)
 	Audio.tocar("raio", -10.0, 0.0, 0.4)
-	for k in 3:
+	for k in (4 if _marco("quarto_anel") else 3):
 		get_tree().create_timer(0.22 * k, false, true).timeout.connect(_anel_de_microfonia.bind(3.0 + 2.0 * k, dano))
 
 
@@ -654,7 +733,8 @@ func _anel_de_microfonia(raio: float, dano: float) -> void:
 	if not is_instance_valid(jogador) or not jogador.pode_agir():
 		return
 	var centro := jogador.global_position
-	SistemaDeDano.aplicar_em_area(get_tree(), centro, raio, dano, {"tipo": "som", "repulsao": 5.0, "origem": centro, "cor": COR_SOM})
+	SistemaDeDano.aplicar_em_area(get_tree(), centro, raio, dano, {"tipo": "som", "repulsao": 5.0, "origem": centro, "cor": COR_SOM,
+		"atordoamento": 0.6 if _marco("zumbido") else 0.0})
 	EfeitosVisuais.onda_de_impacto(centro + Vector3(0, 1.0, 0), raio, Color(COR_SOM, 0.6), 0.28, 0.45)
 
 
@@ -670,9 +750,11 @@ func _ratazanas() -> void:
 	var ao_chegar := func(p: Vector3) -> void:
 		var mordidos := SistemaDeDano.aplicar_em_area(get_tree(), p, 1.0, dano,
 			{"tipo": "mordida", "repulsao": 1.0, "atordoamento": 0.4, "origem": p, "cor": Color(0.7, 0.7, 0.7)})
+		if _marco("rato_bomba"):
+			_explodir(p, 2.2, dano * 0.8, Color(0.8, 0.75, 0.7))
 		if not mordidos.is_empty():
 			EfeitosVisuais.texto_flutuante(p + Vector3(0, 1.4, 0), "NHAC!", Constantes.COR_PAPEL, 20)
-	for i in 1 + int(n / 2.0):
+	for i in 1 + int(n / 2.0) + (2 if _marco("ninhada") else 0):
 		var alvo := _mais_proximo(jogador.global_position, 12.0, ignorar)
 		if alvo == null:
 			break
@@ -698,7 +780,7 @@ func _chuva_de_tijolos() -> void:
 	if alvos.is_empty() or not _pronto("chuva_de_tijolos", maxf(6.0 - 0.5 * n, 3.0)):
 		return
 	alvos.shuffle()
-	for i in mini(alvos.size(), 2 + n):
+	for i in mini(alvos.size(), (2 + n) * (2 if _marco("muro_inteiro") else 1)):
 		var ponto: Vector3 = (alvos[i] as Node3D).global_position
 		EfeitosVisuais.telegrafo_circulo(ponto, 1.6, 0.55, Color(1.0, 0.45, 0.2, 0.8))
 		get_tree().create_timer(0.55 + 0.08 * i, false, true).timeout.connect(_cair_tijolo.bind(ponto, n))
@@ -713,10 +795,49 @@ func _cair_tijolo(ponto: Vector3, n: int) -> void:
 	var ao_chegar := func(p: Vector3) -> void:
 		SistemaDeDano.aplicar_em_area(get_tree(), p, 1.6, (14.0 + 8.0 * n) * _mult(),
 			{"tipo": "tijolo", "repulsao": 3.0, "atordoamento": 0.6, "origem": p, "cor": Color(0.9, 0.45, 0.3)})
+		if _marco("tijolo_que_quebra"):
+			jogador.marcos.area(p, 2.6, 8.0 + 4.0 * n, {"tipo": "tijolo", "repulsao": 5.0}, Color(0.9, 0.45, 0.3))
 		EfeitosVisuais.poeira(p, 10)
 		EfeitosVisuais.particulas(p + Vector3(0, 0.3, 0), Color(0.7, 0.3, 0.2), 8, 4.0, 0.12, 0.5, 9.0)
 		Audio.tocar("impacto_forte", -12.0, 0.1, 1.2)
 	_lancar(visual, ponto + Vector3(0, 12.0, 0), ponto, 0.28, 0.0, Vector3(6, 0, 4), ao_chegar)
+
+
+# --- Arremessos dos marcos -----------------------------------------------------------------------------
+## Olho Grande: a latinha coletada voa no zumbi mais perto.
+func arremessar_latinha(explode: bool) -> void:
+	var alvo := _mais_proximo(jogador.global_position, 16.0)
+	if alvo == null:
+		return
+	var visual := MeshInstance3D.new()
+	visual.mesh = ModeloDeLatinha.malha()
+	visual.material_override = ModeloDeLatinha.material_de_item()
+	_container().add_child(visual)
+	var ao_chegar := func(p: Vector3) -> void:
+		if explode:
+			_explodir(p, 2.6, 26.0 * _mult(), Constantes.COR_VERDE_ACIDO)
+		else:
+			SistemaDeDano.aplicar_em_area(get_tree(), p, 0.9, 20.0 * _mult(), {"tipo": "marco", "repulsao": 5.0, "origem": p, "cor": Constantes.COR_VERDE_ACIDO})
+			EfeitosVisuais.faiscas(p, Constantes.COR_VERDE_ACIDO, 8)
+	_lancar(visual, jogador.global_position + Vector3(0, 1.3, 0), alvo, 0.35, 0.8, Vector3(14, 0, 9), ao_chegar)
+
+
+## Escudo de Bueiro: tampas que voam em `quantas` zumbis.
+func arremessar_tampas(quantas: int) -> void:
+	var ignorar: Array = []
+	for i in quantas:
+		var alvo := _mais_proximo(jogador.global_position, 16.0, ignorar)
+		if alvo == null:
+			return
+		ignorar.append(alvo)
+		var malha := MalhaLowPoly.new()
+		malha.cilindro(Vector3.ZERO, 0.42, 0.07, 10, Color(0.36, 0.37, 0.4))
+		malha.cilindro(Vector3(0, 0.07, 0), 0.3, 0.02, 10, Color(0.22, 0.23, 0.25))
+		var ao_chegar := func(p: Vector3) -> void:
+			SistemaDeDano.aplicar_em_area(get_tree(), p, 1.4, 40.0 * _mult(), {"tipo": "escudo", "repulsao": 9.0, "origem": p, "atordoamento": 0.8})
+			EfeitosVisuais.faiscas(p, Color(0.8, 0.85, 0.9), 12)
+			Audio.tocar("impacto_forte", -10.0, 0.1, 1.6)
+		_lancar(_visual_de(malha), jogador.global_position + Vector3(0, 1.1, 0), alvo, 0.4 + 0.08 * i, 0.3, Vector3(0, 20, 0), ao_chegar)
 
 
 # --- Projéteis ---------------------------------------------------------------------------------------

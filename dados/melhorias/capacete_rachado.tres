@@ -14,3 +14,4 @@ efeitos = {"vida_maxima": 20.0}
 habilidade = ""
 icone = "♥"
 peso = 1.2
+marcos = Array[Dictionary]([{"nivel": 3, "chave": "cabecada", "nome": "Cabeçada", "texto": "Levou pancada? Você devolve uma cabeçada em 3 m."}, {"nivel": 5, "chave": "ultimo_gas", "nome": "Último gás", "texto": "Abaixo de 25% da vida, recupera 30% (a cada 60 s)."}])

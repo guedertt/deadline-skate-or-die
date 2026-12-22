@@ -6,10 +6,11 @@
 script = ExtResource("1")
 id = &"pro_morto"
 modelo = "pro_morto"
+ataque_extra = "teleporte"
 nome = "O Pro Morto"
 titulo = "Chefe Final — Marco Zero"
 eh_mini = false
-vida = 15000.0
+vida = 22900.0
 velocidade = 4.2
 dano_contato = 20.0
 dano_ataques = 36.0

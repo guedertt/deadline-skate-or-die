@@ -25,6 +25,8 @@ var _ima_ativo := 0.0
 ## latinha só grindando).
 var filtro_de_coleta := Callable()
 var _tempo := 0.0
+## Fração de latinha que sobrou do multiplicador da dificuldade.
+var _resto_de_latinha := 0.0
 
 
 func _ready() -> void:
@@ -160,6 +162,23 @@ func recolher(item: Dictionary) -> void:
 			return
 
 
+## Respiro entre as ondas: puxa as gemas que ficaram por perto.
+func puxar_gemas(raio: float) -> void:
+	for item in ativos:
+		if item["tipo"] == "xp" and not item["atraido"] and not item["so_no_trilho"] \
+				and FuncoesAuxiliares.distancia_horizontal((item["no"] as Node3D).global_position, jogador.global_position) < raio:
+			item["atraido"] = true
+			item["vida"] = maxf(item["vida"], 0.5)
+
+
+## Latinhas de verdade para um valor, já com a dificuldade (guarda a fração para a próxima).
+func converter_latinhas(valor: float) -> int:
+	_resto_de_latinha += valor * Corrida.dificuldade().mult_latinhas
+	var inteiras := int(_resto_de_latinha + 0.0001)
+	_resto_de_latinha -= inteiras
+	return inteiras
+
+
 func _contar(tipo: String) -> int:
 	var total := 0
 	for item in ativos:
@@ -217,6 +236,7 @@ func _physics_process(delta: float) -> void:
 	var raio := RAIO_COLETA_BASE * jogador.atributos.raio_coleta
 	var raio_quadrado := raio * raio
 	var vivo := jogador.pode_agir()
+	var ima_de_latinha := jogador.marcos.tem("ima_de_latinha")
 	var no_trilho := jogador.corrimao.no_trilho()
 	for i in range(ativos.size() - 1, -1, -1):
 		var item: Dictionary = ativos[i]
@@ -237,6 +257,9 @@ func _physics_process(delta: float) -> void:
 				coletavel = filtro_de_coleta.call(item["tipo"])
 			if vivo and coletavel and item["vida"] > 0.25:
 				var d2 := posicao.distance_squared_to(alvo)
+				if ima_de_latinha and item["tipo"] in ["latinha", "cura", "fita"] and d2 < raio_quadrado * 9.0 and not item["so_no_trilho"]:
+					item["atraido"] = true
+					jogador.marcos.usou("ima_de_latinha")
 				if d2 < raio_quadrado or (_ima_ativo > 0.0 and item["tipo"] == "xp"):
 					item["atraido"] = true
 			no.global_position = posicao
@@ -261,7 +284,7 @@ func _coletar(item: Dictionary) -> void:
 				sistema_xp.adicionar(valor)
 			Audio.tocar("coleta_xp", -12.0, 0.15, 1.0 + min(valor, 20.0) * 0.02)
 		"latinha":
-			var ganho := int(ceilf(valor * jogador.atributos.mult_latinhas))
+			var ganho := converter_latinhas(ceilf(valor * jogador.atributos.mult_latinhas))
 			Corrida.latinhas_coletadas += ganho
 			Eventos.latinhas_alterados.emit(Corrida.latinhas_coletadas)
 			Audio.tocar("coleta_moeda", -6.0, 0.1)
@@ -273,10 +296,12 @@ func _coletar(item: Dictionary) -> void:
 			Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "ÍMÃ! Todo o XP vem até você.", {})
 			Audio.tocar("coleta_moeda", -2.0, 0.0, 1.4)
 		"bau":
-			Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "BAÚ DO SUCATEIRO!", {})
+			# Valor 11 a 15 = baú 1 a 5 do Sufoco.
+			var numero := int(valor) - 10
+			Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "BAÚ DO SUCATEIRO!" if numero <= 0 else "BAÚ DO SUFOCO %d!" % numero, {})
 			Audio.tocar("estrela", 0.0)
 			if sistema_melhorias:
-				sistema_melhorias.solicitar_escolha("bau")
+				sistema_melhorias.solicitar_escolha("bau" if numero <= 0 else "sufoco_%d" % numero)
 		"fita":
 			Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "FITA MISTERIOSA! Escolha uma melhoria.", {})
 			Audio.tocar("estrela", -2.0, 0.0, 1.2)

@@ -14,3 +14,4 @@ efeitos = {"chance_drop_extra": 0.05}
 habilidade = ""
 icone = "♣"
 peso = 0.7
+marcos = Array[Dictionary]([{"nivel": 3, "chave": "trevo_bomba", "nome": "Trevo-bomba", "texto": "10% dos abates explodem em 2,6 m."}, {"nivel": 4, "chave": "quarta_folha", "nome": "Quarta folha", "texto": "Toda escolha de nível vem com uma carta a mais."}])

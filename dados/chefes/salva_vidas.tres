@@ -6,10 +6,11 @@
 script = ExtResource("1")
 id = &"salva_vidas"
 modelo = "salva_vidas"
+ataque_extra = "onda_circular"
 nome = "O Salva-Vidas"
 titulo = "Minichefe"
 eh_mini = true
-vida = 1700.0
+vida = 4200.0
 velocidade = 3.6
 dano_contato = 13.0
 dano_ataques = 26.0

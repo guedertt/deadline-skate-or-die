@@ -8,6 +8,7 @@ id = &"cuspidor"
 nome = "Cuspidor"
 comportamento = 4
 vida = 32.0
+escala_vida = 0.5
 velocidade = 2.7
 dano = 10.0
 alcance_ataque = 15.0

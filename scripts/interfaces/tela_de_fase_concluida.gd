@@ -92,16 +92,20 @@ func abrir(resultado: Dictionary) -> void:
 	# Resultado do sufoco (depois do chefe, até o amanhecer).
 	if resultado.has("tempo_sufoco"):
 		var amanheceu: bool = resultado.get("amanheceu", false)
+		var saiu: bool = resultado.get("saiu", false)
+		var aguentou := FuncoesAuxiliares.formatar_tempo(float(resultado["tempo_sufoco"]))
 		var texto := "AMANHECEU! AGUENTOU O SUFOCO INTEIRO" if amanheceu else \
-			"O SUFOCO TE PEGOU EM %s" % FuncoesAuxiliares.formatar_tempo(float(resultado["tempo_sufoco"]))
+			("SAIU PELO PORTÃO COM TUDO, EM %s" if saiu else "O SUFOCO TE PEGOU EM %s") % aguentou
 		var sufoco := HBoxContainer.new()
 		sufoco.alignment = BoxContainer.ALIGNMENT_CENTER
 		sufoco.add_theme_constant_override("separation", 12)
 		_conteudo.add_child(sufoco)
-		sufoco.add_child(TemaDaInterface.selo(texto, Constantes.COR_VERDE_ACIDO if amanheceu else Constantes.COR_VERMELHO, 19))
+		sufoco.add_child(TemaDaInterface.selo(texto, Constantes.COR_VERDE_ACIDO if amanheceu or saiu else Constantes.COR_VERMELHO, 19))
 		sufoco.add_child(TemaDaInterface.selo("+%s LATINHAS · %d BAÚ(S)" % [
 			FuncoesAuxiliares.formatar_numero(int(resultado.get("latinhas_sufoco", 0))), int(resultado.get("baus_sufoco", 0))],
 			Constantes.COR_VERDE_SPRAY, 19))
+		if int(resultado.get("latinhas_perdidas", 0)) > 0:
+			sufoco.add_child(TemaDaInterface.selo("PERDEU %d NA QUEDA" % int(resultado["latinhas_perdidas"]), Constantes.COR_LARANJA, 19))
 
 	if resultado.get("secreta", false):
 		var secreta := TemaDaInterface.selo("SAÍDA SECRETA! UM CAMINHO NOVO APARECEU NO MAPA", Constantes.COR_VERDE_ACIDO, 21)

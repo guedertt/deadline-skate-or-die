@@ -45,6 +45,10 @@ var segunda_chance: float = 0.0
 var rerrolagens: float = 0.0
 ## Habilidades especiais ativas: {nome: nível}.
 var habilidades: Dictionary = {}
+## Marcos ligados: {chave: true}.
+var marcos: Dictionary = {}
+## Quão forte a corrida está, de 0 a 1 (dano, área e níveis das cartas). Só alimenta o que se vê e ouve.
+var forca: float = 0.0
 
 const CHAVES := ["vida_maxima", "regeneracao", "reducao_dano", "velocidade_caminhada", "velocidade_maxima",
 	"aceleracao", "curva", "aderencia", "frenagem", "controle_aereo", "impulso_pulo", "eficiencia", "estabilidade",
@@ -64,6 +68,22 @@ func somar(efeitos: Dictionary, vezes: float = 1.0) -> void:
 
 func nivel_habilidade(nome: String) -> int:
 	return int(habilidades.get(nome, 0))
+
+
+func tem_marco(chave: String) -> bool:
+	return marcos.has(chave)
+
+
+## 0 no começo da corrida, perto de 1 com a montagem pronta. Metade vem do dano, um quinto da área
+## e o resto dos níveis de carta.
+static func indice_de_forca(a: AtributosDoJogador, melhorias: Dictionary) -> float:
+	var niveis := 0
+	for id in melhorias:
+		niveis += int(melhorias[id])
+	var critico := 1.0 + a.chance_critico * (a.mult_critico - 1.0)
+	var dano := clampf(log(maxf(a.mult_dano * critico, 1.0)) / log(9.0), 0.0, 1.0)
+	var area := clampf((a.raio_impacto_mult - 1.0) / 0.75, 0.0, 1.0)
+	return clampf(dano * 0.5 + area * 0.2 + clampf(niveis / 45.0, 0.0, 1.0) * 0.3, 0.0, 1.0)
 
 
 func como_dicionario() -> Dictionary:
@@ -87,9 +107,10 @@ func _limitar() -> void:
 
 
 ## Calcula os atributos finais.
-## `pecas`: {tipo: id} do skate. `melhorias`: {id: nível} da corrida atual.
+## `pecas`: {tipo: id} do skate. `melhorias`: {id: nível} da corrida atual. `nivel_do_jogador` dá
+## um fator de dano à parte (balanceamento.dano_por_nivel).
 static func calcular(personagem: DadosDoPersonagem, pecas: Dictionary, melhorias: Dictionary,
-		incluir_permanentes: bool = true, bonus: Dictionary = {}) -> AtributosDoJogador:
+		incluir_permanentes: bool = true, bonus: Dictionary = {}, nivel_do_jogador: int = 1) -> AtributosDoJogador:
 	var a := AtributosDoJogador.new()
 	var bal := BancoDeDados.balanceamento()
 	a.vida_maxima = bal.vida_base
@@ -113,7 +134,12 @@ static func calcular(personagem: DadosDoPersonagem, pecas: Dictionary, melhorias
 		a.somar(melhoria.efeitos, nivel)
 		if melhoria.habilidade != "":
 			a.habilidades[melhoria.habilidade] = nivel
+		for m in melhoria.marcos:
+			if nivel >= int(m["nivel"]):
+				a.marcos[String(m["chave"])] = true
 	if not bonus.is_empty():
 		a.somar(bonus)
+	a.mult_dano *= 1.0 + bal.dano_por_nivel * maxi(nivel_do_jogador - 1, 0)
 	a._limitar()
+	a.forca = indice_de_forca(a, melhorias)
 	return a

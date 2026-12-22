@@ -16,3 +16,4 @@ icone = "flip_head"
 peso = 0.7
 fases = PackedInt32Array(2, 3, 4, 5)
 fases_destaque = PackedInt32Array(4)
+marcos = Array[Dictionary]([{"nivel": 3, "chave": "eco_que_puxa", "nome": "Eco que puxa", "texto": "O eco puxa os zumbis para dentro dele."}, {"nivel": 5, "chave": "eco_do_eco", "nome": "Eco do eco", "texto": "O eco repete duas vezes."}])

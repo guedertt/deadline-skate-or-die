@@ -59,7 +59,9 @@ mouse (ou os gatilhos) para aproximar.
   novo, fecha a lista.
 - **Cutscenes**: **Enter / Espaço / clique** passam para a próxima fala; **ESC** pula a cutscene.
 - **Seleção de skatista**: **← →** (ou o mouse nas etiquetas) troca o skatista em foco; arraste o
-  mouse para girar; **DROPAR!** começa a corrida.
+  mouse para girar; as pichações **Rolê / Quebrada / Deadline** escolhem a dificuldade (clique, ou ande até elas com as setas ou
+  o direcional); **DROPAR!** começa a corrida.
+- **Portão de SAÍDA do Sufoco**: segure **E / Y** (interagir) por 1 segundo.
 - **Mapa da cidade**: **W A S D**, setas ou analógico andam até a parada vizinha naquela direção;
   **Espaço / Enter / A** entra na parada; **ESC / Start** salva e volta ao menu. Paradas com **?**
   ainda estão escondidas (a ficha da parada dá a pista da saída secreta).

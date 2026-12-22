@@ -8,6 +8,7 @@ ATENÇÃO: sobrescreve os arquivos em dados/. Depois de gerados, os .tres podem 
 editados diretamente no editor do Godot (inspetor). Use este script apenas para
 recriar a base de dados do zero.
 """
+import json
 import os
 import sys
 
@@ -101,6 +102,12 @@ def escrever_tres(caminho_relativo, classe, script, campos):
         linhas.append("%s = %s" % (chave, fmt(valor)))
     with open(caminho, "w", encoding="utf-8", newline="\n") as arquivo:
         arquivo.write("\n".join(linhas) + "\n")
+
+
+def marcos(melhoria):
+    """Marcos (nível 3 e máximo) de uma melhoria: ferramentas/marcos_das_melhorias.json."""
+    with open(os.path.join(RAIZ, "ferramentas", "marcos_das_melhorias.json"), encoding="utf-8") as arquivo:
+        return json.load(arquivo).get(melhoria, [])
 
 
 def limpar_pasta(pasta):
@@ -340,29 +347,29 @@ def gerar_combos():
 # INIMIGOS — comportamento: 0 COMUM, 1 CORREDOR, 2 TANQUE, 3 EXPLOSIVO, 4 ATIRADOR, 5 MUTANTE
 # ---------------------------------------------------------------------------
 INIMIGOS = [
-    dict(id="comum", nome="Zumbi Comum", comportamento=0, vida=24.0, velocidade=2.3, dano=8.0, alcance_ataque=1.5,
+    dict(id="comum", nome="Zumbi Comum", comportamento=0, vida=24.0, escala_vida=0.25, velocidade=2.3, dano=8.0, alcance_ataque=1.5,
          tempo_preparo=0.5, intervalo_ataque=1.3, xp=1, chance_latinha=0.05, pontos=50, escala=1.0, raio_colisao=0.4,
          cor_pele=(0.42, 0.52, 0.36), cor_roupa=(0.32, 0.30, 0.40), cor_detalhe=(0.55, 0.12, 0.10),
          descricao="Lento e fraco, mas nunca está sozinho. Vem em bandos."),
-    dict(id="corredor", nome="Corredor", comportamento=1, vida=14.0, velocidade=6.2, dano=6.0, alcance_ataque=1.4,
+    dict(id="corredor", nome="Corredor", comportamento=1, vida=14.0, escala_vida=0.25, velocidade=6.2, dano=6.0, alcance_ataque=1.4,
          tempo_preparo=0.25, intervalo_ataque=0.9, xp=1, chance_latinha=0.05, pontos=70, escala=0.95,
          raio_colisao=0.35, cor_pele=(0.58, 0.52, 0.42), cor_roupa=(0.70, 0.30, 0.12), cor_detalhe=(0.9, 0.9, 0.85),
          descricao="Era maratonista. Ainda é. Rápido, agressivo e dá botes."),
-    dict(id="tanque", nome="Tanque", comportamento=2, vida=160.0, velocidade=1.6, dano=22.0, alcance_ataque=2.6,
+    dict(id="tanque", nome="Tanque", comportamento=2, vida=160.0, escala_vida=1.0, velocidade=1.6, dano=22.0, alcance_ataque=2.6,
          tempo_preparo=0.9, intervalo_ataque=2.2, xp=6, chance_latinha=0.35, pontos=300, escala=1.7,
          raio_colisao=0.75, cor_pele=(0.38, 0.45, 0.32), cor_roupa=(0.20, 0.27, 0.40), cor_detalhe=(0.85, 0.70, 0.10),
          descricao="Pedreiro gigante. Lento, muita vida e uma pancada que derruba."),
-    dict(id="explosivo", nome="Bombado", comportamento=3, vida=30.0, velocidade=3.2, dano=32.0, alcance_ataque=2.2,
+    dict(id="explosivo", nome="Bombado", comportamento=3, vida=30.0, escala_vida=0.3, velocidade=3.2, dano=32.0, alcance_ataque=2.2,
          tempo_preparo=0.9, intervalo_ataque=1.0, raio_explosao=4.2, xp=2, chance_latinha=0.1, pontos=120,
          escala=1.1, raio_colisao=0.5, cor_pele=(0.55, 0.60, 0.30), cor_roupa=(0.40, 0.35, 0.20),
          cor_detalhe=(0.90, 1.00, 0.20),
          descricao="Inchado de gás tóxico. Explode perto de você — e também ao morrer. Use isso a seu favor."),
-    dict(id="cuspidor", nome="Cuspidor", comportamento=4, vida=32.0, velocidade=2.7, dano=10.0, alcance_ataque=15.0,
+    dict(id="cuspidor", nome="Cuspidor", comportamento=4, vida=32.0, escala_vida=0.5, velocidade=2.7, dano=10.0, alcance_ataque=15.0,
          tempo_preparo=0.7, intervalo_ataque=2.6, alcance_projetil=18.0, velocidade_projetil=13.0, xp=3,
          chance_latinha=0.12, pontos=150, escala=1.05, raio_colisao=0.4, cor_pele=(0.50, 0.45, 0.55),
          cor_roupa=(0.25, 0.35, 0.25), cor_detalhe=(0.60, 0.95, 0.20),
          descricao="Mantém distância e cospe ácido. Não fique parado."),
-    dict(id="mutante", nome="Mutante", comportamento=5, vida=95.0, velocidade=3.9, dano=15.0, alcance_ataque=1.9,
+    dict(id="mutante", nome="Mutante", comportamento=5, vida=95.0, escala_vida=0.8, velocidade=3.9, dano=15.0, alcance_ataque=1.9,
          tempo_preparo=0.35, intervalo_ataque=1.1, xp=5, chance_latinha=0.25, pontos=400, escala=1.35,
          raio_colisao=0.6, cor_pele=(0.58, 0.30, 0.35), cor_roupa=(0.20, 0.15, 0.20), cor_detalhe=(0.90, 0.20, 0.40),
          descricao="Algo deu muito errado aqui. Se move de forma imprevisível e salta sobre a vítima."),
@@ -388,62 +395,63 @@ def gerar_inimigos():
 # CHEFES
 # ---------------------------------------------------------------------------
 CHEFES = [
-    dict(id="acougueiro", nome="O Açougueiro", titulo="Minichefe", eh_mini=True, vida=700.0, velocidade=3.4,
+    # ataque_extra: golpe a mais que o chefe só usa na dificuldade Deadline.
+    dict(id="acougueiro", ataque_extra="onda_circular", nome="O Açougueiro", titulo="Minichefe", eh_mini=True, vida=1800.0, velocidade=3.4,
          dano_contato=12.0, dano_ataques=22.0, escala=1.9, raio_colisao=0.9, ataques=["investida", "giro_cutelo"],
          ataques_fase2=[], intervalo_entre_ataques=2.4, invocacao=SN("comum"), xp=25, latinhas=15, pontos=1500,
          cor_principal=(0.60, 0.52, 0.45), cor_secundaria=(0.78, 0.74, 0.66), cor_detalhe=(0.60, 0.05, 0.05),
          descricao="Ainda usa o avental do mercadinho. E o cutelo."),
-    dict(id="inchado", nome="O Inchado", titulo="Minichefe", eh_mini=True, vida=900.0, velocidade=2.2,
+    dict(id="inchado", ataque_extra="salto_esmagador", nome="O Inchado", titulo="Minichefe", eh_mini=True, vida=2300.0, velocidade=2.2,
          dano_contato=10.0, dano_ataques=18.0, escala=2.1, raio_colisao=1.1, ataques=["vomito_em_leque", "poca_toxica"],
          ataques_fase2=[], intervalo_entre_ataques=2.6, invocacao=SN("explosivo"), xp=28, latinhas=18, pontos=1500,
          cor_principal=(0.50, 0.62, 0.30), cor_secundaria=(0.35, 0.30, 0.25), cor_detalhe=(0.80, 1.00, 0.20),
          descricao="Uma bolha ambulante de bile tóxica."),
-    dict(id="brutamontes", nome="Brutamontes", titulo="Minichefe", eh_mini=True, vida=1200.0, velocidade=2.8,
+    dict(id="brutamontes", ataque_extra="onda_circular", nome="Brutamontes", titulo="Minichefe", eh_mini=True, vida=3000.0, velocidade=2.8,
          dano_contato=14.0, dano_ataques=28.0, escala=2.3, raio_colisao=1.1, ataques=["salto_esmagador", "pancada"],
          ataques_fase2=[], intervalo_entre_ataques=2.5, invocacao=SN("comum"), xp=32, latinhas=22, pontos=1800,
          cor_principal=(0.45, 0.40, 0.38), cor_secundaria=(0.25, 0.22, 0.20), cor_detalhe=(0.90, 0.40, 0.10),
          descricao="Ex-segurança de balada. Salta e esmaga."),
-    dict(id="vulto", nome="O Vulto", titulo="Minichefe", eh_mini=True, vida=1000.0, velocidade=5.0,
+    dict(id="vulto", ataque_extra="onda_circular", nome="O Vulto", titulo="Minichefe", eh_mini=True, vida=2800.0, velocidade=5.0,
          dano_contato=12.0, dano_ataques=24.0, escala=1.8, raio_colisao=0.8,
          ataques=["teleporte", "investida", "giro_cutelo"], ataques_fase2=[], intervalo_entre_ataques=2.0,
          invocacao=SN("corredor"), xp=32, latinhas=22, pontos=1800,
          cor_principal=(0.22, 0.16, 0.28), cor_secundaria=(0.10, 0.08, 0.12), cor_detalhe=(0.80, 0.30, 1.00),
          descricao="Uma sombra com garras. Some e reaparece onde você menos espera."),
-    dict(id="zelador", nome="O Zelador", titulo="Chefe da Pista Velha", eh_mini=False, vida=3200.0, velocidade=2.8,
+    dict(id="zelador", ataque_extra="giro_cutelo", nome="O Zelador", titulo="Chefe da Pista Velha", eh_mini=False, vida=8000.0, velocidade=2.8,
          dano_contato=15.0, dano_ataques=26.0, escala=3.0, raio_colisao=1.4, ataques=["pancada", "investida", "invocar"],
          ataques_fase2=["onda_circular"], intervalo_entre_ataques=2.3, invocacao=SN("comum"), xp=60, latinhas=40,
          pontos=5000, cor_principal=(0.40, 0.50, 0.34), cor_secundaria=(0.25, 0.32, 0.45), cor_detalhe=(0.85, 0.75, 0.20),
          descricao="Cuidou da pista por 30 anos. Agora cuida dela para sempre. Varre tudo com sua vassoura gigante."),
-    dict(id="rei_do_transito", nome="Rei do Trânsito", titulo="Chefe da Pizzaria 24h", eh_mini=False, vida=5200.0,
+    dict(id="rei_do_transito", ataque_extra="salto_esmagador", nome="Rei do Trânsito", titulo="Chefe da Pizzaria 24h", eh_mini=False, vida=11400.0,
          velocidade=3.2, dano_contato=16.0, dano_ataques=28.0, escala=3.2, raio_colisao=1.5,
          ataques=["investida", "chuva_de_destrocos", "pancada"], ataques_fase2=["invocar", "onda_circular"],
          intervalo_entre_ataques=2.2, invocacao=SN("corredor"), xp=80, latinhas=55, pontos=7000,
          cor_principal=(0.45, 0.42, 0.38), cor_secundaria=(0.80, 0.55, 0.10), cor_detalhe=(0.90, 0.10, 0.10),
          descricao="Fundiu-se com as ferragens de um engavetamento. Usa portas de carro como armadura."),
-    dict(id="salva_vidas", nome="O Salva-Vidas", titulo="Minichefe", eh_mini=True, vida=1700.0, velocidade=3.6,
+    dict(id="salva_vidas", ataque_extra="onda_circular", nome="O Salva-Vidas", titulo="Minichefe", eh_mini=True, vida=4200.0, velocidade=3.6,
          dano_contato=13.0, dano_ataques=26.0, escala=2.1, raio_colisao=1.0, ataques=["apito", "boia", "barrigada"],
          ataques_fase2=[], intervalo_entre_ataques=2.3, invocacao=SN("corredor"), xp=34, latinhas=24, pontos=2000,
          cor_principal=(0.78, 0.46, 0.26), cor_secundaria=(0.90, 0.20, 0.14), cor_detalhe=(1.00, 0.85, 0.20),
          descricao="Nunca salvou ninguém. Continua de plantão, bronzeado e apitando."),
-    dict(id="glubao", nome="O Glubão", titulo="Chefe do Glub Park", eh_mini=False, vida=9000.0,
+    dict(id="glubao", ataque_extra="salto_esmagador", nome="O Glubão", titulo="Chefe do Glub Park", eh_mini=False, vida=18200.0,
          velocidade=2.9, dano_contato=17.0, dano_ataques=30.0, escala=3.0, raio_colisao=1.7,
          ataques=["quicada", "rolo", "jato_de_glub", "encher"], ataques_fase2=["furo"],
          intervalo_entre_ataques=2.1, invocacao=SN("comum"), xp=110, latinhas=80, pontos=10500,
          cor_principal=(0.36, 0.92, 0.26), cor_secundaria=(0.94, 0.92, 0.80), cor_detalhe=(0.70, 1.00, 0.30),
          descricao="O mascote inflável do parque. Remendado, sorridente e cheio de Glub até a tampa."),
-    dict(id="a_prensa", nome="A Prensa", titulo="Chefe da Usina Nuclear", eh_mini=False, vida=7800.0,
+    dict(id="a_prensa", ataque_extra="investida", nome="A Prensa", titulo="Chefe da Usina Nuclear", eh_mini=False, vida=18000.0,
          velocidade=2.5, dano_contato=18.0, dano_ataques=32.0, escala=3.4, raio_colisao=1.6,
          ataques=["pancada_em_linha", "poca_toxica", "giro_cutelo"], ataques_fase2=["onda_circular", "invocar"],
          intervalo_entre_ataques=2.2, invocacao=SN("explosivo"), xp=100, latinhas=70, pontos=9000,
          cor_principal=(0.50, 0.45, 0.30), cor_secundaria=(0.35, 0.35, 0.38), cor_detalhe=(0.95, 0.60, 0.05),
          descricao="Um operário mutado com um braço hidráulico. Esmaga tudo em linha reta."),
-    dict(id="mae_do_metro", nome="Mãe do Metrô", titulo="Chefe do Metrô Linha Final", eh_mini=False, vida=10500.0,
+    dict(id="mae_do_metro", ataque_extra="onda_circular", nome="Mãe do Metrô", titulo="Chefe do Metrô Linha Final", eh_mini=False, vida=16800.0,
          velocidade=3.0, dano_contato=18.0, dano_ataques=30.0, escala=3.3, raio_colisao=1.7,
          ataques=["vomito_em_leque", "emergir", "invocar"], ataques_fase2=["chuva_de_destrocos", "poca_toxica"],
          intervalo_entre_ataques=2.0, invocacao=SN("corredor"), xp=130, latinhas=90, pontos=12000,
          cor_principal=(0.35, 0.25, 0.30), cor_secundaria=(0.20, 0.18, 0.20), cor_detalhe=(0.95, 0.25, 0.20),
          descricao="Uma coisa de muitas pernas que vive nos túneis. Ela pariu metade da horda."),
-    dict(id="pro_morto", nome="O Pro Morto", titulo="Chefe Final — Marco Zero", eh_mini=False, vida=15000.0,
+    dict(id="pro_morto", ataque_extra="teleporte", nome="O Pro Morto", titulo="Chefe Final — Marco Zero", eh_mini=False, vida=22900.0,
          velocidade=4.2, dano_contato=20.0, dano_ataques=36.0, escala=3.0, raio_colisao=1.4,
          ataques=["investida", "salto_esmagador", "onda_circular", "invocar"],
          ataques_fase2=["chuva_de_destrocos", "vomito_em_leque", "giro_cutelo"], intervalo_entre_ataques=1.8,
@@ -470,47 +478,44 @@ def gerar_chefes():
 MELHORIAS = [
     ("rolamentos_turbinados", "Rolamentos Turbinados", 0, 1, 5, {"velocidade_maxima": 0.08}, "", "»", 1.0,
      "Rolamentos lubrificados com óleo de motor queimado."),
-    ("remada_forte", "Remada Forte", 0, 1, 5, {"aceleracao": 0.15}, "", "⇑", 1.0,
+    ("remada_forte", "Remada Forte", 0, 1, 5, {"aceleracao": 0.20}, "", "⇑", 1.0,
      "Cada remada empurra muito mais."),
-    ("trucks_soltos", "Trucks Soltos", 0, 1, 5, {"curva": 0.12, "aderencia": 0.05}, "", "↻", 1.0,
-     "Afrouxe os parafusos e curve como cobra."),
-    ("asa_delta", "Asa-Delta", 0, 2, 4, {"controle_aereo": 0.25, "impulso_pulo": 0.04}, "", "✈", 0.8,
-     "Mais controle e um pouco mais de altura no ar."),
-    ("freio_de_mao", "Freio de Mão", 0, 1, 3, {"frenagem": 0.30, "aderencia": 0.10}, "", "■", 0.7,
-     "Pare e mude de direção quase na hora."),
-    ("mola_no_shape", "Mola no Shape", 0, 2, 4, {"impulso_pulo": 0.08}, "", "⇡", 0.8,
-     "Ollies mais altos = mais tempo para manobras difíceis."),
-    ("lixa_afiada", "Lixa Afiada", 1, 1, 8, {"mult_dano": 0.12}, "", "✖", 1.3,
+    ("trucks_soltos", "Trucks Soltos", 0, 1, 5, {"curva": 0.12, "aderencia": 0.08, "frenagem": 0.20}, "", "↻", 1.0,
+     "Afrouxe os parafusos: curva como cobra e para quase na hora."),
+    # v6: juntou a Asa-Delta (que saiu); o Freio de Mão foi para os Trucks Soltos.
+    ("mola_no_shape", "Mola no Shape", 0, 2, 4, {"impulso_pulo": 0.10, "controle_aereo": 0.25}, "", "⇡", 0.9,
+     "Ollie mais alto e com direção no ar: sobra tempo para manobra difícil."),
+    ("lixa_afiada", "Lixa Afiada", 1, 1, 8, {"mult_dano": 0.20}, "", "✖", 1.3,
      "Sua lixa corta como navalha. Todas as manobras causam mais dano."),
-    ("corrente_de_combos", "Corrente de Combos", 1, 2, 5, {"crescimento_combo": 0.06}, "", "⛓", 0.9,
+    ("corrente_de_combos", "Corrente de Combos", 1, 2, 5, {"crescimento_combo": 0.10}, "", "⛓", 0.9,
      "Cada manobra no combo aumenta mais o multiplicador."),
-    ("olho_de_lince", "Olho de Lince", 1, 1, 5, {"chance_critico": 0.06}, "", "◎", 1.0,
+    ("olho_de_lince", "Olho de Lince", 1, 1, 5, {"chance_critico": 0.08}, "", "◎", 1.0,
      "Acerte o ponto fraco dos zumbis com mais frequência."),
-    ("pancada_brutal", "Pancada Brutal", 1, 2, 5, {"mult_critico": 0.30}, "", "✸", 0.8,
+    ("pancada_brutal", "Pancada Brutal", 1, 2, 5, {"mult_critico": 0.40}, "", "✸", 0.8,
      "Acertos críticos arrebentam muito mais."),
     ("folego_de_combo", "Fôlego de Combo", 1, 1, 5, {"janela_combo": 0.40}, "", "⏱", 1.0,
      "Mais tempo para emendar a próxima manobra."),
-    ("estilo_lendario", "Estilo Lendário", 1, 2, 5, {"mult_dano_especial": 0.20}, "", "♛", 0.8,
+    ("estilo_lendario", "Estilo Lendário", 1, 2, 5, {"mult_dano_especial": 0.30}, "", "♛", 0.8,
      "Manobras de classe Difícil ou superior causam ainda mais dano."),
-    ("pes_ligeiros", "Pés Ligeiros", 1, 2, 5, {"manuseio": 0.10}, "", "⚡", 0.9,
+    ("pes_ligeiros", "Pés Ligeiros", 1, 2, 5, {"manuseio": 0.12}, "", "⚡", 0.9,
      "Manobras executadas mais rápido: dá tempo de encaixar mais no ar."),
-    ("impacto_amplo", "Impacto Amplo", 1, 1, 5, {"raio_impacto_mult": 0.10}, "", "◉", 1.0,
+    ("impacto_amplo", "Impacto Amplo", 1, 1, 5, {"raio_impacto_mult": 0.15}, "", "◉", 1.0,
      "As ondas de impacto das manobras alcançam mais longe."),
     ("capacete_rachado", "Capacete Rachado", 2, 1, 5, {"vida_maxima": 20.0}, "", "♥", 1.2,
      "Melhor rachado do que nenhum. Aumenta a vida máxima."),
-    ("joelheiras", "Joelheiras Remendadas", 2, 1, 5, {"reducao_dano": 0.06}, "", "▣", 1.0,
+    ("joelheiras", "Joelheiras Remendadas", 2, 1, 5, {"reducao_dano": 0.07}, "", "▣", 1.0,
      "Reduz todo dano recebido."),
     ("energetico", "Energético Vencido", 2, 2, 5, {"regeneracao": 0.60}, "", "✚", 0.9,
      "Regenera vida continuamente. Validade é só um número."),
-    ("pe_de_borracha", "Pé de Borracha", 2, 1, 4, {"estabilidade": 0.06, "equilibrio": 0.15}, "", "⚓", 0.9,
-     "Aterrisse manobras incompletas sem cair e equilibre melhor em grinds e manuais."),
+    ("pe_de_borracha", "Pé de Borracha", 2, 1, 4, {"estabilidade": 0.06, "equilibrio": 0.15}, "pe_de_borracha", "⚓", 0.9,
+     "Sola que gruda: segura uma queda e equilibra melhor."),
     ("escudo_de_bueiro", "Escudo de Bueiro", 2, 2, 4, {}, "escudo", "⛨", 0.7,
      "Uma tampa de bueiro presa nas costas bloqueia golpes periodicamente."),
-    ("ima_de_geladeira", "Ímã de Geladeira", 3, 1, 5, {"raio_coleta": 0.30}, "", "⊃", 1.0,
+    ("ima_de_geladeira", "Ímã de Geladeira", 3, 1, 5, {"raio_coleta": 0.35}, "", "⊃", 1.0,
      "Atrai experiência e latinhas de mais longe."),
-    ("olho_grande", "Olho Grande", 3, 1, 5, {"mult_latinhas": 0.15}, "", "⚙", 0.9,
-     "Encontra mais latinhas no meio da carniça."),
-    ("leitura_de_rua", "Leitura de Rua", 3, 1, 5, {"mult_xp": 0.10}, "", "✎", 1.0,
+    ("olho_grande", "Olho Grande", 3, 1, 5, {"mult_latinhas": 0.15}, "olho_grande", "⚙", 0.9,
+     "Mais latinhas, e cada uma ainda tem um gole dentro."),
+    ("leitura_de_rua", "Leitura de Rua", 3, 1, 5, {"mult_xp": 0.12}, "", "✎", 1.0,
      "Aprenda mais rápido com cada zumbi derrubado."),
     ("trevo_podre", "Trevo Podre", 3, 2, 4, {"chance_drop_extra": 0.05}, "", "♣", 0.7,
      "Zumbis deixam cair itens de cura e ímãs com mais frequência."),
@@ -520,16 +525,16 @@ MELHORIAS = [
      "Suas manobras incendeiam os zumbis atingidos e você deixa um rastro de fogo em alta velocidade."),
     ("rodas_eletricas", "Rodas Elétricas", 4, 3, 5, {}, "impacto_eletrico", "ϟ", 0.6,
      "Cada manobra solta raios que saltam para zumbis próximos."),
-    ("nitro_punk", "Nitro Punk", 4, 2, 3, {}, "turbo", "➤", 0.7,
+    ("nitro_punk", "Nitro Punk", 4, 2, 4, {}, "turbo", "➤", 0.7,
      "Combos de 4+ manobras ativam um turbo de velocidade e dano de atropelo."),
     ("giro_mortal", "Giro Mortal", 4, 3, 5, {}, "giro_mortal", "✺", 0.6,
      "Manobras com giro de 360° ou mais criam um anel de lâminas giratórias."),
     # v6: melhorias da derrapada.
-    ("rastro_de_borracha", "Rastro de Borracha", 4, 2, 3, {}, "rastro_de_borracha", "≈", 0.7,
+    ("rastro_de_borracha", "Rastro de Borracha", 4, 2, 4, {}, "rastro_de_borracha", "≈", 0.7,
      "A roda canta tanto que o asfalto pega fogo por onde você derrapa."),
-    ("roda_reserva", "Roda Reserva", 0, 2, 2, {}, "roda_reserva", "◉", 0.7,
+    ("roda_reserva", "Roda Reserva", 0, 2, 3, {}, "roda_reserva", "◉", 0.7,
      "Uma rodinha a mais no bolso: mais uma derrapada antes de esperar."),
-    ("freada_brusca", "Freada Brusca", 4, 3, 3, {}, "freada_brusca", "⊗", 0.6,
+    ("freada_brusca", "Freada Brusca", 4, 3, 4, {}, "freada_brusca", "⊗", 0.6,
      "Parar de repente também é um golpe."),
 ]
 
@@ -542,7 +547,7 @@ def gerar_melhorias():
             {
                 "id": SN(mid), "nome": nome, "descricao": desc, "categoria": cat, "raridade": rar,
                 "nivel_maximo": maximo, "efeitos": {k: float(v) for k, v in efeitos.items()}, "habilidade": hab,
-                "icone": icone, "peso": float(peso),
+                "icone": icone, "peso": float(peso), "marcos": marcos(mid),
             },
         )
 
@@ -665,7 +670,7 @@ FASES = [
          minichefes=["acougueiro"], chefe=SN("zelador"),
          composicao={"comum": 10.0, "corredor": 3.0, "tanque": 1.0, "explosivo": 1.0},
          tempo_liberacao={"comum": 0.0, "corredor": 40.0, "tanque": 110.0, "explosivo": 160.0},
-         mult_vida=1.0, mult_dano=1.0, taxa_spawn_base=1.0, taxa_spawn_crescimento=0.010, max_inimigos_mult=0.7,
+         mult_vida=1.0, mult_dano=1.0, taxa_spawn_base=1.0, taxa_spawn_crescimento=0.01, max_inimigos_mult=0.7,
          chance_elite=0.0, climas=["por_do_sol", "por_do_sol", "nublado"], particulas="poeira",
          cor_ceu_topo=Cor((0.26, 0.32, 0.62)), cor_ceu_horizonte=Cor((1.0, 0.64, 0.42)), cor_chao=Cor((0.2, 0.16, 0.18)),
          cor_sol=Cor((1.0, 0.86, 0.68)), energia_sol=1.35, angulo_sol=V2((34.0, 65.0)),
@@ -676,10 +681,11 @@ FASES = [
          cena_pista="res://cenas/pistas/pizzaria.tscn", musica="exploracao",
          duracao=420.0, fracao_minichefe=0.55, metas_de_pontos=PI([20000, 54000, 108000]),
          minichefes=["inchado"], chefe=SN("rei_do_transito"),
+         primeira_onda={"comum": 3.0, "corredor": 2.0},
          composicao={"comum": 9.0, "corredor": 4.0, "tanque": 1.5, "explosivo": 2.0, "cuspidor": 2.0},
          tempo_liberacao={"comum": 0.0, "corredor": 0.0, "tanque": 60.0, "explosivo": 30.0, "cuspidor": 15.0},
-         mult_vida=1.5, mult_dano=1.2, taxa_spawn_base=1.35, taxa_spawn_crescimento=0.011, max_inimigos_mult=0.82,
-         chance_elite=0.01, climas=["limpo", "chuva", "limpo", "nublado"], particulas="poeira",
+         mult_vida=1.45, mult_dano=1.15, taxa_spawn_base=1.25, taxa_spawn_crescimento=0.0108, max_inimigos_mult=0.8,
+         chance_elite=0.012, climas=["limpo", "chuva", "limpo", "nublado"], particulas="poeira",
          cor_ceu_topo=Cor((0.14, 0.11, 0.3)), cor_ceu_horizonte=Cor((0.95, 0.42, 0.32)), cor_chao=Cor((0.05, 0.05, 0.07)),
          cor_sol=Cor((0.68, 0.72, 1.0)), energia_sol=0.8, angulo_sol=V2((28.0, 200.0)),
          cor_ambiente=Cor((0.4, 0.42, 0.66)), energia_ambiente=0.75, cor_neblina=Cor((0.42, 0.34, 0.58)),
@@ -690,10 +696,11 @@ FASES = [
          duracao=480.0, fracao_minichefe=0.55, metas_de_pontos=PI([27500, 73000, 146000]),
          minichefes=["brutamontes"],
          chefe=SN("mae_do_metro"),
+         primeira_onda={"comum": 2.0, "corredor": 3.0, "explosivo": 1.0},
          composicao={"comum": 7.0, "corredor": 4.0, "tanque": 2.5, "explosivo": 2.5, "cuspidor": 2.5, "mutante": 1.5},
          tempo_liberacao={"comum": 0.0, "corredor": 0.0, "tanque": 20.0, "explosivo": 0.0, "cuspidor": 0.0, "mutante": 60.0},
-         mult_vida=2.2, mult_dano=1.4, taxa_spawn_base=1.6, taxa_spawn_crescimento=0.012, max_inimigos_mult=0.93,
-         chance_elite=0.025, climas=["neblina", "nublado", "limpo"], particulas="poeira",
+         mult_vida=2.0, mult_dano=1.3, taxa_spawn_base=1.5, taxa_spawn_crescimento=0.0116, max_inimigos_mult=0.9,
+         chance_elite=0.026, climas=["neblina", "nublado", "limpo"], particulas="poeira",
          cor_ceu_topo=Cor((0.04, 0.05, 0.14)), cor_ceu_horizonte=Cor((0.3, 0.3, 0.55)), cor_chao=Cor((0.04, 0.04, 0.06)),
          cor_sol=Cor((0.7, 0.75, 1.0)), energia_sol=0.7, angulo_sol=V2((30.0, 120.0)),
          cor_ambiente=Cor((0.4, 0.42, 0.6)), energia_ambiente=0.8, cor_neblina=Cor((0.2, 0.2, 0.32)),
@@ -704,10 +711,11 @@ FASES = [
          duracao=510.0, fracao_minichefe=0.55, metas_de_pontos=PI([32000, 85000, 170000]),
          minichefes=["salva_vidas"],
          chefe=SN("glubao"),
+         primeira_onda={"comum": 2.0, "corredor": 3.0, "explosivo": 1.5},
          composicao={"comum": 7.0, "corredor": 4.5, "tanque": 2.5, "explosivo": 2.5, "cuspidor": 3.0, "mutante": 2.0},
          tempo_liberacao={"cuspidor": 8.0, "tanque": 20.0, "mutante": 40.0},
-         mult_vida=2.6, mult_dano=1.52, taxa_spawn_base=1.75, taxa_spawn_crescimento=0.0125, max_inimigos_mult=0.99,
-         chance_elite=0.032, climas=["limpo", "neblina", "nublado"], particulas="esporos",
+         mult_vida=2.6, mult_dano=1.5, taxa_spawn_base=1.73, taxa_spawn_crescimento=0.0124, max_inimigos_mult=0.99,
+         chance_elite=0.042, climas=["limpo", "neblina", "nublado"], particulas="esporos",
          cor_ceu_topo=Cor((0.05, 0.12, 0.2)), cor_ceu_horizonte=Cor((0.95, 0.55, 0.42)), cor_chao=Cor((0.05, 0.07, 0.08)),
          cor_sol=Cor((0.85, 0.9, 1.0)), energia_sol=0.75, angulo_sol=V2((28.0, 150.0)),
          cor_ambiente=Cor((0.42, 0.52, 0.56)), energia_ambiente=0.85, cor_neblina=Cor((0.5, 0.46, 0.44)),
@@ -718,10 +726,11 @@ FASES = [
          duracao=540.0, fracao_minichefe=0.55, metas_de_pontos=PI([37000, 98500, 197000]),
          minichefes=["vulto"],
          chefe=SN("a_prensa"),
+         primeira_onda={"comum": 2.0, "corredor": 3.0, "explosivo": 2.0},
          composicao={"comum": 6.0, "corredor": 5.0, "tanque": 2.5, "explosivo": 3.0, "cuspidor": 3.0, "mutante": 2.5},
          tempo_liberacao={"cuspidor": 12.0, "mutante": 25.0},
-         mult_vida=3.0, mult_dano=1.65, taxa_spawn_base=1.9, taxa_spawn_crescimento=0.013, max_inimigos_mult=1.05,
-         chance_elite=0.04, climas=["nublado", "limpo", "limpo"], particulas="esporos",
+         mult_vida=3.3, mult_dano=1.7, taxa_spawn_base=1.96, taxa_spawn_crescimento=0.0132, max_inimigos_mult=1.09,
+         chance_elite=0.06, climas=["nublado", "limpo", "limpo"], particulas="esporos",
          cor_ceu_topo=Cor((0.06, 0.12, 0.08)), cor_ceu_horizonte=Cor((0.45, 0.62, 0.3)), cor_chao=Cor((0.04, 0.06, 0.04)),
          cor_sol=Cor((0.85, 0.95, 0.6)), energia_sol=0.7, angulo_sol=V2((26.0, 60.0)),
          cor_ambiente=Cor((0.45, 0.5, 0.42)), energia_ambiente=0.85, cor_neblina=Cor((0.3, 0.38, 0.26)),
@@ -732,6 +741,7 @@ FASES = [
          duracao=600.0, fracao_minichefe=0.55, metas_de_pontos=PI([50000, 133000, 265500]),
          minichefes=["brutamontes"],
          chefe=SN("pro_morto"),
+         primeira_onda={"comum": 2.0, "corredor": 3.0, "explosivo": 2.0},
          composicao={"comum": 5.0, "corredor": 5.0, "tanque": 3.0, "explosivo": 3.0, "cuspidor": 3.0, "mutante": 3.5},
          tempo_liberacao={"cuspidor": 10.0, "mutante": 20.0},
          mult_vida=4.0, mult_dano=1.9, taxa_spawn_base=2.2, taxa_spawn_crescimento=0.014, max_inimigos_mult=1.18,
@@ -750,12 +760,36 @@ def gerar_fases():
         for chave, valor in d.items():
             if chave == "id":
                 campos[chave] = SN(valor)
-            elif chave in ("composicao", "tempo_liberacao"):
+            elif chave in ("composicao", "tempo_liberacao", "primeira_onda"):
                 campos[chave] = {k: float(v) for k, v in valor.items()}
             else:
                 campos[chave] = valor
         escrever_tres("dados/fases/%02d_%s.tres" % (d["indice"] + 1, d["id"]), "DadosDaFase",
                       "res://scripts/fases/dados_da_fase.gd", campos)
+
+
+# ---------------------------------------------------------------------------
+# DIFICULDADES
+# ---------------------------------------------------------------------------
+DIFICULDADES = [
+    dict(id="role", indice=0, nome="Rolê", frase="Só dar um rolê. Dá tempo de errar.", cor=Cor((0.45, 0.85, 1.0)),
+         mult_quantidade=0.65, mult_intervalo=1.35, mult_vida=0.9, mult_dano=0.7, mult_latinhas=0.8),
+    dict(id="quebrada", indice=1, nome="Quebrada", frase="A rua como ela é.", cor=Cor((0.71, 0.95, 0.12)),
+         mult_quantidade=0.85, mult_intervalo=1.15, mult_vida=1.0, mult_dano=0.85, mult_latinhas=1.0),
+    dict(id="deadline", indice=2, nome="Deadline", frase="Eles combinam ataque. Paga melhor.", cor=Cor((1.0, 0.22, 0.16)),
+         mult_quantidade=1.0, mult_intervalo=1.0, mult_vida=1.05, mult_dano=1.0, chance_emendar=0.35,
+         golpe_extra=True, mult_latinhas=1.5),
+]
+
+
+def gerar_dificuldades():
+    os.makedirs(os.path.join(RAIZ, "dados/dificuldades"), exist_ok=True)
+    limpar_pasta("dados/dificuldades")
+    for d in DIFICULDADES:
+        campos = dict(d)
+        campos["id"] = SN(d["id"])
+        escrever_tres("dados/dificuldades/%s.tres" % d["id"], "DadosDaDificuldade",
+                      "res://scripts/fases/dados_da_dificuldade.gd", campos)
 
 
 # ---------------------------------------------------------------------------
@@ -985,6 +1019,7 @@ if __name__ == "__main__":
     gerar_permanentes()
     gerar_componentes()
     gerar_fases()
+    gerar_dificuldades()
     gerar_personagens()
     gerar_golpes()
     gerar_conquistas()

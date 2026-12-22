@@ -8,6 +8,7 @@ id = &"tanque"
 nome = "Tanque"
 comportamento = 2
 vida = 160.0
+escala_vida = 1.0
 velocidade = 1.6
 dano = 22.0
 alcance_ataque = 2.6

@@ -294,7 +294,6 @@ func rachar(extra: String) -> void:
 		t.parallel().tween_property(fatia, "rotation", randf_range(-1.4, 1.4), 0.45)
 		t.parallel().tween_property(fatia, "modulate:a", 0.0, 0.45).set_ease(Tween.EASE_IN)
 	Audio.tocar("combo_quebra", -3.0, 0.05)
-	var fim := _cacos
-	get_tree().create_timer(0.8).timeout.connect(func() -> void:
-		if is_instance_valid(fim):
-			fim.queue_free())
+	var fim := _cacos.create_tween()
+	fim.tween_interval(0.8)
+	fim.tween_callback(_cacos.queue_free)

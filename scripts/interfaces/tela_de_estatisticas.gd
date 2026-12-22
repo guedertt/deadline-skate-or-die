@@ -123,7 +123,8 @@ func _bloco_fases_e_recordes() -> Control:
 		var pontos := TemaDaInterface.rotulo(FuncoesAuxiliares.formatar_numero(int(r.get("pontos", 0))), 20, Color.WHITE if i >= 3 else cores_podio[i], true, 4)
 		pontos.custom_minimum_size = Vector2(110, 0)
 		linha.add_child(pontos)
-		var info := TemaDaInterface.rotulo("%s • %s" % [personagem.nome if personagem else "?", String(r.get("fase", "?"))], 14, Constantes.COR_TEXTO_SECUNDARIO, false, 3)
+		var info := TemaDaInterface.rotulo("%s • %s • %s" % [personagem.nome if personagem else "?", String(r.get("fase", "?")),
+			BancoDeDados.dificuldade(String(r.get("dificuldade", ""))).nome], 14, Constantes.COR_TEXTO_SECUNDARIO, false, 3)
 		info.clip_text = true
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		linha.add_child(info)

@@ -16,3 +16,4 @@ icone = "exploding"
 peso = 1.0
 fases = PackedInt32Array(0, 1, 2, 3, 5)
 fases_destaque = PackedInt32Array(1)
+marcos = Array[Dictionary]([{"nivel": 3, "chave": "lata_dupla", "nome": "Lata dupla", "texto": "Duas latas por arremesso."}, {"nivel": 5, "chave": "lata_de_fragmento", "nome": "Lata de fragmento", "texto": "Cada lata solta 3 explosões menores."}])

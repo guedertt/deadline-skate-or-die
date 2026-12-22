@@ -6,10 +6,11 @@
 script = ExtResource("1")
 id = &"rei_do_transito"
 modelo = "rei_do_transito"
+ataque_extra = "salto_esmagador"
 nome = "Rei do Trânsito"
 titulo = "Chefe da Pizzaria 24h"
 eh_mini = false
-vida = 5200.0
+vida = 11400.0
 velocidade = 3.2
 dano_contato = 16.0
 dano_ataques = 28.0

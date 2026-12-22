@@ -75,8 +75,8 @@ func ir_para_garagem() -> void:
 
 
 ## Nova corrida: começa no mapa-múndi, em frente à Pista Velha.
-func iniciar_nova_corrida(personagem: String) -> void:
-	Corrida.nova_corrida(personagem)
+func iniciar_nova_corrida(personagem: String, dificuldade := "") -> void:
+	Corrida.nova_corrida(personagem, dificuldade)
 	Corrida.salvar_checkpoint()
 	trocar_para(Constantes.CENA_MAPA)
 
@@ -139,11 +139,11 @@ func cutscene_terminou() -> void:
 ## Primeira vez: intro → pergunta do tutorial (dentro da cena da intro) → Pista Velha com o Bode,
 ## sem seleção de skatista nem mapa.
 func iniciar_primeira_corrida() -> void:
-	Corrida.nova_corrida("bode")
+	Corrida.nova_corrida("bode", Constantes.DIFICULDADE_PADRAO)
 	Salvamento.selecionar_personagem("bode")
 	perguntar_tutorial = true
 	tocar_cutscene("intro", entrar_no_do_mapa.bind(MapaDaCorrida.INICIO))
 
 
 func reiniciar_corrida() -> void:
-	iniciar_nova_corrida(Corrida.personagem_id)
+	iniciar_nova_corrida(Corrida.personagem_id, Corrida.dificuldade_id)

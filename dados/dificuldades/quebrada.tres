@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosDaDificuldade" format=3]
+
+[ext_resource type="Script" path="res://scripts/fases/dados_da_dificuldade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"quebrada"
+indice = 1
+nome = "Quebrada"
+frase = "A rua como ela é."
+cor = Color(0.71, 0.95, 0.12, 1.0)
+mult_quantidade = 0.85
+mult_intervalo = 1.15
+mult_vida = 1.0
+mult_dano = 0.85
+mult_latinhas = 1.0

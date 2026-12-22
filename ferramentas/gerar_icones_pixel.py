@@ -349,14 +349,6 @@ def trilho(a, y, x0=2, x1=23):
 
 
 # --- Ícones ----------------------------------------------------------------------------------
-def m_asa_delta(a):
-    a.poli([(2, 16), (13, 4), (24, 16), (13, 13)], VERMELHO)
-    a.poli([(8, 14.2), (13, 8), (18, 14.2), (13, 13)], OSSO, liso=True)
-    a.traco([(13, 13), (13, 21)], 1.2, METAL, liso=True)
-    a.traco([(9, 21), (17, 21)], 1.4, METAL, liso=True)
-    ondas(a, 13, 24, [3], OSSO, 200, 340, 1.2)
-
-
 def m_aterrissagem_sismica(a):
     a.ret(1, 18, 24, 23, CONCRETO)
     for xs in ((5, 18, 3, 23), (12, 18, 14, 23), (19, 18, 21, 22)):
@@ -425,14 +417,6 @@ def m_folego_de_combo(a):
     a.traco([(13, 15), (17.5, 17)], 1.4, VERMELHO, liso=True)
     for ang in range(0, 360, 90):
         a.ponto(round(13 + 6.5 * math.cos(math.radians(ang))), round(15 + 6.5 * math.sin(math.radians(ang))), PRETO[0])
-
-
-def m_freio_de_mao(a):
-    a.ret(3, 19, 22, 23, CONCRETO)
-    a.traco([(8, 20), (18, 6)], 3.4, METAL)
-    a.traco([(15.5, 9.5), (20, 3)], 5.0, PRETO)
-    a.ret(18, 1, 22, 3, VERMELHO, liso=True)
-    a.ret(5, 17, 11, 20, METAL)
 
 
 def m_giro_mortal(a):
@@ -1269,11 +1253,11 @@ def c_ultima_musica(a):
 MELHORIAS = {
     "rastro_de_borracha": (m_rastro_de_borracha, "habilidade"), "roda_reserva": (m_roda_reserva, "movimento"),
     "freada_brusca": (m_freada_brusca, "habilidade"),
-    "asa_delta": (m_asa_delta, "movimento"), "aterrissagem_sismica": (m_aterrissagem_sismica, "habilidade"),
+    "aterrissagem_sismica": (m_aterrissagem_sismica, "habilidade"),
     "capacete_rachado": (m_capacete_rachado, "sobrevivencia"), "corrente_de_combos": (m_corrente_de_combos, "combate"),
     "energetico": (m_energetico, "sobrevivencia"), "escudo_de_bueiro": (m_escudo_de_bueiro, "sobrevivencia"),
     "estilo_lendario": (m_estilo_lendario, "combate"), "folego_de_combo": (m_folego_de_combo, "combate"),
-    "freio_de_mao": (m_freio_de_mao, "movimento"), "giro_mortal": (m_giro_mortal, "habilidade"),
+    "giro_mortal": (m_giro_mortal, "habilidade"),
     "ima_de_geladeira": (m_ima_de_geladeira, "utilidade"), "impacto_amplo": (m_impacto_amplo, "combate"),
     "joelheiras": (m_joelheiras, "sobrevivencia"), "leitura_de_rua": (m_leitura_de_rua, "utilidade"),
     "lixa_afiada": (m_lixa_afiada, "combate"), "mola_no_shape": (m_mola_no_shape, "movimento"),

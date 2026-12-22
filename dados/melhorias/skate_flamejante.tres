@@ -14,3 +14,4 @@ efeitos = {}
 habilidade = "skate_flamejante"
 icone = "♨"
 peso = 0.8
+marcos = Array[Dictionary]([{"nivel": 3, "chave": "fogo_que_pega", "nome": "Fogo que pega", "texto": "Zumbi que morre queimando passa o fogo para os vizinhos."}, {"nivel": 5, "chave": "asfalto_em_brasa", "nome": "Asfalto em brasa", "texto": "O rastro de fogo sai já a 5 m/s e dura o dobro."}])

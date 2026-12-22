@@ -8,6 +8,7 @@ id = &"explosivo"
 nome = "Bombado"
 comportamento = 3
 vida = 30.0
+escala_vida = 0.3
 velocidade = 3.2
 dano = 32.0
 alcance_ataque = 2.2

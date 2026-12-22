@@ -56,6 +56,7 @@ func _dados_padrao() -> Dictionary:
 		"personagem_selecionado": "bode",
 		"estrelas": {},
 		"recordes": [],
+		"dificuldade": Constantes.DIFICULDADE_PADRAO,
 		"tutorial_concluido": false,
 		## Primeira corrida feita (morreu ou passou de fase): antes disso, JOGAR toca a intro e
 		## leva direto à Pista Velha com o Bode, sem seleção de skatista nem mapa.
@@ -475,11 +476,12 @@ func melhor_pontuacao() -> int:
 
 ## Registra um recorde; retorna a posição (1 = primeiro) ou 0 se não entrou na lista.
 ## Registra a pontuação no ranking e devolve a posição (1 = melhor) ou 0 se não entrou.
-func registrar_recorde(pontos: int, fase_alcancada: String, abates: int, personagem: String) -> int:
+func registrar_recorde(pontos: int, fase_alcancada: String, abates: int, personagem: String,
+		dificuldade := Constantes.DIFICULDADE_PADRAO) -> int:
 	if pontos <= 0:
 		return 0
 	var recordes: Array = dados["recordes"]
-	var entrada := {"pontos": pontos, "fase": fase_alcancada, "abates": abates, "personagem": personagem,
+	var entrada := {"pontos": pontos, "fase": fase_alcancada, "abates": abates, "personagem": personagem, "dificuldade": dificuldade,
 		"data": Time.get_date_string_from_system()}
 	recordes.append(entrada)
 	recordes.sort_custom(func(a, b): return int(a["pontos"]) > int(b["pontos"]))
@@ -489,6 +491,16 @@ func registrar_recorde(pontos: int, fase_alcancada: String, abates: int, persona
 	salvar()
 	var posicao := recordes.find(entrada)
 	return posicao + 1 if posicao >= 0 else 0
+
+
+## Última dificuldade escolhida na seleção (Quebrada até a pessoa mudar).
+func dificuldade_selecionada() -> String:
+	return String(dados.get("dificuldade", Constantes.DIFICULDADE_PADRAO))
+
+
+func selecionar_dificuldade(id: String) -> void:
+	dados["dificuldade"] = id
+	salvar()
 
 
 func recordes() -> Array:

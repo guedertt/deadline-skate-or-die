@@ -206,15 +206,19 @@ func _criar_selecao() -> Control:
 	baixo.offset_bottom = -20
 	baixo.offset_left = 30
 	baixo.offset_right = -30
-	baixo.add_theme_constant_override("separation", 14)
+	baixo.add_theme_constant_override("separation", 12)
 	raiz.add_child(baixo)
 	_cartas_personagens = HBoxContainer.new()
 	_cartas_personagens.add_theme_constant_override("separation", 10)
 	_cartas_personagens.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_cartas_personagens.alignment = BoxContainer.ALIGNMENT_CENTER
 	baixo.add_child(_cartas_personagens)
+	var dificuldades := PichacoesDeDificuldade.new()
+	dificuldades.name = "Dificuldades"
+	dificuldades.alignment = BoxContainer.ALIGNMENT_END
+	baixo.add_child(dificuldades)
 	var acoes := VBoxContainer.new()
-	acoes.custom_minimum_size = Vector2(300, 0)
+	acoes.custom_minimum_size = Vector2(236, 0)
 	acoes.alignment = BoxContainer.ALIGNMENT_END
 	acoes.add_theme_constant_override("separation", 10)
 	baixo.add_child(acoes)
@@ -266,7 +270,7 @@ func _carta_personagem(dados: DadosDoPersonagem) -> Button:
 	var liberado := Salvamento.personagem_liberado(dados.id)
 	var escolhido := String(dados.id) == _personagem_escolhido
 	var carta := Button.new()
-	carta.custom_minimum_size = Vector2(150, 92)
+	carta.custom_minimum_size = Vector2(128, 92)
 	carta.focus_mode = Control.FOCUS_ALL
 	var cor := dados.cor_destaque if liberado else Color(0.45, 0.45, 0.44)
 	var papelao := Color(0.36, 0.29, 0.21, 0.92)

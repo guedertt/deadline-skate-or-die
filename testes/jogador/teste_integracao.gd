@@ -16,7 +16,8 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_rolamento_e_interacao", "_todas_as_fases_carregam", "_mapa_da_corrida", "_bonus_grind", "_bonus_manobras", "_bonus_revanche", "_menus_da_partida",
 	"_menus_fora_da_partida", "_guia_de_comandos", "_hud_cheio", "_derrapada", "_corrimao", "_chefes_desviaveis",
 	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_cutscenes_e_primeira_vez",
-	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga"]
+	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga", "_marcos_no_tres", "_marcos_no_maximo",
+	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_selecao"]
 
 
 func executar(no_executor: Node, cenarios: Array = CENARIOS + ["_desempenho_com_horda"]) -> void:
@@ -95,7 +96,8 @@ func _partida_completa() -> void:
 
 	# Subir de nível abre a escolha de melhoria e pausa; escolher aplica a melhoria.
 	jogo.xp.adicionar(SistemaDeNiveis.xp_necessaria(1) + 0.5)
-	await _esperar(0.2)
+	verificar(not jogo.tela_melhorias.visible and jogador.esquivando(), "A explosão vem antes das cartas, com o skatista protegido")
+	await _esperar(SistemaDeXP.ATRASO_DAS_CARTAS + 0.2)
 	var tela := jogo.tela_melhorias
 	verificar(tela.visible and raiz.get_tree().paused, "Subir de nível deve abrir a tela de melhorias e pausar")
 	await _esperar(0.5)
@@ -1228,9 +1230,16 @@ func _pontos_do_mundo() -> void:
 		await _esperar(0.4)
 	# Fita: o drop especial abre a escolha de 3 melhorias ao ser pego.
 	jogador.vida = jogador.atributos.vida_maxima
+	var pouso := 0.0
+	while not jogador.is_on_floor() and pouso < 4.0:
+		await _esperar(0.1)
+		pouso += 0.1
 	jogo.recompensas.soltar("fita", jogador.global_position + Vector3(0.6, 0.2, 0), 1.0)
 	var espera := 0.0
-	while not jogo.tela_melhorias.visible and espera < 5.0:
+	while not (jogo.tela_melhorias.visible and (jogo.melhorias.origem_atual == "fita" or "fita" in jogo.melhorias.pendentes)) and espera < 6.0:
+		# Um nível atrasado (as cartas vêm 0,4 s depois da explosão) pode abrir na frente da fita.
+		if jogo.tela_melhorias.visible:
+			jogo.tela_melhorias._escolher(0)
 		await _esperar(0.25)
 		espera += 0.25
 	verificar(jogo.tela_melhorias.visible, "Pegar a fita abre a escolha de melhoria")
@@ -1904,6 +1913,348 @@ func _fechar_escolhas(jogo: GerenciadorDeFases) -> void:
 		await _esperar(0.4)
 
 
+# --- Força, ondas e Sufoco --------------------------------------------------------------------------
+func _marcos_no_tres() -> void:
+	_teste_atual = "integracao_marcos_no_tres"
+	await _provocar_marcos(0)
+
+
+func _marcos_no_maximo() -> void:
+	_teste_atual = "integracao_marcos_no_maximo"
+	await _provocar_marcos(1)
+
+
+## Liga o marco `qual` (0 = nível 3, 1 = máximo) de todas as melhorias e provoca cada um no jogo de
+## verdade: todos precisam ter agido (MarcosDeMelhoria.usos) e a horda precisa ter apanhado.
+func _provocar_marcos(qual: int) -> void:
+	var jogo := _novo_jogo(0)
+	await _esperar(1.2)
+	var j := jogo.jogador
+	jogo.ondas.ativo = false
+	jogo.recompensas.process_mode = Node.PROCESS_MODE_DISABLED
+	Corrida.melhorias = {}
+	var esperados := PackedStringArray()
+	for m: DadosDaMelhoria in BancoDeDados.melhorias():
+		if not m.eh_evolucao():
+			Corrida.melhorias[String(m.id)] = int(m.marcos[qual]["nivel"])
+			esperados.append(String(m.marcos[qual]["chave"]))
+	j.recalcular_atributos()
+	j.atributos.chance_critico = 1.0
+	var soma := {"dano": 0.0}
+	var ao_dano := func(_p: Vector3, valor: float, _c: bool, _cor: Color): soma["dano"] += valor
+	Eventos.dano_causado.connect(ao_dano)
+	var tanque := BancoDeDados.inimigo(&"tanque")
+	var roda := func(quantos: int) -> void:
+		for i in quantos:
+			var ang := TAU * i / quantos
+			jogo.inimigos.gerar(tanque, j.global_position + Vector3(cos(ang), 0.2, sin(ang)) * (2.0 + (i % 4) * 1.4), false, 40.0, 0.0)
+	roda.call(16)
+	await _esperar(0.3)
+	# Rolando: remar, curva, atropelo, gasolina, spray solto, brasa.
+	j.velocity = Vector3(0, 0, 4)
+	j.rumo = 0.0
+	Input.action_press("mover_frente")
+	await _esperar(0.7)
+	for i in 60:
+		j.velocity.x = sin(j.rumo) * 9.0
+		j.velocity.z = cos(j.rumo) * 9.0
+		if i > 10:
+			j.rumo += 0.12
+		await raiz.get_tree().physics_frame
+	j.velocity = FuncoesAuxiliares.achatar(j.direcao_frente()) * 12.5
+	j.marcos.ao_atropelar(jogo.inimigos.ativos[0], 10.0)
+	await raiz.get_tree().physics_frame
+	Input.action_release("mover_frente")
+	Input.action_press("frear")
+	for i in 40:
+		await raiz.get_tree().physics_frame
+	Input.action_release("frear")
+	# Derrapada parada em velocidade (rastro, arrancada, freada).
+	j.velocity = j.direcao_frente() * 10.0
+	await raiz.get_tree().physics_frame
+	j.derrapada.tentar(j.direcao_frente())
+	await _esperar(0.9)
+	# Combos com manobras de verdade (giro completo e Difícil incluídos).
+	roda.call(12)
+	for volta in 2:
+		for id: StringName in [&"tre_flip", &"kickflip", &"shove_it", &"shove_it_360", &"varial_kickflip", &"heelflip"]:
+			var manobra := BancoDeDados.manobra(id)
+			if manobra == null:
+				continue
+			for alvo in jogo.inimigos.ativos:
+				if alvo.esta_vivo() and randf() < 0.3:
+					alvo.vida = alvo.vida_maxima * 0.3
+			j.manobras.manobra_concluida.emit(manobra)
+			await _esperar(0.12)
+	j.marcos.mult_do_pulso()
+	await _esperar(0.45)
+	j.habilidades._escudo_pronto = false
+	j.receber_dano(3.0, j.global_position + Vector3(1, 0, 0), true)
+	j.combos.finalizar(false)
+	j.manobras.manobra_concluida.emit(BancoDeDados.manobra(&"kickflip"))
+	j.combos.finalizar(false)
+	# No ar, pouso, queda e trilho.
+	roda.call(10)
+	await _esperar(0.2)
+	j.skate.ollie()
+	await _esperar(0.7)
+	j.skate.aterrissou.emit(0.9, -5.0)
+	j.marcos.segurar_queda()
+	j.skate.caiu.emit("teste")
+	j.skate.grind_terminado.emit()
+	roda.call(10)
+	await _esperar(0.2)
+	var antes := j.skate.estado
+	j.skate.estado = ControladorDoSkate.EstadoSkate.GRIND
+	j.poderes._corrimao_eletrico()
+	j.poderes._spray_toxico()
+	j.skate.estado = antes
+	# Pancadas: escudo, troco e último gás.
+	j.habilidades._escudo_pronto = true
+	j.habilidades.tentar_bloquear(j.global_position + Vector3(1, 0, 0))
+	j.habilidades._recarga_escudo = 0.01
+	j.vida = 12.0
+	j.ferido.emit(3.0)
+	await _esperar(0.2)
+	# Abates (turbo ligado), gemas, latinhas e nível.
+	j.skate.ativar_turbo(1.2, 3.0)
+	for i in 200:
+		Eventos.inimigo_morto.emit(j.global_position + Vector3(2, 0, 0), BancoDeDados.inimigo(&"comum"), false)
+	for i in 22:
+		Eventos.item_coletado.emit("xp", 1.0)
+	Eventos.item_coletado.emit("latinha", 1.0)
+	j.marcos.ao_morrer_queimando(j.global_position, 5.0)
+	jogo.recompensas.process_mode = Node.PROCESS_MODE_INHERIT
+	jogo.recompensas.soltar("latinha", j.global_position + Vector3(9, 0.5, 0), 1.0)
+	jogo.xp.explodir()
+	Eventos.subiu_de_nivel.emit(5)
+	jogo.melhorias.quantidade_de_cartas("nivel")
+	# A pé: os poderes que só saem no chão, e o clone, as minas e a câmera lenta terminam.
+	if j.no_skate:
+		j.alternar_modo()
+	roda.call(12)
+	var limite := 0.0
+	var faltam := esperados
+	while limite < 14.0:
+		await _esperar(0.5)
+		limite += 0.5
+		if jogo.tela_melhorias.visible:
+			await _fechar_escolhas(jogo)
+		faltam = PackedStringArray()
+		for chave in esperados:
+			if not j.marcos.usos.has(chave):
+				faltam.append(chave)
+		if faltam.is_empty():
+			break
+		j.vida = j.atributos.vida_maxima
+	verificar(faltam.is_empty(), "Todo marco age no jogo (faltaram: %s)" % ", ".join(faltam))
+	verificar(soma["dano"] > 2000.0, "Os marcos e poderes machucam a horda (%.0f)" % soma["dano"])
+	Eventos.dano_causado.disconnect(ao_dano)
+	Engine.time_scale = 1.0
+	raiz.get_tree().paused = false
+	jogo.queue_free()
+	Corrida.ativa = false
+	await _esperar(0.3)
+
+
+## Explosão de nível: mata comuns, não mata elite nem chefe, cura 10% e só depois abre as cartas.
+func _explosao_de_nivel() -> void:
+	_teste_atual = "integracao_explosao_de_nivel"
+	var jogo := _novo_jogo(0)
+	await _esperar(1.2)
+	var j := jogo.jogador
+	jogo.ondas.ativo = false
+	jogo.recompensas.process_mode = Node.PROCESS_MODE_DISABLED
+	jogo.chefes.invocar_chefe_final()
+	var chefe := await _chefe_vulneravel()
+	chefe.global_position = j.global_position + Vector3(3, 0.2, 0)
+	chefe.vida = 5.0
+	var comum := BancoDeDados.inimigo(&"comum")
+	var perto := jogo.inimigos.gerar(comum, j.global_position + Vector3(0, 0.2, 4), false, 6.0, 0.0)
+	var elite := jogo.inimigos.gerar(BancoDeDados.inimigo(&"tanque"), j.global_position + Vector3(-4, 0.2, 0), true, 6.0, 0.0)
+	var longe := jogo.inimigos.gerar(comum, j.global_position + Vector3(0, 0.2, 14), false, 6.0, 0.0)
+	await raiz.get_tree().physics_frame
+	await raiz.get_tree().physics_frame
+	j.vida = 40.0
+	jogo.xp.adicionar(jogo.xp.necessaria())
+	verificar(not perto.esta_vivo(), "A explosão mata o comum que está perto")
+	verificar(elite.esta_vivo() and longe.esta_vivo(), "Elite aguenta, e quem está longe também")
+	verificar(chefe.esta_vivo() and chefe.vida >= 1.0, "A explosão nunca mata o chefe")
+	verificar_proximo(j.vida, 40.0 + j.atributos.vida_maxima * 0.1, 0.6, "Subir de nível cura 10%")
+	verificar(not jogo.tela_melhorias.visible, "A explosão aparece antes das cartas")
+	await _esperar(0.9)
+	verificar(jogo.tela_melhorias.visible, "As cartas vêm logo depois")
+	await _fechar_escolhas(jogo)
+	raiz.get_tree().paused = false
+	jogo.queue_free()
+	Corrida.ativa = false
+	await _esperar(0.3)
+
+
+## Aperta → pico → respiro: no respiro só surgem vagantes, e cada volta traz mais gente.
+func _ritmo_das_ondas() -> void:
+	_teste_atual = "integracao_ritmo"
+	var jogo := _novo_jogo(1)
+	await _esperar(1.0)
+	var o := jogo.ondas
+	jogo.set_physics_process(false)
+	jogo.jogador.atributos.reducao_dano = 1.0
+	var respiros := {"n": 0}
+	var ao_respirar := func(_d): respiros["n"] += 1
+	Eventos.respiro_iniciado.connect(ao_respirar)
+	var tipos_novos := 0
+	var elites := 0
+	var no_respiro := 0
+	# Passos de 1/10 s, com a pista esvaziada para a lotação não segurar a conta.
+	for passo in 2400:
+		var antes := o.surgidos_por_ciclo[o.ciclo_de_onda]
+		var ciclo := o.ciclo_de_onda
+		jogo.dificuldade.tempo = o.tempo
+		o._physics_process(0.1)
+		if ciclo == o.ciclo_de_onda and o.ritmo == SistemaDeOndas.Ritmo.RESPIRO and o.tempo_no_ritmo > 0.15:
+			no_respiro += o.surgidos_por_ciclo[ciclo] - antes
+		if passo % 5 == 0:
+			for inimigo in jogo.inimigos.ativos.duplicate():
+				if o.em_primeira_onda():
+					elites += 1 if inimigo.elite else 0
+					tipos_novos += 0 if jogo.fase.primeira_onda.has(String(inimigo.dados.id)) else 1
+				jogo.inimigos.devolver(inimigo)
+		if passo % 60 == 0:
+			await raiz.get_tree().process_frame
+		if o.ciclo_de_onda >= 3:
+			break
+	verificar(respiros["n"] >= 3, "Cada volta tem um respiro (%d)" % respiros["n"])
+	verificar_igual(no_respiro, 0, "No respiro não chega perseguidor")
+	verificar(tipos_novos == 0 and elites == 0, "A primeira onda não traz tipos novos nem elites")
+	verificar(o.surgidos_por_ciclo[1] > o.surgidos_por_ciclo[0] and o.surgidos_por_ciclo[2] > o.surgidos_por_ciclo[1],
+		"A pressão cresce de volta em volta (%s)" % str(o.surgidos_por_ciclo))
+	Eventos.respiro_iniciado.disconnect(ao_respirar)
+	jogo.queue_free()
+	Corrida.ativa = false
+	await _esperar(0.3)
+
+
+## O relógio some com o chefe em campo e volta no Sufoco; o portão abre aos 10 s, os baús caem a cada
+## 30 s, segurar "interagir" sai com tudo; cair custa metade; amanhecer paga o bônus.
+func _sufoco_saida() -> void:
+	await _relogio_e_portao(["saiu"])
+
+
+func _sufoco_queda() -> void:
+	await _relogio_e_portao(["caiu"])
+
+
+func _sufoco_amanhecer() -> void:
+	await _relogio_e_portao(["amanheceu"])
+
+
+func _relogio_e_portao(finais: Array) -> void:
+	_teste_atual = "integracao_sufoco_" + String(finais[0])
+	for como: String in finais:
+		var jogo := _novo_jogo(0)
+		await _esperar(1.0)
+		var barra := (jogo.find_child("HUD", true, false) as HUD).tempo
+		jogo.ondas.ativo = false
+		jogo.jogador.atributos.reducao_dano = 1.0
+		jogo.tempo = jogo.fase.duracao + 0.1
+		var chefe := await _chefe_vulneravel()
+		if como == "saiu":
+			verificar(barra != null and barra.escondida, "Com o chefe em campo o relógio some")
+		chefe.receber_dano(chefe.vida_maxima * 3.0, {"tipo": "manobra", "classe": 5})
+		await _esperar_sufoco(jogo)
+		if como == "saiu":
+			await _esperar(0.6)
+			verificar(barra != null and not barra.escondida, "No Sufoco o relógio volta")
+			verificar(jogo.saida_do_sufoco == null, "A saída não abre na hora")
+		jogo.tempo_sufoco = 59.9
+		jogo._proximo_bau = 60.0
+		jogo.baus_sufoco = 1
+		await _esperar(0.4)
+		verificar_igual(jogo.baus_sufoco, 2, "Aos 60 s cai o segundo baú")
+		verificar(jogo.saida_do_sufoco != null, "A saída abriu")
+		await _fechar_escolhas(jogo)
+		jogo._contar_latinhas()
+		Corrida.latinhas_coletadas += 40
+		jogo._contar_latinhas()
+		var ganhas := jogo.latinhas_sufoco
+		match como:
+			"saiu":
+				await _esperar(1.0)
+				await _fechar_escolhas(jogo)
+				await _esperar(1.0)
+				await _fechar_escolhas(jogo)
+				var porta := jogo.saida_do_sufoco
+				jogo.jogador.global_position = porta.global_position + porta.global_basis.z * 1.5 + Vector3(0, 0.2, 0)
+				jogo.jogador.velocity = Vector3.ZERO
+				await _apertar("interagir", 0.4)
+				await _esperar(0.4)
+				verificar(jogo.etapa == GerenciadorDeFases.Etapa.SUFOCO, "Um toque curto não sai")
+				await _apertar("interagir", 1.3)
+			"caiu":
+				jogo.jogador.atributos.reducao_dano = 0.0
+				jogo.jogador.receber_dano(99999.0, Vector3.INF, true)
+			"amanheceu":
+				jogo.tempo_sufoco = GerenciadorDeFases.DURACAO_SUFOCO - 0.05
+				await _esperar(0.3)
+		var limite := 0.0
+		while not jogo.tela_fase_concluida.visible and limite < 14.0:
+			await _fechar_escolhas(jogo)
+			await _esperar(0.4)
+			limite += 0.4
+		var r: Dictionary = jogo._resultado
+		verificar_igual(r.get("saiu"), como == "saiu", "Resultado de quem %s" % como)
+		verificar_igual(r.get("amanheceu"), como == "amanheceu", "Amanheceu? (%s)" % como)
+		if como == "caiu":
+			verificar(int(r["latinhas_perdidas"]) >= int(ganhas * 0.5) - 1, "Cair custa metade das latinhas do Sufoco (%d de %d)" % [r["latinhas_perdidas"], ganhas])
+			verificar_proximo(float(r["latinhas_perdidas"]), float(r["latinhas_sufoco"]), 1.0, "Perde a mesma quantia que leva")
+		else:
+			verificar_igual(int(r["latinhas_perdidas"]), 0, "Quem %s leva tudo" % como)
+			verificar(int(r["latinhas_sufoco"]) >= ganhas, "Com as latinhas inteiras (%s)" % como)
+		raiz.get_tree().paused = false
+		Engine.time_scale = 1.0
+		jogo.queue_free()
+		Corrida.ativa = false
+		await _esperar(0.3)
+
+
+## As três pichações ao lado de DROPAR: foco de teclado/controle e clique escolhem, e a escolha fica.
+func _dificuldade_na_selecao() -> void:
+	_teste_atual = "integracao_dificuldade"
+	var guardada := Salvamento.dificuldade_selecionada()
+	Salvamento.selecionar_dificuldade("quebrada")
+	var cena := (load(Constantes.CENA_MENU_PRINCIPAL) as PackedScene).instantiate()
+	raiz.add_child(cena)
+	await _esperar(0.4)
+	var menu = cena.get_node("Interface/Menu")
+	menu._abrir_selecao()
+	await _esperar(0.3)
+	var trio: PichacoesDeDificuldade = menu.find_child("Dificuldades", true, false)
+	verificar(trio != null and trio.get_child_count() == 3, "A seleção mostra as três dificuldades")
+	var dropar: Button = menu._botao_dropar
+	dropar.grab_focus()
+	await _apertar("ui_left")
+	(trio.get_child(1) as Button).grab_focus()
+	var evento := InputEventAction.new()
+	evento.action = "ui_down"
+	evento.pressed = true
+	raiz.get_viewport().push_input(evento)
+	await _esperar(0.1)
+	verificar_igual(Salvamento.dificuldade_selecionada(), "deadline", "Descer no trio escolhe a Deadline")
+	(trio.get_child(0) as Button).pressed.emit()
+	verificar_igual(Salvamento.dificuldade_selecionada(), "role", "Clicar escolhe o Rolê")
+	verificar(trio.get_child(0).modulate.a > trio.get_child(1).modulate.a, "A escolhida fica acesa")
+	for b: Control in trio.get_children():
+		verificar(b.get_global_rect().end.x <= dropar.get_global_rect().position.x + 1.0, "A pichação não entra no botão")
+		verificar((b.get_node("Frase") as Label).get_global_rect().end.x <= dropar.get_global_rect().position.x + 1.0, "A frase cabe (%s)" % b.name)
+	verificar(dropar.get_global_rect().end.x <= 1280.0, "DROPAR cabe na tela")
+	Corrida.nova_corrida("bode")
+	verificar_igual(Corrida.dificuldade_id, "role", "A corrida nova usa a escolhida")
+	Corrida.ativa = false
+	Salvamento.selecionar_dificuldade(guardada)
+	cena.queue_free()
+	await _esperar(0.3)
+
+
 # --- Glub Park --------------------------------------------------------------------------------------
 func _jogo_no_parque() -> GerenciadorDeFases:
 	return _novo_jogo(BancoDeDados.indice_da_fase("glub_park"))
@@ -2031,7 +2382,7 @@ func _parque_goela() -> void:
 	verificar(goela.completa, "Descer inteira no grind completa a Goela (parou em %.2f)" % j.skate._parametro_grind)
 	verificar(pior < 1.2, "O skatista acompanha a curva (afastou %.2f m)" % pior)
 	verificar(jogo.feitos.has("goela_completa"), "O feito fica guardado na fase")
-	jogo._concluir(300.0, true)
+	jogo._concluir(300.0, "amanheceu")
 	verificar(jogo._resultado.get("goela_completa", false), "O feito entra no resultado da fase")
 	verificar(bool(jogo._resultado["secreta"]), "Goela inteira abre a saída secreta")
 	raiz.get_tree().paused = false

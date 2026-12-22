@@ -6,18 +6,24 @@ extends Node3D
 ## A fase é guiada pelo tempo (DadosDaFase.duracao):
 ##   ANOITECENDO — do fim de tarde à madrugada; o minichefe chega de noite (fracao_minichefe).
 ##   CHEFE       — o tempo acabou: madrugada, o chefe final chega.
-##   SUFOCO      — chefe derrotado: hordas muito fortes até o amanhecer. Cada segundo rende
-##                 latinhas e cada minuto um baú de melhoria. Morrer aqui NÃO encerra a corrida:
-##                 a fase termina com o prêmio do que aguentou e a próxima começa com vida cheia.
+##   SUFOCO      — chefe derrotado: 3 minutos de hordas muito fortes até o amanhecer. Cada segundo
+##                 rende latinhas e cada 30 s um baú, cada um melhor. Um portão abre logo no começo:
+##                 quem sai leva tudo. Morrer aqui NÃO encerra a corrida, mas custa metade das
+##                 latinhas do Sufoco. A próxima fase começa com vida cheia.
 
 enum Etapa { ANOITECENDO, CHEFE, SUFOCO, BONUS }
 
 ## Do chefe derrotado até o amanhecer (segundos).
-const DURACAO_SUFOCO := 300.0
+const DURACAO_SUFOCO := 180.0
 ## Latinhas por segundo aguentado no sufoco (antes do bônus de ciclo).
-const LATINHAS_POR_SEGUNDO_SUFOCO := 0.6
-## Um baú de melhoria a cada tantos segundos de sufoco.
-const INTERVALO_BAU_SUFOCO := 60.0
+const LATINHAS_POR_SEGUNDO_SUFOCO := 1.0
+## Um baú a cada tantos segundos de sufoco, cada um melhor (SistemaDeMelhorias.BAUS_DO_SUFOCO).
+## O sexto é o do amanhecer.
+const INTERVALO_BAU_SUFOCO := 30.0
+## Quando o portão de saída sobe.
+const SAIDA_DO_SUFOCO_EM := 10.0
+## Quem cai no sufoco perde esta parte das latinhas ganhas nele.
+const PERDA_NA_QUEDA := 0.5
 ## Bônus de latinhas por chegar ao amanhecer.
 const BONUS_AMANHECER := 120
 const CENA_PISTA_BONUS := "res://cenas/pistas/pista_bonus.tscn"
@@ -48,6 +54,11 @@ var encerrada := false
 var tempo_sufoco := 0.0
 var latinhas_sufoco := 0
 var baus_sufoco := 0
+var saida_do_sufoco: PortaoDoSufoco
+## Última contagem de latinhas da corrida vista no sufoco (tudo que entra conta como do sufoco).
+var _latinhas_vistas := 0
+## Centro (x, z) e raio da arena do chefe: a saída sobe na borda dela.
+var _arena := Vector3.ZERO
 ## Pontuação da corrida no início desta fase (as estrelas contam só os pontos feitos aqui).
 var pontos_no_inicio := 0
 var _latinhas_fracao := 0.0
@@ -149,6 +160,8 @@ func _configurar_sistemas() -> void:
 		add_child(itens)
 	Eventos.chefe_surgiu.connect(_ao_surgir_chefe)
 	Eventos.horda_iniciada.connect(_ao_iniciar_horda)
+	Eventos.respiro_iniciado.connect(_ao_iniciar_respiro)
+	Eventos.respiro_terminado.connect(func() -> void: Audio.baixar_musica(0.0))
 	Eventos.dano_causado.connect(_ao_causar_dano)
 	Eventos.combo_atualizado.connect(_ao_atualizar_combo)
 	Eventos.feito_da_fase.connect(func(id: String) -> void: feitos[id] = true)
@@ -199,6 +212,7 @@ func _fechar_arena(chefe: Node3D) -> void:
 	arena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(arena)
 	arena.montar(jogador.global_position, chefe.global_position)
+	_arena = Vector3(arena.centro.x, arena.raio, arena.centro.z)
 
 
 ## A trilha muda com a situação: exploração/tensão → horda → chefe → vitória/derrota.
@@ -207,6 +221,16 @@ func _ao_iniciar_horda() -> void:
 		return
 	_musica_horda = 32.0
 	Audio.tocar_musica("horda", 1.2)
+
+
+## Entre uma onda e outra: a trilha baixa e as gemas de perto vêm sozinhas.
+func _ao_iniciar_respiro(_duracao: float) -> void:
+	if encerrada:
+		return
+	_musica_horda = 0.0
+	Audio.tocar_musica(fase.musica, 1.5)
+	Audio.baixar_musica(-12.0)
+	recompensas.puxar_gemas(20.0)
 
 
 func _atualizar_musica(delta: float) -> void:
@@ -290,6 +314,7 @@ func _avancar_relogio() -> void:
 func _iniciar_sufoco() -> void:
 	etapa = Etapa.SUFOCO
 	tempo_sufoco = 0.0
+	_latinhas_vistas = Corrida.latinhas_coletadas
 	dificuldade.chefe_em_combate = false
 	dificuldade.sufoco = true
 	Eventos.aviso.emit(CentralDeAvisos.Tipo.PERIGO, "SUFOCO! AGUENTA ATÉ O AMANHECER.", {})
@@ -304,40 +329,103 @@ func _avancar_sufoco(delta: float) -> void:
 		return
 	tempo_sufoco += delta
 	# Latinhas a cada segundo aguentado.
-	_latinhas_fracao += LATINHAS_POR_SEGUNDO_SUFOCO * (1.0 + Corrida.ciclo * 0.5) * delta
+	_latinhas_fracao += LATINHAS_POR_SEGUNDO_SUFOCO * (1.0 + Corrida.ciclo * 0.5) * Corrida.dificuldade().mult_latinhas * delta
 	if _latinhas_fracao >= 1.0:
 		var ganho := int(_latinhas_fracao)
 		_latinhas_fracao -= ganho
-		latinhas_sufoco += ganho
 		Corrida.latinhas_coletadas += ganho
 		Eventos.latinhas_alterados.emit(Corrida.latinhas_coletadas)
-	# Um baú de melhoria por minuto, perto do jogador.
-	if tempo_sufoco >= _proximo_bau:
+	_contar_latinhas()
+	if saida_do_sufoco == null and tempo_sufoco >= SAIDA_DO_SUFOCO_EM:
+		_abrir_saida()
+	# Um baú a cada 30 s, perto do jogador. O último é o do amanhecer.
+	if tempo_sufoco >= _proximo_bau and _proximo_bau < DURACAO_SUFOCO:
 		_proximo_bau += INTERVALO_BAU_SUFOCO
 		baus_sufoco += 1
 		var lado := jogador.direcao_frente().rotated(Vector3.UP, randf_range(-0.8, 0.8))
-		recompensas.soltar("bau", jogador.global_position + lado * 4.0, 1.0)
-		Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "BAÚ DO SUFOCO! (%d)" % baus_sufoco, {})
+		recompensas.soltar("bau", jogador.global_position + lado * 4.0, 10.0 + baus_sufoco)
+		Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "CAIU O BAÚ %d!" % baus_sufoco, {})
 	if tempo_sufoco >= DURACAO_SUFOCO:
-		_encerrar_sufoco(true)
+		_encerrar_sufoco("amanheceu")
 
 
-## Fim do sufoco: no amanhecer (sobreviveu) ou na queda do jogador.
-func _encerrar_sufoco(amanheceu: bool) -> void:
+## Tudo que entrou desde a última conta (por segundo ou apanhado no chão) é latinha do sufoco.
+func _contar_latinhas() -> void:
+	latinhas_sufoco += maxi(Corrida.latinhas_coletadas - _latinhas_vistas, 0)
+	_latinhas_vistas = Corrida.latinhas_coletadas
+
+
+## Cabe o portão com o caminho livre na frente (sem parede nem copa encostada) e dá para vê-lo do centro?
+func _aberto_para_o_portao(ponto: Vector3, centro: Vector3) -> bool:
+	var para := FuncoesAuxiliares.achatar(centro - ponto)
+	if para.length() < 0.5:
+		return true
+	para = para.normalized()
+	var espaco := get_world_3d().direct_space_state
+	var caixa := BoxShape3D.new()
+	caixa.size = Vector3(6.0, 3.0, 8.0)
+	var consulta := PhysicsShapeQueryParameters3D.new()
+	consulta.shape = caixa
+	consulta.collision_mask = Constantes.CAMADA_MUNDO
+	consulta.transform = Transform3D(Basis(Vector3.UP, FuncoesAuxiliares.rumo_da_direcao(para)), ponto + para * 2.5 + Vector3(0, 2.0, 0))
+	return espaco.intersect_shape(consulta, 1).is_empty()
+
+
+## O portão sobe na borda da arena do chefe, no ponto livre mais perto do jogador.
+func _abrir_saida() -> void:
+	saida_do_sufoco = PortaoDoSufoco.new()
+	saida_do_sufoco.name = "PortaoDoSufoco"
+	saida_do_sufoco.process_mode = Node.PROCESS_MODE_PAUSABLE
+	var centro := Vector3(_arena.x, jogador.global_position.y, _arena.z) if _arena.y > 0.0 else jogador.global_position
+	var raio := _arena.y - 1.5 if _arena.y > 0.0 else 12.0
+	var de := FuncoesAuxiliares.achatar(jogador.global_position - centro)
+	var angulo := atan2(de.z, de.x) if de.length() > 0.5 else 0.0
+	var ponto := jogador.global_position
+	for i in 48:
+		var a := angulo + PI / 8.0 * ceilf((i % 16) / 2.0) * (1.0 if i % 2 == 0 else -1.0)
+		# Três voltas, cada uma mais perto do centro, até achar um lugar aberto.
+		var ideal := centro + Vector3(cos(a), 0, sin(a)) * raio * (1.0 - 0.25 * floorf(i / 16.0))
+		var livre := inimigos.ponto_navegavel(ideal)
+		if FuncoesAuxiliares.distancia_horizontal(livre, ideal) < 1.5 and FuncoesAuxiliares.distancia_horizontal(livre, jogador.global_position) > 5.0 and _aberto_para_o_portao(livre, centro):
+			ponto = livre
+			break
+	add_child(saida_do_sufoco)
+	saida_do_sufoco.global_position = ponto
+	var olhar := FuncoesAuxiliares.achatar(centro - ponto)
+	saida_do_sufoco.rotation.y = FuncoesAuxiliares.rumo_da_direcao(olhar) if olhar.length() > 0.5 else 0.0
+	saida_do_sufoco.saiu.connect(_encerrar_sufoco.bind("saiu"))
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.DICA, "A SAÍDA ABRIU: SAIA COM TUDO OU ARRISQUE MAIS.", {})
+
+
+## Fim do sufoco: "amanheceu" (aguentou tudo), "saiu" (pelo portão) ou "caiu".
+func _encerrar_sufoco(como: String) -> void:
 	if encerrada:
 		return
 	encerrada = true
 	ondas.ativo = false
 	dificuldade.sufoco = false
+	_contar_latinhas()
+	var amanheceu := como == "amanheceu"
+	var perdidas := 0
+	jogador.esquivar(30.0)
 	if amanheceu:
-		var bonus := int(BONUS_AMANHECER * (1.0 + Corrida.ciclo * 0.5))
+		var bonus := int(BONUS_AMANHECER * (1.0 + Corrida.ciclo * 0.5) * Corrida.dificuldade().mult_latinhas)
 		latinhas_sufoco += bonus
+		baus_sufoco += 1
 		Corrida.latinhas_coletadas += bonus
 		Eventos.latinhas_alterados.emit(Corrida.latinhas_coletadas)
 		Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "AMANHECEU! +%d LATINHAS" % bonus, {"fixo": true})
 		Audio.tocar_musica("vitoria", 1.0)
 		Eventos.amanheceu.emit()
+		melhorias.solicitar_escolha("sufoco_%d" % baus_sufoco)
+	elif como == "saiu":
+		Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "SAIU COM TUDO: +%d LATINHAS" % latinhas_sufoco, {"fixo": true})
+		Audio.tocar_musica("vitoria", 1.0)
 	else:
+		perdidas = int(latinhas_sufoco * PERDA_NA_QUEDA)
+		latinhas_sufoco -= perdidas
+		Corrida.latinhas_coletadas -= perdidas
+		Eventos.latinhas_alterados.emit(Corrida.latinhas_coletadas)
 		Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "O SUFOCO TE PEGOU... MAS VOCÊ AGUENTOU %s" % FuncoesAuxiliares.formatar_tempo(tempo_sufoco), {"fixo": true})
 	var tempo_final := tempo
 	await get_tree().create_timer(1.2).timeout
@@ -348,7 +436,7 @@ func _encerrar_sufoco(amanheceu: bool) -> void:
 	while melhorias.aberta or not melhorias.pendentes.is_empty():
 		await melhorias.escolha_concluida
 		await get_tree().process_frame
-	_concluir(tempo_final, amanheceu)
+	_concluir(tempo_final, como, perdidas)
 
 
 # --- Conclusão --------------------------------------------------------------------------------
@@ -362,21 +450,21 @@ func _ao_derrotar_chefe_final(_dados: DadosDoChefe, _posicao: Vector3) -> void:
 		_iniciar_sufoco()
 
 
-func _concluir(tempo_final: float, amanheceu: bool) -> void:
+func _concluir(tempo_final: float, como: String, latinhas_perdidas := 0) -> void:
 	var bal := BancoDeDados.balanceamento()
 	var pontos_da_fase := Corrida.pontuacao - pontos_no_inicio
 	var estrelas := SistemaDeEstrelas.calcular(fase, pontos_da_fase)
 	var estrelas_antes := Salvamento.estrelas_da_fase(fase.id)
 	var pontos_bonus := pontuacao.adicionar(bal.pontos_fase_concluida + estrelas * bal.pontos_por_estrela)
-	var latinhas := int((fase.recompensa_base + bal.latinhas_fase_concluida + estrelas * bal.latinhas_por_estrela) * (1.0 + Corrida.ciclo * 0.5))
+	var latinhas := int((fase.recompensa_base + bal.latinhas_fase_concluida + estrelas * bal.latinhas_por_estrela) * (1.0 + Corrida.ciclo * 0.5) * Corrida.dificuldade().mult_latinhas)
 	Corrida.latinhas_coletadas += latinhas
 	# Vida cheia na próxima fase (o amanhecer e a queda no sufoco renovam o skatista).
 	Corrida.vida = -1.0
-	Corrida.tempo_total += tempo_final + tempo_sufoco
+	Corrida.tempo_total += tempo_final  # O relógio da fase já inclui o sufoco.
 	_resultado = {
 		"id_fase": String(fase.id), "nome": fase.nome, "indice": fase.indice, "ciclo": Corrida.ciclo,
 		"tempo": tempo_final, "estrelas": estrelas, "estrelas_antes": estrelas_antes,
-		"pontos_da_fase": pontos_da_fase, "amanheceu": amanheceu, "tempo_sufoco": tempo_sufoco,
+		"pontos_da_fase": pontos_da_fase, "amanheceu": como == "amanheceu", "saiu": como == "saiu", "latinhas_perdidas": latinhas_perdidas, "tempo_sufoco": tempo_sufoco,
 		"latinhas_sufoco": latinhas_sufoco, "baus_sufoco": baus_sufoco,
 		"pontos_bonus": pontos_bonus, "latinhas_bonus": latinhas, "pontuacao": Corrida.pontuacao,
 		"abates": Corrida.abates, "nivel": xp.nivel, "melhor_combo": Corrida.melhor_combo,
@@ -470,7 +558,7 @@ func _ao_morrer_jogador() -> void:
 		return
 	if etapa == Etapa.SUFOCO:
 		# Cair no sufoco não encerra a corrida: leva o prêmio do que aguentou.
-		_encerrar_sufoco(false)
+		_encerrar_sufoco("caiu")
 		return
 	encerrada = true
 	ondas.ativo = false

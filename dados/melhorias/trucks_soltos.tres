@@ -6,11 +6,12 @@
 script = ExtResource("1")
 id = &"trucks_soltos"
 nome = "Trucks Soltos"
-descricao = "Afrouxe os parafusos e curve como cobra."
+descricao = "Afrouxe os parafusos: curva como cobra e para quase na hora."
 categoria = 0
 raridade = 1
 nivel_maximo = 5
-efeitos = {"curva": 0.12, "aderencia": 0.05}
+efeitos = {"curva": 0.12, "aderencia": 0.08, "frenagem": 0.2}
 habilidade = ""
 icone = "↻"
 peso = 1.0
+marcos = Array[Dictionary]([{"nivel": 3, "chave": "curva_cortante", "nome": "Curva cortante", "texto": "Curva fechada em velocidade corta em volta do skate."}, {"nivel": 5, "chave": "freada_seca", "nome": "Freada seca", "texto": "Frear forte solta uma onda que derruba a frente."}])

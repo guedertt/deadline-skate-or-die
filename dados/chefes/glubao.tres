@@ -6,10 +6,11 @@
 script = ExtResource("1")
 id = &"glubao"
 modelo = "glubao"
+ataque_extra = "salto_esmagador"
 nome = "O Glubão"
 titulo = "Chefe do Glub Park"
 eh_mini = false
-vida = 9000.0
+vida = 18200.0
 velocidade = 2.9
 dano_contato = 17.0
 dano_ataques = 30.0

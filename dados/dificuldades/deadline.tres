@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosDaDificuldade" format=3]
+
+[ext_resource type="Script" path="res://scripts/fases/dados_da_dificuldade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deadline"
+indice = 2
+nome = "Deadline"
+frase = "Eles combinam ataque. Paga melhor."
+cor = Color(1.0, 0.22, 0.16, 1.0)
+mult_quantidade = 1.0
+mult_intervalo = 1.0
+mult_vida = 1.05
+mult_dano = 1.0
+chance_emendar = 0.35
+golpe_extra = true
+mult_latinhas = 1.5

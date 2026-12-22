@@ -5,6 +5,7 @@ extends Node
 
 var ativa: bool = false
 var personagem_id: String = "bode"
+var dificuldade_id: String = Constantes.DIFICULDADE_PADRAO
 var indice_fase: int = 0
 var ciclo: int = 0
 var nivel: int = 1
@@ -43,9 +44,15 @@ var saidas_secretas: Array = []
 var caminhos_vistos: Array = []
 
 
-func nova_corrida(personagem: String) -> void:
+## Melhorias que saíram do jogo → a que ficou com o efeito delas (corridas salvas antigas).
+const MELHORIAS_ABSORVIDAS := {"freio_de_mao": "trucks_soltos", "asa_delta": "mola_no_shape"}
+
+
+## `dificuldade` vazia = a última escolhida na seleção (Quebrada na primeira vez).
+func nova_corrida(personagem: String, dificuldade := "") -> void:
 	ativa = true
 	personagem_id = personagem
+	dificuldade_id = String(BancoDeDados.dificuldade(dificuldade if dificuldade != "" else Salvamento.dificuldade_selecionada()).id)
 	indice_fase = 0
 	ciclo = 0
 	nivel = 1
@@ -124,6 +131,10 @@ func dados_da_fase() -> DadosDaFase:
 	return BancoDeDados.fase(indice_fase)
 
 
+func dificuldade() -> DadosDaDificuldade:
+	return BancoDeDados.dificuldade(dificuldade_id)
+
+
 func nome_da_fase_atual() -> String:
 	var fase := dados_da_fase()
 	var nome := fase.nome if fase else "?"
@@ -150,7 +161,7 @@ func adicionar_melhoria(id) -> int:
 # --- Checkpoint (botão Continuar) -----------------------------------------------------
 func serializar() -> Dictionary:
 	return {
-		"personagem_id": personagem_id, "indice_fase": indice_fase, "ciclo": ciclo, "nivel": nivel, "xp": xp,
+		"personagem_id": personagem_id, "dificuldade_id": dificuldade_id, "indice_fase": indice_fase, "ciclo": ciclo, "nivel": nivel, "xp": xp,
 		"vida": vida, "pontuacao": pontuacao, "abates": abates, "latinhas_coletadas": latinhas_coletadas,
 		"latinhas_transferidas": latinhas_transferidas, "chefes_derrotados": chefes_derrotados,
 		"minichefes_derrotados": minichefes_derrotados, "melhor_combo": melhor_combo, "maior_multiplicador": maior_multiplicador,
@@ -168,6 +179,7 @@ func restaurar(estado: Dictionary) -> bool:
 		return false
 	ativa = true
 	personagem_id = String(estado.get("personagem_id", "bode"))
+	dificuldade_id = String(BancoDeDados.dificuldade(String(estado.get("dificuldade_id", ""))).id)
 	indice_fase = int(estado.get("indice_fase", 0))
 	ciclo = int(estado.get("ciclo", 0))
 	nivel = int(estado.get("nivel", 1))
@@ -188,7 +200,10 @@ func restaurar(estado: Dictionary) -> bool:
 	melhorias = {}
 	var lidas: Dictionary = estado.get("melhorias", {})
 	for chave in lidas:
-		melhorias[String(chave)] = int(lidas[chave])
+		var id := String(MELHORIAS_ABSORVIDAS.get(String(chave), String(chave)))
+		var dados := BancoDeDados.melhoria(StringName(id))
+		var soma := int(melhorias.get(id, 0)) + int(lidas[chave])
+		melhorias[id] = mini(soma, dados.nivel_maximo) if dados else soma
 	segunda_chance_usada = int(estado.get("segunda_chance_usada", 0))
 	historico_fases = estado.get("historico_fases", [])
 	bonus_da_corrida = (estado.get("bonus_da_corrida", {}) as Dictionary).duplicate()
@@ -246,7 +261,7 @@ func encerrar(motivo: String) -> Dictionary:
 		Salvamento.incrementar("mortes")
 	Salvamento.incrementar("tempo_jogado", 0.0)
 	Salvamento.registrar_maximo("melhor_combo", melhor_combo)
-	var posicao := Salvamento.registrar_recorde(pontuacao, nome_da_fase_atual(), abates, personagem_id)
+	var posicao := Salvamento.registrar_recorde(pontuacao, nome_da_fase_atual(), abates, personagem_id, dificuldade_id)
 	Salvamento.apagar_corrida_salva()
 	var resumo := {
 		"motivo": motivo, "pontuacao": pontuacao, "fases_concluidas": fases_concluidas, "abates": abates,

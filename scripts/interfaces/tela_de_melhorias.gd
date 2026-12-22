@@ -14,9 +14,9 @@ const CORES_CATEGORIA := [
 	Color(0.58, 0.32, 0.85),   # Habilidade
 ]
 const ICONE_DA_MELHORIA := {
-	"asa_delta": "extra_asa", "aterrissagem_sismica": "exploding", "capacete_rachado": "suit_hearts",
+	"aterrissagem_sismica": "exploding", "capacete_rachado": "suit_hearts",
 	"corrente_de_combos": "extra_corrente", "energetico": "flask_full", "escudo_de_bueiro": "shield",
-	"estilo_lendario": "crown_a", "folego_de_combo": "timer_CW_75", "freio_de_mao": "hand_cross",
+	"estilo_lendario": "crown_a", "folego_de_combo": "timer_CW_75", 
 	"giro_mortal": "spinner", "ima_de_geladeira": "extra_ima", "impacto_amplo": "hexagon_out",
 	"joelheiras": "tag_shield", "leitura_de_rua": "book_open", "lixa_afiada": "sword", "mola_no_shape": "extra_mola",
 	"nitro_punk": "arrow_right_curve", "olho_de_lince": "extra_olho", "olho_grande": "latinha",
@@ -130,7 +130,8 @@ func abrir(opcoes: Array, origem: String) -> void:
 		_sistema = get_tree().get_first_node_in_group(Constantes.GRUPO_MELHORIAS) as SistemaDeMelhorias
 	var bau := origem != "nivel"
 	_titulo.cor = Constantes.COR_AMARELO if bau else Constantes.COR_VERDE_SPRAY
-	_titulo.definir_texto(TITULOS_DA_ORIGEM.get(origem, "SUBIU DE NÍVEL!"))
+	var numero := SistemaDeMelhorias.numero_do_bau(origem)
+	_titulo.definir_texto("BAÚ DO SUFOCO %d!" % numero if numero > 0 else String(TITULOS_DA_ORIGEM.get(origem, "SUBIU DE NÍVEL!")))
 	_nivel.visible = not bau
 	_atualizar_contagem()
 	visible = true
@@ -277,6 +278,15 @@ func _criar_carta(melhoria: DadosDaMelhoria, indice: int) -> Button:
 	descricao.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	descricao.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fichas.add_child(descricao)
+	var marco := melhoria.marco_do_nivel(nivel_atual + 1)
+	if not marco.is_empty():
+		descricao.visible = false  # O marco é a novidade: ele conta a carta sozinho.
+		var linha_do_marco := TemaDaInterface.rotulo_marcador("%s: %s" % [String(marco["nome"]).to_upper(), marco["texto"]], 14, Constantes.COR_AMARELO, 4)
+		linha_do_marco.name = "Marco"
+		linha_do_marco.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		linha_do_marco.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		linha_do_marco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fichas.add_child(linha_do_marco)
 	return carta
 
 

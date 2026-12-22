@@ -37,6 +37,8 @@ var _pecas: Dictionary = {}
 var _serra: Node3D
 var _aura: MeshInstance3D
 var _faiscas: CPUParticles3D
+var _halo: MeshInstance3D
+var _forca_do_halo := 0.0
 var _pulso := 0.0
 var _cor_pulso := Color.WHITE
 var _tempo := 0.0
@@ -78,6 +80,7 @@ func _process(delta: float) -> void:
 		_aura.visible = jogador.no_skate and jogador.is_on_floor() and not (jogador.estado == Jogador.Estado.MORTO)
 		var s := 1.0 + sin(_tempo * 4.0) * 0.06
 		_aura.scale = Vector3(s, 0.08, s)
+	_brilhar_o_shape(delta)
 	if _faiscas:
 		_faiscas.emitting = not (jogador.estado == Jogador.Estado.MORTO)
 	if _pulso > 0.0:
@@ -88,6 +91,38 @@ func _process(delta: float) -> void:
 		if _pulso <= 0.0:
 			_rig.definir_tinta(Color.WHITE)
 			_rig.definir_brilho(0.0)
+
+
+## Halo embaixo do shape na cor do skatista: nasce apagado e acende com a força da corrida.
+func _brilhar_o_shape(delta: float) -> void:
+	var forca := jogador.atributos.forca if jogador.atributos else 0.0
+	if _halo == null:
+		if forca < 0.12:
+			return
+		_halo = MeshInstance3D.new()
+		_halo.name = "BrilhoDoShape"
+		var folha := PlaneMesh.new()
+		folha.size = Vector2(0.62, 1.3)
+		_halo.mesh = folha
+		var sombreador := Shader.new()
+		sombreador.code = """shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+uniform vec4 cor : source_color;
+uniform float forca = 0.0;
+void fragment() {
+	float d = length((UV - vec2(0.5)) * 2.0);
+	ALBEDO = cor.rgb * forca;
+	ALPHA = clamp(1.0 - d, 0.0, 1.0);
+}"""
+		var material := ShaderMaterial.new()
+		material.shader = sombreador
+		material.set_shader_parameter("cor", jogador.efeitos_de_manobra.cor_do_skatista())
+		_halo.material_override = material
+		_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_halo.position = Vector3(0, 0.05, 0)
+		_no_skate.add_child(_halo)
+	_forca_do_halo = move_toward(_forca_do_halo, forca, delta * 0.4)
+	(_halo.material_override as ShaderMaterial).set_shader_parameter("forca", _forca_do_halo * (0.95 + 0.15 * sin(_tempo * 5.0)))
 
 
 ## Quantas peças (nós) a melhoria tem agora (para os testes).
@@ -250,19 +285,6 @@ func _construir(id: String, n: int) -> Array:
 				m.esfera(centro + Vector3(cos(a) * 0.017, sin(a) * 0.017, 0.006), Vector3(0.016, 0.016, 0.007), cor, 6, 3)
 			m.viga(centro, centro + Vector3(0.012, -0.035, 0.006), Vector2(0.005, 0.005), cor.darkened(0.3))
 			lista.append(_no_osso("spine_03", m, Materiais.brilhante(cor, 0.5) if n >= 3 else null))
-		"asa_delta":
-			# Asinhas nas costas: crescem a cada nível.
-			var m := MalhaLowPoly.new()
-			var envergadura := 0.16 + 0.05 * n
-			var cor := Color(0.95, 0.97, 1.0)
-			for lado in [1.0, -1.0]:
-				var raiz := Vector3(0.05 * lado, 1.4, -0.165)
-				for pena in 3:
-					var comprimento := envergadura * (1.0 - pena * 0.2)
-					var ponta := raiz + Vector3(comprimento * lado, 0.09 - pena * 0.06, -0.05 - pena * 0.01)
-					var corp := cor if pena != 1 else CORES_CATEGORIA[0].lerp(cor, 0.5)
-					m.viga(raiz + Vector3(0, -pena * 0.025, 0), ponta, Vector2(0.05 - pena * 0.008, 0.012), corp)
-			lista.append(_no_osso("spine_03", m))
 		"escudo_de_bueiro":
 			# Tampa de bueiro presa no antebraço esquerdo (escudo).
 			var m := MalhaLowPoly.new()
@@ -310,12 +332,6 @@ func _construir(id: String, n: int) -> Array:
 				for faixa in mini(2 + n / 2, 4):
 					m.cilindro(Vector3(0.018 * faixa * lado - 0.005 * lado, 0, 0), 0.05, 0.014, 8, cor.darkened(0.06 * (faixa % 2)), Vector3(0, 0, -90 * lado))
 				m.base = Transform3D.IDENTITY
-				lista.append(_no_osso("hand_l" if lado > 0 else "hand_r", m))
-		"freio_de_mao":
-			# Luva de slide com disco ("puck") na palma.
-			for lado in [1.0, -1.0]:
-				var m := MalhaLowPoly.new()
-				m.cilindro(Vector3(0.78 * lado, 1.41, -0.07), 0.04 + 0.004 * n, 0.014, 8, Color(1.0, 0.55, 0.1) if n >= 2 else Color(0.92, 0.92, 0.92))
 				lista.append(_no_osso("hand_l" if lado > 0 else "hand_r", m))
 		"impacto_amplo":
 			# Ombreiras (crescem com o nível).
@@ -435,6 +451,11 @@ func _construir(id: String, n: int) -> Array:
 			m.tubo(cima + Vector3(0, -0.004, 0), 0.022, 0.012, 0.012, 8, PRATA, Vector3(0, 0, 90))
 			m.tubo(baixo + Vector3(0, -0.012, 0), 0.02, 0.011, 0.012, 6, PRATA, Vector3(0, 0, 90))
 			lista.append(_no_osso("pelvis", m))
+			# Luva de slide com disco ("puck") na palma.
+			for lado_da_mao in [1.0, -1.0]:
+				var luva := MalhaLowPoly.new()
+				luva.cilindro(Vector3(0.78 * lado_da_mao, 1.41, -0.07), 0.04 + 0.004 * n, 0.014, 8, Color(1.0, 0.55, 0.1) if n >= 2 else Color(0.92, 0.92, 0.92))
+				lista.append(_no_osso("hand_l" if lado_da_mao > 0 else "hand_r", luva))
 		"mola_no_shape":
 			# Molas embaixo do shape.
 			var m := MalhaLowPoly.new()
@@ -448,6 +469,18 @@ func _construir(id: String, n: int) -> Array:
 					m.viga(anterior, ponto, Vector2(0.007, 0.007), cor)
 					anterior = ponto
 			lista.append(_no_skate_malha(m))
+			# Asinhas nas costas: crescem a cada nível.
+			var asas := MalhaLowPoly.new()
+			var envergadura := 0.16 + 0.05 * n
+			var cor_da_asa := Color(0.95, 0.97, 1.0)
+			for lado_da_asa in [1.0, -1.0]:
+				var raiz := Vector3(0.05 * lado_da_asa, 1.4, -0.165)
+				for pena in 3:
+					var comprimento := envergadura * (1.0 - pena * 0.2)
+					var ponta := raiz + Vector3(comprimento * lado_da_asa, 0.09 - pena * 0.06, -0.05 - pena * 0.01)
+					var corp := cor_da_asa if pena != 1 else CORES_CATEGORIA[0].lerp(cor_da_asa, 0.5)
+					asas.viga(raiz + Vector3(0, -pena * 0.025, 0), ponta, Vector2(0.05 - pena * 0.008, 0.012), corp)
+			lista.append(_no_osso("spine_03", asas))
 		"giro_mortal":
 			# Serra circular girando na frente do nariz do skate.
 			var eixo := Node3D.new()

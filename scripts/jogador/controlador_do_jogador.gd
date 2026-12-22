@@ -24,6 +24,8 @@ const ALCANCE_INTERACAO := 2.6
 ## Poderes da corrida (v4) e passiva do personagem, criados em _ready.
 var poderes: SistemaDePoderes
 var passiva: PassivaDoPersonagem
+## Efeitos dos marcos (nível 3 e máximo) das melhorias.
+var marcos: MarcosDeMelhoria
 ## O dash do skate e o que acontece em cima do trilho (criados em _ready).
 var derrapada: Derrapada
 var efeitos_de_manobra: EfeitosDeManobra
@@ -76,6 +78,9 @@ func _ready() -> void:
 	derrapada = Derrapada.new()
 	derrapada.name = "Derrapada"
 	add_child(derrapada)
+	marcos = MarcosDeMelhoria.new()
+	marcos.name = "MarcosDeMelhoria"
+	add_child(marcos)
 	vida = Corrida.vida if Corrida.vida > 0.0 else atributos.vida_maxima
 	vida = min(vida, atributos.vida_maxima)
 	animacoes.configurar(self)
@@ -100,7 +105,7 @@ func _ready() -> void:
 func recalcular_atributos() -> void:
 	var vida_maxima_antiga := atributos.vida_maxima if atributos else -1.0
 	atributos = AtributosDoJogador.calcular(dados_personagem, ConstrutorDeSkate.pecas_equipadas(), Corrida.melhorias,
-		true, Corrida.bonus_da_corrida)
+		true, Corrida.bonus_da_corrida, Corrida.nivel)
 	if vida_maxima_antiga > 0.0 and atributos.vida_maxima > vida_maxima_antiga:
 		vida += atributos.vida_maxima - vida_maxima_antiga
 	vida = min(vida, atributos.vida_maxima)
@@ -211,7 +216,8 @@ func receber_dano(quantidade: float, origem: Vector3 = Vector3.INF, ignorar_inve
 	dano = passiva.filtrar_dano(dano, origem)
 	vida -= dano
 	_invencivel_ate = tempo + BancoDeDados.balanceamento().invencibilidade_apos_dano
-	combos.interromper("Atingido!")
+	if not marcos.segurar_combo():
+		combos.interromper("Atingido!")
 	if origem != Vector3.INF:
 		var empurrao := FuncoesAuxiliares.achatar(global_position - origem).normalized() * 5.0
 		velocity += empurrao + Vector3(0, 2.5 if is_on_floor() else 0.0, 0)

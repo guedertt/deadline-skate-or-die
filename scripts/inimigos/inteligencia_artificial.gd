@@ -28,6 +28,8 @@ var preparo := 0.0
 
 var _tempo_estado := 0.0
 var _recarga := 0.0
+## Já emendou um segundo ataque (Deadline): o próximo espera a pausa inteira.
+var _emendou := false
 var _caminho := PackedVector3Array()
 var _indice_caminho := 0
 var _tempo_caminho := 0.0
@@ -50,6 +52,7 @@ func reiniciar(dono: Inimigo) -> void:
 	estado = Estado.PERSEGUINDO
 	velocidade_desejada = Vector3.ZERO
 	preparo = 0.0
+	_emendou = false
 	_recarga = randf_range(0.3, 1.2)
 	_caminho = PackedVector3Array()
 	_tempo_caminho = randf() * 0.5
@@ -272,7 +275,11 @@ func _preparar(jogador: Jogador, distancia: float, delta: float) -> void:
 
 func _executar_ataque(jogador: Jogador, distancia: float) -> void:
 	var d := inimigo.dados
-	_recarga = d.intervalo_ataque * randf_range(0.9, 1.2)
+	var dificuldade := Corrida.dificuldade()
+	_recarga = d.intervalo_ataque * randf_range(0.9, 1.2) * dificuldade.mult_intervalo
+	_emendou = not _emendou and randf() < dificuldade.chance_emendar
+	if _emendou:
+		_recarga = 0.3  # Emenda outro golpe, com o aviso de sempre.
 	match d.comportamento:
 		DadosDoInimigo.Comportamento.EXPLOSIVO:
 			inimigo.rig.definir_brilho(0.0)

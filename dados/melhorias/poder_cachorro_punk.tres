@@ -16,3 +16,4 @@ icone = "pawn_right"
 peso = 0.9
 fases = PackedInt32Array(0, 1, 4, 5)
 fases_destaque = PackedInt32Array(0)
+marcos = Array[Dictionary]([{"nivel": 3, "chave": "dupla_de_rua", "nome": "Dupla de rua", "texto": "Mais um vira-lata na turma."}, {"nivel": 5, "chave": "mordida_que_espalha", "nome": "Mordida que espalha", "texto": "A mordida acerta todo mundo em 2 m."}])

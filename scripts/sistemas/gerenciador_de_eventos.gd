@@ -42,6 +42,9 @@ signal item_coletado(tipo: String, valor: float)
 # --- Fase, chefes e sufoco ----------------------------------------------------------
 signal fase_iniciada(dados: DadosDaFase)
 signal horda_iniciada
+## Ritmo das ondas (SistemaDeOndas): o respiro começou (duração em segundos) ou acabou.
+signal respiro_iniciado(duracao: float)
+signal respiro_terminado
 ## Chefe final derrotado: começa o sufoco (duração em segundos até o amanhecer).
 signal sufoco_iniciado(duracao: float)
 ## O jogador aguentou o sufoco inteiro.

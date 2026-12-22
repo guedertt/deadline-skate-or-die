@@ -200,6 +200,8 @@ func _iniciar_ataque(distancia: float) -> void:
 	var do_lugar := AtaquesDeChefes.ataque_do_lugar(String(Corrida.dados_da_fase().id) if Corrida.dados_da_fase() else "")
 	if do_lugar != "":
 		lista.append(do_lugar)
+	if dados.ataque_extra != "" and Corrida.dificuldade().golpe_extra:
+		lista.append(dados.ataque_extra)
 	if lista.is_empty():
 		_recarga_ataque = 2.0
 		return
@@ -231,7 +233,7 @@ func _terminar_ataque() -> void:
 	rig.raiz.visible = true
 	estado = Estado.PERSEGUINDO
 	_tempo_estado = 0.0
-	_recarga_ataque = dados.intervalo_entre_ataques * (0.72 if fase2 else 1.0) * randf_range(0.85, 1.15)
+	_recarga_ataque = dados.intervalo_entre_ataques * (0.72 if fase2 else 1.0) * randf_range(0.85, 1.15) * Corrida.dificuldade().mult_intervalo
 
 
 # --- Dano ----------------------------------------------------------------------------------

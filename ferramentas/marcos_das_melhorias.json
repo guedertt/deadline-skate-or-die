@@ -1,0 +1,182 @@
+{
+  "rolamentos_turbinados": [
+    {"nivel": 3, "chave": "atropelo_pesado", "nome": "Atropelo pesado", "texto": "O atropelo bate em dobro e joga longe."},
+    {"nivel": 5, "chave": "cometa", "nome": "Cometa", "texto": "Acima de 11 m/s cada atropelo explode em 2,4 m."}
+  ],
+  "remada_forte": [
+    {"nivel": 3, "chave": "lufada", "nome": "Lufada", "texto": "Cada remada solta uma lufada que empurra quem está perto."},
+    {"nivel": 5, "chave": "remada_cortante", "nome": "Remada cortante", "texto": "A remada deixa um rastro que corta por 1,5 s."}
+  ],
+  "trucks_soltos": [
+    {"nivel": 3, "chave": "curva_cortante", "nome": "Curva cortante", "texto": "Curva fechada em velocidade corta em volta do skate."},
+    {"nivel": 5, "chave": "freada_seca", "nome": "Freada seca", "texto": "Frear forte solta uma onda que derruba a frente."}
+  ],
+  "mola_no_shape": [
+    {"nivel": 3, "chave": "queda_pesada", "nome": "Queda pesada", "texto": "Pousar depois de 0,5 s no ar joga os zumbis para cima."},
+    {"nivel": 4, "chave": "planar", "nome": "Planar", "texto": "Na descida do ollie você plana por um instante."}
+  ],
+  "roda_reserva": [
+    {"nivel": 2, "chave": "troco_de_roda", "nome": "Troco de roda", "texto": "Cada abate devolve 0,3 s da recarga da derrapada."},
+    {"nivel": 3, "chave": "arrancada", "nome": "Arrancada", "texto": "A derrapada explode o lugar de onde você saiu."}
+  ],
+  "lixa_afiada": [
+    {"nivel": 3, "chave": "corte_duplo", "nome": "Corte duplo", "texto": "A onda corta de novo 0,2 s depois, com metade do dano."},
+    {"nivel": 8, "chave": "corte_explosivo", "nome": "Corte explosivo", "texto": "A segunda onda explode, maior e com dano cheio."}
+  ],
+  "corrente_de_combos": [
+    {"nivel": 3, "chave": "puxao_de_combo", "nome": "Puxão", "texto": "A cada 4 manobras no combo, a corrente arrasta 4 zumbis até você."},
+    {"nivel": 5, "chave": "combo_guardado", "nome": "Combo guardado", "texto": "Fechou o combo? O próximo começa com metade do multiplicador."}
+  ],
+  "olho_de_lince": [
+    {"nivel": 3, "chave": "ricochete", "nome": "Ricochete", "texto": "O crítico salta para mais 1 zumbi."},
+    {"nivel": 5, "chave": "ricochete_em_cadeia", "nome": "Ricochete em cadeia", "texto": "O crítico salta para mais 4 zumbis."}
+  ],
+  "pancada_brutal": [
+    {"nivel": 3, "chave": "critico_tonto", "nome": "Crítico tonto", "texto": "Quem leva crítico fica tonto por 1,2 s."},
+    {"nivel": 5, "chave": "golpe_final", "nome": "Golpe final", "texto": "Crítico derruba na hora quem fica abaixo de 35% da vida."}
+  ],
+  "folego_de_combo": [
+    {"nivel": 3, "chave": "segundo_folego", "nome": "Segundo fôlego", "texto": "A cada 5 manobras no combo você recupera 5% da vida."},
+    {"nivel": 5, "chave": "combo_teimoso", "nome": "Combo teimoso", "texto": "A cada 12 s, uma pancada não quebra o combo."}
+  ],
+  "estilo_lendario": [
+    {"nivel": 3, "chave": "aplauso", "nome": "Aplauso", "texto": "Difícil para cima solta um segundo anel, mais largo."},
+    {"nivel": 5, "chave": "plateia_parada", "nome": "Plateia parada", "texto": "Difícil para cima deixa a plateia tonta por 1,2 s."}
+  ],
+  "pes_ligeiros": [
+    {"nivel": 3, "chave": "manobra_dobrada", "nome": "Manobra dobrada", "texto": "A cada 3 manobras, uma bate duas vezes."},
+    {"nivel": 5, "chave": "pe_quente", "nome": "Pé quente", "texto": "Concluir manobra te protege por 0,4 s (a cada 2,5 s)."}
+  ],
+  "impacto_amplo": [
+    {"nivel": 3, "chave": "puxao_da_onda", "nome": "Puxão da onda", "texto": "A onda puxa os zumbis antes de empurrar."},
+    {"nivel": 5, "chave": "onda_que_fica", "nome": "Onda que fica", "texto": "Uma onda menor bate no mesmo lugar meio segundo depois."}
+  ],
+  "capacete_rachado": [
+    {"nivel": 3, "chave": "cabecada", "nome": "Cabeçada", "texto": "Levou pancada? Você devolve uma cabeçada em 3 m."},
+    {"nivel": 5, "chave": "ultimo_gas", "nome": "Último gás", "texto": "Abaixo de 25% da vida, recupera 30% (a cada 60 s)."}
+  ],
+  "joelheiras": [
+    {"nivel": 3, "chave": "queda_de_joelho", "nome": "Queda de joelho", "texto": "Cair vira golpe: uma onda de 3,5 m."},
+    {"nivel": 5, "chave": "troco", "nome": "Troco", "texto": "Quem te acerta leva de volta e fica tonto."}
+  ],
+  "energetico": [
+    {"nivel": 3, "chave": "gole_de_abate", "nome": "Gole de abate", "texto": "Cada abate cura 1 de vida."},
+    {"nivel": 5, "chave": "ligado_no_220", "nome": "Ligado no 220", "texto": "Com a vida cheia, as manobras dão +25% de dano."}
+  ],
+  "pe_de_borracha": [
+    {"nivel": 3, "chave": "sola_grudada", "nome": "Sola grudada", "texto": "Manual e grind batem 50% mais forte."},
+    {"nivel": 4, "chave": "quique", "nome": "Quique", "texto": "A queda evitada volta em 10 s e solta uma onda."}
+  ],
+  "escudo_de_bueiro": [
+    {"nivel": 3, "chave": "estilhacos", "nome": "Estilhaços", "texto": "O escudo quebra jogando estilhaços em 6 zumbis."},
+    {"nivel": 4, "chave": "tampa_arremessada", "nome": "Tampa arremessada", "texto": "Ao voltar, a tampa voa em 3 zumbis."}
+  ],
+  "ima_de_geladeira": [
+    {"nivel": 3, "chave": "ima_de_latinha", "nome": "Ímã de latinha", "texto": "Puxa latinhas, curas e fitas de muito longe."},
+    {"nivel": 5, "chave": "pulso_de_gemas", "nome": "Pulso de gemas", "texto": "A cada 20 gemas, um pulso de dano em 5 m."}
+  ],
+  "olho_grande": [
+    {"nivel": 3, "chave": "latinha_arremessada", "nome": "Latinha arremessada", "texto": "Pegou latinha? Ela voa no zumbi mais perto."},
+    {"nivel": 5, "chave": "latinha_explosiva", "nome": "Latinha explosiva", "texto": "A latinha arremessada explode em 2,6 m."}
+  ],
+  "leitura_de_rua": [
+    {"nivel": 3, "chave": "licao_de_rua", "nome": "Lição de rua", "texto": "A explosão de nível fica maior: 10 m."},
+    {"nivel": 5, "chave": "embalo_de_nivel", "nome": "Embalo de nível", "texto": "Depois de subir de nível, 8 s com +35% de dano."}
+  ],
+  "trevo_podre": [
+    {"nivel": 3, "chave": "trevo_bomba", "nome": "Trevo-bomba", "texto": "10% dos abates explodem em 2,6 m."},
+    {"nivel": 4, "chave": "quarta_folha", "nome": "Quarta folha", "texto": "Toda escolha de nível vem com uma carta a mais."}
+  ],
+  "aterrissagem_sismica": [
+    {"nivel": 3, "chave": "replica", "nome": "Réplica", "texto": "Uma segunda onda sai logo depois da primeira."},
+    {"nivel": 5, "chave": "cratera", "nome": "Cratera", "texto": "O pouso deixa o chão queimando por 2,5 s."}
+  ],
+  "skate_flamejante": [
+    {"nivel": 3, "chave": "fogo_que_pega", "nome": "Fogo que pega", "texto": "Zumbi que morre queimando passa o fogo para os vizinhos."},
+    {"nivel": 5, "chave": "asfalto_em_brasa", "nome": "Asfalto em brasa", "texto": "O rastro de fogo sai já a 5 m/s e dura o dobro."}
+  ],
+  "rodas_eletricas": [
+    {"nivel": 3, "chave": "choque_tonto", "nome": "Choque tonto", "texto": "O raio deixa tonto por 0,7 s."},
+    {"nivel": 5, "chave": "raio_dobrado", "nome": "Raio dobrado", "texto": "A descarga sai duas vezes."}
+  ],
+  "nitro_punk": [
+    {"nivel": 3, "chave": "escapamento", "nome": "Escapamento", "texto": "O turbo começa com uma explosão de 4 m."},
+    {"nivel": 4, "chave": "sem_freio", "nome": "Sem freio", "texto": "Cada abate no turbo dá mais 0,4 s dele."}
+  ],
+  "giro_mortal": [
+    {"nivel": 3, "chave": "laminas_longas", "nome": "Lâminas longas", "texto": "O anel de lâminas alcança 4,8 m."},
+    {"nivel": 5, "chave": "laminas_soltas", "nome": "Lâminas soltas", "texto": "No fim, as lâminas voam em 7 m."}
+  ],
+  "rastro_de_borracha": [
+    {"nivel": 3, "chave": "borracha_derretida", "nome": "Borracha derretida", "texto": "O rastro gruda: quem pisa fica tonto."},
+    {"nivel": 4, "chave": "rastro_que_explode", "nome": "Rastro que explode", "texto": "No fim da derrapada o rastro explode."}
+  ],
+  "freada_brusca": [
+    {"nivel": 3, "chave": "freada_que_puxa", "nome": "Freada que puxa", "texto": "Antes da onda, puxa quem está em volta."},
+    {"nivel": 4, "chave": "freada_dupla", "nome": "Freada dupla", "texto": "A onda da freada sai duas vezes."}
+  ],
+  "poder_trilha_de_gasolina": [
+    {"nivel": 3, "chave": "poca_larga", "nome": "Poça larga", "texto": "As poças ficam 50% maiores."},
+    {"nivel": 5, "chave": "gasolina_explosiva", "nome": "Gasolina explosiva", "texto": "A poça acesa explode antes de queimar."}
+  ],
+  "poder_boombox": [
+    {"nivel": 3, "chave": "grave_tonto", "nome": "Grave tonto", "texto": "O grave deixa tonto por 0,5 s."},
+    {"nivel": 5, "chave": "dueto", "nome": "Dueto", "texto": "Duas caixas por vez, uma de cada lado."}
+  ],
+  "poder_corrente": [
+    {"nivel": 3, "chave": "cadeado_pesado", "nome": "Cadeado pesado", "texto": "O cadeado joga os zumbis para cima."},
+    {"nivel": 5, "chave": "volta_larga", "nome": "Volta larga", "texto": "Uma segunda volta alcança 5,6 m."}
+  ],
+  "poder_latas_bomba": [
+    {"nivel": 3, "chave": "lata_dupla", "nome": "Lata dupla", "texto": "Duas latas por arremesso."},
+    {"nivel": 5, "chave": "lata_de_fragmento", "nome": "Lata de fragmento", "texto": "Cada lata solta 3 explosões menores."}
+  ],
+  "poder_spray_toxico": [
+    {"nivel": 3, "chave": "nuvem_grossa", "nome": "Nuvem grossa", "texto": "As nuvens ficam 50% maiores."},
+    {"nivel": 5, "chave": "spray_solto", "nome": "Spray solto", "texto": "Também solta nuvem andando acima de 7 m/s."}
+  ],
+  "poder_corrimao_eletrico": [
+    {"nivel": 3, "chave": "trilho_que_prende", "nome": "Trilho que prende", "texto": "Os raios deixam tonto por 0,8 s."},
+    {"nivel": 5, "chave": "curto_circuito", "nome": "Curto-circuito", "texto": "Sair do trilho explode em 4,5 m."}
+  ],
+  "poder_cachorro_punk": [
+    {"nivel": 3, "chave": "dupla_de_rua", "nome": "Dupla de rua", "texto": "Mais um vira-lata na turma."},
+    {"nivel": 5, "chave": "mordida_que_espalha", "nome": "Mordida que espalha", "texto": "A mordida acerta todo mundo em 2 m."}
+  ],
+  "poder_rojao": [
+    {"nivel": 3, "chave": "rojao_duplo", "nome": "Rojão duplo", "texto": "Mais um rojão por ollie."},
+    {"nivel": 5, "chave": "rojao_de_vara", "nome": "Rojão de vara", "texto": "A explosão solta 3 faíscas que caçam outros zumbis."}
+  ],
+  "poder_shape_bumerangue": [
+    {"nivel": 3, "chave": "bumerangue_no_skate", "nome": "Também no skate", "texto": "O bumerangue sai também em cima do skate."},
+    {"nivel": 5, "chave": "bumerangue_duplo", "nome": "Bumerangue duplo", "texto": "Dois shapes, um para cada lado."}
+  ],
+  "poder_camera_lenta": [
+    {"nivel": 3, "chave": "lenta_mais_cedo", "nome": "Câmera ligeira", "texto": "A câmera lenta entra já no combo de 4."},
+    {"nivel": 5, "chave": "corta", "nome": "Corta!", "texto": "No fim da câmera lenta, uma onda de 8 m."}
+  ],
+  "poder_clone_fantasma": [
+    {"nivel": 3, "chave": "eco_que_puxa", "nome": "Eco que puxa", "texto": "O eco puxa os zumbis para dentro dele."},
+    {"nivel": 5, "chave": "eco_do_eco", "nome": "Eco do eco", "texto": "O eco repete duas vezes."}
+  ],
+  "poder_berro_do_bode": [
+    {"nivel": 3, "chave": "berro_que_joga", "nome": "Berro que joga", "texto": "O berro joga os zumbis para cima."},
+    {"nivel": 5, "chave": "bis", "nome": "Bis", "texto": "O berro sai duas vezes."}
+  ],
+  "poder_marmitas_bomba": [
+    {"nivel": 3, "chave": "marmita_quente", "nome": "Marmita quente", "texto": "A explosão deixa fogo no chão."},
+    {"nivel": 5, "chave": "combo_da_casa", "nome": "Combo da casa", "texto": "Larga 3 marmitas por vez."}
+  ],
+  "poder_microfonia": [
+    {"nivel": 3, "chave": "quarto_anel", "nome": "Quarto anel", "texto": "Mais um anel, o maior de todos."},
+    {"nivel": 5, "chave": "zumbido", "nome": "Zumbido", "texto": "Os anéis deixam tonto por 0,6 s."}
+  ],
+  "poder_ratazanas": [
+    {"nivel": 3, "chave": "ninhada", "nome": "Ninhada", "texto": "Mais duas ratazanas por vez."},
+    {"nivel": 5, "chave": "rato_bomba", "nome": "Rato-bomba", "texto": "A mordida explode em 2,2 m."}
+  ],
+  "poder_chuva_de_tijolos": [
+    {"nivel": 3, "chave": "tijolo_que_quebra", "nome": "Tijolo que quebra", "texto": "O tijolo estilhaça em 2,6 m."},
+    {"nivel": 5, "chave": "muro_inteiro", "nome": "Muro inteiro", "texto": "Cai o dobro de tijolos."}
+  ]
+}

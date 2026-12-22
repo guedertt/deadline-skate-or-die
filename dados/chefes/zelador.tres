@@ -6,10 +6,11 @@
 script = ExtResource("1")
 id = &"zelador"
 modelo = "zelador"
+ataque_extra = "giro_cutelo"
 nome = "O Zelador"
 titulo = "Chefe da Pista Velha"
 eh_mini = false
-vida = 3200.0
+vida = 8000.0
 velocidade = 2.8
 dano_contato = 15.0
 dano_ataques = 26.0
