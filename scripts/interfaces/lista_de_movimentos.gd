@@ -1,6 +1,7 @@
 class_name ListaDeMovimentos
 extends Control
-## Lista de golpes e manobras no estilo dos jogos de luta: categorias à esquerda, comandos
+## Lista de golpes e manobras no estilo dos jogos de luta: categorias à esquerda (fitas VHS numa
+## prateleira 3D, ver PrateleiraDeFitas), comandos
 ## (ícones das teclas reais, respeitando teclas redefinidas) no meio e, à direita, os detalhes
 ## do movimento escolhido — inclusive COMO LIBERAR o que ainda está bloqueado (conquista e
 ## progresso). Usada no TAB durante o jogo, na pausa e nas configurações.
@@ -23,6 +24,7 @@ const ACOES_BASICAS := [
 var categoria_inicial := "pe"
 var com_botao_voltar := true
 var _botoes_categoria: Dictionary = {}
+var _prateleira: PrateleiraDeFitas
 var _titulo_categoria: TituloPixo
 var _linhas: VBoxContainer
 var _rolagem: ScrollContainer
@@ -56,15 +58,12 @@ func _montar() -> void:
 	var titulo := TemaDaInterface.titulo_pixo("LISTA DE GOLPES", 34, Constantes.COR_AMARELO)
 	esquerda.add_child(titulo)
 	esquerda.add_child(TemaDaInterface.espacador(6))
+	_prateleira = PrateleiraDeFitas.new()
 	for c in CATEGORIAS:
-		var b := TemaDaInterface.botao(c[1], mostrar_categoria.bind(c[0]), 20)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.icon = TemaDaInterface._textura(TemaDaInterface.PASTA_ICONES + c[2] + ".png")
-		b.expand_icon = false
-		b.add_theme_constant_override("icon_max_width", 28)
-		b.focus_entered.connect(mostrar_categoria.bind(c[0]))
-		esquerda.add_child(b)
-		_botoes_categoria[c[0]] = b
+		_prateleira.categorias.append([c[0], c[1]])
+	_prateleira.escolhida.connect(mostrar_categoria)
+	esquerda.add_child(_prateleira)
+	_botoes_categoria = _prateleira.botoes
 	var vao := Control.new()
 	vao.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	esquerda.add_child(vao)
@@ -140,9 +139,8 @@ func mostrar_categoria(id: String) -> void:
 	if _categoria == id and _linhas.get_child_count() > 0:
 		return
 	_categoria = id
-	for chave in _botoes_categoria:
-		var b: Button = _botoes_categoria[chave]
-		b.add_theme_stylebox_override("normal", TemaDaInterface.adesivo(Constantes.COR_ROSA if chave == id else Color(0.22, 0.22, 0.21)))
+	if _prateleira and _prateleira.is_inside_tree():
+		_prateleira.selecionar(id)
 	for c in CATEGORIAS:
 		if c[0] == id:
 			_titulo_categoria.definir_texto(c[1])

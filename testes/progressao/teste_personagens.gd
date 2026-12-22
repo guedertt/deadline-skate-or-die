@@ -60,7 +60,7 @@ func teste_poderes_por_fase_e_fusoes() -> void:
 	Corrida.indice_fase = 0
 	verificar(not camera.disponivel_na_corrida(), "Câmera Lenta não aparece na Pista Velha")
 	Corrida.indice_fase = 4
-	verificar(camera.disponivel_na_corrida(), "Câmera Lenta aparece no Último Parque")
+	verificar(camera.disponivel_na_corrida(), "Câmera Lenta aparece no Marco Zero")
 	Corrida.indice_fase = 0
 	Corrida.melhorias["poder_camera_lenta"] = 1
 	verificar(camera.disponivel_na_corrida(), "Depois de pega, evolui em qualquer fase")

@@ -775,8 +775,8 @@ func _pescoco_e_cabeca() -> void:
 	if _zumbi:
 		mandibula = Vector3(_rng.randf_range(-0.03, 0.03), -_rng.randf_range(0.015, 0.04), _rng.randf_range(0.0, 0.02))
 	var aneis := [
-		anel(Vector3(0, base, 0.03) + mandibula, 0.075 * fem, 0.07, pele, "Head"),
-		anel(Vector3(0, base + 0.05, 0.012) + mandibula * 0.6, 0.118 * fem if not _fem else 0.1, 0.112, pele, "Head"),
+		anel(Vector3(0, base + 0.008, 0.026) + mandibula, 0.09 * fem, 0.08, pele, "Head"),
+		anel(Vector3(0, base + 0.055, 0.012) + mandibula * 0.6, 0.126 * fem if not _fem else 0.11, 0.118, pele, "Head"),
 		anel(Vector3(0, base + 0.12, 0.004), rx * 0.95, rz * 0.97, pele, "Head"),
 		anel(Vector3(0, base + 0.195, 0.0), rx, rz, pele, "Head"),
 		anel(Vector3(0, base + 0.27, -0.004), rx * 0.95, rz * 0.95, pele, "Head"),
@@ -810,10 +810,10 @@ func _rosto(y_olhos: float, z_frente: float, base: float, mandibula: Vector3) ->
 	if not _zumbi:
 		var cor_olho := COR_TRACO
 		for lado in [-1.0, 1.0]:
-			placa(Vector3(olho_x * lado, y_olhos, z), 0.022, 0.034, n, Vector3.UP, cor_olho, "Head")
-			placa(Vector3(olho_x * lado + 0.005, y_olhos + 0.008, z + 0.001), 0.007, 0.007, n, Vector3.UP, Color(0.95, 0.94, 0.9), "Head")
+			placa(Vector3(olho_x * lado, y_olhos, z), 0.03, 0.042, n, Vector3.UP, cor_olho, "Head")
+			placa(Vector3(olho_x * lado - 0.006, y_olhos + 0.01, z + 0.001), 0.01, 0.01, n, Vector3.UP, Color(0.95, 0.94, 0.9), "Head")
 			# Sobrancelha: grossa e caída para o meio (cara de quem não leva desaforo).
-			placa(Vector3(olho_x * lado, y_olhos + 0.036, z), 0.048, 0.012 if not _fem else 0.009, n, Vector3.UP,
+			placa(Vector3(olho_x * lado, y_olhos + 0.042, z), 0.052, 0.014 if not _fem else 0.01, n, Vector3.UP,
 				_cor("cor_cabelo", COR_TRACO).darkened(0.3), "Head", CABELO, Rect2(), -0.18 * lado)
 			if _fem:
 				placa(Vector3((olho_x + 0.012) * lado, y_olhos + 0.016, z + 0.0005), 0.012, 0.006, n, Vector3.UP, COR_TRACO, "Head",
@@ -853,7 +853,7 @@ func _cabelo(base: float, rx: float, rz: float) -> void:
 		cor = _roupa(cor)
 	var tem_gorro := false
 	for item in a.get("acessorios", []):
-		if String(item) in ["gorro", "capacete_obra"]:
+		if String(item) in ["gorro", "capacete_obra", "chapeu_chef", "quepe", "capacete_bombeiro"]:
 			tem_gorro = true
 	var topo := base + 0.345
 	if nome != "" and not tem_gorro:
@@ -951,6 +951,41 @@ func _cabeca_acessorios(base: float, rx: float, rz: float, z_frente: float) -> v
 					anel(Vector3(0, base + 0.35, -0.01), rx * 0.8 + 0.03, rz * 0.8 + 0.03, Color(0.95, 0.75, 0.1), "Head"),
 					anel(Vector3(0, base + 0.4, -0.01), rx * 0.3, rz * 0.3, Color(0.95, 0.75, 0.1), "Head")], 8, Vector3.BACK)
 				_topo = maxf(_topo, base + 0.41)
+			"chapeu_chef":
+				# Chapéu de pizzaiolo: faixa reta e o topo estufado.
+				var branco := _roupa(Color(0.96, 0.95, 0.9))
+				solido([anel(Vector3(0, testa - 0.01, -0.006), rx + 0.03, rz + 0.03, branco, "Head"),
+					anel(Vector3(0, base + 0.4, -0.01), rx + 0.03, rz + 0.03, branco, "Head"),
+					anel(Vector3(0, base + 0.46, -0.01), rx + 0.07, rz + 0.07, branco, "Head"),
+					anel(Vector3(0, base + 0.55, -0.01), rx + 0.05, rz + 0.05, branco, "Head"),
+					anel(Vector3(0, base + 0.58, -0.01), rx * 0.5, rz * 0.5, branco, "Head")], 8, Vector3.BACK)
+				_topo = maxf(_topo, base + 0.58)
+			"quepe":
+				# Quepe de segurança/condutor do metrô: copa azul, aba preta e distintivo.
+				var azul := _roupa(Color(0.14, 0.2, 0.42))
+				solido([anel(Vector3(0, testa - 0.01, -0.006), rx + 0.03, rz + 0.03, azul, "Head"),
+					anel(Vector3(0, base + 0.34, -0.01), rx + 0.05, rz + 0.06, azul, "Head"),
+					anel(Vector3(0, base + 0.37, -0.01), rx + 0.05, rz + 0.06, azul, "Head")], 8, Vector3.BACK)
+				caixa(Vector3(0, testa - 0.01, rz + 0.06), Vector3(0.2, 0.014, 0.1), Color(0.05, 0.05, 0.06), "Head", Basis(Vector3.RIGHT, -0.15))
+				caixa(Vector3(0, base + 0.3, rz + 0.04), Vector3(0.05, 0.04, 0.01), Color(0.95, 0.8, 0.2), "Head", Basis.IDENTITY, METAL)
+				_topo = maxf(_topo, base + 0.38)
+			"mascara_gas":
+				# Máscara de gás (técnico da usina): vedação no rosto, dois visores e o filtro.
+				_s = 1
+				placa(Vector3(0, _olhos.y - 0.04, z_frente + 0.01), 0.2, 0.17, Vector3.BACK, Vector3.UP, Color(0.12, 0.12, 0.13), "Head", BORRACHA)
+				for lado in [-1.0, 1.0]:
+					placa(Vector3(0.045 * lado, _olhos.y, z_frente + 0.016), 0.05, 0.04, Vector3.BACK, Vector3.UP, Color(0.6, 0.85, 0.5), "Head", METAL)
+				_s = 0
+				solido([anel(Vector3(0, _olhos.y - 0.1, z_frente + 0.02), 0.035, 0.035, Color(0.25, 0.25, 0.26), "Head"),
+					anel(Vector3(0, _olhos.y - 0.12, z_frente + 0.08), 0.045, 0.045, Color(0.25, 0.25, 0.26), "Head")], 6, Vector3.UP)
+			"capacete_bombeiro":
+				var vermelho := _roupa(Color(0.75, 0.12, 0.08))
+				solido([anel(Vector3(0, testa - 0.04, -0.03), rx + 0.07, rz + 0.12, vermelho, "Head"),
+					anel(Vector3(0, testa - 0.01, -0.01), rx + 0.035, rz + 0.035, vermelho, "Head"),
+					anel(Vector3(0, base + 0.36, -0.01), rx * 0.8 + 0.03, rz * 0.8 + 0.03, vermelho, "Head"),
+					anel(Vector3(0, base + 0.41, -0.01), rx * 0.3, rz * 0.3, vermelho, "Head")], 8, Vector3.BACK)
+				caixa(Vector3(0, base + 0.33, rz + 0.04), Vector3(0.07, 0.07, 0.01), Color(0.95, 0.8, 0.25), "Head", Basis.IDENTITY, METAL)
+				_topo = maxf(_topo, base + 0.42)
 			"moicano":
 				for i in 6:
 					var t := float(i) / 5.0

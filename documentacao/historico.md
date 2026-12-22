@@ -1,5 +1,51 @@
 # Histórico de desenvolvimento
 
+## Versão 5.0.0 — O caminho da latinha (dezembro de 2026)
+
+### História e cutscenes
+- **Glub Cola**, um refrigerante verde, é o fio da história: a abertura mostra o Bode na Pista Velha
+  se despedindo da turma, pegando a mochila e o shape, achando uma latinha fechada no chão... e o
+  primeiro zumbi. Cada lugar novo tem a sua cutscene (Pizzaria, Metrô, Usina, Marco Zero) e o fim do
+  ciclo tem a cutscene final com os créditos.
+- Cutscenes com os **bonecos 3D** no cenário de verdade da fase (rosto expressivo, poses, câmera),
+  **falas em legenda de zine** com o nome em fita Dymo, narração e **quadros de página inteira**.
+  Enter avança, Esc pula; tocam só na primeira vez e podem ser revistas no Esc da loja.
+- **Primeiro JOGAR**: sem seleção nem mapa — abertura, pergunta "QUER APRENDER O BÁSICO?" e a Fase 1
+  com o Bode. A seleção e o mapa aparecem depois da primeira morte ou da primeira fase vencida.
+
+### Lugares novos (fases 2 a 5)
+- Saíram Cidade Morta, Zona Industrial, Subterrâneo e Último Parque. Entraram **Pizzaria 24h**,
+  **Metrô Linha Final**, **Usina Nuclear** e **Marco Zero**, cada uma montada por um construtor novo
+  (`ConstrutorDeLugar`), com tamanho próprio, som ambiente, céu e luz, e zumbis vestidos do lugar.
+- Mecânicas dos lugares: **fornos** que lançam o skatista, o **trem que não para** (aviso de luz e
+  buzina; atropela zumbis), terceiro trilho, escadas rolantes, torre de resfriamento que é um bowl,
+  cano inclinado comprido, prédio tombado e torre deitada para grind, a **cratera** como arena final.
+- Chefes de antes, com adereços e **um ataque do lugar** (pizza giratória, trem fantasma, barris
+  radioativos, desabamento). As pistas bônus pegam o visual do lugar mais perto no mapa.
+- Salvamentos antigos migram as estrelas e a corrida salva para os ids novos.
+
+### Mapa da cidade
+- Marcos novos na maquete (pizzaria com a pizza gigante, vala do metrô com o trem, usina com vapor,
+  cratera em chamas), carrinhos, postes, zumbizinhos e a lata gigante da Glub em cima da mesa.
+- O skatista agora anda **em cima do skate**, com as rodas no chão e postura de skate (bombeando e
+  inclinando nas curvas), em vez de flutuar. A ficha da parada não corta mais.
+
+### Menu, telas e interface
+- Abertura com um **bode 3D low-poly** girando (saiu a tela com o nome do jogo e da engine).
+- Loja: volta a **visão geral** com o skatista; A/D acendem os objetos, uma faixa embaixo explica os
+  comandos, sem o neon de Sair; **Esc** abre o menu de zine (Configurações, Controles, Cutscenes, Sair
+  do jogo). Placas GARAGEM e CONQUISTAS; saiu o poste da frente da seleção e a placa da oficina;
+  parede de shapes refeita.
+- **Nomes em fita Dymo** na seleção de skatistas.
+- **Botões com personalidade**: placa de lixa com parafusos (comuns) e adesivo com fita crepe (principais).
+- **Pausa numa mesa 3D low-poly** (cara de PS1) com a bagunça de quem faz zine; a confirmação é um
+  **post-it 3D** que cai na mesa.
+- Lista de golpes: as categorias viraram **fitas VHS numa prateleira 3D** (a escolhida sai da pilha).
+- Garagem: o shape aparece primeiro **por baixo** (a estampa muda na hora), lista de peças e EQUIPAR
+  sem cortes, saíram os botões de vista.
+- HUD: as manobras não passam mais por trás do painel de vida; retrato mais de frente.
+- **Rostos** dos bonecos refeitos: olhos maiores com íris e brilho, sobrancelha grossa, queixo redondo.
+
 ## Versão 4.0.1 — A loja sem letreiro de menu (dezembro de 2026)
 
 - **Menu principal só com o 3D**: saíram o título, os botões, a faixa de latinhas/estrelas/recorde e a

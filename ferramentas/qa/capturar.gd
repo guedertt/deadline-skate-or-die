@@ -74,6 +74,12 @@ func _initialize() -> void:
 			passos = [["fase", 0], ["esperar", 3.0], ["zumbis", 3], ["esperar", 0.3], ["matar_zumbis"], ["esperar", 0.5],
 				["pressionar", "mover_frente"], ["esperar", 1.2], ["apertar", "pular"], ["esperar", 0.12], ["apertar", "manobra_flip"], ["esperar", 0.2], ["foto", "hud_v4_seq"],
 				["soltar", "mover_frente"], ["esperar", 1.0], ["foto", "hud_v4_caveira"], ["sair"]]
+		"garagem_v5":
+			passos = [["pecas_poucas"], ["cena", "res://cenas/menus/garagem.tscn"], ["esperar", 2.0], ["foto", "g5_shape"],
+				["garagem", "tipo", "rodas"], ["esperar", 1.2], ["foto", "g5_rodas"],
+				["garagem", "tipo", "trucks"], ["esperar", 1.2], ["foto", "g5_trucks"], ["sair"]]
+		"combo_longo":
+			passos = [["fase", 0], ["esperar", 3.0], ["combo_longo"], ["esperar", 0.4], ["foto", "combo_longo"], ["sair"]]
 		"lata":
 			passos = [["fase", 0], ["esperar", 6.5], ["latinhas_perto", 6], ["esperar", 0.3], ["foto", "lata_chao"], ["sair"]]
 		"rapido":
@@ -119,6 +125,20 @@ func _initialize() -> void:
 				["abrir_menu", "res://scripts/interfaces/tela_de_conquistas.gd"], ["esperar", 0.6], ["foto", "m_conquistas"], ["fechar_sobre"],
 				["abrir_menu", "res://scripts/interfaces/tela_de_desbloqueios.gd"], ["esperar", 0.6], ["foto", "m_oficina"], ["fechar_sobre"],
 				["abrir_menu", "res://scripts/interfaces/tela_de_estatisticas.gd"], ["esperar", 0.6], ["foto", "m_estatisticas"], ["sair"]]
+		"rostos":
+			# Os 5 skatistas de perto, cada um com uma expressão (normal, feliz, medo, raiva, dor).
+			passos = [["cena", "res://cenas/cutscenes/cutscene.tscn"], ["esperar", 1.0], ["vitrine_rostos"], ["esperar", 1.2],
+				["foto", "rostos"], ["sair"]]
+		"cutscene":
+			# CUTSCENE=intro|pizzaria|metro|usina|marco_zero|final; FOTOS="1.5,4,9..." (segundos).
+			var qual := OS.get_environment("CUTSCENE")
+			passos = [["cutscene", qual]]
+			var anterior := 0.0
+			for texto in OS.get_environment("FOTOS").split(",", false):
+				var t := float(texto)
+				passos += [["esperar", t - anterior], ["foto", "cs_%s_%04.1f" % [qual, t]]]
+				anterior = t
+			passos += [["sair"]]
 		"panorama":
 			var fase := int(OS.get_environment("FASE"))
 			passos = [["fase", fase], ["esperar", 4.0], ["foto", "p%d_jogador" % fase],
@@ -191,15 +211,17 @@ func _initialize() -> void:
 		"pausa_zine":
 			passos = [["fase", 1], ["esperar", 3.0], ["sem_ondas"], ["melhorias_visuais", ["asa_delta", "capacete_rachado", "energetico", "escudo_de_bueiro", "folego_de_combo", "corrente_de_combos"]],
 				["esperar", 0.5], ["no", "Interface/MenuDePausa", "abrir"], ["esperar", 0.7], ["foto", "zine_pausa"],
-				["no_arg", "Interface/MenuDePausa", "_confirmar", "Abandonar a corrida? As latinhas coletadas serão guardadas."], ["esperar", 0.4], ["foto", "zine_postit"], ["sair"]]
+				["no_arg", "Interface/MenuDePausa", "_confirmar", "Abandonar a corrida? As latinhas coletadas serão guardadas."], ["esperar", 0.6], ["foto", "zine_postit"],
+				["no", "Interface/MenuDePausa", "_cancelar_confirmacao"], ["esperar", 0.3], ["no", "Interface/MenuDePausa", "_abrir_controles"], ["esperar", 0.8],
+				["foto", "zine_fitas"], ["tecla", "ui_down"], ["esperar", 0.5], ["foto", "zine_fitas_2"], ["sair"]]
 		"pecas_poderes":
 			passos = [["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["descer"], ["melhorias_visuais", ["poder_berro_do_bode", "poder_spray_toxico", "poder_corrente", "poder_latas_bomba", "poder_trilha_de_gasolina",
 				"poder_boombox", "poder_rojao", "poder_ratazanas", "poder_camera_lenta", "poder_cachorro_punk", "poder_shape_bumerangue", "fusao_nuvem_quimica"]],
 				["esperar", 1.0], ["retrato_frente"], ["esperar", 0.3], ["foto", "pecas_frente"], ["retrato_costas"], ["esperar", 0.3], ["foto", "pecas_costas"], ["sair"]]
 		"mapa":
 			passos = [["mapa_estado"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 1.2], ["foto", "mapa_1"], ["esperar", 2.8], ["foto", "mapa_2"],
-				["metodo_mapa", "viajar_para", "zona_industrial"], ["esperar", 0.7], ["foto", "mapa_3"], ["esperar", 1.8], ["foto", "mapa_4"],
-				["metodo_mapa", "viajar_para", "revanche_do_rei"], ["esperar", 2.2], ["foto", "mapa_5"], ["sair"]]
+				["metodo_mapa", "viajar_para", "usina"], ["esperar", 0.7], ["foto", "mapa_3"], ["esperar", 1.8], ["foto", "mapa_4"],
+				["metodo_mapa", "viajar_para", "marco_zero"], ["esperar", 2.2], ["foto", "mapa_5"], ["sair"]]
 		"bonus":
 			var regra_b := OS.get_environment("BONUS")
 			passos = [["bonus", regra_b], ["esperar", 4.0], ["foto", "bonus_%s_1" % regra_b], ["segurar", "mover_frente", 1.5], ["esperar", 2.0], ["foto", "bonus_%s_2" % regra_b],
@@ -207,9 +229,9 @@ func _initialize() -> void:
 		"loja_sem_texto":
 			# Menu só com o 3D: D passa por todos os objetos da loja (fotos em cada um).
 			passos = [["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0], ["foto", "ls_0_jogar"]]
-			for i in 8:
+			for i in 7:
 				passos += [["tecla", "mover_direita"], ["esperar", 1.5], ["foto", "ls_%d" % (i + 1)]]
-			passos += [["tecla", "ui_cancel"], ["esperar", 1.5], ["foto", "ls_esc"], ["sair"]]
+			passos += [["tecla", "ui_cancel"], ["esperar", 1.0], ["foto", "ls_esc"], ["sair"]]
 		"loja_continuar":
 			# Com uma corrida salva (só na memória): A a partir da porta chega ao seu skatista.
 			passos = [["corrida_falsa"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0],
@@ -275,6 +297,10 @@ func _executar(p: Array) -> void:
 		"cena":
 			change_scene_to_file(p[1])
 			espera = 0.5
+		"cutscene":
+			root.get_node("Cenas").cutscene_atual = p[1]
+			change_scene_to_file("res://cenas/cutscenes/cutscene.tscn")
+			espera = 0.0
 		"fase":
 			root.get_node("Corrida").nova_corrida("bode")
 			root.get_node("Corrida").indice_fase = p[1]
@@ -419,10 +445,10 @@ func _executar(p: Array) -> void:
 		"mapa_estado":
 			var cor_m = root.get_node("Corrida")
 			cor_m.nova_corrida("bode")
-			cor_m.nos_concluidos = ["pista_velha", "cidade_morta"]
+			cor_m.nos_concluidos = ["pista_velha", "pizzaria", "metro", "usina"]
 			cor_m.saidas_secretas = ["pista_velha"]
-			cor_m.no_do_mapa = "cidade_morta"
-			cor_m.caminhos_vistos = ["pista_velha>cidade_morta", "pista_velha>corrimao_sem_fim", "corrimao_sem_fim>cidade_morta"]
+			cor_m.no_do_mapa = "metro"
+			cor_m.caminhos_vistos = ["pista_velha>pizzaria", "pista_velha>corrimao_sem_fim", "corrimao_sem_fim>pizzaria", "pizzaria>metro", "metro>usina"]
 		"metodo_mapa":
 			current_scene.call(p[1], p[2])
 		"bonus":
@@ -444,7 +470,14 @@ func _executar(p: Array) -> void:
 		"foco_personagem":
 			(current_scene.get_node("Interface/Menu")._cartas_personagens.get_child(p[1]) as Control).grab_focus()
 		"corrida_falsa":
-			root.get_node("Salvamento").dados["corrida_salva"] = {"no_do_mapa": "cidade_morta", "indice_fase": 1, "ciclo": 0}
+			root.get_node("Salvamento").dados["corrida_salva"] = {"no_do_mapa": "pizzaria", "indice_fase": 1, "ciclo": 0}
+		"pecas_poucas":
+			var sal_p = root.get_node("Salvamento")
+			sal_p.dados["pecas"] = sal_p._dados_padrao()["pecas"]
+			sal_p.dados["latinhas"] = 900
+		"combo_longo":
+			root.get_node("Eventos").combo_atualizado.emit(9, 2.35, PackedStringArray(["Kickflip", "50-50 Grind", "Heelflip Indy",
+				"Manual", "360 Flip", "Boardslide", "Pop Shove-it", "Nosegrind", "Varial Heelflip"]), 48250)
 		"liberar_alguns":
 			var sal = root.get_node("Salvamento")
 			sal.dados["personagens"] = ["bode", "corre", "marrom", "rata"]
@@ -515,6 +548,32 @@ func _executar(p: Array) -> void:
 			corrida.melhorias["remada_forte"] = 3
 			corrida.melhorias["olho_de_lince"] = 1
 			current_scene.xp.adicionar(400.0)
+		"vitrine_rostos":
+			var palco := Node3D.new()
+			current_scene.add_child(palco)
+			for filho in current_scene.get_children():
+				if filho is CanvasLayer:
+					filho.visible = false
+			var luz := DirectionalLight3D.new()
+			luz.rotation = Vector3(deg_to_rad(-30), deg_to_rad(20), 0)
+			luz.light_energy = 1.1
+			palco.add_child(luz)
+			var ids := ["bode", "corre", "marrom", "rata", "tijolo"]
+			for i in ids.size():
+				var dados = load("res://dados/personagens/%s.tres" % ids[i])
+				var m := ModeloHumanoide.criar(dados.aparencia_completa())
+				palco.add_child(m)
+				m.global_position = Vector3((i - 2) * 0.62, 200.0, 0)
+				m.tocar(&"parado", 0.0)
+				var rosto := RostoExpressivo.prender(m)
+				rosto.definir([RostoExpressivo.Expressao.NORMAL, RostoExpressivo.Expressao.FELIZ, RostoExpressivo.Expressao.MEDO,
+					RostoExpressivo.Expressao.RAIVA, RostoExpressivo.Expressao.DOR][i])
+			var cam_r := Camera3D.new()
+			cam_r.fov = 30.0
+			palco.add_child(cam_r)
+			cam_r.global_position = Vector3(0, 201.7, 3.2)
+			cam_r.look_at(Vector3(0, 201.64, 0), Vector3.UP)
+			cam_r.current = true
 		"camera":
 			var cam := Camera3D.new()
 			cam.far = 600.0
@@ -732,7 +791,7 @@ func _executar(p: Array) -> void:
 		"fim_jogo":
 			var jogo = get_first_node_in_group("gerenciador_de_fases")
 			jogo.tela_fase_concluida.visible = false
-			jogo.tela_game_over.abrir({"pontuacao": 63500, "posicao_recorde": 1, "fase": "Cidade Morta", "fases_concluidas": 1,
+			jogo.tela_game_over.abrir({"pontuacao": 63500, "posicao_recorde": 1, "fase": "Pizzaria 24h", "fases_concluidas": 1,
 				"abates": 377, "chefes": 1, "minichefes": 2, "melhor_combo": 15, "nivel": 19, "estrelas": 2, "latinhas_ganhas_agora": 245,
 				"latinhas": 245, "tempo_total": 754.0, "maior_multiplicador": 2.35})
 		"salvo_demo":

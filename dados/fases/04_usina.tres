@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="DadosDaFase" format=3]
+
+[ext_resource type="Script" path="res://scripts/fases/dados_da_fase.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"usina"
+indice = 3
+nome = "Usina Nuclear"
+subtitulo = "Fase 4 — Ingrediente secreto"
+descricao = "A usina que fazia o ingrediente do refri: passarelas para ir pulando, tanques, esteiras, piscinas verdes e a torre de resfriamento que virou bowl."
+cena_pista = "res://cenas/pistas/usina.tscn"
+musica = "tensao"
+duracao = 540.0
+fracao_minichefe = 0.55
+metas_de_pontos = PackedInt32Array(37000, 98500, 197000)
+minichefes = PackedStringArray("vulto")
+chefe = &"a_prensa"
+composicao = {"comum": 6.0, "corredor": 5.0, "tanque": 2.5, "explosivo": 3.0, "cuspidor": 3.0, "mutante": 2.5}
+tempo_liberacao = {"cuspidor": 12.0, "mutante": 25.0}
+mult_vida = 3.0
+mult_dano = 1.65
+taxa_spawn_base = 1.9
+taxa_spawn_crescimento = 0.013
+max_inimigos_mult = 1.05
+chance_elite = 0.04
+climas = PackedStringArray("nublado", "limpo", "limpo")
+particulas = "esporos"
+cor_ceu_topo = Color(0.06, 0.12, 0.08, 1.0)
+cor_ceu_horizonte = Color(0.45, 0.62, 0.3, 1.0)
+cor_chao = Color(0.04, 0.06, 0.04, 1.0)
+cor_sol = Color(0.85, 0.95, 0.6, 1.0)
+energia_sol = 0.7
+angulo_sol = Vector2(26.0, 60.0)
+cor_ambiente = Color(0.45, 0.5, 0.42, 1.0)
+energia_ambiente = 0.85
+cor_neblina = Color(0.3, 0.38, 0.26, 1.0)
+densidade_neblina = 0.006
+recompensa_base = 55

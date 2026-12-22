@@ -6,6 +6,7 @@ extends Node
 const PASTAS := ["res://audio/efeitos_sonoros", "res://audio/interface", "res://audio/musicas", "res://audio/ambiente"]
 const TAMANHO_DO_POOL := 28
 const SONS_EM_LOOP := ["rodas_loop", "grind_loop", "chuva", "vento", "ambiente_horror", "fogo_loop",
+	"ambiente_pizzaria", "ambiente_metro", "ambiente_usina", "ambiente_destrocos",
 	"menu", "exploracao", "horda", "chefe", "tensao"]
 
 var _sons: Dictionary = {}

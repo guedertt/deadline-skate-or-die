@@ -1,6 +1,8 @@
-extends ConstrutorDeBairro
+extends ConstrutorDeLugar
 ## Pistas bônus do mapa-múndi: arenas curtas e fechadas, montadas conforme a regra do nó em jogo
-## (Corrida.bonus_atual):
+## (Corrida.bonus_atual). Cada uma tem o visual do lugar mais perto no mapa (a "fase" do nó):
+## Pista Velha (cores do bairro), Pizzaria (tijolo, motos, engradados de Glub), Metrô (azulejo
+## azul, vagão, terceiro trilho) e Usina (concreto, faixas amarelas, barris verdes).
 ##   grind     — "Corrimão Sem Fim" / "Trilho Energizado": corrimãos em série com vãos, pirâmide
 ##               com escadas, bordas no muro e fios altos com colchão (o ModoBonus põe latinhas
 ##               em cima de tudo que dá grind);
@@ -17,15 +19,16 @@ func _construir() -> void:
 	_regra = String(dados.get("regra", "grind"))
 	_fase_base = int(dados.get("fase", 0))
 	paleta["nome"] = MapaDaCorrida.nome(id).to_upper() if not dados.is_empty() else "BÔNUS"
-	if _fase_base >= 3:
-		paleta["concreto"] = Color(0.5, 0.5, 0.54)
-		paleta["muro"] = Color(0.42, 0.42, 0.46)
-		paleta["fundo"] = Color(0.14, 0.13, 0.18)
-		paleta["luz"] = Color(0.55, 0.85, 1.0)
-		paleta["janelas"] = 0.05
-	elif _fase_base == 2:
-		paleta["concreto"] = Color(0.6, 0.57, 0.5)
-		paleta["muro"] = Color(0.55, 0.45, 0.36)
+	match _fase_base:
+		1:
+			paleta.merge({"concreto": Color(0.72, 0.66, 0.58), "muro": Color(0.62, 0.3, 0.22), "fundo": Color(0.22, 0.16, 0.24),
+				"luz": Color(1.0, 0.72, 0.42), "destaques": [Color(1.0, 0.25, 0.2), Color(1.0, 0.85, 0.2), VERDE_GLUB]}, true)
+		2:
+			paleta.merge({"concreto": Color(0.62, 0.66, 0.72), "muro": Color(0.5, 0.52, 0.58), "fundo": Color(0.12, 0.12, 0.2),
+				"luz": Color(0.85, 0.92, 1.0), "janelas": 0.3, "destaques": [Color(1.0, 0.85, 0.15), Color(0.25, 0.6, 1.0), Color(0.95, 0.25, 0.2)]}, true)
+		3:
+			paleta.merge({"concreto": Color(0.66, 0.66, 0.62), "muro": Color(0.55, 0.57, 0.54), "fundo": Color(0.1, 0.14, 0.1),
+				"luz": Color(0.85, 1.0, 0.7), "janelas": 0.05, "destaques": [Color(0.95, 0.78, 0.12), VERDE_GLUB, Color(1.0, 0.5, 0.15)]}, true)
 	malha.tamanho_bloco = 40.0
 	match _regra:
 		"manobras":
@@ -78,7 +81,7 @@ func _montar_grind() -> void:
 	var c := _cor("concreto")
 	chao(Rect2(-meia, -meia, meia * 2.0, meia * 2.0), 0.0, c, c.darkened(0.08), 4.0, 1.0, true, MAT_CONCRETO)
 	_cercar(meia)
-	var eletrico := _fase_base >= 3
+	var eletrico := _fase_base == 2
 	# Corrimãos em série, com vãos para pular de um para o outro.
 	for x: float in [-22.0, -8.0, 8.0, 22.0]:
 		var z := -24.0
@@ -115,8 +118,12 @@ func _montar_grind() -> void:
 	rampa(Vector3(0, 0, -14), 180.0, 3.0, 3.0, 1.0, _destaque(), _destaque())
 	if eletrico:
 		vagao(Vector3(-27.5, 0, 0), 0.0)
+		malha.caixa(Vector3(27.5, 0.2, 0), Vector3(0.3, 0.3, 50), Color(0.3, 0.3, 0.32))
+		_malha_brilho(Color(0.3, 0.75, 1.0), 2.5).caixa(Vector3(27.5, 0.37, 0), Vector3(0.2, 0.04, 50), Color.WHITE)
+		placa(Vector3(0, 2.6, -31.6), 0.0, "LINHA FINAL", Color(0.12, 0.28, 0.7), Color.WHITE, 8.0, true)
 	else:
 		carro(Vector3(27.0, 0, 4.0), 10.0, Color(0.5, 0.2, 0.15), true)
+	_adornos_do_lugar(meia)
 	barril(Vector3(-28, 0, 26), Color(0.5, 0.18, 0.1), true)
 	barril(Vector3(28, 0, -26), Color(0.5, 0.18, 0.1), true)
 
@@ -134,6 +141,7 @@ func _montar_show() -> void:
 	zona_skatepark()
 	_cercar(meia, 3.6)
 	palco(Vector3(0, 0, -32.6), 0.0)
+	_adornos_do_lugar(meia)
 	for x: float in [-30.0, 30.0]:
 		quarter_pipe(Vector3(x, 0, 31.0), 0.0, 8.0, 3.2, 52.0, 2.0, _destaque())
 	ponto_arena = Vector3(0, 0, 12)
@@ -166,4 +174,25 @@ func _montar_revanche() -> void:
 		banco(Vector3(0, 0, lado * 22.0), 0.0, 6.0)
 	carro(Vector3(-24.0, 0, 20.0), 35.0, Color(0.3, 0.3, 0.6), true)
 	carro(Vector3(24.0, 0, -20.0), 200.0, Color(0.6, 0.5, 0.15), true)
+	_adornos_do_lugar(meia)
 	ponto_arena = Vector3.ZERO
+
+
+## Detalhes do lugar mais perto (encostados nos muros, longe das linhas de manobra).
+func _adornos_do_lugar(meia: float) -> void:
+	var junto := meia - 1.6
+	match _fase_base:
+		1:
+			for i in 4:
+				moto(Vector3(-junto + 2.0 + i * 1.8, 0, junto), 180.0 + i * 6.0, Color(0.82, 0.16, 0.12) if i % 2 == 0 else Color(0.95, 0.75, 0.15))
+			engradados(Vector3(junto - 1.0, 0, junto - 1.0), 0.0, 3, 3)
+			engradados(Vector3(-junto + 1.0, 0, -junto + 1.5), 90.0, 2, 3)
+			neon(Vector3(0, 3.0, -meia + 0.35), 0.0, "PIZZA 24H", Color(1.0, 0.4, 0.25), 0.014)
+		2:
+			for x: float in [-meia * 0.5, meia * 0.5]:
+				placa(Vector3(x, 2.2, meia - 0.3), 180.0, MARCA + " — A SEDE NÃO ESPERA", Color(0.08, 0.3, 0.1), VERDE_GLUB, 7.0, true, 0.9)
+		3:
+			for p: Vector3 in [Vector3(-junto, 0, junto), Vector3(junto, 0, -junto), Vector3(junto, 0, junto)]:
+				for k in 3:
+					barril(p + Vector3((k - 1) * 0.9, 0, 0), Color(0.3, 0.6, 0.2), false)
+			neon(Vector3(0, 3.0, -meia + 0.35), 0.0, "GLUB QUÍMICA", VERDE_GLUB, 0.014)

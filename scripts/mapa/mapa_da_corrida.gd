@@ -21,42 +21,42 @@ const NOS := {
 	"corrimao_sem_fim": {"tipo": "bonus", "regra": "grind", "fase": 0, "pos": Vector2(-24.0, -7.5),
 		"nome": "Corrimão Sem Fim", "duracao": 75.0, "meta": 40,
 		"descricao": "Só grind. Corrimãos e fios de ponta a ponta com latinhas em cima. Pegue %s antes do tempo acabar."},
-	"cidade_morta": {"tipo": "fase", "fase": 1, "pos": Vector2(-12.0, 4.0)},
+	"pizzaria": {"tipo": "fase", "fase": 1, "pos": Vector2(-12.0, 4.0)},
 	"show_de_manobras": {"tipo": "bonus", "regra": "manobras", "fase": 1, "pos": Vector2(-7.0, -10.0),
 		"nome": "Show de Manobras", "duracao": 90.0, "meta": 25000,
 		"descricao": "Só manobras. A plateia é morta-viva e chega sem parar. Faça %s pontos antes do tempo acabar."},
-	"zona_industrial": {"tipo": "fase", "fase": 2, "pos": Vector2(3.0, 9.0)},
-	"revanche_do_rei": {"tipo": "bonus", "regra": "revanche", "fase": 2, "chefe": "rei_do_transito", "pos": Vector2(9.0, -4.0),
-		"nome": "Revanche: Rei do Trânsito", "duracao": 150.0, "meta": 1,
-		"descricao": "Ele voltou, e mais bravo. A arena fecha na hora: derrube o Rei do Trânsito antes do tempo acabar."},
-	"subterraneo": {"tipo": "fase", "fase": 3, "pos": Vector2(16.0, 6.0)},
-	"trilho_energizado": {"tipo": "bonus", "regra": "grind", "fase": 3, "pos": Vector2(20.0, -9.0),
+	"metro": {"tipo": "fase", "fase": 2, "pos": Vector2(3.0, 9.0)},
+	"trilho_energizado": {"tipo": "bonus", "regra": "grind", "fase": 2, "pos": Vector2(9.0, -4.0),
 		"nome": "Trilho Energizado", "duracao": 70.0, "meta": 50,
 		"descricao": "Só grind, nos trilhos do metrô. Corrimãos tortos e enferrujados com latinhas em cima. Pegue %s."},
-	"ultimo_parque": {"tipo": "fase", "fase": 4, "pos": Vector2(29.0, -1.0)},
+	"usina": {"tipo": "fase", "fase": 3, "pos": Vector2(16.0, 6.0)},
+	"revanche_do_rei": {"tipo": "bonus", "regra": "revanche", "fase": 3, "chefe": "rei_do_transito", "pos": Vector2(20.0, -9.0),
+		"nome": "Revanche: Rei do Trânsito", "duracao": 150.0, "meta": 1,
+		"descricao": "Ele voltou, e mais bravo. A arena fecha na hora: derrube o Rei do Trânsito antes do tempo acabar."},
+	"marco_zero": {"tipo": "fase", "fase": 4, "pos": Vector2(29.0, -1.0)},
 }
 
 ## [de, para, como abre, curva do traçado (desvio lateral em metros)].
 const CAMINHOS := [
-	["pista_velha", "cidade_morta", "normal", 2.5],
+	["pista_velha", "pizzaria", "normal", 2.5],
 	["pista_velha", "corrimao_sem_fim", "secreta", -3.0],
-	["corrimao_sem_fim", "cidade_morta", "bonus", 3.0],
-	["cidade_morta", "zona_industrial", "normal", -2.5],
-	["cidade_morta", "show_de_manobras", "secreta", 2.5],
-	["show_de_manobras", "zona_industrial", "bonus", -3.0],
-	["zona_industrial", "subterraneo", "normal", 2.0],
-	["zona_industrial", "revanche_do_rei", "normal", -2.0],
-	["revanche_do_rei", "subterraneo", "bonus", 2.0],
-	["subterraneo", "ultimo_parque", "normal", -2.5],
-	["subterraneo", "trilho_energizado", "secreta", 2.0],
-	["trilho_energizado", "ultimo_parque", "bonus", -2.5],
+	["corrimao_sem_fim", "pizzaria", "bonus", 3.0],
+	["pizzaria", "metro", "normal", -2.5],
+	["pizzaria", "show_de_manobras", "secreta", 2.5],
+	["show_de_manobras", "metro", "bonus", -3.0],
+	["metro", "usina", "normal", 2.0],
+	["metro", "trilho_energizado", "secreta", -2.0],
+	["trilho_energizado", "usina", "bonus", 2.0],
+	["usina", "marco_zero", "normal", -2.5],
+	["usina", "revanche_do_rei", "normal", 2.0],
+	["revanche_do_rei", "marco_zero", "bonus", -2.5],
 ]
 
 ## Saídas secretas: a condição (lida no resultado da fase) e a dica mostrada no mapa.
 const SEGREDOS := {
 	"pista_velha": {"condicao": "amanheceu", "dica": "Quem vê o sol nascer na pista acha um caminho escondido."},
-	"cidade_morta": {"condicao": "estrelas_3", "dica": "Três estrelas nesta fase abrem um palco escondido."},
-	"subterraneo": {"condicao": "combo_20", "dica": "Um combo de 20 no escuro acende um trilho escondido."},
+	"pizzaria": {"condicao": "estrelas_3", "dica": "Três estrelas nesta fase abrem um palco escondido."},
+	"metro": {"condicao": "combo_20", "dica": "Um combo de 20 no escuro acende um trilho escondido."},
 }
 
 

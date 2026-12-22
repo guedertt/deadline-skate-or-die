@@ -2,12 +2,12 @@ class_name CenarioDoMenu
 extends ConstrutorDeCenario
 ## Cenário 3D do menu principal: uma LOJA DE SKATE de bairro, à noite, vista por dentro.
 ## Cada opção do menu é um objeto da loja (o menu é diegético):
-##   porta de vidro → JOGAR / CONTINUAR (lá fora: a rua, o poste e zumbis passando)
+##   porta de vidro → JOGAR (lá fora: a rua, o poste e zumbis passando) · o seu skatista → CONTINUAR
 ##   parede de shapes → GARAGEM · cortiça com fotos e recortes → CONQUISTAS
 ##   balcão com a caixa registradora → OFICINA · TV de tubo → CONFIGURAÇÕES
-##   caderno de recordes no balcão → ESTATÍSTICAS · neon em cima da porta → SAIR
-## Focar um botão (ou passar o mouse no objeto) leva a câmera até ele e acende o contorno;
-## clicar no objeto faz o mesmo que o botão (sinal ponto_clicado).
+##   caderno de recordes no balcão → ESTATÍSTICAS
+## A câmera fica na visão geral (o skatista sempre no quadro); o objeto em foco acende o contorno
+## e faz a câmera virar um pouco para ele. Clicar no objeto entra (sinal ponto_clicado).
 ##
 ## Seleção de skatista: a câmera sai pela porta e se vira para a calçada, onde os cinco
 ## skatistas ficam lado a lado sob o poste, na frente da vitrine. A câmera desliza até o
@@ -17,26 +17,17 @@ signal ponto_clicado(nome: String)
 
 const POSICOES_SELECAO := [-3.2, -1.6, 0.0, 1.6, 3.2]
 const Z_CALCADA := -7.2
-## [posição da câmera, para onde olha] de cada objeto da loja.
-const PONTOS := {
-	"": [Vector3(0.2, 1.75, 4.4), Vector3(-1.2, 1.35, -3.0)],
-	"jogar": [Vector3(0.3, 1.65, -0.2), Vector3(0.0, 1.4, -5.0)],
-	"continuar": [Vector3(-0.1, 1.65, 1.7), Vector3(-1.4, 1.05, -0.6)],
-	"garagem": [Vector3(-1.6, 1.7, 1.4), Vector3(-6.0, 1.6, -1.2)],
-	"conquistas": [Vector3(2.0, 1.7, -0.6), Vector3(3.8, 1.7, -5.0)],
-	"oficina": [Vector3(0.4, 2.0, 4.2), Vector3(3.2, 1.1, 0.4)],
-	"estatisticas": [Vector3(2.6, 2.0, 2.8), Vector3(4.9, 1.05, 0.5)],
-	"configuracoes": [Vector3(0.2, 1.7, 3.0), Vector3(1.6, 1.45, 0.5)],
-	"sair": [Vector3(0.2, 1.8, 0.4), Vector3(-0.1, 2.9, -5.0)],
-}
+## Visão geral da loja: [posição da câmera, para onde olha].
+const VISAO_GERAL := [Vector3(0.2, 1.75, 4.4), Vector3(-1.2, 1.35, -3.0)]
+## Quanto a câmera pode virar (graus) para o objeto em foco sem perder o skatista do quadro.
+const VIRADA_MAXIMA := 25.0
 ## Onde flutua o nome de cada objeto, longe das placas que o objeto já tem (MURAL DA FAMA, SHAPES...).
 const POSICAO_DO_ROTULO := {
 	"jogar": Vector3(0, 2.3, -4.8),
-	"continuar": Vector3(-1.4, 2.25, -0.6),
-	"garagem": Vector3(-5.8, 0.55, -1.7),
-	"conquistas": Vector3(3.8, 0.5, -4.8),
-	"sair": Vector3(-0.2, 3.62, -4.85),
+	"continuar": Vector3(-1.4, 0.32, 0.1),
 	"configuracoes": Vector3(2.8, 2.05, 0.6),
+	"estatisticas": Vector3(4.1, 1.55, 0.6),
+	"oficina": Vector3(3.4, 2.0, 0.6),
 }
 
 var _personagem: ModeloHumanoide
@@ -87,8 +78,8 @@ func _construir() -> void:
 	_camera.far = 300.0
 	add_child(_camera)
 	_camera.make_current()
-	_pos_camera = PONTOS[""][0]
-	_olhar_camera = PONTOS[""][1]
+	_pos_camera = VISAO_GERAL[0]
+	_olhar_camera = VISAO_GERAL[1]
 	mostrar_personagem(Salvamento.personagem_selecionado())
 
 
@@ -126,25 +117,13 @@ func _montar_loja() -> void:
 	vidro.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(vidro)
 	_letreiro(Vector3(-3.4, 2.55, -4.96), 0.0, "ABERTO ATÉ O FIM DO MUNDO", Color(0.3, 1.0, 0.6), 0.0016)
-	# Neon de dentro, em cima da porta (o SAIR: "volte sempre").
+	# Neon de dentro, em cima da porta ("volte sempre"; sair do jogo fica no menu do Esc).
 	_neon.append(_letreiro(Vector3(0, 3.1, -4.9), 0.0, "VOLTE SEMPRE", Constantes.COR_ROSA, 0.004))
-	_destaque("sair", Vector3(-0.2, 3.05, -4.92), Vector3(3.2, 0.7, 0.05))
 	_destaque("jogar", Vector3(0, 1.35, -4.95), Vector3(1.9, 2.7, 0.05))
 	# CONTINUAR = o seu skatista, parado na loja com o skate (ver _suporte).
 	_destaque("continuar", Vector3(-1.4, 0.98, -0.95), Vector3(1.3, 1.95, 0.05))
 
-	# Parede de shapes (esquerda): ganchos com decks pintados.
-	var cores := [Color(0.95, 0.3, 0.55), Color(0.2, 0.8, 0.9), Color(0.98, 0.82, 0.2), Color(0.5, 0.9, 0.3),
-		Color(1.0, 0.5, 0.2), Color(0.62, 0.42, 0.95), Color(0.9, 0.9, 0.88), Color(0.15, 0.15, 0.16)]
-	for i in 8:
-		var coluna := i % 4
-		var linha := i / 4
-		var centro := Vector3(-5.92, 2.4 - linha * 1.05, -3.2 + coluna * 1.0)
-		malha.caixa(centro, Vector3(0.05, 0.95, 0.26), cores[i])
-		malha.caixa(centro + Vector3(0.03, 0.0, 0), Vector3(0.01, 0.5, 0.12), (cores[(i + 3) % cores.size()] as Color).lightened(0.2))
-		malha.viga(centro + Vector3(-0.02, 0.5, 0), centro + Vector3(0.12, 0.5, 0), Vector2(0.02, 0.02), COR_METAL)
-	placa(Vector3(-5.95, 3.25, -1.7), 90.0, "SHAPES", Color(0.1, 0.1, 0.12), Constantes.COR_AMARELO, 2.2)
-	_destaque("garagem", Vector3(-5.85, 1.85, -1.7), Vector3(0.05, 2.3, 4.2))
+	_parede_de_shapes()
 
 	# Cortiça (fundo, à direita da porta) com fotos, recortes e tachinhas.
 	bloco(Vector3(3.8, 1.75, -4.93), Vector3(3.4, 1.9, 0.08), Color(0.7, 0.5, 0.3), 0.0, Color(0, 0, 0, 0), false, MAT_MADEIRA)
@@ -153,7 +132,7 @@ func _montar_loja() -> void:
 		var p := Vector3(rng.randf_range(2.35, 5.25), rng.randf_range(1.05, 2.45), -4.88)
 		malha.caixa(p, Vector3(rng.randf_range(0.3, 0.5), rng.randf_range(0.3, 0.45), 0.01), papeis[i % 4], Vector3(0, 0, rng.randf_range(-12, 12)))
 		malha.caixa(p + Vector3(0, 0.15, 0.01), Vector3(0.04, 0.04, 0.02), CORES_GRAFITE[i % CORES_GRAFITE.size()])
-	placa(Vector3(3.8, 2.95, -4.9), 0.0, "MURAL DA FAMA", Color(0.1, 0.1, 0.12), Constantes.COR_PAPEL, 2.6)
+	placa(Vector3(3.8, 2.95, -4.9), 0.0, "CONQUISTAS", Color(0.1, 0.1, 0.12), Constantes.COR_PAPEL, 2.6)
 	_destaque("conquistas", Vector3(3.8, 1.75, -4.86), Vector3(3.5, 2.0, 0.05))
 
 	# Balcão (direita) com caixa registradora, caderno de recordes e a TV de tubo.
@@ -161,7 +140,11 @@ func _montar_loja() -> void:
 	malha.caixa(Vector3(3.9, 1.02, 0.5), Vector3(4.1, 0.05, 1.1), Color(0.2, 0.18, 0.17))
 	malha.caixa(Vector3(4.2, 1.25, 0.45), Vector3(0.6, 0.4, 0.5), Color(0.3, 0.3, 0.32))
 	malha.caixa(Vector3(4.2, 1.5, 0.3), Vector3(0.5, 0.18, 0.08), Color(0.12, 0.3, 0.15))
-	placa(Vector3(3.9, 0.55, 1.02), 0.0, "OFICINA", Color(0.15, 0.12, 0.1), Constantes.COR_LARANJA, 1.8)
+	# Frente do balcão: adesivos colados (sem placa; o nome aparece quando o balcão está em foco).
+	for i in 7:
+		var adesivo := Vector3(2.3 + i * 0.52 + rng.randf_range(-0.1, 0.1), rng.randf_range(0.3, 0.8), 1.005)
+		malha.caixa(adesivo, Vector3(rng.randf_range(0.18, 0.34), rng.randf_range(0.12, 0.24), 0.01),
+			CORES_GRAFITE[i % CORES_GRAFITE.size()].darkened(0.15), Vector3(0, 0, rng.randf_range(-14, 14)))
 	_destaque("oficina", Vector3(3.9, 0.95, 0.5), Vector3(4.1, 1.95, 1.1))
 	# Ferramentas penduradas atrás do balcão.
 	malha.caixa(Vector3(5.97, 2.0, 0.3), Vector3(0.04, 1.2, 3.0), Color(0.55, 0.45, 0.32))
@@ -235,7 +218,114 @@ func _letreiro(posicao: Vector3, rotacao_y: float, texto: String, cor: Color, ta
 	return r
 
 
-## Contorno que acende quando o objeto está em foco (botão ou mouse).
+## Parede de shapes (esquerda): painel perfurado com moldura de madeira, trilho de spots, decks
+## com bico e rabeta arredondados e estampas, alguns montados (trucks e rodas), etiquetas de preço
+## penduradas e uma prateleira embaixo com rodas, caixas de truck e rolos de lixa.
+func _parede_de_shapes() -> void:
+	var x_parede := -5.98
+	var centro_z := -1.7
+	# Painel perfurado e moldura.
+	malha.caixa(Vector3(x_parede, 1.95, centro_z), Vector3(0.03, 2.3, 4.6), Color(0.36, 0.3, 0.24))
+	for iy in 9:
+		for iz in 18:
+			malha.caixa(Vector3(x_parede + 0.016, 0.95 + iy * 0.25, centro_z - 2.12 + iz * 0.25), Vector3(0.004, 0.035, 0.035), Color(0.12, 0.1, 0.09))
+	for borda: Array in [[Vector3(0, 1.15, 0), Vector3(0.06, 0.08, 4.72)], [Vector3(0, -1.15, 0), Vector3(0.06, 0.08, 4.72)],
+			[Vector3(0, 0, 2.32), Vector3(0.06, 2.38, 0.08)], [Vector3(0, 0, -2.32), Vector3(0.06, 2.38, 0.08)]]:
+		malha.caixa(Vector3(x_parede + 0.02, 1.95, centro_z) + (borda[0] as Vector3), borda[1], Color(0.5, 0.34, 0.2))
+	# Trilho de spots em cima, com a luz batendo na parede.
+	malha.caixa(Vector3(-5.55, 3.56, centro_z), Vector3(0.08, 0.06, 4.4), Color(0.08, 0.08, 0.09))
+	for i in 4:
+		var spot := Vector3(-5.5, 3.47, centro_z - 1.65 + i * 1.1)
+		malha.caixa(spot, Vector3(0.14, 0.16, 0.14), Color(0.1, 0.1, 0.11), Vector3(0, 0, -35))
+		_malha_brilho(Color(1.0, 0.9, 0.7), 2.2).caixa(spot + Vector3(0.06, -0.07, 0), Vector3(0.05, 0.03, 0.1), Color.WHITE)
+	var luz_parede := SpotLight3D.new()
+	luz_parede.position = Vector3(-4.6, 3.35, centro_z)
+	luz_parede.light_color = Color(1.0, 0.88, 0.7)
+	luz_parede.light_energy = 2.4
+	luz_parede.spot_range = 5.0
+	luz_parede.spot_angle = 55.0
+	add_child(luz_parede)
+	luz_parede.look_at(Vector3(x_parede, 1.9, centro_z), Vector3.UP)
+	# Decks pendurados (a face da estampa para dentro da loja).
+	var cores := [Color(0.95, 0.3, 0.55), Color(0.2, 0.8, 0.9), Color(0.98, 0.82, 0.2), Color(0.5, 0.9, 0.3),
+		Color(1.0, 0.5, 0.2), Color(0.62, 0.42, 0.95), Color(0.9, 0.9, 0.88), Color(0.15, 0.15, 0.16)]
+	for i in 8:
+		var coluna := i % 4
+		var linha := i / 4
+		var centro := Vector3(x_parede + 0.07, 2.42 - linha * 1.02, centro_z - 1.65 + coluna * 1.1)
+		var cor: Color = cores[i]
+		var cor2: Color = (cores[(i + 3) % cores.size()] as Color).lightened(0.15)
+		_deck_pendurado(centro, cor, cor2, i)
+		# Gancho e etiqueta de preço.
+		malha.viga(centro + Vector3(-0.06, 0.47, 0), centro + Vector3(0.1, 0.47, 0), Vector2(0.02, 0.02), COR_METAL)
+		var etiqueta := centro + Vector3(0.06, 0.36, 0.17)
+		malha.caixa(etiqueta, Vector3(0.01, 0.1, 0.07), Constantes.COR_PAPEL, Vector3(rng.randf_range(-10, 10), 0, 0))
+		malha.caixa(etiqueta + Vector3(0.006, 0.02, 0), Vector3(0.004, 0.02, 0.05), Constantes.COR_VERMELHO)
+	# Prateleira com rodas, caixas de truck e lixa.
+	malha.caixa(Vector3(-5.82, 0.62, centro_z), Vector3(0.36, 0.05, 4.4), Color(0.45, 0.32, 0.2))
+	for i in 3:
+		malha.viga(Vector3(-5.98, 0.55, centro_z - 2.0 + i * 2.0), Vector3(-5.66, 0.6, centro_z - 2.0 + i * 2.0), Vector2(0.03, 0.03), COR_METAL)
+	for i in 10:
+		var z := centro_z - 2.0 + i * 0.42
+		match i % 3:
+			0:
+				for k in 4:
+					malha.caixa(Vector3(-5.78 + (k % 2) * 0.12, 0.69 + (k / 2) * 0.1, z), Vector3(0.09, 0.09, 0.05), CORES_GRAFITE[(i + k) % CORES_GRAFITE.size()])
+			1:
+				malha.caixa(Vector3(-5.8, 0.75, z), Vector3(0.26, 0.2, 0.3), cores[i % cores.size()].darkened(0.25))
+				malha.caixa(Vector3(-5.66, 0.78, z), Vector3(0.01, 0.06, 0.2), Constantes.COR_PAPEL)
+			_:
+				malha.caixa(Vector3(-5.8, 0.72, z), Vector3(0.2, 0.14, 0.14), Color(0.08, 0.08, 0.08))
+	# Placa baixa (o teto fica em 3,6 m) entre a moldura e o trilho de spots.
+	malha.caixa(Vector3(-5.93, 3.32, centro_z), Vector3(0.06, 0.4, 2.0), Color(0.1, 0.1, 0.12))
+	var nome_da_parede := Label3D.new()
+	nome_da_parede.text = "GARAGEM"
+	nome_da_parede.font = TemaDaInterface.fonte_titulo()
+	nome_da_parede.font_size = 64
+	nome_da_parede.outline_size = 0
+	nome_da_parede.modulate = Constantes.COR_AMARELO
+	nome_da_parede.pixel_size = 0.0055
+	nome_da_parede.double_sided = false
+	nome_da_parede.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	nome_da_parede.rotation_degrees = Vector3(0, 90, 0)
+	nome_da_parede.position = Vector3(-5.895, 3.32, centro_z)
+	add_child(nome_da_parede)
+	_destaque("garagem", Vector3(-5.85, 1.95, centro_z), Vector3(0.08, 2.4, 4.7))
+
+
+## Um deck pendurado: corpo, bico e rabeta arredondados (degraus), estampa e, às vezes, montado.
+func _deck_pendurado(centro: Vector3, cor: Color, cor2: Color, indice: int) -> void:
+	var x := centro.x
+	malha.caixa(centro, Vector3(0.035, 0.74, 0.23), cor)
+	for ponta: float in [1.0, -1.0]:
+		malha.caixa(centro + Vector3(0, ponta * 0.395, 0), Vector3(0.035, 0.05, 0.19), cor)
+		malha.caixa(centro + Vector3(0, ponta * 0.43, 0), Vector3(0.035, 0.03, 0.12), cor)
+	var face := Vector3(x + 0.02, centro.y, centro.z)
+	match indice % 5:
+		0:  # faixas
+			for k in 3:
+				malha.caixa(face + Vector3(0, -0.2 + k * 0.2, 0), Vector3(0.005, 0.07, 0.23), cor2)
+		1:  # faixa diagonal
+			malha.caixa(face, Vector3(0.005, 0.7, 0.07), cor2, Vector3(28, 0, 0))
+		2:  # xadrez
+			for k in 6:
+				malha.caixa(face + Vector3(0, -0.25 + (k / 2) * 0.25, -0.055 + (k % 2) * 0.11), Vector3(0.005, 0.12, 0.11), cor2 if (k + k / 2) % 2 == 0 else cor)
+		3:  # alvo
+			malha.caixa(face, Vector3(0.005, 0.22, 0.2), cor2)
+			malha.caixa(face + Vector3(0.002, 0, 0), Vector3(0.005, 0.12, 0.11), cor)
+			malha.caixa(face + Vector3(0.004, 0, 0), Vector3(0.005, 0.05, 0.05), cor2)
+		_:  # chevron
+			malha.caixa(face + Vector3(0, 0.05, -0.05), Vector3(0.005, 0.3, 0.05), cor2, Vector3(35, 0, 0))
+			malha.caixa(face + Vector3(0, 0.05, 0.05), Vector3(0.005, 0.3, 0.05), cor2, Vector3(-35, 0, 0))
+	if indice % 3 == 1:  # montado: trucks e rodas
+		for ponta: float in [0.24, -0.24]:
+			malha.caixa(Vector3(x + 0.06, centro.y + ponta, centro.z), Vector3(0.07, 0.05, 0.2), COR_METAL)
+			for lado: float in [0.11, -0.11]:
+				malha.caixa(Vector3(x + 0.09, centro.y + ponta, centro.z + lado), Vector3(0.06, 0.06, 0.04), Color(0.92, 0.88, 0.75))
+
+
+## Contorno que acende quando o objeto está em foco (teclado ou mouse): arestas brilhando e um
+## véu bem leve por dentro.
 func _destaque(nome: String, centro: Vector3, tamanho: Vector3) -> void:
 	var caixa := MeshInstance3D.new()
 	var malha_caixa := BoxMesh.new()
@@ -244,19 +334,40 @@ func _destaque(nome: String, centro: Vector3, tamanho: Vector3) -> void:
 	var material := StandardMaterial3D.new()
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Color(1.0, 0.9, 0.3, 0.0)
+	material.albedo_color = Color(1.0, 0.95, 0.75, 0.0)
 	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	material.cull_mode = BaseMaterial3D.CULL_FRONT  # só as faces de dentro: uma camada de brilho
 	caixa.material_override = material
 	caixa.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	caixa.position = centro
 	add_child(caixa)
-	_destaques[nome] = {"material": material, "centro": centro, "tamanho": tamanho}
+	# Arestas (12) da caixa.
+	var meia := (tamanho + Vector3(0.1, 0.1, 0.1)) * 0.5
+	var arestas := MalhaLowPoly.new()
+	var grossura := Vector2(0.025, 0.025)
+	for a in 2:
+		for b in 2:
+			var sa := -1.0 if a == 0 else 1.0
+			var sb := -1.0 if b == 0 else 1.0
+			arestas.viga(Vector3(-meia.x, sa * meia.y, sb * meia.z), Vector3(meia.x, sa * meia.y, sb * meia.z), grossura, Color.WHITE)
+			arestas.viga(Vector3(sa * meia.x, -meia.y, sb * meia.z), Vector3(sa * meia.x, meia.y, sb * meia.z), grossura, Color.WHITE)
+			arestas.viga(Vector3(sa * meia.x, sb * meia.y, -meia.z), Vector3(sa * meia.x, sb * meia.y, meia.z), grossura, Color.WHITE)
+	var contorno := MeshInstance3D.new()
+	var material_contorno := StandardMaterial3D.new()
+	material_contorno.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material_contorno.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material_contorno.albedo_color = Color(Constantes.COR_AMARELO, 0.0)
+	contorno.mesh = arestas.construir(material_contorno)
+	contorno.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	contorno.position = centro
+	add_child(contorno)
+	_destaques[nome] = {"material": material, "contorno": material_contorno, "centro": centro, "tamanho": tamanho}
 
 
 func _montar_pontos_clicaveis() -> void:
-	var nomes := {"jogar": "JOGAR", "continuar": "CONTINUAR", "garagem": "GARAGEM", "conquistas": "CONQUISTAS",
-		"oficina": "OFICINA", "estatisticas": "RECORDES", "configuracoes": "CONFIGURAÇÕES", "sair": "SAIR"}
+	# Garagem e conquistas já têm placa na parede: não ganham nome flutuando.
+	var nomes := {"jogar": "JOGAR", "continuar": "CONTINUAR", "garagem": "", "conquistas": "",
+		"oficina": "OFICINA", "estatisticas": "RECORDES", "configuracoes": "CONFIGURAÇÕES"}
 	for nome in _destaques:
 		var info: Dictionary = _destaques[nome]
 		var area := Area3D.new()
@@ -320,7 +431,7 @@ func _ao_mouse_na_area(_camera_evento: Node, evento: InputEvent, _posicao: Vecto
 ## Leva a câmera até um objeto da loja ("" = visão geral). O mouse por cima de um objeto só
 ## acende o contorno e mostra o nome (mover a câmera com o mouse faria o objeto fugir do cursor).
 func focar_ponto(nome: String) -> void:
-	_ponto = nome if PONTOS.has(nome) else ""
+	_ponto = nome if _destaques.has(nome) else ""
 	_sob_mouse = ""
 
 
@@ -363,8 +474,9 @@ func _montar_rua() -> void:
 	predio(Vector3(13.5, 0, -1.0), Vector3(12, 11, 8), Color(0.27, 0.24, 0.22), 0.0, 0.15, MAT_REBOCO)
 	predio(Vector3(-8, 0, -27), Vector3(16, 14, 8), Color(0.22, 0.2, 0.25), 0.0, 0.2, MAT_TIJOLO)
 	predio(Vector3(10, 0, -27), Vector3(14, 18, 8), Color(0.2, 0.21, 0.24), 0.0, 0.2, MAT_REBOCO)
-	# O poste da seleção (na calçada, em frente à porta) e o resto da rua.
-	poste_urbano(Vector3(0.0, 0, -8.6), 0.0, Color(1.0, 0.8, 0.5))
+	# O poste da seleção fica de lado, atrás da fila (o braço se estica sobre os skatistas; não
+	# tampa ninguém), e o resto da rua.
+	poste_urbano(Vector3(-4.9, 0, -6.4), -90.0, Color(1.0, 0.8, 0.5))
 	var cone := SpotLight3D.new()
 	cone.position = Vector3(0, 5.0, -7.6)
 	cone.rotation_degrees = Vector3(-90, 0, 0)
@@ -579,7 +691,7 @@ func _process(delta: float) -> void:
 func _atualizar_camera(delta: float) -> void:
 	if _camera == null:
 		return
-	var ponto: Array = PONTOS.get(ponto_em_foco(), PONTOS[""])
+	var ponto := alvo_da_camera(ponto_em_foco())
 	var balanco := Vector3(sin(_tempo * 0.21) * 0.08, sin(_tempo * 0.17) * 0.05, 0)
 	var dentro_pos: Vector3 = (ponto[0] as Vector3) + balanco
 	var dentro_olhar: Vector3 = ponto[1]
@@ -613,14 +725,36 @@ func _atualizar_camera(delta: float) -> void:
 		_camera.look_at(olhar, Vector3.UP)
 
 
+## Visão geral; com um objeto em foco a câmera vira até VIRADA_MAXIMA graus para ele e chega
+## meio metro mais perto (o skatista continua no quadro). Devolve [posição, para onde olha].
+func alvo_da_camera(nome: String) -> Array:
+	var pos: Vector3 = VISAO_GERAL[0]
+	var olhar: Vector3 = VISAO_GERAL[1]
+	if nome == "" or not _destaques.has(nome):
+		return [pos, olhar]
+	var centro: Vector3 = _destaques[nome]["centro"]
+	var base := olhar - pos
+	var para := centro - pos
+	var giro_base := atan2(base.x, -base.z)
+	var giro_objeto := atan2(para.x, -para.z)
+	var giro := clampf(giro_objeto, giro_base - deg_to_rad(VIRADA_MAXIMA), giro_base + deg_to_rad(VIRADA_MAXIMA))
+	var distancia := Vector2(base.x, base.z).length()
+	var novo_olhar := pos + Vector3(sin(giro), 0, -cos(giro)) * distancia
+	novo_olhar.y = lerpf(olhar.y, centro.y, 0.35)
+	var aproximar := Vector3(sin(giro), 0, -cos(giro)) * 0.5
+	return [pos + aproximar, novo_olhar]
+
+
 func _atualizar_destaques(delta: float) -> void:
 	var foco := "" if _selecao else ponto_aceso()
 	for nome in _destaques:
 		var material: StandardMaterial3D = _destaques[nome]["material"]
 		var alvo := 0.0
 		if nome == foco:
-			alvo = 0.06 + 0.03 * sin(_tempo * 6.0)
+			alvo = 0.025 + 0.015 * sin(_tempo * 6.0)
 		material.albedo_color.a = move_toward(material.albedo_color.a, alvo, delta * 1.2)
+		var contorno: StandardMaterial3D = _destaques[nome]["contorno"]
+		contorno.albedo_color.a = move_toward(contorno.albedo_color.a, (0.75 + 0.25 * sin(_tempo * 6.0)) if nome == foco else 0.0, delta * 4.0)
 	for nome in _rotulos:
 		(_rotulos[nome] as Label3D).visible = nome == foco and foco != ""
 

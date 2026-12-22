@@ -41,12 +41,52 @@ const CIVIS := [
 		"acessorios": ["oculos"], "corpo": "feminino"},
 ]
 
+## Figurinos do lugar (v5): em cada mapa, parte dos zumbis comuns e corredores veste quem
+## trabalhava ou passava ali. Misturados com os civis de sempre (CHANCE_DO_LUGAR).
+const CHANCE_DO_LUGAR := 0.55
+const FIGURINOS_DO_LUGAR := {
+	"pizzaria": [
+		{"camisa": Color(0.95, 0.94, 0.9), "calca": Color(0.9, 0.88, 0.84), "tenis": Color(0.2, 0.2, 0.2), "detalhe": Color(0.85, 0.12, 0.1),
+			"tipo_manga": 2, "tipo_calca": 2, "estampa_camisa": 0, "estampa_calca": 0, "acessorios": ["chapeu_chef"]},
+		{"camisa": Color(0.85, 0.15, 0.1), "calca": Color(0.15, 0.15, 0.2), "tenis": Color(0.9, 0.9, 0.9), "detalhe": Color(0.85, 0.15, 0.1),
+			"detalhe2": Color(0.1, 0.1, 0.1), "tipo_manga": 2, "tipo_calca": 2, "estampa_camisa": 1, "estampa_calca": 0, "acessorios": ["bone", "bag_entrega"]},
+		{"camisa": Color(0.2, 0.55, 0.25), "calca": Color(0.1, 0.1, 0.12), "tenis": Color(0.1, 0.1, 0.1), "detalhe": Color(0.95, 0.95, 0.9),
+			"tipo_manga": 1, "tipo_calca": 2, "estampa_camisa": 6, "estampa_calca": 0, "acessorios": [], "corpo": "feminino"},
+	],
+	"metro": [
+		{"camisa": Color(0.16, 0.2, 0.36), "calca": Color(0.12, 0.14, 0.24), "tenis": Color(0.05, 0.05, 0.05), "detalhe": Color(0.95, 0.8, 0.2),
+			"tipo_manga": 3, "tipo_calca": 2, "estampa_camisa": 4, "estampa_calca": 0, "acessorios": ["quepe"]},
+		{"camisa": Color(0.4, 0.4, 0.42), "calca": Color(0.15, 0.15, 0.17), "tenis": Color(0.08, 0.06, 0.05), "detalhe": Color(0.5, 0.1, 0.1),
+			"tipo_manga": 3, "tipo_calca": 2, "estampa_camisa": 4, "estampa_calca": 0, "acessorios": ["fone"]},
+		{"camisa": Color(0.55, 0.3, 0.6), "calca": Color(0.25, 0.3, 0.45), "tenis": Color(0.9, 0.9, 0.9), "detalhe": Color(0.95, 0.7, 0.2),
+			"tipo_manga": 2, "tipo_calca": 2, "estampa_camisa": 1, "estampa_calca": 1, "acessorios": ["mochila"], "corpo": "feminino"},
+	],
+	"usina": [
+		{"camisa": Color(0.95, 0.78, 0.1), "calca": Color(0.95, 0.78, 0.1), "tenis": Color(0.12, 0.12, 0.12), "detalhe": Color(0.2, 0.2, 0.2),
+			"tipo_manga": 3, "tipo_calca": 2, "estampa_camisa": 0, "estampa_calca": 0, "acessorios": ["mascara_gas"], "luvas": true},
+		{"camisa": Color(0.95, 0.5, 0.1), "calca": Color(0.2, 0.25, 0.35), "tenis": Color(0.3, 0.2, 0.12), "detalhe": Color(0.9, 0.9, 0.9),
+			"tipo_manga": 3, "tipo_calca": 2, "estampa_camisa": 5, "estampa_calca": 0, "acessorios": ["capacete_obra"]},
+		{"camisa": Color(0.9, 0.92, 0.9), "calca": Color(0.25, 0.25, 0.3), "tenis": Color(0.1, 0.1, 0.1), "detalhe": Color(0.3, 0.6, 0.9),
+			"tipo_manga": 3, "tipo_calca": 2, "estampa_camisa": 4, "estampa_calca": 0, "acessorios": ["oculos"]},
+	],
+	"marco_zero": [
+		{"camisa": Color(0.55, 0.45, 0.2), "calca": Color(0.5, 0.42, 0.2), "tenis": Color(0.1, 0.1, 0.1), "detalhe": Color(0.9, 0.85, 0.3),
+			"tipo_manga": 3, "tipo_calca": 2, "estampa_camisa": 5, "estampa_calca": 0, "acessorios": ["capacete_bombeiro"], "luvas": true},
+		{"camisa": Color(0.3, 0.33, 0.22), "calca": Color(0.28, 0.3, 0.2), "tenis": Color(0.12, 0.1, 0.08), "detalhe": Color(0.2, 0.2, 0.15),
+			"tipo_manga": 3, "tipo_calca": 2, "estampa_camisa": 0, "estampa_calca": 0, "acessorios": ["capacete_obra"]},
+		{"camisa": Color(0.25, 0.22, 0.2), "calca": Color(0.2, 0.18, 0.17), "tenis": Color(0.1, 0.1, 0.1), "detalhe": Color(0.4, 0.1, 0.1),
+			"tipo_manga": 1, "tipo_calca": 1, "estampa_camisa": 2, "estampa_calca": 1, "acessorios": []},
+	],
+}
+
 static var _cache: Dictionary = {}
+## Lugar da fase atual (id da fase); o GerenciadorDeInimigos atualiza ao montar a fase.
+static var lugar := ""
 
 
 ## Aparência para um zumbi do tipo indicado. `variante` escolhe entre as variações (0..N-1).
 static func gerar(dados: DadosDoInimigo, elite: bool, variante: int) -> Dictionary:
-	var chave := "%s|%s|%d" % [dados.id if dados else &"comum", elite, variante % VARIANTES_POR_TIPO]
+	var chave := "%s|%s|%d|%s" % [dados.id if dados else &"comum", elite, variante % VARIANTES_POR_TIPO, lugar]
 	if _cache.has(chave):
 		return _cache[chave]
 	var rng := RandomNumberGenerator.new()
@@ -69,6 +109,15 @@ static func gerar(dados: DadosDoInimigo, elite: bool, variante: int) -> Dictiona
 	a["gosma"] = Color(0.45, 0.95, 0.2) if rng.randf() < 0.7 else Color(0.7, 0.3, 0.95)
 	a["acessorios"] = (civil.get("acessorios", []) as Array).duplicate()
 	var tipo := dados.comportamento if dados else DadosDoInimigo.Comportamento.COMUM
+	var do_lugar: Array = FIGURINOS_DO_LUGAR.get(lugar, [])
+	if not do_lugar.is_empty() and tipo == DadosDoInimigo.Comportamento.COMUM and rng.randf() < CHANCE_DO_LUGAR:
+		var figurino: Dictionary = do_lugar[rng.randi() % do_lugar.size()]
+		a.merge(figurino, true)
+		a["acessorios"] = (figurino.get("acessorios", []) as Array).duplicate()
+		if figurino.has("corpo"):
+			a["corpo"] = figurino["corpo"]
+	if lugar == "marco_zero":
+		a["sujeira"] = 1.0  # tudo coberto de fuligem
 	match tipo:
 		DadosDoInimigo.Comportamento.CORREDOR:
 			a["tipo_manga"] = 1

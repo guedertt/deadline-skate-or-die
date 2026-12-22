@@ -28,20 +28,24 @@
 | `Salvamento` | `scripts/sistemas/sistema_de_salvamento.gd` | Progresso permanente em `user://salvamento.json` (com número de versão; campos novos são preenchidos com valores padrão), estatísticas e verificação das conquistas |
 | `Audio` | `scripts/sistemas/gerenciador_de_audio.gd` | Pool de efeitos, loops (rodas, grind), música com transição cruzada, som ambiente, barramentos |
 | `Corrida` | `scripts/sistemas/estado_da_corrida.gd` | Estado da corrida atual que sobrevive à troca de fase (vida, nível, melhorias, pontuação, ciclo) e o progresso no mapa (parada atual, paradas concluídas, saídas secretas, caminhos já pintados) |
-| `Cenas` | `scripts/sistemas/gerenciador_de_cenas.gd` | Troca de cenas com fade e atalhos do fluxo (menu, garagem, nova corrida → mapa, continuar → mapa, entrar numa parada do mapa) |
+| `Cenas` | `scripts/sistemas/gerenciador_de_cenas.gd` | Troca de cenas com fade e atalhos do fluxo (menu, garagem, nova corrida → mapa, continuar → mapa, entrar numa parada do mapa, primeira corrida, tocar uma cutscene e voltar) |
 
 ## Fluxo de cenas
 
 ```text
 inicializacao.tscn ──► menu_principal.tscn ──► mapa_mundi.tscn ──► jogo.tscn (parada do mapa)
-   (splash, valida      (loja de skate 3D)  ▲  (maquete da cidade)  │  fase normal ou pista bônus
-    dados no modo debug)   │    ▲            │                       ├─► Tela de fase concluída ─► voltar ao mapa / salvar e sair
-                           ▼    │            └───────────────────────┤   (última parada: ciclo seguinte, mapa recomeça)
+   (bode 3D girando,    (loja de skate 3D)  ▲  (maquete da cidade)  │  fase normal ou pista bônus
+    valida dados no        │    ▲            │                       ├─► Tela de fase concluída ─► voltar ao mapa / salvar e sair
+    modo debug)            ▼    │            └───────────────────────┤   (última parada: cutscene final na 1ª vez, ciclo seguinte)
                        garagem.tscn                                  ├─► Game over ─► tentar de novo / garagem / menu
-                                                                     └─► Pausa (página de zine) ─► golpes / configurações / reiniciar / menu
+                                                                     └─► Pausa (zine na mesa 3D) ─► golpes / configurações / reiniciar / menu
+
+Primeiro JOGAR: menu ──► cutscenes/cutscene.tscn ("intro") ──► pergunta do tutorial ──► jogo.tscn (Fase 1, Bode)
+Entrada numa fase pela 1ª vez: mapa ──► cutscene da fase ──► jogo.tscn   (CatalogoDeCutscenes.da_fase)
 
 menu_principal: seleção de skatista (lá fora, sob o poste), Oficina, Conquistas, Estatísticas e
-Configurações são painéis da mesma cena; cada botão tem um objeto clicável na loja.
+Configurações são painéis da mesma cena; cada botão tem um objeto clicável na loja. Esc abre o
+menu de zine (`MenuDaLoja`: configurações, controles, cutscenes, sair).
 ```
 
 `jogo.tscn` é **uma única cena genérica** para todas as fases: o `GerenciadorDeFases` lê
@@ -138,7 +142,9 @@ Input ─► SistemaDeManobras ──reconhece──► RegistroDeManobras (dado
 | `scripts/visual/` | Modelo humanoide, corpo geométrico (bonecos), poses procedurais, aparências de zumbis, chefes, skate e peças da garagem, estampas, malhas low-poly, peças Kenney, luzes, efeitos e materiais |
 | `scripts/mapa/` | `MapaDaCorrida` (paradas, caminhos, saídas secretas — só dados) e `MapaMundi` (a maquete 3D) |
 | `scripts/fases/mundo/` | Pontos interativos do bairro (`PontoDoMundo`): lançadores, destrutíveis, gaps, fios de grind, máquina de refri, cofre, esconderijo, sobrevivente, sucateiro |
-| `scripts/fases/cenarios/` | Tema (paleta), zonas dos quarteirões e assinatura de cada fase sobre `ConstrutorDeBairro` |
+| `scripts/fases/cenarios/` | `pista_velha.gd` e `pista_bonus.gd` (quarteirões do `ConstrutorDeBairro`); `pizzaria.gd`, `metro.gd`, `usina.gd` e `marco_zero.gd` (lugares livres sobre `ConstrutorDeLugar`) |
+| `scripts/cutscenes/` | `CatalogoDeCutscenes` (lista, títulos, fase de cada uma) e `CenaDeCutscene` (linha do tempo, atores, câmera, falas, quadros de zine e os roteiros) |
+| `cenas/cutscenes/` | `cutscene.tscn` (uma cena só; `Cenas.cutscene_atual` diz qual roteiro tocar) |
 | `recursos/shaders/` | `ps1.gdshader` (vértices tremidos, triplanar do atlas), `boneco.gdshader` (bonecos geométricos: cor chapada + traços do rosto), `ceu.gdshader`, `filtro_retro.gdshader`, `silhueta_xerox.gdshader` (skatista bloqueado), `papel_xerox.gdshader` (página da pausa) e outros |
 | `recursos/modelos_3d/` | `personagens/` (esqueleto Quaternius; cabelos antigos sem uso), `originais/` (UAL, ignorada pelo Godot), `cenarios/` e `objetos/` (kits Kenney); as outras subpastas explicam o que é gerado por código |
 | `recursos/animacoes/` | `humanoide.res` e `humanoide_leve.res` (bibliotecas de clipes, a leve sem dedos para zumbis) |

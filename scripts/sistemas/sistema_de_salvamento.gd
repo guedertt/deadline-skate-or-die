@@ -55,6 +55,10 @@ func _dados_padrao() -> Dictionary:
 		"estrelas": {},
 		"recordes": [],
 		"tutorial_concluido": false,
+		## Primeira corrida feita (morreu ou passou de fase): antes disso, JOGAR toca a intro e
+		## leva direto à Pista Velha com o Bode, sem seleção de skatista nem mapa.
+		"primeira_corrida_feita": false,
+		"cutscenes_vistas": [],
 		"dicas_vistas": [],
 		"corrida_salva": {},
 		"conquistas": [],
@@ -83,7 +87,7 @@ func carregar() -> void:
 
 
 ## Migra salvamentos antigos. v3: a moeda "parafusos" virou "latinhas" (mesmo valor), inclusive
-## na estatística acumulada e na corrida salva (checkpoint).
+## na estatística acumulada e na corrida salva (checkpoint). v5: ids das fases 2–5 renomeados.
 static func migrar(conteudo: Dictionary) -> void:
 	if conteudo.has("parafusos"):
 		conteudo["latinhas"] = int(conteudo.get("latinhas", 0)) + int(conteudo["parafusos"])
@@ -98,6 +102,35 @@ static func migrar(conteudo: Dictionary) -> void:
 			if corrida.has(antiga):
 				corrida[antiga.replace("parafusos_coletados", "latinhas_coletadas").replace("parafusos_transferidos", "latinhas_transferidas")] = corrida[antiga]
 				corrida.erase(antiga)
+	# v5: as fases 2–5 viraram lugares novos (ids novos): estrelas e corrida salva acompanham.
+	if conteudo.get("estrelas") is Dictionary:
+		conteudo["estrelas"] = _renomear_fases(conteudo["estrelas"])
+	if corrida is Dictionary:
+		conteudo["corrida_salva"] = _renomear_fases(corrida)
+
+
+const FASES_RENOMEADAS := {"cidade_morta": "pizzaria", "zona_industrial": "metro", "subterraneo": "usina",
+	"ultimo_parque": "marco_zero"}
+
+
+## Troca os ids antigos de fase em chaves, textos e listas (inclusive caminhos "a>b").
+static func _renomear_fases(valor: Variant) -> Variant:
+	if valor is String:
+		var partes := (valor as String).split(">")
+		for i in partes.size():
+			partes[i] = FASES_RENOMEADAS.get(partes[i], partes[i])
+		return ">".join(partes)
+	if valor is Array:
+		var lista: Array = []
+		for item in valor:
+			lista.append(_renomear_fases(item))
+		return lista
+	if valor is Dictionary:
+		var novo := {}
+		for chave in valor:
+			novo[_renomear_fases(chave) if chave is String else chave] = _renomear_fases(valor[chave])
+		return novo
+	return valor
 
 
 ## Mescla recursivamente os valores lidos sobre os padrões (mantém chaves novas de versões futuras).
@@ -408,6 +441,29 @@ func corrida_salva() -> Dictionary:
 func apagar_corrida_salva() -> void:
 	dados["corrida_salva"] = {}
 	salvar()
+
+
+## Primeira vez: a corrida de estreia ainda não terminou (nem morte nem fase passada).
+func primeira_vez() -> bool:
+	return not bool(dados.get("primeira_corrida_feita", false))
+
+
+func marcar_primeira_corrida_feita() -> void:
+	if primeira_vez():
+		dados["primeira_corrida_feita"] = true
+		salvar()
+
+
+func cutscene_vista(id: String) -> bool:
+	return id in (dados.get("cutscenes_vistas", []) as Array)
+
+
+func marcar_cutscene_vista(id: String) -> void:
+	if not cutscene_vista(id):
+		if not dados.has("cutscenes_vistas"):
+			dados["cutscenes_vistas"] = []
+		dados["cutscenes_vistas"].append(id)
+		salvar()
 
 
 func tutorial_concluido() -> bool:

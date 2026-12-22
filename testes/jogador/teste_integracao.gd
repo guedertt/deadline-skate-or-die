@@ -30,6 +30,7 @@ func executar(no_executor: Node) -> void:
 	await _mapa_e_pistas_bonus()
 	await _menus_da_partida()
 	await _menus_fora_da_partida()
+	await _cutscenes_e_primeira_vez()
 
 
 func _esperar(segundos: float) -> void:
@@ -542,14 +543,14 @@ func _poderes_em_acao() -> void:
 	verificar(is_equal_approx(Engine.time_scale, 1.0), "Sair da fase devolve o tempo normal")
 
 
-## Pontos do mapa (Cidade Morta): cada tipo aparece, quebra, paga, cura, lança e abre escolhas.
+## Pontos do mapa (Pizzaria): cada tipo aparece, quebra, paga, cura, lança e abre escolhas.
 func _pontos_do_mundo() -> void:
 	_teste_atual = "integracao_mundo"
 	var jogo := _novo_jogo(1)
 	await _esperar(1.5)
 	var jogador := jogo.jogador
 	if jogador == null:
-		verificar(false, "Jogador deve nascer na Cidade Morta")
+		verificar(false, "Jogador deve nascer na Pizzaria")
 		jogo.queue_free()
 		await _esperar(0.3)
 		return
@@ -562,9 +563,9 @@ func _pontos_do_mundo() -> void:
 				por_tipo[nome] = []
 			por_tipo[nome].append(no)
 	for tipo in ["LinhaDeFio", "Lancador", "Destrutivel", "Gap", "MaquinaDeRefri", "Cofre", "Esconderijo", "Sobrevivente", "Sucateiro"]:
-		verificar(por_tipo.has(tipo), "Cidade Morta deve ter %s" % tipo)
-	verificar(por_tipo.get("Gap", []).size() >= 3, "Cidade Morta deve ter vários gaps com nome")
-	verificar(por_tipo.get("Destrutivel", []).size() >= 8, "Cidade Morta deve ter vários destrutíveis")
+		verificar(por_tipo.has(tipo), "Pizzaria deve ter %s" % tipo)
+	verificar(por_tipo.get("Gap", []).size() >= 3, "Pizzaria deve ter vários gaps com nome")
+	verificar(por_tipo.get("Destrutivel", []).size() >= 8, "Pizzaria deve ter vários destrutíveis")
 	for linha in por_tipo.get("LinhaDeFio", []):
 		var fio := (linha as LinhaDeFio).trilho
 		verificar(fio != null and fio.is_in_group(Constantes.GRUPO_TRILHOS), "O fio do poste deve ser um trilho de grind")
@@ -788,6 +789,7 @@ func _menus_da_partida() -> void:
 	verificar(pausa._relatorio.get_child_count() >= 6, "A pausa deve mostrar o relatório da corrida")
 	verificar(pausa._adesivos.get_child_count() == Corrida.melhorias.size(), "Cada melhoria da corrida vira um adesivo na página da pausa")
 	verificar(pausa._dica.text in MenuDePausa.DICAS, "A pausa deve mostrar uma dica do zine")
+	verificar(pausa._mesa is MesaDePausa and pausa._mesa.is_inside_tree(), "A pausa fica em cima da mesa 3D")
 	pausa._abrir_controles()
 	verificar(pausa._controles.visible and pausa._lista != null, "LISTA DE GOLPES deve abrir a lista")
 	await arvore.process_frame
@@ -800,6 +802,12 @@ func _menus_da_partida() -> void:
 		"A lista mostra só o golpe exclusivo do próprio skatista (Bode: Chifrada) — %s" % [nomes_pe])
 	pausa._lista.mostrar_categoria("aereas")
 	verificar(pausa._lista._linhas.get_child_count() >= 20, "A lista deve mostrar as manobras aéreas")
+	var prateleira := pausa._lista._prateleira
+	verificar(prateleira != null and prateleira.botoes.size() == ListaDeMovimentos.CATEGORIAS.size(),
+		"As categorias da lista são fitas VHS (uma por categoria)")
+	if prateleira:
+		(prateleira.botoes["chao"] as Button).pressed.emit()
+		verificar(pausa._lista._categoria == "chao" and prateleira._selecionada == "chao", "Clicar numa fita troca a categoria e puxa a fita")
 	pausa._fechar_controles()
 	verificar(not pausa._controles.visible and pausa._principal.visible, "VOLTAR deve fechar a lista de golpes")
 	pausa._abrir_configuracoes()
@@ -821,9 +829,9 @@ func _menus_da_partida() -> void:
 		await arvore.process_frame
 	verificar(pausa._principal.visible, "Fechar as configurações deve voltar ao menu de pausa")
 	pausa._confirmar("Teste?", func(): pass)
-	verificar(pausa._confirmacao.visible, "Ações destrutivas devem pedir confirmação")
+	verificar(pausa._confirmacao.visible and pausa._mesa._post_it.visible, "Ações destrutivas pedem confirmação num post-it 3D")
 	pausa._cancelar_confirmacao()
-	verificar(not pausa._confirmacao.visible, "NÃO deve fechar a confirmação")
+	verificar(not pausa._confirmacao.visible and not pausa._mesa._post_it.visible, "NÃO deve fechar a confirmação (e tirar o post-it)")
 	pausa.fechar()
 	verificar(not arvore.paused and not pausa.visible, "CONTINUAR deve despausar")
 	var hud := jogo.get_node("Interface/HUD") as HUD
@@ -849,12 +857,12 @@ func _mapa_e_pistas_bonus() -> void:
 	raiz.add_child(mapa)
 	await _esperar(0.3)
 	verificar_igual(mapa._pads.size(), MapaDaCorrida.NOS.size(), "Todo nó tem marcador no mapa")
-	verificar(Corrida.caminhos_vistos.has("pista_velha>cidade_morta"), "Caminho novo entra na lista dos já pichados")
-	verificar(not mapa.viajar_para("zona_industrial"), "Não anda para nó sem caminho aberto")
-	verificar(mapa.viajar_para("cidade_morta"), "Anda pelo caminho aberto")
+	verificar(Corrida.caminhos_vistos.has("pista_velha>pizzaria"), "Caminho novo entra na lista dos já pichados")
+	verificar(not mapa.viajar_para("metro"), "Não anda para nó sem caminho aberto")
+	verificar(mapa.viajar_para("pizzaria"), "Anda pelo caminho aberto")
 	await _esperar(3.0)
-	verificar_igual(mapa.no_atual, "cidade_morta", "O skatista chega na Cidade Morta")
-	verificar_igual(Corrida.no_do_mapa, "cidade_morta", "A Corrida guarda onde o skatista está")
+	verificar_igual(mapa.no_atual, "pizzaria", "O skatista chega na Pizzaria")
+	verificar_igual(Corrida.no_do_mapa, "pizzaria", "A Corrida guarda onde o skatista está")
 	verificar(mapa._botao_entrar.text == "ENTRAR" and not mapa._botao_entrar.disabled, "Ficha da fase nova com ENTRAR")
 	verificar(mapa.viajar_para("pista_velha"), "Dá para voltar pela estrada")
 	await _esperar(3.0)
@@ -930,6 +938,10 @@ func _mapa_e_pistas_bonus() -> void:
 	await _esperar(0.3)
 
 
+func _eh_botao_de_vista(b: Button) -> bool:
+	return b.text in ["CIMA", "BAIXO", "LADO", "FRENTE", "GIRAR", "MONTADO"]
+
+
 func _menus_fora_da_partida() -> void:
 	_teste_atual = "integracao_menus"
 	var arvore := raiz.get_tree()
@@ -944,15 +956,23 @@ func _menus_fora_da_partida() -> void:
 	# Loja de skate: cada botão tem um objeto; focar leva a câmera e clicar no objeto = o botão.
 	var cenario := cena_menu.get_node("Cenario") as CenarioDoMenu
 	verificar(cenario != null and cenario._destaques.size() >= 7, "A loja deve ter os objetos do menu (porta, shapes, cortiça, balcão, TV...)")
-	verificar(menu._principal.find_children("*", "Label", true, false).is_empty() and menu._principal.find_children("*", "Button", true, false).is_empty(),
-		"A loja não tem texto nem botões na tela: só o 3D")
+	verificar(menu._principal.find_children("*", "Button", true, false).is_empty(),
+		"A loja não tem botões na tela: só o 3D (e a fita com as instruções)")
+	var instrucoes := menu._principal.find_children("*", "Label", true, false)
+	var textos := ""
+	for r: Label in instrucoes:
+		textos += r.text + " "
+	verificar("ESCOLHER" in textos and "MENU" in textos, "A fita embaixo ensina A/D, Enter e Esc")
+	verificar(not ("sair" in menu._pontos_disponiveis()), "SAIR não está mais na volta de A/D (fica no menu do Esc)")
+	var visao := cenario.alvo_da_camera("garagem")
+	verificar((visao[0] as Vector3).distance_to(CenarioDoMenu.VISAO_GERAL[0]) < 0.6, "A câmera fica na visão geral e só se inclina para o objeto")
 	verificar(cenario.ponto_em_foco() == "jogar", "O menu começa com a porta (JOGAR) em foco")
 	var lista: Array = menu._pontos_disponiveis()
 	var tecla := InputEventAction.new()
 	tecla.pressed = true
 	tecla.action = "mover_direita"
 	menu._unhandled_input(tecla)
-	verificar(cenario.ponto_em_foco() == "sair", "D passa para o objeto à direita (neon de SAIR)")
+	verificar(cenario.ponto_em_foco() == "conquistas", "D passa para o objeto à direita (cortiça de CONQUISTAS)")
 	tecla.action = "mover_esquerda"
 	menu._unhandled_input(tecla)
 	menu._unhandled_input(tecla)
@@ -964,7 +984,18 @@ func _menus_fora_da_partida() -> void:
 	verificar(cenario.ponto_em_foco() == lista[0], "D no último objeto dá a volta na loja")
 	tecla.action = "ui_cancel"
 	menu._unhandled_input(tecla)
-	verificar(cenario.ponto_em_foco() == "sair", "Esc leva a câmera ao neon de SAIR")
+	await arvore.process_frame
+	verificar(menu._sobreposicao is MenuDaLoja, "Esc abre o menu da loja (configurações, controles, cutscenes, sair)")
+	if menu._sobreposicao is MenuDaLoja:
+		var opcoes := (menu._sobreposicao as MenuDaLoja)._opcoes.get_children()
+		var nomes := ""
+		for b: Button in opcoes:
+			nomes += b.text
+		verificar("CUTSCENES" in nomes and "SAIR DO JOGO" in nomes and "CONTROLES" in nomes, "O menu do Esc tem cutscenes, controles e sair do jogo")
+		menu._sobreposicao._unhandled_input(tecla)
+	await arvore.process_frame
+	await arvore.process_frame
+	verificar(menu._sobreposicao == null and menu._principal.visible, "Esc de novo fecha o menu da loja")
 	menu._focar_ponto("estatisticas")
 	tecla.action = "ui_accept"
 	menu._unhandled_input(tecla)
@@ -1001,11 +1032,11 @@ func _menus_fora_da_partida() -> void:
 	menu._selecionar_personagem("bode")
 	verificar(menu._personagem_escolhido == "bode" and menu._detalhe.get_child_count() > 3, "Selecionar um skatista deve mostrar os detalhes")
 	verificar(cenario.skatista_em_foco() == "bode", "A câmera desliza até o skatista em foco")
-	var textos := []
+	var textos_ficha := []
 	for r in menu._detalhe.find_children("*", "Label", true, false):
-		textos.append((r as Label).text)
+		textos_ficha.append((r as Label).text)
 	for secao in ["PASSIVA", "PODER EXCLUSIVO"]:
-		verificar(secao in textos, "A ficha de zine deve mostrar %s" % secao)
+		verificar(secao in textos_ficha, "A ficha de zine deve mostrar %s" % secao)
 	# Bloqueado: aparece no 3D, mostra como liberar e não deixa dropar.
 	Salvamento.dados["personagens"] = ["bode"]
 	menu._focar_personagem(BancoDeDados.personagem(&"tijolo"))
@@ -1067,8 +1098,60 @@ func _menus_fora_da_partida() -> void:
 		await _esperar(0.8)
 		# A parte de cima da peça aponta para longe da câmera (que fica em +Z): a de baixo fica de frente.
 		verificar(personalizacao._vitrine.get_node("Suporte").global_basis.y.z < -0.8, "Garagem: a vista de baixo deve mostrar a parte de baixo da peça")
-		personalizacao._alternar_montado()
-		await _esperar(0.05)
-		verificar(personalizacao._vitrine.tipo_mostrado == "montado", "Garagem: MONTADO mostra o skate inteiro")
+		# O shape entra mostrando a parte de baixo (a estampa).
+		personalizacao._selecionar_tipo("deck")
+		await _esperar(0.8)
+		verificar(personalizacao._vitrine.get_node("Suporte").global_basis.y.z < -0.8, "Garagem: o shape aparece primeiro de baixo")
+		verificar(personalizacao.find_children("*", "Button", true, false).filter(_eh_botao_de_vista).is_empty(),
+			"Garagem: sem botões de vista (CIMA/BAIXO/LADO/FRENTE/GIRAR/MONTADO)")
+		var botao := personalizacao._botao_acao
+		verificar(botao.get_global_rect().end.y <= personalizacao.get_viewport_rect().size.y and botao.size.x >= 300.0,
+			"Garagem: o botão de ação fica inteiro na tela")
 	garagem.queue_free()
 	await _esperar(0.2)
+
+
+## Cutscenes da história (cada roteiro monta o lugar, os bonecos e termina) e o fluxo da primeira vez.
+func _cutscenes_e_primeira_vez() -> void:
+	_teste_atual = "integracao_cutscenes"
+	var arvore := raiz.get_tree()
+	# Primeira vez: JOGAR vai para a intro (e não para a seleção); depois de jogar, a seleção volta.
+	Salvamento.dados = Salvamento._dados_padrao()
+	Salvamento.dados["tutorial_concluido"] = true
+	verificar(Salvamento.primeira_vez(), "Salvamento novo começa na primeira vez")
+	Salvamento.marcar_primeira_corrida_feita()
+	verificar(not Salvamento.primeira_vez(), "Depois da primeira morte/vitória o JOGAR abre a seleção")
+	verificar(CatalogoDeCutscenes.da_fase("pista_velha") == "", "A Pista Velha não tem cutscene de entrada (a dela é a intro)")
+	for i in BancoDeDados.fases().size():
+		var fase := BancoDeDados.fase(i)
+		if i > 0:
+			verificar(CatalogoDeCutscenes.da_fase(String(fase.id)) != "", "%s tem cutscene de entrada" % fase.nome)
+	for c: Dictionary in CatalogoDeCutscenes.LISTA:
+		var id: String = c["id"]
+		var acabou := [false]
+		Cenas.cutscene_atual = id
+		Cenas._depois_da_cutscene = func(): acabou[0] = true
+		Cenas.perguntar_tutorial = id == "intro"
+		var cena := (load(Constantes.CENA_CUTSCENE) as PackedScene).instantiate() as CenaDeCutscene
+		raiz.add_child(cena)
+		await arvore.process_frame
+		await _esperar(0.4)
+		verificar(cena.id == id and cena.pista != null and cena._eventos.size() > 10 and cena._duracao > 8.0,
+			"Cutscene %s monta o lugar e a linha do tempo (%d eventos, %.1f s)" % [id, cena._eventos.size(), cena._duracao])
+		verificar(not cena._atores.is_empty(), "Cutscene %s tem bonecos em cena" % id)
+		var falas := 0
+		while not cena._terminando and falas < 60:
+			cena.avancar()
+			falas += 1
+			await arvore.process_frame
+		if id == "intro":
+			verificar(cena._pergunta_aberta, "A intro termina perguntando se o jogador quer o tutorial")
+			cena.escolher_tutorial(false)
+			verificar(Salvamento.tutorial_concluido(), "NÃO na pergunta marca o tutorial como visto")
+		verificar(acabou[0] and Salvamento.cutscene_vista(id), "Cutscene %s termina, avisa o fluxo e fica marcada como vista" % id)
+		cena.queue_free()
+		await _esperar(0.2)
+	Cenas.perguntar_tutorial = false
+	Cenas._depois_da_cutscene = Callable()
+	Salvamento.dados = Salvamento._dados_padrao()
+	Salvamento.dados["tutorial_concluido"] = true

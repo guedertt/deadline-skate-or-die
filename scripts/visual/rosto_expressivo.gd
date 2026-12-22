@@ -8,8 +8,8 @@ extends Node3D
 
 enum Expressao { NORMAL, FELIZ, DOR, RAIVA, MEDO, CONCENTRADO, MORTO }
 
-const LARGURA_OLHOS := 26
-const ALTURA_OLHOS := 10
+const LARGURA_OLHOS := 34
+const ALTURA_OLHOS := 14
 const LARGURA_BOCA := 14
 const ALTURA_BOCA := 8
 const CONTORNO := Color(0.08, 0.05, 0.06)
@@ -44,8 +44,8 @@ static func prender(modelo: ModeloHumanoide) -> RostoExpressivo:
 func _montar(modelo: ModeloHumanoide) -> void:
 	var olhos := modelo.olhos
 	var e := modelo.escala_rosto
-	_olhos = _placa(Vector2(0.115, 0.044) * e, olhos + Vector3(0, 0.006, 0.01))
-	_boca = _placa(Vector2(0.056, 0.032) * e, olhos + Vector3(0, -modelo.queda_da_boca, 0.008))
+	_olhos = _placa(Vector2(0.146, 0.0601) * e, olhos + Vector3(0, 0.008, 0.01))
+	_boca = _placa(Vector2(0.06, 0.0343) * e, olhos + Vector3(0, -modelo.queda_da_boca, 0.008))
 	# Os traços fixos do boneco (superfície 1) saem: o rosto desenhado tem os seus.
 	for m in modelo.malhas:
 		var instancia := m as MeshInstance3D
@@ -128,100 +128,116 @@ func _material(textura: Texture2D) -> StandardMaterial3D:
 
 # --- Texturas ------------------------------------------------------------------------------
 func _textura_olhos(e: Expressao, fechados: bool) -> Texture2D:
-	var chave := "olhos|%d|%s|%s|%s" % [e, fechados, _pele.to_html(), _cabelo.to_html()]
+	var chave := "olhos|%d|%s|%s|%s|%s" % [e, fechados, _pele.to_html(), _cabelo.to_html(), _iris.to_html()]
 	if _texturas.has(chave):
 		return _texturas[chave]
 	var img := Image.create(LARGURA_OLHOS, ALTURA_OLHOS, false, Image.FORMAT_RGBA8)
 	for lado in [-1, 1]:
-		var cx := 6 if lado < 0 else 19
+		var cx := 8 if lado < 0 else 25
 		_olho(img, cx, lado, e, fechados)
 	_texturas[chave] = ImageTexture.create_from_image(img)
 	return _texturas[chave]
 
 
-## Um olho centrado em `cx` (lado -1 = esquerdo na imagem). Sobrancelha nas linhas 0–2,
-## olho nas linhas 3–8.
+## Um olho centrado em `cx` (lado -1 = esquerdo na imagem). Sobrancelha nas linhas 0–3 (grossa,
+## 2 px), olho nas linhas 5–12: contorno oval, branco, íris de 3×4 com um pontinho de brilho.
 func _olho(img: Image, cx: int, lado: int, e: Expressao, fechados: bool) -> void:
 	var p := func(x: int, y: int, cor: Color) -> void:
 		if x >= 0 and y >= 0 and x < LARGURA_OLHOS and y < ALTURA_OLHOS:
 			img.set_pixel(x, y, cor)
+	var sobrancelha := _cabelo.darkened(0.25)
 	# "dentro" = direção do nariz.
 	var dentro := -lado
 	match e:
 		Expressao.MORTO:
-			for i in 5:
-				p.call(cx - 2 + i, 3 + i, CONTORNO)
-				p.call(cx + 2 - i, 3 + i, CONTORNO)
-				p.call(cx - 1 + i, 3 + i, CONTORNO)
+			for i in 6:
+				p.call(cx - 3 + i, 5 + i, CONTORNO)
+				p.call(cx - 2 + i, 5 + i, CONTORNO)
+				p.call(cx + 2 - i, 5 + i, CONTORNO)
+				p.call(cx + 3 - i, 5 + i, CONTORNO)
 			return
 		Expressao.FELIZ:
-			for i in 5:
-				var y := 6 - (2 - absi(i - 2))
-				p.call(cx - 2 + i, y, CONTORNO)
-				p.call(cx - 2 + i, y + 1, CONTORNO)
-			for x in range(cx - 3, cx + 3):
-				p.call(x, 1, _cabelo)
+			# Arco ^ grosso (olho fechado de rir) e sobrancelha alta.
+			for i in 7:
+				var y := 9 - (3 - absi(i - 3))
+				p.call(cx - 3 + i, y, CONTORNO)
+				p.call(cx - 3 + i, y + 1, CONTORNO)
+			for x in range(cx - 4, cx + 4):
+				p.call(x, 2, sobrancelha)
+				p.call(x, 3, sobrancelha)
 			return
 		Expressao.DOR:
 			# > <
-			for i in 3:
-				p.call(cx + lado * (2 - i), 3 + i, CONTORNO)
-				p.call(cx + lado * (2 - i), 7 - i, CONTORNO)
-			p.call(cx + lado * 2, 4, CONTORNO)
-			p.call(cx + lado * 2, 6, CONTORNO)
-			for i in 5:
-				p.call(cx - 2 + i, 1 + (1 if (i - 2) * dentro > 0 else 0) - (1 if (i - 2) * dentro > 1 else 0), _cabelo)
+			for i in 4:
+				p.call(cx + lado * (3 - i), 5 + i, CONTORNO)
+				p.call(cx + lado * (3 - i), 11 - i, CONTORNO)
+				p.call(cx + lado * (2 - i), 5 + i, CONTORNO)
+				p.call(cx + lado * (2 - i), 11 - i, CONTORNO)
+			for i in 8:
+				var rel := (i - 4) * dentro
+				p.call(cx - 4 + i, 2 + (1 if rel > 0 else 0), sobrancelha)
+				p.call(cx - 4 + i, 3 + (1 if rel > 0 else 0), sobrancelha)
 			return
 	if fechados:
-		for x in range(cx - 2, cx + 3):
-			p.call(x, 6, CONTORNO)
-			p.call(x, 5, _pele)
-		for x in range(cx - 3, cx + 3):
-			p.call(x, 1, _cabelo)
+		for x in range(cx - 3, cx + 4):
+			p.call(x, 9, CONTORNO)
+			p.call(x, 10, CONTORNO)
+		for x in range(cx - 4, cx + 4):
+			p.call(x, 2, sobrancelha)
+			p.call(x, 3, sobrancelha)
 		return
-	# Olho aberto: contorno oval, branco e pupila; o formato muda com a expressão.
-	var topo := 3
-	var base := 8
-	var meia := 2
-	if e == Expressao.MEDO:
-		topo = 2
-		meia = 3
-	elif e == Expressao.CONCENTRADO:
-		topo = 5
-	elif e == Expressao.RAIVA:
-		topo = 4
+	# Olho aberto: o formato muda com a expressão.
+	var topo := 5
+	var base := 12
+	var meia := 3
+	match e:
+		Expressao.MEDO:
+			topo = 4
+			meia = 4
+		Expressao.CONCENTRADO:
+			topo = 8
+		Expressao.RAIVA:
+			topo = 7
 	for y in range(topo, base + 1):
-		var largura := meia if y > topo and y < base else meia - 1
+		var borda := y == topo or y == base
+		var largura := meia - 1 if borda else meia
 		for x in range(cx - largura - 1, cx + largura + 2):
 			p.call(x, y, CONTORNO)
 	for y in range(topo + 1, base):
-		var largura := meia if y > topo + 1 and y < base - 1 else meia - 1
+		var perto := y == topo + 1 or y == base - 1
+		var largura := meia - 1 if perto else meia
 		for x in range(cx - largura, cx + largura + 1):
 			p.call(x, y, BRANCO)
-	# Pupila (olha levemente para dentro); no medo ela encolhe.
-	var px := cx + dentro * (0 if e == Expressao.MEDO else 1) - (1 if dentro < 0 else 0)
-	var py := (topo + base) / 2
+	# Íris olhando para a frente (no medo ela encolhe para um pontinho).
+	var meio := (topo + base) / 2
 	if e == Expressao.MEDO:
-		p.call(cx, py, CONTORNO)
+		p.call(cx, meio, CONTORNO)
+		p.call(cx, meio + 1, CONTORNO)
 	else:
-		for y in range(maxi(py - 1, topo + 1), mini(py + 1, base - 1) + 1):
-			p.call(px, y, CONTORNO)
-			p.call(px + 1, y, CONTORNO)
-	# Sobrancelhas.
-	for i in 6:
-		var x := cx - 3 + i
-		var y := 1
+		var x0 := cx - 1 + (1 if dentro > 0 else 0)
+		for y in range(maxi(meio - 1, topo + 1), mini(meio + 2, base - 1) + 1):
+			for x in range(x0 - 1, x0 + 2):
+				p.call(x, y, _iris if x != x0 else CONTORNO)
+		p.call(x0 - 1, maxi(meio - 1, topo + 1), BRANCO)
+	# Pálpebra de cima mais grossa (dá olhar).
+	for x in range(cx - meia, cx + meia + 1):
+		p.call(x, topo, CONTORNO)
+		if e != Expressao.MEDO:
+			p.call(x, topo + 1, CONTORNO)
+	# Sobrancelhas (2 px de grossura).
+	for i in 8:
+		var x := cx - 4 + i
+		var y := 2
 		var rel := (x - cx) * dentro  # positivo = perto do nariz
 		match e:
 			Expressao.RAIVA:
-				y = 2 if rel >= 1 else (1 if rel >= -1 else 0)
+				y = 4 if rel >= 2 else (3 if rel >= 0 else (2 if rel >= -2 else 1))
 			Expressao.MEDO:
-				y = 0 if rel >= 1 else 1
+				y = 0 if rel >= 2 else (1 if rel >= 0 else 2)
 			Expressao.CONCENTRADO:
-				y = 3
-		p.call(x, y, _cabelo)
-		if e == Expressao.RAIVA:
-			p.call(x, y + 1 if rel >= 1 else y, _cabelo)
+				y = 4
+		p.call(x, y, sobrancelha)
+		p.call(x, y + 1, sobrancelha)
 
 
 func _textura_boca(e: Expressao) -> Texture2D:

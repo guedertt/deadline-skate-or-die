@@ -2,7 +2,7 @@ class_name LinhaDeFio
 extends PontoDoMundo
 ## Linha de grind longa e alta: um fio esticado no meio da rua (como o fio de bonde), preso a
 ## cabos atravessados entre dois pares de postes nas calçadas. Só se alcança com um lançador
-## (colchão, bueiro) ou vindo de um telhado. No fio elétrico (Subterrâneo) o grind dá choque
+## (colchão, bueiro) ou vindo de um telhado. No fio elétrico (Metrô e Usina) o grind dá choque
 ## nos zumbis embaixo.
 
 ## Comprimento do fio (ao longo do eixo Z local) e altura.

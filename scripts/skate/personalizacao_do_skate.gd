@@ -1,9 +1,10 @@
 class_name PersonalizacaoDoSkate
 extends Control
 ## Garagem: escolher, comprar e equipar shapes, trucks, rodas e rolamentos.
-## A peça selecionada aparece SOZINHA na vitrine 3D, grande e girando livre (arrastar gira em
-## qualquer ângulo, roda do mouse aproxima, botões levam a vistas prontas). "MONTADO" mostra o
-## skate inteiro com a peça no lugar. À direita, o que muda em relação à peça equipada.
+## A lista é de etiquetas de papel penduradas (miniatura da peça, nome inteiro e um carimbo:
+## EQUIPADO, TENHO, preço, conquista ou estrelas). A peça selecionada aparece SOZINHA na vitrine
+## 3D, grande e girando livre (arrastar gira, roda do mouse aproxima); o shape entra mostrando a
+## parte de baixo (a estampa), onde a troca aparece mais. À direita, o que muda e o botão de ação.
 
 @export var vitrine_path: NodePath
 
@@ -29,8 +30,6 @@ var _botao_acao: Button
 var _latinhas: Label
 var _estrelas: PanelContainer
 var _aviso: Label
-var _botao_montado: Button
-var _botao_girar: Button
 
 
 func _ready() -> void:
@@ -78,7 +77,6 @@ func _montar() -> void:
 
 	_montar_coluna_das_pecas()
 	_montar_coluna_dos_detalhes()
-	_montar_controles_da_vista()
 
 
 func _montar_coluna_das_pecas() -> void:
@@ -122,11 +120,16 @@ func _montar_coluna_dos_detalhes() -> void:
 	painel.offset_left = -26 - 350
 	painel.offset_right = -26
 	painel.offset_top = 96
-	painel.offset_bottom = -22
+	painel.offset_bottom = -104
 	add_child(painel)
+	# Os detalhes rolam se não couberem; o botão de ação fica fora, sempre inteiro embaixo.
+	var rolagem := ScrollContainer.new()
+	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	painel.add_child(rolagem)
 	var detalhes := VBoxContainer.new()
 	detalhes.add_theme_constant_override("separation", 6)
-	painel.add_child(detalhes)
+	detalhes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rolagem.add_child(detalhes)
 	var selos := HBoxContainer.new()
 	selos.add_theme_constant_override("separation", 8)
 	detalhes.add_child(selos)
@@ -150,39 +153,18 @@ func _montar_coluna_dos_detalhes() -> void:
 	_perfil = VBoxContainer.new()
 	_perfil.add_theme_constant_override("separation", 3)
 	detalhes.add_child(_perfil)
-	var vao := Control.new()
-	vao.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	detalhes.add_child(vao)
 	_aviso = TemaDaInterface.rotulo_pixo("", 20, Constantes.COR_VERDE_SPRAY, 6)
 	_aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_aviso.custom_minimum_size = Vector2(318, 0)
 	detalhes.add_child(_aviso)
 	_botao_acao = TemaDaInterface.botao_principal("EQUIPAR", _acao, 24)
-	_botao_acao.custom_minimum_size = Vector2(0, 56)
-	detalhes.add_child(_botao_acao)
-
-
-## Barra de baixo, no centro: vistas prontas, girar sozinho e ver montado.
-func _montar_controles_da_vista() -> void:
-	var barra := HBoxContainer.new()
-	barra.add_theme_constant_override("separation", 6)
-	barra.alignment = BoxContainer.ALIGNMENT_CENTER
-	barra.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	barra.offset_left = -260
-	barra.offset_right = 260
-	barra.offset_top = -66
-	barra.offset_bottom = -22
-	add_child(barra)
-	for par: Array in [["CIMA", "cima"], ["BAIXO", "baixo"], ["LADO", "lado"], ["FRENTE", "frente"]]:
-		var b := TemaDaInterface.botao(par[0], _vista.bind(par[1]), 15)
-		b.custom_minimum_size = Vector2(74, 40)
-		barra.add_child(b)
-	_botao_girar = TemaDaInterface.botao("GIRAR", _alternar_giro, 15, Constantes.COR_CIANO)
-	_botao_girar.custom_minimum_size = Vector2(80, 40)
-	barra.add_child(_botao_girar)
-	_botao_montado = TemaDaInterface.botao("MONTADO", _alternar_montado, 15)
-	_botao_montado.custom_minimum_size = Vector2(100, 40)
-	barra.add_child(_botao_montado)
+	_botao_acao.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_botao_acao.offset_left = -26 - 350
+	_botao_acao.offset_right = -26
+	_botao_acao.offset_top = -88
+	_botao_acao.offset_bottom = -26
+	_botao_acao.clip_text = false
+	add_child(_botao_acao)
 
 
 func _unhandled_input(evento: InputEvent) -> void:
@@ -199,21 +181,6 @@ func _voltar() -> void:
 func _vista(nome: String) -> void:
 	if _vitrine:
 		_vitrine.vista(nome)
-
-
-func _alternar_giro() -> void:
-	if _vitrine == null:
-		return
-	_vitrine.girar_sozinho = not _vitrine.girar_sozinho
-	_botao_girar.add_theme_stylebox_override("normal", TemaDaInterface.adesivo(
-		Constantes.COR_CIANO if _vitrine.girar_sozinho else Color(0.22, 0.22, 0.21)))
-
-
-func _alternar_montado() -> void:
-	_montado = not _montado
-	_botao_montado.add_theme_stylebox_override("normal", TemaDaInterface.adesivo(
-		Constantes.COR_VERMELHO if _montado else Color(0.22, 0.22, 0.21)))
-	_atualizar_vitrine()
 
 
 func _selecionar_tipo(tipo: String) -> void:
@@ -241,60 +208,110 @@ func _preencher_lista() -> void:
 		_lista.add_child(_item_da_lista(c as DadosDoComponente))
 
 
-## Uma linha da lista: amostra das cores da peça, nome e um selo com o estado (equipada,
-## na garagem, preço ou cadeado com as estrelas que faltam).
+## Uma etiqueta de papel pendurada por um barbante: miniatura da peça (nas cores dela), nome
+## inteiro e um carimbo com o estado (EQUIPADO, TENHO, preço, conquista ou estrelas que faltam).
 func _item_da_lista(comp: DadosDoComponente) -> Button:
 	var id := String(comp.id)
-	var possui := Salvamento.possui_peca(id)
 	var equipada := Salvamento.peca_equipada(_tipo_atual) == id
+	var possui := Salvamento.possui_peca(id) or equipada
 	var conquista := SistemaDeComponentes.conquista_da_peca(id)
 	var travada := not possui and (conquista != null or Salvamento.total_de_estrelas() < comp.estrelas_necessarias)
 	var selecionada := id == _selecionada
+	var indice := _lista.get_child_count()
 	var botao := TemaDaInterface.botao("", _selecionar_peca.bind(id), 16)
-	botao.custom_minimum_size = Vector2(0, 58)
-	var cor_fundo := Color(0.22, 0.22, 0.21) if selecionada else Color(0.14, 0.14, 0.14)
-	botao.add_theme_stylebox_override("normal", TemaDaInterface.adesivo(cor_fundo,
-		CORES_DOS_TIPOS[_tipo_atual] if selecionada else Constantes.COR_TINTA, 4 if selecionada else 3, 4))
+	botao.custom_minimum_size = Vector2(0, 74)
+	var papel := Constantes.COR_PAPEL if not travada else Color(0.66, 0.64, 0.6)
+	var cor_tipo: Color = CORES_DOS_TIPOS[_tipo_atual]
+	var normal := TemaDaInterface.caixa_estilo(papel, Constantes.COR_AMARELO if selecionada else Color(0.55, 0.5, 0.42), 4 if selecionada else 1, 3, 8.0)
+	normal.shadow_color = Color(0, 0, 0, 0.5)
+	normal.shadow_size = 1
+	normal.shadow_offset = Vector2(4, 4)
+	normal.content_margin_left = 34
+	var foco := normal.duplicate() as StyleBoxFlat
+	foco.bg_color = papel.lightened(0.08)
+	foco.border_color = cor_tipo
+	foco.set_border_width_all(4)
+	for estado in ["normal", "disabled"]:
+		botao.add_theme_stylebox_override(estado, normal)
+	for estado in ["hover", "focus", "pressed", "hover_pressed"]:
+		botao.add_theme_stylebox_override(estado, foco)
+	botao.pivot_offset = Vector2(150, 37)
+	botao.rotation = deg_to_rad([-1.2, 0.8, -0.5, 1.1, -0.9][indice % 5])
+	# Furo da etiqueta e o barbante saindo dele.
+	var barbante := ColorRect.new()
+	barbante.color = Color(0.85, 0.82, 0.7)
+	barbante.position = Vector2(-10, 35)
+	barbante.size = Vector2(24, 2)
+	barbante.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	botao.add_child(barbante)
+	var furo := Panel.new()
+	furo.add_theme_stylebox_override("panel", TemaDaInterface.caixa_estilo(Color(0.09, 0.09, 0.09), Color(0.5, 0.45, 0.36), 2, 8))
+	furo.position = Vector2(10, 29)
+	furo.size = Vector2(14, 14)
+	furo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	botao.add_child(furo)
 	var linha := HBoxContainer.new()
 	linha.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	linha.offset_left = 12
-	linha.offset_right = -10
-	linha.add_theme_constant_override("separation", 10)
+	linha.offset_left = 32
+	linha.offset_right = -8
+	linha.offset_top = 4
+	linha.offset_bottom = -4
+	linha.add_theme_constant_override("separation", 8)
 	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	botao.add_child(linha)
-	# Amostra: as duas cores da peça num adesivo inclinado.
-	var amostra := PanelContainer.new()
-	amostra.custom_minimum_size = Vector2(34, 34)
-	amostra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	amostra.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var estilo := TemaDaInterface.adesivo(comp.cor_primaria if not travada else Color(0.31, 0.31, 0.3), comp.cor_secundaria if not travada else Constantes.COR_TINTA, 5, 2, 0.12, 0)
-	amostra.add_theme_stylebox_override("panel", estilo)
-	if travada:
-		var cadeado := TemaDaInterface.icone("lock_closed", 24, Constantes.COR_TINTA)
-		amostra.add_child(cadeado)
-	linha.add_child(amostra)
-	var nome := TemaDaInterface.rotulo(comp.nome, 17, Constantes.COR_TEXTO if not travada else Constantes.COR_TEXTO_SECUNDARIO, true, 4)
-	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nome.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	nome.clip_text = true
+	var miniatura := MiniaturaDaPeca.new(_tipo_atual, comp.cor_primaria, comp.cor_secundaria, travada)
+	miniatura.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	linha.add_child(miniatura)
+	var coluna := VBoxContainer.new()
+	coluna.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	coluna.alignment = BoxContainer.ALIGNMENT_CENTER
+	coluna.add_theme_constant_override("separation", 2)
+	coluna.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	linha.add_child(coluna)
+	var nome := Label.new()
+	nome.text = comp.nome
+	nome.add_theme_font_override("font", TemaDaInterface.fonte_texto())
+	nome.add_theme_font_size_override("font_size", 18)
+	nome.add_theme_color_override("font_color", Constantes.COR_PRETO if not travada else Color(0.25, 0.24, 0.22))
+	nome.add_theme_constant_override("outline_size", 0)
+	nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nome.max_lines_visible = 2
 	nome.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	linha.add_child(nome)
-	var estado: PanelContainer
+	coluna.add_child(nome)
+	var carimbo: Control
 	if equipada:
-		estado = TemaDaInterface.selo("EQUIPADA", Constantes.COR_VERDE_SPRAY, 13)
+		carimbo = _carimbo("EQUIPADO", Constantes.COR_VERDE_SPRAY.darkened(0.25))
 	elif possui:
-		estado = TemaDaInterface.selo("TUA", Constantes.COR_CIANO, 13)
+		carimbo = _carimbo("TENHO", Color(0.1, 0.45, 0.75))
 	elif conquista != null:
-		estado = TemaDaInterface.selo("CONQUISTA", Constantes.COR_LARANJA, 13)
+		carimbo = _carimbo("CONQUISTA", Constantes.COR_LARANJA.darkened(0.2))
 	elif travada:
-		estado = TemaDaInterface.selo("★ %d" % comp.estrelas_necessarias, Color(0.47, 0.47, 0.46), 13)
+		carimbo = _carimbo("★ %d" % comp.estrelas_necessarias, Color(0.35, 0.35, 0.34))
 	else:
 		var pode := Salvamento.latinhas() >= comp.preco
-		estado = TemaDaInterface.selo("%s LATINHAS" % FuncoesAuxiliares.formatar_numero(comp.preco),
-			Constantes.COR_AMARELO if pode else Color(0.62, 0.5, 0.3), 13)
-	estado.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	linha.add_child(estado)
+		carimbo = HBoxContainer.new()
+		carimbo.add_theme_constant_override("separation", 4)
+		carimbo.add_child(TemaDaInterface.icone_latinha(18))
+		carimbo.add_child(_carimbo(FuncoesAuxiliares.formatar_numero(comp.preco), Constantes.COR_SANGUE if pode else Color(0.5, 0.42, 0.35)))
+	carimbo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	carimbo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	coluna.add_child(carimbo)
 	return botao
+
+
+## Carimbo de tinta (borda e letra na mesma cor, papel aparecendo por dentro), meio torto.
+func _carimbo(texto: String, cor: Color) -> PanelContainer:
+	var caixa := PanelContainer.new()
+	var estilo := TemaDaInterface.caixa_estilo(Color(cor, 0.08), Color(cor, 0.9), 2, 3, 5.0)
+	estilo.content_margin_top = 0
+	estilo.content_margin_bottom = 0
+	caixa.add_theme_stylebox_override("panel", estilo)
+	var r := TemaDaInterface.rotulo_pixo(texto, 15, cor, 0)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caixa.add_child(r)
+	caixa.rotation = deg_to_rad(-3.0)
+	caixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return caixa
 
 
 func _selecionar_peca(id: String) -> void:
@@ -318,6 +335,9 @@ func _atualizar_vitrine() -> void:
 		_vitrine.mostrar(_pecas_previa())
 	else:
 		_vitrine.mostrar_peca(_tipo_atual, _selecionada, _pecas_previa())
+		# O shape sempre entra de baixo pra cima: a estampa é o que muda de um para o outro.
+		if _tipo_atual == "deck":
+			_vitrine.vista("baixo")
 
 
 func _mostrar_detalhes() -> void:
@@ -476,3 +496,55 @@ class BarraDeAtributo extends Control:
 			return
 		draw_colored_polygon(PackedVector2Array([Vector2(x0 + INCLINACAO, 0), Vector2(x1 + INCLINACAO, 0),
 			Vector2(x1, size.y), Vector2(x0, size.y)]), cor)
+
+
+## Desenho pequeno da peça nas cores dela: shape (de baixo, com a estampa), truck, roda ou rolamento.
+class MiniaturaDaPeca extends Control:
+	var tipo := "deck"
+	var cor := Color.WHITE
+	var cor2 := Color.BLACK
+	var travada := false
+
+	func _init(tipo_peca: String, primaria: Color, secundaria: Color, bloqueada: bool) -> void:
+		tipo = tipo_peca
+		cor = primaria if not bloqueada else Color(0.4, 0.4, 0.39)
+		cor2 = secundaria if not bloqueada else Color(0.3, 0.3, 0.29)
+		travada = bloqueada
+		custom_minimum_size = Vector2(46, 56)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var tinta := Constantes.COR_TINTA
+		var c := size * 0.5
+		match tipo:
+			"deck":
+				var r := Rect2(c.x - 11, 3, 22, size.y - 6)
+				draw_rect(r.grow(2), tinta)
+				draw_rect(r, cor)
+				draw_circle(Vector2(c.x, r.position.y + 2), 11, cor)
+				draw_circle(Vector2(c.x, r.end.y - 2), 11, cor)
+				draw_rect(Rect2(c.x - 11, c.y - 8, 22, 6), cor2)
+				draw_rect(Rect2(c.x - 11, c.y + 4, 22, 4), cor2)
+			"trucks":
+				draw_rect(Rect2(c.x - 18, c.y - 4, 36, 8), tinta)
+				draw_rect(Rect2(c.x - 17, c.y - 3, 34, 6), cor)
+				draw_rect(Rect2(c.x - 5, c.y - 16, 10, 14), tinta)
+				draw_rect(Rect2(c.x - 4, c.y - 15, 8, 12), cor2)
+				draw_rect(Rect2(c.x - 3, c.y + 3, 6, 10), cor.darkened(0.3))
+			"rodas":
+				draw_circle(c, 19, tinta)
+				draw_circle(c, 17, cor)
+				draw_circle(c, 8, cor2)
+				draw_circle(c, 3, tinta)
+			_:
+				draw_circle(c, 16, tinta)
+				draw_circle(c, 14, cor)
+				draw_circle(c, 9, cor2)
+				draw_circle(c, 5, Color(0.1, 0.1, 0.1))
+				for i in 6:
+					var a := TAU * i / 6.0
+					draw_circle(c + Vector2(cos(a), sin(a)) * 11.5, 1.6, Color(0.85, 0.85, 0.82))
+		if travada:
+			var cadeado := TemaDaInterface._textura(TemaDaInterface.PASTA_ICONES + "lock_closed.png")
+			if cadeado:
+				draw_texture_rect(cadeado, Rect2(c - Vector2(12, 12), Vector2(24, 24)), false, tinta)

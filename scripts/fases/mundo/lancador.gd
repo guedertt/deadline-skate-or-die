@@ -5,11 +5,13 @@ extends PontoDoMundo
 ##  - COLCHAO: colchão velho; quica sempre.
 ##  - BUEIRO: tampa de bueiro com vapor; só lança durante o jato (a cada poucos segundos).
 ##  - CARRO_CAPOTADO: carro de cabeça para baixo servindo de rampa; lança para a frente.
+##  - FORNO: forno de pizza gigante (pizzaria); de tempos em tempos solta uma labareda pela boca
+##    e quem estiver na pá na frente dele sobe junto (como o bueiro, mas com fogo).
 
-enum Tipo { COLCHAO, BUEIRO, CARRO_CAPOTADO }
+enum Tipo { COLCHAO, BUEIRO, CARRO_CAPOTADO, FORNO }
 
-const IMPULSO := {Tipo.COLCHAO: 13.0, Tipo.BUEIRO: 14.5, Tipo.CARRO_CAPOTADO: 10.0}
-const RAIO := {Tipo.COLCHAO: 1.15, Tipo.BUEIRO: 0.9, Tipo.CARRO_CAPOTADO: 1.1}
+const IMPULSO := {Tipo.COLCHAO: 13.0, Tipo.BUEIRO: 14.5, Tipo.CARRO_CAPOTADO: 10.0, Tipo.FORNO: 15.5}
+const RAIO := {Tipo.COLCHAO: 1.15, Tipo.BUEIRO: 0.9, Tipo.CARRO_CAPOTADO: 1.1, Tipo.FORNO: 1.3}
 const CICLO_BUEIRO := 4.2
 const JATO_BUEIRO := 1.3
 
@@ -35,6 +37,12 @@ func _ready() -> void:
 			_montar_bueiro()
 		Tipo.CARRO_CAPOTADO:
 			_montar_carro()
+		Tipo.FORNO:
+			_montar_forno()
+
+
+func _ciclico() -> bool:
+	return tipo == Tipo.BUEIRO or tipo == Tipo.FORNO
 
 
 func cor_no_mapa() -> Color:
@@ -86,6 +94,53 @@ func _montar_bueiro() -> void:
 	add_child(_vapor)
 
 
+## Forno a lenha gigante: cúpula de tijolo atrás, boca acesa, chaminé e a pá de metal no chão
+## (a pá é o lugar que lança).
+func _montar_forno() -> void:
+	var m := MalhaLowPoly.new()
+	var tijolo := Color(0.62, 0.3, 0.2)
+	m.caixa(Vector3(0, 0.6, -2.6), Vector3(4.2, 1.2, 3.4), Color(0.5, 0.48, 0.45))
+	m.esfera(Vector3(0, 1.2, -2.6), Vector3(1.9, 1.7, 1.6), tijolo, 10, 4)
+	m.caixa(Vector3(0, 1.6, -1.05), Vector3(1.6, 1.0, 0.3), tijolo.darkened(0.25))
+	m.cilindro(Vector3(0.6, 2.6, -3.2), 0.3, 2.2, 6, tijolo.darkened(0.1))
+	# Pá de metal no chão, na frente da boca.
+	m.caixa(Vector3(0, 0.03, 0), Vector3(1.6, 0.06, 1.6), Color(0.62, 0.64, 0.66))
+	m.caixa(Vector3(0, 0.05, 1.3), Vector3(0.12, 0.06, 1.2), Color(0.45, 0.3, 0.15))
+	_visual.add_child(instancia_de(m))
+	var boca := MalhaLowPoly.new()
+	boca.caixa(Vector3(0, 1.5, -1.18), Vector3(1.1, 0.65, 0.05), Color(1.0, 0.55, 0.15))
+	var acesa := MeshInstance3D.new()
+	acesa.mesh = boca.construir(Materiais.brilhante(Color(1.0, 0.5, 0.12), 3.0))
+	_visual.add_child(acesa)
+	var corpo := StaticBody3D.new()
+	corpo.collision_layer = Constantes.CAMADA_MUNDO
+	corpo.collision_mask = 0
+	var forma := CollisionShape3D.new()
+	var caixa := BoxShape3D.new()
+	caixa.size = Vector3(4.2, 2.8, 3.4)
+	forma.shape = caixa
+	forma.position = Vector3(0, 1.4, -2.6)
+	corpo.add_child(forma)
+	add_child(corpo)
+	_vapor = CPUParticles3D.new()
+	_vapor.amount = 30
+	_vapor.lifetime = 0.8
+	_vapor.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_vapor.emission_box_extents = Vector3(0.6, 0.2, 0.6)
+	_vapor.direction = Vector3(0, 1, 0.4)
+	_vapor.spread = 18.0
+	_vapor.gravity = Vector3(0, 2.0, 0)
+	_vapor.initial_velocity_min = 1.0
+	_vapor.initial_velocity_max = 2.0
+	_vapor.scale_amount_min = 1.2
+	_vapor.scale_amount_max = 2.6
+	_vapor.color = Color(1.0, 0.55, 0.15, 0.7)
+	_vapor.mesh = Materiais.malha_particula(0.35, true)
+	_vapor.position = Vector3(0, 0.3, -0.4)
+	_vapor.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_vapor)
+
+
 func _montar_carro() -> void:
 	# Carro de cabeça para baixo apoiado numa ponta: o fundo (chassi) vira a rampa.
 	var inclinacao := atan2(1.3, 4.4)
@@ -116,7 +171,7 @@ func _montar_carro() -> void:
 
 func _physics_process(delta: float) -> void:
 	_recarga = maxf(_recarga - delta, 0.0)
-	if tipo == Tipo.BUEIRO:
+	if _ciclico():
 		_atualizar_bueiro(delta)
 	var j := jogador()
 	if j == null or not j.pode_agir() or _recarga > 0.0:
@@ -132,7 +187,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		if Vector2(local.x, local.z).length() > RAIO[tipo] or local.y < -0.4 or local.y > 1.3:
 			return
-		if tipo == Tipo.BUEIRO and not _jato_ativo:
+		if _ciclico() and not _jato_ativo:
 			return
 	lancar(j)
 
@@ -147,7 +202,9 @@ func _atualizar_bueiro(delta: float) -> void:
 		_vapor.initial_velocity_min = 7.0 if ativo else 1.0
 		_vapor.initial_velocity_max = 10.0 if ativo else 2.0
 		if ativo and distancia_ao_jogador() < 30.0:
-			Audio.tocar("cuspe", -10.0, 0.1, 0.5)
+			Audio.tocar("cuspe" if tipo == Tipo.BUEIRO else "explosao", -10.0, 0.1, 0.5 if tipo == Tipo.BUEIRO else 1.6)
+	if _tampa == null:
+		return
 	# Antes do jato a tampa treme; durante, flutua girando.
 	if _jato_ativo:
 		_tampa.position.y = lerpf(_tampa.position.y, 0.9, 0.2)
@@ -180,4 +237,6 @@ func lancar(j: Jogador) -> void:
 		EfeitosVisuais.texto_flutuante(global_position + Vector3(0, 1.8, 0), "BOING!", COR_LANCADOR, 26)
 	elif tipo == Tipo.BUEIRO:
 		EfeitosVisuais.texto_flutuante(global_position + Vector3(0, 2.2, 0), "FSSSH!", Color(0.9, 0.9, 1.0), 26)
+	elif tipo == Tipo.FORNO:
+		EfeitosVisuais.texto_flutuante(global_position + Vector3(0, 2.4, 0), "FUUUM!", Color(1.0, 0.55, 0.15), 28)
 	Salvamento.incrementar("lancamentos")

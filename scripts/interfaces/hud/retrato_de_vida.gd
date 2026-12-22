@@ -177,7 +177,7 @@ func _posicao_cabeca() -> Vector3:
 func _posicionar_camera(peso: float) -> void:
 	_alvo_camera = _alvo_camera.lerp(_posicao_cabeca(), peso)
 	var tremor := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _tremor * 0.02
-	var olho := _alvo_camera + Vector3(0.34, 0.04, 0.98) + tremor
+	var olho := _alvo_camera + Vector3(0.22, 0.03, 1.0) + tremor
 	_camera.transform = Transform3D(Basis.looking_at(_alvo_camera + Vector3(0, -0.05, 0) - olho, Vector3.UP), olho)
 
 

@@ -129,9 +129,8 @@ def main():
 
     # --- ambiente, pistas, efeitos ---------------------------------------------------------------
     cena_simples("cenas/ambientes/ambiente.tscn", "Ambiente", "Node3D", "res://scripts/fases/sistema_de_clima.gd")
-    for arquivo, nome in [("pista_velha", "PistaVelha"), ("cidade_morta", "CidadeMorta"),
-                          ("zona_industrial", "ZonaIndustrial"), ("subterraneo", "Subterraneo"),
-                          ("ultimo_parque", "UltimoParque")]:
+    for arquivo, nome in [("pista_velha", "PistaVelha"), ("pizzaria", "Pizzaria"),
+                          ("metro", "Metro"), ("usina", "Usina"), ("marco_zero", "MarcoZero")]:
         cena_simples("cenas/pistas/%s.tscn" % arquivo, nome, "Node3D", "res://scripts/fases/cenarios/%s.gd" % arquivo)
 
     c = Cena()

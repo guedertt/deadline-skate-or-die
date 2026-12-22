@@ -3,8 +3,9 @@
 Roguelite 3D de sobrevivência zumbi em que **as manobras de skate são a sua arma** e, quando
 você desce do shape, **a briga é na mão**. Você rema, pula, gira o shape, desliza em corrimãos e
 encadeia combos: cada manobra concluída solta uma **onda de impacto** que fere os zumbis em volta.
-A pé, você luta com golpes e sequências no estilo jogo de luta. Tudo num bairro grande, cheio de
-bowls, rampas, telhados e becos, vigiado de perto pela polícia.
+A pé, você luta com golpes e sequências no estilo jogo de luta. A história segue uma latinha de
+**Glub Cola** pelo caminho do Bode: a pista velha do bairro, uma pizzaria 24h, o metrô, a usina
+nuclear e, no fim, o que sobrou da cidade.
 
 - **Engine:** Godot 4.8 (GDScript, renderizador Forward+, física Jolt)
 - **Plataforma alvo:** Windows (roda também em Linux/macOS pelo editor)
@@ -59,13 +60,14 @@ O código de saída é `0` quando tudo passa. Resultado mais recente:
 
 | | |
 |---|---|
+| **História** | No primeiro JOGAR, uma **cutscene** mostra o Bode se despedindo da turma na pista e achando a latinha... e o primeiro zumbi. Cada lugar novo tem a sua cutscene curta (bonecos 3D + quadros de zine), e o fim tem a cutscene final e os créditos. Todas podem ser revistas no Esc da loja. |
 | **Loop** | Escolha o skatista na calçada da loja e siga pelo **mapa da cidade** (maquete 3D com caminhos de spray, saídas secretas e **pistas bônus**). Cada fase começa no **fim de tarde** e escurece com o relógio (6 a 10 min). Sobreviva, ganhe XP, suba de nível e escolha melhorias e **poderes** (o jogo pausa). De **noite** chega um minichefe; de **madrugada**, o chefe — com cutscene e **arena fechada**. Derrubou o chefe? Aguente o **Sufoco** até o amanhecer. |
 | **Visual** | Zine punk / xerox: mundo 3D lo-fi escuro com bolsões de luz, HUD nítido com mini planeta 3D, retrato do skatista com expressões e ícones em pixel art. Morreu? Câmera no rosto (olhos em X) e a tela **"SE FERROU!"**. |
 | **Skate** | 33 manobras em 5 classes (duas exclusivas de personagem), com famílias de papel diferente no combate (flip certeiro, giro vendaval, pegada que atordoa...), feitas com sequências de direções + botão (Flip/Giro/Grind). Você **começa só com o Ollie e o 50-50**; o resto vem das **conquistas** (ex.: abater 50 zumbis libera o Kickflip). |
 | **A pé** | Luta estilo jogo de luta: 14 golpes (três exclusivos; soco, chute, gancho, voadora, rasteira, golpe com o shape...) com sequências e encadeamentos. Começa só com o **Soco**. |
 | **Conquistas** | 38 conquistas permanentes liberam manobras, golpes, personagens, shapes e latinhas. |
 | **Skatistas** | 5 personagens com atributos, porte e animações próprios: **Bode**, **Rata**, **Tijolo**, **Corre** e **Marrom**, cada um com **passiva**, **movimento exclusivo**, **poder exclusivo** e conquistas que liberam shapes próprios. Os bloqueados aparecem como silhueta de xerox e são liberados por conquista ou comprados com latinhas. |
-| **Bairro** | Mapa de 200 × 200 m em 3 × 3 quarteirões (skatepark com bowl, half-pipe, telhados com pontes, obras, praça, metrô a céu aberto...), com brinquedos diferentes em cada fase: colchões e bueiros que lançam, fios de grind, vitrines e postes que quebram, cofres, esconderijos, sobreviventes e o Sucateiro. Cruzou a linha vermelha da avenida? A **viatura** avisa e, depois de 5 s, atropela. |
+| **Lugares** | **Pista Velha** (bairro de 200 × 200 m com skatepark, bowl, half-pipe e telhados), **Pizzaria 24h** (fornos que lançam, balcão de inox, estoque com telhado andável), **Metrô Linha Final** (vala com trem que não para, escadas rolantes, terceiro trilho), **Usina Nuclear** (passarelas, tanques, torre de resfriamento que é um bowl) e **Marco Zero** (a cidade destruída, com a cratera como arena final). Cada um com zumbis vestidos do lugar e brinquedos diferentes: colchões e bueiros que lançam, fios de grind, vitrines e postes que quebram, cofres, esconderijos, sobreviventes e o Sucateiro. Cruzou a linha vermelha da avenida? A **viatura** avisa e, depois de 5 s, atropela. |
 | **Zumbis** | 6 tipos com várias aparências cada (civis, presidiário-bomba, tropa de choque...) + **Elite**. Parte deles vaga espalhada pelo bairro e só persegue quando percebe você. |
 | **Chefes** | 4 minichefes e 5 chefes com ataques telegrafados e segunda fase. |
 | **Progressão** | Latinhas para a **Oficina** (melhorias permanentes) e a **Garagem** (shape, trucks, rodas e rolamentos com atributos reais, vistos de todos os ângulos). |
@@ -90,7 +92,8 @@ bode/
 │   ├── principal/           inicializacao.tscn (splash) e jogo.tscn (uma fase)
 │   ├── jogador/  inimigos/  chefes/  itens/  efeitos/
 │   ├── ambientes/           ambiente.tscn (céu, clima, luz)
-│   ├── pistas/              uma cena por fase (o bairro é montado por script)
+│   ├── pistas/              uma cena por fase (o cenário é montado por script)
+│   ├── cutscenes/           cutscene.tscn (uma cena para todas as cutscenes)
 │   ├── interfaces/          HUD, telas de melhoria, fim de fase, game over, pausa
 │   └── menus/               menu principal, garagem, configurações
 ├── scripts/                 GDScript separado por sistema
@@ -102,7 +105,8 @@ bode/
 │   ├── progressao/          XP, níveis, melhorias, conquistas, pontuação, recompensas
 │   ├── skate/               garagem, componentes, atributos, vitrine 3D
 │   ├── fases/               gerenciador da fase, bairro, viatura, ondas, dificuldade, clima, tutorial
-│   │   └── cenarios/        tema e zonas de cada uma das 5 fases
+│   │   └── cenarios/        o cenário de cada uma das 5 fases e das pistas bônus
+│   ├── cutscenes/           catálogo e cena das cutscenes (roteiros com bonecos e quadros de zine)
 │   ├── interfaces/          HUD, menus e telas (estilo pixação)
 │   ├── sistemas/            autoloads (eventos, áudio, cenas, salvamento, configurações, corrida)
 │   ├── visual/              modelo humanoide, poses, aparências, malhas low-poly, skate, efeitos, filtro

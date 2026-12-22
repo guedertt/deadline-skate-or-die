@@ -10,6 +10,9 @@ extends Control
 ##   "COMBO PERDIDO" quando ele é interrompido.
 
 const COR_PAUSADO := Color(0.76, 0.75, 0.71)
+## Largura máxima do histórico do combo (base 1280): o retrato de vida termina 150 px antes do meio.
+const LARGURA_HISTORICO := 290.0
+const MAXIMO_NO_HISTORICO := 3
 
 var _manobra_caixa: VBoxContainer
 var _manobra: Label
@@ -17,7 +20,7 @@ var _detalhe: Label
 var _combo: VBoxContainer
 var _combo_contagem: Label
 var _combo_placar: Label
-var _historico: HBoxContainer
+var _historico: HFlowContainer
 var _janela: BarraSpray
 var _final: VBoxContainer
 var _final_titulo: Label
@@ -32,7 +35,7 @@ func _ready() -> void:
 	# Nome da manobra (acima do combo, abaixo do skatista).
 	_manobra_caixa = VBoxContainer.new()
 	_manobra_caixa.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	TemaDaInterface.posicionar_no_centro(_manobra_caixa, Vector2(-420, -262), Vector2(840, 0))
+	TemaDaInterface.posicionar_no_centro(_manobra_caixa, Vector2(-420, -284), Vector2(840, 0))
 	_manobra_caixa.add_theme_constant_override("separation", -4)
 	_manobra_caixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_manobra_caixa.modulate.a = 0.0
@@ -51,7 +54,7 @@ func _ready() -> void:
 	# Combo em andamento.
 	_combo = VBoxContainer.new()
 	_combo.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	TemaDaInterface.posicionar_no_centro(_combo, Vector2(-330, -172), Vector2(660, 0))
+	TemaDaInterface.posicionar_no_centro(_combo, Vector2(-330, -196), Vector2(660, 0))
 	_combo.add_theme_constant_override("separation", 3)
 	_combo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_combo.visible = false
@@ -77,9 +80,14 @@ func _ready() -> void:
 	_janela = BarraSpray.criar(Constantes.COR_VERDE_ACIDO, Vector2(380, 9), 0, 6.0)
 	_janela.escorridos = false
 	linha_barra.add_child(_janela)
-	_historico = HBoxContainer.new()
-	_historico.alignment = BoxContainer.ALIGNMENT_CENTER
-	_historico.add_theme_constant_override("separation", 5)
+	# Histórico em linhas de no máximo ~300 px no meio da tela: por mais longa que seja a sequência,
+	# as fitas quebram linha em vez de crescer para os lados e entrar embaixo do retrato de vida.
+	_historico = HFlowContainer.new()
+	_historico.alignment = FlowContainer.ALIGNMENT_CENTER
+	_historico.custom_minimum_size = Vector2(LARGURA_HISTORICO, 0)
+	_historico.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_historico.add_theme_constant_override("h_separation", 5)
+	_historico.add_theme_constant_override("v_separation", 2)
 	_historico.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_combo.add_child(_historico)
 
@@ -175,15 +183,20 @@ func _ao_atualizar_combo(contagem: int, multiplicador: float, nomes: PackedStrin
 	_combo_contagem.create_tween().tween_property(_combo_contagem, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK)
 	for filho in _historico.get_children():
 		filho.queue_free()
-	var ultimos := nomes.slice(maxi(0, nomes.size() - 5))
+	var ultimos := nomes.slice(maxi(0, nomes.size() - MAXIMO_NO_HISTORICO))
 	for i in ultimos.size():
 		var novo := i == ultimos.size() - 1
 		var etiqueta := TemaDaInterface.fita(ultimos[i], 13 if not novo else 15,
 			Constantes.COR_PAPEL if novo else Constantes.COR_CONCRETO_CLARO.darkened(0.15 * (ultimos.size() - 1 - i)), Constantes.COR_PRETO,
 			-0.12 if i % 2 == 0 else 0.1)
-		_historico.add_child(etiqueta)
-		if i < ultimos.size() - 1:
-			_historico.add_child(TemaDaInterface.rotulo_pixo("+", 16, Constantes.COR_VERDE_ACIDO, 5))
+		# O "+" vai grudado na fita seguinte, para nunca sobrar sozinho no fim de uma linha.
+		var peca := HBoxContainer.new()
+		peca.add_theme_constant_override("separation", 3)
+		peca.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if i > 0:
+			peca.add_child(TemaDaInterface.rotulo_pixo("+", 16, Constantes.COR_VERDE_ACIDO, 5))
+		peca.add_child(etiqueta)
+		_historico.add_child(peca)
 
 
 func _ao_tempo_combo(restante: float, total: float, pausado: bool) -> void:

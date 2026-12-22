@@ -56,19 +56,19 @@ func teste_caminhos_abrem_ao_concluir() -> void:
 	_zerar()
 	verificar_igual(MapaDaCorrida.alcancaveis(), [MapaDaCorrida.INICIO], "Corrida nova: só a Pista Velha")
 	verificar(MapaDaCorrida.pode_entrar("pista_velha"), "Dá para entrar na Pista Velha")
-	verificar(not MapaDaCorrida.pode_entrar("cidade_morta"), "Cidade Morta trancada no começo")
+	verificar(not MapaDaCorrida.pode_entrar("pizzaria"), "Pizzaria trancada no começo")
 	verificar_igual(MapaDaCorrida.vizinho_na_direcao("pista_velha", Vector2.RIGHT), "", "Sem caminho aberto, não anda")
 	var saida := _concluir("pista_velha", {"amanheceu": false})
 	verificar(not saida["secreta"], "Sem amanhecer, a saída secreta não abre")
-	verificar(MapaDaCorrida.alcancaveis().has("cidade_morta"), "Concluir a Pista Velha abre a Cidade Morta")
+	verificar(MapaDaCorrida.alcancaveis().has("pizzaria"), "Concluir a Pista Velha abre a Pizzaria")
 	verificar(not MapaDaCorrida.alcancaveis().has("corrimao_sem_fim"), "O bônus secreto continua escondido")
-	verificar_igual(MapaDaCorrida.vizinho_na_direcao("pista_velha", Vector2.RIGHT), "cidade_morta", "Andar para a direita leva à Cidade Morta")
+	verificar_igual(MapaDaCorrida.vizinho_na_direcao("pista_velha", Vector2.RIGHT), "pizzaria", "Andar para a direita leva à Pizzaria")
 	verificar(MapaDaCorrida.pode_entrar("pista_velha"), "Fase concluída pode ser rejogada")
 	# Rejogando com amanhecer: acha a saída secreta.
 	saida = _concluir("pista_velha", {"amanheceu": true})
 	verificar(saida["secreta"], "Amanhecer na Pista Velha acha a saída secreta")
 	verificar(MapaDaCorrida.alcancaveis().has("corrimao_sem_fim"), "A saída secreta abre o Corrimão Sem Fim")
-	var volta := MapaDaCorrida.caminho_entre("corrimao_sem_fim", "cidade_morta")
+	var volta := MapaDaCorrida.caminho_entre("corrimao_sem_fim", "pizzaria")
 	verificar(MapaDaCorrida.caminho_aberto(volta), "O bônus tem a volta aberta para a estrada")
 	# Bônus: falhar deixa tentar de novo; conseguir fecha.
 	Corrida.entrar_no("corrimao_sem_fim")
@@ -78,24 +78,24 @@ func teste_caminhos_abrem_ao_concluir() -> void:
 	_concluir("corrimao_sem_fim")
 	verificar(not MapaDaCorrida.pode_entrar("corrimao_sem_fim"), "Bônus concluído não se repete no ciclo")
 	verificar_igual(Corrida.no_do_mapa, "corrimao_sem_fim", "O skatista volta para o nó que jogou")
-	# Cidade Morta: 3 estrelas abrem o show; Subterrâneo: combo 20.
-	verificar(_concluir("cidade_morta", {"estrelas": 3})["secreta"], "3 estrelas na Cidade Morta acham a saída secreta")
+	# Pizzaria: 3 estrelas abrem o show; Metrô: combo 20 acende o trilho.
+	verificar(_concluir("pizzaria", {"estrelas": 3})["secreta"], "3 estrelas na Pizzaria acham a saída secreta")
 	verificar(MapaDaCorrida.alcancaveis().has("show_de_manobras"), "O Show de Manobras aparece")
-	_concluir("zona_industrial")
-	verificar(MapaDaCorrida.alcancaveis().has("revanche_do_rei") and MapaDaCorrida.alcancaveis().has("subterraneo"),
-		"A Zona Industrial abre a bifurcação: revanche ou Subterrâneo")
-	verificar(not _concluir("subterraneo", {"melhor_combo_da_fase": 12})["secreta"], "Combo 12 não acha o trilho")
-	verificar(_concluir("subterraneo", {"melhor_combo_da_fase": 22})["secreta"], "Combo 20+ acha o Trilho Energizado")
+	verificar(not _concluir("metro", {"melhor_combo_da_fase": 12})["secreta"], "Combo 12 não acha o trilho")
+	verificar(_concluir("metro", {"melhor_combo_da_fase": 22})["secreta"], "Combo 20+ no Metrô acha o Trilho Energizado")
+	_concluir("usina")
+	verificar(MapaDaCorrida.alcancaveis().has("revanche_do_rei") and MapaDaCorrida.alcancaveis().has("marco_zero"),
+		"A Usina abre a bifurcação: revanche ou Marco Zero")
 	_restaurar()
 
 
 func teste_fim_do_ciclo_reinicia_o_mapa() -> void:
 	_zerar()
-	for id in ["pista_velha", "cidade_morta", "zona_industrial", "subterraneo"]:
+	for id in ["pista_velha", "pizzaria", "metro", "usina"]:
 		_concluir(id)
 	var vitorias := int(Salvamento.dados["estatisticas"]["vitorias"])
-	var saida := _concluir("ultimo_parque")
-	verificar(saida["novo_ciclo"] and Corrida.ciclo == 1, "Concluir o Último Parque fecha o ciclo")
+	var saida := _concluir("marco_zero")
+	verificar(saida["novo_ciclo"] and Corrida.ciclo == 1, "Concluir o Marco Zero fecha o ciclo")
 	verificar_igual(int(Salvamento.dados["estatisticas"]["vitorias"]), vitorias + 1, "Fechar o ciclo conta uma vitória")
 	verificar(Corrida.nos_concluidos.is_empty() and Corrida.no_do_mapa == MapaDaCorrida.INICIO, "O mapa recomeça no ciclo novo")
 	verificar(MapaDaCorrida.meta_do_bonus("corrimao_sem_fim") > int(MapaDaCorrida.NOS["corrimao_sem_fim"]["meta"]), "As metas bônus sobem com o ciclo")
@@ -105,28 +105,28 @@ func teste_fim_do_ciclo_reinicia_o_mapa() -> void:
 func teste_mapa_salva_e_restaura() -> void:
 	_zerar()
 	_concluir("pista_velha", {"amanheceu": true})
-	Corrida.caminhos_vistos = ["pista_velha>cidade_morta"]
+	Corrida.caminhos_vistos = ["pista_velha>pizzaria"]
 	var estado := Corrida.serializar()
 	Corrida.nova_corrida("bode")
 	verificar(Corrida.restaurar(estado), "Restaurar a corrida")
 	verificar_igual(Corrida.no_do_mapa, "pista_velha", "Restaura o nó do mapa")
 	verificar(Corrida.nos_concluidos.has("pista_velha") and Corrida.saidas_secretas.has("pista_velha"), "Restaura concluídos e saídas secretas")
-	verificar_igual(Corrida.caminhos_vistos, ["pista_velha>cidade_morta"], "Restaura os caminhos já desenhados")
+	verificar_igual(Corrida.caminhos_vistos, ["pista_velha>pizzaria"], "Restaura os caminhos já desenhados")
 	# Corrida salva antes do mapa existir: parou na fase 3.
 	var antigo := estado.duplicate()
 	for chave in ["no_do_mapa", "nos_concluidos", "saidas_secretas", "caminhos_vistos"]:
 		antigo.erase(chave)
 	antigo["indice_fase"] = 2
 	verificar(Corrida.restaurar(antigo), "Restaurar corrida antiga")
-	verificar_igual(Corrida.no_do_mapa, "zona_industrial", "Corrida antiga: o skatista aparece na fase em que parou")
-	verificar(Corrida.nos_concluidos.has("pista_velha") and Corrida.nos_concluidos.has("cidade_morta"), "Corrida antiga: as fases anteriores contam como concluídas")
-	verificar(MapaDaCorrida.pode_entrar("zona_industrial"), "Corrida antiga: dá para entrar na fase seguinte")
+	verificar_igual(Corrida.no_do_mapa, "metro", "Corrida antiga: o skatista aparece na fase em que parou")
+	verificar(Corrida.nos_concluidos.has("pista_velha") and Corrida.nos_concluidos.has("pizzaria"), "Corrida antiga: as fases anteriores contam como concluídas")
+	verificar(MapaDaCorrida.pode_entrar("metro"), "Corrida antiga: dá para entrar na fase seguinte")
 	_restaurar()
 
 
 func teste_mapa_liberado_para_testes() -> void:
 	Corrida.nova_corrida("bode")
-	verificar(not MapaDaCorrida.pode_entrar("ultimo_parque"), "Num jogo normal o Último Parque começa fechado")
+	verificar(not MapaDaCorrida.pode_entrar("marco_zero"), "Num jogo normal o Marco Zero começa fechado")
 	Salvamento.dados["mapa_liberado"] = true
 	var alcance := MapaDaCorrida.alcancaveis()
 	for id in MapaDaCorrida.NOS:

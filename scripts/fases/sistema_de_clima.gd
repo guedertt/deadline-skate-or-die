@@ -47,11 +47,14 @@ func configurar(fase: DadosDaFase, clima_forcado: String = "") -> void:
 	_montar_quadros(fase)
 	_criar_luz_do_jogador()
 	_criar_particulas(fase.particulas)
+	# Som ambiente de cada lugar (a chuva cobre tudo quando cai).
+	var ambientes := {"pizzaria": ["ambiente_pizzaria", -9.0], "metro": ["ambiente_metro", -7.0],
+		"usina": ["ambiente_usina", -8.0], "marco_zero": ["ambiente_destrocos", -7.0]}
 	if clima == "chuva":
 		_criar_chuva()
 		Audio.tocar_ambiente("chuva", -10.0)
-	elif fase.indice == 3:
-		Audio.tocar_ambiente("ambiente_horror", -8.0)
+	elif ambientes.has(String(fase.id)):
+		Audio.tocar_ambiente(ambientes[String(fase.id)][0], ambientes[String(fase.id)][1])
 	else:
 		Audio.tocar_ambiente("vento", -12.0)
 	aplicar_hora(maxf(hora_fixa, 0.0))

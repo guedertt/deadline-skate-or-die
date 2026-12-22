@@ -24,7 +24,7 @@ HABILIDADE = 4
 
 # ---------------------------------------------------------------------------
 # PODERES: (habilidade, nome, raridade, peso, ícone, fases, fases_destaque, descrição)
-# Fases: 0 Pista Velha, 1 Cidade Morta, 2 Zona Industrial, 3 Subterrâneo, 4 Último Parque.
+# Fases: 0 Pista Velha, 1 Pizzaria 24h, 2 Metrô Linha Final, 3 Usina Nuclear, 4 Marco Zero.
 # ---------------------------------------------------------------------------
 PODERES = [
     ("trilha_de_gasolina", "Trilha de Gasolina", 2, 0.9, "fire", [1, 2, 3, 4], [2],

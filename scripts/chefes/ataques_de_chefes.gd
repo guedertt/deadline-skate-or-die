@@ -3,13 +3,26 @@ class_name AtaquesDeChefes
 ## AVISO (telegrafia visível) → EXECUÇÃO → RECUPERAÇÃO, o que torna todos desviáveis.
 ## Ataques: pancada, investida, giro_cutelo, vomito_em_leque, poca_toxica, salto_esmagador,
 ## teleporte, onda_circular, invocar, chuva_de_destrocos, pancada_em_linha, emergir.
+## Ataques do lugar (qualquer chefe ganha o do lugar em que luta, ver ataque_do_lugar):
+## pizza_giratoria (pizzaria), trem_fantasma (metrô), barris_radioativos (usina) e
+## desabamento (Marco Zero).
 
 const NOMES := {
 	"pancada": "Pancada", "investida": "Investida", "giro_cutelo": "Giro do Cutelo",
 	"vomito_em_leque": "Vômito em Leque", "poca_toxica": "Poças Tóxicas", "salto_esmagador": "Salto Esmagador",
 	"teleporte": "Teleporte", "onda_circular": "Onda de Choque", "invocar": "Invocação",
 	"chuva_de_destrocos": "Chuva de Destroços", "pancada_em_linha": "Pancada em Linha", "emergir": "Emergir",
+	"pizza_giratoria": "Pizza Giratória", "trem_fantasma": "Trem Fantasma", "barris_radioativos": "Barris Radioativos",
+	"desabamento": "Desabamento",
 }
+## O ataque que o lugar empresta a qualquer chefe que lute nele (id da fase → ataque).
+const ATAQUE_DO_LUGAR := {
+	"pizzaria": "pizza_giratoria", "metro": "trem_fantasma", "usina": "barris_radioativos", "marco_zero": "desabamento",
+}
+
+
+static func ataque_do_lugar(id_fase: String) -> String:
+	return String(ATAQUE_DO_LUGAR.get(id_fase, ""))
 
 
 static func criar(id: String, chefe: Chefe) -> Ataque:
@@ -26,6 +39,10 @@ static func criar(id: String, chefe: Chefe) -> Ataque:
 		"chuva_de_destrocos": return ChuvaDeDestrocos.new(chefe)
 		"pancada_em_linha": return PancadaEmLinha.new(chefe)
 		"emergir": return Emergir.new(chefe)
+		"pizza_giratoria": return PizzaGiratoria.new(chefe)
+		"trem_fantasma": return TremFantasma.new(chefe)
+		"barris_radioativos": return BarrisRadioativos.new(chefe)
+		"desabamento": return Desabamento.new(chefe)
 	push_warning("Ataque de chefe desconhecido: %s" % id)
 	return Pancada.new(chefe)
 
@@ -47,6 +64,10 @@ static func peso_por_distancia(id: String, distancia: float) -> float:
 			return 1.4
 		"poca_toxica":
 			return 1.1
+		"pizza_giratoria", "barris_radioativos":
+			return 1.6 if distancia > 4.0 else 0.7
+		"trem_fantasma", "desabamento":
+			return 1.3
 	return 1.0
 
 
@@ -589,3 +610,150 @@ class Emergir:
 	func encerrar() -> void:
 		chefe.rig.raiz.position.y = 0.0
 		chefe.invulneravel = false
+
+
+# =============================================================================================
+# Ataques do lugar
+# --- Pizza Giratória (pizzaria): leque de pizzas rodando rente ao chão -------------------------
+class PizzaGiratoria:
+	extends Ataque
+	const PREPARO := 0.7
+	var lancou := false
+
+	func iniciar() -> void:
+		encarar_jogador()
+		EfeitosVisuais.telegrafo_retangulo(chefe.global_position, chefe.frente(), 14.0, 4.5, PREPARO, Color(1.0, 0.7, 0.1, 0.7))
+
+	func atualizar(delta: float) -> bool:
+		tempo += delta
+		if tempo < PREPARO:
+			var t := tempo / PREPARO
+			chefe.pose_ataque = {"braco_d": Vector3(-40, 0, -90.0 * t), "tronco": Vector3(0, 35.0 * t, 0)}
+			return false
+		if not lancou:
+			lancou = true
+			chefe.pose_ataque = {"braco_d": Vector3(-80, 0, 60), "tronco": Vector3(0, -30, 0)}
+			var g := gerenciador()
+			var quantas := 5 if chefe.fase2 else 3
+			for i in quantas:
+				var angulo := deg_to_rad(-30.0 + 60.0 * i / maxf(quantas - 1, 1))
+				var direcao := chefe.frente().rotated(Vector3.UP, angulo)
+				if g:
+					g.disparar_projetil(chefe.global_position + Vector3(0, 0.8, 0) + direcao * chefe.dados.raio_colisao, direcao,
+						13.0, chefe.dano_de_ataque(0.55), 24.0, Color(1.0, 0.75, 0.2), 0.0, 0.0, 1.6)
+			Audio.tocar_em("cuspe", chefe.global_position, -2.0, 0.2)
+		return tempo > PREPARO + 0.6
+
+
+# --- Trem Fantasma (metrô): uma faixa acende no chão e um vagão passa voando por ela -------------
+class TremFantasma:
+	extends Ataque
+	const PREPARO := 1.5
+	const COMPRIMENTO := 44.0
+	const LARGURA := 3.8
+	var origem := Vector3.ZERO
+	var direcao := Vector3.FORWARD
+	var vagao: MeshInstance3D
+	var passou := false
+
+	func iniciar() -> void:
+		var alvo := pos_jogador()
+		direcao = FuncoesAuxiliares.achatar(alvo - chefe.global_position).normalized().rotated(Vector3.UP, PI * 0.5)
+		if direcao.length() < 0.1:
+			direcao = Vector3.RIGHT
+		origem = alvo - direcao * COMPRIMENTO * 0.5
+		EfeitosVisuais.telegrafo_retangulo(origem, direcao, COMPRIMENTO, LARGURA, PREPARO, Color(1.0, 0.9, 0.2, 0.8))
+		Audio.tocar_em("chefe_rugido", chefe.global_position, -6.0, 0.1)
+
+	func atualizar(delta: float) -> bool:
+		tempo += delta
+		chefe.pose_ataque = {"braco_e": Vector3(-160, 0, 20), "braco_d": Vector3(-160, 0, -20)}
+		if tempo >= PREPARO and not passou:
+			passou = true
+			Audio.tocar_em("trem", origem + direcao * COMPRIMENTO * 0.5, 2.0, 0.0)
+			vagao = MeshInstance3D.new()
+			var caixa := BoxMesh.new()
+			caixa.size = Vector3(3.0, 3.4, 12.0)
+			vagao.mesh = caixa
+			var material := StandardMaterial3D.new()
+			material.albedo_color = Color(0.75, 0.78, 0.82)
+			material.emission_enabled = true
+			material.emission = Color(0.3, 0.35, 0.4)
+			vagao.material_override = material
+			chefe.get_tree().current_scene.add_child(vagao)
+			vagao.global_position = origem - direcao * 8.0 + Vector3(0, 1.7, 0)
+			vagao.look_at(vagao.global_position + direcao, Vector3.UP)
+			var t := vagao.create_tween()
+			t.tween_property(vagao, "global_position", origem + direcao * (COMPRIMENTO + 8.0) + Vector3(0, 1.7, 0), 0.7)
+			t.tween_callback(vagao.queue_free)
+			var passos := int(COMPRIMENTO / 3.0)
+			for i in passos:
+				ferir_area(origem + direcao * (i * 3.0 + 1.5), LARGURA * 0.55, 1.2)
+			Eventos.tremer_camera.emit(0.5)
+		if tempo >= PREPARO:
+			chefe.pose_ataque = {}
+		return tempo > PREPARO + 0.9
+
+
+# --- Barris Radioativos (usina): barris caem nas marcas e viram poças verdes ----------------------
+class BarrisRadioativos:
+	extends Ataque
+	const QUEDA := 1.1
+	var alvos: Array[Vector3] = []
+	var caiu := false
+
+	func iniciar() -> void:
+		var g := gerenciador()
+		var quantos := 4 if chefe.fase2 else 3
+		for i in quantos:
+			var p := pos_jogador() + (Vector3(randf_range(-4.5, 4.5), 0, randf_range(-4.5, 4.5)) if i > 0 else Vector3.ZERO)
+			if g:
+				p = g.ponto_navegavel(p)
+			alvos.append(p)
+			EfeitosVisuais.telegrafo_circulo(p, 2.3, QUEDA, Color(0.5, 1.0, 0.15, 0.85))
+			if g:
+				g.disparar_projetil(p + Vector3(0, 16, 0), Vector3.DOWN, 16.0 / QUEDA, 0.0, 20.0, Color(0.85, 0.85, 0.2), 0.0, 0.0, 1.8)
+		Audio.tocar_em("chefe_rugido", chefe.global_position, -6.0, 0.1)
+
+	func atualizar(delta: float) -> bool:
+		tempo += delta
+		chefe.pose_ataque = {"braco_e": Vector3(-150, 0, 10), "braco_d": Vector3(-150, 0, -10)}
+		if tempo >= QUEDA and not caiu:
+			caiu = true
+			chefe.pose_ataque = {}
+			for p in alvos:
+				ferir_area(p, 2.3, 0.7)
+				ZonaDePerigo.criar(arvore(), p, 2.4, chefe.dano_de_ataque(0.25), 6.0, "toxico")
+				EfeitosVisuais.onda_de_impacto(p, 3.0, Color(0.5, 1.0, 0.2), 0.35, 2.0)
+			Audio.tocar_em("explosao", alvos[0], -6.0, 0.1)
+		return tempo > QUEDA + 0.5
+
+
+# --- Desabamento (Marco Zero): entulho em chamas cai em volta e deixa fogo no chão --------------
+class Desabamento:
+	extends Ataque
+	const DURACAO := 2.2
+	var proximo := 0.0
+
+	func iniciar() -> void:
+		Audio.tocar_em("chefe_pancada", chefe.global_position, 0.0, 0.1)
+		Eventos.tremer_camera.emit(0.6)
+
+	func atualizar(delta: float) -> bool:
+		tempo += delta
+		chefe.pose_ataque = {"tronco": Vector3(30, 0, 0), "braco_e": Vector3(-30, 0, 30), "braco_d": Vector3(-30, 0, -30)}
+		if tempo < DURACAO:
+			proximo -= delta
+			if proximo <= 0.0:
+				proximo = 0.32 if chefe.fase2 else 0.45
+				var g := gerenciador()
+				var base := pos_jogador() + Vector3(randf_range(-6, 6), 0, randf_range(-6, 6))
+				if g:
+					base = g.ponto_navegavel(base)
+					EfeitosVisuais.telegrafo_circulo(base, 2.4, 1.0, Color(1.0, 0.35, 0.05, 0.85))
+					g.disparar_projetil(base + Vector3(0, 18, 0), Vector3.DOWN, 18.0, chefe.dano_de_ataque(0.7), 30.0,
+						Color(0.35, 0.3, 0.28), 0.0, 2.4, 3.0)
+					ZonaDePerigo.criar(arvore(), base, 2.0, chefe.dano_de_ataque(0.15), 4.0, "fogo")
+			return false
+		chefe.pose_ataque = {}
+		return tempo > DURACAO + 0.8

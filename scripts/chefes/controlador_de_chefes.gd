@@ -65,7 +65,8 @@ func _ready() -> void:
 	_forma.shape = capsula
 	_forma.position = Vector3(0, capsula.height * 0.5, 0)
 	add_child(_forma)
-	rig = ConstrutorDeChefes.construir(dados)
+	var fase_atual := Corrida.dados_da_fase()
+	rig = ConstrutorDeChefes.construir(dados, String(fase_atual.id) if fase_atual else "")
 	add_child(rig.raiz)
 	if jogador:
 		rumo = FuncoesAuxiliares.rumo_da_direcao(jogador.global_position - global_position)
@@ -191,6 +192,10 @@ func _iniciar_ataque(distancia: float) -> void:
 	var lista: Array = Array(dados.ataques)
 	if fase2:
 		lista.append_array(Array(dados.ataques_fase2))
+	# Todo chefe usa também o ataque do lugar onde luta (pizzas na pizzaria, trem no metrô...).
+	var do_lugar := AtaquesDeChefes.ataque_do_lugar(String(Corrida.dados_da_fase().id) if Corrida.dados_da_fase() else "")
+	if do_lugar != "":
+		lista.append(do_lugar)
 	if lista.is_empty():
 		_recarga_ataque = 2.0
 		return

@@ -3,14 +3,15 @@ extends Control
 ## Menu de pausa como uma PÁGINA DE ZINE xerocada colada por cima do jogo: título recortado,
 ## opções escritas à mão (a escolhida ganha marca-texto e seta), o "relatório da corrida"
 ## (skatista, parada, ciclo, nível, abates, latinhas, combo, tempo) e as melhorias pegas como
-## adesivos colados na folha. A confirmação de ações destrutivas é um post-it.
+## adesivos colados na folha. Tudo em cima de uma MESA 3D low-poly (MesaDePausa) com a bagunça de
+## quem faz zine; a confirmação de ações destrutivas é um post-it 3D que cai na mesa.
 ## Opções: Continuar, Lista de golpes (estilo jogo de luta), Configurações, Reiniciar
 ## corrida, Menu principal (a corrida fica salva no início da fase) e Abandonar corrida.
 
 const TAMANHO_FOLHA := Vector2(930, 610)
 const DICAS := [
 	"Repetir a mesma manobra rende cada vez menos. Varie e o combo sobe que nem foguete.",
-	"No Subterrâneo, grindar o fio elétrico dá choque em quem estiver embaixo.",
+	"No Metrô, quando a luz vermelha piscar, saia do trilho: o trem não freia.",
 	"Ctrl a pé é rolamento: por um instante nada te acerta.",
 	"Cada skatista tem uma passiva. Leia a sua na ficha e jogue a favor dela.",
 	"Algumas paradas do mapa têm saída secreta. A ficha da parada dá a pista.",
@@ -25,6 +26,7 @@ var _folha: Control
 var _controles: Control
 var _lista: ListaDeMovimentos
 var _confirmacao: PanelContainer
+var _mesa: MesaDePausa
 var _texto_confirmacao: Label
 var _acao_confirmada: Callable
 var _configuracoes: Control
@@ -42,10 +44,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = TemaDaInterface.tema()
 	visible = false
-	var escurecer := ColorRect.new()
-	escurecer.color = Color(0.02, 0.02, 0.03, 0.72)
-	escurecer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(escurecer)
+	_mesa = MesaDePausa.new()
+	add_child(_mesa)
 
 	_principal = Control.new()
 	_principal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -261,23 +261,20 @@ func _preencher_relatorio() -> void:
 
 # --- Post-it de confirmação ----------------------------------------------------------------------------------
 func _criar_post_it() -> void:
+	# O papel amarelo e o "CERTEZA?" são o post-it 3D da mesa; aqui ficam a pergunta e os botões,
+	# alinhados com ele.
 	_confirmacao = PanelContainer.new()
-	var estilo := TemaDaInterface.caixa_estilo(Color(1.0, 0.92, 0.35), Color(0, 0, 0, 0), 0, 0, 26.0)
-	estilo.shadow_color = Color(0, 0, 0, 0.5)
-	estilo.shadow_size = 1
-	estilo.shadow_offset = Vector2(8, 10)
-	_confirmacao.add_theme_stylebox_override("panel", estilo)
+	_confirmacao.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_confirmacao.set_anchors_preset(Control.PRESET_CENTER)
-	TemaDaInterface.posicionar_no_centro(_confirmacao, Vector2(-220, -130), Vector2(440, 260))
-	_confirmacao.pivot_offset = Vector2(220, 130)
-	_confirmacao.rotation = deg_to_rad(3.0)
+	TemaDaInterface.posicionar_no_centro(_confirmacao, Vector2(-200, -28), Vector2(400, 170))
+	_confirmacao.pivot_offset = Vector2(210, 110)
+	_confirmacao.rotation = deg_to_rad(-2.0)
 	_confirmacao.visible = false
 	add_child(_confirmacao)
 	var caixa := VBoxContainer.new()
-	caixa.add_theme_constant_override("separation", 18)
-	caixa.alignment = BoxContainer.ALIGNMENT_CENTER
+	caixa.add_theme_constant_override("separation", 14)
+	caixa.alignment = BoxContainer.ALIGNMENT_BEGIN
 	_confirmacao.add_child(caixa)
-	caixa.add_child(TemaDaInterface.rotulo_pixo("CERTEZA?", 32, Constantes.COR_PRETO, 0))
 	_texto_confirmacao = TemaDaInterface.rotulo_marcador("", 17, Constantes.COR_PRETO, 0)
 	_texto_confirmacao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_texto_confirmacao.custom_minimum_size = Vector2(380, 0)
@@ -296,6 +293,7 @@ func abrir() -> void:
 	_principal.visible = true
 	_controles.visible = false
 	_confirmacao.visible = false
+	_mesa.mostrar_post_it(false)
 	get_tree().paused = true
 	_preencher_relatorio()
 	_indice_dica = (_indice_dica + 1 + randi() % (DICAS.size() - 1)) % DICAS.size()
@@ -378,11 +376,15 @@ func _confirmar(texto: String, acao: Callable) -> void:
 	_acao_confirmada = acao
 	_principal.visible = false
 	_confirmacao.visible = true
+	_mesa.mostrar_post_it(true)
+	_confirmacao.modulate.a = 0.0
+	create_tween().tween_property(_confirmacao, "modulate:a", 1.0, 0.15).set_delay(0.18)
 	Audio.tocar("folha", -8.0)
 
 
 func _cancelar_confirmacao() -> void:
 	_confirmacao.visible = false
+	_mesa.mostrar_post_it(false)
 	_principal.visible = true
 
 

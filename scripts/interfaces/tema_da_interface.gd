@@ -111,10 +111,11 @@ static func tema() -> Theme:
 	_tema = Theme.new()
 	_tema.default_font = fonte_texto()
 	_tema.default_font_size = 20
-	var normal := adesivo(Color(0.22, 0.22, 0.21))
-	var foco := adesivo(Constantes.COR_ROSA, Constantes.COR_TINTA, 5, 7)
-	var pressionado := adesivo(Constantes.COR_VERDE_ACIDO, Constantes.COR_TINTA, 5, 2)
-	var desabilitado := adesivo(Color(0.23, 0.23, 0.22, 0.9), Color(0.1, 0.1, 0.12), 3, 3)
+	# Botões comuns: placa de lixa (grip) preta com quatro parafusos; no foco a borda acende rosa.
+	var normal := placa_de_grip("normal")
+	var foco := placa_de_grip("foco")
+	var pressionado := placa_de_grip("apertado")
+	var desabilitado := placa_de_grip("desligado")
 	for estado in [["normal", normal], ["hover", foco], ["focus", foco], ["pressed", pressionado], ["disabled", desabilitado],
 			["hover_pressed", pressionado]]:
 		_tema.set_stylebox(estado[0], "Button", estado[1])
@@ -252,11 +253,11 @@ static func pintar_principal(b: Button, ativo := true) -> void:
 		for cor in cores:
 			b.remove_theme_color_override(cor)
 		b.remove_theme_constant_override("outline_size")
-		b.add_theme_stylebox_override("normal", adesivo(Color(0.31, 0.31, 0.3)))
+		b.add_theme_stylebox_override("normal", adesivo_com_fita(Color(0.34, 0.34, 0.33)))
 		return
-	var verde := adesivo(Constantes.COR_VERDE_ACIDO, Constantes.COR_PRETO, 4, 6)
-	var claro := adesivo(Constantes.COR_VERDE_ACIDO.lightened(0.3), Constantes.COR_PRETO, 5, 9)
-	var apertado := adesivo(Constantes.COR_PAPEL, Constantes.COR_PRETO, 5, 2)
+	var verde := adesivo_com_fita(Constantes.COR_VERDE_ACIDO)
+	var claro := adesivo_com_fita(Constantes.COR_VERDE_ACIDO.lightened(0.35), true)
+	var apertado := adesivo_com_fita(Constantes.COR_PAPEL, false, true)
 	b.add_theme_stylebox_override("normal", verde)
 	b.add_theme_stylebox_override("hover", claro)
 	b.add_theme_stylebox_override("focus", claro)
@@ -265,6 +266,176 @@ static func pintar_principal(b: Button, ativo := true) -> void:
 	for cor in cores:
 		b.add_theme_color_override(cor, Constantes.COR_PRETO)
 	b.add_theme_constant_override("outline_size", 0)
+
+
+# --- Botões com personalidade -------------------------------------------------------------------
+## Placa de lixa de skate (grip) com contorno grosso e quatro parafusos nos cantos. Os cantos não
+## esticam (9 fatias) e a lixa do meio se repete, então serve para qualquer largura de botão.
+## Estados: "normal", "foco" (borda rosa e lixa um pouco mais clara), "apertado" (borda verde ácido)
+## e "desligado" (lixa gasta, parafusos apagados).
+static func placa_de_grip(estado := "normal") -> StyleBoxTexture:
+	var chave := "grip_" + estado
+	if not _texturas.has(chave):
+		_texturas[chave] = _desenhar_grip(estado)
+	var estilo := StyleBoxTexture.new()
+	estilo.texture = _texturas[chave]
+	estilo.texture_margin_left = 22
+	estilo.texture_margin_right = 22
+	estilo.texture_margin_top = 20
+	estilo.texture_margin_bottom = 22
+	estilo.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	estilo.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	estilo.content_margin_left = 30
+	estilo.content_margin_right = 30
+	estilo.content_margin_top = 10
+	estilo.content_margin_bottom = 14
+	return estilo
+
+
+static func _desenhar_grip(estado: String) -> ImageTexture:
+	var w := 120
+	var h := 60
+	var sombra := 5
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4711
+	var lixa := Color(0.1, 0.1, 0.11)
+	var borda := Constantes.COR_TINTA
+	var parafuso := Color(0.78, 0.8, 0.84)
+	match estado:
+		"foco":
+			lixa = Color(0.16, 0.13, 0.17)
+			borda = Constantes.COR_ROSA
+		"apertado":
+			lixa = Color(0.12, 0.15, 0.1)
+			borda = Constantes.COR_VERDE_ACIDO
+		"desligado":
+			lixa = Color(0.22, 0.22, 0.22, 0.92)
+			borda = Color(0.12, 0.12, 0.13)
+			parafuso = Color(0.42, 0.42, 0.44)
+	var pw := w - sombra
+	var ph := h - sombra
+	# Sombra dura (deslocada para baixo e para a direita).
+	for y in range(sombra, h):
+		for x in range(sombra, w):
+			if _dentro_arredondado(x - sombra, y - sombra, pw, ph, 7):
+				img.set_pixel(x, y, Color(0, 0, 0, 0.55))
+	for y in ph:
+		for x in pw:
+			if not _dentro_arredondado(x, y, pw, ph, 7):
+				continue
+			var na_borda := not _dentro_arredondado(x, y, pw, ph, 7, 3)
+			var cor := borda
+			if not na_borda:
+				var grao := rng.randf()
+				cor = lixa.lightened(0.12) if grao < 0.12 else (lixa.darkened(0.3) if grao > 0.86 else lixa)
+				if y == 3 or y == 4:
+					cor = cor.lightened(0.1)  # quina de cima pegando luz
+				elif y == ph - 5:
+					cor = cor.darkened(0.25)
+			img.set_pixel(x, y, cor)
+	for c: Vector2i in [Vector2i(11, 11), Vector2i(pw - 12, 11), Vector2i(11, ph - 12), Vector2i(pw - 12, ph - 12)]:
+		_parafuso(img, c, parafuso)
+	return ImageTexture.create_from_image(img)
+
+
+static func _dentro_arredondado(x: int, y: int, w: int, h: int, raio: int, recuo := 0) -> bool:
+	var x0 := recuo
+	var y0 := recuo
+	var x1 := w - 1 - recuo
+	var y1 := h - 1 - recuo
+	if x < x0 or y < y0 or x > x1 or y > y1:
+		return false
+	var r := maxi(raio - recuo, 1)
+	var cx := clampi(x, x0 + r, x1 - r)
+	var cy := clampi(y, y0 + r, y1 - r)
+	return Vector2(x - cx, y - cy).length() <= r + 0.3
+
+
+## Parafuso de base de truck: cabeça prateada com contorno e fenda em cruz.
+static func _parafuso(img: Image, c: Vector2i, cor: Color) -> void:
+	for dy in range(-4, 5):
+		for dx in range(-4, 5):
+			var d := Vector2(dx, dy).length()
+			if d <= 4.3:
+				var tom := cor.lightened(0.25) if dx + dy < -2 else (cor.darkened(0.3) if dx + dy > 2 else cor)
+				img.set_pixel(c.x + dx, c.y + dy, Constantes.COR_TINTA if d > 3.3 else tom)
+	for k in range(-2, 3):
+		img.set_pixel(c.x + k, c.y, Color(0.15, 0.15, 0.17))
+		img.set_pixel(c.x, c.y + k, Color(0.15, 0.15, 0.17))
+
+
+## Adesivo de ação principal: recorte com borda branca de vinil, contorno preto, sombra dura e
+## dois pedaços de fita crepe segurando nos cantos. `realce` engrossa a sombra (foco) e
+## `apertado` tira a sombra (o adesivo "afunda").
+static func adesivo_com_fita(cor: Color, realce := false, apertado := false) -> StyleBoxTexture:
+	var chave := "fita_%s_%s_%s" % [cor.to_html(), realce, apertado]
+	if not _texturas.has(chave):
+		_texturas[chave] = _desenhar_adesivo(cor, realce, apertado)
+	var estilo := StyleBoxTexture.new()
+	estilo.texture = _texturas[chave]
+	estilo.texture_margin_left = 30
+	estilo.texture_margin_right = 30
+	estilo.texture_margin_top = 22
+	estilo.texture_margin_bottom = 24
+	estilo.content_margin_left = 30
+	estilo.content_margin_right = 30
+	estilo.content_margin_top = 10
+	estilo.content_margin_bottom = 14
+	return estilo
+
+
+static func _desenhar_adesivo(cor: Color, realce: bool, apertado: bool) -> ImageTexture:
+	var w := 140
+	var h := 64
+	var sombra := 0 if apertado else (8 if realce else 6)
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var pw := w - 8
+	var ph := h - 8
+	var ox := 0 if not apertado else 3
+	var oy := 0 if not apertado else 3
+	if sombra > 0:
+		for y in ph:
+			for x in pw:
+				if _dentro_arredondado(x, y, pw, ph, 10):
+					img.set_pixel(x + sombra, y + sombra, Color(0, 0, 0, 0.6))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 99
+	for y in ph:
+		for x in pw:
+			if not _dentro_arredondado(x, y, pw, ph, 10):
+				continue
+			var pixel := Constantes.COR_TINTA
+			if _dentro_arredondado(x, y, pw, ph, 10, 6):
+				# Miolo do adesivo com um pouco de grão de impressão.
+				pixel = cor.darkened(0.06) if rng.randf() < 0.08 else cor
+				if y < 10:
+					pixel = pixel.lightened(0.08)
+			elif _dentro_arredondado(x, y, pw, ph, 10, 2):
+				pixel = Color(0.97, 0.96, 0.92)  # borda branca do recorte
+			img.set_pixel(x + ox, y + oy, pixel)
+	# Fita crepe nos cantos (de cima à esquerda e de baixo à direita), meio transparente.
+	_fita_crepe(img, Vector2(14 + ox, 8 + oy), -0.6)
+	_fita_crepe(img, Vector2(pw - 14 + ox, ph - 9 + oy), -0.6)
+	return ImageTexture.create_from_image(img)
+
+
+static func _fita_crepe(img: Image, centro: Vector2, angulo: float) -> void:
+	var eixo := Vector2(cos(angulo), sin(angulo))
+	var normal := Vector2(-eixo.y, eixo.x)
+	var tom := Color(0.93, 0.88, 0.68, 0.8)
+	for y in img.get_height():
+		for x in img.get_width():
+			var d := Vector2(x, y) - centro
+			var ao_longo := d.dot(eixo)
+			var de_lado := d.dot(normal)
+			if absf(ao_longo) <= 13.0 and absf(de_lado) <= 5.0:
+				# Pontas serrilhadas (fita rasgada com a mão).
+				if absf(ao_longo) > 11.0 and (int(de_lado) % 2 == 0):
+					continue
+				var base := img.get_pixel(x, y)
+				var mistura := tom if base.a < 0.05 else base.lerp(Color(tom, 1.0), tom.a)
+				img.set_pixel(x, y, Color(mistura, maxf(base.a, tom.a)))
 
 
 static func _pulinho(controle: Control) -> void:
@@ -484,6 +655,50 @@ static func tecla(acao: String, tamanho: float = 44.0, controle := false) -> Con
 	caixa.add_theme_stylebox_override("panel", caixa_estilo(Color(0.95, 0.93, 0.9), Constantes.COR_TINTA, 3, 6, 6))
 	caixa.add_child(r)
 	return caixa
+
+
+static var _fonte_dymo: FontVariation
+
+
+## Fita de rotuladora (Dymo): plástico colorido com letras brancas em relevo e bem espaçadas,
+## brilho na borda de cima e sombra de fita colada. Usada nos nomes dos skatistas.
+static func fita_dymo(texto: String, cor_fita: Color, tamanho := 26, rotacao := 0.0) -> PanelContainer:
+	if _fonte_dymo == null:
+		_fonte_dymo = FontVariation.new()
+		_fonte_dymo.base_font = fonte_texto()
+		_fonte_dymo.variation_embolden = 0.5
+		_fonte_dymo.spacing_glyph = 4  # a rotuladora bate uma letra de cada vez: bem espaçadas
+	var fita := PanelContainer.new()
+	var estilo := StyleBoxFlat.new()
+	estilo.bg_color = cor_fita
+	estilo.set_corner_radius_all(3)
+	estilo.content_margin_left = tamanho * 0.5
+	estilo.content_margin_right = tamanho * 0.5
+	estilo.content_margin_top = 0
+	estilo.content_margin_bottom = 0
+	estilo.border_width_top = 2
+	estilo.border_width_bottom = 2
+	estilo.border_color = cor_fita.darkened(0.35)
+	estilo.shadow_color = Color(0, 0, 0, 0.55)
+	estilo.shadow_size = 2
+	estilo.shadow_offset = Vector2(2, 3)
+	fita.add_theme_stylebox_override("panel", estilo)
+	var rotulo := Label.new()
+	rotulo.text = texto.to_upper()
+	rotulo.add_theme_font_override("font", _fonte_dymo)
+	rotulo.add_theme_font_size_override("font_size", tamanho)
+	rotulo.add_theme_constant_override("outline_size", 0)
+	rotulo.add_theme_color_override("font_color", Color(0.97, 0.97, 0.94))
+	# Relevo: sombra escura embaixo e um brilho claro em cima, como letra estampada no plástico.
+	rotulo.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.5))
+	rotulo.add_theme_constant_override("shadow_offset_x", 1)
+	rotulo.add_theme_constant_override("shadow_offset_y", 2)
+	rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rotulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fita.add_child(rotulo)
+	fita.rotation = deg_to_rad(rotacao)
+	fita.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return fita
 
 
 ## Posiciona um controle relativo às suas âncoras (ex.: PRESET_CENTER) usando offsets, o que

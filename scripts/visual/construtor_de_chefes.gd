@@ -6,9 +6,12 @@ class_name ConstrutorDeChefes
 ## Inchado (barriga tóxica), Brutamontes (segurança de punhos enormes) e Vulto (garras).
 ## A Mãe do Metrô (aranha de seis patas) continua um RigProcedural.
 ## Os dois tipos expõem raiz, aplicar(), definir_flash() e definir_tinta().
+## Além dos adereços próprios, cada chefe humanoide veste o LUGAR em que luta (id_fase):
+## chapéu e avental de pizzaiolo, quepe e colete do metrô, máscara e tanque da usina ou
+## brasas e entulho do Marco Zero.
 
 
-static func construir(dados: DadosDoChefe) -> Object:
+static func construir(dados: DadosDoChefe, id_fase := "") -> Object:
 	if dados.modelo == "mae_do_metro":
 		var rig := RigProcedural.new("ModeloChefe")
 		_aranha(rig, dados.cor_principal, dados.cor_secundaria, dados.cor_detalhe)
@@ -17,7 +20,70 @@ static func construir(dados: DadosDoChefe) -> Object:
 	var modelo := ModeloHumanoide.criar(aparencia(dados))
 	modelo.name = "ModeloChefe"
 	_aderecos(modelo, dados)
+	acessorios_do_lugar(modelo, dados, id_fase)
 	return modelo
+
+
+## Roupa do lugar por cima do chefe. Quem já tem algo na cabeça (cone, máscara de solda, boné)
+## não ganha chapéu, só o resto.
+static func acessorios_do_lugar(modelo: ModeloHumanoide, dados: DadosDoChefe, id_fase: String) -> void:
+	var c := modelo.cabeca.get_center()
+	var topo := modelo.cabeca.end.y
+	var r := modelo.cabeca.size * 0.5
+	var tem_chapeu := dados.modelo in ["rei_do_transito", "a_prensa", "pro_morto"]
+	var cabeca := MalhaLowPoly.new()
+	var tronco := MalhaLowPoly.new()
+	var brilho := MalhaLowPoly.new()
+	var brilho_cabeca := MalhaLowPoly.new()
+	var cor_brilho := Color(1.0, 0.5, 0.1)
+	match id_fase:
+		"pizzaria":
+			if not tem_chapeu:
+				cabeca.cilindro(Vector3(0, topo - 0.03, c.z), r.x * 0.95, 0.2, 8, Color(0.96, 0.95, 0.9))
+				cabeca.esfera(Vector3(0, topo + 0.24, c.z), Vector3(r.x * 1.25, r.y * 0.5, r.z * 1.25), Color(0.98, 0.97, 0.93), 8, 3)
+			# Avental xadrez vermelho e branco, manchado de molho.
+			for i in 4:
+				for k in 3:
+					var cor := Color(0.85, 0.12, 0.1) if (i + k) % 2 == 0 else Color(0.95, 0.93, 0.88)
+					tronco.caixa(Vector3(-0.12 + k * 0.12, 1.22 - i * 0.12, 0.17), Vector3(0.12, 0.12, 0.02), cor)
+			tronco.caixa(Vector3(0.06, 1.05, 0.185), Vector3(0.1, 0.08, 0.01), Color(0.6, 0.08, 0.05))
+		"metro":
+			if not tem_chapeu:
+				cabeca.cilindro(Vector3(0, topo - 0.05, c.z), r.x * 1.12, 0.12, 8, Color(0.12, 0.18, 0.4))
+				cabeca.caixa(Vector3(0, topo - 0.03, c.z + r.z * 1.1), Vector3(r.x * 1.6, 0.03, r.z * 0.9), Color(0.08, 0.08, 0.1), Vector3(-10, 0, 0))
+				cabeca.caixa(Vector3(0, topo + 0.03, c.z + r.z * 0.95), Vector3(0.08, 0.06, 0.02), Color(0.95, 0.8, 0.2))
+			# Colete refletivo laranja com faixas prateadas.
+			tronco.caixa(Vector3(0, 1.2, 0.0), Vector3(0.44, 0.42, 0.34), Color(1.0, 0.45, 0.08))
+			brilho.caixa(Vector3(0, 1.26, 0.172), Vector3(0.44, 0.04, 0.01), Color.WHITE)
+			brilho.caixa(Vector3(0, 1.12, 0.172), Vector3(0.44, 0.04, 0.01), Color.WHITE)
+			cor_brilho = Color(0.85, 0.9, 0.95)
+		"usina":
+			# Máscara de gás com filtro e tanque nas costas; manchas verdes brilhando.
+			cabeca.caixa(Vector3(0, modelo.olhos.y - 0.06, modelo.olhos.z + 0.04), Vector3(r.x * 1.5, r.y * 0.9, 0.08), Color(0.15, 0.15, 0.16))
+			cabeca.cilindro(Vector3(0, modelo.olhos.y - 0.12, modelo.olhos.z + 0.12), 0.06, 0.1, 6, Color(0.3, 0.3, 0.3), Vector3(90, 0, 0))
+			for lado: float in [-1.0, 1.0]:
+				brilho_cabeca.caixa(Vector3(lado * r.x * 0.42, modelo.olhos.y, modelo.olhos.z + 0.07), Vector3(0.08, 0.06, 0.02), Color.WHITE)
+			tronco.cilindro(Vector3(0, 1.0, -0.22), 0.12, 0.5, 8, Color(0.95, 0.8, 0.1))
+			tronco.caixa(Vector3(0, 1.25, -0.22), Vector3(0.16, 0.06, 0.16), Color(0.2, 0.2, 0.2))
+			for i in 4:
+				brilho.caixa(Vector3(randf_range(-0.18, 0.18), randf_range(0.9, 1.35), 0.17), Vector3(0.07, 0.05, 0.01), Color.WHITE)
+			cor_brilho = Color(0.5, 1.0, 0.2)
+		"marco_zero":
+			# Queimado: rachaduras em brasa e pedaços de entulho grudados.
+			for i in 7:
+				brilho.caixa(Vector3(randf_range(-0.2, 0.2), randf_range(0.85, 1.4), 0.17), Vector3(randf_range(0.04, 0.12), 0.02, 0.01),
+					Color.WHITE, Vector3(0, 0, randf_range(-40, 40)))
+			for i in 3:
+				tronco.caixa(Vector3(randf_range(-0.22, 0.22), randf_range(1.35, 1.5), randf_range(-0.1, 0.1)),
+					Vector3(0.1, 0.08, 0.09), Color(0.45, 0.42, 0.4), Vector3(randf_range(-30, 30), randf_range(0, 90), 0))
+		_:
+			return
+	if not cabeca.esta_vazia():
+		modelo.adicionar_malha_no_osso("Head", cabeca.construir())
+	if not tronco.esta_vazia():
+		modelo.adicionar_malha_no_osso("spine_03", tronco.construir())
+	_brilho(modelo, "spine_03", brilho, cor_brilho)
+	_brilho(modelo, "Head", brilho_cabeca, cor_brilho)
 
 
 ## Clipe de locomoção de cada chefe humanoide.

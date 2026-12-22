@@ -46,11 +46,13 @@ mouse (ou os gatilhos) para aproximar.
 
 ## Menus e mapa da cidade
 
-- **Loja (menu principal)**: não há botões, só a loja. **A / D** (ou **← →**, ou o analógico) levam a
-  câmera de um objeto ao outro: parede de shapes (Garagem), o seu skatista (Continuar, com corrida
-  salva), porta (Jogar), neon (Sair), cortiça (Conquistas), TV (Configurações), balcão (Oficina) e
-  caderno (Recordes). **Enter / Espaço / A** entra; **ESC** vai até o neon de Sair. Com o mouse, clique
-  direto no objeto.
+- **Abertura**: qualquer tecla (ou clique) pula o bode girando.
+- **Loja (menu principal)**: a faixa de baixo lembra os comandos. **A / D** (ou **← →**, ou o analógico)
+  acendem um objeto de cada vez: parede de shapes (Garagem), o seu skatista (Continuar, com corrida
+  salva), porta (Jogar), cortiça (Conquistas), TV (Configurações), balcão (Oficina) e caderno
+  (Recordes). **Enter / Espaço / A** entra; **ESC** abre o menu de zine (Configurações, Controles,
+  Cutscenes, Sair do jogo; ESC de novo fecha). Com o mouse, clique direto no objeto.
+- **Cutscenes**: **Enter / Espaço / clique** passam para a próxima fala; **ESC** pula a cutscene.
 - **Seleção de skatista**: **← →** (ou o mouse nas etiquetas) troca o skatista em foco; arraste o
   mouse para girar; **DROPAR!** começa a corrida.
 - **Mapa da cidade**: **W A S D**, setas ou analógico andam até a parada vizinha naquela direção;
@@ -107,7 +109,7 @@ valem para todos os personagens).
 | 4 · Especialista | Inward Heelflip | ↑ ↓ → F | aérea | **Combo de Vinte** (faça um combo de 20 manobras) |
 | 4 · Especialista | Laser Flip | ↓ ↓ → F | aérea | **Caçador de Minichefes** (derrote 3 minichefes) |
 | 4 · Especialista | Smith Grind | ↓ ← R | grind | **Rei do Corrimão** (faça 50 grinds) |
-| 5 · Lendária | 900 do Apocalipse | ← → ← → G | aérea | **Lenda do Apocalipse** (vença o último parque) |
+| 5 · Lendária | 900 do Apocalipse | ← → ← → G | aérea | **Lenda do Apocalipse** (vença o Marco Zero) |
 | 5 · Lendária | Bode Flip | ↑ ↓ ← → F | aérea | **Sobrevivente** (conclua 5 fases) |
 | 5 · Lendária | Darkslide | ↑ ↓ ↑ R | grind | **Especialista** (dispare 5 combos especiais) |
 | 5 · Lendária | Ghetto Bird | ↑ ↑ ↓ ↓ F | aérea | **Combo de Vinte** (faça um combo de 20 manobras) |

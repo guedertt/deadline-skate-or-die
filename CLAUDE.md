@@ -2,7 +2,7 @@
 
 Guia para quem (humano ou Claude) for continuar o **DEADLINE: SKATE OR DIE** (o dono chama de
 "BODE"): roguelite 3D de sobrevivência zumbi em que as manobras de skate são a arma, feito em
-**Godot 4.8 + GDScript**. Versão atual: **4.0.1**. Leia também o `README.md` e a pasta `documentacao/`.
+**Godot 4.8 + GDScript**. Versão atual: **5.0.0**. Leia também o `README.md` e a pasta `documentacao/`.
 
 ## Regras do dono do projeto (obrigatórias)
 
@@ -65,7 +65,8 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 - Roteiros de QA disponíveis em `ferramentas/qa/capturar.gd` (bloco `match roteiro`): `menu`, `loja`,
   `mapa`, `bonus` (com `BONUS=...`), `pausa_zine`, `poderes`, `pecas_poderes`, `mundo`, `intro_chefe`,
   `intro_mini`, `hud`, `hud_v4`, `morte`, `luta`, `grind`, `queda`, `garagem`, `oficina`, `tutorial`,
-  `policia`, `distribuicao`, `visual_melhorias`, `ceu` (com `FASE=n`), `loja_sem_texto`, `loja_continuar` e outros. Para um caso novo,
+  `policia`, `distribuicao`, `visual_melhorias`, `ceu` (com `FASE=n`), `panorama` (com `FASE=n`), `loja_sem_texto`,
+  `loja_continuar`, `cutscene` (com `CUTSCENE=id` e `FOTOS="1.5,4,9"` em segundos), `rostos` e outros. Para um caso novo,
   acrescente um roteiro com os passos que já existem (`cena`, `fase`, `esperar`, `foto`, `pressionar`,
   `apertar`, `metodo_menu`, `no`, `zumbis`, `melhorias_visuais`...).
 
@@ -107,17 +108,25 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 - `grab_focus` adiado num controle que pode sair da árvore: use o `_focar(controle)` dos menus.
 - Escala da interface: base 1280×720 com `stretch canvas_items` (tamanhos de UI pensados nessa base).
 
-## Estado atual (v4.0.1, dezembro de 2026)
+## Estado atual (v5.0.0, dezembro de 2026)
 
-Feito e testado (57 testes, 1.817 verificações, 0 falhas):
+Feito e testado (58 testes, 1.871 verificações, 0 falhas):
+- **v5**: história da latinha de **Glub Cola** com 6 cutscenes (`scripts/cutscenes/`: intro, pizzaria, metro,
+  usina, marco_zero, final + créditos), bonecos 3D no cenário real + quadros de zine; primeiro JOGAR =
+  intro → pergunta do tutorial → Fase 1 com o Bode (seleção e mapa só depois da 1ª morte/vitória).
+- **v5**: fases 2–5 trocadas por lugares (`ConstrutorDeLugar`): Pizzaria 24h, Metrô Linha Final, Usina
+  Nuclear, Marco Zero (ids `pizzaria`, `metro`, `usina`, `marco_zero`; saves antigos migram). Chefes
+  reaproveitados com adereço e ataque do lugar; zumbis com figurino do lugar; bônus com visual do lugar.
+- **v5**: loja em visão geral com faixa de instruções e Esc = menu de zine (`MenuDaLoja`); abertura com
+  bode 3D; nomes em fita Dymo; botões placa de lixa / adesivo com fita; pausa numa mesa 3D (`MesaDePausa`)
+  com post-it 3D; lista de golpes com fitas VHS (`PrateleiraDeFitas`); rostos refeitos; mapa com marcos
+  novos e skatista em cima do skate.
 - Bonecos geométricos (humanos organizados; zumbis assimétricos), lo-fi desligado por padrão, correções de HUD.
 - Rolamento a pé (Ctrl), famílias de manobra, Manobra da Vez, grind com zona verde e corrimãos enferrujados/tortos.
 - Pontos do mundo diferentes por fase; poderes (11 de rua, 5 exclusivos, 5 fusões); drops de cura e fita misteriosa.
 - Skatistas com passiva, movimento e poder exclusivos e shapes próprios por conquista.
 - Apresentação de chefe (cutscene curta) e arena que fecha no chefe final.
 - Mapa da cidade (maquete 3D, caminhos de spray, saídas secretas) e 4 pistas bônus.
-- Menu = loja de skate 3D **sem nenhum texto na tela** (4.0.1): A/D passam pelos objetos, Enter entra,
-  Esc vai ao neon de Sair, o mouse clica direto; só o nome do objeto em foco flutua sobre ele.
 - Seleção na calçada sob o poste; pausa = página de zine; ícones "trash".
 - Modo de teste: `"mapa_liberado": true` no salvamento abre o mapa todo (`MapaDaCorrida.liberado()`).
 
@@ -127,7 +136,8 @@ Pendências conhecidas:
   aprovação dele e com o jogo fechado.
 - Oferecido e ainda sem resposta: liberar também as manobras/golpes (conquistas) e latinhas para teste.
 - O save do dono está com o mapa liberado, todas as peças e todos os skatistas (pedido dele, para testar).
-- Sem playtest humano extenso da v4: espere pedidos de balanceamento e ajustes de sensação.
+- Sem playtest humano extenso da v4/v5: espere pedidos de balanceamento e ajustes de sensação
+  (principalmente nos lugares novos: tamanho, rotas de grind, dificuldade do trem e da cratera).
 
 ## Decisões do dono ao longo das versões (resumo)
 
@@ -149,3 +159,11 @@ Pendências conhecidas:
   bifurcações, saídas secretas e pistas bônus; seleção sob o poste com silhuetas de xerox; rolamento
   no Ctrl; cutscene curta de minichefe/chefe; arena que fecha no chefe final; zumbis soltam cura e
   um item de escolha de melhoria.
+- **v5**: loja em visão geral mostrando o skatista, A/D com faixa de instruções, sem Sair na volta, Esc =
+  menu (configurações, controles, cutscenes, sair); fase 1 = rua/skatepark, as outras **exóticas** e de
+  tamanho próprio (pizzaria, metrô, usina, marco zero); **cutscenes** de bonecos 3D + quadros de zine, só
+  na primeira vez (rever pelo Esc), contando aos poucos o caminho até a cidade destruída; história
+  escrita pelo Claude com o refri verde Glub Cola; abertura = bode 3D low-poly; nomes em fita Dymo;
+  botões adesivo com fita e placa de lixa com parafusos; pausa e confirmação numa mesa 3D PS1 (post-it
+  3D); lista de golpes = fitas VHS; chefes reaproveitados com visual e ataque do lugar; zumbis temáticos;
+  cutscene final e créditos; pistas bônus com o visual do lugar mais perto.

@@ -141,6 +141,22 @@ func teste_migracao_parafusos_para_latinhas() -> void:
 	verificar_igual(int(novo["latinhas"]), 5, "Salvamento novo continua igual")
 
 
+func teste_migracao_das_fases_v5() -> void:
+	# Salvamento da v4: as fases 2–5 tinham outros ids.
+	var antigo := {
+		"estrelas": {"pista_velha": 3, "cidade_morta": 2, "ultimo_parque": 1},
+		"corrida_salva": {"no_do_mapa": "zona_industrial", "nos_concluidos": ["pista_velha", "cidade_morta"],
+			"saidas_secretas": ["subterraneo"], "caminhos_vistos": ["pista_velha>cidade_morta", "cidade_morta>show_de_manobras"]},
+	}
+	Salvamento.migrar(antigo)
+	verificar_igual(antigo["estrelas"], {"pista_velha": 3, "pizzaria": 2, "marco_zero": 1}, "Estrelas seguem a fase renomeada")
+	var corrida: Dictionary = antigo["corrida_salva"]
+	verificar_igual(corrida["no_do_mapa"], "metro", "Nó salvo renomeado")
+	verificar_igual(corrida["nos_concluidos"], ["pista_velha", "pizzaria"], "Concluídos renomeados")
+	verificar_igual(corrida["saidas_secretas"], ["usina"], "Saídas secretas renomeadas")
+	verificar_igual(corrida["caminhos_vistos"], ["pista_velha>pizzaria", "pizzaria>show_de_manobras"], "Caminhos renomeados")
+
+
 func teste_estatisticas_da_tela_de_morte() -> void:
 	var resumo := {"tempo_total": 754.4, "abates": 1377, "latinhas": 245, "nivel": 19, "pontuacao": 63500,
 		"maior_multiplicador": 2.35}

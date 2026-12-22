@@ -213,16 +213,20 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
 | Fase | Minichefe (de noite, a 55% do relógio) | Chefe final (de madrugada) | Vida |
 |---|---|---|---|
 | A Pista Velha | O Açougueiro | **O Zelador** | 3.200 |
-| Cidade Morta | O Inchado | **Rei do Trânsito** | 5.200 |
-| Zona Industrial | Brutamontes | **A Prensa** | 7.800 |
-| O Subterrâneo | O Vulto | **Mãe do Metrô** | 10.500 |
-| O Último Parque | Brutamontes | **O Pro Morto** | 15.000 |
+| Pizzaria 24h | O Inchado | **Rei do Trânsito** | 5.200 |
+| Metrô Linha Final | Brutamontes | **Mãe do Metrô** | 10.500 |
+| Usina Nuclear | O Vulto | **A Prensa** | 7.800 |
+| Marco Zero | Brutamontes | **O Pro Morto** | 15.000 |
 
 - Modelos humanoides com adereços próprios (`scripts/visual/construtor_de_chefes.gd`); a Mãe do Metrô
   é uma criatura montada por peças (`RigProcedural`).
 - **12 ataques** reutilizáveis em `ataques_de_chefes.gd` (investida, pancada, pancada em linha, salto
   esmagador, giro de cutelo, vômito em leque, chuva de destroços, poça tóxica, onda circular, invocar,
   teleporte, emergir). Todos têm **telegrafia** no chão (área vermelha que enche antes do golpe).
+- **Visual e ataque do lugar** (v5): o chefe ganha adereços do lugar onde aparece
+  (`ConstrutorDeChefes.acessorios_do_lugar`: chapéu de chef na pizzaria, quepe no metrô, máscara de gás
+  na usina, capacete de bombeiro no Marco Zero) e um ataque a mais do lugar (`ATAQUE_DO_LUGAR`):
+  **pizza giratória**, **trem fantasma**, **barris radioativos** e **desabamento**.
 - **Segunda fase** com 50% de vida: ataques extras, mais dano e velocidade, aviso na tela.
 - Barra de vida própria no topo do HUD, cartão de apresentação com nome e título, música de chefe.
 - **Recompensas**: muitos pontos (5.000 chefe / 1.500 minichefe), XP, latinhas; minichefes deixam um **baú**
@@ -239,10 +243,14 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
 | # | Fase | Relógio (fim de tarde → madrugada) | Metas ★ / ★★ / ★★★ (pontos na fase) |
 |---|---|---|---|
 | 1 | A Pista Velha | 6:00 | 15.000 / 40.000 / 80.000 |
-| 2 | Cidade Morta | 7:00 | 20.000 / 54.000 / 108.000 |
-| 3 | Zona Industrial | 8:00 | 27.500 / 73.000 / 146.000 |
-| 4 | O Subterrâneo | 9:00 | 37.000 / 98.500 / 197.000 |
-| 5 | O Último Parque | 10:00 | 50.000 / 133.000 / 265.500 |
+| 2 | Pizzaria 24h | 7:00 | 20.000 / 54.000 / 108.000 |
+| 3 | Metrô Linha Final | 8:00 | 27.500 / 73.000 / 146.000 |
+| 4 | Usina Nuclear | 9:00 | 37.000 / 98.500 / 197.000 |
+| 5 | Marco Zero | 10:00 | 50.000 / 133.000 / 265.500 |
+
+A história (v5) segue uma latinha de **Glub Cola**, um refrigerante verde: a Pista Velha (rua e
+skatepark) é o bairro do Bode; as outras quatro são lugares de verdade, cada um com o seu construtor
+(`ConstrutorDeLugar`, abaixo), e vão mostrando o caminho até a cidade destruída do fim.
 
 ### Relógio da fase e Sufoco — `gerenciador_de_fases.gd`, `sistema_de_estrelas.gd`
 - **Toda fase começa no fim de tarde** e escurece com o relógio (`tempo / duracao`): a 55% já é
@@ -254,7 +262,25 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
   leva o prêmio do que aguentou e vai para a próxima fase com a vida cheia.
 - **Estrelas** pelas metas de pontos feitos na fase (o HUD mostra quanto falta para a próxima).
 
-### Bairro — `construtor_de_bairro.gd`
+### Lugares (fases 2 a 5) — `construtor_de_lugar.gd` + `scripts/fases/cenarios/`
+`ConstrutorDeLugar` (filho de `ConstrutorDeBairro`) monta um mapa livre, do tamanho que o tema pede,
+sem a grade de quarteirões: `iniciar_lugar(meio, inicio, rumo)`, `cercar`, `fundo_do_lugar`, `piso_xadrez`,
+`parede` (com vãos), `balcao` (bordas grindáveis), `rampa_entre`, `guarda_corpo`, `neon`, `moto`,
+`engradados`, `caminhao_glub`, e as `vaga`/`vaga_de_trecho` onde os pontos do mundo podem cair;
+`fechar_lugar()` distribui interativos e pontos do mundo nessas vagas.
+
+| Fase | Tamanho | O que tem |
+|---|---|---|
+| **Pizzaria 24h** (`pizzaria.gd`) | 150 × 130 m | estacionamento com motos de entrega (PULO DO DELIVERY), salão de piso xadrez sem teto com balcão de inox, **cozinha com 3 fornos** que lançam o skatista (`Lancador.Tipo.FORNO`, "FUUUM!"), estoque com telhado andável e a pizza gigante, beco de carga, terraço com half-pipe e o drive-thru |
+| **Metrô Linha Final** (`metro.gd`) | 180 × 110 m | estação a céu aberto em dois andares: vala com plataformas, trem parado (teto grindável), **trem que não para** (`TremDaLinha`: luz vermelha e buzina 3,2 s antes; atropela zumbis e empurra o skatista), terceiro trilho eletrificado, 4 escadas rolantes com gap, passarelas e as praças de cima (catracas, banca, ônibus, o caminhão da Glub caído na vala) |
+| **Usina Nuclear** (`usina.gd`) | 160 × 160 m | vertical: casa de bombas, passarelas, 3 tanques (PULO RADIOATIVO), esteiras, sala de controle no alto, cano inclinado comprido para grind, **torre de resfriamento** que é um bowl, cúpula do reator, chaminés listradas e piscinas verdes |
+| **Marco Zero** (`marco_zero.gd`) | 200 × 200 m | a cidade destruída: a **cratera** no meio é um bowl redondo de 6 m (arena do Pro Morto), prédio tombado que vira rampa de 14 m, viaduto quebrado com vão, torre deitada (50 m de grind), acampamento dos sobreviventes, outdoor caído da Glub, fogo e carros amassados; ao longe, a torre da usina partida |
+
+Cada lugar tem o seu **som ambiente** (`ambiente_pizzaria/metro/usina/destrocos`), zumbis com o
+figurino do lugar misturados aos comuns (`AparenciaDeZumbis.FIGURINOS_DO_LUGAR`: cozinheiros, entregadores,
+seguranças do metrô, macacões com máscara de gás, bombeiros) e céu/luz próprios (`dados/fases/*.tres`).
+
+### Bairro (Pista Velha e pistas bônus) — `construtor_de_bairro.gd`
 - **200 × 200 m** em **3 × 3 quarteirões** de 56 m ligados por ruas, cercados por uma **avenida de
   perímetro** (área proibida, isolada com fita) e por prédios de fundo.
 - Cada fase (`scripts/fases/cenarios/*.gd`) escolhe a **paleta** e a **zona** de cada quarteirão, e o
@@ -274,7 +300,7 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
   quantos de cada aparecem, então cada bairro tem brinquedos diferentes:
   **lançadores** (colchão, bueiro, carro capotado) que jogam o skatista para o alto; **destrutíveis**
   (hidrante, barril, vitrine, poste que tomba); **gaps** com nome e bônus de pontos; **linhas de fio**
-  altas para grind (no Subterrâneo, **elétricas**: dão choque em quem está embaixo); **máquina de refri**
+  altas para grind (no Metrô e na Usina, **elétricas**: dão choque em quem está embaixo); **máquina de refri**
   (paga latinhas e cura — ou chute e torça); **cofre** (desafio de combo em X segundos: escolha de
   melhoria e latinhas); **esconderijo** trancado (pague ou estoure o cadeado com um FLIP colado no
   portão); **sobrevivente** encurralado em cima de um carro (derrube os zumbis antes do tempo); e o
@@ -298,32 +324,65 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
 
 ### Mapa da corrida — `scripts/mapa/mapa_da_corrida.gd` (dados) + `mapa_mundi.gd` (cena)
 Depois de JOGAR (e de cada fase), a corrida passa por um **mapa da cidade**: uma maquete 3D low-poly
-em cima de uma mesa (prédios com janelas acesas, marcos de cada fase, câmera com desfoque de
-miniatura). O skatista anda de skate pelos caminhos pintados com spray:
+em cima de uma mesa (prédios com janelas acesas, câmera com desfoque de miniatura) com um marco para
+cada lugar — a skate shop da Pista Velha, a pizzaria com a pizza gigante no telhado, a vala do metrô
+com o trem saindo do túnel, a usina com a torre soltando vapor e a cratera pegando fogo — além de
+carrinhos nas ruas, postes acesos, zumbizinhos de miniatura (mais perto do fim) e a lata gigante de
+Glub Cola em cima da mesa. O skatista vai **em cima do skate**, em postura de skate (bombeando e
+inclinando nas curvas), com as rodas no chão da maquete; ao chegar dá um ollie para cima do disco.
+A ficha da parada cresce para cima e nunca sai da tela. Os caminhos são pintados com spray:
 
 - **Paradas** são as 5 fases e as 4 pistas bônus. Caminho rosa = normal, verde = **saída secreta**,
   ciano = volta de uma pista bônus; cinza = ainda fechado. Caminhos novos aparecem pintados traço a traço.
-- **Saídas secretas** (`SEGREDOS`): A Pista Velha abre a sua se você **aguentar até o amanhecer**; a Cidade
-  Morta, com **3 estrelas**; o Subterrâneo, com um **combo de 20**. A ficha da parada dá a pista.
-- A **Zona Industrial** sempre oferece a **Revanche do Rei** como desvio.
+- **Saídas secretas** (`SEGREDOS`): A Pista Velha abre a sua se você **aguentar até o amanhecer**; a
+  Pizzaria, com **3 estrelas**; o Metrô, com um **combo de 20**. A ficha da parada dá a pista.
+- A **Usina** sempre oferece a **Revanche do Rei** como desvio antes do Marco Zero.
+- Salvamentos antigos são migrados (`Salvamento.migrar`, `FASES_RENOMEADAS`): estrelas e corrida salva
+  das fases de antes da v5 passam para os ids novos.
 - Controles: direções andam até a parada vizinha naquele sentido; pular/confirmar entra; Esc volta ao menu.
 - O progresso fica em `Corrida` (`no_do_mapa`, `nos_concluidos`, `saidas_secretas`, `caminhos_vistos`) e é salvo com a corrida.
 - **Modo de teste**: com `"mapa_liberado": true` no `salvamento.json`, todos os caminhos ficam abertos em
   toda corrida e as pistas bônus podem ser jogadas de novo (`MapaDaCorrida.liberado()`). Apagar a chave volta ao normal.
 
 ### Pistas bônus — `scripts/fases/modo_bonus.gd`, `cenarios/pista_bonus.gd`
-Pistas curtas, sem horda, com relógio e uma meta (que cresce com o ciclo). Ao cumprir: latinhas e uma
+Pistas curtas, sem horda, com relógio e uma meta (que cresce com o ciclo). Cada uma tem o **visual do
+lugar mais perto** no mapa (Pista Velha; Pizzaria com motos, engradados e neon; Metrô com azulejo, vagão,
+terceiro trilho e a placa LINHA FINAL; Usina com barris verdes e o neon GLUB QUÍMICA). Ao cumprir: latinhas e uma
 escolha de melhoria; a pista fica concluída. Ao falhar (tempo ou morte), dá para tentar de novo pelo mapa.
 
 | Pista | Tipo | Regra |
 |---|---|---|
 | Corrimão Sem Fim (depois da Pista Velha) | grind | latinhas em fila sobre os corrimões e fios; só contam **grindando**; cair custa 3 s |
-| Show de Manobras (depois da Cidade Morta) | manobras | palco e skatepark com plateia de zumbis; meta de pontos |
-| Revanche do Rei (depois da Zona Industrial) | revanche | o Rei do Trânsito de novo, numa arena pintada; vencer é a meta |
-| Trilho Energizado (depois do Subterrâneo) | grind | como o Corrimão Sem Fim, com fios elétricos |
+| Show de Manobras (saída secreta da Pizzaria) | manobras | palco e skatepark com plateia de zumbis; meta de pontos |
+| Trilho Energizado (saída secreta do Metrô) | grind | como o Corrimão Sem Fim, com fios elétricos |
+| Revanche do Rei (desvio depois da Usina) | revanche | o Rei do Trânsito de novo, numa arena pintada; vencer é a meta |
+
+### Primeira vez e cutscenes — `scripts/cutscenes/`, `Cenas.iniciar_primeira_corrida`
+- No **primeiro JOGAR** não há seleção de skatista nem mapa: toca a cutscene de abertura, a cutscene
+  pergunta **"QUER APRENDER O BÁSICO?"** (sim liga o tutorial, não marca como visto) e a Fase 1 começa
+  com o Bode. Depois da primeira morte ou da primeira fase vencida (`Salvamento.marcar_primeira_corrida_feita`),
+  o JOGAR volta a abrir a seleção e o mapa.
+- **Cutscenes** (`cena_de_cutscene.gd`, cena `cenas/cutscenes/cutscene.tscn`; lista em
+  `CatalogoDeCutscenes`): cada uma acontece no cenário de verdade da fase, com o céu do lugar, os bonecos
+  dos skatistas (com rosto expressivo) e dos zumbis, e mistura planos de câmera, **falas em legenda de
+  zine** (nome em fita Dymo + papel xerocado), caixas de narração amarelas e **quadros de página inteira**
+  com letras recortadas. É uma linha do tempo de eventos: Enter/Espaço/clique pulam para a próxima fala,
+  Esc pula tudo.
+
+| Cutscene | Quando toca | Resumo |
+|---|---|---|
+| A LATINHA (intro) | primeiro JOGAR | fim de tarde na Pista Velha: o Bode se despede da turma, pega a mochila e o shape, acha uma Glub Cola fechada no chão, agacha para pegar... e dá de cara com o primeiro zumbi |
+| ENTREGA ATRASADA | 1ª vez na Pizzaria | o Corre está numa entrega; o estoque inteiro de Glub Cola chegou hoje e os zumbis vêm atrás do refri |
+| ÚLTIMA COMPOSIÇÃO | 1ª vez no Metrô | a Rata seguiu o caminhão da Glub até a vala do metrô; o trem que não para passa |
+| INGREDIENTE SECRETO | 1ª vez na Usina | o Tijolo mostra a Glub Química: o "sabor exclusivo" é lixo radioativo |
+| O DIA SEGUINTE | 1ª vez no Marco Zero | a usina explode; o Bode e a Marrom chegam à cratera, o Pro Morto espera lá no fundo; o Bode larga a latinha |
+| AMANHECEU (final) | depois do chefe do Marco Zero, a 1ª vez | a turma sentada na beira da cratera ao nascer do sol, o Bode joga a lata fora; depois os créditos |
+
+- Cada uma toca **só na primeira vez** (`Salvamento.cutscenes_vistas`); dá para rever todas pelo menu do
+  Esc da loja (**CUTSCENES**, `tela_de_cutscenes.gd`).
 
 ### Tutorial — `tutorial.gd`, `scripts/interfaces/cartao_do_tutorial.gd`
-Na primeira partida (ou se reativado nas configurações), **8 passos** com cartão no HUD, ícones das
+Na primeira partida, se o jogador pediu na pergunta da abertura (ou se reativado nas configurações), **8 passos** com cartão no HUD, ícones das
 teclas e contador ("TUTORIAL 3/8"): remar, ollie, grind, descer do skate, soco (num zumbi de treino), subir de
 novo, conquistas/lista de movimentos e o relógio até o amanhecer (minichefe, chefe, sufoco e viatura). Começa 3,2 s depois da apresentação da
 fase, **segura as hordas** até terminar e pode ser **pulado** a qualquer momento (Backspace / Back).
@@ -416,7 +475,7 @@ Cada peça é um componente independente que só lê sinais e dados reais (nada 
 | | `ContadorPunk` ×2 | Abates (caveira, números vermelhos) e latinhas (latinha 3D girando, verde ácido), com "+N ABATES / +N LATINHAS" somados na janela de 0,45 s. |
 | Topo central | (hud.gd) | Pontos, Multiplicador de Rua, meta da próxima estrela, recorde e barras de chefe. |
 | Centro | `PainelDeManobras` | Nome da manobra com entrada animada, classe/dano/pontos, combo (×N, pontos × multiplicador reais), janela do combo, histórico das últimas manobras e o carimbo final "COMBO ×N +ganho" (`Eventos.combo_pontuado`) ou "PERDIDO". |
-| Baixo esquerdo | `RetratoDeVida` | Retrato 3D do skatista escolhido (SubViewport) com **rosto expressivo** (`RostoExpressivo`: normal, feliz, dor, raiva, medo, concentrado, morto com olhos em X), barra de vida vermelha inclinada, modo (no skate / a pé) e escudo. |
+| Baixo esquerdo | `RetratoDeVida` | Retrato 3D do skatista escolhido (SubViewport, quase de frente) com **rosto expressivo** (`RostoExpressivo`: normal, feliz, dor, raiva, medo, concentrado, morto com olhos em X; olhos em pixel art 34×14 com íris, brilho e sobrancelha grossa), barra de vida vermelha inclinada, modo (no skate / a pé) e escudo. |
 | Baixo direito | `RodapeDeAcoes` | "[TAB] LISTA DE GOLPES", "[ESC] ABRIR MENU", "[Q] SAIR DO SKATE" com as **teclas configuradas**; clicar aciona a ação de verdade. |
 
 Também: contador de HITS na luta a pé, sequência digitada, equilíbrio, mensagens, cartão do tutorial,
@@ -437,17 +496,26 @@ aviso de área proibida, aviso de conquista e lista de golpes (TAB).
    liberados só depois que a tela entra. Os números são fechados (`Corrida.encerrar`) no instante da morte.
 
 ### Outras telas
+- **Botões** (v5): os comuns são uma **placa de lixa de skate com quatro parafusos**
+  (`TemaDaInterface.placa_de_grip`: no foco a borda acende rosa, apertado fica verde); os de ação principal
+  são um **adesivo verde com borda de vinil e fita crepe nos cantos** (`adesivo_com_fita`). As duas
+  texturas são desenhadas por código (9 fatias, servem para qualquer tamanho).
 - **Lista de golpes** (`lista_de_movimentos.gd`, TAB / pausa / configurações): no estilo dos jogos de
-  luta, com os comandos em ícones de tecla, separada em skate e a pé, mostrando o que está liberado e
-  como liberar o resto.
+  luta, com os comandos em ícones de tecla, mostrando o que está liberado e como liberar o resto. As
+  categorias são **fitas VHS empilhadas numa prateleira 3D** (`PrateleiraDeFitas`): a fita escolhida
+  desliza para fora e a etiqueta acende; por cima há botões invisíveis, então teclado, controle e mouse
+  funcionam como antes.
+- **Abertura** (`inicializacao.gd`): só um **bode 3D low-poly** (`ModeloDoBode`) girando, e vai direto
+  para a loja.
 - **Menu principal** (`menu_principal.gd` + `cenario_do_menu.gd`): o menu é uma **loja de skate de
-  bairro, à noite**, vista por dentro, **sem nenhum texto na tela** (nem título, nem botões, nem faixa
-  de latinhas). Cada opção é um objeto: a **parede de shapes** (Garagem), **o seu skatista** parado com o
-  skate (Continuar, só com corrida salva), a **porta de vidro** (Jogar, com a rua, o poste e zumbis
-  passando lá fora), o neon "VOLTE SEMPRE" em cima da porta (Sair), a **cortiça** com fotos e recortes
-  (Conquistas), a **TV de tubo** (Configurações), o **balcão** com a caixa registradora (Oficina) e o
-  **caderno de recordes** (Estatísticas). **A/D** (ou setas/analógico) levam a câmera de um objeto ao
-  vizinho nessa ordem, dando a volta; **Enter** entra; **Esc** leva ao neon de Sair. O objeto em foco
+  bairro, à noite**, vista por dentro numa **visão geral** que mostra o skatista; A/D acendem os objetos
+  com uma leve virada de câmera e uma faixa embaixo explica os comandos. Cada opção é um objeto: a
+  **parede de shapes** com a placa GARAGEM, **o seu skatista** parado com o skate (Continuar, só com
+  corrida salva), a **porta de vidro** (Jogar, com a rua, o poste e zumbis passando lá fora), a **cortiça**
+  com a placa CONQUISTAS, a **TV de tubo** (Configurações), o **balcão** com a caixa registradora
+  (Oficina) e o **caderno de recordes** (Estatísticas). **A/D** (ou setas/analógico) passam de um objeto
+  ao vizinho nessa ordem, dando a volta; **Enter** entra; **Esc** abre o **menu de zine**
+  (`menu_da_loja.gd`: Configurações, Controles, Cutscenes e Sair do jogo). O objeto em foco
   acende e o nome dele flutua por perto (`Label3D` de tamanho fixo na tela, em `POSICAO_DO_ROTULO`, longe
   das placas do próprio objeto); no Continuar o nome traz a parada do mapa e o ciclo. O mouse acende o
   objeto sob o cursor (só com movimento real do mouse: o objeto que passa sob o cursor parado quando a
@@ -458,12 +526,14 @@ aviso de área proibida, aviso de conquista e lista de golpes (TAB).
   **silhuetas de xerox** (`silhueta_xerox.gdshader`) com carimbo. A **ficha de zine** mostra estilo,
   descrição, **passiva**, **movimento exclusivo** (com a sequência em ícones), **poder exclusivo**, barras
   de atributo e, para os bloqueados, a conquista que libera (com progresso) ou a compra com latinhas.
-- **Pausa** (`menu_de_pausa.gd`): uma **página de zine xerocada** (`papel_xerox.gdshader`) colada por cima
-  do jogo, com fitas nos cantos, título de letras recortadas, opções escritas à mão (a escolhida ganha
+- **Pausa** (`menu_de_pausa.gd`): uma **página de zine xerocada** (`papel_xerox.gdshader`) em cima de uma
+  **mesa 3D low-poly** (`MesaDePausa`, renderizada em 1/3 da resolução e ampliada sem filtro, cara de PS1:
+  lata de spray, Glub Cola, fita VHS, caneca, lápis, rolamentos, fita crepe e luminária), com fitas nos cantos, título de letras recortadas, opções escritas à mão (a escolhida ganha
   marca-texto e seta), o **relatório da corrida** (skatista, parada, ciclo, nível, abates, latinhas,
   combo, tempo), as melhorias da corrida coladas como **adesivos** e uma **dica do zine** diferente a cada
   pausa. Opções: Continuar, Lista de golpes, Configurações, Reiniciar corrida, Menu principal e Abandonar
-  corrida; as ações destrutivas pedem confirmação num **post-it**.
+  corrida; as ações destrutivas pedem confirmação num **post-it 3D** que cai na mesa (com "CERTEZA?"
+  escrito nele; a pergunta e os botões SIM/NÃO ficam por cima).
 - **Telas**: escolha de melhoria (cartas), fase concluída (estrelas animadas, metas, bônus, prêmio do sufoco).
 - **Configurações**: Áudio (volumes e **som lo-fi**), Vídeo (tela cheia, VSync, qualidade, **filtro lo-fi** e
   intensidade), Jogo (sensibilidade, inverter Y, câmera automática, tremor, números de dano,
@@ -473,7 +543,7 @@ aviso de área proibida, aviso de conquista e lista de golpes (TAB).
 
 Tudo original, sintetizado por `ferramentas/gerar_audio.py` (sem amostras de terceiros):
 
-- **Músicas** punk/dark que mudam com a situação: menu, exploração, tensão (Subterrâneo), **horda** (por ~32 s
+- **Músicas** punk/dark que mudam com a situação: menu, exploração, tensão (Metrô e Usina), **horda** (por ~32 s
   quando chega uma horda), **chefe**, vitória e derrota — com transição cruzada.
 - **Efeitos** (23): rodas e grind (loops com tom pela velocidade), fogo, ollie, manobra, aterrissagem, queda,
   impactos (também dos golpes a pé), crítico, combo, combo especial, explosão, raio, cusparada,

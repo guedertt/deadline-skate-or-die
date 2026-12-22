@@ -10,6 +10,7 @@ Requer apenas Python 3 (biblioteca padrão). Rode a partir da raiz do projeto:
     python ferramentas/gerar_audio.py efeitos    (só efeitos/interface/ambiente)
     python ferramentas/gerar_audio.py musicas    (só músicas)
     python ferramentas/gerar_audio.py v4         (só os sons novos da v4: spray, folha)
+    python ferramentas/gerar_audio.py v5         (só os da v5: berro, lata, trem e ambientes novos)
 
 Saída: audio/efeitos_sonoros, audio/interface, audio/ambiente e audio/musicas (WAV 16 bits mono).
 """
@@ -746,8 +747,104 @@ def efeitos_v4():
     salvar("interface", "folha", aplicar(folha, env), 0.6)
 
 
+def efeitos_v5():
+    """Sons novos da v5: berro do bode (abertura), lata abrindo, trem do metrô e o ambiente de
+    cada lugar novo (pizzaria, metrô, usina, cidade destruída)."""
+    rng = random.Random(55)
+    # Berro: dente de serra com vibrato rápido (o "méééé"), passando por dois formantes.
+    dur = 1.1
+    n = int(dur * TAXA)
+    voz = array("f", bytes(4 * n))
+    fase = 0.0
+    for i in range(n):
+        t = i / TAXA
+        f0 = 360.0 * (1.0 + 0.07 * math.sin(DOIS_PI * 9.5 * t)) * (1.0 - 0.12 * t)
+        fase += f0 / TAXA
+        voz[i] = 2.0 * (fase % 1.0) - 1.0
+    voz = somar(escalar(passa_faixa(voz, 850.0, 0.85), 1.0), escalar(passa_faixa(voz, 1650.0, 0.8), 0.6),
+                escalar(passa_faixa(voz, 2900.0, 0.7), 0.25))
+    env = array("f", (min(1.0, i / (0.06 * TAXA)) * (1.0 if i < 0.7 * TAXA else max(0.0, 1.0 - (i - 0.7 * TAXA) / (0.4 * TAXA)))
+                      * (0.75 + 0.25 * math.sin(DOIS_PI * 9.5 * i / TAXA)) for i in range(n)))
+    salvar("efeitos_sonoros", "berro", distorcer(aplicar(voz, env), 1.8), 0.8)
+    # Lata abrindo: estalo do anel + chiado do gás.
+    lata = buffer(0.7)
+    estalo = aplicar(passa_faixa(ruido(0.03, rng), 3800.0, 0.8), envelope_exp(int(0.03 * TAXA), 0.006))
+    misturar(lata, estalo, 0.0, 1.0)
+    chiado = fade(passa_alta(ruido(0.55, rng), 3000.0), 0.01, 0.35)
+    misturar(lata, escalar(chiado, 0.7), 0.02)
+    salvar("efeitos_sonoros", "lata_abrindo", lata, 0.7)
+    # Trem passando: ronco grave que cresce e some + batidas das rodas nos trilhos.
+    dur = 4.0
+    n = int(dur * TAXA)
+    ronco = passa_baixa(ruido(dur, rng), 260.0, 0.3)
+    env = array("f", (math.sin(math.pi * i / n) ** 2 for i in range(n)))
+    trem = aplicar(somar(escalar(ronco, 2.2), escalar(passa_faixa(ruido(dur, rng), 1800.0, 0.6), 0.25)), env)
+    batida = 0.4
+    while batida < dur - 0.3:
+        for desloc in (0.0, 0.11):
+            clique = aplicar(passa_faixa(ruido(0.06, rng), 900.0, 0.85), envelope_exp(int(0.06 * TAXA), 0.012))
+            misturar(trem, clique, batida + desloc, 0.8 * math.sin(math.pi * batida / dur) ** 2)
+        batida += 0.42
+    salvar("efeitos_sonoros", "trem", trem, 0.85)
+    # Ambiente da pizzaria: zumbido do forno, exaustor girando e chiado de fritura.
+    dur = 8.0
+    n = int(dur * TAXA)
+    zumbido = pad([0, 12], dur, base=55.0, corte=220.0)
+    exaustor = array("f", (x * (0.55 + 0.45 * math.sin(DOIS_PI * 7.0 * i / TAXA)) for i, x in enumerate(passa_faixa(ruido(dur, rng), 420.0, 0.5))))
+    fritura = passa_alta(ruido(dur, rng), 4200.0)
+    for _ in range(260):
+        t = rng.uniform(0.0, dur - 0.05)
+        estalo = aplicar(passa_faixa(ruido(0.03, rng), rng.uniform(2500, 6000), 0.6), envelope_exp(int(0.03 * TAXA), 0.006))
+        misturar(fritura, estalo, t, rng.uniform(0.3, 0.9))
+    pizzaria = somar(escalar(zumbido, 0.5), escalar(exaustor, 0.5), escalar(fritura, 0.22))
+    salvar("ambiente", "ambiente_pizzaria", loop_suave(pizzaria, 1.0), 0.5)
+    # Ambiente do metrô: ronco do túnel, eco de gotas e um anúncio distorcido (tons).
+    dur = 10.0
+    tunel = passa_baixa(ruido(dur, rng), 140.0, 0.4)
+    metro = escalar(tunel, 2.4)
+    for t in (2.0, 6.5, 8.8):
+        gota = aplicar(passa_faixa(ruido(0.05, rng), 2400.0, 0.9), envelope_exp(int(0.05 * TAXA), 0.03))
+        misturar(metro, gota, t, 0.5)
+    for k, (t, st) in enumerate(((4.0, 7), (4.35, 4), (4.7, 0))):
+        tom = aplicar(quadrada(nota(st, 392.0), 0.3), envelope_exp(int(0.3 * TAXA), 0.12))
+        misturar(metro, escalar(passa_faixa(tom, 1100.0, 0.5), 0.35), t)
+    salvar("ambiente", "ambiente_metro", loop_suave(metro, 1.0), 0.55)
+    # Ambiente da usina: máquinas em 60 Hz, vapor chiando e um contador Geiger.
+    dur = 8.0
+    n = int(dur * TAXA)
+    maquina = somar(escalar(seno(60.0, dur), 0.5), escalar(seno(120.0, dur), 0.3), escalar(seno(180.0, dur), 0.12))
+    maquina = array("f", (x * (0.8 + 0.2 * math.sin(DOIS_PI * 0.5 * i / TAXA)) for i, x in enumerate(maquina)))
+    vapor = array("f", bytes(4 * n))
+    for t in (1.2, 5.0):
+        jato = fade(passa_alta(ruido(1.4, rng), 2200.0), 0.1, 0.6)
+        misturar(vapor, jato, t, 0.5)
+    geiger = array("f", bytes(4 * n))
+    for _ in range(140):
+        t = rng.uniform(0.0, dur - 0.01)
+        clique = aplicar(ruido(0.004, rng), envelope_exp(int(0.004 * TAXA), 0.001))
+        misturar(geiger, clique, t, rng.uniform(0.4, 1.0))
+    usina = somar(escalar(maquina, 0.55), escalar(vapor, 0.4), escalar(geiger, 0.35))
+    salvar("ambiente", "ambiente_usina", loop_suave(usina, 1.0), 0.5)
+    # Ambiente da cidade destruída: fogo estalando, vento grave e destroços caindo longe.
+    dur = 10.0
+    n = int(dur * TAXA)
+    fogo = escalar(passa_baixa(ruido(dur, rng), 900.0), 0.5)
+    for _ in range(420):
+        t = rng.uniform(0.0, dur - 0.02)
+        estalo = aplicar(passa_faixa(ruido(0.02, rng), rng.uniform(1200, 3500), 0.6), envelope_exp(int(0.02 * TAXA), 0.004))
+        misturar(fogo, estalo, t, rng.uniform(0.2, 0.8))
+    vento = escalar(passa_faixa(ruido(dur, rng), 260.0, 0.6), 0.9)
+    for t in (3.0, 7.4):
+        queda = aplicar(passa_baixa(ruido(1.0, rng), 300.0, 0.3), envelope_exp(int(1.0 * TAXA), 0.35))
+        misturar(fogo, escalar(queda, 1.6), t)
+    salvar("ambiente", "ambiente_destrocos", loop_suave(somar(fogo, vento), 1.0), 0.55)
+
+
 def main():
     alvo = sys.argv[1] if len(sys.argv) > 1 else "tudo"
+    if alvo in ("tudo", "efeitos", "v5"):
+        print("Sons da v5:")
+        efeitos_v5()
     if alvo in ("tudo", "efeitos", "v4"):
         print("Sons da v4:")
         efeitos_v4()

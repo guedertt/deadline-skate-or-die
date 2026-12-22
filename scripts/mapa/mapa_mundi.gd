@@ -2,8 +2,10 @@ class_name MapaMundi
 extends Node3D
 ## Mapa-múndi da corrida: o bairro inteiro como uma MAQUETE de compensado em cima de uma mesa,
 ## à noite, sob uma luminária (estilo mapa de ilha de jogo de plataforma, versão punk low-poly).
-## Cada fase tem o seu marco (pista velha, prédios, fábrica, metrô, parque com a lua roxa) e as
-## pistas bônus têm os delas. Os caminhos entre os nós são tracejados de spray: os abertos em
+## Cada fase tem o seu marco (pista velha, pizzaria com a pizza gigante, metrô com o trem saindo
+## do túnel, usina com a torre soltando vapor, cratera pegando fogo) e as pistas bônus têm os delas.
+## Em volta: carrinhos nas ruas, postes acesos, zumbizinhos de miniatura (mais perto do fim) e,
+## em cima da mesa, a lata gigante de Glub Cola. Os caminhos entre os nós são tracejados de spray: os abertos em
 ## cor, os fechados em cinza (os secretos nem aparecem até alguém achar a saída). Um caminho que
 ## abriu agora é pichado na frente do jogador, traço por traço.
 ##
@@ -18,14 +20,17 @@ const COR_BASE := Color(0.2, 0.19, 0.22)
 const COR_COMPENSADO := Color(0.78, 0.64, 0.45)
 const COR_FECHADO := Color(0.42, 0.42, 0.44)
 const AREA := Rect2(-42, -21, 84, 41)
+## Altura do skatista em cima do disco do nó e no chão da maquete (as rodas encostam).
+const ALTURA_NO_PAD := 0.13
+const ALTURA_NO_CHAO := 0.02
 
 ## Bairros (chão colorido em volta de cada fase) e as cores dos predinhos de cada um.
 const BAIRROS := {
 	"pista_velha": {"chao": Color(0.5, 0.34, 0.3), "predios": [Color(0.9, 0.5, 0.38), Color(0.95, 0.78, 0.4), Color(0.88, 0.55, 0.75)], "altura": 1.6},
-	"cidade_morta": {"chao": Color(0.3, 0.31, 0.37), "predios": [Color(0.5, 0.55, 0.65), Color(0.42, 0.44, 0.5), Color(0.62, 0.6, 0.58)], "altura": 3.6},
-	"zona_industrial": {"chao": Color(0.36, 0.31, 0.22), "predios": [Color(0.55, 0.36, 0.22), Color(0.42, 0.45, 0.32), Color(0.5, 0.48, 0.42)], "altura": 2.2},
-	"subterraneo": {"chao": Color(0.17, 0.19, 0.21), "predios": [Color(0.3, 0.32, 0.36), Color(0.24, 0.3, 0.3), Color(0.35, 0.33, 0.4)], "altura": 2.6},
-	"ultimo_parque": {"chao": Color(0.22, 0.36, 0.2), "predios": [Color(0.42, 0.3, 0.6), Color(0.3, 0.45, 0.3), Color(0.5, 0.42, 0.62)], "altura": 1.4},
+	"pizzaria": {"chao": Color(0.5, 0.3, 0.24), "predios": [Color(0.85, 0.32, 0.25), Color(0.95, 0.82, 0.55), Color(0.62, 0.36, 0.25)], "altura": 1.9},
+	"metro": {"chao": Color(0.25, 0.27, 0.34), "predios": [Color(0.5, 0.55, 0.68), Color(0.42, 0.44, 0.52), Color(0.62, 0.6, 0.58)], "altura": 3.6},
+	"usina": {"chao": Color(0.3, 0.34, 0.24), "predios": [Color(0.55, 0.58, 0.5), Color(0.42, 0.45, 0.32), Color(0.75, 0.66, 0.3)], "altura": 2.1},
+	"marco_zero": {"chao": Color(0.2, 0.15, 0.14), "predios": [Color(0.36, 0.3, 0.3), Color(0.3, 0.26, 0.28), Color(0.42, 0.34, 0.3)], "altura": 2.8},
 }
 
 var no_atual := ""
@@ -45,6 +50,8 @@ var _rotulos_bonus: Dictionary = {}
 var _tracos: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 var _alvo_camera := Vector3.ZERO
+var _ajuste_postura: Dictionary = {}
+var _inclinacao := 0.0
 # Interface.
 var _ficha_tag: PanelContainer
 var _ficha_nome: TituloPixo
@@ -186,7 +193,13 @@ func _montar_mesa() -> void:
 	m.viga(Vector3(38, -1.1, -30), Vector3(50, -1.1, -26), Vector2(0.45, 0.45), Color(0.95, 0.75, 0.2))
 	m.cilindro(Vector3(-46, -1.25, -26), 2.6, 1.0, 14, Color(0.88, 0.82, 0.62))
 	m.cilindro(Vector3(-46, -1.24, -26), 1.6, 1.02, 14, Color(0.2, 0.13, 0.09))
+	# A lata de Glub Cola (o fio da história) em pé na mesa, do lado da maquete.
+	m.cilindro(Vector3(50, -1.25, -14), 2.4, 7.0, 14, Color(0.25, 0.7, 0.2))
+	m.cilindro(Vector3(50, 1.9, -14), 2.41, 1.2, 14, Color(0.95, 0.95, 0.9))
+	m.cilindro(Vector3(50, 5.75, -14), 2.4, 0.3, 14, Color(0.75, 0.76, 0.78), Vector3.ZERO, 2.0)
 	_instancia(m)
+	var marca := _texto_3d("GLUB", Vector3(50, 2.5, -11.55), 150, Color(0.1, 0.35, 0.1), 0, false)
+	marca.pixel_size = 0.012
 	var placa := _texto_3d("BAIRRO-MAQUETE · NÃO MEXER", Vector3(0, -0.6, AREA.end.y + 1.02), 90, Constantes.COR_AMARELO, 16, false)
 	placa.pixel_size = 0.012
 	var zine := _texto_3d("DEADLINE\nZINE #4", Vector3(50, -1.16, 14), 120, Constantes.COR_PRETO, 0, false)
@@ -198,6 +211,7 @@ func _montar_bairros() -> void:
 	var chao := MalhaLowPoly.new()
 	var predios := MalhaLowPoly.new()
 	var janelas := MalhaLowPoly.new()
+	var fogo := MalhaLowPoly.new()
 	# Ruas pintadas (a grade do bairro) por baixo de tudo.
 	var x := AREA.position.x + 4.0
 	while x < AREA.end.x:
@@ -245,8 +259,14 @@ func _montar_bairros() -> void:
 		var lista: Array = dados["predios"]
 		var cor: Color = lista[_rng.randi() % lista.size()]
 		var tamanho := Vector3(_rng.randf_range(0.9, 2.1), _rng.randf_range(0.5, float(dados["altura"])), _rng.randf_range(0.9, 2.1))
-		if bairro == "ultimo_parque" and _rng.randf() < 0.6:
+		if bairro == "pista_velha" and _rng.randf() < 0.35:
 			_arvore(predios, Vector3(p.x, 0, p.y), _rng.randf_range(0.8, 1.5))
+		elif bairro == "marco_zero":
+			# Destruído: prédios tortos, partidos e sem luz (uma ou outra janela pegando fogo).
+			var torto := Vector3(_rng.randf_range(-16, 16), _rng.randf_range(0, 360), _rng.randf_range(-16, 16))
+			predios.caixa(Vector3(p.x, tamanho.y * 0.4, p.y), tamanho * Vector3(1, 0.8, 1), cor.darkened(_rng.randf_range(0.1, 0.4)), torto, Color(0.12, 0.1, 0.1))
+			if _rng.randf() < 0.3:
+				fogo.caixa(Vector3(p.x, 0.3 + _rng.randf() * tamanho.y * 0.5, p.y + tamanho.z * 0.5 + 0.02), Vector3(0.24, 0.2, 0.02), Color.WHITE)
 		else:
 			predios.caixa(Vector3(p.x, tamanho.y * 0.5, p.y), tamanho, cor.darkened(_rng.randf_range(0.0, 0.25)), Vector3(0, _rng.randf_range(-6, 6), 0), cor.darkened(0.35))
 			for k in int(tamanho.y / 0.6):
@@ -257,11 +277,13 @@ func _montar_bairros() -> void:
 	_instancia(chao, false)
 	_instancia(predios)
 	_brilho(janelas, Color(1.0, 0.78, 0.42), 2.2)
+	_brilho(fogo, Color(1.0, 0.45, 0.12), 3.0)
 	_marco_pista_velha(_posicao_3d("pista_velha"))
-	_marco_cidade_morta(_posicao_3d("cidade_morta"))
-	_marco_zona_industrial(_posicao_3d("zona_industrial"))
-	_marco_subterraneo(_posicao_3d("subterraneo"))
-	_marco_ultimo_parque(_posicao_3d("ultimo_parque"))
+	_marco_pizzaria(_posicao_3d("pizzaria"))
+	_marco_metro(_posicao_3d("metro"))
+	_marco_usina(_posicao_3d("usina"))
+	_marco_cratera(_posicao_3d("marco_zero"))
+	_montar_detalhes(evitar)
 	_marco_grind(_posicao_3d("corrimao_sem_fim"), false)
 	_marco_show(_posicao_3d("show_de_manobras"))
 	_marco_revanche(_posicao_3d("revanche_do_rei"))
@@ -303,102 +325,208 @@ func _marco_pista_velha(c: Vector3) -> void:
 	_luz(o + Vector3(1.5, 2.0, 0.5), Color(1.0, 0.55, 0.45), 7.0, 1.4)
 
 
-func _marco_cidade_morta(c: Vector3) -> void:
+func _marco_pizzaria(c: Vector3) -> void:
 	var m := MalhaLowPoly.new()
-	var janelas := MalhaLowPoly.new()
-	var o := c + Vector3(0, 0, -3.8)
-	var torres := [[Vector3(-2.2, 0, 0), Vector3(1.6, 5.5, 1.6)], [Vector3(0, 0, -1.0), Vector3(1.9, 7.5, 1.8)],
-		[Vector3(2.3, 0, 0.2), Vector3(1.5, 4.2, 1.5)], [Vector3(-0.9, 0, 1.4), Vector3(1.2, 3.0, 1.2)]]
-	for t in torres:
-		var base: Vector3 = o + t[0]
-		var tamanho: Vector3 = t[1]
-		m.caixa(base + Vector3(0, tamanho.y * 0.5, 0), tamanho, Color(0.45, 0.48, 0.56), Vector3.ZERO, Color(0.28, 0.3, 0.35))
-		for k in int(tamanho.y / 0.7):
-			if (k + int(tamanho.x * 10)) % 3 != 0:
-				janelas.caixa(base + Vector3(-0.3 + (k % 2) * 0.6, 0.5 + k * 0.7, tamanho.z * 0.5 + 0.01), Vector3(0.25, 0.3, 0.02), Color.WHITE)
-	# Carro capotado na rua.
-	m.caixa(c + Vector3(2.6, 0.25, 1.4), Vector3(1.3, 0.5, 0.7), Color(0.75, 0.25, 0.18), Vector3(0, 30, 160))
+	var o := c + Vector3(0, 0, -3.7)
+	# Pizzaria de esquina: salão creme, toldo listrado, motos de entrega e a pizza gigante no teto.
+	m.caixa(o + Vector3(0, 0.75, 0), Vector3(4.0, 1.5, 2.4), Color(0.92, 0.84, 0.66), Vector3.ZERO, Color(0.5, 0.3, 0.22))
+	m.caixa(o + Vector3(2.6, 0.55, -0.2), Vector3(1.4, 1.1, 1.8), Color(0.65, 0.3, 0.22), Vector3.ZERO, Color(0.4, 0.2, 0.15))
+	for i in 8:
+		var cor := Color(0.85, 0.15, 0.12) if i % 2 == 0 else Color(0.95, 0.92, 0.85)
+		m.caixa(o + Vector3(-1.75 + i * 0.5, 1.12, 1.45), Vector3(0.5, 0.06, 0.6), cor, Vector3(-22, 0, 0))
+	m.viga(o + Vector3(0, 1.5, 0), o + Vector3(0, 2.3, 0), Vector2(0.08, 0.08), Color(0.3, 0.3, 0.32))
+	m.cilindro(o + Vector3(0, 3.0, -0.06), 1.15, 0.14, 10, Color(0.95, 0.68, 0.25), Vector3(90, 0, 0))
+	m.cilindro(o + Vector3(0, 3.0, 0.08), 1.0, 0.02, 10, Color(0.92, 0.45, 0.18), Vector3(90, 0, 0))
+	for p: Vector2 in [Vector2(-0.45, 0.3), Vector2(0.4, 0.45), Vector2(0.1, -0.35), Vector2(-0.4, -0.45), Vector2(0.55, -0.15)]:
+		m.cilindro(o + Vector3(p.x, 3.0 + p.y, 0.1), 0.17, 0.02, 7, Color(0.75, 0.12, 0.1), Vector3(90, 0, 0))
+	for i in 3:
+		var base := c + Vector3(-2.6 + i * 0.7, 0, 1.6)
+		m.caixa(base + Vector3(0, 0.18, 0), Vector3(0.22, 0.2, 0.6), Color(0.85, 0.18, 0.12))
+		m.caixa(base + Vector3(0, 0.38, -0.18), Vector3(0.26, 0.22, 0.24), Color(0.95, 0.92, 0.85))
 	_instancia(m)
-	_brilho(janelas, Color(0.75, 0.9, 1.0), 1.8)
-	_luz(o + Vector3(0, 3.0, 2.0), Color(0.6, 0.75, 1.0), 8.0, 1.2)
+	var neon := MalhaLowPoly.new()
+	neon.caixa(o + Vector3(0, 1.32, 1.22), Vector3(2.6, 0.22, 0.04), Color.WHITE)
+	_brilho(neon, Color(1.0, 0.3, 0.2), 3.0)
+	_luz(o + Vector3(0, 2.4, 1.6), Color(1.0, 0.55, 0.3), 8.0, 1.6)
 
 
-func _marco_zona_industrial(c: Vector3) -> void:
-	var m := MalhaLowPoly.new()
-	var o := c + Vector3(0, 0, -3.8)
-	# Galpão com telhado dente-de-serra, duas chaminés e contêineres.
-	m.caixa(o + Vector3(-0.6, 0.9, 0), Vector3(4.2, 1.8, 2.4), Color(0.55, 0.38, 0.25), Vector3.ZERO, Color(0.35, 0.24, 0.16))
-	for i in 4:
-		m.prisma(PackedVector2Array([Vector2(-0.5, 0), Vector2(0.5, 0), Vector2(0.5, 0.6)]), 2.4, Color(0.5, 0.5, 0.52),
-			Transform3D(Basis(Vector3.UP, PI * 0.5), o + Vector3(-2.2 + i * 1.05, 1.8, 0)))
-	for x: float in [1.4, 2.4]:
-		m.cilindro(o + Vector3(x, 0, -0.4), 0.32, 4.5 + x * 0.4, 8, Color(0.6, 0.3, 0.22))
-		m.cilindro(o + Vector3(x, 4.2 + x * 0.4, -0.4), 0.36, 0.25, 8, Color(0.9, 0.9, 0.88))
-	m.caixa(c + Vector3(-3.0, 0.3, 1.6), Vector3(1.8, 0.6, 0.7), Color(0.2, 0.45, 0.65))
-	m.caixa(c + Vector3(-3.0, 0.9, 1.6), Vector3(1.8, 0.6, 0.7), Color(0.75, 0.4, 0.15))
-	_instancia(m)
-	var poca := MalhaLowPoly.new()
-	for bolha: Vector3 in [Vector3(2.6, 0.02, 1.5), Vector3(3.2, 0.021, 1.8), Vector3(2.9, 0.022, 1.1)]:
-		poca.cilindro(c + bolha, 0.35 + absf(bolha.z - 1.5) * 0.4, 0.02, 9, Color.WHITE)
-	_brilho(poca, Constantes.COR_TOXICO, 2.5)
-	for x: float in [1.4, 2.4]:
-		var fumaca := CPUParticles3D.new()
-		fumaca.amount = 14
-		fumaca.lifetime = 3.0
-		fumaca.direction = Vector3(0.3, 1, 0)
-		fumaca.spread = 12.0
-		fumaca.gravity = Vector3(0.25, 0.25, 0)
-		fumaca.initial_velocity_min = 0.4
-		fumaca.initial_velocity_max = 0.7
-		fumaca.scale_amount_min = 1.0
-		fumaca.scale_amount_max = 2.4
-		fumaca.mesh = Materiais.malha_particula(0.45)
-		fumaca.color = Color(0.5, 0.48, 0.5, 0.55)
-		fumaca.position = o + Vector3(x, 4.8 + x * 0.4, -0.4)
-		add_child(fumaca)
-	_luz(c + Vector3(2.8, 1.0, 1.5), Constantes.COR_TOXICO, 5.0, 1.6)
-
-
-func _marco_subterraneo(c: Vector3) -> void:
+func _marco_metro(c: Vector3) -> void:
 	var m := MalhaLowPoly.new()
 	var o := c + Vector3(0, 0, -3.4)
-	# Entrada do metrô: muretas, escada descendo (degraus escuros) e o poste com o "M".
-	m.caixa(o + Vector3(-1.2, 0.3, 0), Vector3(0.2, 0.6, 2.6), Color(0.55, 0.55, 0.58))
-	m.caixa(o + Vector3(1.2, 0.3, 0), Vector3(0.2, 0.6, 2.6), Color(0.55, 0.55, 0.58))
-	m.caixa(o + Vector3(0, 0.3, -1.3), Vector3(2.6, 0.6, 0.2), Color(0.55, 0.55, 0.58))
-	for i in 5:
-		m.caixa(o + Vector3(0, 0.02 - i * 0.002, 1.0 - i * 0.45), Vector3(2.2, 0.03, 0.42), Color(0.12, 0.12, 0.14).lightened(0.05 * (4 - i)))
-	m.viga(o + Vector3(1.6, 0, 1.2), o + Vector3(1.6, 2.4, 1.2), Vector2(0.12, 0.12), Color(0.3, 0.3, 0.32))
-	# Trilhos que saem do túnel.
-	for lado: float in [-0.35, 0.35]:
-		m.viga(c + Vector3(-4.5, 0.05, 2.2 + lado), c + Vector3(-1.5, 0.05, 2.2 + lado), Vector2(0.06, 0.06), Color(0.6, 0.6, 0.62))
+	# Vala do metrô cortando o bairro: a boca do túnel e o trem saindo dela.
+	m.caixa(o + Vector3(-0.5, 0.02, 0.2), Vector3(7.0, 0.02, 1.6), Color(0.06, 0.06, 0.08))
+	for lado: float in [-0.3, 0.3]:
+		m.viga(o + Vector3(-4.0, 0.05, 0.2 + lado), o + Vector3(3.0, 0.05, 0.2 + lado), Vector2(0.05, 0.05), Color(0.62, 0.62, 0.66))
+	m.caixa(o + Vector3(3.2, 0.9, 0.2), Vector3(0.6, 1.8, 2.6), Color(0.45, 0.45, 0.5), Vector3.ZERO, Color(0.3, 0.3, 0.34))
+	m.caixa(o + Vector3(2.88, 0.55, 0.2), Vector3(0.04, 1.1, 1.2), Color(0.02, 0.02, 0.03))
+	for i in 3:
+		var x := 1.8 - i * 1.55
+		m.caixa(o + Vector3(x, 0.42, 0.2), Vector3(1.45, 0.62, 0.9), Color(0.78, 0.8, 0.84), Vector3.ZERO, Color(0.55, 0.56, 0.6))
+		m.caixa(o + Vector3(x, 0.32, 0.66), Vector3(1.45, 0.1, 0.02), Color(0.2, 0.4, 0.85))
+	# Entrada da estação com o totem do "M".
+	m.caixa(o + Vector3(-2.6, 0.25, -1.8), Vector3(0.15, 0.5, 1.6), Color(0.55, 0.55, 0.58))
+	m.caixa(o + Vector3(-1.0, 0.25, -1.8), Vector3(0.15, 0.5, 1.6), Color(0.55, 0.55, 0.58))
+	for i in 4:
+		m.caixa(o + Vector3(-1.8, 0.02, -1.2 - i * 0.35), Vector3(1.45, 0.03, 0.32), Color(0.12, 0.12, 0.14).lightened(0.05 * i))
+	m.viga(o + Vector3(-0.6, 0, -1.0), o + Vector3(-0.6, 2.4, -1.0), Vector2(0.1, 0.1), Color(0.3, 0.3, 0.32))
 	_instancia(m)
+	var farois := MalhaLowPoly.new()
+	farois.caixa(o + Vector3(-2.48, 0.45, 0.2), Vector3(0.04, 0.16, 0.6), Color.WHITE)
+	_brilho(farois, Color(1.0, 0.95, 0.7), 3.0)
 	var placa := MalhaLowPoly.new()
-	placa.caixa(o + Vector3(1.6, 2.6, 1.2), Vector3(0.6, 0.6, 0.12), Color.WHITE)
-	_brilho(placa, Color(0.3, 1.0, 0.55), 3.0)
-	var m_letra := _texto_3d("M", o + Vector3(1.6, 2.6, 1.28), 60, Color(0.05, 0.15, 0.08), 0, false)
-	m_letra.pixel_size = 0.009
-	_luz(o + Vector3(0, 1.0, 0.5), Color(0.3, 1.0, 0.5), 5.0, 1.6)
-	_luz(c + Vector3(-3.0, 0.8, 2.2), Color(1.0, 0.2, 0.15), 4.0, 1.4)
+	placa.caixa(o + Vector3(-0.6, 2.6, -1.0), Vector3(0.6, 0.6, 0.12), Color.WHITE)
+	_brilho(placa, Color(0.3, 0.55, 1.0), 3.0)
+	var letra := _texto_3d("M", o + Vector3(-0.6, 2.6, -0.93), 60, Color(0.95, 0.95, 1.0), 0, false)
+	letra.pixel_size = 0.009
+	_luz(o + Vector3(0, 1.2, 0.8), Color(0.5, 0.7, 1.0), 7.0, 1.6)
+	_luz(o + Vector3(-3.0, 0.6, 0.2), Color(1.0, 0.2, 0.15), 3.5, 1.2)
 
 
-func _marco_ultimo_parque(c: Vector3) -> void:
+func _marco_usina(c: Vector3) -> void:
 	var m := MalhaLowPoly.new()
-	var o := c + Vector3(0, 0, -3.6)
-	# Half-pipe, árvores e, pendurada em cima de tudo, a lua roxa.
-	for lado: float in [-1.0, 1.0]:
-		for i in 5:
-			var a := float(i) / 5.0
-			m.caixa(o + Vector3(lado * (1.6 - a * 0.6), 0.1 + a * a * 0.9, 0), Vector3(0.3, 0.2 + a * a * 1.8, 2.2), Color(0.62, 0.6, 0.66))
-	m.caixa(o + Vector3(0, 0.05, 0), Vector3(2.6, 0.1, 2.2), Color(0.62, 0.6, 0.66))
-	for p: Vector3 in [Vector3(-3.2, 0, 1.0), Vector3(3.0, 0, 0.6), Vector3(-2.4, 0, -2.0), Vector3(2.6, 0, -2.4)]:
-		_arvore(m, c + p, 1.6)
-	m.viga(c + Vector3(0, 0, -6.0), c + Vector3(0, 9.0, -6.0), Vector2(0.03, 0.03), Color(0.85, 0.85, 0.85))
+	var o := c + Vector3(0, 0, -3.8)
+	# Torre de resfriamento (cintura fina), cúpula do reator e duas chaminés listradas.
+	var torre := o + Vector3(-1.4, 0, 0)
+	m.cilindro(torre, 1.7, 2.4, 14, Color(0.72, 0.72, 0.68), Vector3.ZERO, 1.05, false)
+	m.cilindro(torre + Vector3(0, 2.4, 0), 1.05, 1.3, 14, Color(0.72, 0.72, 0.68), Vector3.ZERO, 1.3, false)
+	m.cilindro(torre + Vector3(0, 0.02, 0), 1.6, 0.04, 14, Color(0.1, 0.1, 0.1))
+	m.esfera(o + Vector3(1.6, 0.6, 0.6), Vector3(1.1, 1.1, 1.1), Color(0.8, 0.8, 0.78), 10, 6)
+	m.cilindro(o + Vector3(1.6, 0, 0.6), 1.1, 0.6, 10, Color(0.6, 0.6, 0.58))
+	for x: float in [2.6, 3.3]:
+		for k in 6:
+			m.cilindro(o + Vector3(x, k * 0.6, -1.2), 0.2, 0.6, 8, Color(0.85, 0.2, 0.15) if k % 2 == 0 else Color(0.95, 0.95, 0.92))
 	_instancia(m)
-	var lua := MalhaLowPoly.new()
-	lua.esfera(c + Vector3(0, 9.0, -6.0), Vector3(1.6, 1.6, 1.6), Color.WHITE, 10, 7)
-	_brilho(lua, Color(0.72, 0.4, 1.0), 2.6)
-	_luz(c + Vector3(0, 7.5, -4.5), Color(0.7, 0.4, 1.0), 14.0, 2.2)
+	var poca := MalhaLowPoly.new()
+	for bolha: Vector3 in [Vector3(-3.4, 0.02, 1.6), Vector3(-2.8, 0.021, 1.9), Vector3(-3.1, 0.022, 1.2)]:
+		poca.cilindro(c + bolha, 0.35 + absf(bolha.z - 1.5) * 0.4, 0.02, 9, Color.WHITE)
+	_brilho(poca, Constantes.COR_TOXICO, 2.5)
+	var aviso := MalhaLowPoly.new()
+	aviso.caixa(torre + Vector3(0, 2.3, 1.12), Vector3(0.9, 0.22, 0.04), Color.WHITE)
+	_brilho(aviso, Color(0.55, 1.0, 0.35), 3.0)
+	_fumaca(torre + Vector3(0, 3.8, 0), Color(0.82, 0.86, 0.82, 0.5), 22, 2.6)
+	_fumaca(o + Vector3(2.6, 3.7, -1.2), Color(0.45, 0.45, 0.48, 0.55), 10, 1.6)
+	_luz(o + Vector3(0, 1.2, 1.6), Constantes.COR_TOXICO, 7.0, 1.6)
+
+
+func _marco_cratera(c: Vector3) -> void:
+	var m := MalhaLowPoly.new()
+	var o := c + Vector3(0, 0, -3.2)
+	# A cratera: anel de entulho, o fundo em brasa e prédios tombados em volta, pegando fogo.
+	var lados := 16
+	for i in lados:
+		var a := TAU * float(i) / lados
+		var b := TAU * float(i + 1) / lados
+		m.triangulo(o + Vector3(0, 0.02, 0), o + Vector3(cos(b) * 2.6, 0.02, sin(b) * 2.0), o + Vector3(cos(a) * 2.6, 0.02, sin(a) * 2.0), Color(0.08, 0.06, 0.06))
+		var p := o + Vector3(cos(a) * 2.8, 0.15, sin(a) * 2.2)
+		m.caixa(p, Vector3(_rng.randf_range(0.4, 0.8), _rng.randf_range(0.2, 0.5), 0.4), Color(0.38, 0.32, 0.3), Vector3(_rng.randf_range(-20, 20), rad_to_deg(-a), 0))
+	for dados: Array in [[Vector3(-3.4, 0, -1.0), Vector3(1.0, 3.2, 1.0), Vector3(0, 0, 24)], [Vector3(3.6, 0, -0.6), Vector3(1.2, 2.6, 1.2), Vector3(-18, 20, 0)],
+			[Vector3(1.4, 0, -2.6), Vector3(0.9, 3.8, 0.9), Vector3(14, 0, -10)]]:
+		var tamanho: Vector3 = dados[1]
+		m.caixa(o + (dados[0] as Vector3) + Vector3(0, tamanho.y * 0.45, 0), tamanho, Color(0.34, 0.3, 0.3), dados[2], Color(0.12, 0.1, 0.1))
+	_instancia(m)
+	var brasa := MalhaLowPoly.new()
+	brasa.cilindro(o + Vector3(0, 0.03, 0), 1.2, 0.02, 12, Color.WHITE)
+	_brilho(brasa, Color(1.0, 0.35, 0.1), 3.0)
+	for p: Vector3 in [Vector3(-3.4, 2.2, -0.6), Vector3(3.4, 1.8, -0.4), Vector3(0, 0.3, 0)]:
+		_chamas(o + p)
+	_fumaca(o + Vector3(0, 0.6, 0), Color(0.18, 0.14, 0.14, 0.6), 26, 3.2)
+	_luz(o + Vector3(0, 1.4, 0.8), Color(1.0, 0.4, 0.15), 9.0, 2.2)
+
+
+## Coluna de fumaça (ou vapor) subindo de um ponto.
+func _fumaca(posicao: Vector3, cor: Color, quantidade: int, escala: float) -> void:
+	var fumaca := CPUParticles3D.new()
+	fumaca.amount = quantidade
+	fumaca.lifetime = 3.2
+	fumaca.direction = Vector3(0.3, 1, 0)
+	fumaca.spread = 12.0
+	fumaca.gravity = Vector3(0.25, 0.25, 0)
+	fumaca.initial_velocity_min = 0.4
+	fumaca.initial_velocity_max = 0.7
+	fumaca.scale_amount_min = 1.0
+	fumaca.scale_amount_max = escala
+	fumaca.mesh = Materiais.malha_particula(0.45)
+	fumaca.color = cor
+	fumaca.position = posicao
+	add_child(fumaca)
+
+
+## Foguinho de miniatura (chamas aditivas subindo).
+func _chamas(posicao: Vector3) -> void:
+	var chamas := CPUParticles3D.new()
+	chamas.amount = 12
+	chamas.lifetime = 0.7
+	chamas.direction = Vector3.UP
+	chamas.spread = 18.0
+	chamas.gravity = Vector3(0, 1.2, 0)
+	chamas.initial_velocity_min = 0.3
+	chamas.initial_velocity_max = 0.6
+	chamas.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	chamas.emission_sphere_radius = 0.2
+	chamas.scale_amount_min = 0.6
+	chamas.scale_amount_max = 1.2
+	chamas.mesh = Materiais.malha_particula(0.22, true)
+	var rampa := Gradient.new()
+	rampa.set_color(0, Color(1.0, 0.85, 0.3, 1.0))
+	rampa.set_color(1, Color(1.0, 0.2, 0.05, 0.0))
+	chamas.color_ramp = rampa
+	chamas.position = posicao
+	add_child(chamas)
+
+
+## Miudezas da maquete: carrinhos nas ruas, postes acesos e zumbizinhos (mais perto do fim).
+func _montar_detalhes(evitar: Array) -> void:
+	var m := MalhaLowPoly.new()
+	var lampadas := MalhaLowPoly.new()
+	var cores_carro := [Color(0.85, 0.25, 0.2), Color(0.2, 0.45, 0.75), Color(0.95, 0.8, 0.25), Color(0.9, 0.9, 0.88), Color(0.3, 0.6, 0.35)]
+	var colocados := 0
+	var tentativas := 0
+	while colocados < 70 and tentativas < 1500:
+		tentativas += 1
+		var vertical := _rng.randf() < 0.5
+		var p: Vector2
+		if vertical:
+			p = Vector2(AREA.position.x + 4.0 + 7.0 * _rng.randi_range(0, 11), _rng.randf_range(AREA.position.y + 1.5, AREA.end.y - 1.5))
+		else:
+			p = Vector2(_rng.randf_range(AREA.position.x + 1.5, AREA.end.x - 1.5), AREA.position.y + 3.5 + 7.0 * _rng.randi_range(0, 5))
+		if not AREA.grow(-1.0).has_point(p) or not _livre(p, evitar, 1.2, 3.6):
+			continue
+		var tipo := colocados % 3
+		var base := Vector3(p.x, 0, p.y)
+		if tipo == 0:
+			# Carrinho (alguns capotados lá pro fim).
+			var cor: Color = cores_carro[_rng.randi() % cores_carro.size()]
+			var capotado := p.x > 18.0 and _rng.randf() < 0.5
+			var giro := Vector3(0, 90.0 if vertical else 0.0, 180.0 if capotado else 0.0)
+			m.caixa(base + Vector3(0, 0.16, 0), Vector3(0.9, 0.26, 0.45) if not vertical else Vector3(0.45, 0.26, 0.9), cor.darkened(0.35 if capotado else 0.0), Vector3(0, 0, giro.z))
+			m.caixa(base + Vector3(0, 0.36, 0), Vector3(0.5, 0.18, 0.4) if not vertical else Vector3(0.4, 0.18, 0.5), cor.darkened(0.2), Vector3.ZERO)
+		elif tipo == 1:
+			# Poste com a lâmpada acesa.
+			var lado := Vector3(0.55, 0, 0) if vertical else Vector3(0, 0, 0.55)
+			m.viga(base + lado, base + lado + Vector3(0, 1.1, 0), Vector2(0.05, 0.05), Color(0.3, 0.3, 0.32))
+			lampadas.caixa(base + lado + Vector3(0, 1.12, 0), Vector3(0.16, 0.08, 0.16), Color.WHITE)
+		else:
+			# Zumbizinho de miniatura, torto, mais comum perto da cratera.
+			if _rng.randf() > remap(p.x, AREA.position.x, AREA.end.x, 0.25, 1.0):
+				continue
+			var pele := Color(0.48, 0.58, 0.42).darkened(_rng.randf_range(0.0, 0.3))
+			var inclinado := Vector3(_rng.randf_range(-15, 15), 0, _rng.randf_range(-15, 15))
+			m.caixa(base + Vector3(0, 0.2, 0), Vector3(0.18, 0.4, 0.12), Color(0.35, 0.3, 0.35), inclinado)
+			m.caixa(base + Vector3(0.03, 0.47, 0), Vector3(0.16, 0.16, 0.16), pele, inclinado)
+			m.caixa(base + Vector3(0.1, 0.32, 0.08), Vector3(0.05, 0.05, 0.22), pele, inclinado)
+		colocados += 1
+	_instancia(m)
+	_brilho(lampadas, Color(1.0, 0.8, 0.5), 2.6)
+
+
+func _livre(p: Vector2, evitar: Array, raio_caminho: float, raio_no: float) -> bool:
+	for id in MapaDaCorrida.NOS:
+		if p.distance_to(MapaDaCorrida.posicao(id)) < raio_no:
+			return false
+	for q in evitar:
+		if p.distance_to(q) < raio_caminho:
+			return false
+	return true
 
 
 func _marco_grind(c: Vector3, eletrico: bool) -> void:
@@ -626,7 +754,7 @@ func _montar_skatista() -> void:
 	_skatista = Node3D.new()
 	_skatista.name = "Skatista"
 	add_child(_skatista)
-	_skatista.position = _posicao_3d(no_atual) + Vector3(0, 0.13, 0)
+	_skatista.position = _posicao_3d(no_atual) + Vector3(0, ALTURA_NO_PAD, 0)
 	var sombra := MeshInstance3D.new()
 	var disco := CylinderMesh.new()
 	disco.top_radius = 0.55
@@ -645,10 +773,12 @@ func _montar_skatista() -> void:
 	if dados:
 		_boneco = ModeloHumanoide.criar(dados.aparencia_completa())
 		_boneco.scale = Vector3.ONE * ESCALA_SKATISTA
-		_boneco.position = Vector3(0, 0.07, 0)
 		_boneco.rotation.y = PI * 0.5
 		_prancha.add_child(_boneco)
 		_boneco.tocar(&"parado")
+		_boneco.definir_influencia_pose(1.0)
+		_ajuste_postura = dados.ajuste_postura
+		_boneco.aplicar_imediato(_pose_no_skate(0.0, 0.0))
 	var luz := OmniLight3D.new()
 	luz.light_color = Color(1.0, 0.85, 0.7)
 	luz.omni_range = 3.5
@@ -717,8 +847,13 @@ func viajar_para(destino: String) -> bool:
 	if caminho[0] != no_atual:
 		pontos.reverse()
 	_rota = PackedVector3Array()
+	var origem := MapaDaCorrida.posicao(no_atual)
+	var chegada := MapaDaCorrida.posicao(destino)
 	for p in pontos:
-		_rota.append(Vector3(p.x, 0.13, p.y))
+		# Em cima do disco do nó fica mais alto; fora dele, as rodas vão no chão da maquete.
+		var perto := minf(p.distance_to(origem), p.distance_to(chegada))
+		var y := lerpf(ALTURA_NO_PAD, ALTURA_NO_CHAO, clampf((perto - 1.1) / 0.5, 0.0, 1.0))
+		_rota.append(Vector3(p.x, y, p.y))
 	_indice_rota = 1
 	_destino = destino
 	_viajando = true
@@ -739,15 +874,39 @@ func _andar(delta: float) -> void:
 			_skatista.position += para / distancia * restante
 			restante = 0.0
 		if para.length() > 0.001:
+			var antes := _prancha.rotation.y
 			_prancha.rotation.y = lerp_angle(_prancha.rotation.y, atan2(para.x, para.z), 0.35)
-	# Balançado de quem está remando.
-	_prancha.position.y = absf(sin(_tempo * 10.0)) * 0.05
+			# Inclina o corpo para dentro da curva.
+			_inclinacao = lerpf(_inclinacao, clampf(wrapf(_prancha.rotation.y - antes, -PI, PI) * 6.0, -0.35, 0.35), 0.2)
+	if _boneco:
+		_boneco.aplicar(_pose_no_skate(_tempo, _inclinacao), 12.0, delta)
 	if _indice_rota >= _rota.size():
 		_chegar()
 
 
+## Postura em cima do shape (a mesma base do jogo): pés no shape, joelhos dobrados. Andando, o
+## corpo dá um "bombeado" ritmado e inclina nas curvas.
+func _pose_no_skate(tempo: float, inclinacao: float) -> Dictionary:
+	var bombeado := sin(tempo * 7.0) * 0.5 + 0.5 if _viajando else 0.0
+	var pose := {
+		"quadril_pos": Vector3(0, 0.1 - bombeado * 0.05, 0),
+		"tronco": Vector3(8 + bombeado * 6.0, 0, rad_to_deg(inclinacao) * 0.6),
+		"cabeca": Vector3(0, -70, 0),
+		"perna_e": Vector3(-25 - bombeado * 8.0, 0, 14), "canela_e": Vector3(45 + bombeado * 14.0, 0, -6),
+		"perna_d": Vector3(-25 - bombeado * 8.0, 0, -14), "canela_d": Vector3(45 + bombeado * 14.0, 0, 6),
+		"braco_e": Vector3(sin(tempo * 3.5) * 10.0, 0, 28), "antebraco_e": Vector3(-25, 0, 0),
+		"braco_d": Vector3(-sin(tempo * 3.5) * 10.0, 0, -28), "antebraco_d": Vector3(-25, 0, 0),
+	}
+	for junta in _ajuste_postura:
+		pose[junta] = pose.get(junta, Vector3.ZERO) + (_ajuste_postura[junta] as Vector3)
+	return pose
+
+
 func _chegar() -> void:
 	_viajando = false
+	_inclinacao = 0.0
+	if _boneco:
+		_boneco.aplicar(_pose_no_skate(0.0, 0.0), 10.0)
 	no_atual = _destino
 	Corrida.no_do_mapa = no_atual
 	_prancha.position.y = 0.0
@@ -839,6 +998,7 @@ func _montar_interface() -> void:
 	ficha.offset_right = 620
 	ficha.offset_bottom = -30
 	ficha.rotation = deg_to_rad(-1.2)
+	ficha.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	raiz.add_child(ficha)
 	var coluna := VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 4)
@@ -872,6 +1032,7 @@ func _montar_interface() -> void:
 	acoes.offset_top = -210
 	acoes.offset_bottom = -34
 	acoes.alignment = BoxContainer.ALIGNMENT_END
+	acoes.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	acoes.add_theme_constant_override("separation", 10)
 	raiz.add_child(acoes)
 	_aviso = TemaDaInterface.rotulo_pixo("", 22, Constantes.COR_LARANJA, 6)

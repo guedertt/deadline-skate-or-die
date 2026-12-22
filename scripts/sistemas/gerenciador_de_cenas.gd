@@ -97,8 +97,52 @@ func ir_para_mapa() -> void:
 
 ## Entra numa fase ou pista bônus do mapa.
 func entrar_no_do_mapa(id: String) -> void:
+	var cutscene := CatalogoDeCutscenes.da_fase(id)
+	if cutscene != "" and not Salvamento.cutscene_vista(cutscene):
+		tocar_cutscene(cutscene, _entrar_direto.bind(id))
+		return
+	_entrar_direto(id)
+
+
+func _entrar_direto(id: String) -> void:
 	Corrida.entrar_no(id)
 	trocar_para(Constantes.CENA_JOGO)
+
+
+## Cutscene da história (CenaDeCutscene lê `cutscene_atual`). `depois` roda quando ela acaba
+## (ou é pulada); sem `depois`, volta ao menu (rever pelo menu do Esc).
+var cutscene_atual := ""
+var _depois_da_cutscene := Callable()
+## Na primeira intro, a cutscene pergunta se o jogador quer o tutorial antes da Fase 1.
+var perguntar_tutorial := false
+
+
+func tocar_cutscene(id: String, depois := Callable()) -> void:
+	cutscene_atual = id
+	_depois_da_cutscene = depois
+	trocar_para(Constantes.CENA_CUTSCENE)
+
+
+## Chamado pela CenaDeCutscene no fim.
+func cutscene_terminou() -> void:
+	var id := cutscene_atual
+	cutscene_atual = ""
+	Salvamento.marcar_cutscene_vista(id)
+	var depois := _depois_da_cutscene
+	_depois_da_cutscene = Callable()
+	if depois.is_valid():
+		depois.call()
+	else:
+		ir_para_menu()
+
+
+## Primeira vez: intro → pergunta do tutorial (dentro da cena da intro) → Pista Velha com o Bode,
+## sem seleção de skatista nem mapa.
+func iniciar_primeira_corrida() -> void:
+	Corrida.nova_corrida("bode")
+	Salvamento.selecionar_personagem("bode")
+	perguntar_tutorial = true
+	tocar_cutscene("intro", entrar_no_do_mapa.bind(MapaDaCorrida.INICIO))
 
 
 func reiniciar_corrida() -> void:

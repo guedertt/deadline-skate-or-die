@@ -1,10 +1,11 @@
 class_name MenuPrincipal
 extends Control
-## Menu principal dentro da loja de skate 3D (CenarioDoMenu), sem nenhum texto na tela: cada opção
-## é um objeto da loja (parede de shapes = GARAGEM, seu skatista = CONTINUAR, porta = JOGAR, neon =
-## SAIR, cortiça = CONQUISTAS, TV = CONFIGURAÇÕES, balcão = OFICINA, caderno = RECORDES). A/D (ou
-## setas/analógico) levam a câmera de um objeto ao outro, Enter entra, Esc vai até o neon de SAIR;
-## o mouse acende o objeto e o clique entra. Só o nome do objeto em foco flutua sobre ele.
+## Menu principal dentro da loja de skate 3D (CenarioDoMenu): a câmera fica na visão geral, com o
+## skatista no quadro, e cada opção é um objeto da loja (parede de shapes = GARAGEM, seu skatista =
+## CONTINUAR, porta = JOGAR, cortiça = CONQUISTAS, TV = CONFIGURAÇÕES, balcão = OFICINA, caderno =
+## RECORDES). A/D (ou setas/analógico) passam de um objeto ao outro (ele acende e a câmera vira um
+## pouco), Enter entra e Esc abre o menu da loja (zine com configurações, controles, cutscenes e
+## sair do jogo). Uma faixa de fita embaixo ensina os comandos; o mouse clica direto nos objetos.
 ## JOGAR abre a seleção de skatista lá fora, sob o poste: as etiquetas embaixo trocam o
 ## skatista em foco (a câmera desliza e ele manda uma manobra; bloqueados são silhuetas de
 ## xerox) e a ficha de zine à direita mostra estilo, PASSIVA, MOVIMENTO e PODER exclusivos,
@@ -12,8 +13,8 @@ extends Control
 
 @export var cenario_path: NodePath
 
-## Da esquerda para a direita: parede de shapes, o seu skatista, porta, neon, cortiça, TV, balcão, caderno.
-const ORDEM_DOS_PONTOS := ["garagem", "continuar", "jogar", "sair", "conquistas", "configuracoes", "oficina", "estatisticas"]
+## Da esquerda para a direita: parede de shapes, o seu skatista, porta, cortiça, TV, balcão, caderno.
+const ORDEM_DOS_PONTOS := ["garagem", "continuar", "jogar", "conquistas", "configuracoes", "oficina", "estatisticas"]
 
 const EIXOS := [
 	["VELOCIDADE", "extra_roda"], ["VIDA", "suit_hearts"], ["MANOBRAS", "arrow_rotate"], ["NA MÃO", "hand"], ["SORTE", "suit_clubs"],
@@ -57,14 +58,13 @@ func _montar() -> void:
 	_principal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_principal)
 	_acoes = {
-		"jogar": _abrir_selecao,
+		"jogar": _ao_jogar,
 		"continuar": _continuar,
 		"garagem": Cenas.ir_para_garagem,
 		"conquistas": _abrir.bind("res://scripts/interfaces/tela_de_conquistas.gd"),
 		"oficina": _abrir.bind("res://scripts/interfaces/tela_de_desbloqueios.gd"),
 		"estatisticas": _abrir.bind("res://scripts/interfaces/tela_de_estatisticas.gd"),
 		"configuracoes": _abrir_configuracoes,
-		"sair": _sair,
 	}
 	if _cenario:
 		var tem_corrida := Salvamento.tem_corrida_salva()
@@ -74,10 +74,61 @@ func _montar() -> void:
 			var no := String(salva.get("no_do_mapa", MapaDaCorrida.no_da_fase(int(salva.get("indice_fase", 0)))))
 			_cenario.definir_rotulo("continuar", "CONTINUAR\n%s · CICLO %d" % [MapaDaCorrida.nome(no).to_upper(), int(salva.get("ciclo", 0)) + 1])
 
+	_principal.add_child(_faixa_de_instrucoes())
+
 	_selecao = _criar_selecao()
 	_selecao.visible = false
 	add_child(_selecao)
 	_focar_ponto("jogar")
+
+
+## Fita preta colada embaixo da tela: [A] ← → [D] ESCOLHER · [ENTER] ENTRAR · [ESC] MENU.
+func _faixa_de_instrucoes() -> Control:
+	var faixa := PanelContainer.new()
+	# Fita de gaffer preta (as teclas claras aparecem bem em cima dela).
+	var estilo := TemaDaInterface.caixa_estilo(Color(0.07, 0.07, 0.08, 0.93), Color(0, 0, 0, 0), 0, 0, 10.0)
+	estilo.content_margin_left = 22
+	estilo.content_margin_right = 22
+	estilo.content_margin_top = 4
+	estilo.content_margin_bottom = 4
+	faixa.add_theme_stylebox_override("panel", estilo)
+	faixa.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	TemaDaInterface.posicionar_no_centro(faixa, Vector2(-410, -74), Vector2(820, 56))
+	faixa.pivot_offset = Vector2(410, 28)
+	faixa.rotation = deg_to_rad(-1.2)
+	faixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var linha := HBoxContainer.new()
+	linha.alignment = BoxContainer.ALIGNMENT_CENTER
+	linha.add_theme_constant_override("separation", 10)
+	faixa.add_child(linha)
+	var tinta := Constantes.COR_PAPEL
+	linha.add_child(TemaDaInterface.tecla("mover_esquerda", 44))
+	var setas := TemaDaInterface.icone("arrow_right", 30, tinta)
+	setas.flip_h = true
+	linha.add_child(setas)
+	linha.add_child(TemaDaInterface.icone("arrow_right", 30, tinta))
+	linha.add_child(TemaDaInterface.tecla("mover_direita", 44))
+	linha.add_child(TemaDaInterface.rotulo_marcador("ESCOLHER", 24, tinta, 0))
+	linha.add_child(TemaDaInterface.rotulo_marcador("  ·  ", 24, tinta, 0))
+	linha.add_child(TemaDaInterface.tecla("ui_accept", 44))
+	linha.add_child(TemaDaInterface.rotulo_marcador("ENTRAR", 24, tinta, 0))
+	linha.add_child(TemaDaInterface.rotulo_marcador("  ·  ", 24, tinta, 0))
+	linha.add_child(TemaDaInterface.tecla("pausar", 44))
+	linha.add_child(TemaDaInterface.rotulo_marcador("MENU", 24, tinta, 0))
+	return faixa
+
+
+## Esc na loja: página de zine com configurações, controles, cutscenes e sair do jogo.
+func _abrir_menu_da_loja() -> void:
+	_mostrar_sobreposicao(MenuDaLoja.new())
+
+
+## JOGAR: na primeira vez vai direto para a intro (Bode, Pista Velha); depois, a seleção.
+func _ao_jogar() -> void:
+	if Salvamento.primeira_vez():
+		Cenas.iniciar_primeira_corrida()
+		return
+	_abrir_selecao()
 
 
 ## Objetos da loja na ordem em que A/D passam por eles (CONTINUAR só com corrida salva).
@@ -135,11 +186,11 @@ func _criar_selecao() -> Control:
 	raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var titulo := TemaDaInterface.titulo_pixo("QUEM VAI DROPAR?", 54, Constantes.COR_AMARELO)
 	titulo.centralizado = false
-	titulo.position = Vector2(40, 16)
+	titulo.position = Vector2(44, 46)
 	titulo.rotation = deg_to_rad(-2.0)
 	raiz.add_child(titulo)
 	var dica := HBoxContainer.new()
-	dica.position = Vector2(48, 98)
+	dica.position = Vector2(52, 120)
 	dica.add_theme_constant_override("separation", 6)
 	dica.add_child(TemaDaInterface.icone("arrow_rotate", 24, Constantes.COR_TEXTO))
 	dica.add_child(TemaDaInterface.rotulo_marcador("← → troca de skatista · arraste o mouse para girar", 15, Constantes.COR_TEXTO, 4))
@@ -240,7 +291,8 @@ func _preencher_personagens() -> void:
 		_focar.call_deferred(escolhida)
 
 
-## Etiqueta de papel com o nome (a do escolhido tem borda amarela; bloqueado ganha cadeado).
+## Nome em fita de rotuladora (Dymo) colada num pedaço de papelão; a do escolhido tem borda
+## amarela e o bloqueado ganha cadeado e fita preta.
 func _carta_personagem(dados: DadosDoPersonagem) -> Button:
 	var liberado := Salvamento.personagem_liberado(dados.id)
 	var escolhido := String(dados.id) == _personagem_escolhido
@@ -248,9 +300,9 @@ func _carta_personagem(dados: DadosDoPersonagem) -> Button:
 	carta.custom_minimum_size = Vector2(150, 92)
 	carta.focus_mode = Control.FOCUS_ALL
 	var cor := dados.cor_destaque if liberado else Color(0.45, 0.45, 0.44)
-	var papel := Constantes.COR_PAPEL if liberado else Color(0.62, 0.6, 0.56)
-	var normal := TemaDaInterface.adesivo(papel, Constantes.COR_TINTA if not escolhido else Constantes.COR_AMARELO, 4 if not escolhido else 6, 5, 0.06, 8)
-	var foco := TemaDaInterface.adesivo(papel.lightened(0.1), cor, 6, 9, 0.06, 8)
+	var papelao := Color(0.36, 0.29, 0.21, 0.92)
+	var normal := TemaDaInterface.caixa_estilo(papelao, Constantes.COR_AMARELO if escolhido else Color(0.18, 0.14, 0.1), 5 if escolhido else 2, 3, 8.0)
+	var foco := TemaDaInterface.caixa_estilo(papelao.lightened(0.12), cor, 5, 3, 8.0)
 	carta.add_theme_stylebox_override("normal", normal)
 	carta.add_theme_stylebox_override("hover", foco)
 	carta.add_theme_stylebox_override("focus", foco)
@@ -271,12 +323,10 @@ func _carta_personagem(dados: DadosDoPersonagem) -> Button:
 	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	coluna.add_child(linha)
 	if not liberado:
-		linha.add_child(TemaDaInterface.icone("lock_closed", 22, Constantes.COR_PRETO))
-	var nome := TemaDaInterface.rotulo_pixo(dados.nome, 26, cor if liberado else Constantes.COR_PRETO, 6 if liberado else 0)
-	nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nome.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	linha.add_child(nome)
-	var estilo := TemaDaInterface.rotulo_marcador(dados.estilo if liberado else "???", 13, Constantes.COR_PRETO, 0)
+		linha.add_child(TemaDaInterface.icone("lock_closed", 22, Constantes.COR_PAPEL))
+	var cor_fita := dados.cor_destaque.darkened(0.45) if liberado else Color(0.08, 0.08, 0.09)
+	linha.add_child(TemaDaInterface.fita_dymo(dados.nome, cor_fita, 24, [-3.0, 2.0, -1.5, 3.0, -2.0][dados.nome.length() % 5]))
+	var estilo := TemaDaInterface.rotulo_marcador(dados.estilo if liberado else "???", 13, Constantes.COR_PAPEL, 0)
 	estilo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	estilo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	coluna.add_child(estilo)
@@ -303,9 +353,9 @@ func _focar_personagem(dados: DadosDoPersonagem) -> void:
 		_detalhe.remove_child(filho)
 		filho.queue_free()
 	var tinta := Constantes.COR_PRETO
-	var nome := TemaDaInterface.titulo_pixo(dados.nome, 46, dados.cor_destaque)
-	nome.centralizado = false
-	_detalhe.add_child(nome)
+	var cabeca := HBoxContainer.new()
+	cabeca.add_child(TemaDaInterface.fita_dymo(dados.nome, dados.cor_destaque.darkened(0.45), 40, -2.0))
+	_detalhe.add_child(cabeca)
 	_detalhe.add_child(TemaDaInterface.selo(dados.estilo.to_upper(), dados.cor_destaque, 16))
 	if liberado:
 		var descricao := TemaDaInterface.rotulo_marcador(dados.descricao, 15, tinta, 0)
@@ -490,7 +540,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 		elif evento.is_action_pressed("ui_accept"):
 			_ativar(_ponto_atual)
 		elif evento.is_action_pressed("ui_cancel"):
-			_focar_ponto("sair")
+			_abrir_menu_da_loja()
 		else:
 			return
 		get_viewport().set_input_as_handled()

@@ -47,7 +47,7 @@ var _vitrines: Array = []
 ## Pontos de calçada que sobraram (o sucateiro viaja entre eles).
 var calcadas_livres: Array = []
 
-const ORDEM_DO_MUNDO := ["fio", "fio_eletrico", "colchao", "bueiro", "carro_capotado", "esconderijo", "sobrevivente",
+const ORDEM_DO_MUNDO := ["fio", "fio_eletrico", "colchao", "bueiro", "carro_capotado", "forno", "esconderijo", "sobrevivente",
 	"vitrine", "hidrante", "barril", "poste", "refri", "cofre", "sucateiro"]
 
 
@@ -380,18 +380,23 @@ static func _rotacao_para(direcao: Vector3) -> float:
 ## Espalha os pontos de interesse escolhidos pela pista (`mundo`) pelas ruas e calçadas.
 ## Cada trecho de rua recebe uma coisa no meio (fio com lançadores, lançador, esconderijo,
 ## sobrevivente); as calçadas (3 vagas por trecho) recebem os objetos menores.
-func _distribuir_mundo() -> void:
+## Os lugares da v5 (ConstrutorDeLugar) passam as próprias vagas: `trechos_prontos` ([início,
+## direção], 18 m livres) e `vagas_prontas` ([ponto, rotação]).
+func _distribuir_mundo(trechos_prontos: Array = [], vagas_prontas: Array = []) -> void:
 	if mundo.is_empty():
 		return
-	var trechos := _trechos_de_rua()
-	var calcadas: Array = []
-	for t: Array in trechos:
-		var inicio: Vector3 = t[0]
-		var direcao: Vector3 = t[1]
-		var lateral := Vector3.UP.cross(direcao)
-		for vaga: Vector2 in [Vector2(1, 9), Vector2(1, 15), Vector2(-1, 15)]:
-			var ponto := inicio + direcao * vaga.y + lateral * vaga.x * 5.0
-			calcadas.append([ponto, _rotacao_para(-lateral * vaga.x)])
+	var trechos := trechos_prontos.duplicate() if not trechos_prontos.is_empty() else _trechos_de_rua()
+	if not trechos_prontos.is_empty():
+		_embaralhar(trechos)
+	var calcadas: Array = vagas_prontas.duplicate()
+	if vagas_prontas.is_empty():
+		for t: Array in trechos:
+			var inicio: Vector3 = t[0]
+			var direcao: Vector3 = t[1]
+			var lateral := Vector3.UP.cross(direcao)
+			for vaga: Vector2 in [Vector2(1, 9), Vector2(1, 15), Vector2(-1, 15)]:
+				var ponto := inicio + direcao * vaga.y + lateral * vaga.x * 5.0
+				calcadas.append([ponto, _rotacao_para(-lateral * vaga.x)])
 	_embaralhar(calcadas)
 	_embaralhar(_vitrines)
 	for tipo: String in ORDEM_DO_MUNDO:
@@ -409,7 +414,7 @@ func _distribuir_mundo() -> void:
 						var lancador := Lancador.new()
 						lancador.tipo = Lancador.Tipo.BUEIRO if fio.eletrico else Lancador.Tipo.COLCHAO
 						ponto_do_mundo(lancador, (t[0] as Vector3) + direcao * passo, _rotacao_para(direcao))
-				"colchao", "bueiro", "carro_capotado", "esconderijo", "sobrevivente":
+				"colchao", "bueiro", "carro_capotado", "forno", "esconderijo", "sobrevivente":
 					if trechos.is_empty():
 						break
 					var t: Array = trechos.pop_back()
@@ -424,7 +429,7 @@ func _distribuir_mundo() -> void:
 						_:
 							var lancador := Lancador.new()
 							lancador.tipo = {"colchao": Lancador.Tipo.COLCHAO, "bueiro": Lancador.Tipo.BUEIRO,
-								"carro_capotado": Lancador.Tipo.CARRO_CAPOTADO}[tipo]
+								"carro_capotado": Lancador.Tipo.CARRO_CAPOTADO, "forno": Lancador.Tipo.FORNO}[tipo]
 							novo = lancador
 					ponto_do_mundo(novo, meio, _rotacao_para(direcao))
 				"vitrine":

@@ -58,7 +58,7 @@ var _musica_horda := 0.0
 var _resultado: Dictionary = {}
 ## Chefes esperando a vez da apresentação: [chefe, dados].
 var _fila_de_apresentacoes: Array = []
-## Maior combo feito nesta fase (saída secreta do Subterrâneo).
+## Maior combo feito nesta fase (saída secreta do Metrô).
 var melhor_combo_da_fase := 0
 ## Regras da pista bônus (null numa fase normal).
 var bonus: ModoBonus
@@ -77,6 +77,8 @@ func _ready() -> void:
 	# Ponto de retomada no início de toda fase: "Continuar" no menu volta exatamente para cá.
 	Corrida.salvar_checkpoint()
 	fase = Corrida.dados_da_fase()
+	# Zumbis vestidos de quem trabalhava ou passava no lugar (pizzaiolos, passageiros...).
+	AparenciaDeZumbis.lugar = String(fase.id)
 	pontos_no_inicio = Corrida.pontuacao
 	clima.configurar(fase)
 	_montar_pista()
@@ -382,11 +384,16 @@ func _concluir(tempo_final: float, amanheceu: bool) -> void:
 		Salvamento.marcar_tutorial_concluido()
 	Salvamento.salvar()
 	Eventos.fase_concluida.emit(_resultado)
+	Salvamento.marcar_primeira_corrida_feita()
 	tela_fase_concluida.abrir(_resultado)
 
 
-## Botão "Voltar ao mapa" da tela de conclusão.
+## Botão "Voltar ao mapa" da tela de conclusão. Depois do chefe final (fim do ciclo), a primeira
+## vez toca a cutscene final com os créditos.
 func seguir_para_proxima_fase() -> void:
+	if bool(_resultado.get("novo_ciclo", false)) and not Salvamento.cutscene_vista("final"):
+		Cenas.tocar_cutscene("final", Cenas.ir_para_mapa)
+		return
 	Cenas.ir_para_mapa()
 
 
@@ -439,6 +446,7 @@ func _concluir_bonus(sucesso: bool, tempo_final: float) -> void:
 	if sucesso:
 		Salvamento.incrementar("bonus_concluidos")
 	Salvamento.salvar()
+	Salvamento.marcar_primeira_corrida_feita()
 	tela_fase_concluida.abrir(_resultado)
 
 
@@ -467,6 +475,7 @@ func _ao_morrer_jogador() -> void:
 	cena.iniciar(jogador, get_node_or_null("Interface/HUD") as Control)
 	await cena.terminou
 	Audio.tocar_musica("derrota", 1.5)
+	Salvamento.marcar_primeira_corrida_feita()
 	tela_game_over.abrir(resumo)
 	cena.revelar()
 
