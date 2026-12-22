@@ -15,7 +15,13 @@ static var _malha_disco: Mesh
 static var _malha_plano: Mesh
 
 
+## Para onde vão os efeitos enquanto a filmadora do menu está ligada (o estúdio dela); null = a fase.
+static var destino: Node
+
+
 static func container(arvore: SceneTree) -> Node:
+	if is_instance_valid(destino):
+		return destino
 	if arvore == null:
 		return null
 	var no := arvore.get_first_node_in_group(Constantes.GRUPO_EFEITOS)
@@ -70,11 +76,18 @@ static func onda_de_impacto(posicao: Vector3, raio: float, cor: Color, duracao: 
 	anel.set_meta("tween", tween)
 	tween.tween_property(anel, "scale", Vector3(raio, espessura * 0.4, raio), duracao).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(anel, "transparency", 1.0, duracao).set_ease(Tween.EASE_IN)
-	tween.chain().tween_callback(anel.hide)
+	tween.chain().tween_callback(anel.queue_free if is_instance_valid(destino) else anel.hide)
 
 
 ## Anel livre (escondido) da reserva, ou o mais antigo quando todos estão em uso.
 static func _proximo_anel(pai: Node) -> MeshInstance3D:
+	if pai == destino:
+		# No estúdio nada entra na reserva da fase.
+		var solto := MeshInstance3D.new()
+		solto.mesh = _anel()
+		solto.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pai.add_child(solto)
+		return solto
 	_pool_aneis = _pool_aneis.filter(func(a) -> bool: return is_instance_valid(a) and a.is_inside_tree())
 	var anel: MeshInstance3D = null
 	for a in _pool_aneis:

@@ -342,8 +342,8 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
 - **Pausa**: uma página de zine xerocada em cima de uma **mesa 3D PS1** (lata de spray, Glub Cola, VHS,
   caneca, lápis, rolamentos, luminária), com relatório da corrida, as melhorias coladas como adesivos e
   uma dica do zine. Ações destrutivas pedem confirmação num **post-it 3D** que cai na mesa ("CERTEZA?").
-- **Lista de golpes** (TAB): estilo jogo de luta, com comandos em ícones de tecla e como liberar o
-  resto; as categorias são **fitas VHS empilhadas numa prateleira 3D**.
+- **Lista de golpes** (TAB): uma **estante 3D com uma fita VHS por manobra, golpe e combo**; a escolhida vai para uma
+  **filmadora de ombro**, que mostra o movimento ao vivo na telinha com as teclas acendendo na hora certa.
 - **Botões**: os comuns são uma **placa de lixa de skate com quatro parafusos**; os de ação principal,
   um **adesivo verde com fita crepe** nos cantos. Nomes de personagem em **fita Dymo**.
 - **Tutorial** de 8 passos com cartão no HUD (remar, ollie, grind, descer, soco, subir, lista, relógio).

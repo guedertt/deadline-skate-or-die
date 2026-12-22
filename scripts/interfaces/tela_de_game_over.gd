@@ -197,7 +197,7 @@ static func valores_das_estatisticas(resumo: Dictionary) -> Array[String]:
 		FuncoesAuxiliares.formatar_numero(int(resumo.get("latinhas", 0))),
 		str(int(resumo.get("nivel", 1))),
 		FuncoesAuxiliares.formatar_numero(int(resumo.get("pontuacao", 0))),
-		"×" + PainelDeManobras.numero_com_virgula(float(resumo.get("maior_multiplicador", 1.0)), 2),
+		"×" + FuncoesAuxiliares.numero_com_virgula(float(resumo.get("maior_multiplicador", 1.0)), 2),
 	]
 
 

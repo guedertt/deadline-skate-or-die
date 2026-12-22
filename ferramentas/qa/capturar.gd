@@ -16,6 +16,24 @@ func _initialize() -> void:
 	pasta = OS.get_environment("PASTA_FOTOS")
 	var roteiro := OS.get_environment("ROTEIRO")
 	match roteiro:
+		"fitas":
+			# SO=id mostra só a filmadora daquele movimento.
+			passos = [["tutorial_visto"], ["fase", 0], ["esperar", 2.0], ["tab"], ["esperar", 0.8]]
+			var so := OS.get_environment("SO")
+			if so == "":
+				passos.append_array([["foto", "fitas_1"], ["fita", "fifty_fifty"], ["esperar", 0.6], ["foto", "fitas_2"], ["fita", "kickflip"], ["esperar", 0.6], ["foto", "fitas_3"]])
+			else:
+				passos.append(["liberar_manobras"])
+				passos.append_array([["tab"], ["esperar", 0.3], ["tab"], ["esperar", 0.5]])
+				for id in ["shape_na_cara", "varial_heelflip", "roda_infernal", "smith_grind"]:
+					passos.append_array([["fita", id], ["esperar", 0.5], ["foto", "fitas_" + id]])
+				passos.append_array([["controles_da_lista"], ["esperar", 0.5], ["foto", "fitas_controles"]])
+			for id in (so.split(",") if so != "" else PackedStringArray(["kickflip"])):
+				passos.append_array([["fita", id, true], ["esperar", 0.75], ["relogio_da_fita", 0.45], ["foto", "filme_" + id]])
+				if OS.get_environment("QUADROS") != "":
+					for q in [0.6, 0.8, 1.0, 1.2, 1.5]:
+						passos.append_array([["relogio_da_fita", q], ["foto", "filme_%s_%d" % [id, q * 100]]])
+			passos.append(["sair"])
 		"remar":
 			passos = [["fase", 0], ["esperar", 2.5], ["medir_pernas", "parado"], ["pressionar", "mover_frente"], ["seguir_lado", 3.0], ["esperar", 0.2]]
 			for i in 9:
@@ -634,10 +652,9 @@ func _executar(p: Array) -> void:
 			cfg.alterado.emit()
 		"linha_bloqueada":
 			var lista = current_scene.get_node("Interface/MenuDePausa")._lista
-			for b in lista._linhas.get_children():
-				if b.get_meta("bloqueado", false):
-					lista._selecionar(b)
-					print("bloqueada: ", b.find_child("Nome", true, false).text)
+			for i in lista.fichas.size():
+				if lista.fichas[i].bloqueado:
+					lista._escolher(i)
 					break
 		"sair":
 			quit()
@@ -1110,5 +1127,20 @@ func _executar(p: Array) -> void:
 			var hud = current_scene.get_node("Interface/HUD")
 			if hud._lista == null:
 				return
-			var linhas = hud._lista._linhas
-			(linhas.get_child(min(p[1], linhas.get_child_count() - 1)) as Control).grab_focus()
+			hud._lista.fitas[mini(p[1], hud._lista.fitas.size() - 1)].grab_focus()
+		"fita":
+			# ["fita", "kickflip"]: escolhe no TAB aberto; ["fita", "kickflip", true] põe na filmadora.
+			var lista = current_scene.get_node("Interface/HUD")._lista
+			lista.fechar_filmadora()
+			for i in lista.fichas.size():
+				if lista.fichas[i].recurso and String(lista.fichas[i].recurso.id) == p[1]:
+					lista._escolher(i)
+					if p.size() > 2:
+						lista.ver_escolhida()
+		"controles_da_lista":
+			current_scene.get_node("Interface/HUD")._lista.mostrar_categoria("controles")
+		"relogio_da_fita":
+			var estudio = current_scene.get_node("Interface/HUD")._lista.filmadora.estudio
+			var meta: float = estudio.passos[-1]["ini"] + (estudio.passos[-1]["fim"] - estudio.passos[-1]["ini"]) * float(p[1])
+			while estudio.relogio < meta - 0.02 and estudio.ciclos == 0:
+				await process_frame

@@ -184,7 +184,7 @@ func _deslizante(texto: String, opcao: String, minimo: float, maximo: float, pas
 	valor.custom_minimum_size = Vector2(80, 0)
 	linha.add_child(valor)
 	var atualizar := func(v: float):
-		valor.text = ("%d%%" % roundi(v * 100.0)) if percentual else ("%.2f×" % v).replace(".", ",")
+		valor.text = ("%d%%" % roundi(v * 100.0)) if percentual else (FuncoesAuxiliares.numero_com_virgula(v, 2) + "×")
 	atualizar.call(deslizante.value)
 	deslizante.value_changed.connect(func(v: float):
 		atualizar.call(v)

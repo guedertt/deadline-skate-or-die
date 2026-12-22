@@ -774,13 +774,13 @@ func _explodir(centro: Vector3, raio: float, dano: float, cor: Color) -> void:
 static func descrever(habilidade: String, n: int) -> String:
 	match habilidade:
 		"trilha_de_gasolina":
-			return "No skate acima de 5 m/s você deixa gasolina; cada manobra acende as poças perto (%d/s de fogo por %.1f s)." % [6 + 3 * n, 2.5 + 0.3 * n]
+			return "No skate acima de 5 m/s você deixa gasolina; cada manobra acende as poças perto (%d/s de fogo por %s s)." % [6 + 3 * n, FuncoesAuxiliares.numero_com_virgula(2.5 + 0.3 * n)]
 		"boombox":
-			return "A cada %d s larga uma boombox que pulsa por %d s: %d de dano e empurrão em %.1f m." % [int(maxf(14 - n, 8)), 5 + n, 5 + 3 * n, 4.5 + 0.3 * n]
+			return "A cada %d s larga uma boombox que pulsa por %d s: %d de dano e empurrão em %s m." % [int(maxf(14 - n, 8)), 5 + n, 5 + 3 * n, FuncoesAuxiliares.numero_com_virgula(4.5 + 0.3 * n)]
 		"corrente":
-			return "Zumbi a menos de 4 m: a corrente com cadeado gira em volta (%d de dano) a cada %.1f s." % [9 + 6 * n, maxf(2.2 - 0.2 * n, 1.0)]
+			return "Zumbi a menos de 4 m: a corrente com cadeado gira em volta (%d de dano) a cada %s s." % [9 + 6 * n, FuncoesAuxiliares.numero_com_virgula(maxf(2.2 - 0.2 * n, 1.0))]
 		"latas_bomba":
-			return "A cada %.1f s arremessa uma lata de spray no zumbi mais perto: explode com %d de dano." % [maxf(4.6 - 0.4 * n, 2.2), 14 + 8 * n]
+			return "A cada %s s arremessa uma lata de spray no zumbi mais perto: explode com %d de dano." % [FuncoesAuxiliares.numero_com_virgula(maxf(4.6 - 0.4 * n, 2.2)), 14 + 8 * n]
 		"spray_toxico":
 			return "Em manual ou grind você solta nuvens tóxicas (%d/s por 3 s)." % [4 + 3 * n]
 		"corrimao_eletrico":
@@ -790,21 +790,21 @@ static func descrever(habilidade: String, n: int) -> String:
 		"rojao":
 			return "Todo ollie dispara um rojão no zumbi mais perto: explode com %d de dano." % [12 + 7 * n]
 		"shape_bumerangue":
-			return "A pé, a cada %.1f s você arremessa o shape como bumerangue (%d na ida e na volta)." % [maxf(3.4 - 0.3 * n, 1.6), 12 + 7 * n]
+			return "A pé, a cada %s s você arremessa o shape como bumerangue (%d na ida e na volta)." % [FuncoesAuxiliares.numero_com_virgula(maxf(3.4 - 0.3 * n, 1.6)), 12 + 7 * n]
 		"camera_lenta":
-			return "Combo de 5+: o tempo desacelera por %.1f s e as manobras dão +%d%% de dano (recarga %d s)." % [1.6 + 0.3 * n, 30 + 10 * n, int(maxf(22 - 2 * n, 12))]
+			return "Combo de 5+: o tempo desacelera por %s s e as manobras dão +%d%% de dano (recarga %d s)." % [FuncoesAuxiliares.numero_com_virgula(1.6 + 0.3 * n), 30 + 10 * n, int(maxf(22 - 2 * n, 12))]
 		"clone_fantasma":
 			return "Um eco fantasma repete cada manobra logo depois, com %d%% do dano em área." % [35 + 7 * n]
 		"berro_do_bode":
-			return "A cada %d s, com zumbis perto, um BÉÉÉ que empurra e deixa tonto (%d de dano em %.1f m)." % [int(maxf(11 - n, 6)), 8 + 5 * n, 5.0 + 0.5 * n]
+			return "A cada %d s, com zumbis perto, um BÉÉÉ que empurra e deixa tonto (%d de dano em %s m)." % [int(maxf(11 - n, 6)), 8 + 5 * n, FuncoesAuxiliares.numero_com_virgula(5.0 + 0.5 * n)]
 		"marmitas_bomba":
-			return "Acima de 6 m/s larga marmitas-bomba para trás a cada %.1f s (%d de dano)." % [maxf(2.8 - 0.2 * n, 1.4), 16 + 8 * n]
+			return "Acima de 6 m/s larga marmitas-bomba para trás a cada %s s (%d de dano)." % [FuncoesAuxiliares.numero_com_virgula(maxf(2.8 - 0.2 * n, 1.4)), 16 + 8 * n]
 		"microfonia":
-			return "A cada %.1f s o amplificador solta 3 anéis de microfonia (%d de dano cada; dobra a pé)." % [maxf(7.5 - 0.6 * n, 4.0), 6 + 4 * n]
+			return "A cada %s s o amplificador solta 3 anéis de microfonia (%d de dano cada; dobra a pé)." % [FuncoesAuxiliares.numero_com_virgula(maxf(7.5 - 0.6 * n, 4.0)), 6 + 4 * n]
 		"ratazanas":
-			return "A cada %.1f s solta %d ratazana(s) que mordem zumbis (%d de dano, deixa tonto)." % [maxf(5.0 - 0.4 * n, 2.5), 1 + int(n / 2.0), 8 + 5 * n]
+			return "A cada %s s solta %d ratazana(s) que mordem zumbis (%d de dano, deixa tonto)." % [FuncoesAuxiliares.numero_com_virgula(maxf(5.0 - 0.4 * n, 2.5)), 1 + int(n / 2.0), 8 + 5 * n]
 		"chuva_de_tijolos":
-			return "A cada %.1f s caem %d tijolos em zumbis perto (%d de dano cada)." % [maxf(6.0 - 0.5 * n, 3.0), 2 + n, 14 + 8 * n]
+			return "A cada %s s caem %d tijolos em zumbis perto (%d de dano cada)." % [FuncoesAuxiliares.numero_com_virgula(maxf(6.0 - 0.5 * n, 3.0)), 2 + n, 14 + 8 * n]
 		"inferno_de_rojao":
 			return "FUSÃO: dois rojões por ollie; cada explosão acende a gasolina e deixa fogo; o fogo dura o dobro."
 		"show_de_alta_tensao":

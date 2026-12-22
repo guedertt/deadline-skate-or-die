@@ -204,7 +204,7 @@ static func _sobe_desce(t: float, pico: float) -> float:
 	return 1.0 - smoothstep(pico, 1.0, t)
 
 
-func pose_do_golpe(t: float, nome: String) -> Dictionary:
+static func pose_do_golpe(t: float, nome: String) -> Dictionary:
 	var guarda := {"braco_e": Vector3(-55, 0, 22), "antebraco_e": Vector3(-115, 0, 0),
 		"braco_d": Vector3(-45, 0, -22), "antebraco_d": Vector3(-115, 0, 0)}
 	match nome:

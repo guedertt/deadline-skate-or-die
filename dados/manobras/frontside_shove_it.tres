@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"frontside_shove_it"
 nome = "Frontside Shove-it"
-descricao = "Shove-it girando para a frente."
+descricao = "Shove-it para o outro lado, com o peito aberto para a rua."
 classe = 2
 tipo = 1
 sequencia = PackedStringArray("D", "G")
@@ -20,3 +20,5 @@ rotacao_corpo = 0.0
 pose = ""
 som = "manobra"
 desbloqueada_inicialmente = false
+altura_shape = 0.3
+quadros = Array[Dictionary]([{"t": 0.0}, {"t": 0.28, "tronco": Vector3(-14.0, -58.0, 0.0), "cabeca": Vector3(0.0, -20.0, 0.0), "braco_e": Vector3(62.0, 0.0, 82.0), "braco_d": Vector3(48.0, 0.0, -86.0), "pe_t": Vector3(0.3, 0.04, 0.02), "agacha": 0.74}, {"t": 0.62, "tronco": Vector3(-16.0, -62.0, 0.0), "cabeca": Vector3(0.0, -16.0, 0.0), "braco_e": Vector3(66.0, 0.0, 88.0), "braco_d": Vector3(52.0, 0.0, -92.0), "pe_t": Vector3(0.12, 0.06, 0.0), "agacha": 0.7}, {"t": 1.0, "agacha": 0.6}])

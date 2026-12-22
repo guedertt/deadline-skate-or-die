@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapa 06 em andamento.
+Etapa 07 em andamento.
 
 ## Tarefas
 
@@ -52,12 +52,12 @@ Etapa 06 em andamento.
 - [x] C. Classe 6 Maldita (6 manobras, conquistas, efeitos)
 - [x] Testes e capturas
 
-### [ ] 06 — Animações e filmadora
-- [ ] A. Manobras reconhecíveis (dados de pose, rastro por família)
-- [ ] B. Menu de fitas (prateleira)
-- [ ] C. Filmadora
-- [ ] Número com vírgula em toda a interface
-- [ ] Testes e capturas
+### [x] 06 — Animações e filmadora
+- [x] A. Manobras reconhecíveis (dados de pose, rastro por família)
+- [x] B. Menu de fitas (prateleira)
+- [x] C. Filmadora
+- [x] Número com vírgula em toda a interface
+- [x] Testes e capturas
 
 ### [ ] 07 — Glub Park
 - [ ] A. Troca de índices e migração do save
@@ -154,6 +154,9 @@ Etapa 06 em andamento.
 - **05**: o Darkslide digitado antes do trilho fica guardado 0,8 s e encaixa ao chegar.
 - **05**: os objetos das Malditas aparecem à frente do skatista e somem do lado da câmera, para não tampar a tela; o nome em 3D ficou só na Lendária.
 - **05**: a contagem para as Malditas vê o combo no momento do H; a manobra ainda no ar não conta.
+- **06**: a manobra ao vivo na filmadora usa o skatista atual mesmo nas exclusivas dos outros (só aparecem na lista as que ele pode usar).
+- **06**: nome comprido com seis ou sete teclas usa a fonte estreita dos títulos na lombada, para não descer de 18 px.
+- **06**: a estante congela enquanto a filmadora está ligada, para só um SubViewport desenhar.
 
 ## Travado
 
@@ -166,3 +169,4 @@ Etapa 06 em andamento.
 | 03 | 94 | 2853 | 0 | 42 s | 3,7 / 3,3 ms |
 | 04 | 106 | 3130 | 0 | 47 s | 3,4 / 3,3 ms |
 | 05 | 114 | 3443 | 0 | 52 s | 3,6 / 3,2 ms |
+| 06 | 125 | 8449 | 0 | 50 s | 3,7 / 3,0 ms |

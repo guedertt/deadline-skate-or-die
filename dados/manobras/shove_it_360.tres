@@ -20,3 +20,6 @@ rotacao_corpo = 0.0
 pose = ""
 som = "manobra"
 desbloqueada_inicialmente = false
+altura_shape = 0.46
+curva_da_prancha = PackedVector2Array(0.08, 0.0, 0.86, 1.0)
+quadros = Array[Dictionary]([{"t": 0.0}, {"t": 0.3, "tronco": Vector3(6.0, 0.0, 0.0), "braco_e": Vector3(0.0, 0.0, 96.0), "braco_d": Vector3(0.0, 0.0, -96.0), "antebraco_e": Vector3(0.0, 0.0, 0.0), "antebraco_d": Vector3(0.0, 0.0, 0.0), "pe_f": Vector3(0.02, 0.1, 0.24), "pe_t": Vector3(0.02, 0.1, -0.22), "agacha": 0.6}, {"t": 0.7, "tronco": Vector3(6.0, 0.0, 0.0), "braco_e": Vector3(0.0, 0.0, 104.0), "braco_d": Vector3(0.0, 0.0, -104.0), "antebraco_e": Vector3(0.0, 0.0, 0.0), "antebraco_d": Vector3(0.0, 0.0, 0.0), "pe_f": Vector3(0.02, 0.1, 0.24), "pe_t": Vector3(0.02, 0.1, -0.22), "agacha": 0.58}, {"t": 1.0, "agacha": 0.6}])

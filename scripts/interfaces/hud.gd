@@ -413,7 +413,7 @@ func _ao_alterar_vida(atual: float, maxima: float) -> void:
 
 func _ao_alterar_pontuacao(pontos: int, multiplicador: float) -> void:
 	_pontos.text = FuncoesAuxiliares.formatar_numero(pontos)
-	(_mult_rua.get_node("Texto") as Label).text = "RUA ×%s" % PainelDeManobras.numero_com_virgula(multiplicador)
+	(_mult_rua.get_node("Texto") as Label).text = "RUA ×%s" % FuncoesAuxiliares.numero_com_virgula(multiplicador)
 	if pontos > Salvamento.melhor_pontuacao() and Salvamento.melhor_pontuacao() > 0:
 		_recorde.text = "NOVO RECORDE!"
 		_recorde.add_theme_color_override("font_color", Constantes.COR_VERDE_ACIDO)

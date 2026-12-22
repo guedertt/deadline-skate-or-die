@@ -9,6 +9,10 @@ editados diretamente no editor do Godot (inspetor). Use este script apenas para
 recriar a base de dados do zero.
 """
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from poses_das_manobras import poses  # noqa: E402
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -30,6 +34,10 @@ class V3(tuple):
 
 class V2(tuple):
     pass
+
+
+class V2L(list):
+    """PackedVector2Array."""
 
 
 class PF(list):
@@ -60,6 +68,8 @@ def fmt(valor):
         return "Vector3(%s, %s, %s)" % tuple(fmt(float(x)) for x in valor)
     if isinstance(valor, V2):
         return "Vector2(%s, %s)" % tuple(fmt(float(x)) for x in valor)
+    if isinstance(valor, V2L):
+        return "PackedVector2Array(%s)" % ", ".join("%s, %s" % (fmt(float(x)), fmt(float(y))) for x, y in valor)
     if isinstance(valor, PF):
         return "PackedFloat32Array(%s)" % ", ".join(fmt(float(x)) for x in valor)
     if isinstance(valor, PI):
@@ -111,11 +121,11 @@ MANOBRAS = [
      "O pulo que começou tudo. Bata o tail e suba. Cada ollie solta um pequeno impacto."),
     ("boneless", "Boneless", 1, 1, ["F"], 0.28, 70, (0, 0, 0), 0, "pegada", True,
      "Segura o shape com a mão e pula com o pé de trás. Simples e estiloso."),
-    ("shove_it", "Shove-it", 1, 1, ["G"], 0.30, 80, (0, -180, 0), 0, "", True,
+    ("shove_it", "Shove-it", 1, 1, ["G"], 0.30, 80, (0, 180, 0), 0, "", True,
      "O shape gira 180° embaixo dos pés, sem pop."),
-    ("manual", "Manual", 1, 2, ["R"], 0.0, 100, (0, 0, 0), 0, "manual", True,
+    ("manual", "Manual", 1, 2, ["R"], 0.0, 100, (0, 0, 0), 0, "", True,
      "Equilibre nas rodas de trás. Mantém o combo vivo no chão. Equilibre com ↑ e ↓."),
-    ("nose_manual", "Nose Manual", 1, 2, ["C", "R"], 0.0, 120, (0, 0, 0), 0, "nose_manual", True,
+    ("nose_manual", "Nose Manual", 1, 2, ["C", "R"], 0.0, 120, (0, 0, 0), 0, "", True,
      "Manual nas rodas da frente. Mais difícil, mais pontos."),
     ("kickflip", "Kickflip", 2, 1, ["E", "F"], 0.38, 200, (360, 0, 0), 0, "", True,
      "O clássico: o shape gira uma volta completa no eixo longo."),
@@ -126,10 +136,10 @@ MANOBRAS = [
     ("ollie_180", "180 Ollie", 2, 1, ["E", "G"], 0.40, 220, (0, 0, 0), 180, "", True,
      "Corpo e skate giram meia volta juntos. Você aterrissa de fakie."),
     ("frontside_shove_it", "Frontside Shove-it", 2, 1, ["D", "G"], 0.36, 190, (0, -180, 0), 0, "", True,
-     "Shove-it girando para a frente."),
-    ("impossible", "Impossible", 2, 1, ["C", "F"], 0.40, 240, (0, 0, 360), 0, "", True,
+     "Shove-it para o outro lado, com o peito aberto para a rua."),
+    ("impossible", "Impossible", 2, 1, ["C", "F"], 0.40, 240, (0, 0, -360), 0, "", True,
      "O shape dá a volta enrolado no pé de trás."),
-    ("fifty_fifty", "50-50 Grind", 2, 3, ["R"], 0.0, 150, (0, 0, 0), 0, "grind_50", True,
+    ("fifty_fifty", "50-50 Grind", 2, 3, ["R"], 0.0, 150, (0, 0, 0), 0, "", True,
      "Os dois trucks raspando no corrimão. Equilibre com ← e →."),
     ("shove_it_360", "360 Shove-it", 3, 1, ["B", "B", "G"], 0.50, 420, (0, 360, 0), 0, "", True,
      "O shape gira uma volta inteira embaixo dos pés."),
@@ -137,7 +147,7 @@ MANOBRAS = [
      "Kickflip combinado com pop shove-it."),
     ("varial_heelflip", "Varial Heelflip", 3, 1, ["B", "D", "F"], 0.50, 450, (-360, -180, 0), 0, "", True,
      "Heelflip combinado com frontside shove-it."),
-    ("hardflip", "Hardflip", 3, 1, ["C", "B", "F"], 0.52, 480, (360, 0, 180), 0, "", True,
+    ("hardflip", "Hardflip", 3, 1, ["C", "B", "F"], 0.52, 480, (360, -180, 0), 0, "", True,
      "O shape passa na vertical entre as pernas. Feio e lindo ao mesmo tempo."),
     ("kickflip_duplo", "Kickflip Duplo", 3, 1, ["E", "E", "F"], 0.52, 430, (720, 0, 0), 0, "", True,
      "Duas voltas completas de kickflip."),
@@ -145,9 +155,9 @@ MANOBRAS = [
      "Duas voltas completas de heelflip."),
     ("ollie_360", "360 Ollie", 3, 1, ["E", "E", "G"], 0.55, 440, (0, 0, 0), 360, "", True,
      "Corpo e skate dão uma volta inteira no ar."),
-    ("boardslide", "Boardslide", 3, 3, ["D", "R"], 0.0, 350, (0, 0, 0), 0, "grind_lateral", True,
+    ("boardslide", "Boardslide", 3, 3, ["D", "R"], 0.0, 350, (0, 0, 0), 0, "", True,
      "Deslize com o meio do shape atravessado no corrimão."),
-    ("nosegrind", "Nosegrind", 3, 3, ["C", "R"], 0.0, 330, (0, 0, 0), 0, "grind_nose", True,
+    ("nosegrind", "Nosegrind", 3, 3, ["C", "R"], 0.0, 330, (0, 0, 0), 0, "", True,
      "Grind apenas no truck da frente."),
     ("tre_flip", "360 Flip", 4, 1, ["B", "B", "E", "F"], 0.62, 800, (360, 360, 0), 0, "", True,
      "O tre flip: kickflip com 360 shove-it. A manobra mais bonita do skate."),
@@ -157,17 +167,17 @@ MANOBRAS = [
      "Heelflip com giro para dentro."),
     ("bigspin_flip", "Bigspin Flip", 4, 1, ["E", "B", "E", "F"], 0.68, 900, (360, 360, 0), 180, "", True,
      "Flip com 360 shove-it enquanto o corpo gira 180°."),
-    ("smith_grind", "Smith Grind", 4, 3, ["B", "E", "R"], 0.0, 650, (0, 0, 0), 0, "grind_smith", True,
-     "Grind no truck de trás com o nose apontado para baixo."),
+    ("smith_grind", "Smith Grind", 4, 3, ["B", "E", "R"], 0.0, 650, (0, 0, 0), 0, "", True,
+     "Grind no truck de trás: peso todo na rabeta, nariz torto no ar."),
     ("bode_flip", "Bode Flip", 5, 1, ["C", "B", "F", "E", "D", "G"], 0.76, 2000, (1080, 360, 0), 360, "", False,
      "Manobra assinatura do Bode: triplo flip com giro completo do corpo. Lendária."),
     ("kickflip_triplo", "Kickflip Triplo", 5, 1, ["E", "F", "E", "E", "F"], 0.72, 1600, (1080, 0, 0), 0, "", False,
      "Três voltas de kickflip. Precisa de MUITO tempo no ar."),
-    ("apocalipse_900", "900 do Apocalipse", 5, 1, ["E", "D", "G", "E", "D", "G", "F"], 0.80, 2500, (0, 360, 0), 900, "", False,
+    ("apocalipse_900", "900 do Apocalipse", 5, 1, ["E", "D", "G", "E", "D", "G", "F"], 0.80, 2500, (0, 0, 0), 900, "", False,
      "Duas voltas e meia no ar. Só para quem tem rampa grande e coragem."),
-    ("darkslide", "Darkslide", 5, 3, ["C", "B", "F", "C", "R"], 0.0, 1800, (0, 0, 0), 0, "grind_dark", False,
+    ("darkslide", "Darkslide", 5, 3, ["C", "B", "F", "C", "R"], 0.0, 1800, (0, 0, 0), 0, "", False,
      "Grind com o shape de cabeça para baixo. Lendário e destruidor de lixa."),
-    ("ghetto_bird", "Ghetto Bird", 5, 1, ["C", "G", "B", "B", "F"], 0.76, 2200, (360, 180, 180), 180, "", False,
+    ("ghetto_bird", "Ghetto Bird", 5, 1, ["C", "G", "B", "B", "F"], 0.76, 2200, (360, -180, 0), 180, "", False,
      "Hardflip com 180 de corpo. Manobra de rua pura."),
 ]
 
@@ -205,12 +215,12 @@ MALDITAS = {
         {"t": 0.0},
         {"t": 0.3, "tronco": V3((48, 0, 0)), "cabeca": V3((-40, 0, 0)), "braco_e": V3((-50, 0, 60)), "braco_d": V3((-50, 0, -60)),
          "antebraco_e": V3((-95, 0, 0)), "antebraco_d": V3((-95, 0, 0)), "perna_e": V3((-105, 0, 30)), "canela_e": V3((130, 0, 0)),
-         "perna_d": V3((-105, 0, -30)), "canela_d": V3((130, 0, 0))},
+         "perna_d": V3((-105, 0, -30)), "canela_d": V3((130, 0, 0)), "shape_pos": V3((0.5, 0.35, 0))},
         {"t": 0.6, "tronco": V3((-8, 0, 14)), "cabeca": V3((-28, 0, 0)), "braco_e": V3((10, 0, 80)), "braco_d": V3((-176, 0, -6)),
          "antebraco_e": V3((-100, 0, 0)), "antebraco_d": V3((0, 0, 0)), "perna_e": V3((-80, 0, 10)), "canela_e": V3((115, 0, 0)),
          "perna_d": V3((8, 0, -4)), "canela_d": V3((15, 0, 0)), "shape_pos": V3((-0.15, 2.05, 0))},
         {"t": 0.82, "tronco": V3((20, 0, 0)), "cabeca": V3((10, 0, 0)), "braco_e": V3((-20, 0, 105)), "braco_d": V3((-20, 0, -105)),
-         "perna_e": V3((-30, 0, 34)), "canela_e": V3((70, 0, 0)), "perna_d": V3((-30, 0, -34)), "canela_d": V3((70, 0, 0)), "shape_pos": V3((0, 0.5, 0))},
+         "perna_e": V3((-30, 0, 34)), "canela_e": V3((70, 0, 0)), "perna_d": V3((-30, 0, -34)), "canela_d": V3((70, 0, 0)), "shape_pos": V3((0.5, 0.6, 0))},
         {"t": 1.0}]),
     "embargo_total": ("tijolo", "Embargo Total", ["B", "B", "F", "D", "G", "M"], (360, 0, 360), 0,
         "Exclusiva do Tijolo. Cruza os braços, junta os punhos e marreta: um muro sobe em volta e desaba.", [
@@ -255,6 +265,7 @@ MALDITAS = {
 
 JANELA_POR_CLASSE = {1: 0.50, 2: 0.45, 3: 0.42, 4: 0.40, 5: 0.50, 6: 0.60}
 TEMPO_MAXIMO_POR_CLASSE = {1: 0.8, 2: 1.0, 3: 1.3, 4: 1.6, 5: 2.0, 6: 2.6}
+POSES = poses(V3, V2L)
 MULT_DANO = {"tre_flip": 1.05, "laser_flip": 1.1, "apocalipse_900": 1.15, "bode_flip": 1.2}
 
 
@@ -270,7 +281,7 @@ def gerar_manobras():
                 "tempo_maximo": TEMPO_MAXIMO_POR_CLASSE[classe], "duracao": float(dur), "pontos": pts,
                 "multiplicador_dano": MULT_DANO.get(mid, 1.0), "rotacao_prancha": V3(rotp),
                 "rotacao_corpo": float(rotc), "pose": pose, "som": som,
-                "desbloqueada_inicialmente": mid in INICIAIS,
+                "desbloqueada_inicialmente": mid in INICIAIS, **POSES.get(mid, {}),
             },
         )
     for mid, (dono, nome, seq, rotp, rotc, desc, quadros) in MALDITAS.items():

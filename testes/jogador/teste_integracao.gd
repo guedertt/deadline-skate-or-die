@@ -15,7 +15,7 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_grind_e_queda", "_distribuicao_de_zumbis", "_visual_das_melhorias", "_queda_no_sufoco", "_morte_e_fim_de_jogo",
 	"_rolamento_e_interacao", "_todas_as_fases_carregam", "_mapa_da_corrida", "_bonus_grind", "_bonus_manobras", "_bonus_revanche", "_menus_da_partida",
 	"_menus_fora_da_partida", "_guia_de_comandos", "_hud_cheio", "_derrapada", "_corrimao", "_chefes_desviaveis",
-	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_cutscenes_e_primeira_vez"]
+	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_cutscenes_e_primeira_vez"]
 
 
 func executar(no_executor: Node, cenarios: Array = CENARIOS + ["_desempenho_com_horda"]) -> void:
@@ -1441,21 +1441,18 @@ func _menus_da_partida() -> void:
 	pausa._abrir_controles()
 	verificar(pausa._controles.visible and pausa._lista != null, "LISTA DE GOLPES deve abrir a lista")
 	await arvore.process_frame
-	verificar(pausa._lista._linhas.get_child_count() >= 11, "A lista deve mostrar os golpes a pé (%d linhas)" % pausa._lista._linhas.get_child_count())
-	pausa._lista.mostrar_categoria("pe")
-	var nomes_pe := []
-	for r in pausa._lista._linhas.find_children("*", "Label", true, false):
-		nomes_pe.append((r as Label).text)
-	verificar("CHIFRADA" in nomes_pe and not "MOSH" in nomes_pe and not "TIJOLADA" in nomes_pe,
-		"A lista mostra só o golpe exclusivo do próprio skatista (Bode: Chifrada) — %s" % [nomes_pe])
-	pausa._lista.mostrar_categoria("aereas")
-	verificar(pausa._lista._linhas.get_child_count() >= 20, "A lista deve mostrar as manobras aéreas")
-	var prateleira := pausa._lista._prateleira
-	verificar(prateleira != null and prateleira.botoes.size() == ListaDeMovimentos.CATEGORIAS.size(),
-		"As categorias da lista são fitas VHS (uma por categoria)")
-	if prateleira:
-		(prateleira.botoes["chao"] as Button).pressed.emit()
-		verificar(pausa._lista._categoria == "chao" and prateleira._selecionada == "chao", "Clicar numa fita troca a categoria e puxa a fita")
+	var lista := pausa._lista
+	var nomes := lista.fichas.map(func(f: FichaDeMovimento) -> String: return f.nome)
+	verificar("Chifrada" in nomes and not "Mosh" in nomes and not "Tijolada" in nomes,
+		"A lista mostra só o golpe exclusivo do próprio skatista (Bode: Chifrada) — %s" % [nomes])
+	for c: Array in ListaDeMovimentos.CATEGORIAS:
+		lista.mostrar_categoria(c[0])
+		verificar(lista.categoria_atual() == c[0] and raiz.get_viewport().gui_get_focus_owner() == lista.fitas[lista._escolhida],
+			"A prateleira %s existe e põe o foco na primeira fita" % c[1])
+	lista.mostrar_categoria("aereas")
+	verificar(lista.fitas[lista._escolhida].is_visible_in_tree() and lista._ver.text == "VER MANOBRA", "Manobra escolhida: VER MANOBRA")
+	lista.mostrar_categoria("pe")
+	verificar(lista._ver.text == "VER GOLPE", "Golpe escolhido: VER GOLPE")
 	pausa._fechar_controles()
 	verificar(not pausa._controles.visible and pausa._principal.visible, "VOLTAR deve fechar a lista de golpes")
 	pausa._abrir_configuracoes()
@@ -1488,10 +1485,86 @@ func _menus_da_partida() -> void:
 	tab.pressed = true
 	hud._unhandled_input(tab)
 	verificar(hud._guia.visible and arvore.paused and hud._lista != null, "TAB deve abrir a lista de golpes e pausar")
+	# Filmadora: abre com o jogo pausado; Esc volta para a mesma fita e só depois fecha.
+	var esc := InputEventKey.new()
+	esc.physical_keycode = KEY_ESCAPE
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	hud._lista.mostrar_categoria("chao")
+	var fita_escolhida := hud._lista._escolhida
+	hud._lista.fitas[fita_escolhida].pressed.emit()
+	await _esperar(1.2)
+	var filmadora := hud._lista.filmadora
+	verificar(filmadora != null and filmadora.estudio != null and filmadora.estudio.relogio > 0.1, "A filmadora passa a cena com o jogo pausado")
+	raiz.get_viewport().push_input(esc)
+	await arvore.process_frame
+	await arvore.process_frame
+	verificar(hud._guia.visible and hud._lista.filmadora == null and not is_instance_valid(filmadora), "Esc na filmadora volta para a estante e solta a cena")
+	verificar(hud._lista._escolhida == fita_escolhida and raiz.get_viewport().gui_get_focus_owner() == hud._lista.fitas[fita_escolhida], "Volta na mesma fita")
+	verificar(EfeitosVisuais.destino == null, "Os efeitos voltam a sair na fase")
 	hud._input(tab)
 	verificar(not hud._guia.visible and not arvore.paused, "TAB de novo deve fechar a lista e despausar")
 	jogo.queue_free()
 	await _esperar(0.3)
+
+
+## Toda fita (golpe, manobra e combo, bloqueada ou não) passa na filmadora e é solta inteira.
+func _filmadora_golpes_e_combos() -> void:
+	_teste_atual = "filmadora_golpes"
+	var fichas: Array[FichaDeMovimento] = []
+	for g: DadosDoGolpe in BancoDeDados.golpes():
+		fichas.append(FichaDeMovimento.do_golpe(g))
+	for c: DadosDoComboEspecial in BancoDeDados.combos_especiais():
+		fichas.append(FichaDeMovimento.do_combo(c))
+	await _filmar_todas(fichas)
+
+
+func _filmadora_manobras() -> void:
+	_teste_atual = "filmadora_manobras"
+	var fichas: Array[FichaDeMovimento] = []
+	for m: DadosDaManobra in BancoDeDados.manobras():
+		fichas.append(FichaDeMovimento.da_manobra(m))
+	await _filmar_todas(fichas)
+
+
+func _filmar_todas(fichas: Array[FichaDeMovimento]) -> void:
+	var arvore := raiz.get_tree()
+	for i in fichas.size():
+		var f := fichas[i]
+		if i % 2 == 1:
+			f.bloqueado = false
+		var filme := Filmadora.new()
+		raiz.add_child(filme)
+		filme.ligar(f)
+		var e := filme.estudio
+		verificar(not e.passos.is_empty() and e.duracao > 0.5, "%s: roteiro vazio" % f.nome)
+		var acesas := {}
+		var no_ar := false
+		var limite := 0
+		# Um ciclo normal e um em câmera lenta, em passos grandes.
+		while e.ciclos < 2 and limite < 1500:
+			limite += 1
+			e.avancar(0.05)
+			filme._process(0.05)
+			no_ar = no_ar or e._boneco.position.y > 0.4
+			for k in (e.passos[e.passo_atual()]["teclas"] as Array).size():
+				if e.estado_da_tecla(k) == 1:
+					acesas["%d_%d" % [e.passo_atual(), k]] = true
+		verificar(e.ciclos >= 2, "%s: o ciclo não termina" % f.nome)
+		var total := 0
+		for passo in e.passos:
+			total += (passo["teclas"] as Array).size()
+			for par: Array in passo["teclas"]:
+				verificar(float(par[1]) >= 0.0, "%s: tecla antes do começo da fita" % f.nome)
+		verificar(acesas.size() == total, "%s: %d de %d teclas acenderam" % [f.nome, acesas.size(), total])
+		if f.tipo == "manobra" and not (f.recurso as DadosDaManobra).tipo == DadosDaManobra.Tipo.SOLO:
+			verificar(no_ar, "%s: o skatista não sai do chão" % f.nome)
+		if f.tipo == "golpe" or f.tipo == "combo":
+			verificar(e._zumbis.size() > 0, "%s: sem zumbi de treino" % f.nome)
+		filme.queue_free()
+		await arvore.process_frame
+		await arvore.process_frame
+		verificar(not is_instance_valid(filme) and not is_instance_valid(e) and EfeitosVisuais.destino == null, "%s: a cena não foi solta" % f.nome)
 
 
 ## Menu principal (seleção de skatista, Oficina, Estatísticas, Configurações) e Garagem.

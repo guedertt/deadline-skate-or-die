@@ -135,10 +135,6 @@ func _process(delta: float) -> void:
 		_final.modulate.a = clampf(_tempo_final / 0.4, 0.0, 1.0)
 
 
-static func numero_com_virgula(valor: float, casas := 1) -> String:
-	return (("%." + str(casas) + "f") % valor).replace(".", ",")
-
-
 ## Mostra um nome com animação de entrada (vem da esquerda, grande, e assenta girado).
 func mostrar(texto: String, detalhe: String, cor: Color, duracao := 1.3, escala := 1.0) -> void:
 	_manobra.text = texto.to_upper()
@@ -197,7 +193,7 @@ func _ao_atualizar_combo(contagem: int, multiplicador: float, nomes: PackedStrin
 		_tecla_maldita.visible = false
 	_chama.visible = maldito
 	_combo_contagem.text = "x%d" % contagem
-	_combo_placar.text = "%s × %s" % [FuncoesAuxiliares.formatar_numero(pontos), numero_com_virgula(multiplicador, 2)]
+	_combo_placar.text = "%s × %s" % [FuncoesAuxiliares.formatar_numero(pontos), FuncoesAuxiliares.numero_com_virgula(multiplicador, 2)]
 	_combo_contagem.pivot_offset = _combo_contagem.size * 0.5
 	_combo_contagem.scale = Vector2.ONE * 1.35
 	_combo_contagem.rotation = deg_to_rad(randf_range(-6.0, 6.0))

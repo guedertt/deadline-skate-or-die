@@ -13,7 +13,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gerar_dados import RAIZ, SN, Cor, V3, PI, escrever_tres  # noqa: E402
+from gerar_dados import POSES, RAIZ, SN, Cor, V3, PI, escrever_tres  # noqa: E402
 
 SCRIPT_MELHORIA = "res://scripts/progressao/dados_da_melhoria.gd"
 SCRIPT_MANOBRA = "res://scripts/manobras/dados_da_manobra.gd"
@@ -131,9 +131,9 @@ def gerar_exclusivos():
         "id": SN("entrega_540"), "nome": "Entrega 540",
         "descricao": "Exclusiva do Corre: 540 com a bag térmica girando junto. Família GIRO, empurra muito.",
         "classe": 4, "tipo": 1, "sequencia": ["D", "D", "G"], "janela_entrada": 0.42, "tempo_maximo": 1.4,
-        "duracao": 0.6, "pontos": 900, "multiplicador_dano": 1.15, "rotacao_prancha": V3((0.0, 540.0, 0.0)),
-        "rotacao_corpo": 540.0, "pose": "", "som": "manobra", "desbloqueada_inicialmente": False,
+        "duracao": 0.6, "pontos": 900, "multiplicador_dano": 1.15, "rotacao_corpo": 540.0, "pose": "", "som": "manobra", "desbloqueada_inicialmente": False,
         "personagem": SN("corre"),
+        **POSES["entrega_540"],
     })
     escrever_tres("dados/manobras/rata_flip.tres", "DadosDaManobra", SCRIPT_MANOBRA, {
         "id": SN("rata_flip"), "nome": "Rata Flip",
@@ -142,6 +142,7 @@ def gerar_exclusivos():
         "duracao": 0.6, "pontos": 1000, "multiplicador_dano": 1.2, "rotacao_prancha": V3((720.0, 180.0, 0.0)),
         "rotacao_corpo": 0.0, "pose": "", "som": "manobra", "desbloqueada_inicialmente": False,
         "personagem": SN("rata"),
+        **POSES["rata_flip"],
     })
 
 

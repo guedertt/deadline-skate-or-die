@@ -20,3 +20,5 @@ rotacao_corpo = 0.0
 pose = ""
 som = "manobra"
 desbloqueada_inicialmente = false
+altura_shape = 0.36
+quadros = Array[Dictionary]([{"t": 0.0}, {"t": 0.24, "tronco": Vector3(-26.0, -14.0, 0.0), "cabeca": Vector3(18.0, -60.0, 0.0), "braco_e": Vector3(30.0, 0.0, 38.0), "braco_d": Vector3(-55.0, 0.0, -122.0), "pe_f": Vector3(0.42, 0.08, 0.2), "agacha": 0.7}, {"t": 0.5, "tronco": Vector3(-22.0, -8.0, 0.0), "cabeca": Vector3(18.0, -60.0, 0.0), "braco_e": Vector3(24.0, 0.0, 50.0), "braco_d": Vector3(-40.0, 0.0, -112.0), "pe_f": Vector3(0.3, 0.12, 0.1), "agacha": 0.62}, {"t": 0.84, "tronco": Vector3(-4.0, 0.0, 0.0), "braco_e": Vector3(-10.0, 0.0, 70.0), "braco_d": Vector3(-10.0, 0.0, -80.0), "cola_f": 1.0, "cola_t": 1.0, "agacha": 0.6}, {"t": 1.0, "agacha": 0.6}])

@@ -534,11 +534,16 @@ aviso de área proibida, aviso de conquista e lista de golpes (TAB).
   emitido por `Configuracoes`) e afunda com a ação. `TemaDaInterface.linha_de_comandos()` monta "[tecla] AÇÃO";
   `GuiaDeComandos` é a tábua da loja que some com o uso e volta após 5 s.
 - **Opções de conforto** (v6): `reduzir_efeitos` (tremor a 25%, sem balanço, menos clarão) e `avisos_na_tela`.
-- **Lista de golpes** (`lista_de_movimentos.gd`, TAB / pausa / configurações): no estilo dos jogos de
-  luta, com os comandos em ícones de tecla, mostrando o que está liberado e como liberar o resto. As
-  categorias são **fitas VHS empilhadas numa prateleira 3D** (`PrateleiraDeFitas`): a fita escolhida
-  desliza para fora e a etiqueta acende; por cima há botões invisíveis, então teclado, controle e mouse
-  funcionam como antes.
+- **Menu de fitas** (v6, `lista_de_movimentos.gd` + `PrateleiraDeFitas`; TAB / pausa / opções): uma estante 3D com uma
+  prateleira por categoria (golpes a pé, manobras, grind e manual, combos especiais, controles) e **uma fita VHS por
+  movimento**, com nome e teclas na lombada e a cor da classe. Bloqueada fica sem etiqueta, com "???" e cadeado. A escolhida
+  sai da pilha e a capa de baixo mostra a ficha em até três linhas (`FichaDeMovimento`, também usada pelos testes).
+- **Filmadora** (v6, `filmadora.gd` + `EstudioDeManobra`): VER MANOBRA / VER GOLPE põe a fita numa filmadora de ombro. A
+  telinha é uma **cena 3D ao vivo** num `SubViewport` de mundo próprio, com o skatista e o shape atuais e as mesmas funções
+  de animação do jogo (`BonecoNoSkate`, `LutaAPe.pose_do_golpe`, `EfeitosDeManobra`, `EfeitosMalditos`). Alterna velocidade
+  normal e câmera lenta, e as teclas acendem na hora certa. Bloqueada passa em silhueta, com o que falta ("0 / 50 abates").
+  Enquanto está ligada, `EfeitosVisuais.destino` aponta para o estúdio e a estante congela; ao fechar, tudo é solto.
+- **Números** na interface: sempre `FuncoesAuxiliares.numero_com_virgula(valor, casas)`, nunca `"%.1f"` direto.
 - **Abertura** (`inicializacao.gd`): só um **bode 3D low-poly** (`ModeloDoBode`) girando, e vai direto
   para a loja.
 - **Menu principal** (`menu_principal.gd` + `cenario_do_menu.gd`): o menu é uma **loja de skate de
@@ -601,6 +606,12 @@ Tudo original, sintetizado por `ferramentas/gerar_audio.py` (sem amostras de ter
 - **Animação**: clipes da *Universal Animation Library* (CC0) em `recursos/animacoes/humanoide.res`
   (gerada por `ferramentas/importar_animacoes.gd`), com **poses procedurais** por cima
   (`pose_procedural.gd`, um `SkeletonModifier3D`) para postura de skate, grind, manobras e golpes.
+- **Animação das manobras por dado** (v6): cada `DadosDaManobra` traz `altura_shape`, `eixo_do_giro`, as curvas
+  `curva_da_prancha` / `curva_do_corpo` e os `quadros` (juntas em graus, posição e cola de cada pé, agachamento, shape e
+  corpo ao longo do salto). `BonecoNoSkate` lê isso, sem `if` por manobra, e prende os pés com IK; o jogo e a filmadora usam a
+  mesma classe. Os dados ficam em `ferramentas/poses_das_manobras.py`. Conferir com `ferramentas/qa/folha_de_manobras.gd`.
+- **Rastro por família** (v6, `FitaDeRastro`): fita fina atrás do shape. Ollie branco, Flip amarelo, Giro azul, Pegada
+  laranja, Grind vermelho, Manual verde; o som também muda de tom (`DadosDaManobra.TOM_DA_FAMILIA`).
 - **Estilo PS1** (`recursos/shaders/ps1.gdshader`): vértices presos a uma grade de baixa resolução,
   texturas sem filtro, cor por vértice e textura triplanar do atlas no cenário.
 - **Filtro lo-fi** (`filtro_retro.gdshader`, **desligado por padrão** desde a v4; ao ligar, começa em

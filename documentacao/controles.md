@@ -54,6 +54,9 @@ mouse (ou os gatilhos) para aproximar.
   salva), porta (Jogar), cortiça (Conquistas), TV (Configurações), balcão (Oficina) e caderno
   (Recordes). **Enter / Espaço / A** entra; **ESC** abre o menu de zine (Configurações, Controles,
   Cutscenes, Sair do jogo; ESC de novo fecha). Com o mouse, clique direto no objeto.
+- **Lista de golpes (fitas)**: setas, mouse ou analógico escolhem a fita; **roda do mouse**, **Page Up / Page Down** ou
+  **LB / RB** andam pela estante; **Enter / A / clique** põe a fita na filmadora. **ESC / B** volta para a mesma fita e, de
+  novo, fecha a lista.
 - **Cutscenes**: **Enter / Espaço / clique** passam para a próxima fala; **ESC** pula a cutscene.
 - **Seleção de skatista**: **← →** (ou o mouse nas etiquetas) troca o skatista em foco; arraste o
   mouse para girar; **DROPAR!** começa a corrida.

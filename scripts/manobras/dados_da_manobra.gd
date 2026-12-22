@@ -38,6 +38,16 @@ const DESCRICAO_DO_PAPEL := {
 	Familia.MANUAL: "Fôlego: enquanto dura, cura aos poucos e você leva menos dano.",
 }
 
+## Cor do rastro de fita do shape.
+const COR_DA_FAMILIA := {
+	Familia.OLLIE: Color(0.96, 0.95, 0.9), Familia.FLIP: Color(1.0, 0.86, 0.15), Familia.GIRO: Color(0.25, 0.6, 1.0),
+	Familia.PEGADA: Color(1.0, 0.52, 0.12), Familia.GRIND: Color(0.95, 0.18, 0.15), Familia.MANUAL: Color(0.4, 0.95, 0.3),
+}
+## Altura do som "manobra" por família.
+const TOM_DA_FAMILIA := {
+	Familia.OLLIE: 1.0, Familia.FLIP: 1.12, Familia.GIRO: 0.86, Familia.PEGADA: 0.74, Familia.GRIND: 1.0, Familia.MANUAL: 1.0,
+}
+
 @export var id: StringName = &""
 @export var nome: String = ""
 @export_multiline var descricao: String = ""
@@ -58,15 +68,26 @@ const DESCRICAO_DO_PAPEL := {
 @export var rotacao_prancha: Vector3 = Vector3.ZERO
 ## Giro total do corpo em graus (180, 360, 900...).
 @export var rotacao_corpo: float = 0.0
-## Pose especial do corpo: "", "pegada", "grind_50", "grind_lateral", "grind_nose", "grind_smith",
-## "grind_dark", "manual", "nose_manual".
+## "pegada" põe a manobra na família PEGADA; o desenho do corpo vem todo de `quadros`.
 @export var pose: String = ""
 @export var som: String = "manobra"
 @export var desbloqueada_inicialmente: bool = true
 ## Exclusiva de um personagem: liberada desde o início só para ele, invisível para os outros.
 @export var personagem: StringName = &""
-## Poses-chave do corpo e do shape durante a manobra (vazio = pose normal de voo). Cada quadro tem "t"
-## (0–1), juntas em graus, "shape_pos", "shape_rot" e "corpo" (ver AnimacoesDoJogador).
+## Quanto o shape sobe além do pulo no meio da manobra (m).
+@export var altura_shape: float = 0.34
+## Ponto do shape em volta do qual ele gira (m; zero = o meio). No Impossible é o pé de trás.
+@export var eixo_do_giro: Vector3 = Vector3.ZERO
+## Velocidade do giro: pontos (tempo 0–1, fração do giro 0–1). Vazio = acelera e freia. Dois pontos na
+## mesma altura = pausa. O corpo tem a curva dele (Bigspin: corpo e shape em ritmos diferentes).
+@export var curva_da_prancha: PackedVector2Array = PackedVector2Array()
+@export var curva_do_corpo: PackedVector2Array = PackedVector2Array()
+## Poses-chave (ver BonecoNoSkate). Cada quadro tem "t" (0–1) e, do que mudar:
+## juntas em graus (tronco, cabeca, braco_e/d, antebraco_e/d, perna_e/d, canela_e/d; e = trás, d = frente);
+## "pe_f"/"pe_t" (m): para onde o pé da frente/de trás vai (+X = peito, -X = costas, +Z = nariz);
+## "cola_f"/"cola_t" (0–1): pé preso no tampo; "agacha" (0–1): quadril acima do pé (1 = perna esticada);
+## "shape_pos" (m) e "shape_rot" (graus) somados ao shape; "corpo" (graus): inclina o conjunto;
+## "raiz" (graus): 90 = de lado, 0 = de frente para onde anda. Contínuas usam só o primeiro quadro.
 @export var quadros: Array[Dictionary] = []
 
 
@@ -124,6 +145,28 @@ func familia() -> Familia:
 
 func nome_da_familia() -> String:
 	return NOME_DA_FAMILIA[familia()]
+
+
+func cor_da_familia() -> Color:
+	return COR_DA_FAMILIA[familia()]
+
+
+## Fração do giro do shape feita no progresso `p` (0–1).
+func giro_da_prancha_em(p: float) -> float:
+	return _na_curva(curva_da_prancha, p)
+
+
+func giro_do_corpo_em(p: float) -> float:
+	return _na_curva(curva_do_corpo, p)
+
+
+static func _na_curva(curva: PackedVector2Array, p: float) -> float:
+	if curva.size() < 2:
+		return p * p * (3.0 - 2.0 * p)
+	var i := 0
+	while i < curva.size() - 2 and p > curva[i + 1].x:
+		i += 1
+	return lerpf(curva[i].y, curva[i + 1].y, smoothstep(curva[i].x, curva[i + 1].x, p))
 
 
 func papel() -> String:

@@ -20,3 +20,6 @@ rotacao_corpo = 360.0
 pose = ""
 som = "manobra"
 desbloqueada_inicialmente = false
+altura_shape = 0.5
+curva_do_corpo = PackedVector2Array(0.08, 0.0, 0.9, 1.0)
+quadros = Array[Dictionary]([{"t": 0.0, "cola_f": 1.0, "cola_t": 1.0}, {"t": 0.14, "tronco": Vector3(22.0, -60.0, 0.0), "braco_e": Vector3(0.0, 0.0, 88.0), "braco_d": Vector3(20.0, 0.0, -88.0), "cola_f": 1.0, "cola_t": 1.0, "agacha": 0.44}, {"t": 0.4, "tronco": Vector3(26.0, 46.0, 0.0), "cabeca": Vector3(10.0, 30.0, 0.0), "braco_e": Vector3(-66.0, 0.0, -14.0), "braco_d": Vector3(-66.0, 0.0, 14.0), "antebraco_e": Vector3(-112.0, 0.0, 0.0), "antebraco_d": Vector3(-112.0, 0.0, 0.0), "cola_f": 1.0, "cola_t": 1.0, "agacha": 0.4}, {"t": 0.74, "tronco": Vector3(24.0, 40.0, 0.0), "cabeca": Vector3(10.0, 30.0, 0.0), "braco_e": Vector3(-66.0, 0.0, -14.0), "braco_d": Vector3(-66.0, 0.0, 14.0), "antebraco_e": Vector3(-112.0, 0.0, 0.0), "antebraco_d": Vector3(-112.0, 0.0, 0.0), "cola_f": 1.0, "cola_t": 1.0, "agacha": 0.42}, {"t": 1.0, "cola_f": 1.0, "cola_t": 1.0, "agacha": 0.6}])

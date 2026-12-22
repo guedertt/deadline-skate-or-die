@@ -274,18 +274,20 @@ func _transformar(nova: DadosDaManobra) -> void:
 	Audio.tocar("maldita" if nova.eh_maldita() else "manobra", -1.0, 0.0, 1.0 if nova.eh_maldita() else 1.35)
 
 
-## Quanto do giro já foi feito (0–1). Transformada, começa rápido: ela já vinha girando.
-func giro_feito() -> float:
-	return progresso * (2.0 - progresso) if _transformada else progresso * progresso * (3.0 - 2.0 * progresso)
-
-
 ## Giro atual do shape em graus, nos eixos de DadosDaManobra.rotacao_prancha.
 func rotacao_da_prancha() -> Vector3:
-	return _prancha_inicio.lerp(manobra_atual.rotacao_prancha, giro_feito()) if manobra_atual else Vector3.ZERO
+	if manobra_atual == null:
+		return Vector3.ZERO
+	# Transformada, começa rápido: ela já vinha girando.
+	var feito := progresso * (2.0 - progresso) if _transformada else manobra_atual.giro_da_prancha_em(progresso)
+	return _prancha_inicio.lerp(manobra_atual.rotacao_prancha, feito)
 
 
 func giro_do_corpo() -> float:
-	return lerpf(_corpo_inicio, manobra_atual.rotacao_corpo, giro_feito()) if manobra_atual else 0.0
+	if manobra_atual == null:
+		return 0.0
+	var feito := progresso * (2.0 - progresso) if _transformada else manobra_atual.giro_do_corpo_em(progresso)
+	return lerpf(_corpo_inicio, manobra_atual.rotacao_corpo, feito)
 
 
 ## Fração da gravidade no ar: Lendárias e Malditas (feitas ou sendo digitadas) flutuam um pouco.
@@ -308,7 +310,7 @@ func _iniciar_aerea(manobra: DadosDaManobra) -> void:
 	_duracao = max(manobra.duracao / jogador.atributos.manuseio, 0.12)
 	manobra_iniciada.emit(manobra)
 	Eventos.manobra_iniciada.emit(manobra)
-	Audio.tocar("manobra", -3.0, 0.05, 0.85 + manobra.classe * 0.08)
+	Audio.tocar("manobra", -3.0, 0.05, (0.85 + manobra.classe * 0.08) * DadosDaManobra.TOM_DA_FAMILIA[manobra.familia()])
 
 
 func _atualizar_execucao(delta: float) -> void:

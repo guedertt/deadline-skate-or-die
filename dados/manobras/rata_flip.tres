@@ -21,3 +21,6 @@ pose = ""
 som = "manobra"
 desbloqueada_inicialmente = false
 personagem = &"rata"
+altura_shape = 0.56
+curva_da_prancha = PackedVector2Array(0.06, 0.0, 0.42, 0.5, 0.54, 0.5, 0.9, 1.0)
+quadros = Array[Dictionary]([{"t": 0.0}, {"t": 0.2, "tronco": Vector3(24.0, 20.0, 0.0), "braco_e": Vector3(-30.0, 0.0, 118.0), "braco_d": Vector3(20.0, 0.0, -40.0), "pe_f": Vector3(-0.34, 0.16, 0.24), "agacha": 0.44}, {"t": 0.42, "tronco": Vector3(58.0, 0.0, 0.0), "cabeca": Vector3(-46.0, -20.0, 0.0), "braco_e": Vector3(-74.0, 0.0, -8.0), "braco_d": Vector3(-74.0, 0.0, 8.0), "antebraco_e": Vector3(-122.0, 0.0, 0.0), "antebraco_d": Vector3(-122.0, 0.0, 0.0), "pe_f": Vector3(0.0, 0.2, -0.06), "pe_t": Vector3(0.0, 0.2, 0.08), "agacha": 0.32}, {"t": 0.58, "tronco": Vector3(58.0, 0.0, 0.0), "cabeca": Vector3(-46.0, -20.0, 0.0), "braco_e": Vector3(-74.0, 0.0, -8.0), "braco_d": Vector3(-74.0, 0.0, 8.0), "antebraco_e": Vector3(-122.0, 0.0, 0.0), "antebraco_d": Vector3(-122.0, 0.0, 0.0), "pe_f": Vector3(0.0, 0.2, -0.06), "pe_t": Vector3(0.0, 0.2, 0.08), "agacha": 0.32}, {"t": 1.0, "agacha": 0.6}])

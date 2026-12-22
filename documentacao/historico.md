@@ -34,6 +34,14 @@
 - **Classe 6, Maldita** (tecla H / RB): seis manobras com pose e efeito próprios, para combos de 10 ou mais; seis conquistas
   novas liberam uma para todos e uma para cada skatista.
 
+### Animações, menu de fitas e filmadora (etapa 06)
+- **Cada manobra tem a sua animação**, descrita em dado: pé que chuta, braços, ombros, altura do shape e curva do giro. O
+  Frontside Shove-it agora gira para o outro lado; Hardflip e Impossible foram refeitos; os cinco grinds têm silhueta própria.
+- **Rastro fino por família** atrás do shape e tom de som diferente para cada uma.
+- **Menu de fitas**: a lista preta virou uma estante com uma fita VHS por movimento e ficha de até três linhas.
+- **Filmadora**: a fita escolhida passa ao vivo na telinha, com o seu skatista, em velocidade normal e em câmera lenta.
+- Todo número da interface usa vírgula.
+
 ## Versão 5.0.0 — O caminho da latinha (dezembro de 2026)
 
 ### História e cutscenes

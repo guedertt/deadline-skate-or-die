@@ -257,7 +257,7 @@ static func raio_da_freada(n: int) -> float:
 static func descrever(habilidade: String, n: int) -> String:
 	match habilidade:
 		"onda_de_choque":
-			return "Aterrissar após 0,45 s no ar: onda de %d+ de dano em %.1f m." % [12 + 10 * n, 3.5 + 0.5 * n]
+			return "Aterrissar após 0,45 s no ar: onda de %d+ de dano em %s m." % [12 + 10 * n, FuncoesAuxiliares.numero_com_virgula(3.5 + 0.5 * n)]
 		"skate_flamejante":
 			return "Queima de %d/s por 3 s nos atingidos; rastro de fogo (%d/s) acima de 9 m/s." % [3 + 3 * n, 4 + 2 * n]
 		"impacto_eletrico":
@@ -265,7 +265,7 @@ static func descrever(habilidade: String, n: int) -> String:
 		"turbo":
 			return "A cada 4 manobras no combo: +25%% velocidade e atropelo triplo por %d s." % [2 + n]
 		"giro_mortal":
-			return "Manobras com giro ≥ 360°: anel de lâminas por %.1f s (%d de dano por acerto)." % [2.0 + 0.2 * n, 10 + 8 * n]
+			return "Manobras com giro ≥ 360°: anel de lâminas por %s s (%d de dano por acerto)." % [FuncoesAuxiliares.numero_com_virgula(2.0 + 0.2 * n), 10 + 8 * n]
 		"escudo":
 			return "Bloqueia um golpe a cada %d s e empurra os zumbis próximos." % [int(max(14 - 2 * n, 5))]
 		"rastro_de_borracha":
@@ -273,5 +273,5 @@ static func descrever(habilidade: String, n: int) -> String:
 		"roda_reserva":
 			return "+%d carga%s de derrapada." % [n, "" if n == 1 else "s"]
 		"freada_brusca":
-			return "No fim da derrapada, uma onda de %d de dano em %s m empurra os zumbis." % [int(dano_da_freada(n)), ("%.1f" % raio_da_freada(n)).replace(".", ",")]
+			return "No fim da derrapada, uma onda de %d de dano em %s m empurra os zumbis." % [int(dano_da_freada(n)), FuncoesAuxiliares.numero_com_virgula(raio_da_freada(n))]
 	return SistemaDePoderes.descrever(habilidade, n)

@@ -120,7 +120,7 @@ func ao_concluir(manobra: DadosDaManobra, calculo: Dictionary, centro: Vector3, 
 	if calculo["critico"]:
 		Audio.tocar("critico", -2.0)
 	if classe >= 6:
-		EfeitosMalditos.soltar(manobra.id, _chao(centro), jogador)
+		EfeitosMalditos.soltar(manobra.id, _chao(centro), -jogador.camera.camera.global_basis.z)
 		return
 	if _pendente == null or classe >= _pendente.classe:
 		_pendente = manobra

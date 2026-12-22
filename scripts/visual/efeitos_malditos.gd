@@ -9,15 +9,15 @@ const VERDE := Constantes.COR_BRILHO_MALDITO
 const SOMBRA := Color(0.1, 0.03, 0.14)
 
 
-static func soltar(id: StringName, centro: Vector3, jogador: Jogador) -> void:
-	var pai := EfeitosVisuais.container(jogador.get_tree())
+## `olhar`: para onde a câmera aponta (só a direção no chão importa).
+static func soltar(id: StringName, centro: Vector3, olhar: Vector3) -> void:
+	var pai := EfeitosVisuais.container(Engine.get_main_loop() as SceneTree)
 	if pai == null:
 		return
 	var raiz := Node3D.new()
 	raiz.name = "Maldita_%s" % id
 	pai.add_child(raiz)
 	raiz.global_position = centro
-	var olhar := -jogador.camera.camera.global_basis.z
 	raiz.rotation.y = atan2(olhar.x, olhar.z)
 	match id:
 		&"skate_or_die": _caveira(raiz)
@@ -31,6 +31,11 @@ static func soltar(id: StringName, centro: Vector3, jogador: Jogador) -> void:
 	var t := raiz.create_tween()
 	t.tween_interval(DURACAO + 0.25)
 	t.tween_callback(raiz.queue_free)
+
+
+static func _tremer(forca: float) -> void:
+	if EfeitosVisuais.destino == null:
+		Eventos.tremer_camera.emit(forca)
 
 
 static func _peca(pai: Node3D, malha: MalhaLowPoly, material: Material = null) -> MeshInstance3D:
@@ -107,7 +112,7 @@ static func _caveira(raiz: Node3D) -> void:
 	t.tween_property(cima, "position:y", 1.05, 0.09).set_ease(Tween.EASE_IN)
 	t.parallel().tween_property(cima, "rotation:x", 0.0, 0.09)
 	t.tween_callback(func() -> void:
-		Eventos.tremer_camera.emit(0.45)
+		_tremer(0.45)
 		EfeitosVisuais.particulas(base.global_position + Vector3(0, 0.6, 0), osso, 26, 9.0, 0.22, 0.7, 14.0))
 	t.tween_interval(0.35)
 	_sumir(cima, t)
@@ -142,7 +147,7 @@ static func _bode(raiz: Node3D) -> void:
 	t.tween_property(bode, "position", Vector3(-13.0, 2.2, 6.5), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.parallel().tween_property(bode, "rotation:x", deg_to_rad(42), 0.16)
 	t.tween_callback(func() -> void:
-		Eventos.tremer_camera.emit(0.4))
+		_tremer(0.4))
 	t.tween_property(bode, "scale", Vector3.ONE * 0.05, 0.2)
 	Audio.tocar("bode", -2.0, 0.0, 0.7)
 
@@ -263,7 +268,7 @@ static func _muro(raiz: Node3D) -> void:
 	t.tween_property(p_no, "position:y", 2.9, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_interval(0.24)
 	t.tween_callback(func() -> void:
-		Eventos.tremer_camera.emit(0.5)
+		_tremer(0.5)
 		EfeitosVisuais.poeira(raiz.global_position + Vector3(0, 0.3, 0), 30))
 	t.tween_property(p_no, "rotation:x", deg_to_rad(85), 0.25).set_ease(Tween.EASE_IN)
 	t.parallel().tween_property(p_no, "position:y", 0.2, 0.25).set_ease(Tween.EASE_IN)
@@ -329,7 +334,7 @@ static func _entrega(raiz: Node3D) -> void:
 		b.visible = false
 		chuva.visible = true
 		EfeitosVisuais.explosao(raiz.global_position + Vector3(0, 3.0, 0), 5.0, Color(1.0, 0.55, 0.15))
-		Eventos.tremer_camera.emit(0.45))
+		_tremer(0.45))
 	t.tween_method(voar, 0.0, 1.0, 0.85)
 	Audio.tocar("buzina", -6.0, 0.0, 1.2)
 
@@ -394,4 +399,4 @@ static func _roda(raiz: Node3D) -> void:
 		amp.visible = false
 		EfeitosVisuais.explosao(amp.global_position + Vector3(0, 1.0, 0), 4.5, VERDE)
 		EfeitosVisuais.particulas(amp.global_position + Vector3(0, 1.2, 0), Color(0.1, 0.1, 0.11), 24, 11.0, 0.3, 0.8, 14.0)
-		Eventos.tremer_camera.emit(0.5))
+		_tremer(0.5))

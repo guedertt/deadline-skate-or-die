@@ -141,7 +141,12 @@ static func formatar_atributo(chave: String, valor: float) -> String:
 static func _decimal(valor: float) -> String:
 	if is_equal_approx(valor, round(valor)):
 		return str(int(round(valor)))
-	return ("%.1f" % valor).replace(".", ",")
+	return numero_com_virgula(valor)
+
+
+## Número do jeito brasileiro (2,5). Toda ficha e descrição com casa decimal passa por aqui.
+static func numero_com_virgula(valor: float, casas := 1) -> String:
+	return String.num(valor, casas).pad_decimals(casas).replace(".", ",")
 
 
 ## Interpolação esférica segura entre direções: com vetores quase paralelos o slerp do motor
