@@ -1,8 +1,8 @@
 class_name TelaDeFaseConcluida
 extends Control
 ## Tela de fase concluída, no estilo muro pichado: carimbo "FASE CONCLUÍDA!", nome da fase em
-## pixo, estrelas que estouram uma a uma, metas, bônus (pontos e latinhas), blocos com os
-## números da corrida, a próxima fase e os botões "Próxima fase" / "Salvar e sair".
+## pixo, estrelas que estouram uma a uma, metas, papéis com os números da corrida, fitas com o
+## que a fase rendeu, a próxima fase e os botões "Próxima fase" / "Salvar e sair".
 
 var _conteudo: VBoxContainer
 
@@ -33,7 +33,7 @@ func abrir(resultado: Dictionary) -> void:
 	carimbo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	carimbo.rotation = deg_to_rad(-4.0)
 	_conteudo.add_child(carimbo)
-	var nome := TemaDaInterface.titulo_pixo(String(resultado["nome"]), 84, Constantes.COR_AMARELO)
+	var nome := TemaDaInterface.titulo_pixo(String(resultado["nome"]), 70, Constantes.COR_AMARELO)
 	nome.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_conteudo.add_child(nome)
 	_carimbar(nome, 0.05)
@@ -46,13 +46,13 @@ func abrir(resultado: Dictionary) -> void:
 	var quantidade: int = resultado["estrelas"]
 	for i in 3:
 		var suporte := Control.new()
-		suporte.custom_minimum_size = Vector2(120, 120)
+		suporte.custom_minimum_size = Vector2(100, 100)
 		estrelas.add_child(suporte)
-		var sombra := TemaDaInterface.icone("extra_estrela", 120, Constantes.COR_TINTA)
+		var sombra := TemaDaInterface.icone("extra_estrela", 100, Constantes.COR_TINTA)
 		sombra.position = Vector2(6, 8)
 		suporte.add_child(sombra)
-		var estrela := TemaDaInterface.icone("extra_estrela", 120, Constantes.COR_AMARELO if i < quantidade else Color(0.22, 0.22, 0.21))
-		estrela.pivot_offset = Vector2(60, 60)
+		var estrela := TemaDaInterface.icone("extra_estrela", 100, Constantes.COR_AMARELO if i < quantidade else Color(0.22, 0.22, 0.21))
+		estrela.pivot_offset = Vector2(50, 50)
 		estrela.rotation = deg_to_rad(-8.0 + i * 8.0)
 		suporte.add_child(estrela)
 		suporte.modulate.a = 0.0
@@ -63,56 +63,35 @@ func abrir(resultado: Dictionary) -> void:
 	metas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_conteudo.add_child(metas)
 	if quantidade > int(resultado["estrelas_antes"]):
-		var novo := TemaDaInterface.selo("NOVO RECORDE DE ESTRELAS!", Constantes.COR_AMARELO, 20)
-		novo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		novo.rotation = deg_to_rad(3.0)
-		_conteudo.add_child(novo)
+		# Ao lado das estrelas, para não ocupar mais uma linha.
+		var novo := TemaDaInterface.fita("NOVO RECORDE!", 22, Constantes.COR_VERDE_ACIDO, Constantes.COR_PRETO, -0.14)
+		novo.position = Vector2(112, 58)
+		novo.rotation = deg_to_rad(7.0)
+		estrelas.get_child(2).add_child(novo)
 
-	# Blocos de números.
-	var grade := HBoxContainer.new()
-	grade.alignment = BoxContainer.ALIGNMENT_CENTER
-	grade.add_theme_constant_override("separation", 10)
-	_conteudo.add_child(TemaDaInterface.espacador(6))
-	_conteudo.add_child(grade)
-	var blocos := [
-		["hourglass", FuncoesAuxiliares.formatar_tempo(resultado["tempo"]), "TEMPO", Constantes.COR_CIANO],
-		["skull", FuncoesAuxiliares.formatar_numero(resultado["abates"]), "ABATES", Constantes.COR_VERDE_SPRAY],
-		["extra_corrente", "x%d" % resultado["melhor_combo"], "MAIOR COMBO", Constantes.COR_AMARELO],
-		["award", str(resultado["nivel"]), "NÍVEL", Constantes.COR_ROXO_SPRAY.lightened(0.2)],
-		["fire", FuncoesAuxiliares.formatar_numero(resultado["pontuacao"]), "PONTOS", Constantes.COR_ROSA],
-	]
-	for b in blocos:
-		grade.add_child(TelaDeFaseConcluida.bloco_de_numero(b[0], b[1], b[2], b[3]))
-	var bonus := HBoxContainer.new()
-	bonus.alignment = BoxContainer.ALIGNMENT_CENTER
-	bonus.add_theme_constant_override("separation", 12)
-	_conteudo.add_child(bonus)
-	bonus.add_child(TemaDaInterface.selo("BÔNUS +%s PONTOS" % FuncoesAuxiliares.formatar_numero(resultado["pontos_bonus"]), Constantes.COR_ROSA, 20))
-	bonus.add_child(TemaDaInterface.selo("+%s LATINHAS" % FuncoesAuxiliares.formatar_numero(resultado["latinhas_bonus"]), Color(0.8, 0.84, 0.9), 20))
+	_colar_numeros([
+		["estat_tempo", "TEMPO", FuncoesAuxiliares.formatar_tempo(resultado["tempo"]), false],
+		["estat_zumbis", "ABATES", FuncoesAuxiliares.formatar_numero(resultado["abates"]), false],
+		["estat_multiplicador", "MAIOR COMBO", "×%d" % resultado["melhor_combo"], false],
+		["estat_nivel", "NÍVEL", str(resultado["nivel"]), false],
+		["estat_pontos", "PONTOS", FuncoesAuxiliares.formatar_numero(resultado["pontuacao"]), true],
+	])
+	var fitas := [["BÔNUS: +%s PONTOS E +%s LATINHAS" % [FuncoesAuxiliares.formatar_numero(resultado["pontos_bonus"]), FuncoesAuxiliares.formatar_numero(resultado["latinhas_bonus"])], Constantes.COR_PAPEL]]
 	# Resultado do sufoco (depois do chefe, até o amanhecer).
 	if resultado.has("tempo_sufoco"):
 		var amanheceu: bool = resultado.get("amanheceu", false)
 		var saiu: bool = resultado.get("saiu", false)
 		var aguentou := FuncoesAuxiliares.formatar_tempo(float(resultado["tempo_sufoco"]))
-		var texto := "AMANHECEU! AGUENTOU O SUFOCO INTEIRO" if amanheceu else \
-			("SAIU PELO PORTÃO COM TUDO, EM %s" if saiu else "O SUFOCO TE PEGOU EM %s") % aguentou
-		var sufoco := HBoxContainer.new()
-		sufoco.alignment = BoxContainer.ALIGNMENT_CENTER
-		sufoco.add_theme_constant_override("separation", 12)
-		_conteudo.add_child(sufoco)
-		sufoco.add_child(TemaDaInterface.selo(texto, Constantes.COR_VERDE_ACIDO if amanheceu or saiu else Constantes.COR_VERMELHO, 19))
-		sufoco.add_child(TemaDaInterface.selo("+%s LATINHAS · %d BAÚ(S)" % [
-			FuncoesAuxiliares.formatar_numero(int(resultado.get("latinhas_sufoco", 0))), int(resultado.get("baus_sufoco", 0))],
-			Constantes.COR_VERDE_SPRAY, 19))
+		fitas.append(["AMANHECEU! AGUENTOU O SUFOCO INTEIRO" if amanheceu else ("SAIU PELO PORTÃO COM TUDO, EM %s" if saiu else "O SUFOCO TE PEGOU EM %s") % aguentou,
+			Constantes.COR_VERDE_ACIDO if amanheceu or saiu else Constantes.COR_VERMELHO])
+		var baus := int(resultado.get("baus_sufoco", 0))
+		fitas.append(["SUFOCO: +%s LATINHAS%s" % [FuncoesAuxiliares.formatar_numero(int(resultado.get("latinhas_sufoco", 0))),
+			"" if baus == 0 else (" E 1 BAÚ" if baus == 1 else " E %d BAÚS" % baus)], Constantes.COR_PAPEL])
 		if int(resultado.get("latinhas_perdidas", 0)) > 0:
-			sufoco.add_child(TemaDaInterface.selo("PERDEU %d NA QUEDA" % int(resultado["latinhas_perdidas"]), Constantes.COR_LARANJA, 19))
-
+			fitas.append(["PERDEU %d NA QUEDA" % int(resultado["latinhas_perdidas"]), Constantes.COR_VERMELHO])
 	if resultado.get("secreta", false):
-		var secreta := TemaDaInterface.selo("SAÍDA SECRETA! UM CAMINHO NOVO APARECEU NO MAPA", Constantes.COR_VERDE_ACIDO, 21)
-		secreta.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		secreta.rotation = deg_to_rad(-2.0)
-		_conteudo.add_child(secreta)
-		_carimbar(secreta, 1.6)
+		fitas.append(["SAÍDA SECRETA! UM CAMINHO NOVO APARECEU NO MAPA", Constantes.COR_VERDE_ACIDO])
+	_colar_fitas(fitas)
 	_conteudo.add_child(TemaDaInterface.espacador(6))
 	_botoes_do_fim(resultado)
 
@@ -139,14 +118,11 @@ func _abrir_bonus(resultado: Dictionary) -> void:
 	var texto_meta := TemaDaInterface.rotulo_marcador(meta, 22, Constantes.COR_TEXTO, 5)
 	texto_meta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_conteudo.add_child(texto_meta)
-	var grade := HBoxContainer.new()
-	grade.alignment = BoxContainer.ALIGNMENT_CENTER
-	grade.add_theme_constant_override("separation", 10)
-	_conteudo.add_child(TemaDaInterface.espacador(6))
-	_conteudo.add_child(grade)
-	grade.add_child(TelaDeFaseConcluida.bloco_de_numero("hourglass", FuncoesAuxiliares.formatar_tempo(resultado["tempo"]), "TEMPO", Constantes.COR_CIANO))
-	grade.add_child(TelaDeFaseConcluida.bloco_de_numero("fire", FuncoesAuxiliares.formatar_numero(resultado["pontuacao"]), "PONTOS", Constantes.COR_ROSA))
-	grade.add_child(TelaDeFaseConcluida.bloco_de_numero("award", str(resultado["nivel"]), "NÍVEL", Constantes.COR_ROXO_SPRAY.lightened(0.2)))
+	_colar_numeros([
+		["estat_tempo", "TEMPO", FuncoesAuxiliares.formatar_tempo(resultado["tempo"]), false],
+		["estat_pontos", "PONTOS", FuncoesAuxiliares.formatar_numero(resultado["pontuacao"]), true],
+		["estat_nivel", "NÍVEL", str(resultado["nivel"]), false],
+	])
 	if sucesso:
 		var premio := TemaDaInterface.selo("+%s LATINHAS · +1 MELHORIA" % FuncoesAuxiliares.formatar_numero(int(resultado["latinhas_bonus"])), Constantes.COR_OURO, 22)
 		premio.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -182,21 +158,33 @@ func _botoes_do_fim(resultado: Dictionary) -> void:
 	proxima.grab_focus.call_deferred()
 
 
-## Bloco com ícone, número grande em pixo e legenda em marcador (usado também no game over).
-static func bloco_de_numero(icone: String, valor: String, legenda: String, cor: Color) -> Control:
-	var painel := PanelContainer.new()
-	painel.custom_minimum_size = Vector2(190, 0)
-	painel.add_theme_stylebox_override("panel", TemaDaInterface.adesivo(Color(0.11, 0.11, 0.11, 0.95), Constantes.COR_TINTA, 3, 5, 0.05, 10))
-	var c := VBoxContainer.new()
-	c.add_theme_constant_override("separation", 0)
-	painel.add_child(c)
-	var linha := HBoxContainer.new()
-	linha.add_theme_constant_override("separation", 8)
-	c.add_child(linha)
-	linha.add_child(TemaDaInterface.icone(icone, 30, cor))
-	linha.add_child(TemaDaInterface.rotulo_pixo(valor, 30, cor, 6))
-	c.add_child(TemaDaInterface.rotulo_marcador(legenda, 13, Constantes.COR_TEXTO, 4))
-	return painel
+## Fitas com o que a fase rendeu, em linhas centradas.
+func _colar_fitas(lista: Array) -> void:
+	var fitas := HFlowContainer.new()
+	fitas.alignment = FlowContainer.ALIGNMENT_CENTER
+	fitas.custom_minimum_size = Vector2(1080, 0)
+	fitas.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	fitas.add_theme_constant_override("h_separation", 16)
+	fitas.add_theme_constant_override("v_separation", 9)
+	_conteudo.add_child(fitas)
+	for i in lista.size():
+		var cor: Color = lista[i][1]
+		fitas.add_child(TemaDaInterface.fita(lista[i][0], 19, cor, Constantes.COR_PAPEL if cor == Constantes.COR_VERMELHO else Constantes.COR_PRETO, -0.1))
+
+
+## Linha de papéis com os números: [ícone, nome, valor, destaque].
+func _colar_numeros(blocos: Array) -> void:
+	var grade := HBoxContainer.new()
+	grade.alignment = BoxContainer.ALIGNMENT_CENTER
+	grade.add_theme_constant_override("separation", 16)
+	_conteudo.add_child(TemaDaInterface.espacador(4))
+	_conteudo.add_child(grade)
+	for i in blocos.size():
+		var b: Array = blocos[i]
+		var cartao := CartaoDeNumero.criar(b[0], b[1], b[2], b[3], Vector2(214, 82), 34)
+		cartao.set_deferred("rotation", deg_to_rad([-1.6, 1.2, -0.8, 1.8, -1.2][i]))
+		grade.add_child(cartao)
+	_conteudo.add_child(TemaDaInterface.espacador(4))
 
 
 func _carimbar(no: Control, atraso: float) -> void:

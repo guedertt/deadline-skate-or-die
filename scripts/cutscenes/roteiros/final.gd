@@ -93,7 +93,7 @@ func _a_sessao() -> void:
 ## Os créditos: cada um com um pedaço da cidade acordando.
 func _creditos() -> void:
 	credito("DEADLINE", "SKATE OR DIE", 2.6, [])
-	cena("pista", [poe("dono_da_loja", Vector3(3.0, 0, 13.0), Vector3(5, 0, 15), {"cara": "FELIZ", "pose": "puxa"}), segura("dono_da_loja", "vassoura"), sacode("dono_da_loja", 0.8), poe("motoboy", Vector3(-10, 0, 13.0), Vector3(3, 0, 13), {"cara": "FELIZ"}), segura("motoboy", "pizza"), pose("motoboy", "bandeja"),
+	cena("pista", [poe("dono_da_loja", Vector3(3.0, 0, 13.0), Vector3(5, 0, 15), {"cara": "FELIZ", "pose": "varre"}), segura("dono_da_loja", "vassoura"), sacode("dono_da_loja", 0.8), poe("motoboy", Vector3(-10, 0, 13.0), Vector3(3, 0, 13), {"cara": "FELIZ"}), segura("motoboy", "pizza"), pose("motoboy", "bandeja"),
 		cam_de(Vector3(5.4, 1.5, 17.2), Vector3(2.6, 1.1, 13), Vector3(4.6, 1.6, 17.6), Vector3(1.8, 1.1, 13), 6.0, 46)], "fusao")
 	credito("SEU ZÉ", "reabriu a loja. o telhado fica para depois.", 3.6, [vai("motoboy", [Vector3(1.6, 0, 13.0)], 6.0)])
 	credito("O MOTOBOY", "entregou. a nota continua 4,8.", 3.4, [em(1.4, vira("dono_da_loja", "motoboy")), em(1.6, pose("dono_da_loja", "joinha"))])

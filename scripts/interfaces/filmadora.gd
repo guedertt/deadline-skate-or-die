@@ -126,7 +126,7 @@ func _process(delta: float) -> void:
 	_rec.modulate.a = 1.0 if fmod(_tempo, 1.0) < 0.6 else 0.0
 	var s := int(_tempo) + 197
 	_relogio_da_fita.text = "0:%02d:%02d" % [s / 60, s % 60]
-	_ritmo.text = "CÂMERA LENTA" if estudio.lento else "► PLAY"
+	_ritmo.text = "CÂMERA LENTA" if estudio.lento else "► RODANDO"
 	var passo := estudio.passo_atual()
 	if passo != _passo:
 		_trocar_passo(passo)

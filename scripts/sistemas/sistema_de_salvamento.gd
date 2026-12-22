@@ -3,8 +3,6 @@ extends Node
 ## Guarda latinhas (moeda), peças compradas/equipadas, desbloqueios da Oficina, estatísticas,
 ## recordes, estrelas por fase e a corrida salva (para o botão "Continuar").
 
-signal dados_alterados
-
 ## Versão do arquivo. As migrações que não podem rodar duas vezes olham a versão lida (ver migrar()).
 const VERSAO := 6
 const MAXIMO_RECORDES := 10
@@ -74,7 +72,6 @@ func _dados_padrao() -> Dictionary:
 		"recordes_por_fase": {},
 		## Latinhas douradas achadas no mapa ("ilha:número"): permanentes, não voltam no ciclo novo.
 		"latinhas_douradas": [],
-		"dicas_vistas": [],
 		"corrida_salva": {},
 		"conquistas": [],
 		"estatisticas": estatisticas,
@@ -232,7 +229,6 @@ func _normalizar() -> void:
 
 func salvar() -> void:
 	if not gravacao_ativa:
-		dados_alterados.emit()
 		return
 	var temporario := Constantes.ARQUIVO_SALVAMENTO + ".tmp"
 	var arquivo := FileAccess.open(temporario, FileAccess.WRITE)
@@ -246,12 +242,6 @@ func salvar() -> void:
 		if dir.file_exists(Constantes.ARQUIVO_SALVAMENTO.get_file()):
 			dir.remove(Constantes.ARQUIVO_SALVAMENTO.get_file())
 		dir.rename(temporario.get_file(), Constantes.ARQUIVO_SALVAMENTO.get_file())
-	dados_alterados.emit()
-
-
-func apagar_tudo() -> void:
-	dados = _dados_padrao()
-	salvar()
 
 
 ## Marca a fase como vencida alguma vez (a loja muda com isso; ver etapa 14 da v6).
@@ -338,10 +328,6 @@ func equipar_peca(tipo: String, id) -> void:
 	if possui_peca(id):
 		dados["equipados"][tipo] = String(id)
 		salvar()
-
-
-func ids_equipados() -> Array:
-	return dados["equipados"].values()
 
 
 # --- Oficina (melhorias permanentes) --------------------------------------------------
@@ -628,16 +614,3 @@ func contar_dica(id: String) -> int:
 	contagem[id] = int(contagem.get(id, 0)) + 1
 	salvar()
 	return contagem[id]
-
-
-## Dicas de primeira vez (corrimão enferrujado, sucateiro, cofre...): aparecem uma vez só.
-func dica_vista(id: String) -> bool:
-	return id in (dados.get("dicas_vistas", []) as Array)
-
-
-func marcar_dica(id: String) -> void:
-	if not dados.has("dicas_vistas"):
-		dados["dicas_vistas"] = []
-	if not dica_vista(id):
-		(dados["dicas_vistas"] as Array).append(id)
-		salvar()

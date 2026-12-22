@@ -63,16 +63,6 @@ func configurar(dono: Jogador) -> void:
 	visual.rotation.y = jogador.rumo
 
 
-## Reconstrói o modelo do skate (após trocar peças).
-func atualizar_skate() -> void:
-	var pai := skate_modelo.get_parent()
-	var transformacao := skate_modelo.transform
-	skate_modelo.queue_free()
-	skate_modelo = ConstrutorDeSkate.construir(ConstrutorDeSkate.pecas_equipadas())
-	pai.add_child(skate_modelo)
-	skate_modelo.transform = transformacao
-
-
 func _process(delta: float) -> void:
 	if jogador == null:
 		return

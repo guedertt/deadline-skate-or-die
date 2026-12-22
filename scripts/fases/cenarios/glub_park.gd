@@ -275,7 +275,7 @@ func _entrada() -> void:
 	# Rachadura e remendo do mascote.
 	malha.viga(o + Vector3(5.2, 7.6, 2.2), o + Vector3(6.6, 5.4, 1.5), Vector2(0.12, 0.08), Color(0.12, 0.25, 0.1))
 	neon(o + Vector3(0, 13.2, 1.2), 0.0, "GLUB PARK", VERDE_GLUB, 0.05)
-	placa(o + Vector3(0, 5.55, -1.5), 180.0, "VOLTE SEMPRE!", CREME, Color(0.12, 0.4, 0.2), 10.0)
+	placa(o + Vector3(0, 5.55, -1.5), 180.0, "JÁ VAI TARDE!", CREME, Color(0.12, 0.4, 0.2), 10.0)
 	# Catracas e bilheteria.
 	for i in 4:
 		var x := -4.2 + i * 2.8

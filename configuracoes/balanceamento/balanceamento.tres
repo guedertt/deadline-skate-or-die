@@ -20,6 +20,7 @@ intervalo_pulso_grind = 0.35
 fator_dano_grind = 0.45
 vida_base = 100.0
 invencibilidade_apos_dano = 0.55
+golpe_maximo = 0.7
 tolerancia_aterrissagem_base = 0.06
 duracao_queda = 0.9
 dano_atropelo_base = 4.0

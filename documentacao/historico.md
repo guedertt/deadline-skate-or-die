@@ -1,6 +1,18 @@
 # Histórico de desenvolvimento
 
-## Versão 6.0.0 — em desenvolvimento (ramo `v6`)
+## Versão 6.0.0 — Sucata, Glub Park e a história nova (dezembro de 2026)
+
+### Revisão final (etapa 15)
+- **Chefe com casca grossa**: combinações de Lendárias derrubavam um chefe final em 4 s; agora nenhuma leva menos de 27 s.
+- **Nenhum golpe mata de vida cheia**: o máximo que um golpe tira é 70% da vida.
+- **Papel em vez de painel preto**: fase concluída, fim de jogo, tutorial, Configurações, Conquistas, Oficina, Estatísticas e
+  Garagem foram refeitos com o mesmo papel e a mesma madeira do resto.
+- **A tecla certa em todo texto**: tutorial, dicas e avisos mostram a tecla que você configurou ou o botão do controle.
+- **Tudo só com direções**: Garagem e "CERTEZA?" abriam sem nada escolhido e as listas não rolavam junto; corrigido e testado.
+- Seu Zé varre o chão nos créditos (a vassoura ficava erguida).
+- Saíram 384 arquivos sem uso (modelos, texturas e ícones), além de funções e sinais mortos.
+- Ferramentas novas: 30 partidas com robô (`partidas.sh`), jornada do jogador novo (`jornada.sh`), salvamentos antigos
+  (`jogador_antigo.sh`), pesagem das telas e busca de vazamento.
 
 ### A loja que muda e a turma (etapa 14)
 - A loja tem **sete estados**: cada fase vencida deixa alguma coisa nela e nada volta ao normal. Tábua na porta, caixas de pizza,

@@ -50,6 +50,7 @@ func _ready() -> void:
 	_aviso = TemaDaInterface.rotulo_pixo("", 24, Constantes.COR_VERDE_SPRAY, 6)
 	sub.add_child(_aviso)
 	var rolagem := ScrollContainer.new()
+	rolagem.follow_focus = true  # teclado e controle: a lista acompanha
 	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	coluna.add_child(rolagem)
@@ -84,25 +85,22 @@ func _cartao(dados: DadosDaMelhoriaPermanente) -> Control:
 	var travada := Salvamento.total_de_estrelas() < dados.estrelas_necessarias
 	var chave: String = dados.efeitos.keys()[0] if not dados.efeitos.is_empty() else ""
 	var ficha: Array = TelaDeMelhorias.FICHA_DO_ATRIBUTO.get(chave, ["hexagon_question", ""])
-	var cor := [Constantes.COR_CONCRETO_CLARO, Constantes.COR_VERMELHO, Constantes.COR_VERDE_ACIDO, Constantes.COR_PAPEL][hash(dados.id) % 4] as Color
-	var painel := PanelContainer.new()
+	var painel := TemaDaInterface.folha_colada(TemaDaInterface.COR_PAPEL_VELHO if travada else Constantes.COR_PAPEL)
 	painel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	painel.add_theme_stylebox_override("panel", TemaDaInterface.adesivo(Color(0.12, 0.12, 0.12, 0.97),
-		Constantes.COR_VERDE_SPRAY if maximo else Constantes.COR_TINTA, 5, 7, 0.04, 14))
 	var coluna := VBoxContainer.new()
-	coluna.add_theme_constant_override("separation", 4)
+	coluna.add_theme_constant_override("separation", 3)
 	painel.add_child(coluna)
 	var mancha := PanelContainer.new()
-	mancha.add_theme_stylebox_override("panel", TemaDaInterface.caixa_estilo(cor if not travada else Color(0.31, 0.31, 0.3), Constantes.COR_TINTA, 4, 40, 10))
+	mancha.add_theme_stylebox_override("panel", TemaDaInterface.caixa_estilo(Constantes.COR_PAPEL, Constantes.COR_TINTA, 4, 40, 10))
 	mancha.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	if TemaDaInterface.existe_icone_pixel("oficina_" + String(dados.id)):
 		mancha.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-		mancha.add_child(TemaDaInterface.icone_pixel("travado" if travada else "oficina_" + String(dados.id), 64))
+		mancha.add_child(TemaDaInterface.icone_pixel("travado" if travada else "oficina_" + String(dados.id), 46))
 	else:
 		mancha.add_child(TemaDaInterface.icone(ficha[0] if not travada else "lock_closed", 44, Constantes.COR_TINTA))
 	coluna.add_child(mancha)
 	# Nome numa linha só (nomes longos diminuem a letra): todos os cartões ficam com a mesma altura.
-	var nome := TemaDaInterface.rotulo_pixo(dados.nome, 20 if dados.nome.length() <= 15 else 16, Color.WHITE, 6)
+	var nome := TemaDaInterface.rotulo_pixo(dados.nome, 20 if dados.nome.length() <= 15 else 16, Constantes.COR_PRETO, 0)
 	nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nome.custom_minimum_size = Vector2(240, 30)
 	nome.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -115,7 +113,7 @@ func _cartao(dados: DadosDaMelhoriaPermanente) -> Control:
 	for i in dados.nivel_maximo:
 		var ponto := Panel.new()
 		ponto.custom_minimum_size = Vector2(20, 12)
-		ponto.add_theme_stylebox_override("panel", TemaDaInterface.adesivo(cor if i < nivel else Color(0.24, 0.24, 0.23), Constantes.COR_TINTA, 2, 2, 0.3, 0))
+		ponto.add_theme_stylebox_override("panel", TemaDaInterface.adesivo(Constantes.COR_VERDE_ACIDO if i < nivel else Color(0.5, 0.48, 0.44), Constantes.COR_TINTA, 2, 2, 0.3, 0))
 		bolinhas.add_child(ponto)
 	# Efeito por nível.
 	for efeito in dados.efeitos:
@@ -123,10 +121,10 @@ func _cartao(dados: DadosDaMelhoriaPermanente) -> Control:
 		var linha := HBoxContainer.new()
 		linha.alignment = BoxContainer.ALIGNMENT_CENTER
 		linha.add_theme_constant_override("separation", 6)
-		linha.add_child(TemaDaInterface.rotulo(FuncoesAuxiliares.formatar_atributo(efeito, float(dados.efeitos[efeito])), 22, Constantes.COR_VERDE_SPRAY, true, 5))
-		linha.add_child(TemaDaInterface.rotulo_marcador(f[1] + " / NÍVEL", 13, Constantes.COR_TEXTO, 4))
+		linha.add_child(TemaDaInterface.rotulo(FuncoesAuxiliares.formatar_atributo(efeito, float(dados.efeitos[efeito])), 22, Constantes.COR_VERMELHO, true, 0))
+		linha.add_child(TemaDaInterface.rotulo_marcador(f[1] + " / NÍVEL", 13, Constantes.COR_PRETO, 0))
 		coluna.add_child(linha)
-	var descricao := TemaDaInterface.rotulo(dados.descricao, 13, Constantes.COR_TEXTO_SECUNDARIO, false, 3)
+	var descricao := TemaDaInterface.rotulo(dados.descricao, 15, Constantes.COR_CONCRETO_ESCURO, false, 0)
 	descricao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	descricao.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	descricao.custom_minimum_size = Vector2(240, 0)

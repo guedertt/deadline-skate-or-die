@@ -3,7 +3,6 @@ class_name Constantes
 ## Centralizar estes valores evita "números mágicos" espalhados pelo código.
 
 # --- Caminhos de cenas -------------------------------------------------------
-const CENA_INICIALIZACAO := "res://cenas/principal/inicializacao.tscn"
 const CENA_MENU_PRINCIPAL := "res://cenas/menus/menu_principal.tscn"
 const CENA_JOGO := "res://cenas/principal/jogo.tscn"
 const CENA_MAPA := "res://cenas/menus/mapa_mundi.tscn"
@@ -13,8 +12,6 @@ const CENA_JOGADOR := "res://cenas/jogador/jogador.tscn"
 const CENA_ZUMBI := "res://cenas/inimigos/zumbi.tscn"
 const CENA_PROJETIL := "res://cenas/inimigos/projetil.tscn"
 const CENA_CHEFE := "res://cenas/chefes/chefe.tscn"
-const CENA_AMBIENTE := "res://cenas/ambientes/ambiente.tscn"
-const CENA_FILTRO_RETRO := "res://cenas/efeitos/filtro_retro.tscn"
 const CENA_CONFIGURACOES := "res://cenas/menus/menu_de_configuracoes.tscn"
 
 # --- Pastas de dados ------------------------------------------------------------
@@ -105,11 +102,8 @@ const COR_PAPEL := Color(0.94, 0.9, 0.79)
 const COR_TOXICO := Color(0.62, 0.95, 0.25)
 const COR_SANGUE := Color(0.80, 0.10, 0.12)
 const COR_LARANJA := Color(1.0, 0.36, 0.22)
-const COR_ROXO := Color(0.55, 0.30, 0.75)
 const COR_TEXTO := COR_PAPEL
 const COR_TEXTO_SECUNDARIO := Color(0.62, 0.61, 0.57)
-const COR_FUNDO := Color(0.06, 0.06, 0.06, 0.92)
-const COR_PAINEL := Color(0.12, 0.12, 0.12, 0.95)
 const COR_OURO := Color(1.0, 0.82, 0.25)
 # Nomes antigos (v2, pixação) apontam para a paleta zine: as telas mudam de identidade sem
 # mudar o código de cada uma.
@@ -121,7 +115,6 @@ const COR_ROXO_SPRAY := COR_CONCRETO
 const COR_TINTA := COR_PRETO
 const CORES_SPRAY := [COR_AMARELO, COR_ROSA, COR_CIANO, COR_VERDE_SPRAY, COR_LARANJA, COR_ROXO_SPRAY]
 
-const NOMES_RARIDADE := ["", "COMUM", "RARA", "ÉPICA"]
 const CORES_RARIDADE := [Color.WHITE, Color(0.75, 0.78, 0.75), Color(0.35, 0.65, 1.0), Color(0.85, 0.40, 1.0)]
 
 const NOMES_CATEGORIA_MELHORIA := ["MOVIMENTO", "COMBATE", "SOBREVIVÊNCIA", "UTILIDADE", "HABILIDADE"]

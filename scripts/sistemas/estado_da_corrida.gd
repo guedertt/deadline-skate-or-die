@@ -47,10 +47,8 @@ var caminhos_vistos: Array = []
 var lugar_no_mapa: Array = []
 var latinhas_do_mapa: Array = []
 
-
 ## Melhorias que saíram do jogo → a que ficou com o efeito delas (corridas salvas antigas).
 const MELHORIAS_ABSORVIDAS := {"freio_de_mao": "trucks_soltos", "asa_delta": "mola_no_shape"}
-
 
 ## `dificuldade` vazia = a última escolhida na seleção (Quebrada na primeira vez).
 func nova_corrida(personagem: String, dificuldade := "") -> void:
@@ -282,5 +280,4 @@ func encerrar(motivo: String) -> Dictionary:
 		"maior_multiplicador": maior_multiplicador,
 	}
 	ativa = false
-	Eventos.corrida_encerrada.emit(resumo)
 	return resumo

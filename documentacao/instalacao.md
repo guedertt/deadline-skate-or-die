@@ -46,8 +46,9 @@ godot --path .
 ## 4. Executar os testes
 
 ```bash
-godot --headless --path . res://testes/executar_testes.tscn             # completo (~80 s)
-godot --headless --path . res://testes/executar_testes.tscn -- --rapido  # sem a partida simulada (~3 s)
+godot --headless --path . res://testes/executar_testes.tscn             # completo, num processo só
+godot --headless --path . res://testes/executar_testes.tscn -- --rapido  # sem a partida simulada (~10 s)
+GODOT=<Godot console> ferramentas/qa/testes.sh                            # completo, em paralelo (~3 min)
 ```
 
 O código de saída é `0` se todos os testes passarem e `1` caso contrário. Os testes **não** gravam

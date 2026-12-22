@@ -29,6 +29,7 @@ const POSES := {
 		"perna_e": Vector3(-14, 0, 14), "canela_e": Vector3(18, 0, 0), "perna_d": Vector3(8, 0, -14)},
 	"guitarrada_arma": {"tronco": Vector3(-8, 54, 0), "braco_e": Vector3(-90, 0, -40), "antebraco_e": Vector3(-40, 0, 0), "braco_d": Vector3(-96, 0, -30), "antebraco_d": Vector3(-50, 0, 0), "perna_e": Vector3(-20, 0, 12), "canela_e": Vector3(20, 0, 0), "perna_d": Vector3(18, 0, -10)},
 	"guitarrada": {"tronco": Vector3(16, -58, 0), "braco_e": Vector3(-84, 0, -20), "antebraco_e": Vector3(-10, 0, 0), "braco_d": Vector3(-84, 0, 20), "antebraco_d": Vector3(-10, 0, 0), "perna_e": Vector3(-34, 0, 12), "canela_e": Vector3(30, 0, 0), "perna_d": Vector3(24, 0, -10)},
+	"varre": {"tronco": Vector3(14, 0, 0), "cabeca": Vector3(10, 0, 0), "braco_d": Vector3(-40, 0, 4), "antebraco_d": Vector3(-6, 0, 0), "braco_e": Vector3(-52, 0, -22), "antebraco_e": Vector3(-34, 0, 0)},
 	"puxa": {"quadril_pos": Vector3(0, -0.1, -0.1), "tronco": Vector3(-24, 0, 0), "cabeca": Vector3(14, 0, 0), "braco_e": Vector3(-88, 0, -6), "braco_d": Vector3(-88, 0, 6), "antebraco_e": Vector3(-6, 0, 0), "antebraco_d": Vector3(-6, 0, 0),
 		"perna_e": Vector3(-36, 0, 8), "canela_e": Vector3(20, 0, 0), "perna_d": Vector3(-20, 0, -8), "canela_d": Vector3(40, 0, 0)},
 	"pendurado": {"braco_e": Vector3(-168, 0, 8), "braco_d": Vector3(-168, 0, -8), "tronco": Vector3(4, 0, 0), "cabeca": Vector3(-20, 0, 0), "perna_e": Vector3(26, 0, 6), "canela_e": Vector3(50, 0, 0), "perna_d": Vector3(10, 0, -6), "canela_d": Vector3(36, 0, 0)},
@@ -51,7 +52,6 @@ const POSES := {
 const SHAPES := {"bode": "deck_bode", "rata": "deck_rataria", "tijolo": "deck_alvenaria", "corre": "deck_entrega", "marrom": "deck_hardcore"}
 const SUBIDA_DO_GRIND := 0.3
 const DESCIDA_DO_GRIND := 0.36
-const GRAVIDADE_DA_QUEDA := 14.0
 
 var chave := ""
 var rig: ModeloHumanoide

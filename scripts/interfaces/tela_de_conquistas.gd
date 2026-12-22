@@ -40,6 +40,7 @@ func _ready() -> void:
 	topo.add_child(voltar)
 	coluna.add_child(TemaDaInterface.rotulo_marcador("cada conquista é pra sempre: libera manobras, golpes a pé e skatistas novos", 16, Constantes.COR_TEXTO, 4))
 	var rolagem := ScrollContainer.new()
+	rolagem.follow_focus = true  # teclado e controle: a lista acompanha
 	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	coluna.add_child(rolagem)
@@ -62,11 +63,10 @@ func _unhandled_input(evento: InputEvent) -> void:
 
 func _cartao(c: DadosDaConquista) -> Control:
 	var feita := Salvamento.conquista_obtida(c.id)
-	var cor_fundo := Constantes.COR_AMARELO if feita else Color(0.11, 0.11, 0.11, 0.95)
-	var cor_texto := Constantes.COR_TINTA if feita else Constantes.COR_TEXTO
-	var painel := PanelContainer.new()
+	var cor_fundo := Constantes.COR_AMARELO if feita else TemaDaInterface.COR_PAPEL_VELHO
+	var cor_texto := Constantes.COR_TINTA
+	var painel := TemaDaInterface.folha_colada(cor_fundo)
 	painel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	painel.add_theme_stylebox_override("panel", TemaDaInterface.adesivo(cor_fundo, Constantes.COR_TINTA, 4, 6, 0.04, 14))
 	var linha := HBoxContainer.new()
 	linha.add_theme_constant_override("separation", 14)
 	painel.add_child(linha)
@@ -79,14 +79,14 @@ func _cartao(c: DadosDaConquista) -> Control:
 	linha.add_child(coluna)
 	var topo := HBoxContainer.new()
 	coluna.add_child(topo)
-	var nome := TemaDaInterface.rotulo(c.nome.to_upper(), 24, cor_texto, true, 0 if feita else 5)
+	var nome := TemaDaInterface.rotulo(c.nome.to_upper(), 24, cor_texto, true, 0)
 	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topo.add_child(nome)
 	if feita:
 		var carimbo := TemaDaInterface.selo("FEITO!", Constantes.COR_VERDE_SPRAY, 16)
 		carimbo.rotation = deg_to_rad(6.0)
 		topo.add_child(carimbo)
-	var d := TemaDaInterface.rotulo(c.descricao, 15, cor_texto if feita else Constantes.COR_TEXTO_SECUNDARIO, false, 0 if feita else 3)
+	var d := TemaDaInterface.rotulo(c.descricao, 15, cor_texto, false, 0)
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	coluna.add_child(d)
 	if not feita:
@@ -99,7 +99,7 @@ func _cartao(c: DadosDaConquista) -> Control:
 		barra.definir(Salvamento.valor_da_conquista(c), c.meta)
 		progresso.add_child(barra)
 		progresso.add_child(TemaDaInterface.rotulo("%s / %s" % [FuncoesAuxiliares.formatar_numero(int(Salvamento.valor_da_conquista(c))),
-			FuncoesAuxiliares.formatar_numero(int(c.meta))], 14, Constantes.COR_TEXTO_SECUNDARIO, true, 3))
+			FuncoesAuxiliares.formatar_numero(int(c.meta))], 14, cor_texto, true, 0))
 	var premios := HFlowContainer.new()
 	premios.add_theme_constant_override("h_separation", 6)
 	premios.add_theme_constant_override("v_separation", 4)
@@ -120,14 +120,12 @@ func _cartao(c: DadosDaConquista) -> Control:
 			"latinhas":
 				texto = "+" + String(id)
 		var ficha := PanelContainer.new()
-		ficha.add_theme_stylebox_override("panel", TemaDaInterface.caixa_estilo(Color(0.06, 0.06, 0.06, 0.9) if not feita else Color(0, 0, 0, 0.12),
+		ficha.add_theme_stylebox_override("panel", TemaDaInterface.caixa_estilo(Color(0, 0, 0, 0.12),
 			Color(0, 0, 0, 0), 0, 6, 5))
 		var l := HBoxContainer.new()
 		l.add_theme_constant_override("separation", 4)
 		ficha.add_child(l)
-		var cor_ficha := {"manobra": Constantes.COR_CONCRETO_CLARO, "golpe": Constantes.COR_VERMELHO, "personagem": Constantes.COR_PAPEL,
-			"latinhas": Constantes.COR_VERDE_ACIDO}.get(tipo, Color.WHITE) as Color
-		l.add_child(TemaDaInterface.icone(ICONE_DO_TIPO.get(tipo, "award"), 18, Constantes.COR_TINTA if feita else cor_ficha))
-		l.add_child(TemaDaInterface.rotulo(texto.to_upper(), 14, Constantes.COR_TINTA if feita else cor_ficha, true, 0 if feita else 3))
+		l.add_child(TemaDaInterface.icone(ICONE_DO_TIPO.get(tipo, "award"), 18, cor_texto))
+		l.add_child(TemaDaInterface.rotulo(texto.to_upper(), 14, cor_texto, true, 0))
 		premios.add_child(ficha)
 	return painel

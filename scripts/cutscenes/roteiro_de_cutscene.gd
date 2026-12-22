@@ -12,8 +12,6 @@ extends RefCounted
 ## Cada passo leva uma lista de GESTOS: funções prontas (poe, vai, rola, manobra, pose, cam, som...) que
 ## começam juntas; `em(t, gesto)` atrasa um deles. Avançar uma fala antes da hora executa o que faltava.
 
-const TETO_DE_LETRAS := 90
-
 var c: CenaDeCutscene
 var passos: Array[Dictionary] = []
 var lugares: Dictionary = {}
@@ -21,7 +19,6 @@ var lugares: Dictionary = {}
 var elenco: Dictionary = {}
 ## chave → Callable que cria o Node3D.
 var objetos: Dictionary = {}
-
 
 ## Sobrescrito por cada roteiro.
 func escrever() -> void:

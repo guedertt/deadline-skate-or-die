@@ -264,12 +264,3 @@ static func carro(cor: Color) -> Node3D:
 		m.caixa(Vector3(x, 0.7, 1.96), Vector3(0.35, 0.16, 0.04), Color(1.0, 0.95, 0.75))
 		m.caixa(Vector3(x, 0.7, -1.96), Vector3(0.35, 0.16, 0.04), Color(0.8, 0.1, 0.08))
 	return _no(m)
-
-
-## O shape gigante do Pro Morto, solto.
-static func shape_gigante() -> Node3D:
-	var no := ConstrutorDeSkate.construir(ConstrutorDeSkate.pecas_equipadas().merged({"deck": "deck_glub"}, true))
-	var caixa := Node3D.new()
-	no.scale = Vector3.ONE * 2.2
-	caixa.add_child(no)
-	return caixa

@@ -189,6 +189,14 @@ static func _do_controle(evento: InputEvent) -> Dictionary:
 	return {}
 
 
+## Troca cada {acao} da frase pela tecla que vale agora (as redefinidas e as do controle também).
+static func com_teclas(frase: String) -> String:
+	for pedaco in frase.split("{").slice(1):
+		var acao := pedaco.get_slice("}", 0)
+		frase = frase.replace("{%s}" % acao, nome_da_tecla(acao))
+	return frase
+
+
 ## Texto curto da tecla (para frases): "ESC", "E", "ENTER", "↑", "LB"...
 static func nome_da_tecla(nome_da_acao: String) -> String:
 	var s := simbolo_da_acao(nome_da_acao, Configuracoes.usando_controle)

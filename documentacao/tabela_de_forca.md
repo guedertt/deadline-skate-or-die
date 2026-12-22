@@ -75,6 +75,17 @@ Segundos para derrubar o chefe da fase:
 | A Prensa | 59400 | 111 s | **90 s** | 51 s |
 | O Pro Morto | 91600 | 136 s | **111 s** | 66 s |
 
+O pior caso para o chefe: jogador impecável, montagem boa, só o que tem de mais forte (segundos, com a casca grossa de `TetoDeDanoDoChefe`):
+
+| Chefe | Só Lendárias | Lendárias e Malditas | Lendárias e corrimão turbinado |
+|---|---|---|---|
+| O Zelador | 31 s | 30 s | 31 s |
+| Rei do Trânsito | 31 s | 30 s | 31 s |
+| Mãe do Metrô | 31 s | 30 s | 31 s |
+| O Glubão | 27 s | 27 s | 28 s |
+| A Prensa | 31 s | 30 s | 31 s |
+| O Pro Morto | 31 s | 30 s | 31 s |
+
 ## Depois (v6), dificuldade Rolê
 
 Nível do jogador mediano (começo / meio / chefe / depois do Sufoco):
@@ -145,6 +156,17 @@ Segundos para derrubar o chefe da fase:
 | A Prensa | 53460 | 118 s | **78 s** | 47 s |
 | O Pro Morto | 82440 | 152 s | **94 s** | 63 s |
 
+O pior caso para o chefe: jogador impecável, montagem boa, só o que tem de mais forte (segundos, com a casca grossa de `TetoDeDanoDoChefe`):
+
+| Chefe | Só Lendárias | Lendárias e Malditas | Lendárias e corrimão turbinado |
+|---|---|---|---|
+| O Zelador | 31 s | 30 s | 31 s |
+| Rei do Trânsito | 31 s | 30 s | 31 s |
+| Mãe do Metrô | 31 s | 30 s | 31 s |
+| O Glubão | 27 s | 27 s | 28 s |
+| A Prensa | 31 s | 30 s | 31 s |
+| O Pro Morto | 31 s | 30 s | 31 s |
+
 ## Depois (v6), dificuldade Deadline
 
 Nível do jogador mediano (começo / meio / chefe / depois do Sufoco):
@@ -214,6 +236,17 @@ Segundos para derrubar o chefe da fase:
 | O Glubão | 49686 | 121 s | **90 s** | 51 s |
 | A Prensa | 62370 | 117 s | **90 s** | 59 s |
 | O Pro Morto | 96180 | 143 s | **110 s** | 76 s |
+
+O pior caso para o chefe: jogador impecável, montagem boa, só o que tem de mais forte (segundos, com a casca grossa de `TetoDeDanoDoChefe`):
+
+| Chefe | Só Lendárias | Lendárias e Malditas | Lendárias e corrimão turbinado |
+|---|---|---|---|
+| O Zelador | 31 s | 30 s | 31 s |
+| Rei do Trânsito | 31 s | 30 s | 31 s |
+| Mãe do Metrô | 31 s | 30 s | 31 s |
+| O Glubão | 27 s | 27 s | 28 s |
+| A Prensa | 31 s | 30 s | 31 s |
+| O Pro Morto | 31 s | 30 s | 31 s |
 <!-- fim depois -->
 
 <!-- antes -->

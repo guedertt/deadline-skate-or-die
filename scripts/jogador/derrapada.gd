@@ -10,7 +10,6 @@ extends Node
 ## e a próxima manobra bate mais forte. Números em balanceamento.tres (grupo Derrapada).
 
 signal comecou(tipo: Tipo)
-signal desvio_perfeito
 
 enum Tipo { LADO, TRAS, FRENTE, AR }
 
@@ -284,7 +283,6 @@ func ao_evitar_golpe(origem: Vector3) -> void:
 	if not Configuracoes.reduzir_efeitos and Engine.time_scale > 0.99:
 		Engine.time_scale = ESCALA_DO_TEMPO
 		_tempo_lento = bal.derrapada_tempo_lento
-	desvio_perfeito.emit()
 
 
 ## Multiplicador da próxima manobra (gasta o bônus; o ollie não gasta).

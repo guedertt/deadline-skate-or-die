@@ -369,7 +369,6 @@ func _iniciar_sufoco() -> void:
 	Audio.tocar_musica("horda", 1.0)
 	_musica_horda = 0.0
 	ondas.gerar_horda()
-	Eventos.sufoco_iniciado.emit(DURACAO_SUFOCO)
 
 
 func _avancar_sufoco(delta: float) -> void:

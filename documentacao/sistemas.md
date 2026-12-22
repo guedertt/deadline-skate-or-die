@@ -253,6 +253,10 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
 
 - Modelos humanoides com adereços próprios (`scripts/visual/construtor_de_chefes.gd`); a Mãe do Metrô
   é uma criatura montada por peças (`RigProcedural`) e o Glubão é um `RigDoGlubao`, que infla, murcha, estica e vira bola pela escala das juntas.
+- **Casca grossa** (v6, `TetoDeDanoDoChefe`): só no chefe final. Ele aceita o dano que o derrubaria em 37 s, com folga de 18% da
+  vida para um golpe grande valer; o que passa disso entra a 5%. Montagem média ou boa nem encosta no teto; só as combinações
+  mais fortes (que matavam em 4 s) esbarram nele e levam de 27 a 31 s.
+- **Golpe máximo**: um golpe só nunca tira mais de 70% da vida do skatista (`golpe_maximo` no balanceamento).
 - **12 ataques** reutilizáveis em `ataques_de_chefes.gd` (investida, pancada, pancada em linha, salto
   esmagador, giro de cutelo, vômito em leque, chuva de destroços, poça tóxica, onda circular, invocar,
   teleporte, emergir). Todos têm **telegrafia** no chão (área vermelha que enche antes do golpe).
@@ -683,7 +687,13 @@ aviso de área proibida, aviso de conquista e lista de golpes (TAB).
   pausa. Opções: Continuar, Lista de golpes, Configurações, Reiniciar corrida, Menu principal e Abandonar
   corrida; as ações destrutivas pedem confirmação num **post-it 3D** que cai na mesa (com "CERTEZA?"
   escrito nele; a pergunta e os botões SIM/NÃO ficam por cima).
-- **Telas**: escolha de melhoria (cartas), fase concluída (estrelas animadas, metas, bônus, prêmio do sufoco).
+- **Telas**: escolha de melhoria (cartas), fase concluída (papéis com fita: estrelas, metas, bônus, prêmio do Sufoco). Todo papel é
+  `TemaDaInterface.folha_colada()` / `papel_colado()` com letra preta sem contorno; trancado ou por fazer usa `COR_PAPEL_VELHO`.
+  Configurações, Conquistas, Oficina, Estatísticas, Garagem, tutorial e fim de jogo seguem isso (nada de painel preto liso).
+- **Teclas dentro de texto**: escreva `{acao}` e passe por `TeclaDeSucata.com_teclas()`, que troca pela tecla configurada ou pelo
+  botão do controle. Nunca escreva o nome da tecla à mão.
+- **Só com direções**: toda tela abre com um botão em foco, todos se alcançam pelas setas ou pelo direcional e as listas rolam
+  junto com o foco (cenário `_telas_so_com_direcoes`).
 - **Configurações**: Áudio (volumes e **som lo-fi**), Vídeo (tela cheia, VSync, qualidade, **filtro lo-fi** e
   intensidade), Jogo (sensibilidade, inverter Y, câmera automática, tremor, números de dano,
   **grind automático**, tutorial), Controles (redefinição), Golpes (lista de manobras e golpes).

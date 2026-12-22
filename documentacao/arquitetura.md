@@ -148,7 +148,7 @@ Input ─► SistemaDeManobras ──reconhece──► RegistroDeManobras (dado
 | `scripts/cutscenes/` | `CatalogoDeCutscenes` (as doze, em ordem), `RoteiroDeCutscene` (passos e gestos), `CenaDeCutscene` (executa), `AtorDeCena`, `CameraDeCena`, `LugarDeCena`, `LegendaDeCutscene`; `roteiros/` (um por cutscene) e `cenarios/` (rua, telhados, cano, passarela, fábrica) |
 | `cenas/cutscenes/` | `cutscene.tscn` (uma cena só; `Cenas.cutscene_atual` diz qual roteiro tocar) |
 | `recursos/shaders/` | `ps1.gdshader` (vértices tremidos, triplanar do atlas), `boneco.gdshader` (bonecos geométricos: cor chapada + traços do rosto), `ceu.gdshader`, `filtro_retro.gdshader`, `silhueta_xerox.gdshader` (skatista bloqueado), `papel_xerox.gdshader` (página da pausa) e outros |
-| `recursos/modelos_3d/` | `personagens/` (esqueleto Quaternius; cabelos antigos sem uso), `originais/` (UAL, ignorada pelo Godot), `cenarios/` e `objetos/` (kits Kenney); as outras subpastas explicam o que é gerado por código |
+| `recursos/modelos_3d/` | `personagens/` (esqueleto Quaternius), `originais/` (UAL, ignorada pelo Godot), `cenarios/` e `objetos/` (kits Kenney); as outras subpastas explicam o que é gerado por código |
 | `recursos/animacoes/` | `humanoide.res` e `humanoide_leve.res` (bibliotecas de clipes, a leve sem dedos para zumbis) |
 | `recursos/texturas/`, `fontes/`, `interface/` | Atlas do cenário; fontes OFL/Apache + Pixo Bode; ícones e teclas (Kenney + gerados) |
 | `recursos/materiais/`, `icones/` | Materiais compartilhados e ícone do jogo |
@@ -182,7 +182,10 @@ Input ─► SistemaDeManobras ──reconhece──► RegistroDeManobras (dado
 - **Navegação** assada uma vez por fase (≈100 ms) a partir da geometria do bairro.
 - **Qualidade** (Baixa/Média/Alta) muda limite de zumbis (70/110/150), sombras, partículas de clima e luzes.
 
-Medição atual (teste de integração, sem gráficos): 120 zumbis ativos ≈ 4,4–5,1 ms de física e 3,8–4,1 ms de processamento por quadro.
+Medição da 6.0.0 (teste de integração, sem gráficos): 120 zumbis ativos ≈ 4,2 ms de física e 3,6 ms de processamento por
+quadro (na 5.0.0, 96 zumbis custavam 8,0 / 7,4). Com gráficos, lado a lado com a 5.0.0 na mesma máquina, a diferença fica entre
+2 e 5%, sempre acima de 140 quadros por segundo. Menu → fase → menu dez vezes: a memória para de crescer assim que as seis
+fases foram visitadas (`ROTEIRO=vazamento`).
 
 ## Como estender
 

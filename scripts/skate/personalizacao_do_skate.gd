@@ -17,7 +17,6 @@ const ICONES_DOS_TIPOS := {"deck": "extra_skate", "trucks": "resource_iron", "ro
 var _vitrine: VitrineDoSkate
 var _tipo_atual := "deck"
 var _selecionada := ""
-var _montado := false
 var _abas: GridContainer
 var _lista: VBoxContainer
 var _tipo_da_peca: PanelContainer
@@ -80,16 +79,15 @@ func _montar() -> void:
 
 
 func _montar_coluna_das_pecas() -> void:
-	var painel := TemaDaInterface.painel(Color(0.09, 0.09, 0.09, 0.94))
-	painel.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	painel.offset_left = 26
-	painel.offset_right = 26 + 330
-	painel.offset_top = 96
-	painel.offset_bottom = -22
-	add_child(painel)
+	# Sem painel atrás: as etiquetas ficam penduradas direto na parede da garagem.
 	var coluna := VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 10)
-	painel.add_child(coluna)
+	coluna.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	coluna.offset_left = 26
+	coluna.offset_right = 26 + 330
+	coluna.offset_top = 96
+	coluna.offset_bottom = -22
+	add_child(coluna)
 	_abas = GridContainer.new()
 	_abas.columns = 2
 	_abas.add_theme_constant_override("h_separation", 8)
@@ -105,6 +103,7 @@ func _montar_coluna_das_pecas() -> void:
 		aba.custom_minimum_size = Vector2(0, 42)
 		_abas.add_child(aba)
 	var rolagem := ScrollContainer.new()
+	rolagem.follow_focus = true  # teclado e controle: a lista acompanha
 	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	coluna.add_child(rolagem)
@@ -115,7 +114,7 @@ func _montar_coluna_das_pecas() -> void:
 
 
 func _montar_coluna_dos_detalhes() -> void:
-	var painel := TemaDaInterface.painel(Color(0.09, 0.09, 0.09, 0.94))
+	var painel := TemaDaInterface.folha_colada()
 	painel.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
 	painel.offset_left = -26 - 350
 	painel.offset_right = -26
@@ -124,6 +123,7 @@ func _montar_coluna_dos_detalhes() -> void:
 	add_child(painel)
 	# Os detalhes rolam se não couberem; o botão de ação fica fora, sempre inteiro embaixo.
 	var rolagem := ScrollContainer.new()
+	rolagem.follow_focus = true  # teclado e controle: a lista acompanha
 	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	painel.add_child(rolagem)
 	var detalhes := VBoxContainer.new()
@@ -137,23 +137,23 @@ func _montar_coluna_dos_detalhes() -> void:
 	selos.add_child(_tipo_da_peca)
 	_estado_da_peca = TemaDaInterface.selo("", Constantes.COR_VERDE_SPRAY, 16)
 	selos.add_child(_estado_da_peca)
-	_nome = TemaDaInterface.rotulo_pixo("", 34, Color.WHITE, 8)
+	_nome = TemaDaInterface.rotulo_pixo("", 34, Constantes.COR_PRETO, 0)
 	_nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_nome.custom_minimum_size = Vector2(318, 0)
 	detalhes.add_child(_nome)
-	_descricao = TemaDaInterface.rotulo("", 15, Constantes.COR_TEXTO_SECUNDARIO, false, 3)
+	_descricao = TemaDaInterface.rotulo("", 15, Constantes.COR_CONCRETO_ESCURO, false, 0)
 	_descricao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_descricao.custom_minimum_size = Vector2(318, 0)
 	detalhes.add_child(_descricao)
-	detalhes.add_child(TemaDaInterface.rotulo_marcador("o que muda", 17, Constantes.COR_VERDE_ACIDO, 4))
+	detalhes.add_child(TemaDaInterface.rotulo_marcador("o que muda", 17, Constantes.COR_VERMELHO, 0))
 	_comparacao = VBoxContainer.new()
 	_comparacao.add_theme_constant_override("separation", 4)
 	detalhes.add_child(_comparacao)
-	detalhes.add_child(TemaDaInterface.rotulo_marcador("teu skate com ela", 17, Constantes.COR_VERDE_ACIDO, 4))
+	detalhes.add_child(TemaDaInterface.rotulo_marcador("teu skate com ela", 17, Constantes.COR_VERMELHO, 0))
 	_perfil = VBoxContainer.new()
 	_perfil.add_theme_constant_override("separation", 3)
 	detalhes.add_child(_perfil)
-	_aviso = TemaDaInterface.rotulo_pixo("", 20, Constantes.COR_VERDE_SPRAY, 6)
+	_aviso = TemaDaInterface.rotulo_pixo("", 20, Constantes.COR_VERMELHO, 0)
 	_aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_aviso.custom_minimum_size = Vector2(318, 0)
 	detalhes.add_child(_aviso)
@@ -199,11 +199,17 @@ func _selecionar_tipo(tipo: String) -> void:
 func _preencher_lista() -> void:
 	_latinhas.text = FuncoesAuxiliares.formatar_numero(Salvamento.latinhas())
 	(_estrelas.get_node("Texto") as Label).text = "★ %d" % Salvamento.total_de_estrelas()
+	# Teclado e controle: refazer a lista não pode deixar a tela sem nada escolhido.
+	var foco := get_viewport().gui_get_focus_owner()
+	var na_lista := foco == null or _lista.is_ancestor_of(foco)
 	for filho in _lista.get_children():
 		_lista.remove_child(filho)
 		filho.queue_free()
 	for c in BancoDeDados.componentes_do_tipo(_tipo_atual):
-		_lista.add_child(_item_da_lista(c as DadosDoComponente))
+		var item := _item_da_lista(c as DadosDoComponente)
+		_lista.add_child(item)
+		if na_lista and String((c as DadosDoComponente).id) == _selecionada:
+			item.grab_focus.call_deferred()
 
 
 ## Uma etiqueta de papel pendurada por um barbante: miniatura da peça (nas cores dela), nome
@@ -218,7 +224,7 @@ func _item_da_lista(comp: DadosDoComponente) -> Button:
 	var indice := _lista.get_child_count()
 	var botao := TemaDaInterface.botao("", _selecionar_peca.bind(id), 16)
 	botao.custom_minimum_size = Vector2(0, 74)
-	var papel := Constantes.COR_PAPEL if not travada else Color(0.66, 0.64, 0.6)
+	var papel := Constantes.COR_PAPEL if not travada else TemaDaInterface.COR_PAPEL_VELHO
 	var cor_tipo: Color = CORES_DOS_TIPOS[_tipo_atual]
 	var normal := TemaDaInterface.caixa_estilo(papel, Constantes.COR_AMARELO if selecionada else Color(0.55, 0.5, 0.42), 4 if selecionada else 1, 3, 8.0)
 	normal.shadow_color = Color(0, 0, 0, 0.5)
@@ -329,13 +335,10 @@ func _pecas_previa() -> Dictionary:
 func _atualizar_vitrine() -> void:
 	if _vitrine == null or _selecionada == "":
 		return
-	if _montado:
-		_vitrine.mostrar(_pecas_previa())
-	else:
-		_vitrine.mostrar_peca(_tipo_atual, _selecionada, _pecas_previa())
-		# O shape sempre entra de baixo pra cima: a estampa é o que muda de um para o outro.
-		if _tipo_atual == "deck":
-			_vitrine.vista("baixo")
+	_vitrine.mostrar_peca(_tipo_atual, _selecionada, _pecas_previa())
+	# O shape sempre entra de baixo pra cima: a estampa é o que muda de um para o outro.
+	if _tipo_atual == "deck":
+		_vitrine.vista("baixo")
 
 
 func _mostrar_detalhes() -> void:
@@ -353,7 +356,6 @@ func _mostrar_detalhes() -> void:
 	else:
 		_definir_selo(_estado_da_peca, "À VENDA", Constantes.COR_AMARELO)
 	_nome.text = comp.nome.to_upper()
-	_nome.add_theme_color_override("font_color", comp.cor_primaria.lightened(0.35))
 	_descricao.text = comp.descricao
 	_preencher_comparacao(equipada)
 	_preencher_perfil()
@@ -373,7 +375,7 @@ func _preencher_comparacao(equipada: bool) -> void:
 	var diferenca := AtributosDoSkate.diferenca_ao_trocar(ConstrutorDeSkate.pecas_equipadas(), _tipo_atual, _selecionada)
 	if diferenca.is_empty():
 		var texto := "é a que tá no teu skate" if equipada else "nada muda: igual à equipada"
-		_comparacao.add_child(TemaDaInterface.rotulo(texto, 15, Constantes.COR_TEXTO_SECUNDARIO, false, 3))
+		_comparacao.add_child(TemaDaInterface.rotulo(texto, 15, Constantes.COR_CONCRETO_ESCURO, false, 0))
 		return
 	var fluxo := HFlowContainer.new()
 	fluxo.add_theme_constant_override("h_separation", 6)
@@ -400,7 +402,7 @@ func _preencher_perfil() -> void:
 	for nome in previa:
 		var linha := HBoxContainer.new()
 		linha.add_theme_constant_override("separation", 8)
-		var rotulo := TemaDaInterface.rotulo_marcador(String(nome).to_lower(), 14, Constantes.COR_TEXTO, 4)
+		var rotulo := TemaDaInterface.rotulo_marcador(String(nome).to_lower(), 14, Constantes.COR_PRETO, 0)
 		rotulo.custom_minimum_size = Vector2(108, 0)
 		linha.add_child(rotulo)
 		var barra := BarraDeAtributo.new(float(atual[nome]), float(previa[nome]))
@@ -440,7 +442,7 @@ func _acao() -> void:
 	if Salvamento.possui_peca(_selecionada):
 		if SistemaDeComponentes.equipar(_selecionada):
 			_aviso.text = "%s no skate!" % comp.nome.to_upper()
-			_aviso.add_theme_color_override("font_color", Constantes.COR_VERDE_SPRAY)
+			_aviso.add_theme_color_override("font_color", Constantes.COR_PRETO)
 			Audio.tocar("compra", -2.0)
 	else:
 		var resultado := SistemaDeComponentes.comprar(_selecionada)
@@ -448,7 +450,7 @@ func _acao() -> void:
 		if resultado == SistemaDeComponentes.Resultado.OK:
 			SistemaDeComponentes.equipar(_selecionada)
 			_aviso.text = "%s comprada e no skate!" % comp.nome.to_upper()
-			_aviso.add_theme_color_override("font_color", Constantes.COR_VERDE_SPRAY)
+			_aviso.add_theme_color_override("font_color", Constantes.COR_PRETO)
 			Audio.tocar("compra", 0.0)
 		else:
 			_aviso.add_theme_color_override("font_color", Constantes.COR_ROSA)

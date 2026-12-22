@@ -120,9 +120,8 @@ func _montar_tela() -> void:
 	if fala != "":
 		var r := TemaDaInterface.rotulo_pixo("\"%s\"" % fala, 30, Constantes.COR_VERDE_ACIDO, 8)
 		_cartao.add_child(r)
-	var dica := TemaDaInterface.rotulo("[ESPAÇO] PULAR", 15, Constantes.COR_TEXTO_SECUNDARIO, false, 4)
-	dica.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	dica.position = Vector2(-200, -40)
+	var dica := TemaDaInterface.linha_de_comandos([[["pular"], "PULAR"]], 26.0, 16)
+	dica.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
 	_camada.add_child(dica)
 
 

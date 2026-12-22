@@ -22,17 +22,17 @@ static func validar_tudo() -> PackedStringArray:
 
 
 ## Toda manobra e golpe que não vem liberado precisa de uma conquista que o libere
-## (senão a lista de golpes não tem como explicar como liberar).
+## (senão a lista de golpes não tem como explicar como liberar). Os exclusivos vêm com o skatista.
 static func validar_conquistas() -> PackedStringArray:
 	var problemas: PackedStringArray = []
 	if BancoDeDados.conquistas().is_empty():
 		problemas.append("Nenhuma conquista carregada.")
 		return problemas
 	for m in BancoDeDados.manobras():
-		if not m.desbloqueada_inicialmente and _conquista_que_libera("manobra", m.id) == null:
+		if not m.desbloqueada_inicialmente and m.personagem == &"" and _conquista_que_libera("manobra", m.id) == null:
 			problemas.append("Manobra %s sem conquista que a libere." % m.id)
 	for g in BancoDeDados.golpes():
-		if not g.inicial and _conquista_que_libera("golpe", g.id) == null:
+		if not g.inicial and g.personagem == &"" and _conquista_que_libera("golpe", g.id) == null:
 			problemas.append("Golpe %s sem conquista que o libere." % g.id)
 	return problemas
 

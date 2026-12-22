@@ -38,10 +38,6 @@ func atualizar_golpes() -> void:
 			_disponiveis.append(g)
 
 
-func golpes_disponiveis() -> Array:
-	return _disponiveis
-
-
 func _physics_process(delta: float) -> void:
 	_relogio += delta
 	if _relogio - _ultimo_acerto > TEMPO_DA_SEQUENCIA:

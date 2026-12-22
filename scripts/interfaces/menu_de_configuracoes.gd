@@ -22,13 +22,11 @@ func _ready() -> void:
 	TemaDaInterface.posicionar_no_centro(titulo, Vector2(-300, 4), Vector2(600, 0))
 	titulo.rotation = deg_to_rad(-2.0)
 	add_child(titulo)
-	var painel := TemaDaInterface.painel(Color(0.09, 0.09, 0.09, 0.97), Constantes.COR_TINTA)
-	painel.set_anchors_preset(Control.PRESET_CENTER)
-	TemaDaInterface.posicionar_no_centro(painel, Vector2(-490, -270), Vector2(980, 590))
-	add_child(painel)
 	var coluna := VBoxContainer.new()
-	coluna.add_theme_constant_override("separation", 10)
-	painel.add_child(coluna)
+	coluna.add_theme_constant_override("separation", 14)
+	coluna.set_anchors_preset(Control.PRESET_CENTER)
+	TemaDaInterface.posicionar_no_centro(coluna, Vector2(-480, -262), Vector2(960, 594))
+	add_child(coluna)
 	_abas = TabContainer.new()
 	_abas.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	coluna.add_child(_abas)
@@ -75,6 +73,7 @@ func _input(evento: InputEvent) -> void:
 # --- Abas ---------------------------------------------------------------------------------------
 func _nova_aba(nome: String) -> VBoxContainer:
 	var rolagem := ScrollContainer.new()
+	rolagem.follow_focus = true  # teclado e controle: a lista acompanha
 	rolagem.name = nome
 	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var caixa := VBoxContainer.new()
@@ -100,7 +99,7 @@ func _aba_video() -> Control:
 	caixa.add_child(_seletor("Qualidade gráfica", "qualidade", ["Baixa", "Média", "Alta"]))
 	caixa.add_child(_alternador("Visual lo-fi (baixa resolução, vértices tremidos, pontilhado)", "filtro_retro"))
 	caixa.add_child(_deslizante("Intensidade do visual lo-fi", "intensidade_retro", 0.0, 1.0, 0.05, true))
-	caixa.add_child(TemaDaInterface.rotulo("A qualidade muda o limite de zumbis, sombras, partículas e luzes (vale a partir da próxima fase).", 15, Constantes.COR_TEXTO_SECUNDARIO))
+	caixa.add_child(TemaDaInterface.rotulo("A qualidade muda o limite de zumbis, sombras, partículas e luzes (vale a partir da próxima fase).", 15, Constantes.COR_CONCRETO_ESCURO, false, 0))
 	return caixa.get_parent()
 
 
@@ -120,7 +119,7 @@ func _aba_jogabilidade() -> Control:
 
 func _aba_controles() -> Control:
 	var caixa := _nova_aba("Controles")
-	caixa.add_child(TemaDaInterface.rotulo("Clique em uma ação e pressione a nova tecla ou botão (ESC cancela). O controle (gamepad) continua funcionando.", 16, Constantes.COR_TEXTO_SECUNDARIO))
+	caixa.add_child(TemaDaInterface.rotulo("Clique em uma ação e pressione a nova tecla ou botão (ESC cancela). O controle (gamepad) continua funcionando.", 16, Constantes.COR_CONCRETO_ESCURO, false, 0))
 	_lista_controles = VBoxContainer.new()
 	_lista_controles.add_theme_constant_override("separation", 4)
 	caixa.add_child(_lista_controles)
@@ -131,8 +130,8 @@ func _aba_controles() -> Control:
 
 func _aba_manobras() -> Control:
 	var caixa := _nova_aba("Golpes")
-	caixa.add_child(TemaDaInterface.rotulo_pixo("COMO SAI NA MÃO E NO SHAPE", 28, Constantes.COR_AMARELO, 7))
-	caixa.add_child(TemaDaInterface.rotulo("Toque as direções (WASD ou setas) e finalize no botão. O mesmo botão muda de função quando você desce do skate.", 17, Constantes.COR_TEXTO_SECUNDARIO))
+	caixa.add_child(TemaDaInterface.rotulo_pixo("COMO SAI NA MÃO E NO SHAPE", 28, Constantes.COR_PRETO, 0))
+	caixa.add_child(TemaDaInterface.rotulo("Toque as direções (WASD ou setas) e finalize no botão. O mesmo botão muda de função quando você desce do skate.", 17, Constantes.COR_CONCRETO_ESCURO, false, 0))
 	for par in [["manobra_flip", "FLIP", "SOCO"], ["manobra_giro", "GIRO", "CHUTE"], ["manobra_grind", "GRIND", "SHAPE NA MÃO"], ["pular", "OLLIE", "PULO"]]:
 		var linha := HBoxContainer.new()
 		linha.add_theme_constant_override("separation", 14)
@@ -140,7 +139,7 @@ func _aba_manobras() -> Control:
 		linha.add_child(TemaDaInterface.selo("SKATE: " + par[1], Constantes.COR_CIANO, 17))
 		linha.add_child(TemaDaInterface.selo("A PÉ: " + par[2], Constantes.COR_VERMELHO, 17, Constantes.COR_PAPEL))
 		caixa.add_child(linha)
-	caixa.add_child(TemaDaInterface.rotulo("Começa só com o ollie e o soco. Manobras, golpes e personagens novos saem das CONQUISTAS (abater zumbis, fazer combos, grindar...).", 17, Constantes.COR_TEXTO))
+	caixa.add_child(TemaDaInterface.rotulo("Começa só com o ollie e o soco. Manobras, golpes e personagens novos saem das CONQUISTAS (abater zumbis, fazer combos, grindar...).", 17, Constantes.COR_PRETO, false, 0))
 	caixa.add_child(TemaDaInterface.botao("ABRIR LISTA DE GOLPES", _abrir_lista, 24))
 	return caixa.get_parent()
 
@@ -164,7 +163,7 @@ func _abrir_lista() -> void:
 func _linha(texto: String) -> HBoxContainer:
 	var linha := HBoxContainer.new()
 	linha.add_theme_constant_override("separation", 16)
-	var rotulo := TemaDaInterface.rotulo(texto, 19)
+	var rotulo := TemaDaInterface.rotulo(texto, 19, Constantes.COR_PRETO, false, 0)
 	rotulo.custom_minimum_size = Vector2(430, 0)
 	linha.add_child(rotulo)
 	return linha
@@ -180,7 +179,7 @@ func _deslizante(texto: String, opcao: String, minimo: float, maximo: float, pas
 	deslizante.custom_minimum_size = Vector2(320, 28)
 	deslizante.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	linha.add_child(deslizante)
-	var valor := TemaDaInterface.rotulo("", 18, Constantes.COR_VERDE_ACIDO, true)
+	var valor := TemaDaInterface.rotulo("", 18, Constantes.COR_PRETO, true, 0)
 	valor.custom_minimum_size = Vector2(80, 0)
 	linha.add_child(valor)
 	var atualizar := func(v: float):

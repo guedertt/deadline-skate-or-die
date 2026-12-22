@@ -10,7 +10,7 @@ func _cabecalho() -> String:
 
 
 func _rodape() -> String:
-	return "Esc volta pra rua"
+	return TeclaDeSucata.com_teclas("{ui_cancel} volta pra rua")
 
 
 func _montar_opcoes() -> void:

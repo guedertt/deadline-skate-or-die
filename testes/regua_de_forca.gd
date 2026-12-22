@@ -227,6 +227,88 @@ static func _dps_dos_poderes(a: AtributosDoJogador, manobras_por_segundo: float)
 	return dps * a.mult_dano
 
 
+## O pior caso para o chefe: um jogador impecável, com a montagem boa, que só solta o que tem de mais forte.
+## Segundos até derrubar, golpe a golpe, por jeito de jogar (o teto do chefe entra na conta).
+const JEITOS_NO_LIMITE := {
+	"Lendárias": ["bode_flip", "kickflip_triplo", "ghetto_bird", "apocalipse_900"],
+	"Malditas": ["bode_flip", "kickflip_triplo", "ghetto_bird", "apocalipse_900", "laser_flip", "tre_flip", "hardflip", "varial_kickflip", "heelflip_duplo", "impossible", "skate_or_die", "chifrada_do_capeta"],
+	"Corrimão": ["bode_flip", "corrimao", "kickflip_triplo", "corrimao"],
+}
+
+
+static func segundos_no_limite(vida: float, a: AtributosDoJogador, jeito: String, murcha := false) -> float:
+	var bal := BancoDeDados.balanceamento()
+	var teto := TetoDeDanoDoChefe.new(vida)
+	var restante := vida
+	var tempo := 0.0
+	var mult := 1.0
+	var anterior := 0
+	var critico := 1.0 + a.chance_critico * (a.mult_critico - 1.0)
+	var i := 0
+	var fila: Array = JEITOS_NO_LIMITE[jeito]
+	var poderes := _dps_dos_poderes(a, 0.7)
+	while restante > 0.0 and tempo < 300.0:
+		var qual: String = fila[i % fila.size()]
+		var dano := 0.0
+		var passo := 1.3  # sobe, faz a Lendária e pousa
+		if qual == "corrimao":
+			passo = bal.corrimao_tempo_de_carga * 0.8
+			dano = bal.dano_por_classe[2] * mult * a.mult_dano * bal.corrimao_mult_explosao
+		else:
+			var m: DadosDaManobra = BancoDeDados.manobra(StringName(qual))
+			mult = minf(mult + bal.crescimento_combo + a.crescimento_combo, bal.multiplicador_combo_maximo)
+			dano = CalculadoraDeDano.calcular_manobra(m, {"multiplicador": mult, "classe_anterior": anterior}, a, false)["dano"]
+			anterior = m.classe
+			if not m.eh_maldita():
+				match m.familia():
+					DadosDaManobra.Familia.FLIP: dano *= 2.4
+					DadosDaManobra.Familia.GIRO: dano *= 0.85
+				# Um desvio perfeito a cada duas manobras.
+				if i % 2 == 0:
+					dano *= 1.0 + bal.derrapada_bonus_perfeito
+			else:
+				passo = 1.6
+		tempo += passo
+		teto.passar(passo)
+		var entrou := teto.limitar(poderes * passo) + teto.limitar(dano * critico * (1.0 + _repeticao_dos_poderes(a)))
+		# O Glubão murcho (só na segunda metade da vida) leva em dobro por uns 5 s a cada 25.
+		restante -= entrou * (1.2 if murcha and restante < vida * 0.5 else 1.0)
+		i += 1
+		# A Maldita não repete no combo: depois dela o combo fecha e recomeça.
+		if jeito == "Malditas" and i % fila.size() == 0:
+			mult = 1.0
+			anterior = 0
+			tempo += 1.0
+			teto.passar(1.0)
+	return tempo
+
+
+## {fase: {jeito: segundos}}: o menor tempo entre as sementes, com a montagem boa.
+static func no_limite(dificuldade := "quebrada") -> Array:
+	var antes := {"d": Corrida.dificuldade_id, "m": Corrida.melhorias, "f": Corrida.indice_fase, "p": Corrida.personagem_id, "c": Corrida.ciclo}
+	Corrida.personagem_id = "bode"
+	Corrida.ciclo = 0
+	Corrida.dificuldade_id = dificuldade
+	var curva := niveis()
+	var saida: Array = []
+	for indice in BancoDeDados.total_de_fases():
+		var fase: DadosDaFase = BancoDeDados.fase(indice)
+		var linha := {"chefe": BancoDeDados.chefe(fase.chefe).nome}
+		for jeito: String in JEITOS_NO_LIMITE:
+			var menor := INF
+			for semente in SEMENTES:
+				var a := atributos(montar("boa", cartas(curva, indice, 2), 100 + semente), nivel_em(curva, indice, 2))
+				menor = minf(menor, segundos_no_limite(vida_do_chefe(fase), a, jeito, fase.chefe == &"glubao"))
+			linha[jeito] = menor
+		saida.append(linha)
+	Corrida.melhorias = antes["m"]
+	Corrida.indice_fase = antes["f"]
+	Corrida.personagem_id = antes["p"]
+	Corrida.ciclo = antes["c"]
+	Corrida.dificuldade_id = antes["d"]
+	return saida
+
+
 # --- Tabela -------------------------------------------------------------------------------------
 ## Mediana entre as sementes de cada conta. {fase: {momento: {montagem: {...}}}}
 static func calcular(dificuldade := "quebrada", sementes := SEMENTES) -> Dictionary:
@@ -284,7 +366,7 @@ static func mediana(lista: Array) -> float:
 	return float(copia[copia.size() / 2])
 
 
-static func em_markdown(t: Dictionary, titulo: String) -> String:
+static func em_markdown(t: Dictionary, titulo: String, limites: Array = []) -> String:
 	var s := "## %s\n\n" % titulo
 	s += "Nível do jogador mediano (começo / meio / chefe / depois do Sufoco):\n\n| Fase | Começo | Meio | Chefe | Depois |\n|---|---|---|---|---|\n"
 	for i in (t["niveis"] as Array).size():
@@ -308,4 +390,8 @@ static func em_markdown(t: Dictionary, titulo: String) -> String:
 			var fase: DadosDaFase = BancoDeDados.fase(linha["indice"])
 			var m: Dictionary = linha["montagens"]
 			s += "| %s | %d | %d s | **%d s** | %d s |\n" % [BancoDeDados.chefe(fase.chefe).nome, m["media"]["vida_do_chefe"], m["fraca"]["chefe"], m["media"]["chefe"], m["boa"]["chefe"]]
+	if not limites.is_empty():
+		s += "\nO pior caso para o chefe: jogador impecável, montagem boa, só o que tem de mais forte (segundos, com a casca grossa de `TetoDeDanoDoChefe`):\n\n| Chefe | Só Lendárias | Lendárias e Malditas | Lendárias e corrimão turbinado |\n|---|---|---|---|\n"
+		for linha: Dictionary in limites:
+			s += "| %s | %d s | %d s | %d s |\n" % [linha["chefe"], linha["Lendárias"], linha["Malditas"], linha["Corrimão"]]
 	return s

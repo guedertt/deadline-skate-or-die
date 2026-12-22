@@ -3,7 +3,6 @@
 | Pasta | Conteúdo | Licença |
 |---|---|---|
 | `base/` | *Universal Base Characters* (versão gratuita) — corpos masculino e feminino com esqueleto — Quaternius. Na v4 só o **esqueleto** é usado (as animações da biblioteca continuam valendo); a malha original fica escondida | CC0 (`Licenca_Quaternius_CC0.txt`) |
-| `cabelos/` | Cabelos, barba e sobrancelhas do mesmo pacote. **Sem uso desde a v4** (os cabelos agora são geométricos); mantidos com a licença | CC0 |
 
 Os 5 skatistas, os zumbis e os chefes são montados por `scripts/visual/modelo_humanoide.gd` sobre o
 esqueleto desses corpos:

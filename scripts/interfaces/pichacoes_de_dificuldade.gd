@@ -4,8 +4,6 @@ extends HBoxContainer
 ## acesa, com um risco de spray embaixo; as outras ficam quase apagadas no muro.
 ## Mouse: clique. Teclado e controle: ↑/↓ na seleção chamam `passar`.
 
-signal escolhida(id: String)
-
 var _botoes: Dictionary = {}
 
 
@@ -50,7 +48,6 @@ func _escolher(id: String) -> void:
 	Salvamento.selecionar_dificuldade(id)
 	Audio.tocar("clique", -8.0)
 	_atualizar()
-	escolhida.emit(id)
 
 
 func _atualizar() -> void:

@@ -3,7 +3,6 @@ class_name SistemaDeComponentes
 
 enum Resultado { OK, JA_POSSUI, SEM_LATINHAS, SEM_ESTRELAS, INEXISTENTE, SO_POR_CONQUISTA }
 
-
 ## Conquista que libera a peça (shapes de personagem). Nulo = peça de loja.
 static func conquista_da_peca(id: String) -> DadosDaConquista:
 	return Salvamento.conquista_da_recompensa("peca", id)
@@ -56,12 +55,3 @@ static func mensagem(resultado: Resultado) -> String:
 		Resultado.SO_POR_CONQUISTA:
 			return "Esta só sai por conquista."
 	return "Peça inexistente."
-
-
-## Lista de todas as peças do inventário do jogador.
-static func inventario() -> Array:
-	var lista: Array = []
-	for c in BancoDeDados.componentes():
-		if Salvamento.possui_peca(c.id):
-			lista.append(c)
-	return lista

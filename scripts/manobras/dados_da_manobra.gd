@@ -112,10 +112,6 @@ func eh_maldita() -> bool:
 	return classe >= 6
 
 
-func texto_da_sequencia() -> String:
-	return FuncoesAuxiliares.sequencia_para_texto(sequencia)
-
-
 func botao_final() -> String:
 	return sequencia[sequencia.size() - 1] if sequencia.size() > 0 else ""
 

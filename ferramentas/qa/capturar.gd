@@ -129,6 +129,18 @@ func _initialize() -> void:
 			passos = [["cena", "res://cenas/principal/inicializacao.tscn"], ["esperar", 7.0], ["foto", "inicio"], ["sair"]]
 		"sair_menu":
 			passos = [["cena", "res://cenas/principal/inicializacao.tscn"], ["esperar", 7.0], ["metodo_menu", "_sair"], ["esperar", 5.0], ["sair"]]
+		"vazamento":
+			# Menu, fase e menu outra vez, dez vezes: objetos, nós, órfãos e memória têm de ficar parados.
+			passos = [["tutorial_visto"]]
+			for volta in 10:
+				passos.append_array([["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 1.5], ["contar", "volta %d" % (volta + 1)], ["fase", volta % 6], ["esperar", 2.5]])
+			passos.append_array([["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 1.5], ["contar", "fim"], ["sair"]])
+		"menus_da_loja":
+			# As telas que abrem dentro da loja.
+			passos = [["liberar_tudo"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0]]
+			for tela in ["conquistas", "desbloqueios", "estatisticas", "cutscenes"]:
+				passos.append_array([["abrir_menu", "res://scripts/interfaces/tela_de_%s.gd" % tela], ["esperar", 1.0], ["foto", "tela_" + tela], ["fechar_sobre"], ["esperar", 0.3]])
+			passos.append(["sair"])
 		"hud":
 			passos = [["fase", 0], ["esperar", 3.0], ["zumbis", 5], ["esperar", 0.3], ["matar_zumbis"], ["esperar", 0.2], ["latinhas_perto", 4], ["esperar", 0.5], ["foto", "hud_abates"],
 				["pressionar", "mover_frente"], ["esperar", 1.6], ["apertar", "pular"], ["esperar", 0.12], ["apertar", "manobra_flip"], ["esperar", 0.55], ["foto", "hud_manobra"],
@@ -294,6 +306,12 @@ func _initialize() -> void:
 				for i_r in tipo_r[1]:
 					passos += [["olhar_recheio", tipo_r[0], i_r], ["esperar", 0.45 if tipo_r[0] != "acontece" else 2.2], ["foto", "r%d_%s%d" % [fase_r, tipo_r[0], i_r]]]
 			passos += [["sair"]]
+		"peso_das_telas":  # quadros por segundo na loja, no mapa, na mochila cheia, na filmadora e na pausa
+			passos = [["tutorial_visto"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0], ["medir", "loja"],
+				["mapa_estado"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 3.0], ["medir", "mapa"],
+				["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["medir", "fase vazia"], ["tab"], ["esperar", 1.0], ["medir", "filmadora"], ["tab"], ["esperar", 0.5],
+				["no", "Interface/MenuDePausa", "abrir"], ["esperar", 0.8], ["medir", "pausa"], ["no", "Interface/MenuDePausa", "fechar"], ["esperar", 0.5],
+				["encher_mochila", 46], ["esperar", 0.4], ["abrir_mochila"], ["esperar", 0.8], ["medir", "mochila cheia"], ["sair"]]
 		"peso_da_fase":  # quadros por segundo na qualidade média, lotação cheia, em quatro lugares (FASE=n)
 			passos = [["tutorial_visto"], ["qualidade", 1], ["fase", int(OS.get_environment("FASE"))], ["esperar", 4.0], ["sem_ondas"], ["lotar"], ["esperar", 2.5],
 				["medir", "inicio"], ["passear", 0], ["esperar", 1.0], ["medir", "arena"], ["passear", 1], ["esperar", 1.0], ["medir", "canto a"],
@@ -309,8 +327,7 @@ func _initialize() -> void:
 				["garagem", "girar", 1.6, 0.4], ["esperar", 0.8], ["foto", "gar_truck_b"],
 				["garagem", "tipo", "rodas"], ["esperar", 1.2], ["foto", "gar_roda"],
 				["garagem", "tipo", "rolamentos"], ["garagem", "peca", "rol_ceramica"], ["esperar", 1.2], ["foto", "gar_rolamento"],
-				["garagem", "girar", 3.14, 0.0], ["esperar", 0.8], ["foto", "gar_rolamento_tras"],
-				["garagem", "montado"], ["esperar", 1.0], ["foto", "gar_montado"], ["sair"]]
+				["garagem", "girar", 3.14, 0.0], ["esperar", 0.8], ["foto", "gar_rolamento_tras"], ["sair"]]
 		"queda":
 			passos = [["fase", 0], ["esperar", 2.5], ["segurar", "mover_frente", 1.5], ["camera_lado"],
 				["derrubar", 11.0], ["quadro"], ["esperar", 0.1], ["quadro"], ["esperar", 0.1], ["quadro"],
@@ -442,7 +459,7 @@ func _initialize() -> void:
 				["camera", Vector3(-2, 6, 96), Vector3(-60, 3, 112)], ["esperar", 0.4], ["foto", "dbg2"], ["sair"]]
 		"fins":
 			passos = [["fase", 0], ["esperar", 3.0], ["fim_fase"], ["esperar", 2.0], ["foto", "fim_fase"],
-				["fim_jogo"], ["esperar", 3.0], ["foto", "fim_jogo"], ["sair"]]
+				["fim_bonus"], ["esperar", 1.5], ["foto", "fim_bonus"], ["fim_jogo"], ["esperar", 3.0], ["foto", "fim_jogo"], ["sair"]]
 		"jogo":
 			var fase := int(OS.get_environment("FASE"))
 			passos = [["fase", fase], ["esperar", 4.5], ["foto", "fase%d_inicio" % fase],
@@ -754,6 +771,10 @@ func _executar(p: Array) -> void:
 			var q0 := Engine.get_frames_drawn()
 			await create_timer(2.0, true, false, true).timeout
 			print("medida %s: %d qps, %d desenhos" % [p[1], (Engine.get_frames_drawn() - q0) / 2, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
+		"contar":  # objetos vivos, nós, órfãos e memória
+			print("contagem %s: %d objetos, %d nós, %d órfãos, %d recursos, %.1f MB, %.1f MB de vídeo" % [p[1], Performance.get_monitor(Performance.OBJECT_COUNT),
+				Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),
+				Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0])
 		"qualidade":
 			root.get_node("Configuracoes").qualidade = p[1]
 		"lotar":
@@ -907,6 +928,7 @@ func _executar(p: Array) -> void:
 				c.fechar()
 		"matar_chefes":
 			for c in current_scene.get_tree().get_nodes_in_group("chefes"):
+				c.vida = 1.0  # o chefe final tem casca grossa
 				c.receber_dano(999999.0, {})
 		"matar_zumbis":
 			for inim in current_scene.inimigos.ativos.duplicate():
@@ -1070,7 +1092,6 @@ func _executar(p: Array) -> void:
 				"tipo": pers._selecionar_tipo(String(p[2]))
 				"peca": pers._selecionar_peca(String(p[2]))
 				"vista": pers._vista(String(p[2]))
-				"montado": pers._alternar_montado()
 				"girar": pers._vitrine.girar(float(p[2]), float(p[3]))
 		"derrubar":
 			var jq = current_scene.jogador
@@ -1465,9 +1486,13 @@ func _executar(p: Array) -> void:
 		"fim_fase":
 			var jogo = get_first_node_in_group("gerenciador_de_fases")
 			jogo.tela_fase_concluida.abrir({"nome": "A Pista Velha", "estrelas": 2, "estrelas_antes": 1, "tempo": 412.0,
-				"metas": "★ Concluir a fase   ★ Abater 150 zumbis   ☆ Terminar em menos de 6:00",
-				"pontos_bonus": 2500, "latinhas_bonus": 120, "pontuacao": 48210, "abates": 233, "nivel": 14,
+				"metas": "★ 15.000   ★★ 40.000   ★★★ 80.000 pontos", "tempo_sufoco": 180.0, "saiu": false, "amanheceu": false,
+				"latinhas_sufoco": 1599, "baus_sufoco": 6, "latinhas_perdidas": 320, "secreta": true,
+				"pontos_bonus": 142500, "latinhas_bonus": 1120, "pontuacao": 1048210, "abates": 1233, "nivel": 44,
 				"melhor_combo": 12, "ultima_fase": false, "indice": 0, "ciclo": 0})
+		"fim_bonus":
+			get_first_node_in_group("gerenciador_de_fases").tela_fase_concluida.abrir({"bonus": true, "sucesso": true, "nome": "Corrimão Sem Fim",
+				"regra": "grind", "progresso": 40, "meta": 40, "tempo": 92.0, "pontuacao": 88210, "nivel": 14, "latinhas_bonus": 120, "indice": 0, "ciclo": 0})
 		"fim_jogo":
 			var jogo = get_first_node_in_group("gerenciador_de_fases")
 			jogo.tela_fase_concluida.visible = false

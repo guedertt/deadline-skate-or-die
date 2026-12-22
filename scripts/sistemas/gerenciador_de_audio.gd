@@ -142,10 +142,6 @@ func _carregar_sons() -> void:
 			_sons[nome] = stream
 
 
-func tem_som(nome: String) -> bool:
-	return _sons.has(nome)
-
-
 # --- Efeitos sonoros ------------------------------------------------------------------
 func tocar(nome: String, volume_db: float = 0.0, variacao_tom: float = 0.08, tom: float = 1.0) -> void:
 	var stream: AudioStream = _sons.get(nome)
@@ -255,10 +251,6 @@ func parar_musica(transicao: float = 1.0) -> void:
 			var tween := create_tween()
 			tween.tween_property(player, "volume_db", -60.0, transicao)
 			tween.tween_callback(player.stop)
-
-
-func musica_atual() -> String:
-	return _nome_musica
 
 
 func tocar_ambiente(nome: String, volume_db: float = -8.0) -> void:

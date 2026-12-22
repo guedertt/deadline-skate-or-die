@@ -22,13 +22,3 @@ extends Resource
 ## Se verdadeiro, a peça emite brilho (rodas neon etc.).
 @export var brilho: bool = false
 @export var inicial: bool = false
-
-
-func texto_dos_atributos() -> String:
-	var linhas: PackedStringArray = []
-	for chave in atributos:
-		var nome_atributo: String = Constantes.NOMES_ATRIBUTOS.get(chave, chave)
-		linhas.append("%s %s" % [FuncoesAuxiliares.formatar_atributo(chave, float(atributos[chave])), nome_atributo])
-	if linhas.is_empty():
-		return "Sem bônus (peça padrão)"
-	return "\n".join(linhas)

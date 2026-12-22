@@ -5,12 +5,9 @@ extends Node3D
 ## zumbis (sem física entre eles), caminhos pela malha de navegação, reposicionamento de
 ## zumbis que ficaram muito longe e pool de projéteis.
 
-signal inimigo_derrotado(inimigo: Inimigo)
-
 const TAMANHO_CELULA := 3.0
 ## Zumbi que ficou longe demais do jogador reaparece espalhado em outro canto (vagando).
 const DISTANCIA_REPOSICIONAR := 95.0
-const RAIO_SEPARACAO := 1.1
 
 var _cena_zumbi: PackedScene
 var _cena_projetil: PackedScene
@@ -65,7 +62,6 @@ func _obter_do_pool(id: StringName) -> Inimigo:
 		return lista.pop_back()
 	var inimigo := _nova_instancia()
 	inimigo.name = "Zumbi_%s_%d" % [id, randi() % 100000]
-	inimigo.morreu.connect(_ao_morrer)
 	return inimigo
 
 
@@ -84,7 +80,6 @@ func preaquecer(dados: DadosDoInimigo, quantidade: int) -> void:
 	var lista: Array = _pool.get(dados.id, [])
 	for i in quantidade:
 		var inimigo := _nova_instancia()
-		inimigo.morreu.connect(_ao_morrer)
 		add_child(inimigo)
 		inimigo.ativar(dados, Vector3(0, -500 - i, 0), false, 1.0, 1.0)
 		inimigo.desativar()
@@ -104,10 +99,6 @@ func devolver(inimigo: Inimigo) -> void:
 	if not lista.has(inimigo):
 		lista.append(inimigo)
 	_pool[inimigo.dados.id] = lista
-
-
-func _ao_morrer(inimigo: Inimigo) -> void:
-	inimigo_derrotado.emit(inimigo)
 
 
 ## Mata todos os zumbis (fim da fase / chefe derrotado), sem recompensas.

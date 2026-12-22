@@ -2,7 +2,7 @@
 
 Guia para quem (humano ou Claude) for continuar o **DEADLINE: SKATE OR DIE** (o dono chama de
 "BODE"): roguelite 3D de sobrevivência zumbi em que as manobras de skate são a arma, feito em
-**Godot 4.8 + GDScript**. Versão atual: **5.0.0**. Leia também o `README.md` e a pasta `documentacao/`.
+**Godot 4.8 + GDScript**. Versão atual: **6.0.0** (ramo `v6`, ainda sem merge na `main`). Leia também o `README.md` e a pasta `documentacao/`.
 
 ## Regras do dono do projeto (obrigatórias)
 
@@ -46,9 +46,14 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 | Tarefa | Comando (na raiz do projeto) |
 |---|---|
 | Reimportar (depois de criar um `class_name` novo ou PNG novo) | `"$GODOT" --headless --path . --import` |
-| Todos os testes, em processos simultâneos (~45 s) | `ferramentas/qa/testes.sh` |
+| Todos os testes, em processos simultâneos (~3 min) | `ferramentas/qa/testes.sh` |
 | Um cenário de integração só | `"$GODOT" --headless --path . res://testes/executar_testes.tscn -- --cenario=_tutorial` |
-| Testes rápidos, sem a partida simulada (~5 s) | `"$GODOT" --headless --path . res://testes/executar_testes.tscn -- --rapido` |
+| Testes rápidos, sem a partida simulada (~10 s) | `"$GODOT" --headless --path . res://testes/executar_testes.tscn -- --rapido` |
+| 30 partidas inteiras com robô (6 fases × 5 skatistas, 3 dificuldades, ciclo 2) | `ferramentas/qa/partidas.sh` |
+| Jornada do jogador novo, com teclas de verdade e salvamento temporário | `ferramentas/qa/jornada.sh` (fotos em `fotos_qa/jornada/`) |
+| Abrir cópias de salvamentos antigos e conferir que nada se perde | `ferramentas/qa/jogador_antigo.sh [a.json ...]` |
+| Refazer a tabela de força | `"$GODOT" --headless --path . -s ferramentas/qa/tabela_de_forca.gd` |
+| Pesar telas e fases, procurar vazamento | `ROTEIRO=peso_das_telas`, `peso_da_fase` (com `FASE=n`) ou `vazamento` no `foto_jogo.sh` |
 | Exportar o `.exe` (Windows) | `rm -rf .godot/exported && "$GODOT" --headless --path . --export-release "Windows Desktop" "executavel/DEADLINE - SKATE OR DIE.exe"` |
 | Capturas de QA de um roteiro | `ROTEIRO=loja ferramentas/qa/foto_jogo.sh` (fotos em `fotos_qa/`) |
 | Juntar capturas numa folha | `python -I ferramentas/qa/folha.py fotos_qa/folha.png 3 2 fotos_qa/a.png fotos_qa/b.png` |
@@ -69,7 +74,8 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
   `mapa`, `bonus` (com `BONUS=...`), `pausa_zine`, `poderes`, `pecas_poderes`, `mundo`, `intro_chefe`,
   `intro_mini`, `hud`, `hud_v4`, `morte`, `luta`, `grind`, `queda`, `garagem`, `oficina`, `tutorial`,
   `policia`, `distribuicao`, `visual_melhorias`, `ceu` (com `FASE=n`), `panorama` (com `FASE=n`), `loja_sem_texto`,
-  `loja_continuar`, `cutscene` (com `CUTSCENE=id` e `FOTOS="1.5,4,9"` em segundos), `rostos`, `fitas` (com `SO=id1,id2`) e outros. Para um caso novo,
+  `loja_continuar`, `cutscene` (com `CUTSCENE=id` e `FOTOS="1.5,4,9"` em segundos), `rostos`, `fitas` (com `SO=id1,id2`), `telas`, `menus_da_loja`,
+  `cartas`, `mochila`, `recheio` (com `FASE=n`), `fins`, `vazamento`, `peso_das_telas` e outros. Para um caso novo,
   acrescente um roteiro com os passos que já existem (`cena`, `fase`, `esperar`, `foto`, `pressionar`,
   `apertar`, `metodo_menu`, `no`, `zumbis`, `melhorias_visuais`...).
 
@@ -113,35 +119,31 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 - `grab_focus` adiado num controle que pode sair da árvore: use o `_focar(controle)` dos menus.
 - Escala da interface: base 1280×720 com `stretch canvas_items` (tamanhos de UI pensados nessa base).
 
-## Estado atual (v5.0.0, dezembro de 2026)
+## Estado atual (v6.0.0, dezembro de 2026)
 
-Feito e testado (58 testes, 1.871 verificações, 0 falhas):
-- **v5**: história da latinha de **Glub Cola** com 6 cutscenes (`scripts/cutscenes/`: intro, pizzaria, metro,
-  usina, marco_zero, final + créditos), bonecos 3D no cenário real + quadros de zine; primeiro JOGAR =
-  intro → pergunta do tutorial → Fase 1 com o Bode (seleção e mapa só depois da 1ª morte/vitória).
-- **v5**: fases 2–5 trocadas por lugares (`ConstrutorDeLugar`): Pizzaria 24h, Metrô Linha Final, Usina
-  Nuclear, Marco Zero (ids `pizzaria`, `metro`, `usina`, `marco_zero`; saves antigos migram). Chefes
-  reaproveitados com adereço e ataque do lugar; zumbis com figurino do lugar; bônus com visual do lugar.
-- **v5**: loja em visão geral com faixa de instruções e Esc = menu de zine (`MenuDaLoja`); abertura com
-  bode 3D; nomes em fita Dymo; botões placa de lixa / adesivo com fita; pausa numa mesa 3D (`MesaDePausa`)
-  com post-it 3D; lista de golpes com fitas VHS (`PrateleiraDeFitas`); rostos refeitos; mapa com marcos
-  novos e skatista em cima do skate.
-- Bonecos geométricos (humanos organizados; zumbis assimétricos), lo-fi desligado por padrão, correções de HUD.
-- Rolamento a pé (Ctrl), famílias de manobra, Manobra da Vez, grind com zona verde e corrimãos enferrujados/tortos.
-- Pontos do mundo diferentes por fase; poderes (11 de rua, 5 exclusivos, 5 fusões); drops de cura e fita misteriosa.
-- Skatistas com passiva, movimento e poder exclusivos e shapes próprios por conquista.
-- Apresentação de chefe (cutscene curta) e arena que fecha no chefe final.
-- Mapa da cidade (maquete 3D, caminhos de spray, saídas secretas) e 4 pistas bônus.
-- Seleção na calçada sob o poste; pausa = página de zine; ícones "trash".
+Feito e testado (196 testes, 36.247 verificações, 0 falhas). O andamento de cada etapa, com as decisões tomadas, está em
+`documentacao/prompts_v6/PROGRESSO.md`:
+- **Interface de sucata**: botões de tábua (`Sucata3D`), teclas 3D que seguem teclado/controle (`TeclaDeSucata`), papel colado
+  (`TemaDaInterface.folha_colada`). Nada de painel preto liso. Em texto, tecla é `{acao}` + `TeclaDeSucata.com_teclas()`.
+- **HUD**: `Eventos.aviso(tipo, texto, dados)` com lugar por tipo (`CentralDeAvisos`); terço central livre; rostos novos.
+- **Movimento**: `Derrapada` (Ctrl + direção no skate, 2 cargas, desvio perfeito); corrimão acelera, carrega e explode; equilíbrio por
+  reação (um toque para o lado contrário).
+- **Manobras**: 39 em 6 classes; Lendárias transformam a manobra no ar; Malditas com H e combo de 10 ou mais.
+- **Filmadora** e estante de fitas VHS; **cartas 3D** por raridade; **mochila** (I / L3).
+- **6 fases** (Glub Park é a de índice 3) cheias de linhas, atalhos e lugares; **5 pistas bônus**.
+- **Força**: +4% por nível, marcos no 3 e no máximo, explosão de nível, 3 dificuldades (`dados/dificuldades/`), ondas com respiro,
+  Sufoco de 3 min com baús e portão. Chefe final tem casca grossa (`TetoDeDanoDoChefe`); golpe único tira no máximo 70% da vida.
+- **Mapa** de ilhas para andar livre (`scripts/mapa/`); **seleção na calçada**; **12 cutscenes** por passos
+  (`scripts/cutscenes/roteiros/`); **loja em 7 estados** conforme `fases_vencidas`.
 - Modo de teste: `"mapa_liberado": true` no salvamento abre o mapa todo (`MapaDaCorrida.liberado()`).
 
 Pendências conhecidas:
-- `executavel/` (22/12/2026): o jogo atual com o nome canônico; versões 3, 4.0 e 5.0 em `executavel/antigas/`.
+- `executavel/`: o nome canônico (`DEADLINE - SKATE OR DIE.exe`) ainda é a **5.0.0**; a nova é `DEADLINE - SKATE OR DIE 6.0.exe`.
+  O dono decide depois de jogar: trocar a canônica, juntar o ramo `v6` na `main`, push e Release.
 - O save do dono foi zerado a pedido dele em 22/12/2026 (cópia em `salvamento_antes_da_v6_2026-12-22.json`, na
   pasta do salvamento). **Não zerar de novo.**
-- Oferecido e ainda sem resposta: liberar também as manobras/golpes (conquistas) e latinhas para teste.
-- Sem playtest humano extenso da v4/v5: espere pedidos de balanceamento e ajustes de sensação
-  (principalmente nos lugares novos: tamanho, rotas de grind, dificuldade do trem e da cratera).
+- Sem playtest humano da v6: espere ajustes na derrapada, nas pendidas do corrimão, nas Malditas, no ritmo das ondas e na duração
+  das cutscenes. As metas de pontos podem estar fáceis (o robô fez 510 mil na Fase 1; a maior meta é 80 mil).
 
 ## Decisões do dono ao longo das versões (resumo)
 
@@ -171,3 +173,7 @@ Pendências conhecidas:
   botões adesivo com fita e placa de lixa com parafusos; pausa e confirmação numa mesa 3D PS1 (post-it
   3D); lista de golpes = fitas VHS; chefes reaproveitados com visual e ataque do lugar; zumbis temáticos;
   cutscene final e créditos; pistas bônus com o visual do lugar mais perto.
+- **v6**: visual de sucata (madeira, prego, papelão, papel), sem painel preto, cartão marrom nem botão chapado; meio da tela livre;
+  sentir que ficou mais forte; três dificuldades; derrapada para desviar de tudo; corrimão que vale a pena; Malditas difíceis de
+  propósito; Glub Park entre o Metrô e a Usina; mapa em ilhas "trash", andar livre; fases sem vazio; história mostrada com skate, a
+  latinha fechada até o fim; a loja muda para sempre conforme as fases vencidas.

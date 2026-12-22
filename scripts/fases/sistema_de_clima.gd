@@ -10,8 +10,8 @@ extends Node3D
 ## O fim de tarde usa as cores de cada fase; a noite é roxa e escura, com bolsões de luz:
 ## os postes acendem, uma luz fraca acompanha o skatista e os olhos dos zumbis brilham.
 
-const NOMES_CLIMA := {"por_do_sol": "Céu aberto", "limpo": "Céu limpo", "nublado": "Nublado",
-	"chuva": "Chuva ácida", "neblina": "Neblina densa"}
+const CLIMAS := ["por_do_sol", "limpo", "nublado", "chuva", "neblina"]
+
 ## Elevação mínima da luz direcional: sol/lua rasante demais gera listras de sombra no chão.
 const ELEVACAO_MINIMA := 18.0
 
@@ -63,10 +63,6 @@ static func tocar_som_ambiente(id_da_fase: String, qual_clima: String) -> void:
 		Audio.tocar_ambiente(ambientes[id_da_fase][0], ambientes[id_da_fase][1])
 	else:
 		Audio.tocar_ambiente("vento", -12.0)
-
-
-func nome_do_clima() -> String:
-	return NOMES_CLIMA.get(clima, clima)
 
 
 func _criar_ceu() -> void:

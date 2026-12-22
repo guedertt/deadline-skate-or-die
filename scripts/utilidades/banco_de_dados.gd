@@ -30,10 +30,6 @@ static func _indice_por_id(pasta: String) -> Dictionary:
 	return indice
 
 
-static func limpar_cache() -> void:
-	_cache.clear()
-
-
 static func balanceamento() -> ConfiguracaoDeBalanceamento:
 	if not _cache.has("balanceamento"):
 		var recurso := load(Constantes.ARQUIVO_BALANCEAMENTO) as ConfiguracaoDeBalanceamento
@@ -85,10 +81,6 @@ static func melhoria(id: StringName) -> DadosDaMelhoria:
 
 static func melhorias_permanentes() -> Array:
 	return _carregar_pasta(Constantes.PASTA_MELHORIAS_PERMANENTES)
-
-
-static func melhoria_permanente(id: StringName) -> DadosDaMelhoriaPermanente:
-	return _indice_por_id(Constantes.PASTA_MELHORIAS_PERMANENTES).get(StringName(id))
 
 
 ## As três dificuldades, da mais fácil para a mais difícil.

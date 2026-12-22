@@ -32,7 +32,8 @@ grep -h "desempenho com" "$SAIDA/desempenho.txt"
 grep -hE "SCRIPT ERROR|^ERROR|FALHOU  |Parse Error" "$SAIDA"/*.txt | grep -v "resources still in use" | sort | uniq -c | sort -rn | head -40
 awk -F'[:|]' '/^Testes:/ {t += $2; v += $4; f += $6; n++} END {printf "Testes: %d | verificações: %d | falhas: %d | processos: %d\n", t, v, f, n}' "$SAIDA"/*.txt
 ESPERADOS=$(($(echo "$LISTA" | wc -l) + 1))
-RUINS=$(grep -L -x 'codigo 0' "$SAIDA"/*.txt)
+# Erro de script aborta o teste no meio sem contar falha: também reprova.
+RUINS=$({ grep -L -x 'codigo 0' "$SAIDA"/*.txt; grep -l 'SCRIPT ERROR' "$SAIDA"/*.txt; } | sort -u)
 [ -z "$RUINS" ] && [ "$(ls "$SAIDA"/*.txt | wc -l)" -eq "$ESPERADOS" ] && echo "TODOS OS TESTES PASSARAM." && exit 0
 echo "HOUVE FALHA: $RUINS"
 exit 1

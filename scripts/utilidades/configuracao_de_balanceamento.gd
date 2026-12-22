@@ -30,6 +30,8 @@ extends Resource
 @export_group("Jogador")
 @export var vida_base: float = 100.0
 @export var invencibilidade_apos_dano: float = 0.55
+## Nenhum golpe tira mais do que esta parte da vida máxima.
+@export var golpe_maximo: float = 0.7
 @export var tolerancia_aterrissagem_base: float = 0.06
 @export var duracao_queda: float = 1.3
 @export var dano_atropelo_base: float = 4.0

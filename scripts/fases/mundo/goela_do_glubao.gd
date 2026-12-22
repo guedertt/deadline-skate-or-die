@@ -4,8 +4,6 @@ extends Node
 ## trilho. Pular um zumbi agarrado e voltar para a mesma borda vale. Descida inteira = feito
 ## "goela_completa" (abre a saída secreta para o Tobogã Sem Fim).
 
-signal completou
-
 const ENTRADA := 0.1
 const SAIDA := 0.965
 const PONTOS := 5000
@@ -51,7 +49,6 @@ func acompanhar(trilho: Trilho, parametro: float, em_voo: bool, caido: bool) -> 
 
 func _festejar() -> void:
 	Eventos.feito_da_fase.emit("goela_completa")
-	completou.emit()
 	var pontuacao := get_tree().get_first_node_in_group(Constantes.GRUPO_PONTUACAO) as SistemaDePontuacao
 	var j := get_tree().get_first_node_in_group(Constantes.GRUPO_JOGADOR) as Jogador
 	if pontuacao and j:

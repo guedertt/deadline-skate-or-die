@@ -28,7 +28,6 @@ const CARTOES := [
 	["estat_pontos", "PONTUAÇÃO TOTAL", -1.6, -2.0],
 	["estat_multiplicador", "MAIOR MULTIPLICADOR", 1.2, 12.0],
 ]
-const TAMANHO_DO_CARTAO := Vector2(268, 96)
 
 var _fundo: Control
 var _conteudo: Control
@@ -181,7 +180,7 @@ func _montar_estatisticas(resumo: Dictionary) -> void:
 	var valores := valores_das_estatisticas(resumo)
 	for i in CARTOES.size():
 		var dados: Array = CARTOES[i]
-		var cartao := _cartao(dados[0], dados[1], valores[i], i == 4)
+		var cartao := CartaoDeNumero.criar(dados[0], dados[1], valores[i], i == 4)
 		cartao.name = "Cartao%d" % i
 		cartao.position = Vector2(60 + (i % 3) * 282, 344 + (i / 3) * 118 + float(dados[3]))
 		cartao.rotation = deg_to_rad(float(dados[2]))
@@ -199,49 +198,6 @@ static func valores_das_estatisticas(resumo: Dictionary) -> Array[String]:
 		FuncoesAuxiliares.formatar_numero(int(resumo.get("pontuacao", 0))),
 		"×" + FuncoesAuxiliares.numero_com_virgula(float(resumo.get("maior_multiplicador", 1.0)), 2),
 	]
-
-
-## Adesivo de papel com um pedaço de fita no topo: ícone pixel, número grande e o nome.
-func _cartao(icone: String, titulo: String, valor: String, destaque: bool) -> Control:
-	var cartao := Control.new()
-	cartao.size = TAMANHO_DO_CARTAO
-	cartao.pivot_offset = TAMANHO_DO_CARTAO * 0.5
-	cartao.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cartao.set_meta("valor_final", valor)
-	var papel := PanelContainer.new()
-	papel.size = TAMANHO_DO_CARTAO
-	papel.custom_minimum_size = TAMANHO_DO_CARTAO
-	papel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var estilo := TemaDaInterface.caixa_estilo(Constantes.COR_VERDE_ACIDO if destaque else Constantes.COR_PAPEL,
-		Constantes.COR_PRETO, 3, 1, 12.0)
-	estilo.shadow_color = Constantes.COR_PRETO
-	estilo.shadow_size = 1
-	estilo.shadow_offset = Vector2(6, 6)
-	papel.add_theme_stylebox_override("panel", estilo)
-	cartao.add_child(papel)
-	var linha := HBoxContainer.new()
-	linha.add_theme_constant_override("separation", 10)
-	papel.add_child(linha)
-	var figura := TemaDaInterface.icone_pixel(icone, 48)
-	figura.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	linha.add_child(figura)
-	var coluna := VBoxContainer.new()
-	coluna.add_theme_constant_override("separation", -8)
-	coluna.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	coluna.alignment = BoxContainer.ALIGNMENT_CENTER
-	linha.add_child(coluna)
-	var numero := TemaDaInterface.rotulo(valor, 42, Constantes.COR_PRETO, true, 0)
-	numero.name = "Valor"
-	coluna.add_child(numero)
-	coluna.add_child(TemaDaInterface.rotulo_pixo(titulo, 14, Constantes.COR_CONCRETO_ESCURO, 0))
-	var fita := ColorRect.new()
-	fita.color = Color(Constantes.COR_CONCRETO_CLARO, 0.8)
-	fita.size = Vector2(60, 16)
-	fita.position = Vector2(TAMANHO_DO_CARTAO.x * 0.5 - 30, -8)
-	fita.rotation = deg_to_rad(-4.0)
-	fita.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cartao.add_child(fita)
-	return cartao
 
 
 func _montar_planeta(resumo: Dictionary) -> void:
@@ -277,7 +233,7 @@ func _montar_planeta(resumo: Dictionary) -> void:
 		selo = TemaDaInterface.fita("%dº NO RANKING" % posicao, 22, Constantes.COR_PAPEL, Constantes.COR_PRETO, -0.14)
 	if selo:
 		selo.name = "Recorde"
-		selo.position = Vector2(190, 300)
+		selo.position = Vector2(100, 300)
 		selo.rotation = deg_to_rad(7.0)
 		bloco.add_child(selo)
 	var oficina := HBoxContainer.new()

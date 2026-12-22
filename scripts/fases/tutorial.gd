@@ -5,21 +5,22 @@ extends Node
 ## cumprir o objetivo. As hordas ficam paradas até o passo de luta, que traz um zumbi de treino.
 ## Pode ser pulado a qualquer momento (ação "pular_tutorial": Backspace / botão Voltar).
 
+## As teclas entram nos textos como {ação} (TeclaDeSucata.com_teclas): valem as redefinidas e o controle.
 const PASSOS := [
 	{"id": "remar", "titulo": "REMA!", "acoes": ["mover_frente", "mover_esquerda", "mover_direita", "acelerar"],
-		"texto": "Segure W para remar e A/D para virar. SHIFT rema mais forte. CTRL DERRAPA para o lado que você apontar."},
+		"texto": "Segure {mover_frente} para remar e {mover_esquerda} ou {mover_direita} para virar. {acelerar} rema mais forte. {frear} DERRAPA para o lado que você apontar."},
 	{"id": "ollie", "titulo": "OLLIE", "acoes": ["pular"],
-		"texto": "ESPAÇO dá um ollie. Toda manobra que você acerta solta uma ONDA DE DANO em volta. Mande 2 ollies."},
+		"texto": "{pular} dá um ollie. Toda manobra que você acerta solta uma ONDA DE DANO em volta. Mande 2 ollies."},
 	{"id": "grind", "titulo": "GRIND", "acoes": ["manobra_grind", "mover_esquerda", "mover_direita"],
-		"texto": "Chegue num corrimão, ledge ou borda e aperte L para GRINDAR. PENDEU? Um toque pro lado CONTRÁRIO (A ou D)."},
+		"texto": "Chegue num corrimão, ledge ou borda e aperte {manobra_grind} para GRINDAR. PENDEU? Um toque pro lado CONTRÁRIO."},
 	{"id": "descer", "titulo": "A PÉ", "acoes": ["alternar_skate"],
-		"texto": "Aperte Q para DESCER do skate. A pé você corre, sobe escada e sai na mão."},
+		"texto": "Aperte {alternar_skate} para DESCER do skate. A pé você corre, sobe escada e sai na mão."},
 	{"id": "soco", "titulo": "SAI NA MÃO", "acoes": ["manobra_flip"],
-		"texto": "J = SOCO. Um zumbi de treino apareceu: bata nele até derrubar!"},
+		"texto": "{manobra_flip} = SOCO. Um zumbi de treino apareceu: bata nele até derrubar!"},
 	{"id": "subir", "titulo": "DE VOLTA PRO SHAPE", "acoes": ["alternar_skate"],
-		"texto": "Q de novo para SUBIR no skate. No skate você é rápido; a pé, você é forte."},
+		"texto": "{alternar_skate} de novo para SUBIR no skate. No skate você é rápido; a pé, você é forte."},
 	{"id": "conquistas", "titulo": "LIBERA TUDO", "acoes": ["lista_de_golpes"],
-		"texto": "Abater zumbis, grindar e mandar manobras libera NOVAS MANOBRAS e GOLPES (veja CONQUISTAS no menu). TAB mostra seus golpes."},
+		"texto": "Abater zumbis, grindar e mandar manobras libera NOVAS MANOBRAS e GOLPES (veja CONQUISTAS no menu). {lista_de_golpes} mostra seus golpes."},
 	{"id": "relogio", "titulo": "ATÉ O AMANHECER", "acoes": [],
 		"texto": "O TEMPO corre do fim de tarde à madrugada. De noite chega um MINICHEFE; de madrugada, o CHEFE. Derrubou o chefe? Vem o SUFOCO: 3 minutos, baús cada vez melhores e um PORTÃO pra quem quiser sair com tudo. E não cruze a LINHA VERMELHA: a polícia vigia a avenida!"},
 ]

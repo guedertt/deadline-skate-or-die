@@ -61,7 +61,7 @@ func _cabecalho() -> String:
 
 
 func _rodape() -> String:
-	return "Esc volta pra loja"
+	return TeclaDeSucata.com_teclas("{ui_cancel} volta pra loja")
 
 
 func _montar_opcoes() -> void:

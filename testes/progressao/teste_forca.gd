@@ -26,6 +26,26 @@ func teste_regua_nas_tres_dificuldades() -> void:
 				verificar(m["chefe"] >= 60.0 and m["chefe"] <= 120.0, "O chefe dura de 60 a 120 s (%s: %.0f s)" % [onde, m["chefe"]])
 
 
+## Nem o jogador impecável com a melhor montagem (Lendárias, Malditas, corrimão turbinado) derruba o chefe final
+## em menos de 25 s, em nenhuma dificuldade. E a casca grossa não rouba nada de quem joga normal.
+func teste_nenhuma_combinacao_atropela_o_chefe() -> void:
+	for d: DadosDaDificuldade in BancoDeDados.dificuldades():
+		for linha: Dictionary in ReguaDeForca.no_limite(String(d.id)):
+			for jeito: String in ReguaDeForca.JEITOS_NO_LIMITE:
+				verificar(linha[jeito] >= 25.0, "%s aguenta 25 s (%s, %s: %.1f s)" % [linha["chefe"], d.nome, jeito, linha[jeito]])
+	var casca := TetoDeDanoDoChefe.new(10000.0)
+	var entrou := 0.0
+	for i in 40:
+		casca.passar(0.95)
+		entrou += casca.limitar(245.0)
+	verificar(is_equal_approx(entrou, 40.0 * 245.0), "Quem derruba o chefe em uns 38 s bate com o dano inteiro")
+	verificar(is_equal_approx(TetoDeDanoDoChefe.new(10000.0).limitar(1700.0), 1700.0), "Um golpe enorme sozinho entra inteiro")
+	var chefe := Chefe.new()
+	chefe.configurar(BancoDeDados.chefe(&"zelador"), null, 1.0, 1.0)
+	verificar(chefe._casca != null, "Chefe final tem casca grossa")
+	chefe.free()
+
+
 ## Pegar a melhoria de dano pela primeira vez muda a conta de golpes de algum zumbi.
 func teste_primeira_melhoria_de_dano_muda_a_conta() -> void:
 	var antes := ReguaDeForca.atributos({}, 1)

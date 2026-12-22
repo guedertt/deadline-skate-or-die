@@ -65,10 +65,6 @@ func trocar_para(caminho: String, duracao: float = 0.35) -> void:
 	_trocando = false
 
 
-func esta_trocando() -> bool:
-	return _trocando
-
-
 # --- Atalhos do fluxo ---------------------------------------------------------------
 func ir_para_menu() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -175,7 +171,3 @@ func iniciar_primeira_corrida() -> void:
 	Salvamento.selecionar_personagem("bode")
 	perguntar_tutorial = true
 	tocar_cutscene("intro", entrar_no_do_mapa.bind(MapaDaCorrida.INICIO))
-
-
-func reiniciar_corrida() -> void:
-	iniciar_nova_corrida(Corrida.personagem_id, Corrida.dificuldade_id)

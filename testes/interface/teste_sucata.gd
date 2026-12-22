@@ -70,6 +70,29 @@ func teste_tecla_troca_com_o_dispositivo_e_afunda() -> void:
 	t.queue_free()
 
 
+## Nenhum texto do tutorial ou das dicas tem tecla escrita à mão: vale a redefinida e a do controle.
+func teste_textos_seguem_as_teclas_redefinidas() -> void:
+	var frases: Array = Tutorial.PASSOS.map(func(p: Dictionary) -> String: return p["texto"]) + Array(MenuDePausa.DICAS)
+	for frase: String in frases:
+		for controle: bool in [false, true]:
+			Configuracoes.usando_controle = controle
+			var pronta := TeclaDeSucata.com_teclas(frase)
+			verificar(not pronta.contains("{") and not pronta.contains("?  ") and not pronta.begins_with("?"), "Tecla sem nome: %s" % pronta)
+		for escrita: String in ["ESPAÇO", "SHIFT", "CTRL", "Ctrl", "TAB "]:
+			verificar(not frase.contains(escrita), "Tecla escrita à mão (%s): %s" % [escrita, frase])
+	Configuracoes.usando_controle = false
+	var antes := InputMap.action_get_events("frear")
+	InputMap.action_erase_events("frear")
+	var nova := InputEventKey.new()
+	nova.physical_keycode = KEY_P
+	InputMap.action_add_event("frear", nova)
+	verificar(TeclaDeSucata.com_teclas("{frear} derrapa").begins_with("P "), "A frase usa a tecla redefinida")
+	InputMap.action_erase_events("frear")
+	for e in antes:
+		InputMap.action_add_event("frear", e)
+	verificar(TeclaDeSucata.com_teclas("{frear} derrapa").begins_with("CTRL "), "E volta para a padrão")
+
+
 func teste_entrada_do_controle_avisa_a_interface() -> void:
 	var avisos: Array = []
 	var ouvir := func(c: bool) -> void: avisos.append(c)

@@ -8,9 +8,7 @@ extends Node
 ##  - ZUMBI AGARRADO no trilho à frente (ZumbiNoTrilho): pular por cima rende bônus; encostar é tropeço.
 ## Números em balanceamento.tres (grupo Corrimão).
 
-signal reagiu(resultado: EquilibrioDoCorrimao.Resultado)
 signal explodiu(carga: float)
-signal emendou(trilhos: int)
 
 const DISTANCIA_DA_LINHA := 7.0
 
@@ -61,7 +59,6 @@ func entrar(trilho: Trilho, manobra: DadosDaManobra) -> float:
 			jogador.combos.acrescentar("Linha ×%d" % trilhos_na_linha)
 			Eventos.aviso.emit(CentralDeAvisos.Tipo.MANOBRA, "LINHA ×%d" % trilhos_na_linha, {})
 			Audio.tocar("combo", -4.0, 0.0, 1.0 + trilhos_na_linha * 0.08)
-			emendou.emit(trilhos_na_linha)
 	else:
 		carga = 0.0
 		trilhos_na_linha = 1
@@ -123,8 +120,6 @@ func _reagir(resultado: EquilibrioDoCorrimao.Resultado) -> float:
 			_tropecar()
 		EquilibrioDoCorrimao.Resultado.CAIU:
 			tropeco_visual = 0.0
-	if resultado != EquilibrioDoCorrimao.Resultado.NADA:
-		reagiu.emit(resultado)
 	return impulso
 
 
@@ -187,7 +182,6 @@ func _cuidar_do_zumbi(delta: float, trilho: Trilho, parametro: float, sentido: f
 			obstaculo.soltar(true)
 			obstaculo = null
 			var resultado := equilibrio.tropecar()
-			reagiu.emit(resultado)
 			if resultado == EquilibrioDoCorrimao.Resultado.CAIU:
 				return true
 			_tropecar()

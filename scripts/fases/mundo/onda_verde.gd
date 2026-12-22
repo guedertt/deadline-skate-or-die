@@ -9,8 +9,6 @@ extends Node3D
 ## Corre no +Z local, de z = 0 até `comprimento`, com `meia_largura` para cada lado. Os primeiros
 ## `piscina` metros descem até `fundo` (o chão da piscina é inclinado).
 
-signal surfou
-
 const AVISO := 3.5
 const DANO := 9.0
 const DANO_NOS_ZUMBIS := 45.0
@@ -267,7 +265,6 @@ func _comecar_a_surfar(j: Jogador) -> void:
 	j.combos.acrescentar("Surfou a Onda", 800)
 	Eventos.aviso.emit(CentralDeAvisos.Tipo.MANOBRA, "SURFOU!", {})
 	Audio.tocar("combo", -2.0, 0.0, 1.2)
-	surfou.emit()
 
 
 ## Em cima da crista: A/D levam para os lados e as manobras de ar valem normalmente.

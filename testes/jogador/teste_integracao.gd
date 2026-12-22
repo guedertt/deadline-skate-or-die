@@ -14,7 +14,7 @@ var tempos_medidos: Dictionary = {}
 const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pontos_do_mundo", "_poderes_em_acao",
 	"_grind_e_queda", "_distribuicao_de_zumbis", "_visual_das_melhorias", "_queda_no_sufoco", "_morte_e_fim_de_jogo",
 	"_rolamento_e_interacao", "_todas_as_fases_carregam", "_mapa_da_corrida", "_mapa_entradas", "_mapa_bordas", "_mapa_achados", "_mapa_tapumes_e_moradores", "_bonus_grind", "_bonus_manobras", "_bonus_revanche", "_menus_da_partida",
-	"_menus_fora_da_partida", "_guia_de_comandos", "_hud_cheio", "_derrapada", "_corrimao", "_chefes_desviaveis",
+	"_menus_fora_da_partida", "_guia_de_comandos", "_telas_so_com_direcoes", "_hud_cheio", "_derrapada", "_golpe_maximo", "_corrimao", "_chefes_desviaveis",
 	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_historia_na_hora_certa", "_cutscenes_1", "_cutscenes_2", "_cutscenes_3", "_cutscenes_4", "_pular_cutscenes_1", "_pular_cutscenes_2",
 	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga", "_marcos_no_tres", "_marcos_no_maximo",
 	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_selecao", "_cartas_de_verdade", "_mochila",
@@ -131,6 +131,7 @@ func _partida_completa() -> void:
 	if chefe_final:
 		verificar(chefe_final.esta_vivo(), "Chefe final começa vivo")
 		var taxa_antes := jogo.dificuldade.taxa_de_surgimento()
+		chefe_final.vida = 1.0  # só o golpe final: o chefe tem casca grossa
 		chefe_final.receber_dano(chefe_final.vida_maxima * 3.0, {"tipo": "manobra", "classe": 5})
 		await _esperar_sufoco(jogo)
 		verificar(not jogo.tela_fase_concluida.visible, "Derrotar o chefe NÃO conclui a fase: começa o sufoco")
@@ -212,6 +213,7 @@ func _queda_no_sufoco() -> void:
 	if chefe == null:
 		jogo.queue_free()
 		return
+	chefe.vida = 1.0  # só o golpe final: o chefe tem casca grossa
 	chefe.receber_dano(chefe.vida_maxima * 3.0, {"tipo": "manobra", "classe": 5})
 	await _esperar_sufoco(jogo)
 	verificar(jogo.etapa == GerenciadorDeFases.Etapa.SUFOCO, "Depois do chefe vem o sufoco")
@@ -854,6 +856,21 @@ func _efeitos_de_manobra() -> void:
 	Corrimao.sortear_zumbis = true
 
 
+## Da vida cheia ninguém morre num golpe só, por mais forte que seja o chefe.
+func _golpe_maximo() -> void:
+	_teste_atual = "integracao_golpe_maximo"
+	var pista: PistaDeEnsaio = await _montar_ensaio()
+	var j := pista.jogador
+	j.vida = j.atributos.vida_maxima
+	j.receber_dano(5000.0, j.global_position + Vector3(2, 0, 0))
+	verificar(j.vida > 0.0, "Sobrevive a um golpe da vida cheia (%.0f)" % j.vida)
+	verificar(j.vida <= j.atributos.vida_maxima * 0.5, "Mas dói muito")
+	await _esperar(0.8)
+	j.receber_dano(5000.0, j.global_position + Vector3(2, 0, 0))
+	verificar(j.vida <= 0.0, "O segundo derruba")
+	await _desmontar_ensaio(pista)
+
+
 func _corrimao() -> void:
 	_teste_atual = "integracao_corrimao"
 	var pista: PistaDeEnsaio = await _montar_ensaio()
@@ -1430,6 +1447,88 @@ func _hud_cheio() -> void:
 	await _esperar(0.2)
 
 
+## Toda tela abre com o foco num botão, e as setas (ou o direcional do controle) chegam a todos os outros.
+func _telas_so_com_direcoes() -> void:
+	_teste_atual = "integracao_so_com_direcoes"
+	Salvamento.dados["cutscenes_vistas"] = ["intro", "pizzaria"]
+	var cena := (load(Constantes.CENA_MENU_PRINCIPAL) as PackedScene).instantiate()
+	raiz.add_child(cena)
+	await _esperar(0.4)
+	var menu := cena.get_node("Interface/Menu") as MenuPrincipal
+	menu._abrir_menu_da_loja()
+	await _alcanca_tudo(menu._sobreposicao, "menu da loja")
+	menu._sobreposicao.queue_free()
+	for tela: String in ["tela_de_conquistas", "tela_de_desbloqueios", "tela_de_estatisticas", "tela_de_cutscenes"]:
+		await _esperar(0.1)
+		menu._abrir("res://scripts/interfaces/%s.gd" % tela)
+		await _alcanca_tudo(menu._sobreposicao, tela)
+		menu._sobreposicao.queue_free()
+	await _esperar(0.1)
+	menu._abrir_configuracoes()
+	await _alcanca_tudo(menu._sobreposicao, "configurações")
+	cena.queue_free()
+	await _esperar(0.2)
+	var garagem := (load(Constantes.CENA_GARAGEM) as PackedScene).instantiate()
+	raiz.add_child(garagem)
+	await _esperar(0.4)
+	await _alcanca_tudo(garagem, "garagem")
+	(raiz.get_viewport().gui_get_focus_owner() as Button).pressed.emit()
+	await _alcanca_tudo(garagem, "garagem depois de escolher uma peça")
+	garagem.queue_free()
+	await _esperar(0.2)
+	var do_mapa := MenuDoMapa.new()
+	raiz.add_child(do_mapa)
+	await _alcanca_tudo(do_mapa, "menu do mapa")
+	do_mapa.queue_free()
+	var jogo := _novo_jogo(0)
+	await _esperar(0.6)
+	jogo.menu_pausa.abrir()
+	await _alcanca_tudo(jogo.menu_pausa._principal, "pausa")
+	jogo.menu_pausa._confirmar("Certeza mesmo?", func() -> void: pass)
+	await _alcanca_tudo(jogo.menu_pausa._confirmacao, "certeza?")
+	jogo.menu_pausa._cancelar_confirmacao()
+	jogo.menu_pausa.fechar()
+	await _esperar(0.3)
+	jogo.tela_fase_concluida.abrir({"bonus": true, "sucesso": true, "nome": "Teste", "regra": "revanche", "tempo": 9.0, "pontuacao": 10, "nivel": 2, "latinhas_bonus": 5, "indice": 0, "ciclo": 0})
+	await _alcanca_tudo(jogo.tela_fase_concluida, "fase concluída")
+	jogo.tela_fase_concluida.visible = false
+	jogo.tela_game_over.abrir({})
+	await _esperar(TelaDeGameOver.ATRASO_DOS_BOTOES + 0.3)
+	await _alcanca_tudo(jogo.tela_game_over, "fim de jogo")
+	raiz.get_tree().paused = false
+	jogo.queue_free()
+	await _esperar(0.2)
+
+
+func _alcanca_tudo(tela: Node, nome: String) -> void:
+	await _esperar(0.35)
+	var foco := raiz.get_viewport().gui_get_focus_owner()
+	verificar(foco != null and tela.is_ancestor_of(foco), "%s abre com o foco num botão" % nome)
+	if foco == null:
+		return
+	var vistos := {foco: true}
+	var fila: Array[Control] = [foco]
+	while not fila.is_empty():
+		var c: Control = fila.pop_back()
+		c.grab_focus()  # anda de verdade: a lista rola junto com o foco
+		await raiz.get_tree().process_frame
+		for lado: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			var vizinho := c.find_valid_focus_neighbor(lado)
+			if vizinho and not vistos.has(vizinho):
+				vistos[vizinho] = true
+				fila.append(vizinho)
+	var perdidos: PackedStringArray = []
+	var total := 0
+	for c: Control in tela.find_children("*", "BaseButton", true, false) + tela.find_children("*", "Slider", true, false):
+		if c.is_visible_in_tree() and c.focus_mode == Control.FOCUS_ALL and not (c is BaseButton and (c as BaseButton).disabled):
+			total += 1
+			if not vistos.has(c):
+				perdidos.append("%s \"%s\"" % [c.name, c.get("text")])
+			verificar(c.mouse_filter != Control.MOUSE_FILTER_IGNORE, "%s: %s aceita o mouse" % [nome, c.name])
+	verificar(total > 0, "%s tem botões" % nome)
+	verificar_vazio(perdidos, "%s: as setas não chegam em" % nome)
+
+
 func _guia_de_comandos() -> void:
 	var guia := GuiaDeComandos.criar([["ui_accept", "ENTRAR"]])
 	raiz.add_child(guia)
@@ -1459,7 +1558,7 @@ func _menus_da_partida() -> void:
 	# Página de zine: relatório da corrida e uma dica (as melhorias ficam na mochila).
 	verificar(pausa._relatorio.get_child_count() >= 6, "A pausa deve mostrar o relatório da corrida")
 	verificar(pausa._relatorio.get_child_count() >= 8, "O relatório da corrida ocupa a folha: as melhorias foram para a mochila")
-	verificar(pausa._dica.text in MenuDePausa.DICAS, "A pausa deve mostrar uma dica do zine")
+	verificar(pausa._dica.text in Array(MenuDePausa.DICAS).map(TeclaDeSucata.com_teclas), "A pausa deve mostrar uma dica do zine")
 	verificar(pausa._mesa is MesaDePausa and pausa._mesa.is_inside_tree(), "A pausa fica em cima da mesa 3D")
 	pausa._abrir_controles()
 	verificar(pausa._controles.visible and pausa._lista != null, "LISTA DE GOLPES deve abrir a lista")
@@ -1986,6 +2085,7 @@ func _bonus_revanche() -> void:
 	var chefe := await _chefe_vulneravel()
 	verificar(chefe != null and chefe.dados.id == &"rei_do_transito", "A revanche chama o Rei do Trânsito")
 	if chefe:
+		chefe.vida = 1.0  # só o golpe final: o chefe tem casca grossa
 		chefe.receber_dano(chefe.vida_maxima * 3.0, {"tipo": "manobra", "classe": 5})
 	await _esperar(3.5)
 	while jogo.tela_melhorias.visible:
@@ -2723,6 +2823,7 @@ func _relogio_e_portao(finais: Array) -> void:
 		var chefe := await _chefe_vulneravel()
 		if como == "saiu":
 			verificar(barra != null and barra.escondida, "Com o chefe em campo o relógio some")
+		chefe.vida = 1.0  # só o golpe final: o chefe tem casca grossa
 		chefe.receber_dano(chefe.vida_maxima * 3.0, {"tipo": "manobra", "classe": 5})
 		await _esperar_sufoco(jogo)
 		if como == "saiu":
@@ -2970,6 +3071,7 @@ func _parque_partida() -> void:
 	var chefe := await _chefe_vulneravel()
 	verificar(chefe != null and chefe.dados.id == &"glubao", "O chefe é o Glubão")
 	if chefe:
+		chefe.vida = 1.0  # só o golpe final: o chefe tem casca grossa
 		chefe.receber_dano(chefe.vida_maxima * 3.0, {"tipo": "manobra", "classe": 5})
 		await _esperar_sufoco(jogo)
 		verificar_igual(jogo.etapa, GerenciadorDeFases.Etapa.SUFOCO, "Glubão estourado abre o sufoco")
@@ -3006,7 +3108,8 @@ func _parque_glubao() -> void:
 	var vida := chefe.vida
 	chefe.receber_dano(100.0, {"tipo": "manobra", "classe": 1})
 	var normal := vida - chefe.vida
-	chefe.receber_dano(chefe.vida - chefe.vida_maxima * 0.49, {"tipo": "manobra", "classe": 1})
+	chefe.vida = chefe.vida_maxima * 0.5 + 1.0
+	chefe.receber_dano(chefe.vida_maxima * 0.01, {"tipo": "manobra", "classe": 1})
 	await _esperar(0.2)
 	verificar(chefe.fase2, "Aos 50% entra na fase 2")
 	var espera := 0.0
@@ -3801,10 +3904,23 @@ func _metas_na_pausa() -> void:
 	jogo.menu_pausa.abrir()
 	await _esperar(0.5)
 	var achou := false
-	var meta := FuncoesAuxiliares.formatar_numero(jogo.fase.metas_de_pontos[0])
+	var meta := MenuDePausa._metas_curtas(jogo.fase.metas_de_pontos)
 	for rotulo: Label in jogo.menu_pausa.find_children("*", "Label", true, false):
 		achou = achou or rotulo.text.contains(meta)
 	verificar(achou, "A pausa mostra as metas (%s)" % meta)
+	var relatorio := jogo.menu_pausa._relatorio
+	verificar(relatorio.position.y + relatorio.get_parent().position.y + relatorio.size.y < MenuDePausa.TAMANHO_FOLHA.y, "O relatório cabe na folha")
+	verificar(relatorio.size.x <= 440.0, "O relatório não passa da margem (%.0f)" % relatorio.size.x)
+	jogo.menu_pausa.fechar()
+	await _esperar(0.3)
+	# Fase concluída no pior caso: todos os prêmios e avisos, e os botões continuam na tela.
+	jogo.tela_fase_concluida.abrir({"nome": "Metrô Linha Final", "estrelas": 3, "estrelas_antes": 0, "tempo": 612.0, "metas": "★ 15.000   ★★ 40.000   ★★★ 80.000 pontos",
+		"tempo_sufoco": 171.0, "saiu": false, "amanheceu": false, "latinhas_sufoco": 11599, "baus_sufoco": 6, "latinhas_perdidas": 3320, "secreta": true,
+		"pontos_bonus": 1142500, "latinhas_bonus": 11120, "pontuacao": 11048210, "abates": 11233, "nivel": 144, "melhor_combo": 112, "ultima_fase": false, "indice": 2, "ciclo": 0})
+	await _esperar(0.5)
+	var tela := Rect2(Vector2.ZERO, jogo.tela_fase_concluida.size)
+	for peca: Control in jogo.tela_fase_concluida.find_children("*", "Button", true, false) + jogo.tela_fase_concluida.find_children("*", "CartaoDeNumero", true, false):
+		verificar(tela.encloses(peca.get_global_rect()), "%s dentro da tela na fase concluída (%s)" % [peca.get_class(), peca.get_global_rect()])
 	raiz.get_tree().paused = false
 	jogo.queue_free()
 	await _esperar(0.3)
@@ -3844,7 +3960,13 @@ func _partida_inteira(indice: int) -> void:
 	Engine.physics_ticks_per_second = 30
 	Engine.max_physics_steps_per_frame = 64
 	Engine.time_scale = 10.0
-	robo.iniciar(indice, {}, 12 + indice * 4)
+	# ferramentas/qa/partidas.sh troca o skatista, a dificuldade e o ciclo.
+	if OS.has_environment("DIFICULDADE"):
+		Salvamento.dados["dificuldade"] = OS.get_environment("DIFICULDADE")
+	var quem := OS.get_environment("PERSONAGEM") if OS.has_environment("PERSONAGEM") else "bode"
+	robo.iniciar(indice, {}, 12 + indice * 4, quem, int(OS.get_environment("CICLO")))
+	if OS.has_environment("PERSONAGEM"):
+		verificar_igual("%s %s %d" % [Corrida.personagem_id, Corrida.dificuldade_id, Corrida.ciclo], "%s %s %s" % [quem, OS.get_environment("DIFICULDADE"), OS.get_environment("CICLO")], "Partida certa")
 	var jogo := robo.jogo
 	await _ate_que(func() -> bool: return jogo.tempo > 28.0, 25.0)
 	verificar(int(robo.medidas["abates"]) > 5, "O robô derruba zumbis (%d)" % robo.medidas["abates"])

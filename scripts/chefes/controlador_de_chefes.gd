@@ -29,6 +29,8 @@ var pose_ataque: Dictionary = {}
 var velocidade_ataque := Vector3.ZERO
 ## Dobra enquanto o Glubão está murcho (ver AtaquesDeChefes.Furo).
 var mult_dano_recebido := 1.0
+## Só no chefe final: nenhuma combinação o derruba em menos de 25 s.
+var _casca: TetoDeDanoDoChefe = null
 
 var _tempo_estado := 0.0
 var _recarga_ataque := 2.0
@@ -52,6 +54,7 @@ func configurar(novos_dados: DadosDoChefe, alvo: Jogador, multiplicador_vida: fl
 	jogador = alvo
 	vida_maxima = dados.vida * multiplicador_vida
 	vida = vida_maxima
+	_casca = null if dados.eh_mini else TetoDeDanoDoChefe.new(vida_maxima)
 	mult_dano = multiplicador_dano
 	velocidade = dados.velocidade
 
@@ -104,6 +107,8 @@ func dano_de_ataque(fator: float = 1.0) -> float:
 # --- Ciclo principal -----------------------------------------------------------------------
 func _physics_process(delta: float) -> void:
 	_tempo_estado += delta
+	if _casca:
+		_casca.passar(delta)
 	_atualizar_status(delta)
 	match estado:
 		Estado.SURGINDO:
@@ -240,7 +245,9 @@ func _terminar_ataque() -> void:
 func receber_dano(quantidade: float, info: Dictionary) -> float:
 	if estado == Estado.MORRENDO or invulneravel or quantidade <= 0.0:
 		return 0.0
-	quantidade *= mult_dano_recebido
+	if _casca:
+		quantidade = _casca.limitar(quantidade)
+	quantidade *= mult_dano_recebido  # depois da casca: o Glubão murcho leva mesmo o dobro
 	vida -= quantidade
 	_flash = 1.0
 	if quantidade > vida_maxima * 0.025:
@@ -249,7 +256,6 @@ func receber_dano(quantidade: float, info: Dictionary) -> float:
 	if tipo == "manobra" or tipo == "especial":
 		EfeitosVisuais.sangue(global_position + Vector3(0, dados.escala * 1.2, 0), 1.0)
 	vida_alterada.emit(vida, vida_maxima)
-	Eventos.chefe_vida_alterada.emit(max(vida, 0.0), vida_maxima)
 	if not fase2 and vida <= vida_maxima * 0.5 and vida > 0.0:
 		_entrar_fase2()
 	if vida <= 0.0:

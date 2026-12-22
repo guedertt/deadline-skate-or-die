@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapa 15 em andamento.
+Etapas 01 a 15 prontas: versão 6.0.0 no ramo `v6`, sem push, merge nem Release (o dono decide depois de jogar).
 
 ## Tarefas
 
@@ -116,20 +116,20 @@ Etapa 15 em andamento.
 - [x] A turma na loja
 - [x] Testes e capturas
 
-### [ ] 15 — Revisão final
-- [ ] 1. Pendências
-- [ ] 2. Lista de decisões
-- [ ] 3. Restos
-- [ ] 4. Jornada do jogador novo
-- [ ] 5. Jornada do jogador antigo
-- [ ] 6. Partida simulada
-- [ ] 7. Força
-- [ ] 8. Consistência visual
-- [ ] 9. Conforto e acesso
-- [ ] 10. Desempenho
-- [ ] 11. Documentação
-- [ ] 12. Versão 6.0.0 e exportação
-- [ ] 13. Commit
+### [x] 15 — Revisão final
+- [x] 1. Pendências
+- [x] 2. Lista de decisões
+- [x] 3. Restos
+- [x] 4. Jornada do jogador novo
+- [x] 5. Jornada do jogador antigo
+- [x] 6. Partida simulada
+- [x] 7. Força
+- [x] 8. Consistência visual
+- [x] 9. Conforto e acesso
+- [x] 10. Desempenho
+- [x] 11. Documentação
+- [x] 12. Versão 6.0.0 e exportação
+- [x] 13. Commit
 
 ## Decisões tomadas
 - **01**: o Godot grava no `.exe` os tamanhos 16, 32, 48, 64, 128 e 256 (o de 24 px fica só no `.ico`; o Windows reduz o de 32).
@@ -215,6 +215,16 @@ Etapa 15 em andamento.
 - **14**: a Marrom cola cartaz até o Glub Park; depois que o palco existe, afina a guitarra. O Bode lixa shape num estado e dorme no seguinte.
 - **14**: no fim o neon grande encolhe para o pedaço de fachada que sobrou e o balcão ganha ABERTO DEPOIS DO FIM.
 - **14**: para a loja não abrir mais devagar, `MalhaLowPoly` copia caixas de um molde (3 vezes mais rápido, geometria conferida vértice a vértice) e as partículas do clima aquecem em passos largos. Vale para todas as fases. Abertura até o 1º quadro: 45 ms antes, 38 ms (começo) a 45 ms (fim) agora.
+- **15**: "Travado" estava vazio; as decisões das etapas 02 a 14 foram relidas uma por uma e conferidas no código (números, nomes e itens que deviam sumir).
+- **15**: chefe final com **casca grossa** (`TetoDeDanoDoChefe`): sem ela, Lendárias com cartas fortes derrubavam chefe em 3,9 s; com ela, nenhuma combinação leva menos de 27 s. Montagem média e boa não mudam.
+- **15**: um golpe só tira no máximo **70%** da vida do skatista (um golpe do Pro Morto no ciclo 2 matava a Rata de vida cheia).
+- **15**: painel preto liso saiu também da fase concluída, do fim de jogo, do tutorial, das Configurações, das Conquistas, da Oficina, das Estatísticas e da Garagem: tudo virou papel colado com letra preta.
+- **15**: tecla dentro de texto segue a configuração e o controle (`{acao}` + `TeclaDeSucata.com_teclas`).
+- **15**: teste novo anda por todas as telas só com direções; achou a Garagem e o "CERTEZA?" sem foco e listas que não rolavam.
+- **15**: 384 arquivos sem uso saíram do projeto (estão no histórico do git).
+- **15**: "VOLTE SEMPRE!" que restava numa placa da Pista Velha virou "JÁ VAI TARDE!".
+- **15**: metas de pontos ficaram como o pedido, mas o robô fez 510 mil na Fase 1 (meta maior: 80 mil): conferir no playtest.
+- **15**: a bateria reprova também com erro de script, que antes podia passar como "0 falhas".
 
 ## Travado
 
@@ -236,3 +246,4 @@ Etapa 15 em andamento.
 | 12 | 180 | 34059 | 0 | 151 s | 5,31 / 4,01 ms (120 zumbis; antes parte caía no vazio) |
 | 13 | 189 | 34887 | 0 | 161 s | 5,08 / 4,05 ms (120 zumbis) |
 | 14 | 192 | 35917 | 0 | 195 s | 4,92 / 4,10 ms (120 zumbis) |
+| 15 | 196 | 36247 | 0 | 192 s | 4,15 / 3,58 ms (120 zumbis); 30 de 30 partidas com robô |

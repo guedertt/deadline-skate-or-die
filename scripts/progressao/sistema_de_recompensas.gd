@@ -6,7 +6,6 @@ extends Node3D
 
 const RAIO_COLETA_BASE := 3.2
 const MAXIMO_GEMAS := 260
-const TIPOS := ["xp", "latinha", "cura", "ima", "bau", "fita"]
 ## Fita misteriosa: drop raro dos zumbis (mais comum nos elites) que abre uma escolha de 3 melhorias.
 const CHANCE_FITA := 0.006
 const CHANCE_FITA_ELITE := 0.18

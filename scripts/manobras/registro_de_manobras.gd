@@ -8,7 +8,6 @@ class_name RegistroDeManobras
 
 const TOKENS_DIRECAO := ["C", "B", "E", "D"]
 
-
 ## Manobras liberadas para o jogador (as lendárias exigem desbloqueio na Oficina).
 static func manobras_disponiveis() -> Array:
 	var lista: Array = []
@@ -128,16 +127,3 @@ static func por_classe() -> Dictionary:
 	for classe in grupos:
 		grupos[classe].sort_custom(func(a, b): return a.sequencia.size() < b.sequencia.size())
 	return grupos
-
-
-## Texto de comando legível para a interface (inclui o contexto de grind/manual).
-static func texto_de_comando(m: DadosDaManobra) -> String:
-	var texto := m.texto_da_sequencia()
-	match m.tipo:
-		DadosDaManobra.Tipo.GRIND:
-			texto += "  (perto de corrimão/borda)"
-		DadosDaManobra.Tipo.SOLO:
-			texto += "  (no chão, longe de corrimão)"
-		DadosDaManobra.Tipo.OLLIE:
-			texto = "PULO (no skate)"
-	return texto

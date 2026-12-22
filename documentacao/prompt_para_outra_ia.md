@@ -1,13 +1,13 @@
 # Prompt de contexto para outra IA
 
 Texto pronto para colar numa outra IA (ChatGPT, Gemini, outro Claude...) que vá ajudar no jogo.
-Ele descreve a ideia, o estado atual (versão **5.0.0**) e as regras do projeto.
+Ele descreve a ideia, o estado atual (versão **6.0.0**) e as regras do projeto.
 **Copie tudo a partir da linha abaixo.** Atualize este arquivo a cada versão.
 
 ---
 
 Você vai me ajudar a desenvolver o meu jogo, **DEADLINE: SKATE OR DIE** (eu chamo de "BODE").
-Abaixo está tudo o que você precisa saber: a ideia, como o jogo está hoje (versão 5.0.0, dezembro
+Abaixo está tudo o que você precisa saber: a ideia, como o jogo está hoje (versão 6.0.0, dezembro
 de 2026), como o código é organizado e as regras que valem para qualquer ajuda. Leia tudo antes de
 responder. Se alguma coisa não estiver aqui, pergunte: não invente arquivos, funções, classes ou
 sistemas que não foram descritos.
@@ -366,8 +366,9 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
   uma dica do zine. Ações destrutivas pedem confirmação num **post-it 3D** que cai na mesa ("CERTEZA?").
 - **Lista de golpes** (TAB): uma **estante 3D com uma fita VHS por manobra, golpe e combo**; a escolhida vai para uma
   **filmadora de ombro**, que mostra o movimento ao vivo na telinha com as teclas acendendo na hora certa.
-- **Botões**: os comuns são uma **placa de lixa de skate com quatro parafusos**; os de ação principal,
-  um **adesivo verde com fita crepe** nos cantos. Nomes de personagem em **fita Dymo**.
+- **Botões**: tábuas de madeira 3D pregadas; o de ação principal leva tinta verde falhada e o perigoso é uma placa de
+  rua enferrujada. As teclas são de teclado velho e afundam. Nomes de personagem em **fita Dymo**.
+- **Mochila** (I): os itens da corrida viram objetos espalhados na calçada, com ficha e dica de fusão.
 - **Tutorial** de 8 passos com cartão no HUD (remar, ollie, grind, descer, soco, subir, lista, relógio).
 - **Configurações**: áudio (com som lo-fi), vídeo (qualidade, filtro lo-fi), jogo (sensibilidade,
   câmera automática, tremor, números de dano, grind automático, tutorial) e controles redefiníveis.
@@ -429,8 +430,8 @@ impactos, explosão, zumbis, viatura...), sons ambientes por lugar e 8 sons de i
 
 - Executor próprio (`testes/executar_testes.tscn`): carrega **todos** os scripts, cenas e recursos do
   projeto (pega referência quebrada e script que não compila), roda as suítes unitárias e, no fim,
-  partidas simuladas na cena real (integração). Hoje: **58 testes, 1.871 verificações, 0 falhas**
-  (~160 s; há um modo rápido sem a integração, ~5 s).
+  partidas simuladas na cena real (integração). Hoje: **196 testes, 36.247 verificações, 0 falhas**
+  (~3 min em processos simultâneos; há um modo rápido sem a integração, ~10 s).
 - `Validacoes` confere a integridade de todos os dados (sequências duplicadas, referências que não
   existem, valores fora de faixa).
 - Ferramentas de QA tiram capturas de tela por roteiro (loja, mapa, pausa, cutscenes, rostos, morte...)
@@ -448,7 +449,7 @@ impactos, explosão, zumbis, viatura...), sons ambientes por lugar e 8 sons de i
 
 ## 20. Estado atual e onde a ajuda é útil
 
-Tudo descrito acima está **feito e testado** na versão 5.0.0. Histórico resumido:
+Tudo descrito acima está **feito e testado** na versão 6.0.0. Histórico resumido:
 - **v1**: base (skate com física, manobras como combate, inimigos, chefes, 5 fases, melhorias).
 - **v2**: modelos CC0 com visual PS1, conquistas permanentes, viatura, mapas 200 × 200 m, 5 skatistas,
   luta a pé, gosma no lugar de sangue.
@@ -458,11 +459,13 @@ Tudo descrito acima está **feito e testado** na versão 5.0.0. Histórico resum
   poderes e fusões, mapa da cidade com saídas secretas e pistas bônus, menu como loja 3D, pausa em zine.
 - **v5**: história da Glub Cola com 6 cutscenes, os 4 lugares exóticos, chefes e zumbis com visual do
   lugar, abertura com o bode 3D, mesa 3D na pausa, fitas VHS, botões novos e rostos refeitos.
+- **v6**: interface de sucata (madeira, teclas, papel), derrapada com desvio perfeito, corrimão que acelera, Lendárias e
+  Malditas, filmadora, Glub Park, força e três dificuldades, cartas 3D e mochila, seleção na calçada, mapa de ilhas para
+  andar livre, fases cheias, doze cutscenes novas e a loja que muda com a história.
 
 O que ainda **não** foi feito ou está em aberto:
-- Não houve **playtest humano extenso** das versões 4 e 5. Espere ajustes de balanceamento e de
-  sensação, principalmente nos lugares novos (tamanho, rotas de grind, dificuldade do trem do Metrô e
-  da cratera do Marco Zero).
+- Não houve **playtest humano extenso** da versão 6. Espere ajustes de balanceamento e de sensação: derrapada,
+  pendidas do corrimão, dificuldade das Malditas, ritmo das ondas, metas de pontos e duração das cutscenes.
 
 Frentes em que você pode ajudar (quando eu pedir):
 - Balanceamento (dano, vida, curvas de XP, metas de estrelas, preços), com números e justificativa.

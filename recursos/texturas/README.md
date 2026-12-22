@@ -8,5 +8,5 @@
   projeta em triplanar (a geometria do bairro não precisa de UV) e multiplica pela cor do vértice, então
   o mesmo ladrilho serve para várias cores.
 - As estampas dos shapes são geradas em pixel art em tempo de execução por `scripts/visual/estampas_de_skate.gd`.
-- As texturas dos corpos e cabelos dos personagens ficam em `recursos/modelos_3d/personagens/`;
+- As texturas dos corpos dos personagens ficam em `recursos/modelos_3d/personagens/`;
   as dos kits Kenney, dentro da pasta de cada kit.

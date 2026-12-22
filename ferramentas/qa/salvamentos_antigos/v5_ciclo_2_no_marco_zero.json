@@ -1,0 +1,96 @@
+{
+	"versao": 1,
+	"pecas": [
+		"deck_basico",
+		"rodas_basicas",
+		"rol_basico",
+		"trucks_basico",
+		"deck_caveira",
+		"rodas_neon"
+	],
+	"equipados": {
+		"deck": "deck_caveira",
+		"rodas": "rodas_neon",
+		"rolamentos": "rol_basico",
+		"trucks": "trucks_basico"
+	},
+	"melhorias_permanentes": {
+		"saude_de_ferro": 2,
+		"bolso_magnetico": 1
+	},
+	"personagens": [
+		"bode",
+		"rata"
+	],
+	"personagem_selecionado": "rata",
+	"conquistas": [
+		"primeiro_sangue",
+		"na_manha",
+		"combo_5"
+	],
+	"tutorial_concluido": true,
+	"recordes": [
+		{
+			"abates": 150,
+			"data": "2026-11-02",
+			"fase": "Zona Industrial",
+			"personagem": "rata",
+			"pontos": 254370
+		}
+	],
+	"estatisticas": {
+		"abates": 1200,
+		"manobras": 900,
+		"tempo_jogado": 5400.5,
+		"grinds": 80,
+		"maior_fase": 3,
+		"corridas": 9,
+		"fases_concluidas": 4
+	},
+	"latinhas": 2210,
+	"estrelas": {
+		"pista_velha": 3,
+		"pizzaria": 3,
+		"metro": 2,
+		"usina": 2,
+		"marco_zero": 1
+	},
+	"cutscenes_vistas": [
+		"intro",
+		"pizzaria",
+		"metro",
+		"usina",
+		"marco_zero",
+		"final"
+	],
+	"corrida_salva": {
+		"personagem_id": "rata",
+		"indice_fase": 4,
+		"ciclo": 1,
+		"nivel": 21,
+		"xp": 10.0,
+		"vida": 60.0,
+		"pontuacao": 180000,
+		"abates": 500,
+		"fases_concluidas": 4,
+		"melhorias": {
+			"lixa_afiada": 3,
+			"remada_forte": 2,
+			"olho_de_lince": 1
+		},
+		"historico_fases": [],
+		"latinhas_coletadas": 300,
+		"no_do_mapa": "marco_zero",
+		"nos_concluidos": [
+			"pista_velha",
+			"pizzaria",
+			"metro",
+			"usina"
+		],
+		"caminhos_vistos": [
+			"usina>marco_zero"
+		],
+		"saidas_secretas": []
+	},
+	"primeira_corrida_feita": true
+}

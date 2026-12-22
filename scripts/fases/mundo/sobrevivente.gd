@@ -127,7 +127,6 @@ func _salvar() -> void:
 	Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "SOBREVIVENTE SALVO!", {})
 	Audio.tocar("estrela", 0.0)
 	Salvamento.incrementar("sobreviventes")
-	Eventos.sobrevivente_resolvido.emit(true)
 	pedir_melhoria("sobrevivente")
 	# Depois de agradecer, ele sai correndo de cena.
 	var t := create_tween()
@@ -140,7 +139,6 @@ func _perder() -> void:
 	estado = Estado.PERDIDO
 	_modelo.visible = false
 	Eventos.aviso.emit(CentralDeAvisos.Tipo.DICA, "Tarde demais... ele virou zumbi.", {})
-	Eventos.sobrevivente_resolvido.emit(false)
 	var fase := get_tree().get_first_node_in_group(Constantes.GRUPO_FASE)
 	var inimigos: GerenciadorDeInimigos = fase.inimigos if fase else null
 	if inimigos:

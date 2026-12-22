@@ -1,7 +1,6 @@
 class_name FuncoesAuxiliares
 ## Funções utilitárias puras (sem estado) usadas por vários sistemas.
 
-
 ## Formata segundos como "MM:SS".
 static func formatar_tempo(segundos: float) -> String:
 	var total := int(max(segundos, 0.0))
@@ -81,28 +80,11 @@ static func escolher_ponderado(pesos: Dictionary, rng: RandomNumberGenerator = n
 	return pesos.keys().back()
 
 
-## Embaralha uma cópia do array.
-static func embaralhado(lista: Array) -> Array:
-	var copia := lista.duplicate()
-	copia.shuffle()
-	return copia
-
-
 ## Ponto aleatório em um anel horizontal ao redor de um centro.
 static func ponto_em_anel(centro: Vector3, raio_min: float, raio_max: float) -> Vector3:
 	var angulo := randf() * TAU
 	var raio := randf_range(raio_min, raio_max)
 	return centro + Vector3(cos(angulo) * raio, 0.0, sin(angulo) * raio)
-
-
-## Ponto mais próximo de P sobre o segmento AB.
-static func ponto_mais_proximo_no_segmento(p: Vector3, a: Vector3, b: Vector3) -> Vector3:
-	var ab := b - a
-	var comprimento_quadrado := ab.length_squared()
-	if comprimento_quadrado < 0.0001:
-		return a
-	var t := clampf((p - a).dot(ab) / comprimento_quadrado, 0.0, 1.0)
-	return a + ab * t
 
 
 ## Converte uma sequência de tokens de manobra em texto legível ("↓ ← FLIP").

@@ -14,6 +14,7 @@ func teste_xp_cresce_por_nivel() -> void:
 
 func teste_melhorias_validas() -> void:
 	verificar_vazio(Validacoes.validar_melhorias(), "Melhorias com problemas")
+	verificar_vazio(Validacoes.validar_conquistas(), "Conquistas com problemas")
 	verificar(BancoDeDados.melhorias().size() >= 20, "Deve haver ao menos 20 melhorias de corrida")
 
 

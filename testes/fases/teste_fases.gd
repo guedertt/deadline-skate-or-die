@@ -118,5 +118,5 @@ func teste_climas_validos() -> void:
 	for f in BancoDeDados.fases():
 		var fase := f as DadosDaFase
 		for clima in fase.climas:
-			verificar(SistemaDeClima.NOMES_CLIMA.has(clima), "%s: clima desconhecido %s" % [fase.nome, clima])
+			verificar(SistemaDeClima.CLIMAS.has(clima), "%s: clima desconhecido %s" % [fase.nome, clima])
 	verificar(BancoDeDados.fase(BancoDeDados.indice_da_fase("marco_zero")).chance_elite > 0.0, "Marco Zero deve ter elites")

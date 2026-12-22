@@ -1,17 +1,18 @@
 class_name CartaoDoTutorial
 extends Control
-## Cartão do tutorial no HUD (lado esquerdo, abaixo da vida): adesivo com "TUTORIAL n/total",
+## Cartão do tutorial no HUD (lado esquerdo, abaixo da vida): papel colado com "TUTORIAL n/total",
 ## título em pixo, explicação curta, as teclas do passo e o atalho para pular. Ao concluir um
 ## passo, carimba "BOA!" antes de trocar. Ouve Eventos.tutorial_passo / _passo_concluido / _encerrado.
 
 var _cartao: PanelContainer
 var _contador: PanelContainer
-var _titulo: TituloPixo
+var _titulo: Label
 var _texto: Label
 var _teclas: HBoxContainer
 var _carimbo: PanelContainer
 var _pontos: HBoxContainer
 var _total := 0
+var _frase := ""
 
 
 func _ready() -> void:
@@ -21,15 +22,17 @@ func _ready() -> void:
 	visible = false
 	_montar()
 	Eventos.tutorial_passo.connect(_ao_passo)
+	Eventos.dispositivo_alterado.connect(func(_c: bool) -> void: _texto.text = TeclaDeSucata.com_teclas(_frase))
 	Eventos.tutorial_passo_concluido.connect(_ao_concluir)
 	Eventos.tutorial_encerrado.connect(_ao_encerrar)
 
 
 func _montar() -> void:
 	_cartao = PanelContainer.new()
-	_cartao.add_theme_stylebox_override("panel", TemaDaInterface.adesivo(Color(0.09, 0.09, 0.09, 0.94), Constantes.COR_VERDE_SPRAY, 4, 6, -0.06, 14.0))
+	_cartao.add_theme_stylebox_override("panel", TemaDaInterface.papel_colado())
 	_cartao.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cartao.custom_minimum_size = Vector2(400, 0)
+	_cartao.rotation = deg_to_rad(-1.0)
 	add_child(_cartao)
 	var coluna := VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 6)
@@ -43,11 +46,9 @@ func _montar() -> void:
 	_pontos.add_theme_constant_override("separation", 4)
 	_pontos.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	topo.add_child(_pontos)
-	_titulo = TemaDaInterface.titulo_pixo("REMA!", 32, Constantes.COR_AMARELO)
-	_titulo.centralizado = false
-	_titulo.custom_minimum_size = Vector2(360, 38)
+	_titulo = TemaDaInterface.rotulo_pixo("REMA!", 34, Constantes.COR_PRETO, 0)
 	coluna.add_child(_titulo)
-	_texto = TemaDaInterface.rotulo("", 17, Constantes.COR_TEXTO, false, 4)
+	_texto = TemaDaInterface.rotulo("", 18, Constantes.COR_PRETO, false, 0)
 	_texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_texto.custom_minimum_size = Vector2(360, 0)
 	_texto.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -60,11 +61,10 @@ func _montar() -> void:
 	_teclas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var rodape := HBoxContainer.new()
 	rodape.add_theme_constant_override("separation", 6)
-	rodape.modulate = Color(1, 1, 1, 0.75)
 	rodape.size_flags_vertical = Control.SIZE_SHRINK_END
 	linha.add_child(rodape)
 	rodape.add_child(TemaDaInterface.tecla("pular_tutorial", 26.0))
-	var pular := TemaDaInterface.rotulo_marcador("pular tutorial", 15, Constantes.COR_TEXTO_SECUNDARIO, 4)
+	var pular := TemaDaInterface.rotulo_marcador("pular tutorial", 15, Constantes.COR_CONCRETO_ESCURO, 0)
 	pular.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rodape.add_child(pular)
 	_carimbo = TemaDaInterface.selo("BOA!", Constantes.COR_VERDE_ACIDO, 40, Constantes.COR_TINTA, -0.2)
@@ -77,8 +77,9 @@ func _ao_passo(indice: int, total: int, titulo: String, texto: String, acoes: Pa
 	visible = true
 	_total = total
 	(_contador.get_node("Texto") as Label).text = "TUTORIAL %d/%d" % [indice + 1, total]
-	_titulo.texto = titulo
-	_texto.text = texto
+	_titulo.text = titulo
+	_frase = texto
+	_texto.text = TeclaDeSucata.com_teclas(texto)
 	for filho in _teclas.get_children():
 		filho.queue_free()
 	for acao in acoes:
@@ -88,7 +89,7 @@ func _ao_passo(indice: int, total: int, titulo: String, texto: String, acoes: Pa
 	for i in total:
 		var ponto := ColorRect.new()
 		ponto.custom_minimum_size = Vector2(12, 12)
-		ponto.color = Constantes.COR_VERDE_SPRAY if i < indice else (Constantes.COR_AMARELO if i == indice else Color(1, 1, 1, 0.18))
+		ponto.color = Constantes.COR_VERMELHO if i == indice else (Constantes.COR_PRETO if i < indice else Color(Constantes.COR_PRETO, 0.2))
 		_pontos.add_child(ponto)
 	# Entra deslizando da esquerda.
 	_cartao.pivot_offset = Vector2(0, 40)

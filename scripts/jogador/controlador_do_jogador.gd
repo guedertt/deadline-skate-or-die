@@ -4,7 +4,6 @@ extends CharacterBody3D
 ## coordenação dos subsistemas filhos (movimentação, skate, manobras, combos, combate,
 ## habilidades, animações e câmera). Cada subsistema tem seu próprio script.
 
-signal modo_trocado(no_skate: bool)
 signal ferido(dano: float)
 signal morreu
 
@@ -161,7 +160,6 @@ func alternar_modo() -> void:
 		skate.ao_descer_do_skate()
 	animacoes.ao_trocar_modo(no_skate)
 	Audio.tocar("aterrissagem", -6.0)
-	modo_trocado.emit(no_skate)
 	Eventos.modo_alterado.emit(no_skate)
 
 
@@ -210,6 +208,9 @@ func receber_dano(quantidade: float, origem: Vector3 = Vector3.INF, ignorar_inve
 		_invencivel_ate = tempo + 0.35
 		return false
 	var dano := quantidade * (1.0 - atributos.reducao_dano)
+	# Ninguém morre da vida cheia num golpe só (os últimos chefes passariam de 100 de dano).
+	if not ignorar_invencibilidade:
+		dano = minf(dano, atributos.vida_maxima * BancoDeDados.balanceamento().golpe_maximo)
 	# Fôlego do manual: leva 40% menos dano enquanto equilibra.
 	if no_skate and skate.estado == ControladorDoSkate.EstadoSkate.MANUAL:
 		dano *= 0.6

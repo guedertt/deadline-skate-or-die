@@ -30,10 +30,6 @@ func definir_intensidade(valor: float) -> void:
 			_luzes[j].light_energy = float(_pedidos[_alvos[j]][3]) * _intensidade
 
 
-func quantidade_de_pedidos() -> int:
-	return _pedidos.size()
-
-
 ## Cria as luzes do orçamento (chamado depois de registrar todos os pontos).
 func preparar(orcamento: int) -> void:
 	for i in mini(orcamento, _pedidos.size()):

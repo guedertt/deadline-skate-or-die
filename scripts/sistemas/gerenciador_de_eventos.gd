@@ -47,17 +47,13 @@ signal horda_iniciada
 ## Ritmo das ondas (SistemaDeOndas): o respiro começou (duração em segundos) ou acabou.
 signal respiro_iniciado(duracao: float)
 signal respiro_terminado
-## Chefe final derrotado: começa o sufoco (duração em segundos até o amanhecer).
-signal sufoco_iniciado(duracao: float)
 ## O jogador aguentou o sufoco inteiro.
 signal amanheceu
 signal chefe_surgiu(chefe: Node, dados: DadosDoChefe)
-signal chefe_vida_alterada(atual: float, maxima: float)
 signal chefe_derrotado(dados: DadosDoChefe)
 ## Um feito que a fase guarda no resultado (ex.: "goela_completa"). Abre saídas secretas.
 signal feito_da_fase(id: String)
 signal fase_concluida(resultado: Dictionary)
-signal corrida_encerrada(resultado: Dictionary)
 
 # --- Apresentação -------------------------------------------------------------------
 signal tremer_camera(intensidade: float)
@@ -69,8 +65,6 @@ signal tutorial_encerrado(pulado: bool)
 signal interacao_disponivel(texto: String)
 ## Gap nomeado concluído (primeira = primeira vez nesta fase).
 signal gap_concluido(nome: String, primeira: bool)
-## Sobrevivente salvo / perdido.
-signal sobrevivente_resolvido(salvo: bool)
 ## Jogador fora da área do bairro (avenida isolada): `restante` = segundos até a viatura vir.
 signal area_proibida(ativo: bool, restante: float)
 signal pausa_alterada(pausado: bool)

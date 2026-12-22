@@ -46,12 +46,6 @@ func cor_no_mapa() -> Color:
 	return COR_LANCADOR
 
 
-func virar_em(segundos: float) -> void:
-	_tempo = CICLO - segundos
-	_avisou = false
-	_virou = false
-
-
 func _physics_process(delta: float) -> void:
 	_tempo += delta
 	var falta := CICLO - _tempo

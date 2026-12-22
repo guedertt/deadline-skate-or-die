@@ -71,8 +71,3 @@ func vale(manobra: DadosDaManobra) -> bool:
 static func bonus_de_pontos(arvore: SceneTree, manobra: DadosDaManobra) -> float:
 	var sistema := arvore.get_first_node_in_group(Constantes.GRUPO_MANOBRA_DA_VEZ) as ManobraDaVez if arvore else null
 	return BONUS_PONTOS if sistema and sistema.vale(manobra) else 1.0
-
-
-static func bonus_de_dano(arvore: SceneTree, manobra: DadosDaManobra) -> float:
-	var sistema := arvore.get_first_node_in_group(Constantes.GRUPO_MANOBRA_DA_VEZ) as ManobraDaVez if arvore else null
-	return BONUS_DANO if sistema and sistema.vale(manobra) else 1.0

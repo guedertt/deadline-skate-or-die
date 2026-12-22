@@ -82,7 +82,7 @@ static func da_manobra(m: DadosDaManobra) -> FichaDeMovimento:
 	if m.tipo == DadosDaManobra.Tipo.GRIND:
 		f.linhas.append("Perto de corrimão ou borda. Pendeu? Um toque para o lado contrário.")
 	elif m.tipo == DadosDaManobra.Tipo.SOLO:
-		f.linhas.append("No chão, andando. Segure o equilíbrio com ↑ e ↓.")
+		f.linhas.append(TeclaDeSucata.com_teclas("No chão, andando. Segure o equilíbrio com {mover_frente} e {mover_tras}."))
 	elif m.eh_maldita():
 		f.linhas.append("No ar, com combo de %d ou mais. Errou a sequência ou tocou o chão no meio: queda feia." % SistemaDeManobras.COMBO_DA_MALDITA)
 	elif m.eh_mista():

@@ -29,11 +29,12 @@ var _rng := RandomNumberGenerator.new()
 var _fim := false
 
 
-func iniciar(indice: int, melhorias: Dictionary = {}, nivel := 1) -> void:
+func iniciar(indice: int, melhorias: Dictionary = {}, nivel := 1, personagem := "bode", ciclo := 0) -> void:
 	indice_fase = indice
 	nivel_inicial = nivel
 	_rng.seed = 7 + indice
-	Corrida.nova_corrida("bode")
+	Corrida.nova_corrida(personagem)
+	Corrida.ciclo = ciclo
 	Corrida.indice_fase = indice
 	Corrida.nivel = nivel
 	Corrida.melhorias = melhorias.duplicate()
@@ -41,6 +42,12 @@ func iniciar(indice: int, melhorias: Dictionary = {}, nivel := 1) -> void:
 	add_child(jogo)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Eventos.inimigo_morto.connect(_ao_matar)
+
+
+## Joga uma fase que já está aberta (jornada de QA).
+func assumir(fase_aberta: GerenciadorDeFases) -> void:
+	jogo = fase_aberta
+	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 func _exit_tree() -> void:

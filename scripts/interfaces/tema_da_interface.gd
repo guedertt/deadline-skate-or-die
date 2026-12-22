@@ -148,7 +148,13 @@ static func tema() -> Theme:
 	_tema.set_stylebox("slider", "HSlider", caixa_estilo(Constantes.COR_TINTA, Color(0.3, 0.3, 0.29), 2, 6, 4))
 	_tema.set_stylebox("grabber_area", "HSlider", caixa_estilo(Constantes.COR_ROSA, Color(0, 0, 0, 0), 0, 6, 4))
 	_tema.set_stylebox("grabber_area_highlight", "HSlider", caixa_estilo(Constantes.COR_AMARELO, Color(0, 0, 0, 0), 0, 6, 4))
-	_tema.set_stylebox("panel", "TabContainer", adesivo(Color(0.09, 0.09, 0.09, 0.97), Constantes.COR_TINTA, 4, 6, 0.0, 16))
+	# Pino do volume: preto com miolo claro, para aparecer no papel.
+	var pino := Image.create_empty(16, 24, false, Image.FORMAT_RGBA8)
+	pino.fill(Constantes.COR_PRETO)
+	pino.fill_rect(Rect2i(4, 4, 8, 16), Constantes.COR_PAPEL)
+	for estado: String in ["grabber", "grabber_highlight", "grabber_disabled"]:
+		_tema.set_icon(estado, "HSlider", ImageTexture.create_from_image(pino))
+	_tema.set_stylebox("panel", "TabContainer", papel_colado())
 	_tema.set_stylebox("tab_selected", "TabContainer", adesivo(Constantes.COR_AMARELO, Constantes.COR_TINTA, 4, 3, INCLINACAO, 14))
 	_tema.set_stylebox("tab_unselected", "TabContainer", adesivo(Color(0.25, 0.25, 0.24), Constantes.COR_TINTA, 3, 3, INCLINACAO, 14))
 	_tema.set_stylebox("tab_hovered", "TabContainer", adesivo(Constantes.COR_ROSA, Constantes.COR_TINTA, 3, 3, INCLINACAO, 14))
@@ -322,10 +328,10 @@ static func barra(cor: Color, altura: float = 18.0) -> ProgressBar:
 
 
 ## Cartaz/lambe-lambe: painel escuro com contorno de tinta e sombra. `borda` colore a faixa.
-static func painel(cor: Color = Color(0.09, 0.09, 0.09, 0.96), borda: Color = Constantes.COR_TINTA) -> PanelContainer:
+## Folha de papel colada que cresce com o que tem dentro (o texto vai em preto, sem contorno).
+static func folha_colada(cor := Constantes.COR_PAPEL) -> PanelContainer:
 	var p := PanelContainer.new()
-	var estilo := adesivo(cor, borda, 4, 7, 0.03, 18)
-	p.add_theme_stylebox_override("panel", estilo)
+	p.add_theme_stylebox_override("panel", papel_colado(cor))
 	return p
 
 
@@ -567,6 +573,30 @@ static func rotulo_xerox(texto: String, tamanho: int = 40, cor: Color = Constant
 	r.add_theme_constant_override("shadow_offset_y", sombra)
 	r.add_theme_constant_override("shadow_outline_size", maxi(4, int(tamanho * 0.12)))
 	return r
+
+
+## Papel que ficou no sol: o mesmo cartão, só que trancado ou ainda por fazer.
+const COR_PAPEL_VELHO := Color(0.66, 0.64, 0.6)
+
+
+## Fundo de papel com borda e sombra duras (cartões de número, tutorial).
+static func papel_colado(cor := Constantes.COR_PAPEL) -> StyleBoxFlat:
+	var estilo := caixa_estilo(cor, Constantes.COR_PRETO, 3, 1, 12.0)
+	estilo.shadow_color = Constantes.COR_PRETO
+	estilo.shadow_size = 1
+	estilo.shadow_offset = Vector2(6, 6)
+	return estilo
+
+
+## Pedaço de fita-crepe que segura um papel.
+static func pedaco_de_fita(lugar: Vector2, graus: float) -> ColorRect:
+	var pedaco := ColorRect.new()
+	pedaco.color = Color(Constantes.COR_CONCRETO_CLARO, 0.8)
+	pedaco.size = Vector2(60, 16)
+	pedaco.position = lugar
+	pedaco.rotation = deg_to_rad(graus)
+	pedaco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return pedaco
 
 
 ## Tira de fita/papel com texto na fonte de rua (rótulos curtos do HUD: ABATES, LATINHAS...).

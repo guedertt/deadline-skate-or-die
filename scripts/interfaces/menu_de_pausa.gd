@@ -12,7 +12,7 @@ const TAMANHO_FOLHA := Vector2(930, 610)
 const DICAS := [
 	"Repetir a mesma manobra rende cada vez menos. Varie e o combo sobe que nem foguete.",
 	"No Metrô, quando a luz vermelha piscar, saia do trilho: o trem não freia.",
-	"Ctrl derrapa no skate e rola a pé: por um instante nada te acerta.",
+	"{frear} derrapa no skate e rola a pé: por um instante nada te acerta.",
 	"No corrimão, espere o corpo pender e dê UM toque pro lado contrário.",
 	"Cada skatista tem uma passiva. Leia a sua na ficha e jogue a favor dela.",
 	"Algumas paradas do mapa têm saída secreta. A ficha da parada dá a pista.",
@@ -35,6 +35,7 @@ var _opcoes: VBoxContainer
 var _relatorio: VBoxContainer
 var _botao_continuar: Button
 var _botao_lista: Button
+var _botao_nao: Button
 var _dica: Label
 var _indice_dica := -1
 
@@ -102,7 +103,7 @@ func _criar_folha() -> Control:
 	folha.add_child(direita)
 	direita.add_child(TemaDaInterface.fita("RELATÓRIO DA CORRIDA", 20, Constantes.COR_PRETO, Constantes.COR_PAPEL))
 	_relatorio = VBoxContainer.new()
-	_relatorio.add_theme_constant_override("separation", 7)
+	_relatorio.add_theme_constant_override("separation", 2)
 	direita.add_child(_relatorio)
 	# Dica do zine (muda a cada pausa).
 	_dica = TemaDaInterface.rotulo_marcador("", 14, tinta, 0)
@@ -139,7 +140,7 @@ func _preencher_relatorio() -> void:
 	var linhas := [
 		["SKATISTA", dados.nome if dados else Corrida.personagem_id],
 		["PARADA", Corrida.nome_da_fase_atual()],
-		["METAS", " / ".join(Array(Corrida.dados_da_fase().metas_de_pontos).map(func(m: int) -> String: return FuncoesAuxiliares.formatar_numero(m)))],
+		["METAS", _metas_curtas(Corrida.dados_da_fase().metas_de_pontos)],
 		["DIFICULDADE", Corrida.dificuldade().nome],
 		["CICLO", str(Corrida.ciclo + 1)],
 		["NÍVEL", str(Corrida.nivel)],
@@ -158,6 +159,12 @@ func _preencher_relatorio() -> void:
 		linha.add_child(pontilhado)
 		linha.add_child(TemaDaInterface.rotulo_pixo(String(l[1]).to_upper(), 23, Constantes.COR_PRETO, 0))
 		_relatorio.add_child(linha)
+
+
+## "15 / 40 / 80 MIL": as três metas numa linha que cabe na folha.
+static func _metas_curtas(metas: Array) -> String:
+	var redondas := metas.all(func(m: int) -> bool: return m % 1000 == 0)
+	return " / ".join(metas.map(func(m: int) -> String: return str(m / 1000) if redondas else FuncoesAuxiliares.formatar_numero(m))) + (" MIL" if redondas else "")
 
 
 # --- Post-it de confirmação ----------------------------------------------------------------------------------
@@ -185,7 +192,8 @@ func _criar_post_it() -> void:
 	botoes.add_theme_constant_override("separation", 24)
 	caixa.add_child(botoes)
 	botoes.add_child(TemaDaInterface.botao("SIM", func(): _acao_confirmada.call(), 24, TemaDaInterface.TipoDeBotao.PERIGO))
-	botoes.add_child(TemaDaInterface.botao("NÃO", _cancelar_confirmacao, 24))
+	_botao_nao = TemaDaInterface.botao("NÃO", _cancelar_confirmacao, 24)
+	botoes.add_child(_botao_nao)
 
 
 # --- Abrir/fechar ------------------------------------------------------------------------------------------
@@ -198,7 +206,7 @@ func abrir() -> void:
 	get_tree().paused = true
 	_preencher_relatorio()
 	_indice_dica = (_indice_dica + 1 + randi() % (DICAS.size() - 1)) % DICAS.size()
-	_dica.text = DICAS[_indice_dica]
+	_dica.text = TeclaDeSucata.com_teclas(DICAS[_indice_dica])
 	Audio.tocar("folha", -2.0)
 	Eventos.pausa_alterada.emit(true)
 	# A folha entra deslizando de baixo e assenta torta.
@@ -281,12 +289,14 @@ func _confirmar(texto: String, acao: Callable) -> void:
 	_confirmacao.modulate.a = 0.0
 	create_tween().tween_property(_confirmacao, "modulate:a", 1.0, 0.15).set_delay(0.18)
 	Audio.tocar("folha", -8.0)
+	_focar.call_deferred(_botao_nao)
 
 
 func _cancelar_confirmacao() -> void:
 	_confirmacao.visible = false
 	_mesa.mostrar_post_it(false)
 	_principal.visible = true
+	_focar.call_deferred(_botao_continuar)
 
 
 func _reiniciar() -> void:
