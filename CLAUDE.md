@@ -77,7 +77,7 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 - Fora do git (`.gitignore`): `.godot/` (cache, recriado com `--import`), `executavel/`, `fotos_qa/`.
   O `.gitattributes` mantém LF (padrão do Godot) e marca os binários.
 - Ao clonar numa máquina nova: instale o Godot 4.8, rode `--import`, depois os testes.
-- **Releases**: o jogo pronto vai como `.zip` numa Release (a 4.0.0 já está lá, tag `v4.0.0`), porque o
+- **Releases**: o jogo pronto vai como `.zip` numa Release (já estão lá a 4.0.0, tag `v4.0.0`, e a 5.0.0, tag `v5.0.0`), porque o
   `.exe` passa do limite de 100 MB por arquivo do git. Para uma versão nova: exportar, zipar o `.exe` e o
   `.pck` (mesmo nome, com um LEIA-ME), criar a Release pela API do GitHub e enviar o `.zip` como asset.
   Não há `gh` instalado na máquina do dono; o git usa o Git Credential Manager.
@@ -131,9 +131,11 @@ Feito e testado (58 testes, 1.871 verificações, 0 falhas):
 - Modo de teste: `"mapa_liberado": true` no salvamento abre o mapa todo (`MapaDaCorrida.liberado()`).
 
 Pendências conhecidas:
-- Na máquina do dono, `executavel/` ainda tem o `.exe` da v3 com o nome canônico e o da 4.0 como
-  `DEADLINE - SKATE OR DIE 4.0.exe`, mais um `.exe~RF33257ba.TMP` que sobrou. Trocar/apagar só com a
-  aprovação dele e com o jogo fechado.
+- Na máquina do dono, `executavel/` tem o `.exe` da v3 com o nome canônico, o da 4.0 como
+  `DEADLINE - SKATE OR DIE 4.0.exe`, o da 5.0 como `DEADLINE - SKATE OR DIE 5.0.exe` e um
+  `.exe~RF33257ba.TMP` que sobrou. Trocar/apagar só com a aprovação dele e com o jogo fechado.
+- Decidido na v5 e ainda não feito (o jogo dele estava aberto): zerar a "primeira vez" no save dele
+  (`primeira_corrida_feita` = false, `cutscenes_vistas` = []), com o jogo fechado e cópia de segurança antes.
 - Oferecido e ainda sem resposta: liberar também as manobras/golpes (conquistas) e latinhas para teste.
 - O save do dono está com o mapa liberado, todas as peças e todos os skatistas (pedido dele, para testar).
 - Sem playtest humano extenso da v4/v5: espere pedidos de balanceamento e ajustes de sensação
