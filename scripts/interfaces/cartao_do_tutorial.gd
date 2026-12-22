@@ -78,7 +78,7 @@ func _ao_passo(indice: int, total: int, titulo: String, texto: String, acoes: Pa
 	for filho in _teclas.get_children():
 		filho.queue_free()
 	for acao in acoes:
-		_teclas.add_child(_tecla(acao))
+		_teclas.add_child(TemaDaInterface.tecla(acao, 40.0))
 	for filho in _pontos.get_children():
 		filho.queue_free()
 	for i in total:
@@ -99,17 +99,6 @@ func _process(_delta: float) -> void:
 	# O PanelContainer só cresce: se sobrou largura de um texto anterior, volta ao mínimo.
 	if visible and _cartao.size.x > _cartao.get_combined_minimum_size().x + 1.0:
 		_cartao.reset_size()
-
-
-func _tecla(acao: String) -> Control:
-	if acao.begins_with("#"):
-		var t := TextureRect.new()
-		t.texture = load(TemaDaInterface.PASTA_TECLAS + acao.substr(1) + ".png")
-		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		t.custom_minimum_size = Vector2(40, 40)
-		return t
-	return TemaDaInterface.tecla(acao, 40.0)
 
 
 func _ao_concluir(_indice: int) -> void:

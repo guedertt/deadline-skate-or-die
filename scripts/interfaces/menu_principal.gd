@@ -5,7 +5,7 @@ extends Control
 ## CONTINUAR, porta = JOGAR, cortiça = CONQUISTAS, TV = CONFIGURAÇÕES, balcão = OFICINA, caderno =
 ## RECORDES). A/D (ou setas/analógico) passam de um objeto ao outro (ele acende e a câmera vira um
 ## pouco), Enter entra e Esc abre o menu da loja (zine com configurações, controles, cutscenes e
-## sair do jogo). Uma faixa de fita embaixo ensina os comandos; o mouse clica direto nos objetos.
+## sair do jogo). Uma tábua embaixo (GuiaDeComandos) ensina os comandos; o mouse clica direto nos objetos.
 ## JOGAR abre a seleção de skatista lá fora, sob o poste: as etiquetas embaixo trocam o
 ## skatista em foco (a câmera desliza e ele manda uma manobra; bloqueados são silhuetas de
 ## xerox) e a ficha de zine à direita mostra estilo, PASSIVA, MOVIMENTO e PODER exclusivos,
@@ -74,7 +74,7 @@ func _montar() -> void:
 			var no := String(salva.get("no_do_mapa", MapaDaCorrida.no_da_fase(int(salva.get("indice_fase", 0)))))
 			_cenario.definir_rotulo("continuar", "CONTINUAR\n%s · CICLO %d" % [MapaDaCorrida.nome(no).to_upper(), int(salva.get("ciclo", 0)) + 1])
 
-	_principal.add_child(_faixa_de_instrucoes())
+	_principal.add_child(_guia_de_comandos())
 
 	_selecao = _criar_selecao()
 	_selecao.visible = false
@@ -82,40 +82,9 @@ func _montar() -> void:
 	_focar_ponto("jogar")
 
 
-## Fita preta colada embaixo da tela: [A] ← → [D] ESCOLHER · [ENTER] ENTRAR · [ESC] MENU.
-func _faixa_de_instrucoes() -> Control:
-	var faixa := PanelContainer.new()
-	# Fita de gaffer preta (as teclas claras aparecem bem em cima dela).
-	var estilo := TemaDaInterface.caixa_estilo(Color(0.07, 0.07, 0.08, 0.93), Color(0, 0, 0, 0), 0, 0, 10.0)
-	estilo.content_margin_left = 22
-	estilo.content_margin_right = 22
-	estilo.content_margin_top = 4
-	estilo.content_margin_bottom = 4
-	faixa.add_theme_stylebox_override("panel", estilo)
-	faixa.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	TemaDaInterface.posicionar_no_centro(faixa, Vector2(-410, -74), Vector2(820, 56))
-	faixa.pivot_offset = Vector2(410, 28)
-	faixa.rotation = deg_to_rad(-1.2)
-	faixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var linha := HBoxContainer.new()
-	linha.alignment = BoxContainer.ALIGNMENT_CENTER
-	linha.add_theme_constant_override("separation", 10)
-	faixa.add_child(linha)
-	var tinta := Constantes.COR_PAPEL
-	linha.add_child(TemaDaInterface.tecla("mover_esquerda", 44))
-	var setas := TemaDaInterface.icone("arrow_right", 30, tinta)
-	setas.flip_h = true
-	linha.add_child(setas)
-	linha.add_child(TemaDaInterface.icone("arrow_right", 30, tinta))
-	linha.add_child(TemaDaInterface.tecla("mover_direita", 44))
-	linha.add_child(TemaDaInterface.rotulo_marcador("ESCOLHER", 24, tinta, 0))
-	linha.add_child(TemaDaInterface.rotulo_marcador("  ·  ", 24, tinta, 0))
-	linha.add_child(TemaDaInterface.tecla("ui_accept", 44))
-	linha.add_child(TemaDaInterface.rotulo_marcador("ENTRAR", 24, tinta, 0))
-	linha.add_child(TemaDaInterface.rotulo_marcador("  ·  ", 24, tinta, 0))
-	linha.add_child(TemaDaInterface.tecla("pausar", 44))
-	linha.add_child(TemaDaInterface.rotulo_marcador("MENU", 24, tinta, 0))
-	return faixa
+## Tábua com as teclas pregadas: some depois do uso e volta se a pessoa ficar parada.
+func _guia_de_comandos() -> Control:
+	return GuiaDeComandos.criar([[["mover_esquerda", "mover_direita"], "ESCOLHER"], ["ui_accept", "ENTRAR"], ["pausar", "MENU"]])
 
 
 ## Esc na loja: página de zine com configurações, controles, cutscenes e sair do jogo.
@@ -252,7 +221,7 @@ func _criar_selecao() -> Control:
 	_botao_dropar = TemaDaInterface.botao_principal("DROPAR!", _iniciar_corrida, 34)
 	_botao_dropar.name = "Dropar"
 	acoes.add_child(_botao_dropar)
-	acoes.add_child(TemaDaInterface.botao("VOLTAR PRA LOJA", _fechar_selecao, 20, Constantes.COR_ROSA))
+	acoes.add_child(TemaDaInterface.botao("VOLTAR PRA LOJA", _fechar_selecao, 20))
 	return raiz
 
 

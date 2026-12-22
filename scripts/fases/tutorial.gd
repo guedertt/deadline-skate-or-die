@@ -18,7 +18,7 @@ const PASSOS := [
 		"texto": "J = SOCO. Um zumbi de treino apareceu: bata nele até derrubar!"},
 	{"id": "subir", "titulo": "DE VOLTA PRO SHAPE", "acoes": ["alternar_skate"],
 		"texto": "Q de novo para SUBIR no skate. No skate você é rápido; a pé, você é forte."},
-	{"id": "conquistas", "titulo": "LIBERA TUDO", "acoes": ["#keyboard_tab"],
+	{"id": "conquistas", "titulo": "LIBERA TUDO", "acoes": ["lista_de_golpes"],
 		"texto": "Abater zumbis, grindar e mandar manobras libera NOVAS MANOBRAS e GOLPES (veja CONQUISTAS no menu). TAB mostra seus golpes."},
 	{"id": "relogio", "titulo": "ATÉ O AMANHECER", "acoes": [],
 		"texto": "O TEMPO corre do fim de tarde à madrugada. De noite chega um MINICHEFE; de madrugada, o CHEFE. Derrubou o chefe? Aguenta o SUFOCO até o sol nascer. E não cruze a LINHA VERMELHA: a polícia vigia a avenida!"},

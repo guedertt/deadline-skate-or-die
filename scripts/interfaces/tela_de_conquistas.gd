@@ -34,7 +34,7 @@ func _ready() -> void:
 	var barra := BarraSpray.criar(Constantes.COR_VERDE_SPRAY, Vector2(320, 16), total, 8.0)
 	barra.definir(feitas, total)
 	resumo.add_child(barra)
-	var voltar := TemaDaInterface.botao("VOLTAR", queue_free, 22, Constantes.COR_ROSA)
+	var voltar := TemaDaInterface.botao("VOLTAR", queue_free, 22)
 	voltar.custom_minimum_size = Vector2(200, 52)
 	voltar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	topo.add_child(voltar)

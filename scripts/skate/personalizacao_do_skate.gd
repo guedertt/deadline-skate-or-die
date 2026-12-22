@@ -70,7 +70,7 @@ func _montar() -> void:
 	_estrelas = TemaDaInterface.selo("", Constantes.COR_AMARELO, 22)
 	_estrelas.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	topo.add_child(_estrelas)
-	var voltar := TemaDaInterface.botao("VOLTAR", _voltar, 20, Constantes.COR_ROSA)
+	var voltar := TemaDaInterface.botao("VOLTAR", _voltar, 20)
 	voltar.custom_minimum_size = Vector2(150, 46)
 	voltar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	topo.add_child(voltar)
@@ -188,10 +188,8 @@ func _selecionar_tipo(tipo: String) -> void:
 	for aba in _abas.get_children():
 		var botao := aba as Button
 		var ativa := botao.name == tipo
-		var cor: Color = CORES_DOS_TIPOS[botao.name] if ativa else Color(0.2, 0.2, 0.19)
-		botao.add_theme_stylebox_override("normal", TemaDaInterface.adesivo(cor))
-		botao.add_theme_color_override("font_color", Color.WHITE if ativa else Constantes.COR_TEXTO_SECUNDARIO)
-		botao.add_theme_color_override("icon_normal_color", Constantes.COR_TINTA if ativa else Constantes.COR_TEXTO_SECUNDARIO)
+		TemaDaInterface.vestir_botao(botao, TemaDaInterface.TipoDeBotao.PRINCIPAL if ativa else TemaDaInterface.TipoDeBotao.COMUM, Vector4(12, 5, 12, 8))
+		botao.add_theme_color_override("icon_normal_color", Constantes.COR_TINTA if ativa else Constantes.COR_PAPEL)
 	_selecionada = Salvamento.peca_equipada(tipo)
 	_aviso.text = ""
 	_preencher_lista()

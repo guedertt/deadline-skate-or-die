@@ -19,7 +19,7 @@ mostrados no HUD, no tutorial e na lista de golpes acompanham a redefinição.
 | Botão de Grind / SHAPE | **L** ou **F** | Grind perto de corrimão/borda; manual no chão | Golpe com o skate |
 | Direções de manobra e de golpe | **W A S D** ou **setas** | ↑ ↓ ← → nas sequências | idem |
 | Câmera | **Mouse** | Órbita livre; a câmera volta para trás do skate sozinha (opção) | idem |
-| Lista de golpes | **TAB** | Abre/fecha a lista de manobras e golpes (o que está liberado e como liberar o resto) | idem |
+| Lista de golpes | **TAB** (redefinível; **LB** no controle) | Abre/fecha a lista de manobras e golpes (o que está liberado e como liberar o resto) | idem |
 | Pausar | **ESC** | Menu de pausa (libera o mouse) | idem |
 | Escolher melhoria | **1 2 3 4** ou clique | Na tela de subida de nível | — |
 | Pular o tutorial | **Backspace** | Durante o tutorial | idem |

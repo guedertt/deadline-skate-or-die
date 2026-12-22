@@ -38,11 +38,11 @@ func _ready() -> void:
 	_opcoes.position = Vector2(52, 164)
 	_opcoes.add_theme_constant_override("separation", 2)
 	_folha.add_child(_opcoes)
-	_voltar = _opcao("VOLTAR PRA LOJA", fechar, Constantes.COR_VERDE_ACIDO, 30)
+	_voltar = _opcao("VOLTAR PRA LOJA", fechar, TemaDaInterface.TipoDeBotao.PRINCIPAL, 30)
 	_opcao("CONFIGURAÇÕES", _abrir_configuracoes)
 	_opcao("CONTROLES", _abrir_controles)
 	_opcao("CUTSCENES", _abrir_cutscenes)
-	_sair = _opcao("SAIR DO JOGO", _ao_sair, Constantes.COR_VERMELHO)
+	_sair = _opcao("SAIR DO JOGO", _ao_sair, TemaDaInterface.TipoDeBotao.PERIGO)
 	var dica := TemaDaInterface.rotulo_marcador("Esc volta pra loja", 13, Color(0, 0, 0, 0.6), 0)
 	dica.position = Vector2(56, TAMANHO_FOLHA.y - 60)
 	_folha.add_child(dica)
@@ -59,8 +59,8 @@ func _ready() -> void:
 	_focar.call_deferred(_voltar)
 
 
-func _opcao(texto: String, acao: Callable, cor := Constantes.COR_AMARELO, tamanho := 26) -> Button:
-	var b := FolhaDeZine.opcao(texto, acao, _opcoes.get_child_count(), cor, tamanho, 420.0)
+func _opcao(texto: String, acao: Callable, tipo := TemaDaInterface.TipoDeBotao.COMUM, tamanho := 26) -> Button:
+	var b := FolhaDeZine.opcao(texto, acao, _opcoes.get_child_count(), tipo, tamanho, 420.0)
 	_opcoes.add_child(b)
 	return b
 

@@ -67,6 +67,8 @@ signal sobrevivente_resolvido(salvo: bool)
 ## Jogador fora da área do bairro (avenida isolada): `restante` = segundos até a viatura vir.
 signal area_proibida(ativo: bool, restante: float)
 signal pausa_alterada(pausado: bool)
+## A pessoa trocou de teclado/mouse para controle ou o contrário (as teclas da tela trocam).
+signal dispositivo_alterado(controle: bool)
 
 # --- Luta a pé e conquistas ---
 signal golpe_executado(golpe: DadosDoGolpe, acertos: int, sequencia: int)

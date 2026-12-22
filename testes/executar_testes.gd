@@ -13,7 +13,7 @@ extends Node
 ## Sai com código 0 se tudo passou, 1 caso contrário. O salvamento real não é alterado.
 
 const PASTAS_DE_SUITES := ["res://testes/manobras", "res://testes/combate", "res://testes/progressao",
-	"res://testes/inimigos", "res://testes/fases"]
+	"res://testes/inimigos", "res://testes/fases", "res://testes/interface"]
 
 const CASOS := preload("res://testes/jogador/teste_integracao.gd")
 

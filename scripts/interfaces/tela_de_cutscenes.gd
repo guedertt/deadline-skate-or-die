@@ -29,7 +29,7 @@ func _ready() -> void:
 	for c: Dictionary in CatalogoDeCutscenes.LISTA:
 		var vista := Salvamento.cutscene_vista(c["id"])
 		var texto := "%d. %s" % [i + 1, c["titulo"]] if vista else "%d. ???" % (i + 1)
-		var b := FolhaDeZine.opcao(texto, _rever.bind(String(c["id"])), i, Constantes.COR_AMARELO, 24, 640.0)
+		var b := FolhaDeZine.opcao(texto, _rever.bind(String(c["id"])), i, TemaDaInterface.TipoDeBotao.COMUM, 22, 640.0)
 		b.disabled = not vista
 		if vista:
 			b.tooltip_text = String(c["resumo"])
@@ -37,7 +37,7 @@ func _ready() -> void:
 				_primeiro = b
 		lista.add_child(b)
 		i += 1
-	var voltar := FolhaDeZine.opcao("VOLTAR", queue_free, i, Constantes.COR_VERDE_ACIDO, 24, 640.0)
+	var voltar := FolhaDeZine.opcao("VOLTAR", queue_free, i, TemaDaInterface.TipoDeBotao.PRINCIPAL, 22, 640.0)
 	lista.add_child(voltar)
 	if _primeiro == null:
 		_primeiro = voltar

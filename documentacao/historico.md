@@ -1,5 +1,17 @@
 # Histórico de desenvolvimento
 
+## Versão 6.0.0 — em desenvolvimento (ramo `v6`)
+
+### Pendências e ícone (etapa 01)
+- Ícone novo: a cabeça do bode em pixel art, na janela e no `.exe` (`ferramentas/gerar_icone_do_jogo.py`).
+- Testes de integração divididos em cenários que rodam em processos simultâneos (`ferramentas/qa/testes.sh`).
+
+### Interface de sucata (etapa 02)
+- Todos os botões viraram peças 3D de sucata (`Sucata3D`): tábua crua, tábua pintada de verde (ação principal) e placa de
+  rua enferrujada (ação perigosa), com balanço no prego, som de madeira e o mesmo material em todos os estados.
+- Teclas 3D de teclado velho em toda a interface; viram botões do controle assim que ele é usado e afundam quando apertadas.
+- Guia de comandos da loja numa tábua que some depois do uso; opções **Reduzir efeitos** e **Avisos na tela**.
+
 ## Versão 5.0.0 — O caminho da latinha (dezembro de 2026)
 
 ### História e cutscenes

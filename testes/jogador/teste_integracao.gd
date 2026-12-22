@@ -14,7 +14,7 @@ var tempos_medidos: Dictionary = {}
 const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pontos_do_mundo", "_poderes_em_acao",
 	"_grind_e_queda", "_distribuicao_de_zumbis", "_visual_das_melhorias", "_queda_no_sufoco", "_morte_e_fim_de_jogo",
 	"_rolamento_e_interacao", "_todas_as_fases_carregam", "_mapa_da_corrida", "_bonus_grind", "_bonus_manobras", "_bonus_revanche", "_menus_da_partida",
-	"_menus_fora_da_partida", "_cutscenes_e_primeira_vez"]
+	"_menus_fora_da_partida", "_guia_de_comandos", "_cutscenes_e_primeira_vez"]
 
 
 func executar(no_executor: Node, cenarios: Array = CENARIOS + ["_desempenho_com_horda"]) -> void:
@@ -770,6 +770,22 @@ func _todas_as_fases_carregam() -> void:
 
 
 ## Aciona os botões do menu de pausa, das configurações e o guia de manobras (TAB) numa partida real.
+func _guia_de_comandos() -> void:
+	var guia := GuiaDeComandos.criar([["ui_accept", "ENTRAR"]])
+	raiz.add_child(guia)
+	await _esperar(0.4)
+	verificar(not guia.escondida(), "O guia aparece antes do uso")
+	var tecla := InputEventKey.new()
+	tecla.physical_keycode = KEY_D
+	tecla.pressed = true
+	Input.parse_input_event(tecla)
+	await _esperar(0.8)
+	verificar(guia.escondida(), "O guia some depois que a pessoa usa os comandos")
+	await _esperar(GuiaDeComandos.ESPERA_PARA_VOLTAR + 0.3)
+	verificar(not guia.escondida(), "O guia volta depois de 5 s sem entrada")
+	guia.queue_free()
+
+
 func _menus_da_partida() -> void:
 	_teste_atual = "integracao_menus_da_partida"
 	var jogo := _novo_jogo(0)
@@ -831,7 +847,7 @@ func _menus_da_partida() -> void:
 	verificar(not arvore.paused and not pausa.visible, "CONTINUAR deve despausar")
 	var hud := jogo.get_node("Interface/HUD") as HUD
 	var tab := InputEventKey.new()
-	tab.keycode = KEY_TAB
+	tab.physical_keycode = KEY_TAB
 	tab.pressed = true
 	hud._unhandled_input(tab)
 	verificar(hud._guia.visible and arvore.paused and hud._lista != null, "TAB deve abrir a lista de golpes e pausar")

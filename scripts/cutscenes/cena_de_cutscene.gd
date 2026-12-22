@@ -857,8 +857,8 @@ func _perguntar_tutorial() -> void:
 	opcoes.alignment = BoxContainer.ALIGNMENT_CENTER
 	opcoes.add_theme_constant_override("separation", 6)
 	coluna.add_child(opcoes)
-	var sim := FolhaDeZine.opcao("SIM, ME ENSINA O BÁSICO", escolher_tutorial.bind(true), 0, Constantes.COR_VERDE_ACIDO, 28, 520.0)
-	var nao := FolhaDeZine.opcao("NÃO, JÁ SEI ANDAR", escolher_tutorial.bind(false), 1, Constantes.COR_AMARELO, 28, 520.0)
+	var sim := FolhaDeZine.opcao("SIM, ME ENSINA O BÁSICO", escolher_tutorial.bind(true), 0, TemaDaInterface.TipoDeBotao.PRINCIPAL, 28, 520.0)
+	var nao := FolhaDeZine.opcao("NÃO, JÁ SEI ANDAR", escolher_tutorial.bind(false), 1, TemaDaInterface.TipoDeBotao.COMUM, 28, 520.0)
 	opcoes.add_child(sim)
 	opcoes.add_child(nao)
 	sim.grab_focus.call_deferred()
@@ -939,7 +939,8 @@ func _montar_interface() -> void:
 	_narracao_texto.custom_minimum_size = Vector2(560, 0)
 	_narracao.add_child(_narracao_texto)
 	# Dica nos cantos da faixa de baixo.
-	var dica := TemaDaInterface.rotulo_marcador("ENTER avança · ESC pula", 16, Color(1, 1, 1, 0.55), 0)
+	var dica := TemaDaInterface.linha_de_comandos([["ui_accept", "AVANÇAR"], ["pausar", "PULAR"]], 24.0, 15)
+	dica.modulate.a = 0.75
 	dica.anchor_left = 1.0
 	dica.anchor_right = 1.0
 	dica.anchor_top = 1.0
@@ -948,7 +949,7 @@ func _montar_interface() -> void:
 	dica.offset_right = -30
 	dica.offset_top = -FAIXA * 0.5 - 12
 	dica.offset_bottom = -FAIXA * 0.5 + 12
-	dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	dica.alignment = BoxContainer.ALIGNMENT_END
 	_interface.add_child(dica)
 	var titulo := CatalogoDeCutscenes.dados(id)
 	var selo := TemaDaInterface.fita_dymo(String(titulo.get("titulo", "")), Constantes.COR_VERMELHO, 18, -2.0)

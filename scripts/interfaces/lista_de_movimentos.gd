@@ -69,7 +69,7 @@ func _montar() -> void:
 	esquerda.add_child(vao)
 	esquerda.add_child(_resumo_de_liberados())
 	if com_botao_voltar:
-		esquerda.add_child(TemaDaInterface.botao("VOLTAR", func(): voltar_pedido.emit(), 20, Constantes.COR_ROSA))
+		esquerda.add_child(TemaDaInterface.botao("VOLTAR", func(): voltar_pedido.emit(), 20))
 
 	# Lista.
 	var meio := VBoxContainer.new()

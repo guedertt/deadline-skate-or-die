@@ -338,14 +338,16 @@ func _fechar_lista() -> void:
 func _input(evento: InputEvent) -> void:
 	if not _guia.visible:
 		return
-	var tab: bool = evento is InputEventKey and evento.pressed and not evento.echo and evento.keycode == KEY_TAB
-	if tab or evento.is_action_pressed("pausar") or evento.is_action_pressed("ui_cancel"):
+	if evento.is_action_pressed("lista_de_golpes") or evento.is_action_pressed("pausar") or evento.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_fechar_lista()
 
 
 func _unhandled_input(evento: InputEvent) -> void:
-	if evento is InputEventKey and evento.pressed and not evento.echo and evento.keycode == KEY_TAB:
+	if evento.is_action_pressed("lista_de_golpes"):
+		# No controle, o mesmo botão pula o tutorial: enquanto ele está na tela, vale para ele.
+		if evento is InputEventJoypadButton and _gerenciador_fase and _gerenciador_fase.tutorial and _gerenciador_fase.tutorial.ativo:
+			return
 		alternar_lista()
 
 
@@ -534,7 +536,7 @@ func _ao_alterar_equilibrio(valor: float, ativo: bool, tipo: String) -> void:
 	if tipo == "grind" and _medidor_grind.size() == 5:
 		match int(_medidor_grind[4]):
 			Trilho.TipoDeTrilho.ENFERRUJADO:
-				titulo = "ENFERRUJADO · MARTELE %s" % RodapeDeAcoes.nome_da_tecla("manobra_grind")
+				titulo = "ENFERRUJADO · MARTELE %s" % TeclaDeSucata.nome_da_tecla("manobra_grind")
 			Trilho.TipoDeTrilho.TORTO:
 				titulo = "TORTO · SIGA O VERDE  ← →"
 	_equilibrio_titulo.text = titulo

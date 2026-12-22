@@ -39,7 +39,7 @@ func _ready() -> void:
 	_cartas.add_theme_constant_override("separation", 22)
 	coluna.add_child(_cartas)
 	coluna.add_child(TemaDaInterface.espacador(8))
-	var sair := TemaDaInterface.botao("SAIR  [ESC]", fechar, 24)
+	var sair := TemaDaInterface.botao("SAIR", fechar, 24)
 	sair.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	sair.custom_minimum_size = Vector2(240, 48)
 	coluna.add_child(sair)
@@ -72,9 +72,10 @@ func _carta(id: String, numero: int) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(260, 300)
 	b.focus_mode = Control.FOCUS_ALL
-	var estilo := TemaDaInterface.adesivo(Constantes.COR_PAPEL if da_pra else Constantes.COR_CONCRETO_CLARO)
-	for chave in ["normal", "hover", "pressed", "focus"]:
-		b.add_theme_stylebox_override(chave, estilo)
+	for estado: String in TemaDaInterface.ESTADOS_DO_BOTAO:
+		var nome_do_estado: String = TemaDaInterface.ESTADOS_DO_BOTAO[estado]
+		b.add_theme_stylebox_override(estado, Sucata3D.estilo(Sucata3D.Peca.PAPELAO, nome_do_estado if da_pra or nome_do_estado != "normal" else "desligado", numero))
+	TemaDaInterface.dar_vida(b)
 	b.rotation = deg_to_rad([-2.0, 1.5, -1.0][(numero - 1) % 3])
 	b.pressed.connect(_comprar.bind(id, b))
 	var coluna := VBoxContainer.new()

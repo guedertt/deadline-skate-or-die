@@ -840,8 +840,33 @@ def efeitos_v5():
     salvar("ambiente", "ambiente_destrocos", loop_suave(somar(fogo, vento), 1.0), 0.55)
 
 
+def efeitos_v6():
+    """Interface de sucata: madeira, placa de rua e teclado velho (curtos e secos)."""
+    rng = random.Random(606)
+    # Tábua que se mexe no prego: toque oco curto.
+    toque = aplicar(somar(escalar(seno(310.0, 0.07, 240.0), 0.8), escalar(passa_faixa(ruido(0.07, rng), 900.0, 0.5), 0.9)),
+                    envelope_exp(int(0.07 * TAXA), 0.012))
+    salvar("interface", "madeira_foco", toque, 0.5)
+    # Tábua apertada: batida mais grave e um rangido mínimo.
+    batida = aplicar(somar(escalar(seno(190.0, 0.13, 120.0), 1.2), escalar(passa_faixa(ruido(0.13, rng), 600.0, 0.5), 0.8)),
+                     envelope_exp(int(0.13 * TAXA), 0.022))
+    salvar("interface", "madeira_aperta", distorcer(batida, 1.4), 0.65)
+    # Placa de lata balançando: parciais metálicos desafinados que somem depressa.
+    placa = somar(*[aplicar(seno(f, 0.28), envelope_exp(int(0.28 * TAXA), d)) for f, d in ((523.0, 0.05), (811.0, 0.04), (1340.0, 0.03), (2210.0, 0.018))],
+                  aplicar(passa_alta(ruido(0.28, rng), 2500.0), envelope_exp(int(0.28 * TAXA), 0.008)))
+    salvar("interface", "placa_balanca", passa_baixa(placa, 4200.0), 0.5)
+    # Tecla de teclado velho: clique da mola e batida do fundo.
+    tecla = array("f", bytes(4 * int(0.09 * TAXA)))
+    misturar(tecla, aplicar(passa_faixa(ruido(0.02, rng), 3200.0, 0.5), envelope_exp(int(0.02 * TAXA), 0.003)), 0.0, 0.7)
+    misturar(tecla, aplicar(somar(escalar(seno(420.0, 0.05, 260.0), 0.6), passa_faixa(ruido(0.05, rng), 1500.0, 0.4)), envelope_exp(int(0.05 * TAXA), 0.007)), 0.018, 1.0)
+    salvar("interface", "tecla_velha", tecla, 0.5)
+
+
 def main():
     alvo = sys.argv[1] if len(sys.argv) > 1 else "tudo"
+    if alvo in ("tudo", "efeitos", "v6"):
+        print("Sons da v6:")
+        efeitos_v6()
     if alvo in ("tudo", "efeitos", "v5"):
         print("Sons da v5:")
         efeitos_v5()

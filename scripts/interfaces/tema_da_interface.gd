@@ -1,16 +1,26 @@
 class_name TemaDaInterface
 ## Identidade visual da interface (v3): fanzine punk de xerox — preto, concreto, verde ácido,
-## vermelho e papel envelhecido. Fontes livres (OFL/Apache) e as originais "Rua Bode" (letreiro
-## de pincel) e "Pixo Bode" em recursos/fontes/; botões como adesivos inclinados com contorno
-## grosso e sombra dura, painéis como recortes colados, títulos com sombra de xerox.
+## vermelho e papel envelhecido. Botões e teclas são peças 3D de sucata (Sucata3D). Fontes livres (OFL/Apache) e as originais "Rua Bode" (letreiro
+## de pincel) e "Pixo Bode" em recursos/fontes/; painéis como recortes colados, títulos com sombra de xerox.
 ## Fábricas de componentes reaproveitadas por todas as telas.
 
 const PASTA_FONTES := "res://recursos/fontes/"
 const PASTA_ICONES := "res://recursos/interface/icones/"
-const PASTA_TECLAS := "res://recursos/interface/teclas/"
 ## Ícones em pixel art (ferramentas/gerar_icones_pixel.py): melhorias, oficina e conquistas.
 const PASTA_ICONES_PIXEL := "res://recursos/interface/icones_pixel/"
-## Inclinação dos adesivos (botões e painéis).
+## Papel do botão: muda a peça de sucata de que ele é feito.
+## COMUM = tábua crua (voltar, opções); PRINCIPAL = tábua com demão de tinta verde (jogar, entrar,
+## continuar); PERIGO = placa de rua enferrujada (sair, abandonar, reiniciar, SIM da confirmação).
+enum TipoDeBotao { COMUM, PRINCIPAL, PERIGO }
+const PECA_DO_TIPO := {
+	TipoDeBotao.COMUM: Sucata3D.Peca.TABUA,
+	TipoDeBotao.PRINCIPAL: Sucata3D.Peca.TABUA_PINTADA,
+	TipoDeBotao.PERIGO: Sucata3D.Peca.PLACA,
+}
+const ESTADOS_DO_BOTAO := {"normal": "normal", "hover": "foco", "focus": "foco", "pressed": "apertado",
+	"hover_pressed": "apertado", "disabled": "desligado"}
+const CORES_DA_LETRA := ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]
+## Inclinação dos adesivos (etiquetas e painéis).
 const INCLINACAO := 0.14
 
 static var _fontes: Dictionary = {}
@@ -111,24 +121,19 @@ static func tema() -> Theme:
 	_tema = Theme.new()
 	_tema.default_font = fonte_texto()
 	_tema.default_font_size = 20
-	# Botões comuns: placa de lixa (grip) preta com quatro parafusos; no foco a borda acende rosa.
-	var normal := placa_de_grip("normal")
-	var foco := placa_de_grip("foco")
-	var pressionado := placa_de_grip("apertado")
-	var desabilitado := placa_de_grip("desligado")
-	for estado in [["normal", normal], ["hover", foco], ["focus", foco], ["pressed", pressionado], ["disabled", desabilitado],
-			["hover_pressed", pressionado]]:
-		_tema.set_stylebox(estado[0], "Button", estado[1])
+	# Todo botão é uma tábua (quem não pediu tipo nem semente ganha a do seu tamanho).
+	for estado: String in ESTADOS_DO_BOTAO:
+		var peca := Sucata3D.estilo(Sucata3D.Peca.TABUA, ESTADOS_DO_BOTAO[estado])
+		_tema.set_stylebox(estado, "Button", peca)
+		_tema.set_stylebox(estado, "OptionButton", Sucata3D.estilo(Sucata3D.Peca.TABUA, ESTADOS_DO_BOTAO[estado], 0, Vector4(20, 4, 20, 7)))
 	_tema.set_font("font", "Button", fonte_titulo())
 	_tema.set_font_size("font_size", "Button", 26)
 	_tema.set_color("font_color", "Button", Constantes.COR_PAPEL)
 	_tema.set_color("font_hover_color", "Button", Constantes.COR_PAPEL)
 	_tema.set_color("font_focus_color", "Button", Constantes.COR_PAPEL)
-	# Pressionado: fundo verde ácido com letra de papel e o mesmo contorno preto (letra preta com
-	# contorno preto virava um borrão ilegível).
 	_tema.set_color("font_pressed_color", "Button", Constantes.COR_PAPEL)
 	_tema.set_color("font_hover_pressed_color", "Button", Constantes.COR_PAPEL)
-	_tema.set_color("font_disabled_color", "Button", Color(0.5, 0.48, 0.52))
+	_tema.set_color("font_disabled_color", "Button", Color(0.68, 0.66, 0.62))
 	_tema.set_color("font_outline_color", "Button", Constantes.COR_TINTA)
 	_tema.set_constant("outline_size", "Button", 7)
 	var cartaz := adesivo(Color(0.09, 0.09, 0.09, 0.96), Constantes.COR_TINTA, 4, 7, 0.03, 18)
@@ -155,10 +160,6 @@ static func tema() -> Theme:
 	# Sem contorno: a aba escolhida tem letra preta no papel (contorno preto a deixaria ilegível).
 	_tema.set_constant("outline_size", "TabContainer", 0)
 	_tema.set_constant("tab_separation", "TabContainer", 10)
-	_tema.set_stylebox("normal", "OptionButton", normal)
-	_tema.set_stylebox("hover", "OptionButton", foco)
-	_tema.set_stylebox("focus", "OptionButton", foco)
-	_tema.set_stylebox("pressed", "OptionButton", pressionado)
 	_tema.set_font("font", "OptionButton", fonte_texto())
 	_tema.set_font_size("font_size", "OptionButton", 18)
 	_tema.set_color("font_color", "OptionButton", Color.WHITE)
@@ -167,7 +168,7 @@ static func tema() -> Theme:
 	_tema.set_stylebox("focus", "CheckButton", caixa_estilo(Color(1, 1, 1, 0.06), Constantes.COR_ROSA, 2, 6))
 	_tema.set_font("font", "CheckButton", fonte_texto())
 	_tema.set_font_size("font_size", "CheckButton", 18)
-	_tema.set_stylebox("panel", "PopupMenu", caixa_estilo(Color(0.09, 0.09, 0.09), Constantes.COR_ROSA, 3, 6))
+	_tema.set_stylebox("panel", "PopupMenu", caixa_estilo(Color(0.09, 0.09, 0.09), Constantes.COR_VERDE_ACIDO, 3, 6))
 	_tema.set_font("font", "PopupMenu", fonte_texto())
 	_tema.set_stylebox("normal", "RichTextLabel", caixa_estilo(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, 0, 0))
 	_tema.set_color("default_color", "RichTextLabel", Constantes.COR_TEXTO)
@@ -216,235 +217,96 @@ static func titulo_pixo(texto: String, tamanho: int = 72, cor: Color = Constante
 	return TituloPixo.criar(texto, tamanho, cor)
 
 
-## Botão adesivo. `cor` opcional pinta o adesivo (ex.: verde para "confirmar", vermelho para "sair").
-static func botao(texto: String, acao: Callable, tamanho: int = 26, cor: Color = Color(0, 0, 0, 0)) -> Button:
+## Botão de sucata. `tipo` escolhe a peça (ver TipoDeBotao); a semente sai do texto.
+static func botao(texto: String, acao: Callable, tamanho: int = 26, tipo := TipoDeBotao.COMUM) -> Button:
 	var b := Button.new()
 	b.text = texto
 	b.focus_mode = Control.FOCUS_ALL
 	b.add_theme_font_size_override("font_size", tamanho)
 	b.custom_minimum_size = Vector2(0, tamanho * 2.0)
-	if cor.a > 0.0:
-		b.add_theme_stylebox_override("normal", adesivo(cor))
+	vestir_botao(b, tipo)
 	b.pressed.connect(func():
-		Audio.tocar("clique", -4.0)
+		Audio.tocar("madeira_aperta" if tipo != TipoDeBotao.PERIGO else "placa_balanca", -4.0, 0.05)
 		acao.call()
 	)
-	b.mouse_entered.connect(func(): Audio.tocar("selecionar", -14.0, 0.05))
-	# Pulinho de adesivo ao ganhar foco.
-	b.focus_entered.connect(func(): _pulinho(b))
-	b.mouse_entered.connect(func(): _pulinho(b))
+	dar_vida(b)
 	return b
 
 
-## Botão de ação principal (zine): adesivo verde ácido com letra preta — JOGAR, DROPAR!, CONTINUAR...
+## Botão de ação principal: tábua pintada de verde ácido com letra preta — JOGAR, DROPAR!, CONTINUAR...
 static func botao_principal(texto: String, acao: Callable, tamanho: int = 30) -> Button:
-	var b := botao(texto, acao, tamanho)
-	pintar_principal(b)
-	return b
+	return botao(texto, acao, tamanho, TipoDeBotao.PRINCIPAL)
 
 
-## Pinta um botão como ação principal (verde ácido) ou, com `ativo` false, como ação indisponível
-## (concreto apagado). Usado também por botões que mudam de estado (COMPRAR com ou sem latinhas).
+## Veste todos os estados do botão com a mesma peça (foco, apertado e desligado não mudam de material).
+static func vestir_botao(b: Button, tipo := TipoDeBotao.COMUM, margem := Vector4(30, 9, 30, 13)) -> void:
+	var peca: Sucata3D.Peca = PECA_DO_TIPO[tipo]
+	var semente := Sucata3D.semente_do_texto(b.text) + 1
+	for estado: String in ESTADOS_DO_BOTAO:
+		b.add_theme_stylebox_override(estado, Sucata3D.estilo(peca, ESTADOS_DO_BOTAO[estado], semente, margem))
+	b.set_meta("tipo_de_botao", tipo)
+	for cor: String in CORES_DA_LETRA:
+		b.add_theme_color_override(cor, Constantes.COR_PRETO if tipo == TipoDeBotao.PRINCIPAL else Constantes.COR_PAPEL)
+	b.add_theme_constant_override("outline_size", 0 if tipo == TipoDeBotao.PRINCIPAL else 7)
+	b.add_theme_color_override("font_disabled_color", Color(0.12, 0.12, 0.11) if tipo == TipoDeBotao.PRINCIPAL else Color(0.68, 0.66, 0.62))
+
+
+## Pinta um botão como ação principal ou, com `ativo` false, como ação indisponível (madeira
+## cinza e apagada). Usado por botões que mudam de estado (COMPRAR com ou sem latinhas).
 static func pintar_principal(b: Button, ativo := true) -> void:
-	var cores := ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]
-	if not ativo:
-		for estado in ["hover", "focus", "pressed", "hover_pressed"]:
-			b.remove_theme_stylebox_override(estado)
-		for cor in cores:
-			b.remove_theme_color_override(cor)
-		b.remove_theme_constant_override("outline_size")
-		b.add_theme_stylebox_override("normal", adesivo_com_fita(Color(0.34, 0.34, 0.33)))
+	vestir_botao(b, TipoDeBotao.PRINCIPAL if ativo else TipoDeBotao.COMUM)
+	if ativo:
 		return
-	var verde := adesivo_com_fita(Constantes.COR_VERDE_ACIDO)
-	var claro := adesivo_com_fita(Constantes.COR_VERDE_ACIDO.lightened(0.35), true)
-	var apertado := adesivo_com_fita(Constantes.COR_PAPEL, false, true)
-	b.add_theme_stylebox_override("normal", verde)
-	b.add_theme_stylebox_override("hover", claro)
-	b.add_theme_stylebox_override("focus", claro)
-	b.add_theme_stylebox_override("pressed", apertado)
-	b.add_theme_stylebox_override("hover_pressed", apertado)
-	for cor in cores:
-		b.add_theme_color_override(cor, Constantes.COR_PRETO)
-	b.add_theme_constant_override("outline_size", 0)
+	var semente := Sucata3D.semente_do_texto(b.text) + 1
+	b.add_theme_stylebox_override("normal", Sucata3D.estilo(Sucata3D.Peca.TABUA, "desligado", semente))
+	b.add_theme_color_override("font_color", Color(0.68, 0.66, 0.62))
 
 
-# --- Botões com personalidade -------------------------------------------------------------------
-## Placa de lixa de skate (grip) com contorno grosso e quatro parafusos nos cantos. Os cantos não
-## esticam (9 fatias) e a lixa do meio se repete, então serve para qualquer largura de botão.
-## Estados: "normal", "foco" (borda rosa e lixa um pouco mais clara), "apertado" (borda verde ácido)
-## e "desligado" (lixa gasta, parafusos apagados).
-static func placa_de_grip(estado := "normal") -> StyleBoxTexture:
-	var chave := "grip_" + estado
-	if not _texturas.has(chave):
-		_texturas[chave] = _desenhar_grip(estado)
-	var estilo := StyleBoxTexture.new()
-	estilo.texture = _texturas[chave]
-	estilo.texture_margin_left = 22
-	estilo.texture_margin_right = 22
-	estilo.texture_margin_top = 20
-	estilo.texture_margin_bottom = 22
-	estilo.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
-	estilo.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
-	estilo.content_margin_left = 30
-	estilo.content_margin_right = 30
-	estilo.content_margin_top = 10
-	estilo.content_margin_bottom = 14
-	return estilo
+## Movimento e som do botão: em foco ele vem para a frente e balança no prego de cima.
+static func dar_vida(b: Button) -> void:
+	b.focus_entered.connect(_acordar_botao.bind(b))
+	b.mouse_entered.connect(_acordar_botao.bind(b))
+	b.focus_exited.connect(_sossegar_botao.bind(b))
+	b.mouse_exited.connect(_sossegar_botao.bind(b))
+	# O estilo de foco é desenhado por cima do apertado: enquanto aperta, os dois são o mesmo.
+	b.button_down.connect(func(): b.add_theme_stylebox_override("focus", b.get_theme_stylebox("pressed")))
+	b.button_up.connect(func(): b.add_theme_stylebox_override("focus", b.get_theme_stylebox("hover")))
 
 
-static func _desenhar_grip(estado: String) -> ImageTexture:
-	var w := 120
-	var h := 60
-	var sombra := 5
-	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 4711
-	var lixa := Color(0.1, 0.1, 0.11)
-	var borda := Constantes.COR_TINTA
-	var parafuso := Color(0.78, 0.8, 0.84)
-	match estado:
-		"foco":
-			lixa = Color(0.16, 0.13, 0.17)
-			borda = Constantes.COR_ROSA
-		"apertado":
-			lixa = Color(0.12, 0.15, 0.1)
-			borda = Constantes.COR_VERDE_ACIDO
-		"desligado":
-			lixa = Color(0.22, 0.22, 0.22, 0.92)
-			borda = Color(0.12, 0.12, 0.13)
-			parafuso = Color(0.42, 0.42, 0.44)
-	var pw := w - sombra
-	var ph := h - sombra
-	# Sombra dura (deslocada para baixo e para a direita).
-	for y in range(sombra, h):
-		for x in range(sombra, w):
-			if _dentro_arredondado(x - sombra, y - sombra, pw, ph, 7):
-				img.set_pixel(x, y, Color(0, 0, 0, 0.55))
-	for y in ph:
-		for x in pw:
-			if not _dentro_arredondado(x, y, pw, ph, 7):
-				continue
-			var na_borda := not _dentro_arredondado(x, y, pw, ph, 7, 3)
-			var cor := borda
-			if not na_borda:
-				var grao := rng.randf()
-				cor = lixa.lightened(0.12) if grao < 0.12 else (lixa.darkened(0.3) if grao > 0.86 else lixa)
-				if y == 3 or y == 4:
-					cor = cor.lightened(0.1)  # quina de cima pegando luz
-				elif y == ph - 5:
-					cor = cor.darkened(0.25)
-			img.set_pixel(x, y, cor)
-	for c: Vector2i in [Vector2i(11, 11), Vector2i(pw - 12, 11), Vector2i(11, ph - 12), Vector2i(pw - 12, ph - 12)]:
-		_parafuso(img, c, parafuso)
-	return ImageTexture.create_from_image(img)
-
-
-static func _dentro_arredondado(x: int, y: int, w: int, h: int, raio: int, recuo := 0) -> bool:
-	var x0 := recuo
-	var y0 := recuo
-	var x1 := w - 1 - recuo
-	var y1 := h - 1 - recuo
-	if x < x0 or y < y0 or x > x1 or y > y1:
-		return false
-	var r := maxi(raio - recuo, 1)
-	var cx := clampi(x, x0 + r, x1 - r)
-	var cy := clampi(y, y0 + r, y1 - r)
-	return Vector2(x - cx, y - cy).length() <= r + 0.3
-
-
-## Parafuso de base de truck: cabeça prateada com contorno e fenda em cruz.
-static func _parafuso(img: Image, c: Vector2i, cor: Color) -> void:
-	for dy in range(-4, 5):
-		for dx in range(-4, 5):
-			var d := Vector2(dx, dy).length()
-			if d <= 4.3:
-				var tom := cor.lightened(0.25) if dx + dy < -2 else (cor.darkened(0.3) if dx + dy > 2 else cor)
-				img.set_pixel(c.x + dx, c.y + dy, Constantes.COR_TINTA if d > 3.3 else tom)
-	for k in range(-2, 3):
-		img.set_pixel(c.x + k, c.y, Color(0.15, 0.15, 0.17))
-		img.set_pixel(c.x, c.y + k, Color(0.15, 0.15, 0.17))
-
-
-## Adesivo de ação principal: recorte com borda branca de vinil, contorno preto, sombra dura e
-## dois pedaços de fita crepe segurando nos cantos. `realce` engrossa a sombra (foco) e
-## `apertado` tira a sombra (o adesivo "afunda").
-static func adesivo_com_fita(cor: Color, realce := false, apertado := false) -> StyleBoxTexture:
-	var chave := "fita_%s_%s_%s" % [cor.to_html(), realce, apertado]
-	if not _texturas.has(chave):
-		_texturas[chave] = _desenhar_adesivo(cor, realce, apertado)
-	var estilo := StyleBoxTexture.new()
-	estilo.texture = _texturas[chave]
-	estilo.texture_margin_left = 30
-	estilo.texture_margin_right = 30
-	estilo.texture_margin_top = 22
-	estilo.texture_margin_bottom = 24
-	estilo.content_margin_left = 30
-	estilo.content_margin_right = 30
-	estilo.content_margin_top = 10
-	estilo.content_margin_bottom = 14
-	return estilo
-
-
-static func _desenhar_adesivo(cor: Color, realce: bool, apertado: bool) -> ImageTexture:
-	var w := 140
-	var h := 64
-	var sombra := 0 if apertado else (8 if realce else 6)
-	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	var pw := w - 8
-	var ph := h - 8
-	var ox := 0 if not apertado else 3
-	var oy := 0 if not apertado else 3
-	if sombra > 0:
-		for y in ph:
-			for x in pw:
-				if _dentro_arredondado(x, y, pw, ph, 10):
-					img.set_pixel(x + sombra, y + sombra, Color(0, 0, 0, 0.6))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 99
-	for y in ph:
-		for x in pw:
-			if not _dentro_arredondado(x, y, pw, ph, 10):
-				continue
-			var pixel := Constantes.COR_TINTA
-			if _dentro_arredondado(x, y, pw, ph, 10, 6):
-				# Miolo do adesivo com um pouco de grão de impressão.
-				pixel = cor.darkened(0.06) if rng.randf() < 0.08 else cor
-				if y < 10:
-					pixel = pixel.lightened(0.08)
-			elif _dentro_arredondado(x, y, pw, ph, 10, 2):
-				pixel = Color(0.97, 0.96, 0.92)  # borda branca do recorte
-			img.set_pixel(x + ox, y + oy, pixel)
-	# Fita crepe nos cantos (de cima à esquerda e de baixo à direita), meio transparente.
-	_fita_crepe(img, Vector2(14 + ox, 8 + oy), -0.6)
-	_fita_crepe(img, Vector2(pw - 14 + ox, ph - 9 + oy), -0.6)
-	return ImageTexture.create_from_image(img)
-
-
-static func _fita_crepe(img: Image, centro: Vector2, angulo: float) -> void:
-	var eixo := Vector2(cos(angulo), sin(angulo))
-	var normal := Vector2(-eixo.y, eixo.x)
-	var tom := Color(0.93, 0.88, 0.68, 0.8)
-	for y in img.get_height():
-		for x in img.get_width():
-			var d := Vector2(x, y) - centro
-			var ao_longo := d.dot(eixo)
-			var de_lado := d.dot(normal)
-			if absf(ao_longo) <= 13.0 and absf(de_lado) <= 5.0:
-				# Pontas serrilhadas (fita rasgada com a mão).
-				if absf(ao_longo) > 11.0 and (int(de_lado) % 2 == 0):
-					continue
-				var base := img.get_pixel(x, y)
-				var mistura := tom if base.a < 0.05 else base.lerp(Color(tom, 1.0), tom.a)
-				img.set_pixel(x, y, Color(mistura, maxf(base.a, tom.a)))
-
-
-static func _pulinho(controle: Control) -> void:
-	if not controle.is_inside_tree():
+static func _acordar_botao(b: Button) -> void:
+	if not b.is_inside_tree() or b.disabled or b.get_meta("acordado", false):
 		return
-	controle.pivot_offset = controle.size * 0.5
-	var t := controle.create_tween()
-	t.tween_property(controle, "scale", Vector2(1.06, 1.06), 0.06)
-	t.tween_property(controle, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK)
+	b.set_meta("acordado", true)
+	if not b.has_meta("giro"):
+		b.set_meta("giro", b.rotation)
+	Audio.tocar("madeira_foco" if b.get_meta("tipo_de_botao", 0) != TipoDeBotao.PERIGO else "placa_balanca", -13.0, 0.07)
+	b.pivot_offset = Vector2(b.size.x * 0.5, 6.0)
+	var t := _movimento_do_botao(b)
+	t.tween_property(b, "scale", Vector2.ONE * 1.06, 0.07)
+	if Configuracoes.reduzir_efeitos:
+		return
+	var giro: float = b.get_meta("giro")
+	# Placa larga balança menos: o que conta é quanto a ponta anda na tela.
+	var amplitude := clampf(6.0 / maxf(b.size.x * 0.5, 40.0), 0.012, 0.05)
+	for passo: Array in [[1.0, 0.07], [-0.65, 0.1], [0.35, 0.09], [0.0, 0.09]]:
+		t.tween_property(b, "rotation", giro + amplitude * float(passo[0]), passo[1]).set_trans(Tween.TRANS_SINE)
+
+
+static func _sossegar_botao(b: Button) -> void:
+	if not b.is_inside_tree() or b.has_focus() or b.is_hovered() or not b.get_meta("acordado", false):
+		return
+	b.set_meta("acordado", false)
+	var t := _movimento_do_botao(b).set_parallel()
+	t.tween_property(b, "scale", Vector2.ONE, 0.1)
+	t.tween_property(b, "rotation", float(b.get_meta("giro", 0.0)), 0.1)
+
+
+static func _movimento_do_botao(b: Button) -> Tween:
+	if b.has_meta("movimento"):
+		(b.get_meta("movimento") as Tween).kill()
+	var t := b.create_tween()
+	b.set_meta("movimento", t)
+	return t
 
 
 static func barra(cor: Color, altura: float = 18.0) -> ProgressBar:
@@ -573,88 +435,9 @@ static func icone_de_conquista(conquista: DadosDaConquista, tamanho: float = 64.
 		Constantes.COR_TINTA if feita else Constantes.COR_TEXTO_SECUNDARIO)
 
 
-## Textura da tecla/botão principal de uma ação (teclado por padrão; controle se `controle`).
-static func textura_da_acao(acao: String, controle := false) -> Texture2D:
-	for evento in InputMap.action_get_events(acao) if InputMap.has_action(acao) else []:
-		var nome := _nome_da_tecla(evento, controle)
-		if nome != "":
-			var tex := _textura(PASTA_TECLAS + nome + ".png")
-			if tex:
-				return tex
-	return null
-
-
-static func _nome_da_tecla(evento: InputEvent, controle: bool) -> String:
-	if controle:
-		if evento is InputEventJoypadButton:
-			match (evento as InputEventJoypadButton).button_index:
-				JOY_BUTTON_A: return "xbox_button_a"
-				JOY_BUTTON_B: return "xbox_button_b"
-				JOY_BUTTON_X: return "xbox_button_x"
-				JOY_BUTTON_Y: return "xbox_button_y"
-				JOY_BUTTON_LEFT_SHOULDER: return "xbox_lb"
-				JOY_BUTTON_RIGHT_SHOULDER: return "xbox_rb"
-				JOY_BUTTON_DPAD_UP: return "xbox_dpad_up"
-				JOY_BUTTON_DPAD_DOWN: return "xbox_dpad_down"
-				JOY_BUTTON_DPAD_LEFT: return "xbox_dpad_left"
-				JOY_BUTTON_DPAD_RIGHT: return "xbox_dpad_right"
-				JOY_BUTTON_START: return "xbox_button_menu"
-				JOY_BUTTON_BACK: return "xbox_button_view"
-		elif evento is InputEventJoypadMotion:
-			var eixo := (evento as InputEventJoypadMotion).axis
-			if eixo == JOY_AXIS_TRIGGER_LEFT:
-				return "xbox_lt"
-			if eixo == JOY_AXIS_TRIGGER_RIGHT:
-				return "xbox_rt"
-			return "xbox_stick_l" if eixo <= JOY_AXIS_LEFT_Y else "xbox_stick_r"
-		return ""
-	if evento is InputEventKey:
-		var codigo := (evento as InputEventKey).physical_keycode
-		if codigo == KEY_NONE:
-			codigo = (evento as InputEventKey).keycode
-		match codigo:
-			KEY_SPACE: return "keyboard_space"
-			KEY_SHIFT: return "keyboard_shift"
-			KEY_CTRL: return "keyboard_ctrl"
-			KEY_ALT: return "keyboard_alt"
-			KEY_ESCAPE: return "keyboard_escape"
-			KEY_ENTER: return "keyboard_enter"
-			KEY_TAB: return "keyboard_tab"
-			KEY_BACKSPACE: return "keyboard_backspace"
-			KEY_UP: return "keyboard_arrow_up"
-			KEY_DOWN: return "keyboard_arrow_down"
-			KEY_LEFT: return "keyboard_arrow_left"
-			KEY_RIGHT: return "keyboard_arrow_right"
-		var texto := OS.get_keycode_string(codigo).to_lower()
-		if texto.length() == 1:
-			return "keyboard_" + texto
-	elif evento is InputEventMouseButton:
-		match (evento as InputEventMouseButton).button_index:
-			MOUSE_BUTTON_LEFT: return "mouse_left"
-			MOUSE_BUTTON_RIGHT: return "mouse_right"
-	return ""
-
-
-## Ícone da tecla de uma ação; sem ícone, cai para um adesivo com o nome da tecla.
-static func tecla(acao: String, tamanho: float = 44.0, controle := false) -> Control:
-	var tex := textura_da_acao(acao, controle)
-	if tex:
-		var t := TextureRect.new()
-		t.texture = tex
-		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		t.custom_minimum_size = Vector2(tamanho, tamanho)
-		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		return t
-	var nome := acao
-	for evento in InputMap.action_get_events(acao) if InputMap.has_action(acao) else []:
-		nome = evento.as_text().replace(" (Physical)", "")
-		break
-	var r := rotulo(nome.to_upper(), int(tamanho * 0.45), Constantes.COR_TINTA, true, 0)
-	var caixa := PanelContainer.new()
-	caixa.add_theme_stylebox_override("panel", caixa_estilo(Color(0.95, 0.93, 0.9), Constantes.COR_TINTA, 3, 6, 6))
-	caixa.add_child(r)
-	return caixa
+## Tecla 3D da ação (a configurada; vira o botão do controle quando ele está em uso).
+static func tecla(acao: String, tamanho: float = 44.0) -> TeclaDeSucata:
+	return TeclaDeSucata.criar(acao, tamanho)
 
 
 static var _fonte_dymo: FontVariation
@@ -716,29 +499,41 @@ const ACAO_DO_TOKEN := {
 	"F": "manobra_flip", "G": "manobra_giro", "R": "manobra_grind", "P": "pular",
 	"S": "manobra_flip", "K": "manobra_giro", "X": "manobra_grind",
 }
-const SETA_DO_TOKEN := {"C": "keyboard_arrow_up", "B": "keyboard_arrow_down", "E": "keyboard_arrow_left", "D": "keyboard_arrow_right"}
+const SETA_DO_TOKEN := {"C": "cima", "B": "baixo", "E": "esquerda", "D": "direita"}
 
 
-## Ícone de um símbolo de sequência: direções viram setas; botões viram a tecla da ação.
-static func icone_do_token(token: String, tamanho: float = 34.0, cor := Color.WHITE) -> Control:
-	if SETA_DO_TOKEN.has(token):
-		var t := TextureRect.new()
-		t.texture = _textura(PASTA_TECLAS + SETA_DO_TOKEN[token] + ".png")
-		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		t.custom_minimum_size = Vector2(tamanho, tamanho)
-		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		t.modulate = cor
-		return t
-	var controle := tecla(ACAO_DO_TOKEN.get(token, token), tamanho)
-	controle.modulate = cor
-	return controle
+## Fileira "[tecla] AÇÃO  [tecla] AÇÃO". `comandos`: lista de [ações (Array ou String), texto].
+static func linha_de_comandos(comandos: Array, altura := 26.0, tamanho := 16) -> HBoxContainer:
+	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 6)
+	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for i in comandos.size():
+		if i > 0:
+			var vao := Control.new()
+			vao.custom_minimum_size = Vector2(altura * 0.5, 0)
+			linha.add_child(vao)
+		var acoes: Array = comandos[i][0] if comandos[i][0] is Array else [comandos[i][0]]
+		for acao: String in acoes:
+			linha.add_child(tecla(acao, altura))
+		linha.add_child(rotulo(String(comandos[i][1]), tamanho, Constantes.COR_PAPEL, true, 6))
+	return linha
+
+
+## Tecla de um símbolo de sequência: direções viram setas; botões viram a tecla da ação. O alfa de
+## `cor` apaga a tecla (manobra bloqueada).
+static func icone_do_token(token: String, tamanho: float = 34.0, cor := Color.WHITE) -> TeclaDeSucata:
+	var t := TeclaDeSucata.criar("", tamanho, {"seta": SETA_DO_TOKEN[token]}) if SETA_DO_TOKEN.has(token) \
+		else TeclaDeSucata.criar(ACAO_DO_TOKEN.get(token, token), tamanho)
+	t.self_modulate.a = 1.0
+	if cor.a < 1.0:
+		t.acender(false)
+	return t
 
 
 ## Fileira de teclas de uma sequência (ex.: ↓ ↑ J). `tokens` aceita PackedStringArray ou Array.
 static func teclas_da_sequencia(tokens, tamanho: float = 34.0, cor := Color.WHITE) -> HBoxContainer:
 	var linha := HBoxContainer.new()
-	linha.add_theme_constant_override("separation", int(tamanho * 0.08))
+	linha.add_theme_constant_override("separation", maxi(2, int(tamanho * 0.1)))
 	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for token in tokens:
 		linha.add_child(icone_do_token(String(token), tamanho, cor))

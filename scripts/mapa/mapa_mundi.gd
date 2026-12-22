@@ -1042,8 +1042,8 @@ func _montar_interface() -> void:
 	_botao_entrar.rotation = deg_to_rad(-1.5)
 	acoes.add_child(_botao_entrar)
 	acoes.add_child(TemaDaInterface.botao("SALVAR E SAIR", voltar_ao_menu, 20))
-	var dica := TemaDaInterface.rotulo_marcador("setas/WASD andam · ENTER entra · ESC sai", 16, Constantes.COR_TEXTO, 4)
-	dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var dica := TemaDaInterface.linha_de_comandos([[["mover_esquerda", "mover_direita"], "ANDAR"], ["ui_accept", "ENTRAR"], ["pausar", "SAIR"]])
+	dica.alignment = BoxContainer.ALIGNMENT_END
 	acoes.add_child(dica)
 
 

@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapa 02 em andamento.
+Etapa 03 em andamento.
 
 ## Tarefas
 
@@ -14,15 +14,15 @@ Etapa 02 em andamento.
 - [x] 5. Pasta executavel/
 - [x] 6. CLAUDE.md, commit e ramo v6
 
-### [ ] 02 — Interface de sucata
-- [ ] 1. Sucata3D
-- [ ] 2. Botões (COMUM, PRINCIPAL, PERIGO) no jogo inteiro
-- [ ] 3. Teclas 3D
-- [ ] 4. Guia de comandos do menu
-- [ ] 5. Rodapé da fase
-- [ ] 6. Sons
-- [ ] 7. Opções "Reduzir efeitos" e "Avisos na tela"
-- [ ] Testes e capturas
+### [x] 02 — Interface de sucata
+- [x] 1. Sucata3D
+- [x] 2. Botões (COMUM, PRINCIPAL, PERIGO) no jogo inteiro
+- [x] 3. Teclas 3D
+- [x] 4. Guia de comandos do menu
+- [x] 5. Rodapé da fase
+- [x] 6. Sons
+- [x] 7. Opções "Reduzir efeitos" e "Avisos na tela"
+- [x] Testes e capturas
 
 ### [ ] 03 — HUD
 - [ ] 1. Avisos por tipo
@@ -136,6 +136,12 @@ Etapa 02 em andamento.
 - **01**: testes de integração divididos em cenários independentes, um processo por cenário
   (`ferramentas/qa/testes.sh`): 159 s → 45 s, com as mesmas verificações.
 - **01**: o `.exe` antigo com nome canônico era a versão 3; em `antigas/` ele se chama `... 3.0.exe`.
+- **02**: `Button.new()` soltos: carta de melhoria (fica carta até a etapa 07), carta do skatista na seleção (etiqueta), linha da
+  lista de golpes e fita VHS (são linhas/objetos, não botões) ficam; mercadoria do Sucateiro virou papelão; a tecla a
+  redefinir virou tábua. Etiquetas de peça da Garagem continuam de papel (são itens de lista).
+- **02**: a tecla da lista de golpes (Tab) virou ação de verdade (`lista_de_golpes`), redefinível; no controle é o LB (durante o
+  tutorial o LB continua pulando o tutorial).
+- **02**: o balanço do botão é proporcional à largura (tábua larga gira menos); com "Reduzir efeitos" só cresce, sem balançar.
 
 ## Travado
 
@@ -144,3 +150,4 @@ Etapa 02 em andamento.
 |---|---|---|---|---|---|
 | base 5.0.0 | 58 | 1871 | 0 | 159 s (um processo) | 8,0 / 7,4 ms com 96 zumbis |
 | 01 | 77 (contando um por processo) | 1871 | 0 | 45 s | 8,0 / 7,4 ms |
+| 02 | 85 | 2114 | 0 | 45 s | 8,5 / 7,5 ms |

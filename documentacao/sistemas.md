@@ -496,10 +496,14 @@ aviso de área proibida, aviso de conquista e lista de golpes (TAB).
    liberados só depois que a tela entra. Os números são fechados (`Corrida.encerrar`) no instante da morte.
 
 ### Outras telas
-- **Botões** (v5): os comuns são uma **placa de lixa de skate com quatro parafusos**
-  (`TemaDaInterface.placa_de_grip`: no foco a borda acende rosa, apertado fica verde); os de ação principal
-  são um **adesivo verde com borda de vinil e fita crepe nos cantos** (`adesivo_com_fita`). As duas
-  texturas são desenhadas por código (9 fatias, servem para qualquer tamanho).
+- **Botões** (v6): peças 3D de `Sucata3D` fotografadas em baixa resolução num único SubViewport, com cache por peça,
+  tamanho e semente. `TemaDaInterface.botao(texto, ação, tamanho, tipo)`: COMUM = tábua crua, PRINCIPAL = tábua com tinta
+  verde, PERIGO = placa enferrujada. Foco clareia, ganha contorno verde e balança no prego; apertado afunda; desligado é
+  madeira cinza. Em `--headless` a peça é um StyleBoxFlat marrom.
+- **Teclas** (v6): `TeclaDeSucata` mostra a tecla configurada ou o botão do controle (sinal `Eventos.dispositivo_alterado`,
+  emitido por `Configuracoes`) e afunda com a ação. `TemaDaInterface.linha_de_comandos()` monta "[tecla] AÇÃO";
+  `GuiaDeComandos` é a tábua da loja que some com o uso e volta após 5 s.
+- **Opções de conforto** (v6): `reduzir_efeitos` (tremor a 25%, sem balanço, menos clarão) e `avisos_na_tela`.
 - **Lista de golpes** (`lista_de_movimentos.gd`, TAB / pausa / configurações): no estilo dos jogos de
   luta, com os comandos em ícones de tecla, mostrando o que está liberado e como liberar o resto. As
   categorias são **fitas VHS empilhadas numa prateleira 3D** (`PrateleiraDeFitas`): a fita escolhida

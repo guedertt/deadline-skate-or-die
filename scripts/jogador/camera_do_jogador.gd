@@ -96,7 +96,7 @@ func _process(delta: float) -> void:
 	var fov_alvo := 70.0 + clampf(velocidade / 13.0, 0.0, 1.4) * 11.0
 	camera.fov = lerpf(camera.fov, fov_alvo, 1.0 - exp(-4.0 * delta))
 	_trauma = max(_trauma - delta * 1.7, 0.0)
-	var forca := _trauma * _trauma * Configuracoes.tremor_tela
+	var forca := _trauma * _trauma * Configuracoes.forca_do_tremor()
 	camera.h_offset = forca * 0.55 * _ruido.get_noise_2d(_tempo * 40.0, 0.0)
 	camera.v_offset = forca * 0.45 * _ruido.get_noise_2d(0.0, _tempo * 40.0)
 	camera.rotation.z = forca * 0.07 * _ruido.get_noise_2d(_tempo * 30.0, 50.0)

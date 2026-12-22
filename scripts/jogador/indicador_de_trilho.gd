@@ -10,6 +10,7 @@ const MEIO_TRECHO := 1.3
 var jogador: Jogador
 var _faixa: MeshInstance3D
 var _tecla: Sprite3D
+var _letra: Label3D
 var _material: StandardMaterial3D
 var _tempo := 0.0
 
@@ -33,11 +34,32 @@ func _ready() -> void:
 	_tecla.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_tecla.no_depth_test = true
 	_tecla.fixed_size = true
-	_tecla.pixel_size = 0.00055
+	_tecla.pixel_size = 0.001
+	_tecla.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	_tecla.render_priority = 10
-	_tecla.texture = TemaDaInterface.textura_da_acao("manobra_grind")
 	add_child(_tecla)
+	_letra = Label3D.new()
+	_letra.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_letra.no_depth_test = true
+	_letra.fixed_size = true
+	_letra.pixel_size = 0.001
+	_letra.font = TemaDaInterface.fonte_titulo()
+	_letra.font_size = 24
+	_letra.outline_size = 0
+	_letra.modulate = TeclaDeSucata.TINTA
+	_letra.render_priority = 11
+	_letra.offset = Vector2(0, 3)
+	_tecla.add_child(_letra)
+	_escrever_tecla()
+	Eventos.dispositivo_alterado.connect(func(_c): _escrever_tecla())
+	Configuracoes.alterado.connect(_escrever_tecla)
 	visible = false
+
+
+func _escrever_tecla() -> void:
+	var s := TeclaDeSucata.simbolo_da_acao("manobra_grind", Configuracoes.usando_controle)
+	_tecla.texture = Sucata3D.textura(Sucata3D.Peca.TECLA, Vector2(44.0 * float(s.get("largura", 1.0)), 44.0))
+	_letra.text = TeclaDeSucata.nome_da_tecla("manobra_grind")
 
 
 func _process(delta: float) -> void:

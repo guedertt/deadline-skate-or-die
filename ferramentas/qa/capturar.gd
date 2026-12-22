@@ -42,6 +42,20 @@ func _initialize() -> void:
 			for i in 6:
 				passos.append(["quadro"]); passos.append(["esperar", 0.1])
 			passos += [["medir_pernas", "derrapando"], ["folha", "freio"], ["soltar", "frear"], ["soltar", "mover_frente"], ["sair"]]
+		"sucata":
+			# Folha dos 3 tipos de botão × 4 estados, as teclas (teclado e controle) e as chapas.
+			passos = [["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 1.0], ["folha_de_sucata"], ["esperar", 0.8], ["foto", "sucata"], ["sair"]]
+		"e02":
+			passos = [["salvo_demo"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0], ["foto", "e02_loja"], ["tecla", "mover_direita"], ["esperar", 1.5], ["foto", "e02_loja_usou"],
+				["tecla", "ui_cancel"], ["esperar", 0.9], ["foto", "e02_esc"], ["metodo_menu", "_abrir_configuracoes"], ["esperar", 0.7], ["foto", "e02_config"], ["aba", 0], ["esperar", 0.4], ["foto", "e02_config_jogo"],
+				["aba", 3], ["esperar", 0.4], ["foto", "e02_config_teclas"],
+				["cena", "res://cenas/menus/garagem.tscn"], ["esperar", 2.0], ["foto", "e02_garagem"], ["mapa_estado"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 4.0], ["foto", "e02_mapa"], ["sair"]]
+		"e02_fase":
+			passos = [["sem_tutorial_visto"], ["fase", 0], ["esperar", 4.0], ["foto", "e02_hud"], ["tab"], ["esperar", 0.7], ["foto", "e02_golpes"], ["tab"], ["esperar", 0.3],
+				["no", "Interface/MenuDePausa", "abrir"], ["esperar", 0.7], ["foto", "e02_pausa"],
+				["no_arg", "Interface/MenuDePausa", "_confirmar", "Abandonar a corrida? As latinhas coletadas serão guardadas."], ["esperar", 0.7], ["foto", "e02_confirma"],
+				["no", "Interface/MenuDePausa", "_cancelar_confirmacao"], ["no", "Interface/MenuDePausa", "fechar"], ["esperar", 0.4], ["xp"], ["esperar", 1.0], ["foto", "e02_cartas"], ["escolher"],
+				["morrer"], ["esperar", 8.0], ["foto", "e02_morte"], ["sair"]]
 		"menu":
 			passos = [["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 4.0], ["foto", "menu"],
 				["metodo_menu", "_abrir_selecao"], ["esperar", 1.0], ["foto", "menu_selecao"],
@@ -330,6 +344,38 @@ func _executar(p: Array) -> void:
 			folha.save_png(pasta.path_join(p[1] + ".png"))
 			_quadros.clear()
 			print("folha: ", p[1])
+		"folha_de_sucata":
+			var tema = load("res://scripts/interfaces/tema_da_interface.gd")
+			var fundo := CanvasLayer.new()
+			fundo.layer = 90
+			current_scene.add_child(fundo)
+			var chao := ColorRect.new()
+			chao.color = Color(0.32, 0.32, 0.36)
+			chao.set_anchors_preset(Control.PRESET_FULL_RECT)
+			fundo.add_child(chao)
+			var nomes := [["VOLTAR", "OPÇÃO COM NOME COMPRIDO"], ["DROPAR!", "JOGAR NOVAMENTE"], ["SIM", "ABANDONAR CORRIDA"]]
+			for tipo in 3:
+				for k in 2:
+					for e in 4:
+						var b: Button = tema.botao(nomes[tipo][k], func(): pass, 22 if k else 28, tipo)
+						b.theme = tema.tema()
+						fundo.add_child(b)
+						b.position = Vector2(24 + e * 314, 20 + (tipo * 2 + k) * 72)
+						b.add_theme_stylebox_override("normal", b.get_theme_stylebox(["normal", "hover", "pressed", "disabled"][e]))
+						b.disabled = e == 3
+			var x := 24.0
+			var y := 470.0
+			for controle in [false, true]:
+				for acao in ["mover_frente", "pular", "acelerar", "frear", "interagir", "alternar_skate", "manobra_flip", "manobra_giro", "manobra_grind", "manobra_cima", "manobra_baixo", "manobra_esquerda", "manobra_direita", "pausar", "lista_de_golpes", "escolha_1", "ui_accept", "ui_up"]:
+					var tq = load("res://scripts/interfaces/tecla_de_sucata.gd").criar("", 40.0, load("res://scripts/interfaces/tecla_de_sucata.gd").simbolo_da_acao(acao, controle))
+					if x + tq.size.x > 1250.0:
+						x = 24.0
+						y += 48.0
+					fundo.add_child(tq)
+					tq.position = Vector2(x, y)
+					x += tq.size.x + 8.0
+				x = 24.0
+				y += 52.0
 		"metodo_menu":
 			var menu = current_scene.get_node("Interface/Menu")
 			menu.call(p[1])
@@ -485,12 +531,12 @@ func _executar(p: Array) -> void:
 			current_scene.chefes.gerar_minichefe_da_fase()
 		"tab":
 			var ev := InputEventKey.new()
-			ev.keycode = KEY_TAB
+			ev.physical_keycode = KEY_TAB
 			ev.pressed = true
 			Input.parse_input_event(ev)
 			await physics_frame
 			var ev2 := InputEventKey.new()
-			ev2.keycode = KEY_TAB
+			ev2.physical_keycode = KEY_TAB
 			ev2.pressed = false
 			Input.parse_input_event(ev2)
 		"no":

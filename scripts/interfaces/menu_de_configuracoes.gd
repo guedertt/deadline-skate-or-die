@@ -37,7 +37,7 @@ func _ready() -> void:
 	_abas.add_child(_aba_jogabilidade())
 	_abas.add_child(_aba_controles())
 	_abas.add_child(_aba_manobras())
-	var voltar := TemaDaInterface.botao("VOLTAR", fechar, 22, Constantes.COR_ROSA)
+	var voltar := TemaDaInterface.botao("VOLTAR", fechar, 22)
 	coluna.add_child(voltar)
 	voltar.grab_focus.call_deferred()
 
@@ -113,6 +113,8 @@ func _aba_jogabilidade() -> Control:
 	caixa.add_child(_alternador("Mostrar números de dano", "mostrar_numeros_dano"))
 	caixa.add_child(_alternador("Mostrar tutorial na Fase 1", "mostrar_tutorial"))
 	caixa.add_child(_alternador("Grind automático (cair em cima do corrimão já encaixa)", "grind_automatico"))
+	caixa.add_child(_alternador("Reduzir efeitos (menos tremor, clarão e câmera lenta)", "reduzir_efeitos"))
+	caixa.add_child(_seletor("Avisos na tela", "avisos_na_tela", ["Todos", "Só importantes"]))
 	return caixa.get_parent()
 
 
@@ -139,7 +141,7 @@ func _aba_manobras() -> Control:
 		linha.add_child(TemaDaInterface.selo("A PÉ: " + par[2], Constantes.COR_VERMELHO, 17, Constantes.COR_PAPEL))
 		caixa.add_child(linha)
 	caixa.add_child(TemaDaInterface.rotulo("Começa só com o ollie e o soco. Manobras, golpes e personagens novos saem das CONQUISTAS (abater zumbis, fazer combos, grindar...).", 17, Constantes.COR_TEXTO))
-	caixa.add_child(TemaDaInterface.botao("ABRIR LISTA DE GOLPES", _abrir_lista, 24, Constantes.COR_ROSA))
+	caixa.add_child(TemaDaInterface.botao("ABRIR LISTA DE GOLPES", _abrir_lista, 24))
 	return caixa.get_parent()
 
 
@@ -231,6 +233,8 @@ func _reconstruir_controles() -> void:
 		botao.custom_minimum_size = Vector2(300, 40)
 		botao.add_theme_font_size_override("font_size", 18)
 		botao.text = "Pressione..." if _acao_capturando == acao else Configuracoes.texto_da_acao(acao)
+		TemaDaInterface.vestir_botao(botao, TemaDaInterface.TipoDeBotao.COMUM, Vector4(20, 4, 20, 7))
+		TemaDaInterface.dar_vida(botao)
 		botao.pressed.connect(_capturar.bind(acao, botao))
 		linha.add_child(botao)
 		_lista_controles.add_child(linha)

@@ -96,11 +96,7 @@ func _ready() -> void:
 	_subtitulo.add_theme_constant_override("separation", 8)
 	coluna.add_child(_subtitulo)
 	for i in 4:
-		var t := TextureRect.new()
-		t.texture = TemaDaInterface._textura(TemaDaInterface.PASTA_TECLAS + "keyboard_%d.png" % (i + 1))
-		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		t.custom_minimum_size = Vector2(30, 30)
-		_subtitulo.add_child(t)
+		_subtitulo.add_child(TemaDaInterface.tecla("escolha_%d" % (i + 1), 30))
 	_subtitulo.add_child(TemaDaInterface.rotulo_marcador("OU CLIQUE PRA PEGAR", 17, Constantes.COR_TEXTO, 5))
 	_mais = TemaDaInterface.selo("+1 ESCOLHA DEPOIS", Constantes.COR_ROSA, 15)
 	_mais.visible = false
@@ -114,7 +110,7 @@ func _ready() -> void:
 	var rodape := HBoxContainer.new()
 	rodape.alignment = BoxContainer.ALIGNMENT_CENTER
 	coluna.add_child(rodape)
-	_botao_rerrolar = TemaDaInterface.botao("REROLAR", _rerrolar, 20, Constantes.COR_ROXO_SPRAY)
+	_botao_rerrolar = TemaDaInterface.botao("REROLAR", _rerrolar, 20)
 	_botao_rerrolar.icon = TemaDaInterface._textura(TemaDaInterface.PASTA_ICONES + "dice.png")
 	_botao_rerrolar.add_theme_constant_override("icon_max_width", 28)
 	_botao_rerrolar.custom_minimum_size = Vector2(260, 46)
@@ -232,11 +228,7 @@ func _criar_carta(melhoria: DadosDaMelhoria, indice: int) -> Button:
 	var topo := HBoxContainer.new()
 	topo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	conteudo.add_child(topo)
-	var tecla := TextureRect.new()
-	tecla.texture = TemaDaInterface._textura(TemaDaInterface.PASTA_TECLAS + "keyboard_%d.png" % (indice + 1))
-	tecla.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tecla.custom_minimum_size = Vector2(30, 30)
-	tecla.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tecla := TemaDaInterface.tecla("escolha_%d" % (indice + 1), 30)
 	topo.add_child(tecla)
 	var vao := Control.new()
 	vao.size_flags_horizontal = Control.SIZE_EXPAND_FILL

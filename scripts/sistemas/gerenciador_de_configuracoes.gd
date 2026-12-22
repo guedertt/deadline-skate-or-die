@@ -27,6 +27,13 @@ var mostrar_tutorial: bool = true
 ## Caindo em cima de um corrimão, o grind encaixa sozinho (sem apertar o botão de grind).
 var grind_automatico: bool = true
 var qualidade: int = 1
+## Menos tremor, clarão, partícula, balanço e câmera lenta.
+var reduzir_efeitos: bool = false
+## Avisos durante a fase: 0 = todos, 1 = só importantes (perigo, prêmio e erro).
+var avisos_na_tela: int = 0
+
+## A última entrada veio do controle? (muda as teclas mostradas na tela)
+var usando_controle := false
 
 var _acoes_padrao: Dictionary = {}
 var _nomes_acoes: Dictionary = {}
@@ -41,6 +48,23 @@ func _ready() -> void:
 	carregar()
 	aplicar_controles()
 	aplicar_video()
+
+
+## Percebe se a pessoa trocou de teclado para controle (ou o contrário) e avisa a interface.
+func _input(evento: InputEvent) -> void:
+	var controle := usando_controle
+	if evento is InputEventJoypadButton or (evento is InputEventJoypadMotion and absf((evento as InputEventJoypadMotion).axis_value) > 0.5):
+		controle = true
+	elif evento is InputEventKey or evento is InputEventMouseButton or (evento is InputEventMouseMotion and (evento as InputEventMouseMotion).relative.length() > 4.0):
+		controle = false
+	if controle != usando_controle:
+		usando_controle = controle
+		Eventos.dispositivo_alterado.emit(controle)
+
+
+## Quanto do tremor de tela vale agora (opção de tremor e "reduzir efeitos").
+func forca_do_tremor() -> float:
+	return tremor_tela * (0.25 if reduzir_efeitos else 1.0)
 
 
 # --- Controles ---------------------------------------------------------------------
@@ -220,7 +244,8 @@ func definir(opcao: String, valor) -> void:
 # --- Persistência --------------------------------------------------------------------
 const OPCOES := ["volume_geral", "volume_musica", "volume_efeitos", "sensibilidade_mouse", "inverter_y",
 	"camera_automatica", "tela_cheia", "vsync", "filtro_retro", "intensidade_retro", "som_lofi", "tremor_tela",
-	"mostrar_numeros_dano", "mostrar_tutorial", "grind_automatico", "qualidade"]
+	"mostrar_numeros_dano", "mostrar_tutorial", "grind_automatico", "qualidade",
+	"reduzir_efeitos", "avisos_na_tela"]
 ## Versão do arquivo de opções. Na v3 o visual lo-fi ficou mais forte: arquivos antigos
 ## recebem a nova intensidade padrão.
 const VERSAO_OPCOES := 4

@@ -1,7 +1,7 @@
 class_name MenuDePausa
 extends Control
 ## Menu de pausa como uma PÁGINA DE ZINE xerocada colada por cima do jogo: título recortado,
-## opções escritas à mão (a escolhida ganha marca-texto e seta), o "relatório da corrida"
+## opções em tábuas pregadas na folha, o "relatório da corrida"
 ## (skatista, parada, ciclo, nível, abates, latinhas, combo, tempo) e as melhorias pegas como
 ## adesivos colados na folha. Tudo em cima de uma MESA 3D low-poly (MesaDePausa) com a bagunça de
 ## quem faz zine; a confirmação de ações destrutivas é um post-it 3D que cai na mesa.
@@ -63,35 +63,7 @@ func _ready() -> void:
 
 # --- Folha -----------------------------------------------------------------------------------------------
 func _criar_folha() -> Control:
-	var folha := Control.new()
-	folha.set_anchors_preset(Control.PRESET_CENTER)
-	TemaDaInterface.posicionar_no_centro(folha, -TAMANHO_FOLHA * 0.5, TAMANHO_FOLHA)
-	folha.pivot_offset = TAMANHO_FOLHA * 0.5
-	folha.rotation = deg_to_rad(-1.6)
-	var sombra := ColorRect.new()
-	sombra.color = Color(0, 0, 0, 0.6)
-	sombra.position = Vector2(14, 16)
-	sombra.size = TAMANHO_FOLHA
-	sombra.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	folha.add_child(sombra)
-	var papel := ColorRect.new()
-	papel.size = TAMANHO_FOLHA
-	var material := ShaderMaterial.new()
-	material.shader = load("res://recursos/shaders/papel_xerox.gdshader")
-	material.set_shader_parameter("semente", float(Corrida.ciclo * 7 + Corrida.indice_fase))
-	papel.material = material
-	papel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	folha.add_child(papel)
-	# Fitas nos cantos e grampo.
-	for canto: Array in [[Vector2(-34, 4), -32.0], [Vector2(TAMANHO_FOLHA.x - 84, -18), 28.0], [Vector2(-30, TAMANHO_FOLHA.y - 44), 30.0]]:
-		var fita := ColorRect.new()
-		fita.color = Color(0.95, 0.92, 0.72, 0.72)
-		fita.size = Vector2(110, 28)
-		fita.position = canto[0]
-		fita.rotation = deg_to_rad(canto[1])
-		fita.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		folha.add_child(fita)
-
+	var folha := FolhaDeZine.folha(TAMANHO_FOLHA, float(Corrida.ciclo * 7 + Corrida.indice_fase))
 	var tinta := Constantes.COR_PRETO
 	var cabecalho := TemaDaInterface.rotulo_marcador("ZINE DO FIM DO MUNDO · Nº %02d · CÓPIA %d" % [Corrida.fases_concluidas + 1, Corrida.ciclo + 1], 13, tinta, 0)
 	cabecalho.position = Vector2(36, 18)
@@ -100,34 +72,27 @@ func _criar_folha() -> Control:
 	aviso.position = Vector2(TAMANHO_FOLHA.x - 230, 20)
 	folha.add_child(aviso)
 	# Título recortado (letras de revista coladas).
-	var titulo := HBoxContainer.new()
+	var titulo := FolhaDeZine.titulo_recortado("PAUSADO")
 	titulo.position = Vector2(34, 42)
-	titulo.add_theme_constant_override("separation", 2)
 	folha.add_child(titulo)
-	var cores := [Constantes.COR_PRETO, Constantes.COR_ROSA, Constantes.COR_PRETO, Constantes.COR_AMARELO, Constantes.COR_PRETO, Constantes.COR_VERDE_ACIDO, Constantes.COR_PRETO]
-	var letras := "PAUSADO"
-	for i in letras.length():
-		titulo.add_child(_letra_recortada(letras[i], cores[i % cores.size()], i))
 	var risco := ColorRect.new()
 	risco.color = tinta
 	risco.position = Vector2(36, 148)
 	risco.size = Vector2(TAMANHO_FOLHA.x - 72, 3)
 	folha.add_child(risco)
 
-	# Coluna da esquerda: opções escritas à mão.
+	# Coluna da esquerda: opções em tábuas.
 	_opcoes = VBoxContainer.new()
-	_opcoes.position = Vector2(48, 166)
+	_opcoes.position = Vector2(44, 150)
 	_opcoes.custom_minimum_size = Vector2(390, 0)
-	_opcoes.add_theme_constant_override("separation", 2)
+	_opcoes.add_theme_constant_override("separation", 1)
 	folha.add_child(_opcoes)
-	_botao_continuar = _opcao("CONTINUAR", fechar, Constantes.COR_VERDE_ACIDO, 32)
+	_botao_continuar = _opcao("CONTINUAR", fechar, TemaDaInterface.TipoDeBotao.PRINCIPAL, 25)
 	_botao_lista = _opcao("LISTA DE GOLPES", _abrir_controles)
 	_opcao("CONFIGURAÇÕES", _abrir_configuracoes)
-	_opcao("REINICIAR CORRIDA", _confirmar.bind("Reiniciar a corrida do zero? O progresso desta corrida será perdido.", _reiniciar))
+	_opcao("REINICIAR CORRIDA", _confirmar.bind("Reiniciar a corrida do zero? O progresso desta corrida será perdido.", _reiniciar), TemaDaInterface.TipoDeBotao.PERIGO)
 	_opcao("MENU PRINCIPAL", _confirmar.bind("Voltar ao menu? Você poderá CONTINUAR do início desta fase.", _ir_ao_menu))
-	_opcao("ABANDONAR CORRIDA", _confirmar.bind("Abandonar a corrida? As latinhas coletadas serão guardadas.", _abandonar), Constantes.COR_VERMELHO)
-	var dica := TemaDaInterface.rotulo_marcador("Esc volta pro jogo", 12, tinta.lightened(0.3), 0)
-	_opcoes.add_child(dica)
+	_opcao("ABANDONAR CORRIDA", _confirmar.bind("Abandonar a corrida? As latinhas coletadas serão guardadas.", _abandonar), TemaDaInterface.TipoDeBotao.PERIGO)
 
 	# Coluna da direita: relatório da corrida e adesivos das melhorias.
 	var direita := VBoxContainer.new()
@@ -151,11 +116,11 @@ func _criar_folha() -> Control:
 	_dica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dica.custom_minimum_size = Vector2(380, 0)
 	_dica.size = Vector2(380, 60)
-	_dica.position = Vector2(56, TAMANHO_FOLHA.y - 118)
+	_dica.position = Vector2(56, TAMANHO_FOLHA.y - 76)
 	_dica.rotation = deg_to_rad(-1.2)
 	folha.add_child(_dica)
 	var selo_dica := TemaDaInterface.fita("DICA DO ZINE", 13, Constantes.COR_AMARELO, Constantes.COR_PRETO)
-	selo_dica.position = Vector2(48, TAMANHO_FOLHA.y - 146)
+	selo_dica.position = Vector2(48, TAMANHO_FOLHA.y - 104)
 	selo_dica.rotation = deg_to_rad(-3.0)
 	folha.add_child(selo_dica)
 	# Rabisco de caveira no canto (doodle do zine).
@@ -166,52 +131,8 @@ func _criar_folha() -> Control:
 	return folha
 
 
-## Letra de título recortada: quadradinho de papel colorido torto com a letra.
-func _letra_recortada(letra: String, cor: Color, indice: int) -> Control:
-	var fundo := PanelContainer.new()
-	var papel := cor if cor != Constantes.COR_PRETO else Constantes.COR_PRETO
-	var estilo := TemaDaInterface.caixa_estilo(papel, Color(0, 0, 0, 0), 0, 0, 10.0)
-	estilo.content_margin_top = 0
-	estilo.content_margin_bottom = 0
-	fundo.add_theme_stylebox_override("panel", estilo)
-	var texto_cor := Constantes.COR_PAPEL if cor == Constantes.COR_PRETO else Constantes.COR_PRETO
-	var r := TemaDaInterface.rotulo_pixo(letra, 74 if indice % 3 != 1 else 66, texto_cor, 0)
-	r.add_theme_constant_override("line_spacing", -20)
-	fundo.add_child(r)
-	fundo.rotation = deg_to_rad([-6.0, 4.0, -2.0, 7.0, -5.0, 3.0, -4.0][indice % 7])
-	fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return fundo
-
-
-## Opção escrita à mão: tinta preta sobre o papel; com foco ganha marca-texto e uma seta.
-func _opcao(texto: String, acao: Callable, cor_marca := Constantes.COR_AMARELO, tamanho := 26) -> Button:
-	var b := TemaDaInterface.botao("   " + texto, acao, tamanho)
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size = Vector2(380, tamanho * 1.6)
-	b.add_theme_font_override("font", TemaDaInterface.fonte_pixo())
-	var vazio := StyleBoxEmpty.new()
-	var marca := StyleBoxFlat.new()
-	marca.bg_color = Color(cor_marca, 0.85)
-	marca.skew = Vector2(-0.18, 0)
-	marca.expand_margin_left = 4
-	marca.expand_margin_right = 10
-	marca.content_margin_left = 0
-	for estado in ["normal", "disabled"]:
-		b.add_theme_stylebox_override(estado, vazio)
-	for estado in ["hover", "focus", "pressed", "hover_pressed"]:
-		b.add_theme_stylebox_override(estado, marca)
-	for cor in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
-		b.add_theme_color_override(cor, Constantes.COR_PRETO)
-	b.add_theme_constant_override("outline_size", 0)
-	var seta := TemaDaInterface.rotulo_pixo("→", tamanho, Constantes.COR_PRETO, 0)
-	seta.position = Vector2(-6, -2)
-	seta.visible = false
-	seta.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(seta)
-	b.focus_entered.connect(func(): seta.visible = true)
-	b.focus_exited.connect(func(): seta.visible = false)
-	b.mouse_entered.connect(func(): b.grab_focus())
-	b.rotation = deg_to_rad([-0.8, 0.6, -0.4, 0.9, -0.6, 0.4][_opcoes.get_child_count() % 6])
+func _opcao(texto: String, acao: Callable, tipo := TemaDaInterface.TipoDeBotao.COMUM, tamanho := 21) -> Button:
+	var b := FolhaDeZine.opcao(texto, acao, _opcoes.get_child_count(), tipo, tamanho)
 	_opcoes.add_child(b)
 	return b
 
@@ -283,7 +204,7 @@ func _criar_post_it() -> void:
 	botoes.alignment = BoxContainer.ALIGNMENT_CENTER
 	botoes.add_theme_constant_override("separation", 24)
 	caixa.add_child(botoes)
-	botoes.add_child(TemaDaInterface.botao("SIM", func(): _acao_confirmada.call(), 24, Constantes.COR_VERMELHO))
+	botoes.add_child(TemaDaInterface.botao("SIM", func(): _acao_confirmada.call(), 24, TemaDaInterface.TipoDeBotao.PERIGO))
 	botoes.add_child(TemaDaInterface.botao("NÃO", _cancelar_confirmacao, 24))
 
 

@@ -2,7 +2,7 @@ class_name FolhaDeZine
 extends RefCounted
 ## Peças da identidade "zine xerocado" usadas por mais de uma tela (pausa, menu do Esc da loja,
 ## lista de cutscenes): a folha de papel com sombra e fitas, o título de letras recortadas de
-## revista e a opção escrita à mão que ganha marca-texto e seta quando está em foco.
+## revista e as opções em tábuas pregadas na folha.
 
 const CORES_RECORTE := [Constantes.COR_PRETO, Constantes.COR_ROSA, Constantes.COR_PRETO, Constantes.COR_AMARELO,
 	Constantes.COR_PRETO, Constantes.COR_VERDE_ACIDO, Constantes.COR_PRETO]
@@ -72,35 +72,14 @@ static func letra_recortada(letra: String, cor: Color, indice: int, tamanho := 7
 	return fundo
 
 
-## Opção escrita à mão: tinta preta sobre o papel; com foco ganha marca-texto e uma seta.
-static func opcao(texto: String, acao: Callable, indice: int, cor_marca := Constantes.COR_AMARELO, tamanho := 26,
+## Opção do menu: uma tábua pregada torta na folha (alinhada à esquerda). O mouse dá o foco.
+static func opcao(texto: String, acao: Callable, indice: int, tipo := TemaDaInterface.TipoDeBotao.COMUM, tamanho := 26,
 		largura := 380.0) -> Button:
-	var b := TemaDaInterface.botao("   " + texto, acao, tamanho)
+	var b := TemaDaInterface.botao(texto, acao, tamanho, tipo)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size = Vector2(largura, tamanho * 1.6)
+	b.custom_minimum_size = Vector2(largura, tamanho * 1.9)
 	b.add_theme_font_override("font", TemaDaInterface.fonte_pixo())
-	var vazio := StyleBoxEmpty.new()
-	var marca := StyleBoxFlat.new()
-	marca.bg_color = Color(cor_marca, 0.85)
-	marca.skew = Vector2(-0.18, 0)
-	marca.expand_margin_left = 4
-	marca.expand_margin_right = 10
-	marca.content_margin_left = 0
-	for estado in ["normal", "disabled"]:
-		b.add_theme_stylebox_override(estado, vazio)
-	for estado in ["hover", "focus", "pressed", "hover_pressed"]:
-		b.add_theme_stylebox_override(estado, marca)
-	for cor in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
-		b.add_theme_color_override(cor, Constantes.COR_PRETO)
-	b.add_theme_color_override("font_disabled_color", Color(0, 0, 0, 0.35))
-	b.add_theme_constant_override("outline_size", 0)
-	var seta := TemaDaInterface.rotulo_pixo("→", tamanho, Constantes.COR_PRETO, 0)
-	seta.position = Vector2(-6, -2)
-	seta.visible = false
-	seta.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(seta)
-	b.focus_entered.connect(seta.set_visible.bind(true))
-	b.focus_exited.connect(seta.set_visible.bind(false))
+	TemaDaInterface.vestir_botao(b, tipo, Vector4(26, 4, 20, 8))
 	b.mouse_entered.connect(b.grab_focus)
 	b.rotation = deg_to_rad([-0.8, 0.6, -0.4, 0.9, -0.6, 0.4][indice % 6])
 	return b

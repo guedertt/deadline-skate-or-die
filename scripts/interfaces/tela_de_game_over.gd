@@ -313,11 +313,6 @@ func _montar_botoes() -> void:
 	menu.name = "VoltarAoMenu"
 	menu.custom_minimum_size = Vector2(220, 46)
 	menu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var cinza := TemaDaInterface.adesivo(Constantes.COR_CONCRETO_ESCURO, Constantes.COR_PRETO, 3, 3)
-	menu.add_theme_stylebox_override("normal", cinza)
-	menu.add_theme_stylebox_override("disabled", cinza)
-	menu.add_theme_color_override("font_color", Constantes.COR_CONCRETO_CLARO)
-	menu.add_theme_color_override("font_disabled_color", Constantes.COR_CONCRETO_CLARO)
 	menu.rotation = deg_to_rad(1.0)
 	linha.add_child(menu)
 	_botoes = [de_novo, menu]

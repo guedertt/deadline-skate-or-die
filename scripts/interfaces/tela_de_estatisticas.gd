@@ -43,7 +43,7 @@ func _ready() -> void:
 	var vao := Control.new()
 	vao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topo.add_child(vao)
-	var voltar := TemaDaInterface.botao("VOLTAR", queue_free, 22, Constantes.COR_ROSA)
+	var voltar := TemaDaInterface.botao("VOLTAR", queue_free, 22)
 	voltar.custom_minimum_size = Vector2(200, 52)
 	voltar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	topo.add_child(voltar)
