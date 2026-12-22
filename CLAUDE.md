@@ -89,6 +89,8 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
   chefes com apresentação e arena, fases e pontos do mundo, mapa da cidade, pistas bônus, poderes,
   interface, áudio, visual): `documentacao/sistemas.md`.
 - **Controles**: `documentacao/controles.md`. **Instalação e exportação**: `documentacao/instalacao.md`.
+- **Prompt para outra IA**: `documentacao/prompt_para_outra_ia.md` (o jogo inteiro e as regras, para o dono
+  colar em outra IA). Atualize junto com o `historico.md` a cada versão.
 - Conteúdo é dado (`dados/*.tres`); muitos são gerados por `ferramentas/gerar_dados*.py`. Ícones:
   `ferramentas/gerar_icones_pixel.py`. Sons: `ferramentas/gerar_audio.py`.
 - Pontos de entrada úteis: `scripts/fases/gerenciador_de_fases.gd` (orquestra a fase),

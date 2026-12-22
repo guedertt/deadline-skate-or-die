@@ -119,7 +119,8 @@ bode/
 ├── testes/                  executor + suítes por sistema (jogador, manobras, combate, ...)
 ├── ferramentas/             geradores (dados, cenas, áudio, texturas, ícones, fonte, animações)
 │   └── qa/                  capturas de tela por roteiro, vitrine dos bonecos, liberar tudo no save
-└── documentacao/            arquitetura, sistemas, controles, instalação, histórico, testes
+└── documentacao/            arquitetura, sistemas, controles, instalação, histórico, testes e o
+                             prompt de contexto para outra IA
 ```
 
 Detalhes de cada pasta e da comunicação entre sistemas: [documentacao/arquitetura.md](documentacao/arquitetura.md).
