@@ -10,5 +10,5 @@ descricao = "Abata 50 zumbis lutando a pé."
 estatistica = "abates_a_pe"
 meta = 50.0
 icone = "arrow_diagonal"
-recompensas = PackedStringArray("golpe:voadora", "golpe:investida")
+recompensas = PackedStringArray("latinhas:150")
 ordem = 10

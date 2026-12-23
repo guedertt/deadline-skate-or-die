@@ -6,9 +6,9 @@
 script = ExtResource("1")
 id = &"girador"
 nome = "Girador"
-descricao = "Acerte 400 manobras."
+descricao = "Acerte 400 manobras. Libera os Rolamentos de Cerâmica."
 estatistica = "manobras"
 meta = 400.0
 icone = "arrow_clockwise"
-recompensas = PackedStringArray("manobra:ollie_360", "manobra:shove_it_360", "manobra:hardflip")
+recompensas = PackedStringArray("peca:rol_ceramica")
 ordem = 14

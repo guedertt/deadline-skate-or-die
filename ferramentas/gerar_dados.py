@@ -15,6 +15,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from poses_das_manobras import poses  # noqa: E402
 from pecas_do_skate import PRECOS, extras  # noqa: E402
+import fitas_e_efeitos  # noqa: E402
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -297,7 +298,7 @@ def gerar_manobras():
                 "tempo_maximo": TEMPO_MAXIMO_POR_CLASSE[classe], "duracao": float(dur), "pontos": pts,
                 "multiplicador_dano": MULT_DANO.get(mid, 1.0), "rotacao_prancha": V3(rotp),
                 "rotacao_corpo": float(rotc), "pose": pose, "som": som,
-                "desbloqueada_inicialmente": mid in INICIAIS, **POSES.get(mid, {}),
+                "desbloqueada_inicialmente": mid in INICIAIS, **POSES.get(mid, {}), **fitas_e_efeitos.campos(mid, Cor),
             },
         )
     for mid, (dono, nome, seq, rotp, rotc, desc, quadros) in MALDITAS.items():
@@ -307,12 +308,13 @@ def gerar_manobras():
                 "id": SN(mid), "nome": nome, "descricao": desc, "classe": 6, "tipo": 1, "sequencia": seq,
                 "janela_entrada": JANELA_POR_CLASSE[6], "tempo_maximo": TEMPO_MAXIMO_POR_CLASSE[6], "duracao": 0.95,
                 "pontos": 6000, "multiplicador_dano": 1.0, "rotacao_prancha": V3(rotp), "rotacao_corpo": float(rotc),
-                "pose": "", "som": "maldita", "desbloqueada_inicialmente": False, "personagem": SN(dono), "quadros": quadros,
+                "pose": "", "som": "maldita", "desbloqueada_inicialmente": False, "personagem": SN(dono), "quadros": quadros, **fitas_e_efeitos.campos(mid, Cor),
             },
         )
 
 
-## Na v2 só o ollie e o 50-50 (grind básico) vêm liberados; o resto sai das conquistas.
+## Na v2 só o ollie e o 50-50 (grind básico) vêm liberados; o resto sai em fita
+## (fitas_e_efeitos.py).
 INICIAIS = ("ollie", "fifty_fifty")
 
 
@@ -936,70 +938,71 @@ def gerar_golpes():
                 "alcance": float(alcance), "em_area": area, "repulsao": float(rep), "lancamento": float(lanc),
                 "atordoamento": float(atord), "impulso": float(imp), "duracao": float(dur),
                 "momento_impacto": float(imp_t), "clipe": SN(clipe), "velocidade_clipe": float(vclipe),
-                "pose": pose, "com_shape": shape, "classe": classe, "pontos": pts, "inicial": ini,
+                "pose": pose, "com_shape": shape, "classe": classe, "pontos": pts, "inicial": ini, **fitas_e_efeitos.campos(gid, Cor),
             },
         )
 
 
 # ---------------------------------------------------------------------------
-# CONQUISTAS (trilha permanente que libera manobras, golpes e personagens)
+# CONQUISTAS (trilha permanente: latinhas, skatistas, peças do skate e uma ou outra fita de manobra).
+# Uma recompensa forte por conquista; quem libera cada manobra está em fitas_e_efeitos.py.
 # ---------------------------------------------------------------------------
 # id, nome, estatística, meta, ícone, recompensas, descrição
 CONQUISTAS = [
-    ("primeiro_sangue", "Primeiro Sangue", "abates", 50, "skull", ["manobra:kickflip", "manobra:shove_it"],
+    ("primeiro_sangue", "Primeiro Sangue", "abates", 50, "skull", ["latinhas:60"],
      "Abata 50 zumbis."),
-    ("mao_pesada", "Mão Pesada", "golpes_a_pe", 20, "hand", ["golpe:direto"],
+    ("mao_pesada", "Mão Pesada", "golpes_a_pe", 20, "hand", ["latinhas:60"],
      "Acerte 20 golpes a pé."),
-    ("na_manha", "Na Manha", "manobras", 25, "arrow_rotate", ["manobra:boneless", "manobra:manual"],
+    ("na_manha", "Na Manha", "manobras", 25, "arrow_rotate", ["manobra:boneless"],
      "Acerte 25 manobras."),
-    ("trilheiro", "Trilheiro", "grinds", 10, "arrow_right", ["manobra:boardslide", "manobra:nose_manual"],
+    ("trilheiro", "Trilheiro", "grinds", 10, "arrow_right", ["manobra:boardslide"],
      "Faça 10 grinds em corrimãos e bordas."),
-    ("abatedor", "Abatedor", "abates", 150, "dice_skull", ["manobra:heelflip", "manobra:pop_shove_it"],
+    ("abatedor", "Abatedor", "abates", 150, "dice_skull", ["latinhas:120"],
      "Abata 150 zumbis."),
-    ("chute_de_rua", "Chute de Rua", "golpes_a_pe", 60, "pawn_skip", ["golpe:chute"],
+    ("chute_de_rua", "Chute de Rua", "golpes_a_pe", 60, "pawn_skip", ["latinhas:120"],
      "Acerte 60 golpes a pé."),
-    ("combo_5", "Combo de Cinco", "melhor_combo", 5, "tokens_stack", ["manobra:ollie_180", "manobra:frontside_shove_it"],
+    ("combo_5", "Combo de Cinco", "melhor_combo", 5, "tokens_stack", ["manobra:ollie_180"],
      "Faça um combo de 5 manobras."),
-    ("brigao", "Brigão", "abates_a_pe", 20, "dice_sword", ["golpe:gancho"],
+    ("brigao", "Brigão", "abates_a_pe", 20, "dice_sword", ["latinhas:120"],
      "Abata 20 zumbis lutando a pé."),
     ("manobreira", "Manobreira", "manobras", 150, "crown_b", ["personagem:rata", "manobra:impossible"],
      "Acerte 150 manobras. Libera a Rata."),
-    ("acougue", "Açougue Ambulante", "abates", 400, "exploding", ["manobra:varial_kickflip", "manobra:varial_heelflip"],
-     "Abata 400 zumbis."),
-    ("voadora", "Voadora", "abates_a_pe", 50, "arrow_diagonal", ["golpe:voadora", "golpe:investida"],
+    ("acougue", "Açougue Ambulante", "abates", 400, "exploding", ["peca:deck_biohazard"],
+     "Abata 400 zumbis. Libera o shape Risco Biológico."),
+    ("voadora", "Voadora", "abates_a_pe", 50, "arrow_diagonal", ["latinhas:150"],
      "Abata 50 zumbis lutando a pé."),
-    ("combo_10", "Combo de Dez", "melhor_combo", 10, "tokens_stack", ["manobra:kickflip_duplo", "manobra:heelflip_duplo"],
-     "Faça um combo de 10 manobras."),
-    ("rei_do_corrimao", "Rei do Corrimão", "grinds", 50, "structure_tower", ["manobra:nosegrind", "manobra:smith_grind"],
-     "Faça 50 grinds."),
-    ("rasteira", "Rasteira", "golpes_a_pe", 150, "shield", ["golpe:rasteira", "golpe:shape_na_cara"],
+    ("combo_10", "Combo de Dez", "melhor_combo", 10, "tokens_stack", ["peca:deck_raio"],
+     "Faça um combo de 10 manobras. Libera o shape Descarga."),
+    ("rei_do_corrimao", "Rei do Corrimão", "grinds", 50, "structure_tower", ["peca:trucks_titanio"],
+     "Faça 50 grinds. Libera os Trucks de Titânio."),
+    ("rasteira", "Rasteira", "golpes_a_pe", 150, "shield", ["latinhas:200"],
      "Acerte 150 golpes a pé."),
-    ("girador", "Girador", "manobras", 400, "arrow_clockwise", ["manobra:ollie_360", "manobra:shove_it_360", "manobra:hardflip"],
-     "Acerte 400 manobras."),
-    ("brigona", "Brigona", "abates_a_pe", 100, "fire", ["personagem:marrom", "golpe:giratorio"],
+    ("girador", "Girador", "manobras", 400, "arrow_clockwise", ["peca:rol_ceramica"],
+     "Acerte 400 manobras. Libera os Rolamentos de Cerâmica."),
+    ("brigona", "Brigona", "abates_a_pe", 100, "fire", ["personagem:marrom"],
      "Abata 100 zumbis lutando a pé. Libera a Marrom."),
-    ("cacador_de_minis", "Caçador de Minichefes", "minichefes", 3, "sword", ["manobra:tre_flip", "manobra:laser_flip"],
-     "Derrote 3 minichefes."),
-    ("cacador_de_chefes", "Caçador de Chefes", "chefes", 1, "crown_a", ["personagem:tijolo", "manobra:bigspin_flip"],
+    ("cacador_de_minis", "Caçador de Minichefes", "minichefes", 3, "sword", ["peca:trucks_brasa"],
+     "Derrote 3 minichefes. Libera os Trucks de Brasa."),
+    ("cacador_de_chefes", "Caçador de Chefes", "chefes", 1, "crown_a", ["personagem:tijolo"],
      "Derrote um chefe de fase. Libera o Tijolo."),
-    ("combo_a_pe", "Na Sequência", "melhor_sequencia_a_pe", 8, "puzzle", ["golpe:sequencia_da_quebrada"],
+    ("combo_a_pe", "Na Sequência", "melhor_sequencia_a_pe", 8, "puzzle", ["latinhas:250"],
      "Acerte 8 golpes a pé seguidos sem parar."),
     ("maratonista", "Maratonista", "tempo_jogado", 2400, "hourglass", ["personagem:corre"],
      "Jogue 40 minutos no total. Libera o Corre."),
-    ("combo_20", "Combo de Vinte", "melhor_combo", 20, "tokens_stack", ["manobra:inward_heelflip", "manobra:ghetto_bird"],
+    ("combo_20", "Combo de Vinte", "melhor_combo", 20, "tokens_stack", ["manobra:ollie_360"],
      "Faça um combo de 20 manobras."),
-    ("especialista", "Especialista", "combos_especiais", 5, "book_open", ["manobra:darkslide"],
+    ("especialista", "Especialista", "combos_especiais", 5, "book_open", ["manobra:inward_heelflip"],
      "Dispare 5 combos especiais."),
-    ("terremoto", "Terremoto", "abates_a_pe", 250, "campfire", ["golpe:pisao"],
+    ("terremoto", "Terremoto", "abates_a_pe", 250, "campfire", ["latinhas:400"],
      "Abata 250 zumbis lutando a pé."),
-    ("sobrevivente", "Sobrevivente", "fases_concluidas", 5, "flag_triangle", ["manobra:bode_flip"],
-     "Conclua 5 fases."),
-    ("exterminador", "Exterminador", "abates", 1500, "cards_skull", ["manobra:kickflip_triplo"],
-     "Abata 1.500 zumbis."),
+    ("sobrevivente", "Sobrevivente", "fases_concluidas", 5, "flag_triangle", ["peca:deck_bode"],
+     "Conclua 5 fases. Libera o Shape do Bode."),
+    ("exterminador", "Exterminador", "abates", 1500, "cards_skull", ["peca:deck_raio_x"],
+     "Abata 1.500 zumbis. Libera o shape Raio-X."),
     ("elite_da_quebrada", "Elite da Quebrada", "elites", 10, "award", ["latinhas:400"],
      "Abata 10 zumbis de elite."),
-    ("sucateiro", "Ferro-Velho", "latinhas_totais", 2500, "resource_iron", ["latinhas:500"],
-     "Junte 2.500 latinhas ao longo das corridas."),
+    ("sucateiro", "Ferro-Velho", "latinhas_totais", 2500, "resource_iron", ["peca:trucks_latinha"],
+     "Junte 2.500 latinhas ao longo das corridas. Libera os Trucks de Latinha."),
     ("pacto_com_o_asfalto", "Pacto com o Asfalto", "combos_15", 25, "cards_skull", ["manobra:skate_or_die"],
      "Feche 25 combos de 15 ou mais. Libera a Maldita Skate or Die."),
     ("chifre_quente", "Chifre Quente", "manobras_fortes_bode", 150, "fire", ["manobra:chifrada_do_capeta"],
@@ -1012,7 +1015,7 @@ CONQUISTAS = [
      "Com o Corre, pegue 6.000 latinhas. Libera a Entrega Final."),
     ("ultima_musica", "Última Música", "chefes_a_pe_marrom", 1, "sword", ["manobra:roda_infernal"],
      "Com a Marrom, derrote um chefe terminando a pé. Libera a Roda Infernal."),
-    ("lenda", "Lenda do Apocalipse", "vitorias", 1, "crown_a", ["manobra:apocalipse_900", "latinhas:1000"],
+    ("lenda", "Lenda do Apocalipse", "vitorias", 1, "crown_a", ["latinhas:1000"],
      "Vença o Marco Zero."),
 ]
 

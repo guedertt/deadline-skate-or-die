@@ -6,9 +6,9 @@
 script = ExtResource("1")
 id = &"sobrevivente"
 nome = "Sobrevivente"
-descricao = "Conclua 5 fases."
+descricao = "Conclua 5 fases. Libera o Shape do Bode."
 estatistica = "fases_concluidas"
 meta = 5.0
 icone = "flag_triangle"
-recompensas = PackedStringArray("manobra:bode_flip")
+recompensas = PackedStringArray("peca:deck_bode")
 ordem = 23

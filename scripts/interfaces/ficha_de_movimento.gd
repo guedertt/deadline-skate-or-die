@@ -24,6 +24,8 @@ var acao := ""
 ## Só nas bloqueadas: o que falta e a contagem.
 var como_liberar := ""
 var progresso := ""
+## 0 a 3 (CaminhoDasFitas.NIVEIS).
+var dominio := 0
 
 
 ## Tem demonstração na filmadora?
@@ -60,10 +62,10 @@ static func do_golpe(g: DadosDoGolpe) -> FichaDeMovimento:
 		partes.append("ATORDOA %s s" % FuncoesAuxiliares.numero_com_virgula(g.atordoamento))
 	f.linhas = [_maiuscula(texto), " · ".join(partes)]
 	if g.personagem != &"":
-		f.linhas.append("SÓ " + _dono(g.personagem))
+		f.linhas[1] += " · SÓ " + _dono(g.personagem)
 	elif g.com_shape:
-		f.linhas.append("BATE COM O SHAPE")
-	f._trancar(not Salvamento.golpe_desbloqueado(g), "golpe", g.id)
+		f.linhas[1] += " · BATE COM O SHAPE"
+	f._do_proprio_e_trancar(g)
 	return f
 
 
@@ -77,17 +79,17 @@ static func da_manobra(m: DadosDaManobra) -> FichaDeMovimento:
 	f.cor = FuncoesAuxiliares.cor_viva_da_classe(m.classe)
 	var bal := BancoDeDados.balanceamento()
 	var dano: float = bal.dano_por_classe[clampi(m.classe - 1, 0, bal.dano_por_classe.size() - 1)] * m.multiplicador_dano
-	var familia: String = DadosDaManobra.DESCRICAO_DO_PAPEL[m.familia()]
-	f.linhas = [m.descricao, "DANO %d · %s PONTOS · %s — %s" % [roundi(dano), FuncoesAuxiliares.formatar_numero(m.pontos), m.nome_da_familia(), familia]]
+	var jeito: String = DadosDaManobra.DESCRICAO_DO_PAPEL[m.familia()]
 	if m.tipo == DadosDaManobra.Tipo.GRIND:
-		f.linhas.append("Perto de corrimão ou borda. Pendeu? Um toque para o lado contrário.")
+		jeito = "perto de corrimão ou borda. Pendeu? Toque para o outro lado."
 	elif m.tipo == DadosDaManobra.Tipo.SOLO:
-		f.linhas.append(TeclaDeSucata.com_teclas("No chão, andando. Segure o equilíbrio com {mover_frente} e {mover_tras}."))
+		jeito = TeclaDeSucata.com_teclas("no chão, andando. Equilibre com {mover_frente} e {mover_tras}.")
 	elif m.eh_maldita():
-		f.linhas.append("No ar, com combo de %d ou mais. Errou a sequência ou tocou o chão no meio: queda feia." % SistemaDeManobras.COMBO_DA_MALDITA)
+		jeito = "no ar, com combo de %d ou mais. Errou: queda feia." % SistemaDeManobras.COMBO_DA_MALDITA
 	elif m.eh_mista():
-		f.linhas.append("O primeiro botão já solta uma manobra; termine o resto antes de ela acabar.")
-	f._trancar(not Salvamento.manobra_desbloqueada(m), "manobra", m.id)
+		jeito = "o 1º botão já solta uma manobra; termine antes de ela acabar."
+	f.linhas = [m.descricao, "DANO %d · %s PONTOS · %s: %s" % [roundi(dano), FuncoesAuxiliares.formatar_numero(m.pontos), m.nome_da_familia(), jeito]]
+	f._do_proprio_e_trancar(m)
 	return f
 
 
@@ -121,18 +123,20 @@ static func do_controle(nova_acao: String, texto: String) -> FichaDeMovimento:
 	return f
 
 
-func _trancar(trancada: bool, tipo_da_recompensa: String, id: StringName) -> void:
-	bloqueado = trancada
-	if not trancada:
+## Última linha: o efeito próprio e o domínio; na fita que ainda falta, a ficha vira "como se consegue".
+func _do_proprio_e_trancar(m: DadosDeMovimento) -> void:
+	bloqueado = not CaminhoDasFitas.liberada(m)
+	if bloqueado:
+		como_liberar = CaminhoDasFitas.como(m)
+		progresso = CaminhoDasFitas.contagem(m)
+		linhas = ["PARA GANHAR A FITA: " + como_liberar]
+		if progresso != "":
+			linhas.append(progresso)
 		return
-	var c := Salvamento.conquista_da_recompensa(tipo_da_recompensa, id)
-	if c == null:
-		como_liberar = "Ainda não dá para liberar."
-		linhas = [como_liberar]
-		return
-	como_liberar = c.descricao
-	progresso = contagem(c)
-	linhas = ["PARA LIBERAR: " + c.descricao, progresso]
+	dominio = CaminhoDasFitas.dominio(m)
+	var rumo := CaminhoDasFitas.rumo_ao_dominio(m)
+	var metal: String = "OURO" if dominio >= 3 else "%s %d / %d" % [CaminhoDasFitas.NIVEIS[dominio + 1], rumo[0], rumo[1]]
+	linhas.append("SÓ DELA: %s · %s" % [m.efeito_texto, metal])
 
 
 ## "37 / 50 abates"

@@ -6,9 +6,9 @@
 script = ExtResource("1")
 id = &"rei_do_corrimao"
 nome = "Rei do Corrimão"
-descricao = "Faça 50 grinds."
+descricao = "Faça 50 grinds. Libera os Trucks de Titânio."
 estatistica = "grinds"
 meta = 50.0
 icone = "structure_tower"
-recompensas = PackedStringArray("manobra:nosegrind", "manobra:smith_grind")
+recompensas = PackedStringArray("peca:trucks_titanio")
 ordem = 12

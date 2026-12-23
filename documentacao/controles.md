@@ -98,75 +98,79 @@ mouse (ou os gatilhos) para aproximar.
 ### Lista de manobras
 
 Sequência: ↑ ↓ ← → = direções; **F** = Flip, **G** = Giro, **R** = Grind, **P** = Pulo, **H** = Maldita.
-Você começa só com o **Ollie** e o **50-50**; as outras são liberadas por **conquistas** (permanentes,
-valem para todos os personagens).
+Você começa só com o **Ollie** e o **50-50**. As outras vêm em **fita**, uma por vez e para sempre: por desafio, fita
+escondida nas fases, pista bônus, chefe ou conquista. A pausa e a estante (TAB) mostram a próxima e quanto falta.
 
+<!-- fitas:manobras -->
 | Classe | Manobra | Sequência | Tipo | Como liberar |
 |---|---|---|---|---|
-| 1 · Fácil | Boneless | F | aérea | **Na Manha** (acerte 25 manobras) |
-| 1 · Fácil | Manual | R | chão | **Na Manha** (acerte 25 manobras) |
-| 1 · Fácil | Nose Manual | ↑ R | chão | **Trilheiro** (faça 10 grinds em corrimãos e bordas) |
+| 1 · Fácil | Boneless | F | aérea | conquista **Na Manha** (Acerte 25 manobras) |
+| 1 · Fácil | Manual | R | chão | desafio: Ollie e Shove-it no mesmo combo, 6 vezes |
+| 1 · Fácil | Nose Manual | ↑ R | chão | desafio: Manual com combo de 3 ou mais, 8 vezes |
 | 1 · Fácil | Ollie | P | pulo | desde o início |
-| 1 · Fácil | Shove-it | G | aérea | **Primeiro Sangue** (abata 50 zumbis) |
-| 2 · Média | 180 Ollie | ← G | aérea | **Combo de Cinco** (faça um combo de 5 manobras) |
+| 1 · Fácil | Shove-it | G | aérea | desafio: Acerte 10 Ollies |
+| 2 · Média | 180 Ollie | ← G | aérea | conquista **Combo de Cinco** (Faça um combo de 5 manobras) |
 | 2 · Média | 50-50 Grind | R | grind | desde o início |
-| 2 · Média | Frontside Shove-it | → G | aérea | **Combo de Cinco** (faça um combo de 5 manobras) |
-| 2 · Média | Heelflip | → F | aérea | **Abatedor** (abata 150 zumbis) |
-| 2 · Média | Impossible | ↑ F | aérea | **Manobreira** (acerte 150 manobras) |
-| 2 · Média | Kickflip | ← F | aérea | **Primeiro Sangue** (abata 50 zumbis) |
-| 2 · Média | Pop Shove-it | ↓ G | aérea | **Abatedor** (abata 150 zumbis) |
-| 3 · Difícil | 360 Ollie | ← ← G | aérea | **Girador** (acerte 400 manobras) |
-| 3 · Difícil | 360 Shove-it | ↓ ↓ G | aérea | **Girador** (acerte 400 manobras) |
-| 3 · Difícil | Boardslide | → R | grind | **Trilheiro** (faça 10 grinds em corrimãos e bordas) |
-| 3 · Difícil | Hardflip | ↑ ↓ F | aérea | **Girador** (acerte 400 manobras) |
-| 3 · Difícil | Heelflip Duplo | → → F | aérea | **Combo de Dez** (faça um combo de 10 manobras) |
-| 3 · Difícil | Kickflip Duplo | ← ← F | aérea | **Combo de Dez** (faça um combo de 10 manobras) |
-| 3 · Difícil | Nosegrind | ↑ R | grind | **Rei do Corrimão** (faça 50 grinds) |
-| 3 · Difícil | Varial Heelflip | ↓ → F | aérea | **Açougue Ambulante** (abata 400 zumbis) |
-| 3 · Difícil | Varial Kickflip | ↓ ← F | aérea | **Açougue Ambulante** (abata 400 zumbis) |
-| 4 · Especialista | 360 Flip | ↓ ↓ ← F | aérea | **Caçador de Minichefes** (derrote 3 minichefes) |
-| 4 · Especialista | Bigspin Flip | ← ↓ ← F | aérea | **Caçador de Chefes** (derrote um chefe de fase) |
-| 4 · Especialista | Inward Heelflip | ↑ ↓ → F | aérea | **Combo de Vinte** (faça um combo de 20 manobras) |
-| 4 · Especialista | Laser Flip | ↓ ↓ → F | aérea | **Caçador de Minichefes** (derrote 3 minichefes) |
-| 4 · Especialista | Smith Grind | ↓ ← R | grind | **Rei do Corrimão** (faça 50 grinds) |
-| 5 · Lendária | 900 do Apocalipse | ← → G ← → G F | aérea | **Lenda do Apocalipse** (vença o Marco Zero) |
-| 5 · Lendária | Bode Flip | ↑ ↓ F ← → G | aérea | **Sobrevivente** (conclua 5 fases) |
-| 5 · Lendária | Darkslide | ↑ ↓ F ↑ R | grind | **Especialista** (dispare 5 combos especiais) |
-| 5 · Lendária | Ghetto Bird | ↑ G ↓ ↓ F | aérea | **Combo de Vinte** (faça um combo de 20 manobras) |
-| 4 · Especialista | Rata Flip | → ← F | aérea | **exclusiva da Rata** |
-| 4 · Especialista | Entrega 540 | → → G | aérea | **exclusiva do Corre** |
-| 5 · Lendária | Kickflip Triplo | ← F ← ← F | aérea | **Exterminador** (abata 1.500 zumbis) |
-| 6 · Maldita | Skate or Die | ↑ ↓ F G H | aérea | **Pacto com o Asfalto** (feche 25 combos de 15 ou mais) |
-| 6 · Maldita | Chifrada do Capeta | ← → F ↑ G H | aérea | Bode · **Chifre Quente** (150 Lendárias ou Especialistas com o Bode) |
-| 6 · Maldita | Rei dos Ratos | → ← G ↓ F H | aérea | Rata · **Coroa de Esgoto** (combo com 12 manobras diferentes) |
-| 6 · Maldita | Embargo Total | ↓ ↓ F → G H | aérea | Tijolo · **Alvará Vencido** (1.000 abates com o Tijolo) |
-| 6 · Maldita | Entrega Final | → → G ← F H | aérea | Corre · **Cinco Estrelas** (6.000 latinhas com o Corre) |
-| 6 · Maldita | Roda Infernal | ↑ ↑ G ↓ F H | aérea | Marrom · **Última Música** (derrote um chefe terminando a pé) |
+| 2 · Média | Frontside Shove-it | → G | aérea | desafio: Pop Shove-it com combo de 4 ou mais, 8 vezes |
+| 2 · Média | Heelflip | → F | aérea | desafio: Kickflip com combo de 3 ou mais, 15 vezes |
+| 2 · Média | Impossible | ↑ F | aérea | conquista **Manobreira** (Acerte 150 manobras) |
+| 2 · Média | Kickflip | ← F | aérea | desafio: Ollie com combo de 3 ou mais, 15 vezes |
+| 2 · Média | Pop Shove-it | ↓ G | aérea | desafio: Shove-it que acerta 2 zumbis ou mais, 8 vezes |
+| 3 · Difícil | 360 Ollie | ← ← G | aérea | conquista **Combo de Vinte** (Faça um combo de 20 manobras) |
+| 3 · Difícil | 360 Shove-it | ↓ ↓ G | aérea | fita escondida: No Glub Park, no alto da torre dos tobogãs |
+| 3 · Difícil | Boardslide | → R | grind | conquista **Trilheiro** (Faça 10 grinds em corrimãos e bordas) |
+| 3 · Difícil | Hardflip | ↑ ↓ F | aérea | desafio: Kickflip e Pop Shove-it no mesmo combo, 10 vezes |
+| 3 · Difícil | Heelflip Duplo | → → F | aérea | fita escondida: Na Pizzaria, no alto do telhado |
+| 3 · Difícil | Kickflip Duplo | ← ← F | aérea | desafio: Kickflip com combo de 8 ou mais, 20 vezes |
+| 3 · Difícil | Nosegrind | ↑ R | grind | fita escondida: No Metrô, no fim de uma linha de corrimão |
+| 3 · Difícil | Varial Heelflip | ↓ → F | aérea | fita escondida: No Marco Zero, no que sobrou de um prédio |
+| 3 · Difícil | Varial Kickflip | ↓ ← F | aérea | desafio: Kickflip logo depois de um Shove-it, 12 vezes |
+| 4 · Especialista | 360 Flip | ↓ ↓ ← F | aérea | pista bônus: Vença a pista bônus Show de Manobras |
+| 4 · Especialista | Bigspin Flip | ← ↓ ← F | aérea | pista bônus: Vença a pista bônus Tobogã Sem Fim |
+| 4 · Especialista | Entrega 540 | → → G | aérea | **só de quem é: Corre** |
+| 4 · Especialista | Inward Heelflip | ↑ ↓ → F | aérea | conquista **Especialista** (Dispare 5 combos especiais) |
+| 4 · Especialista | Laser Flip | ↓ ↓ → F | aérea | pista bônus: Vença a pista bônus Trilho Energizado |
+| 4 · Especialista | Rata Flip | → ← F | aérea | **só de quem é: Rata** |
+| 4 · Especialista | Smith Grind | ↓ ← R | grind | pista bônus: Vença a pista bônus Corrimão Sem Fim |
+| 5 · Lendária | 900 do Apocalipse | ← → G ← → G F | aérea | chefe: Derrube o Pro Morto, no Marco Zero |
+| 5 · Lendária | Bode Flip | ↑ ↓ F ← → G | aérea | chefe: Derrube o Rei do Trânsito, na Pizzaria |
+| 5 · Lendária | Darkslide | ↑ ↓ F ↑ R | grind | chefe: Derrube a Mãe do Metrô |
+| 5 · Lendária | Ghetto Bird | ↑ G ↓ ↓ F | aérea | chefe: Derrube o Glubão, no Glub Park |
+| 5 · Lendária | Kickflip Triplo | ← F ← ← F | aérea | chefe: Derrube a Prensa, na Usina |
+| 6 · Maldita | Chifrada do Capeta | ← → F ↑ G H | aérea | Bode · conquista **Chifre Quente** (Com o Bode, acerte 150 Lendárias ou Especialistas) |
+| 6 · Maldita | Embargo Total | ↓ ↓ F → G H | aérea | Tijolo · conquista **Alvará Vencido** (Com o Tijolo, abata 1.000 zumbis) |
+| 6 · Maldita | Entrega Final | → → G ← F H | aérea | Corre · conquista **Cinco Estrelas** (Com o Corre, pegue 6.000 latinhas) |
+| 6 · Maldita | Rei dos Ratos | → ← G ↓ F H | aérea | Rata · conquista **Coroa de Esgoto** (Com a Rata, faça um combo com 12 manobras diferentes) |
+| 6 · Maldita | Roda Infernal | ↑ ↑ G ↓ F H | aérea | Marrom · conquista **Última Música** (Com a Marrom, derrote um chefe terminando a pé) |
+| 6 · Maldita | Skate or Die | ↑ ↓ F G H | aérea | conquista **Pacto com o Asfalto** (Feche 25 combos de 15 ou mais) |
+<!-- fim fitas:manobras -->
 
 ## Luta a pé
 
-Desça do skate (**Q**) e lute: **J = SOCO**, **K = CHUTE**, **L = SHAPE** (o skate vira arma). Como num
+Desça do skate (**R**) e lute: **J = SOCO**, **K = CHUTE**, **L = SHAPE** (o skate vira arma). Como num
 jogo de luta, os comandos entram num buffer com tempo: o golpe liberado de **sequência mais longa** que
 bate com o fim do que você digitou é o que sai. Apertar durante um golpe **enfileira** o próximo, que
 entra na janela de cancelamento (ex.: SOCO SOCO CHUTE). Cada acerto soma no contador de **HITS**.
 Você começa só com o **Soco**.
 
+<!-- fitas:golpes -->
 | Golpe | Comando | Como liberar |
 |---|---|---|
-| Chute Frontal | K | **Chute de Rua** (acerte 60 golpes a pé) |
-| Shape na Cara | L | **Rasteira** (acerte 150 golpes a pé) |
 | Soco | J | desde o início |
-| Direto | J J | **Mão Pesada** (acerte 20 golpes a pé) |
-| Rasteira | ↓ K | **Rasteira** (acerte 150 golpes a pé) |
-| Chute Giratório | ← → K | **Brigona** (abata 100 zumbis lutando a pé) |
-| Gancho | ↓ ↑ J | **Brigão** (abata 20 zumbis lutando a pé) |
-| Ombrada | ↑ ↑ J | **Voadora** (abata 50 zumbis lutando a pé) |
-| Sequência da Quebrada | J J K | **Na Sequência** (acerte 8 golpes a pé seguidos sem parar) |
-| Terremoto de Shape | ↓ ↓ L | **Terremoto** (abata 250 zumbis lutando a pé) |
-| Voadora | ↑ ↑ K | **Voadora** (abata 50 zumbis lutando a pé) |
-| Chifrada | → → J | **exclusivo do Bode** |
-| Mosh | ↑ ↓ K | **exclusivo da Marrom** |
-| Tijolada | ↓ ↓ J | **exclusivo do Tijolo** |
+| Direto | J J | desafio: Acerte 15 Socos |
+| Chute Frontal | K | desafio: Direto com 3 golpes seguidos ou mais, 10 vezes |
+| Rasteira | ↓ K | desafio: Chute Frontal que acerta 2 zumbis ou mais, 8 vezes |
+| Gancho | ↓ ↑ J | desafio: Direto e Chute Frontal na mesma sequência, 10 vezes |
+| Shape na Cara | L | desafio: Ombrada que acerta 2 zumbis ou mais, 6 vezes |
+| Chifrada | → → J | **só de quem é: Bode** |
+| Chute Giratório | ← → K | fita escondida: Na Usina, na beira do telhado mais alto |
+| Ombrada | ↑ ↑ J | desafio: Gancho e Rasteira na mesma sequência, 6 vezes |
+| Voadora | ↑ ↑ K | fita escondida: Na Pista Velha, em cima de um telhado |
+| Mosh | ↑ ↓ K | **só de quem é: Marrom** |
+| Sequência da Quebrada | J J K | pista bônus: Vença a pista bônus Revanche do Rei |
+| Tijolada | ↓ ↓ J | **só de quem é: Tijolo** |
+| Terremoto de Shape | ↓ ↓ L | chefe: Derrube o Zelador, na Pista Velha |
+<!-- fim fitas:golpes -->
 
 Para fugir de cuspida ou investida, **Q** a pé é o **rolamento** (esquiva invencível).
 

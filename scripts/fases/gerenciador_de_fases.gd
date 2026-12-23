@@ -107,6 +107,7 @@ func _ready() -> void:
 	_configurar_sistemas()
 	Audio.tocar_musica(fase.musica, 2.0)
 	Eventos.fase_iniciada.emit(fase)
+	FitasNovas.criar(self, func() -> bool: return tela_fase_concluida.visible)
 	PecaNova.criar(self, func() -> bool: return tela_fase_concluida.visible,
 		func() -> bool: return pode_abrir_mochila() and entrada == null and Engine.time_scale > 0.99)
 	var nome := _por_nome_da_fase()
@@ -658,6 +659,7 @@ func _concluir_bonus(sucesso: bool, tempo_final: float) -> void:
 	Corrida.concluir_no(_resultado, sucesso)
 	if sucesso:
 		Salvamento.incrementar("bonus_concluidos")
+		CaminhoDasFitas.entregar("bonus:" + bonus.id)
 	Salvamento.salvar()
 	Salvamento.marcar_primeira_corrida_feita()
 	tela_fase_concluida.abrir(_resultado)

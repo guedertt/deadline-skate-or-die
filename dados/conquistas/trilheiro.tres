@@ -10,5 +10,5 @@ descricao = "Faça 10 grinds em corrimãos e bordas."
 estatistica = "grinds"
 meta = 10.0
 icone = "arrow_right"
-recompensas = PackedStringArray("manobra:boardslide", "manobra:nose_manual")
+recompensas = PackedStringArray("manobra:boardslide")
 ordem = 3

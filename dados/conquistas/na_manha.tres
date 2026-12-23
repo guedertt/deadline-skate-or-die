@@ -10,5 +10,5 @@ descricao = "Acerte 25 manobras."
 estatistica = "manobras"
 meta = 25.0
 icone = "arrow_rotate"
-recompensas = PackedStringArray("manobra:boneless", "manobra:manual")
+recompensas = PackedStringArray("manobra:boneless")
 ordem = 2

@@ -37,7 +37,8 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	if mostrando == null:
-		var qualquer: bool = pode_qualquer.is_valid() and pode_qualquer.call()
+		# As fitas novas passam na frente (FitasNovas).
+		var qualquer: bool = pode_qualquer.is_valid() and pode_qualquer.call() and Salvamento.proxima_fita_a_mostrar() == ""
 		var agora: bool = pode_agora.is_valid() and pode_agora.call()
 		if qualquer or agora:
 			var id := Salvamento.proxima_peca_a_mostrar(not qualquer)

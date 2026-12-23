@@ -192,6 +192,21 @@ func _initialize() -> void:
 			passos = [["tutorial_visto"], ["fase", int(OS.get_environment("FASE"))], ["esperar", 3.0], ["sem_ondas"],
 				["olhar_segredo", 4.0], ["esperar", 0.4], ["foto", "seg%s_perto" % OS.get_environment("FASE")],
 				["olhar_segredo", 14.0], ["esperar", 0.4], ["foto", "seg%s_longe" % OS.get_environment("FASE")], ["sair"]]
+		"fitas_novas":  # aviso na hora, próximas fitas na pausa e na estante, resultado com duas fitas na filmadora
+			passos = [["tutorial_visto"], ["fase", 0], ["esperar", 3.0], ["desafios_andando"], ["dar_fita", "manobra:hardflip"], ["esperar", 0.7], ["foto", "fn_aviso"],
+				["dar_fita", "golpe:gancho"], ["no", "Interface/MenuDePausa", "abrir"], ["esperar", 0.8], ["foto", "fn_pausa"], ["no", "Interface/MenuDePausa", "fechar"], ["esperar", 0.4],
+				["tab"], ["esperar", 0.8], ["foto", "fn_estante"], ["tab"], ["esperar", 0.4], ["resultado_falso"], ["esperar", 1.8], ["foto", "fn_resultado"],
+				["esperar", 0.95], ["foto", "fn_caindo"], ["esperar", 2.3], ["foto", "fn_filmadora_1"], ["confirmar_fita"], ["esperar", 0.45], ["foto", "fn_volta"],
+				["esperar", 2.6], ["foto", "fn_filmadora_2"], ["sair"]]
+		"fita_escondida":  # a fita escondida da FASE, de perto e de longe
+			passos = [["tutorial_visto"], ["sem_fitas"], ["fase", int(OS.get_environment("FASE"))], ["esperar", 3.0], ["sem_ondas"],
+				["olhar_segredo", 4.0, "FitaEscondida"], ["esperar", 0.4], ["foto", "fita%s_perto" % OS.get_environment("FASE")],
+				["olhar_segredo", 15.0, "FitaEscondida"], ["esperar", 0.4], ["foto", "fita%s_longe" % OS.get_environment("FASE")], ["sair"]]
+		"visual_das_fitas":  # SO=ids: o desenho no chão de cada uma, no meio de zumbis (DOMINIO=0..3)
+			passos = [["tutorial_visto"], ["liberar_manobras"], ["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["sem_xp"], ["zumbis_anel", 8], ["esperar", 0.4]]
+			for id in OS.get_environment("SO").split(","):
+				passos += [["desenho_da_fita", id], ["esperar", 0.22], ["foto", "vis_" + id], ["esperar", 0.7]]
+			passos.append(["sair"])
 		"shape_em_acao":  # SO=id do shape, CONJUNTO=tema (peças iguais): kickflip de verdade em 9 quadros
 			passos = [["tutorial_visto"], ["liberar_manobras"], ["montar_skate", OS.get_environment("SO"), OS.get_environment("CONJUNTO")], ["fase", 0], ["esperar", 2.5], ["sem_ondas"], ["sem_xp"],
 				["pressionar", "mover_frente"], ["esperar", 1.3], ["seguir_lado", 3.2], ["esperar", 0.1], ["apertar", "pular"], ["esperar", 0.05], ["apertar", "manobra_esquerda"], ["apertar", "manobra_flip"]]
@@ -1404,10 +1419,12 @@ func _executar(p: Array) -> void:
 			cam2.look_at(jl.global_position + jl.direcao_frente() * 1.5 + Vector3(0, 0.6, 0), Vector3.UP)
 			cam2.current = true
 		"liberar_manobras":
-			for c in load("res://scripts/utilidades/banco_de_dados.gd").conquistas():
-				if not String(c.id) in root.get_node("Salvamento").dados["conquistas"]:
-					root.get_node("Salvamento").dados["conquistas"].append(String(c.id))
-			current_scene.jogador.manobras.atualizar_disponiveis()
+			var caminho = load("res://scripts/progressao/caminho_das_fitas.gd")
+			for m in caminho.todas():
+				if not root.get_node("Salvamento").tem_fita(caminho.alvo(m)):
+					root.get_node("Salvamento").dados["fitas"].append(caminho.alvo(m))
+			if current_scene and current_scene.get("jogador"):
+				current_scene.jogador.manobras.atualizar_disponiveis()
 		"preparar_salto":
 			var js = current_scene.jogador
 			for z in current_scene.inimigos.get_children():
@@ -1810,8 +1827,28 @@ func _executar(p: Array) -> void:
 			for c in load("res://scripts/utilidades/banco_de_dados.gd").componentes():
 				if p[2] != "" and c.conjunto == p[2] and (c.tipo != "deck" or p[1] == ""):
 					sm.dados["equipados"][c.tipo] = String(c.id)
+		"desafios_andando":
+			root.get_node("Salvamento").dados["fitas"].append_array(["manobra:shove_it", "manobra:kickflip", "manobra:pop_shove_it"])
+			root.get_node("Salvamento").dados["desafios"] = {"manobra:varial_kickflip": 9, "manobra:kickflip_duplo": 11, "golpe:direto": 12}
+			root.get_node("Salvamento").dados["usos"] = {"manobra:shove_it": 300, "manobra:kickflip": 800, "manobra:ollie": 90}
+		"sem_fitas":
+			root.get_node("Salvamento").dados["fitas"] = []
+		"dar_fita":
+			root.get_node("Salvamento").ganhar_fita(p[1])
+		"resultado_falso":
+			current_scene.tela_fase_concluida.abrir({"nome": "Pista Velha", "estrelas": 2, "estrelas_antes": 1, "metas": "30 mil / 120 mil / 900 mil", "tempo": 412.0,
+				"abates": 214, "melhor_combo": 17, "nivel": 9, "pontuacao": 184200, "pontos_bonus": 3000, "latinhas_bonus": 60, "indice": 0, "ciclo": 0})
+		"confirmar_fita":
+			current_scene.get_node("FitasNovas").confirmar()
+		"desenho_da_fita":
+			var caminho_f = load("res://scripts/progressao/caminho_das_fitas.gd")
+			var mf = caminho_f.movimento("manobra:" + String(p[1]))
+			var jf = current_scene.jogador
+			if OS.get_environment("DOMINIO") != "":
+				root.get_node("Salvamento").dados["usos"]["manobra:" + String(p[1])] = [0, 100, 300, 900][int(OS.get_environment("DOMINIO"))]
+			jf.proprios.agir(mf, jf.global_position, 5.0, 30.0, [])
 		"olhar_segredo":
-			var seg = current_scene.find_child("SegredoDeShape", true, false)
+			var seg = current_scene.find_child(p[2] if p.size() > 2 else "SegredoDeShape", true, false)
 			var cs2 := Camera3D.new()
 			current_scene.add_child(cs2)
 			cs2.global_position = seg.global_position + Vector3(0.75, 0.3, 0.6).normalized() * float(p[1])

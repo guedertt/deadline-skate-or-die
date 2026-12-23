@@ -10,5 +10,5 @@ descricao = "Faça um combo de 20 manobras."
 estatistica = "melhor_combo"
 meta = 20.0
 icone = "tokens_stack"
-recompensas = PackedStringArray("manobra:inward_heelflip", "manobra:ghetto_bird")
+recompensas = PackedStringArray("manobra:ollie_360")
 ordem = 20

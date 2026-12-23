@@ -8,7 +8,7 @@ extends Node
 ## - DICA: uma linha pequena no rodapé, acima das teclas.
 ## Fila: um PERIGO por vez, na frente dos outros; um PREMIO por vez; MANOBRA e DICA trocam a antiga.
 ## Quem esperou mais de 3 s é descartado, a não ser que `dados.fixo` seja verdadeiro.
-## Outros dados: "duracao", "cor", "icone" (ícone em pixel), "melhoria" e "nivel".
+## Outros dados: "duracao", "cor", "icone" (ícone em pixel), "melhoria", "nivel" e "grande" (fita nova: letra maior e quase 3 s).
 
 enum Tipo { PERIGO, MANOBRA, PREMIO, ERRO, DICA }
 
@@ -93,7 +93,7 @@ func _chamar_proximos() -> void:
 func _mostrar(tipo: int) -> void:
 	var item: Dictionary = (fila[tipo] as Array).pop_front()
 	atual[tipo] = item
-	var duracao: float = minf(float(item["dados"].get("duracao", DURACAO[tipo])), DURACAO[tipo])
+	var duracao: float = minf(float(item["dados"].get("duracao", DURACAO[tipo])), DURACAO[tipo] * (1.6 if item["dados"].get("grande", false) else 1.0))
 	_restante[tipo] = duracao
 	if tipo == Tipo.PERIGO and lugar_do_perigo:
 		_placa_de_perigo(item, duracao)
@@ -147,7 +147,7 @@ func _papelao_de_premio(item: Dictionary, duracao: float) -> void:
 	peca.add_child(linha)
 	if dados.get("melhoria") is DadosDaMelhoria:
 		linha.add_child(TemaDaInterface.icone_de_melhoria(dados["melhoria"], 34))
-	var texto := TemaDaInterface.rotulo(item["texto"], 19 if String(item["texto"]).length() < 28 else 15, Constantes.COR_PRETO, true, 0)
+	var texto := TemaDaInterface.rotulo(item["texto"], (30 if String(item["texto"]).length() < 24 else 24) if dados.get("grande", false) else (19 if String(item["texto"]).length() < 28 else 15), Constantes.COR_PRETO, true, 0)
 	texto.name = "Texto"
 	linha.add_child(texto)
 	if int(dados.get("nivel", 1)) > 1:

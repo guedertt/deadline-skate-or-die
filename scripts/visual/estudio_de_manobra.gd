@@ -399,7 +399,7 @@ func _posar_skate(delta: float, imediato: bool) -> void:
 	else:
 		var m := ativo["recurso"] as DadosDaManobra
 		b.fita.ligada = not ficha.bloqueado
-		b.fita.cor = m.cor_da_familia()
+		b.fita.seguir(m)
 		match ativo["tipo"]:
 			"aerea":
 				var s := inverse_lerp(float(ativo["sai"]), float(ativo["pousa"]), relogio)

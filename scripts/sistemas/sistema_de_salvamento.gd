@@ -4,7 +4,7 @@ extends Node
 ## recordes, estrelas por fase e a corrida salva (para o botão "Continuar").
 
 ## Versão do arquivo. As migrações que não podem rodar duas vezes olham a versão lida (ver migrar()).
-const VERSAO := 8
+const VERSAO := 9
 const MAXIMO_RECORDES := 10
 ## Latinhas douradas escondidas no mapa da cidade (duas por ilha).
 const TOTAL_DE_DOURADAS := 12
@@ -80,6 +80,12 @@ func _dados_padrao() -> Dictionary:
 		## apareceu na tela ([{"id", "agora"}]) e as fases em que já amanheceu.
 		"quedas_de_chefe": {},
 		"pecas_a_mostrar": [],
+		## Fitas (6.2): as que são do jogador ("manobra:kickflip", "golpe:gancho"), as que ainda não passaram na filmadora,
+		## quanto já foi feito em cada desafio e quantas vezes cada uma foi usada (domínio).
+		"fitas": [],
+		"fitas_a_mostrar": [],
+		"desafios": {},
+		"usos": {},
 		"fases_amanhecidas": [],
 		"estatisticas": estatisticas,
 	}
@@ -134,8 +140,42 @@ static func migrar(conteudo: Dictionary) -> void:
 		_recuperar_ponte_perdida(conteudo)
 	if int(conteudo.get("versao", 0)) < 8:
 		_por_dificuldade_nos_recordes(conteudo)
+	if int(conteudo.get("versao", 0)) < 9:
+		_guardar_as_fitas(conteudo)
 	# _mesclar() copia o que está aqui por cima do padrão: a versão nova precisa ir junto.
 	conteudo["versao"] = VERSAO
+
+
+## O que cada conquista liberava até a 6.1. Quem já tinha continua tendo.
+const FITAS_ATE_A_V8 := {
+	"primeiro_sangue": ["manobra:kickflip", "manobra:shove_it"], "mao_pesada": ["golpe:direto"], "na_manha": ["manobra:boneless", "manobra:manual"],
+	"trilheiro": ["manobra:boardslide", "manobra:nose_manual"], "abatedor": ["manobra:heelflip", "manobra:pop_shove_it"], "chute_de_rua": ["golpe:chute"],
+	"combo_5": ["manobra:ollie_180", "manobra:frontside_shove_it"], "brigao": ["golpe:gancho"], "manobreira": ["manobra:impossible"],
+	"acougue": ["manobra:varial_kickflip", "manobra:varial_heelflip"], "voadora": ["golpe:voadora", "golpe:investida"],
+	"combo_10": ["manobra:kickflip_duplo", "manobra:heelflip_duplo"], "rei_do_corrimao": ["manobra:nosegrind", "manobra:smith_grind"],
+	"rasteira": ["golpe:rasteira", "golpe:shape_na_cara"], "girador": ["manobra:ollie_360", "manobra:shove_it_360", "manobra:hardflip"],
+	"brigona": ["golpe:giratorio"], "cacador_de_minis": ["manobra:tre_flip", "manobra:laser_flip"], "cacador_de_chefes": ["manobra:bigspin_flip"],
+	"combo_a_pe": ["golpe:sequencia_da_quebrada"], "combo_20": ["manobra:inward_heelflip", "manobra:ghetto_bird"], "especialista": ["manobra:darkslide"],
+	"terremoto": ["golpe:pisao"], "sobrevivente": ["manobra:bode_flip"], "exterminador": ["manobra:kickflip_triplo"], "lenda": ["manobra:apocalipse_900"],
+}
+
+
+## v9 (jogo 6.2): as fitas saíram das conquistas. Tudo o que uma conquista já feita liberava vira fita do jogador, e ele
+## recebe também a peça ou a manobra que ela passou a dar.
+static func _guardar_as_fitas(conteudo: Dictionary) -> void:
+	var fitas: Array = conteudo.get("fitas", [])
+	for id in conteudo.get("conquistas", []):
+		var recompensas: Array = (FITAS_ATE_A_V8.get(String(id), []) as Array).duplicate()
+		var c := BancoDeDados.conquista(StringName(id))
+		if c:
+			recompensas.append_array(Array(c.recompensas))
+		for r: String in recompensas:
+			if r.begins_with("manobra:") or r.begins_with("golpe:"):
+				if not r in fitas:
+					fitas.append(r)
+			elif r.begins_with("peca:") and conteudo.get("pecas") is Array and not r.trim_prefix("peca:") in (conteudo["pecas"] as Array):
+				conteudo["pecas"].append(r.trim_prefix("peca:"))
+	conteudo["fitas"] = fitas
 
 
 ## v8 (jogo 6.1): o recorde de cada fase guarda também a dificuldade. Os antigos entram como Quebrada.
@@ -433,7 +473,7 @@ func manobra_desbloqueada(manobra: DadosDaManobra) -> bool:
 	# Maldita: exige a conquista e, se tiver dono, jogar com ele.
 	if manobra.eh_maldita():
 		return (manobra.personagem == &"" or String(manobra.personagem) == _personagem_em_jogo()) \
-			and _recompensa_obtida("manobra", manobra.id)
+			and tem_fita("manobra:%s" % manobra.id)
 	if manobra.personagem != &"":
 		return String(manobra.personagem) == _personagem_em_jogo()
 	if manobra.desbloqueada_inicialmente:
@@ -441,13 +481,13 @@ func manobra_desbloqueada(manobra: DadosDaManobra) -> bool:
 	# Compras antigas da Oficina (v1) continuam valendo.
 	if int(dados["melhorias_permanentes"].get("manobra_" + String(manobra.id), 0)) > 0:
 		return true
-	return _recompensa_obtida("manobra", manobra.id)
+	return tem_fita("manobra:%s" % manobra.id)
 
 
 func golpe_desbloqueado(golpe: DadosDoGolpe) -> bool:
 	if golpe.personagem != &"":
 		return String(golpe.personagem) == _personagem_em_jogo()
-	return golpe.inicial or _recompensa_obtida("golpe", golpe.id)
+	return golpe.inicial or tem_fita("golpe:%s" % golpe.id)
 
 
 ## Personagem da corrida em andamento (ou o selecionado, fora dela).
@@ -469,9 +509,51 @@ func tem_maldita_liberada() -> bool:
 	return BancoDeDados.manobras().any(func(m: DadosDaManobra) -> bool: return m.eh_maldita() and manobra_desbloqueada(m))
 
 
-func _recompensa_obtida(tipo: String, id) -> bool:
-	var c := conquista_da_recompensa(tipo, id)
-	return c != null and conquista_obtida(c.id)
+# --- Fitas (manobras e golpes) -----------------------------------------------------------
+func tem_fita(alvo: String) -> bool:
+	return alvo in (dados["fitas"] as Array)
+
+
+## A fita passa a ser do jogador e entra na fila da filmadora. Devolve false se já era.
+func ganhar_fita(alvo: String, silencioso := false) -> bool:
+	if tem_fita(alvo):
+		return false
+	dados["fitas"].append(alvo)
+	(dados["desafios"] as Dictionary).erase(alvo)
+	if not silencioso:
+		dados["fitas_a_mostrar"].append(alvo)
+	salvar()
+	Eventos.fita_nova.emit(alvo)
+	return true
+
+
+## Primeira da fila da filmadora ("" = nenhuma).
+func proxima_fita_a_mostrar() -> String:
+	var fila: Array = dados["fitas_a_mostrar"]
+	return String(fila[0]) if not fila.is_empty() else ""
+
+
+func fita_mostrada(alvo: String) -> void:
+	(dados["fitas_a_mostrar"] as Array).erase(alvo)
+	salvar()
+
+
+func progresso_do_desafio(alvo: String) -> int:
+	return int((dados["desafios"] as Dictionary).get(alvo, 0))
+
+
+func somar_no_desafio(alvo: String, quanto := 1) -> int:
+	dados["desafios"][alvo] = progresso_do_desafio(alvo) + quanto
+	return progresso_do_desafio(alvo)
+
+
+func usos_da_fita(alvo: String) -> int:
+	return int((dados["usos"] as Dictionary).get(alvo, 0))
+
+
+func contar_uso(alvo: String) -> int:
+	dados["usos"][alvo] = usos_da_fita(alvo) + 1
+	return usos_da_fita(alvo)
 
 
 ## Conquista que entrega uma recompensa ("manobra", "golpe" ou "personagem").
@@ -517,6 +599,8 @@ func verificar_conquistas(chave: String = "", silencioso := false) -> void:
 				dados["latinhas"] = int(dados["latinhas"]) + int(valor)
 			elif tipo == "peca":
 				ganhar_peca(valor, false)
+			elif tipo in ["manobra", "golpe"]:
+				ganhar_fita(r, silencioso)
 		novas += 1
 		if not silencioso:
 			Eventos.conquista_obtida.emit(conquista)

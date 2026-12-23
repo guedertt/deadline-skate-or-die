@@ -15,6 +15,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gerar_dados import POSES, RAIZ, SN, Cor, V3, PI, escrever_tres, frase, marcos  # noqa: E402
 from pecas_do_skate import DESAFIOS, NOVAS, extras  # noqa: E402
+from fitas_e_efeitos import campos as da_fita  # noqa: E402
 
 SCRIPT_MELHORIA = "res://scripts/progressao/dados_da_melhoria.gd"
 SCRIPT_MANOBRA = "res://scripts/manobras/dados_da_manobra.gd"
@@ -112,7 +113,7 @@ def gerar_exclusivos():
         "sequencia": ["D", "D", "S"], "dano": 2.6, "alcance": 3.0, "em_area": False, "repulsao": 15.0,
         "lancamento": 1.4, "atordoamento": 0.8, "impulso": 9.5, "duracao": 0.6, "momento_impacto": 0.42,
         "clipe": SN("investida"), "velocidade_clipe": 1.1, "pose": "", "com_shape": False, "classe": 3,
-        "pontos": 300, "inicial": False, "personagem": SN("bode"),
+        "pontos": 300, "inicial": False, "personagem": SN("bode"), **da_fita("chifrada", Cor),
     })
     escrever_tres("dados/golpes/mosh.tres", "DadosDoGolpe", SCRIPT_GOLPE, {
         "id": SN("mosh"), "nome": "Mosh",
@@ -120,7 +121,7 @@ def gerar_exclusivos():
         "sequencia": ["C", "B", "K"], "dano": 2.2, "alcance": 3.4, "em_area": True, "repulsao": 9.0,
         "lancamento": 2.5, "atordoamento": 1.3, "impulso": 3.0, "duracao": 0.75, "momento_impacto": 0.55,
         "clipe": SN("salto_aterrissar"), "velocidade_clipe": 1.7, "pose": "", "com_shape": False, "classe": 4,
-        "pontos": 400, "inicial": False, "personagem": SN("marrom"),
+        "pontos": 400, "inicial": False, "personagem": SN("marrom"), **da_fita("mosh", Cor),
     })
     escrever_tres("dados/golpes/tijolada.tres", "DadosDoGolpe", SCRIPT_GOLPE, {
         "id": SN("tijolada"), "nome": "Tijolada",
@@ -128,7 +129,7 @@ def gerar_exclusivos():
         "sequencia": ["B", "B", "S"], "dano": 3.0, "alcance": 3.6, "em_area": True, "repulsao": 12.0,
         "lancamento": 1.0, "atordoamento": 1.0, "impulso": 0.0, "duracao": 0.8, "momento_impacto": 0.5,
         "clipe": SN("golpe_amplo"), "velocidade_clipe": 1.6, "pose": "", "com_shape": False, "classe": 4,
-        "pontos": 400, "inicial": False, "personagem": SN("tijolo"),
+        "pontos": 400, "inicial": False, "personagem": SN("tijolo"), **da_fita("tijolada", Cor),
     })
     escrever_tres("dados/manobras/entrega_540.tres", "DadosDaManobra", SCRIPT_MANOBRA, {
         "id": SN("entrega_540"), "nome": "Entrega 540",
@@ -136,7 +137,7 @@ def gerar_exclusivos():
         "classe": 4, "tipo": 1, "sequencia": ["D", "D", "G"], "janela_entrada": 0.42, "tempo_maximo": 1.4,
         "duracao": 0.6, "pontos": 900, "multiplicador_dano": 1.15, "rotacao_corpo": 540.0, "pose": "", "som": "manobra", "desbloqueada_inicialmente": False,
         "personagem": SN("corre"),
-        **POSES["entrega_540"],
+        **POSES["entrega_540"], **da_fita("entrega_540", Cor),
     })
     escrever_tres("dados/manobras/rata_flip.tres", "DadosDaManobra", SCRIPT_MANOBRA, {
         "id": SN("rata_flip"), "nome": "Rata Flip",
@@ -145,7 +146,7 @@ def gerar_exclusivos():
         "duracao": 0.6, "pontos": 1000, "multiplicador_dano": 1.2, "rotacao_prancha": V3((720.0, 180.0, 0.0)),
         "rotacao_corpo": 0.0, "pose": "", "som": "manobra", "desbloqueada_inicialmente": False,
         "personagem": SN("rata"),
-        **POSES["rata_flip"],
+        **POSES["rata_flip"], **da_fita("rata_flip", Cor),
     })
 
 

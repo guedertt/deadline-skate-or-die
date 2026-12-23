@@ -4,7 +4,7 @@ extends Node
 ## e SHAPE (L, o skate vira arma) — num buffer com tempo; o golpe liberado de sequência mais
 ## longa que bate com o final do buffer sai. Apertar durante um golpe enfileira o próximo, que
 ## entra na janela de cancelamento (encadeamento: SOCO SOCO CHUTE...). Cada acerto conta na
-## sequência de HITS. Começa só com o Soco; os outros golpes vêm das conquistas.
+## sequência de HITS. Começa só com o Soco; os outros golpes vêm em fita (CaminhoDasFitas).
 
 const DIRECOES := [["manobra_cima", "C"], ["manobra_baixo", "B"], ["manobra_esquerda", "E"], ["manobra_direita", "D"]]
 const BOTOES := [["manobra_flip", "S"], ["manobra_giro", "K"], ["manobra_grind", "X"]]
@@ -28,7 +28,7 @@ var _disponiveis: Array = []
 
 func _ready() -> void:
 	atualizar_golpes()
-	Eventos.conquista_obtida.connect(func(_c): atualizar_golpes())
+	Eventos.fita_nova.connect(func(_f): atualizar_golpes())
 
 
 func atualizar_golpes() -> void:
@@ -165,7 +165,9 @@ func _impactar(golpe: DadosDoGolpe) -> void:
 	var cor: Color = Constantes.CORES_SPRAY[(golpe.classe - 1) % Constantes.CORES_SPRAY.size()]
 	var info := {"tipo": "golpe", "critico": critico, "classe": golpe.classe, "repulsao": golpe.repulsao,
 		"origem": posicao, "cor": cor, "atordoamento": golpe.atordoamento, "lancamento": golpe.lancamento}
+	jogador.proprios.medir(golpe)
 	var atingidos := SistemaDeDano.aplicar_em_area(get_tree(), centro, raio, dano, info, 2.2)
+	jogador.proprios.parar_de_medir()
 	var abates := 0
 	for a in atingidos:
 		if is_instance_valid(a) and a.has_method("esta_vivo") and not a.esta_vivo():
@@ -190,6 +192,8 @@ func _impactar(golpe: DadosDoGolpe) -> void:
 		Salvamento.incrementar("abates_a_pe", abates)
 		Salvamento.incrementar_do_personagem("abates_a_pe", abates)
 	Salvamento.registrar_maximo("melhor_sequencia_a_pe", sequencia)
+	jogador.proprios.agir(golpe, posicao, raio, dano, atingidos)
+	jogador.fitas.ao_golpear(golpe, atingidos.size(), sequencia)
 	Eventos.golpe_executado.emit(golpe, atingidos.size(), sequencia)
 
 

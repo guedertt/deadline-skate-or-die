@@ -127,6 +127,9 @@ func _ao_derrotar(chefe: Chefe) -> void:
 		var jogador := get_tree().get_first_node_in_group(Constantes.GRUPO_JOGADOR) as Jogador
 		if jogador and not jogador.no_skate:
 			Salvamento.incrementar_do_personagem("chefes_a_pe")
+		# Na pista bônus o chefe é só a revanche: a fita dele sai da fase dele.
+		if not Corrida.em_bonus():
+			CaminhoDasFitas.entregar("chefe:" + String(dados.id))
 		SistemaDeComponentes.sortear_do_chefe(String(dados.id))
 		chefe_final_morto = true
 		chefe_final_derrotado.emit(dados, posicao)

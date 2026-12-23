@@ -6,9 +6,9 @@
 script = ExtResource("1")
 id = &"cacador_de_minis"
 nome = "Caçador de Minichefes"
-descricao = "Derrote 3 minichefes."
+descricao = "Derrote 3 minichefes. Libera os Trucks de Brasa."
 estatistica = "minichefes"
 meta = 3.0
 icone = "sword"
-recompensas = PackedStringArray("manobra:tre_flip", "manobra:laser_flip")
+recompensas = PackedStringArray("peca:trucks_brasa")
 ordem = 16

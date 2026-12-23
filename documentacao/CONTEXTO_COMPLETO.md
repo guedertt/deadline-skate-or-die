@@ -832,40 +832,40 @@ Vida antes dos multiplicadores de fase, dificuldade e ciclo.
 
 | Conquista | Como se faz | O que libera |
 |---|---|---|
-| Primeiro Sangue | Abata 50 zumbis. | Kickflip, Shove-it |
-| Mão Pesada | Acerte 20 golpes a pé. | Direto |
-| Na Manha | Acerte 25 manobras. | Boneless, Manual |
-| Trilheiro | Faça 10 grinds em corrimãos e bordas. | Boardslide, Nose Manual |
-| Abatedor | Abata 150 zumbis. | Heelflip, Pop Shove-it |
-| Chute de Rua | Acerte 60 golpes a pé. | Chute Frontal |
-| Combo de Cinco | Faça um combo de 5 manobras. | 180 Ollie, Frontside Shove-it |
-| Brigão | Abata 20 zumbis lutando a pé. | Gancho |
+| Primeiro Sangue | Abata 50 zumbis. | 60 latinhas |
+| Mão Pesada | Acerte 20 golpes a pé. | 60 latinhas |
+| Na Manha | Acerte 25 manobras. | Boneless |
+| Trilheiro | Faça 10 grinds em corrimãos e bordas. | Boardslide |
+| Abatedor | Abata 150 zumbis. | 120 latinhas |
+| Chute de Rua | Acerte 60 golpes a pé. | 120 latinhas |
+| Combo de Cinco | Faça um combo de 5 manobras. | 180 Ollie |
+| Brigão | Abata 20 zumbis lutando a pé. | 120 latinhas |
 | Manobreira | Acerte 150 manobras. Libera a Rata. | Rata, Impossible |
-| Açougue Ambulante | Abata 400 zumbis. | Varial Kickflip, Varial Heelflip |
-| Voadora | Abata 50 zumbis lutando a pé. | Voadora, Ombrada |
-| Combo de Dez | Faça um combo de 10 manobras. | Kickflip Duplo, Heelflip Duplo |
-| Rei do Corrimão | Faça 50 grinds. | Nosegrind, Smith Grind |
-| Rasteira | Acerte 150 golpes a pé. | Rasteira, Shape na Cara |
-| Girador | Acerte 400 manobras. | 360 Ollie, 360 Shove-it, Hardflip |
-| Brigona | Abata 100 zumbis lutando a pé. Libera a Marrom. | Marrom, Chute Giratório |
-| Caçador de Minichefes | Derrote 3 minichefes. | 360 Flip, Laser Flip |
-| Caçador de Chefes | Derrote um chefe de fase. Libera o Tijolo. | Tijolo, Bigspin Flip |
-| Na Sequência | Acerte 8 golpes a pé seguidos sem parar. | Sequência da Quebrada |
+| Açougue Ambulante | Abata 400 zumbis. Libera o shape Risco Biológico. | Risco Biológico |
+| Voadora | Abata 50 zumbis lutando a pé. | 150 latinhas |
+| Combo de Dez | Faça um combo de 10 manobras. Libera o shape Descarga. | Descarga |
+| Rei do Corrimão | Faça 50 grinds. Libera os Trucks de Titânio. | Trucks de Titânio |
+| Rasteira | Acerte 150 golpes a pé. | 200 latinhas |
+| Girador | Acerte 400 manobras. Libera os Rolamentos de Cerâmica. | Rolamentos de Cerâmica |
+| Brigona | Abata 100 zumbis lutando a pé. Libera a Marrom. | Marrom |
+| Caçador de Minichefes | Derrote 3 minichefes. Libera os Trucks de Brasa. | Trucks de Brasa |
+| Caçador de Chefes | Derrote um chefe de fase. Libera o Tijolo. | Tijolo |
+| Na Sequência | Acerte 8 golpes a pé seguidos sem parar. | 250 latinhas |
 | Maratonista | Jogue 40 minutos no total. Libera o Corre. | Corre |
-| Combo de Vinte | Faça um combo de 20 manobras. | Inward Heelflip, Ghetto Bird |
-| Especialista | Dispare 5 combos especiais. | Darkslide |
-| Terremoto | Abata 250 zumbis lutando a pé. | Terremoto de Shape |
-| Sobrevivente | Conclua 5 fases. | Bode Flip |
-| Exterminador | Abata 1.500 zumbis. | Kickflip Triplo |
+| Combo de Vinte | Faça um combo de 20 manobras. | 360 Ollie |
+| Especialista | Dispare 5 combos especiais. | Inward Heelflip |
+| Terremoto | Abata 250 zumbis lutando a pé. | 400 latinhas |
+| Sobrevivente | Conclua 5 fases. Libera o Shape do Bode. | Shape do Bode |
+| Exterminador | Abata 1.500 zumbis. Libera o shape Raio-X. | Raio-X |
 | Elite da Quebrada | Abata 10 zumbis de elite. | 400 latinhas |
-| Ferro-Velho | Junte 2.500 latinhas ao longo das corridas. | 500 latinhas |
+| Ferro-Velho | Junte 2.500 latinhas ao longo das corridas. Libera os Trucks de Latinha. | Trucks de Latinha |
 | Pacto com o Asfalto | Feche 25 combos de 15 ou mais. Libera a Maldita Skate or Die. | Skate or Die |
 | Chifre Quente | Com o Bode, acerte 150 Lendárias ou Especialistas. Libera a Chifrada do Capeta. | Chifrada do Capeta |
 | Coroa de Esgoto | Com a Rata, faça um combo com 12 manobras diferentes. Libera o Rei dos Ratos. | Rei dos Ratos |
 | Alvará Vencido | Com o Tijolo, abata 1.000 zumbis. Libera o Embargo Total. | Embargo Total |
 | Cinco Estrelas | Com o Corre, pegue 6.000 latinhas. Libera a Entrega Final. | Entrega Final |
 | Última Música | Com a Marrom, derrote um chefe terminando a pé. Libera a Roda Infernal. | Roda Infernal |
-| Lenda do Apocalipse | Vença o Marco Zero. | 900 do Apocalipse, 1.000 latinhas |
+| Lenda do Apocalipse | Vença o Marco Zero. | 1.000 latinhas |
 | Cabra da Peste | Conclua 5 fases com o Bode. Libera o Shape Chifrudo. | Shape Chifrudo |
 | Teimoso que Nem Bode | Se segure 40 vezes com a Teimosia do Bode. Libera o Shape Chifrudo Dourado. | Shape Chifrudo Dourado |
 | Entrega no Prazo | Pegue 1.500 latinhas com o Corre. Libera o Shape da Entrega. | Shape da Entrega |

@@ -1,5 +1,5 @@
 class_name DadosDoGolpe
-extends Resource
+extends DadosDeMovimento
 ## Golpe da luta a pé (estilo jogo de luta). A sequência usa direções relativas à câmera
 ## (C = frente/↑, B = trás/↓, E = ←, D = →) e termina num botão: S = soco (J), K = chute (K),
 ## X = shape (L, o skate vira arma). Sequências podem encadear botões (ex.: S S K).

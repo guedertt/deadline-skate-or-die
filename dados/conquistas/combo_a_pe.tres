@@ -10,5 +10,5 @@ descricao = "Acerte 8 golpes a pé seguidos sem parar."
 estatistica = "melhor_sequencia_a_pe"
 meta = 8.0
 icone = "puzzle"
-recompensas = PackedStringArray("golpe:sequencia_da_quebrada")
+recompensas = PackedStringArray("latinhas:250")
 ordem = 18

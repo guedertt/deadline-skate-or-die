@@ -49,15 +49,19 @@ func _ao_concluir_manobra(manobra: DadosDaManobra) -> void:
 		"forca": jogador.atributos.forca,
 	}
 	jogador.marcos.antes_da_onda(centro, float(calculo["raio"]))
+	jogador.proprios.medir(manobra)
 	var atingidos := _aplicar_por_familia(manobra, calculo, centro, dados)
+	jogador.proprios.parar_de_medir()
 	jogador.efeitos_de_manobra.ao_concluir(manobra, calculo, centro, cor)
 	Eventos.manobra_executada.emit(manobra, calculo["dano"], info["pontos"], calculo["critico"])
 	if info["especial"]:
 		_executar_especial(info["especial"], calculo, centro)
 	jogador.habilidades.ao_concluir_manobra(manobra, calculo, atingidos)
 	jogador.marcos.ao_manobrar(manobra, calculo, centro, dados, atingidos)
+	jogador.proprios.agir(manobra, centro, float(calculo["raio"]), float(calculo["dano"]), atingidos)
 	Corrida.manobras_executadas += 1
 	Salvamento.incrementar("manobras")
+	jogador.fitas.ao_manobrar(manobra, atingidos.size())
 
 
 ## Cada família tem um papel (ver DadosDaManobra.Familia): é isso que faz valer a pena variar.
@@ -159,6 +163,7 @@ func _physics_process(delta: float) -> void:
 			var raio := (RAIO_PULSO_MANUAL if em_manual else RAIO_PULSO_GRIND) * jogador.atributos.raio_impacto_mult
 			var cor := Color(1.0, 0.75, 0.3) if em_grind else Color(0.7, 1.0, 0.5)
 			var info := {"tipo": "manobra", "classe": 2, "repulsao": 2.0, "cor": cor}
+			jogador.proprios.medir(skate.manobra_continua)
 			var alvos := SistemaDeDano.aplicar_em_area(get_tree(), jogador.global_position, raio,
 				dano * (1.3 if em_grind else 1.0), info, 3.5)
 			EfeitosVisuais.onda_de_impacto(jogador.global_position, raio, cor, 0.2, 0.5)
@@ -173,6 +178,8 @@ func _physics_process(delta: float) -> void:
 			else:
 				# Fôlego: o manual cura um pouco a cada pulso.
 				jogador.curar(jogador.atributos.vida_maxima * 0.012, false)
+			jogador.proprios.parar_de_medir()
+			jogador.proprios.no_pulso(skate.manobra_continua, dano * 4.0, alvos)
 			if not alvos.is_empty():
 				Audio.tocar("impacto", -10.0, 0.15)
 	else:

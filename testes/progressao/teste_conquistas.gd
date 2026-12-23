@@ -1,5 +1,5 @@
 extends CasoDeTeste
-## Conquistas permanentes (trilha que libera manobras, golpes e personagens) e luta a pé.
+## Conquistas permanentes (latinhas, personagens, peças e algumas fitas) e luta a pé.
 
 
 func _zerar() -> void:
@@ -21,7 +21,7 @@ func teste_comeca_so_com_ollie_e_soco() -> void:
 	verificar(golpes == ["soco"], "A pé, só o soco começa liberado (veio %s)" % str(golpes))
 
 
-func teste_toda_recompensa_existe_e_toda_manobra_tem_conquista() -> void:
+func teste_toda_recompensa_existe() -> void:
 	for c in BancoDeDados.conquistas():
 		var conquista := c as DadosDaConquista
 		verificar(conquista.recompensas.size() > 0, "Conquista %s sem recompensa" % conquista.id)
@@ -38,14 +38,6 @@ func teste_toda_recompensa_existe_e_toda_manobra_tem_conquista() -> void:
 				"latinhas": verificar(int(String(id)) > 0, "%s: latinhas inválidas" % conquista.id)
 				"peca": verificar(BancoDeDados.componente(id) != null, "%s: peça %s não existe" % [conquista.id, id])
 				_: verificar(false, "%s: tipo de recompensa desconhecido %s" % [conquista.id, tipo])
-	for m in BancoDeDados.manobras():
-		var manobra := m as DadosDaManobra
-		if not manobra.desbloqueada_inicialmente and manobra.personagem == &"":
-			verificar(Salvamento.conquista_da_recompensa("manobra", manobra.id) != null, "Manobra %s não sai de nenhuma conquista" % manobra.id)
-	for g in BancoDeDados.golpes():
-		var golpe := g as DadosDoGolpe
-		if not golpe.inicial and golpe.personagem == &"":
-			verificar(Salvamento.conquista_da_recompensa("golpe", golpe.id) != null, "Golpe %s não sai de nenhuma conquista" % golpe.id)
 	for p in BancoDeDados.personagens():
 		var personagem := p as DadosDoPersonagem
 		if not personagem.inicial:
@@ -54,19 +46,21 @@ func teste_toda_recompensa_existe_e_toda_manobra_tem_conquista() -> void:
 			verificar(personagem.preco > 0, "Personagem %s também precisa de preço em latinhas" % personagem.id)
 
 
-func teste_abater_50_libera_o_kickflip() -> void:
+func teste_conquista_com_fita() -> void:
 	_zerar()
-	var kickflip := BancoDeDados.manobra(&"kickflip")
-	verificar(not Salvamento.manobra_desbloqueada(kickflip), "Kickflip começa bloqueado")
+	var boardslide := BancoDeDados.manobra(&"boardslide")
+	var meta := int(BancoDeDados.conquista(&"trilheiro").meta)
 	var obtidas: Array = []
 	var ao_obter := func(c): obtidas.append(c.id)
 	Eventos.conquista_obtida.connect(ao_obter)
-	Salvamento.incrementar("abates", 49)
-	verificar(not Salvamento.manobra_desbloqueada(kickflip), "49 abates ainda não liberam o kickflip")
-	Salvamento.incrementar("abates", 1)
+	Salvamento.incrementar("grinds", meta - 1)
+	verificar(not Salvamento.manobra_desbloqueada(boardslide), "Um grind a menos ainda não libera o Boardslide")
+	Salvamento.incrementar("grinds", 1)
 	Eventos.conquista_obtida.disconnect(ao_obter)
-	verificar(Salvamento.manobra_desbloqueada(kickflip), "50 abates liberam o kickflip")
-	verificar(&"primeiro_sangue" in obtidas, "A conquista deve ser anunciada (sinal conquista_obtida)")
+	verificar(Salvamento.manobra_desbloqueada(boardslide), "Trilheiro libera o Boardslide")
+	verificar_igual(Salvamento.proxima_fita_a_mostrar(), "manobra:boardslide", "E a fita entra na fila da filmadora")
+	verificar(&"trilheiro" in obtidas, "A conquista deve ser anunciada (sinal conquista_obtida)")
+	Salvamento.incrementar("abates", 50)
 	verificar_proximo(Salvamento.progresso_da_conquista(BancoDeDados.conquista(&"abatedor")), 50.0 / 150.0, 0.001,
 		"Progresso da próxima conquista de abates")
 
@@ -82,7 +76,6 @@ func teste_personagem_por_conquista_ou_compra() -> void:
 	verificar(not Salvamento.personagem_liberado(&"marrom"), "Marrom começa bloqueada")
 	Salvamento.incrementar("abates_a_pe", 100)
 	verificar(Salvamento.personagem_liberado(&"marrom"), "100 abates a pé liberam a Marrom")
-	verificar(Salvamento.golpe_desbloqueado(BancoDeDados.golpe(&"giratorio")), "...e o chute giratório")
 
 
 func teste_reconhecimento_de_golpes() -> void:

@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapa 03.
+Etapa 04.
 
 ## Tarefas
 
@@ -30,12 +30,12 @@ Etapa 03.
 - [x] 5. Letreiros do mapa
 - [x] Testes, capturas e documentação
 
-### [ ] 03 — Manobras
-- [ ] 1. Formas de conseguir
-- [ ] 2. Mostrar a liberação
-- [ ] 3. Efeito próprio
-- [ ] 4. Domínio
-- [ ] Testes, capturas e documentação
+### [x] 03 — Manobras
+- [x] 1. Formas de conseguir
+- [x] 2. Mostrar a liberação
+- [x] 3. Efeito próprio
+- [x] 4. Domínio
+- [x] Testes, capturas e documentação
 
 ### [ ] 04 — Conquistas e Oficina
 - [ ] 1. Cortiça 3D
@@ -88,6 +88,18 @@ Etapa 03.
 - **Placas** (cofre, sucateiro, portão do Sufoco) não são pixo: ficaram com letra de pincel, sem contorno grosso.
 - **Janelas**: pixo nunca fica por cima; vai para a faixa livre do prédio.
 
+### Etapa 03
+- **Desafio "uma logo depois da outra"**: o Ollie do pulo não quebra a linha. Os três robôs terminaram dois ciclos sem nenhum Varial Kickflip, porque quem
+  anda sempre dá um Ollie entre as duas.
+- **Desafios afrouxados depois de medir**: Pop Shove-it (2 zumbis, 8 vezes), Frontside Shove-it (combo 4, 8 vezes), Ombrada e Shape na Cara (6 vezes).
+- **Efeito que fere vale no chefe**, com o mesmo teto de 8%. Antes só pegava zumbi, e como o zumbi já morre na onda, o "bate de novo" quase não existia. O que
+  empurra, puxa ou prende continua sem mexer com chefe.
+- **Força medida**: o robô bom em três partidas ficou muito abaixo do teto (no máximo 0,2% do dano da própria manobra; o dano inclui o excesso no zumbi que já
+  morreu). O efeito vale mais por empurrar, puxar e prender do que por ferir. Se o dono achar fraco jogando, os números estão em `fitas_e_efeitos.py`.
+- **Duas fitas nunca saem juntas**: a segunda espera a próxima manobra, com 4 s de folga.
+- **Save antigo**: tudo o que uma conquista já feita liberava virou fita do jogador.
+- **Domínio** só muda desenho e cor da fita; nenhum bônus.
+
 ## Travado
 
 Nada até agora.
@@ -96,3 +108,5 @@ Nada até agora.
 - Bateria da etapa 02: 264 testes, 44.717 verificações, 130 processos. Nove falhas na primeira rodada: seis eram do próprio teste da vitória (uma troca de
   texto tinha estragado como ele dá os pontos; o jogo estava certo) e três eram o tempo de escolher a arena com a máquina ocupada por outras janelas do jogo.
   Teste corrigido e tudo rodado de novo, sem outros programas: 0 falhas.
+- Ritmo das fitas (etapa 03), três robôs em dois ciclos inteiros: 14 ou 15 fitas no fim da fase 1, 29 no fim do 1º ciclo e 38 no fim do 2º. As 4 a 6 que
+  faltam são quase todas golpes a pé (robô quase não desce do skate) e o Varial Kickflip, já corrigido.

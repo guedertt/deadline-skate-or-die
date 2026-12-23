@@ -10,5 +10,5 @@ descricao = "Acerte 150 golpes a pé."
 estatistica = "golpes_a_pe"
 meta = 150.0
 icone = "shield"
-recompensas = PackedStringArray("golpe:rasteira", "golpe:shape_na_cara")
+recompensas = PackedStringArray("latinhas:200")
 ordem = 13

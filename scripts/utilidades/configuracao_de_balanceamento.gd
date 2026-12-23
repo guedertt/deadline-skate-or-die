@@ -88,6 +88,12 @@ extends Resource
 @export var xp_crescimento_exponencial: float = 1.07
 @export var opcoes_de_melhoria: int = 3
 
+@export_group("Domínio das fitas")
+## Usos para bronze, prata e ouro, por classe (1 a 6). Só muda o desenho e a cor da fita na estante.
+@export var dominio_bronze: PackedInt32Array = PackedInt32Array([80, 60, 40, 25, 12, 6])
+@export var dominio_prata: PackedInt32Array = PackedInt32Array([250, 200, 130, 80, 40, 20])
+@export var dominio_ouro: PackedInt32Array = PackedInt32Array([700, 500, 350, 220, 110, 60])
+
 @export_group("Pontuação")
 @export var multiplicador_rua_maximo: float = 8.0
 ## Até onde os abates levam o Multiplicador de Rua, e o máximo que ele multiplica um abate feito com um

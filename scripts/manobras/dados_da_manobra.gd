@@ -1,5 +1,5 @@
 class_name DadosDaManobra
-extends Resource
+extends DadosDeMovimento
 ## Definição de uma manobra de skate. Cada arquivo .tres em dados/manobras/ é uma manobra.
 ## Para criar uma nova manobra basta duplicar um .tres e ajustar os campos — nenhum código
 ## precisa ser alterado.

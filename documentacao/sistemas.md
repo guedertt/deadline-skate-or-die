@@ -65,11 +65,11 @@ tempo gasto é descontado e só a final conta no combo. `RegistroDeManobras.em_a
 manobra atual espera no fim do giro e a gravidade cai (15% na Lendária, 35% na Maldita). Errou o resto, a primeira termina
 normal. Botão sem manobra liberada sai como **ollie neutro**, que também se transforma.
 
-**Malditas** (classe 6, botão **H / RB**, token `M`): só no ar, com combo de **10 ou mais** e a conquista feita (as
+**Malditas** (classe 6, botão **H / RB**, token `M`): só no ar, com combo de **10 ou mais** e a fita dela, que sai de conquista (as
 exclusivas pedem também o dono: `Salvamento.manobra_desbloqueada`). O H é o último botão. H com sequência errada ou chão no
 meio = **queda feia** (1,7× mais longa). Não repete no mesmo combo. As poses vêm de `DadosDaManobra.quadros`.
 
-**39 manobras** em 6 classes (lista completa, com a conquista que libera cada uma, em [controles.md](controles.md)).
+**39 manobras** em 6 classes (lista completa, com como se consegue cada uma, em [controles.md](controles.md)).
 O jogador **começa só com o Ollie e o 50-50**.
 
 | Classe | Dano-base | Raio da onda | Exemplos |
@@ -158,20 +158,99 @@ Alternativa forte ao skate, no estilo jogo de luta:
   ângulo, repulsão, lançamento para cima (gancho), atordoamento (rasteira), avanço (voadora, ombrada) e
   clipe de animação próprio. O dano-base é `dano_pancada_a_pe` (9) × o atributo `dano_a_pe` do personagem.
 - **Contador de HITS** no HUD: acertos seguidos sem parar.
-- Começa só com o **Soco**; os outros vêm das conquistas (lista em [controles.md](controles.md)).
+- Começa só com o **Soco**; os outros vêm em fita (lista em [controles.md](controles.md)).
+
+---
+
+## 3.1 Fitas: como se consegue, efeito próprio e domínio (v6.2)
+
+Manobra e golpe são **fitas** (`DadosDeMovimento`, base de `DadosDaManobra` e `DadosDoGolpe`), chamadas pelo alvo `manobra:<id>` ou
+`golpe:<id>`. Tudo sai de `ferramentas/fitas_e_efeitos.py`.
+
+- **Uma forma para cada fita** (`forma`): `inicial`, `skatista` (só do dono), `desafio`, `fita:<fase>` (escondida), `bonus:<pista>`,
+  `chefe:<chefe>` ou `conquista:<id>`. Fácil e Média saem de desafio; Difícil, de desafio ou fita escondida; Especialista, de pista bônus;
+  Lendária, só de chefe; Maldita, da conquista dela. Cerca de 1 em 4 sai de conquista. `Validacoes.validar_conquistas()` confere.
+- **Desafio** (`DesafiosDasFitas`, no Jogador): `acertar` (com combo mínimo), `zumbis` (tantos de uma vez), `seguidas` e `mesmo_combo`.
+  Uma fita por vez, com 4 s de folga entre duas.
+- **Fita escondida** (`FitaEscondida`): uma por fase, no alto, girando com brilho fraco. Vale ao encostar, mesmo morrendo depois.
+- **Save** (versão 9): `fitas`, `fitas_a_mostrar`, `desafios` e `usos`. Quem vem da 6.1 mantém tudo que as conquistas já tinham liberado.
+- **Mostrar**: na hora, aviso "FITA NOVA" sem pausar; no resultado (ou no menu e no mapa, se sobrou), `FitasNovas` passa cada uma na
+  filmadora e espera a pessoa confirmar. `BilheteDasFitas` mostra as próximas na pausa (2) e na estante (1), por `CaminhoDasFitas.proximas()`.
+- **Efeito próprio** (`EfeitosProprios`): uma ação pequena que só aquela fita tem. O que ela fere para em **8%** do que a própria
+  manobra feriu na fase; medição em [tabela_de_forca.md](tabela_de_forca.md).
+- **Visual próprio**: desenho no chão (`DesenhosDeImpacto`, 18 formas), cor e jeito do rastro (`FitaDeRastro.JEITOS`).
+- **Domínio**: bronze, prata e ouro pelo uso (`dominio_*` no balanceamento, por classe). Só enfeita o desenho e a etiqueta na estante.
+
+<!-- fitas:efeitos -->
+| Fita | Só dela |
+|---|---|
+| Boneless | O pé no chão levanta o zumbi mais perto. |
+| Manual | Rola mais solto: um empurrãozinho de velocidade. |
+| Nose Manual | Quem está na frente fica lerdo por um instante. |
+| Ollie | Afasta um tiquinho quem está colado. |
+| Shove-it | O shape varre: quem está em volta sai girando. |
+| 180 Ollie | De costas para o perigo: 0,25 s sem levar dano. |
+| 50-50 Grind | As faíscas do truck pegam o zumbi mais perto. |
+| Frontside Shove-it | Puxa o zumbi mais longe para dentro da onda. |
+| Heelflip | O calcanhar empurra quem está na frente. |
+| Impossible | Enrola o skate e prende um zumbi por 0,5 s. |
+| Kickflip | Uma faísca pula para mais um zumbi. |
+| Pop Shove-it | Deixa três zumbis lerdos por 1 s. |
+| 360 Ollie | O vento do giro leva todo mundo de lado. |
+| 360 Shove-it | A onda volta: bate fraquinho outra vez. |
+| Boardslide | A barriga do shape varre os dois lados do trilho. |
+| Hardflip | Atravessa o primeiro zumbi e acerta o de trás. |
+| Heelflip Duplo | Os dois calcanhares riscam uma linha na frente. |
+| Kickflip Duplo | Bate de novo no mesmo zumbi. |
+| Nosegrind | O nariz abre o trilho: empurra quem está na frente. |
+| Varial Heelflip | Abre caminho: joga os da frente para os lados. |
+| Varial Kickflip | Puxa os zumbis um pouco para o meio. |
+| 360 Flip | Segura o combo: +0,6 s para emendar a próxima. |
+| Bigspin Flip | O giro largo deixa três zumbis zonzos. |
+| Entrega 540 | Às vezes cai uma latinha da bag. |
+| Inward Heelflip | Vira para dentro: puxa três que estavam longe. |
+| Laser Flip | Um risco reto corta quem estiver na linha. |
+| Rata Flip | Limpo: devolve um quarto de uma derrapada. |
+| Smith Grind | O truck torto risca e deixa lerdo quem está perto. |
+| 900 do Apocalipse | O chão fica em brasa por 1,5 s. |
+| Bode Flip | Chifre no chão: joga cinco zumbis para cima. |
+| Darkslide | De cabeça para baixo: suga quem está em volta do trilho. |
+| Ghetto Bird | A sombra do pássaro bate meio segundo depois. |
+| Kickflip Triplo | Bate mais duas vezes no mesmo zumbi. |
+| Chifrada do Capeta | Rasga uma linha de fogo na frente. |
+| Embargo Total | Obra parada: oito zumbis travam por 0,8 s. |
+| Entrega Final | Prazo esticado: +1 s de combo. |
+| Rei dos Ratos | Quatro mordidas saem correndo pela horda. |
+| Roda Infernal | A roda gira e fecha: todo mundo para o meio. |
+| Skate or Die | Meio segundo em que nada te acerta. |
+| Soco | Quem leva fica lerdo por meio segundo. |
+| Direto | O tranco passa para o zumbi de trás. |
+| Chute Frontal | O chutado vira boliche: esbarra em mais dois. |
+| Rasteira | Quem levanta, levanta devagar. |
+| Gancho | O zumbi cai e a queda bate em quem está embaixo. |
+| Shape na Cara | Estrelinhas: o acertado trava por 0,6 s. |
+| Chifrada | O chifre levanta mais um do lado. |
+| Chute Giratório | O vento da perna leva todo mundo de lado. |
+| Ombrada | O ombro abre a horda no meio. |
+| Voadora | Passa reto: pega quem vem atrás na linha. |
+| Mosh | A roda puxa mais gente para dentro. |
+| Sequência da Quebrada | Lava a alma: cura 1% da vida. |
+| Tijolada | Poeira de obra: arde três vezes. |
+| Terremoto de Shape | A cratera treme mais uma vez. |
+<!-- fim fitas:efeitos -->
 
 ---
 
 ## 4. Conquistas — `dados/conquistas/`, `Salvamento.verificar_conquistas`
 
-**28 conquistas permanentes** baseadas nas estatísticas gravadas (abates, abates a pé, golpes a pé,
+**50 conquistas permanentes** baseadas nas estatísticas gravadas (abates, abates a pé, golpes a pé,
 sequência de golpes, manobras, grinds, combos, combos especiais, chefes, minichefes, elites, fases,
 tempo de jogo, latinhas juntadas, vitória na última fase). Cada uma libera recompensas
-(`manobra:<id>`, `golpe:<id>`, `personagem:<id>`, `latinhas:<n>`). Ao conquistar, o HUD mostra um
+(`latinhas:<n>`, `personagem:<id>`, `peca:<id>` e, em algumas, uma fita `manobra:<id>`). Ao conquistar, o HUD mostra um
 aviso com a recompensa. A tela **Conquistas** do menu lista todas, com progresso e recompensas.
 
-Exemplos: **Primeiro Sangue** (50 abates) → Kickflip e Shove-it; **Manobreira** (150 manobras) → Rata e
-Impossible; **Brigona** (100 abates a pé) → Marrom e Chute Giratório; **Maratonista** (40 min de jogo) → Corre.
+Exemplos: **Trilheiro** (10 grinds) → Boardslide; **Manobreira** (150 manobras) → Rata e Impossible; **Brigona** (100 abates
+a pé) → Marrom; **Exterminador** (1.500 abates) → shape Raio-X; **Maratonista** (40 min de jogo) → Corre.
 
 ---
 
@@ -614,7 +693,7 @@ níveis somados aparece um **anel de aura** sob o skate (cor da categoria domina
   da corrida vão para a conta.
 - **Oficina** (`scripts/interfaces/tela_de_desbloqueios.gd`): 8 melhorias permanentes de atributo
   (Saúde de Ferro, Treino de Rua, Mente Afiada, Bolso Magnético, Sucateiro, Sorte Grande, Respiração de
-  Combo, Segunda Chance). Manobras e golpes vêm das **conquistas**; personagens, de conquista ou compra.
+  Combo, Segunda Chance). Manobras e golpes vêm em **fita** (3.1); personagens, de conquista ou compra.
 - **Garagem** (`scripts/skate/personalizacao_do_skate.gd`) — 67 peças: 43 shapes, 7 trucks, 7 rodas, 4 rolamentos e 6 lixas (contando a de
   fábrica de cada tipo). Mural em duas colunas com a **foto 3D** de cada peça (`FotoDaPeca`) na cor da raridade, filtro por
   raridade e por TENHO / FALTA, **VER EM AÇÃO** (a filmadora com a peça que está sendo olhada), o que muda, o conjunto e o que falta dele.

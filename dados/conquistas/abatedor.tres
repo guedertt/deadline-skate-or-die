@@ -10,5 +10,5 @@ descricao = "Abata 150 zumbis."
 estatistica = "abates"
 meta = 150.0
 icone = "dice_skull"
-recompensas = PackedStringArray("manobra:heelflip", "manobra:pop_shove_it")
+recompensas = PackedStringArray("latinhas:120")
 ordem = 4

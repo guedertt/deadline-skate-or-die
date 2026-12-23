@@ -10,5 +10,5 @@ descricao = "Dispare 5 combos especiais."
 estatistica = "combos_especiais"
 meta = 5.0
 icone = "book_open"
-recompensas = PackedStringArray("manobra:darkslide")
+recompensas = PackedStringArray("manobra:inward_heelflip")
 ordem = 21

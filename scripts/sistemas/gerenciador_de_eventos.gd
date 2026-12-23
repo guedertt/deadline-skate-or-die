@@ -74,3 +74,7 @@ signal dispositivo_alterado(controle: bool)
 # --- Luta a pé e conquistas ---
 signal golpe_executado(golpe: DadosDoGolpe, acertos: int, sequencia: int)
 signal conquista_obtida(conquista: DadosDaConquista)
+## Fita nova ("manobra:hardflip" ou "golpe:gancho"): já dá para usar.
+signal fita_nova(alvo: String)
+## Subiu de domínio (1 bronze, 2 prata, 3 ouro).
+signal dominio_subiu(alvo: String, nivel: int)

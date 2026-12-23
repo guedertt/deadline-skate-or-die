@@ -106,6 +106,10 @@ func _montar() -> void:
 	var conta := TemaDaInterface.rotulo(_resumo_de_liberados(), 18, Constantes.COR_PAPEL, true, 5)
 	conta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	coluna.add_child(conta)
+	var bilhete := BilheteDasFitas.criar(1, 340.0)
+	bilhete.position = Vector2(900, 84)
+	bilhete.rotation = deg_to_rad(1.2)
+	_lado.add_child(bilhete)
 
 
 func _montar_categoria(id: String, nome: String) -> void:
@@ -164,7 +168,7 @@ func _resumo_de_liberados() -> String:
 
 
 func _adicionar_fita(f: FichaDeMovimento) -> void:
-	var i := _prateleira.nova_fita(f.cor, f.bloqueado)
+	var i := _prateleira.nova_fita(f.cor, f.bloqueado, f.dominio)
 	var r := _prateleira.retangulo(i)
 	var b := Button.new()
 	b.position = r.position

@@ -194,7 +194,7 @@ fases foram visitadas (`ROTEIRO=vazamento`).
 | Manobra | Novo `DadosDaManobra` em `dados/manobras/` (ou em `ferramentas/gerar_dados.py`). Aparece no guia, no reconhecimento e no dano automaticamente. |
 | Combo especial | Novo `DadosDoComboEspecial` em `dados/combos/` com a sequência de IDs e o efeito. |
 | Tipo de zumbi | Novo `DadosDoInimigo` + um figurino em `aparencia_de_zumbis.gd`. Inclua o ID na `composicao` das fases. |
-| Golpe a pé | Novo `DadosDoGolpe` em `dados/golpes/` (sequência com C/B/E/D + S/K/X, dano, alcance, efeitos, clipe) e uma conquista que o libere. |
+| Golpe a pé | Novo `DadosDoGolpe` em `dados/golpes/` (sequência com C/B/E/D + S/K/X, dano, alcance, efeitos, clipe) e a linha dele em `ferramentas/fitas_e_efeitos.py` (como se consegue, efeito próprio e visual). |
 | Conquista | Novo `DadosDaConquista` em `dados/conquistas/` (estatística, meta, recompensas). |
 | Personagem | Novo `DadosDoPersonagem` em `dados/personagens/` (atributos, aparência, animações, preço/conquista). |
 | Chefe | Novo `DadosDoChefe` com lista de ataques (nomes da biblioteca em `ataques_de_chefes.gd`) e um modelo em `construtor_de_chefes.gd`. |

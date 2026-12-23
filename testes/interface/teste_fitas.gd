@@ -105,5 +105,5 @@ func teste_nenhum_numero_com_ponto_decimal() -> void:
 
 func teste_toda_contagem_diz_do_que() -> void:
 	for c: DadosDaConquista in BancoDeDados.conquistas():
-		if not c.recompensas_do_tipo("manobra").is_empty() or not c.recompensas_do_tipo("golpe").is_empty():
+		if not c.recompensas_do_tipo("manobra").is_empty():
 			verificar(not FichaDeMovimento.contagem(c).right(1).is_valid_int(), "%s: contagem sem unidade" % c.id)

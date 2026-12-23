@@ -6,9 +6,9 @@
 script = ExtResource("1")
 id = &"exterminador"
 nome = "Exterminador"
-descricao = "Abata 1.500 zumbis."
+descricao = "Abata 1.500 zumbis. Libera o shape Raio-X."
 estatistica = "abates"
 meta = 1500.0
 icone = "cards_skull"
-recompensas = PackedStringArray("manobra:kickflip_triplo")
+recompensas = PackedStringArray("peca:deck_raio_x")
 ordem = 24

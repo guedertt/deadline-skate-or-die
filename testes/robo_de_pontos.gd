@@ -20,6 +20,8 @@ const PERFIS := {
 }
 
 var perfil := "medio"
+## Só usa as fitas que o salvamento tem (ferramentas/qa/ritmo_das_fitas.gd); normalmente ele conhece todas.
+var so_com_fita := false
 var _p: Dictionary
 var _faltam := 0
 var _com_trilho := false
@@ -51,7 +53,7 @@ func preparar(qual: String, indice: int, semente: int) -> void:
 	iniciar(indice, melhorias, nivel)
 	_rng.seed = semente * 101 + indice
 	for m: DadosDaManobra in BancoDeDados.manobras():
-		if m.tipo == DadosDaManobra.Tipo.AEREA and m.personagem == &"" and m.classe <= 5 and m.id != &"ollie":
+		if m.personagem == &"" and m.classe <= 5 and ((m.tipo == DadosDaManobra.Tipo.AEREA and m.id != &"ollie") or (so_com_fita and m.tipo != DadosDaManobra.Tipo.GRIND)):
 			if not _por_classe.has(m.classe):
 				_por_classe[m.classe] = []
 			_por_classe[m.classe].append(m)
@@ -165,6 +167,11 @@ func _manobrar(j: Jogador) -> void:
 			return
 	var classe := _sortear_classe()
 	var lista: Array = _por_classe[classe]
+	if so_com_fita:
+		lista = lista.filter(Salvamento.manobra_desbloqueada)
+		while lista.is_empty():
+			classe -= 1
+			lista = _por_classe[classe].filter(Salvamento.manobra_desbloqueada)
 	var m: DadosDaManobra = lista[_rng.randi() % lista.size()]
 	_espera = maxf(0.95, m.duracao + 0.6) * _p["ritmo"]
 	# Classe mais alta, mais chão: a Lendária cai duas vezes mais que a Fácil.
@@ -173,6 +180,9 @@ func _manobrar(j: Jogador) -> void:
 		_antes_do_quadro = 0.0
 		return
 	var antes := j.combos.pontos_acumulados
+	if so_com_fita and m.tipo == DadosDaManobra.Tipo.AEREA:
+		# No jogo toda manobra aérea começa num Ollie, e ele conta nos desafios.
+		j.manobras.manobra_concluida.emit(BancoDeDados.manobra(&"ollie"))
 	j.manobras.manobra_concluida.emit(m)
 	var agora := j.combos.pontos_acumulados
 	_no_combo["manobras"] += maxf(agora - antes, 0.0)
@@ -208,7 +218,10 @@ func _pegar_trilho(j: Jogador) -> bool:
 	var antes := j.combos.pontos_acumulados
 	j.global_position = melhor.ponto_em(0.05)
 	j.velocity = melhor.direcao_em(0.05) * 9.0
-	var feito := j.skate.iniciar_grind(BancoDeDados.manobra([&"fifty_fifty", &"nosegrind", &"smith_grind"][_rng.randi() % 3]), melhor)
+	var grinds: Array = [&"fifty_fifty", &"nosegrind", &"smith_grind"].map(BancoDeDados.manobra)
+	if so_com_fita:
+		grinds = grinds.filter(Salvamento.manobra_desbloqueada)
+	var feito := j.skate.iniciar_grind(grinds[_rng.randi() % grinds.size()], melhor)
 	_no_combo["corrimao"] += maxf(j.combos.pontos_acumulados - antes, 0.0)
 	_antes_do_quadro = j.combos.pontos_acumulados
 	return feito
@@ -238,6 +251,8 @@ func _encerrar() -> void:
 	medidas["dano_do_skatista"] = int(jogo.jogador.shape.dano_do_skatista)
 	medidas["usos_do_shape"] = jogo.jogador.shape.usos
 	medidas["fontes"] = _arredondar(_fontes)
+	medidas["dano_da_fita"] = _arredondar(jogo.jogador.proprios.dano_da_fita)
+	medidas["dano_do_efeito"] = _arredondar(jogo.jogador.proprios.dano_do_efeito)
 	medidas["melhor_combo"] = Corrida.melhor_combo
 	for sobra in ["escolhas", "vivos", "dano_por_minuto", "nivel_em"]:
 		medidas.erase(sobra)

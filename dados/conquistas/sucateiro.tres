@@ -6,9 +6,9 @@
 script = ExtResource("1")
 id = &"sucateiro"
 nome = "Ferro-Velho"
-descricao = "Junte 2.500 latinhas ao longo das corridas."
+descricao = "Junte 2.500 latinhas ao longo das corridas. Libera os Trucks de Latinha."
 estatistica = "latinhas_totais"
 meta = 2500.0
 icone = "resource_iron"
-recompensas = PackedStringArray("latinhas:500")
+recompensas = PackedStringArray("peca:trucks_latinha")
 ordem = 26

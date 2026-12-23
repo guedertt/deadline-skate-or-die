@@ -6,9 +6,9 @@
 script = ExtResource("1")
 id = &"combo_10"
 nome = "Combo de Dez"
-descricao = "Faça um combo de 10 manobras."
+descricao = "Faça um combo de 10 manobras. Libera o shape Descarga."
 estatistica = "melhor_combo"
 meta = 10.0
 icone = "tokens_stack"
-recompensas = PackedStringArray("manobra:kickflip_duplo", "manobra:heelflip_duplo")
+recompensas = PackedStringArray("peca:deck_raio")
 ordem = 11

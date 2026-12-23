@@ -95,6 +95,9 @@ func teste_desafios_liberam_os_lendarios_e_malditos() -> void:
 		Salvamento.registrar_maximo(desafios[id][0], desafios[id][1])
 		verificar(Salvamento.possui_peca(id), "%s: desafio cumprido libera" % id)
 		verificar_igual(Salvamento.proxima_peca_a_mostrar(true), "", "%s: peça de desafio não corta a fase" % id)
+		# No caminho até a meta saem peças de conquistas menores: elas estão na frente da fila.
+		while not Salvamento.proxima_peca_a_mostrar() in ["", id]:
+			Salvamento.peca_mostrada(Salvamento.proxima_peca_a_mostrar())
 		verificar_igual(Salvamento.proxima_peca_a_mostrar(), id, "%s: aparece no resultado, na loja ou no mapa" % id)
 		Salvamento.peca_mostrada(id)
 		verificar_igual(Salvamento.proxima_peca_a_mostrar(), "", "%s: aparece uma vez só" % id)

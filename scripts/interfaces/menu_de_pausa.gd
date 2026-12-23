@@ -34,10 +34,12 @@ var _acao_confirmada: Callable
 var _configuracoes: Control
 var _opcoes: VBoxContainer
 var _relatorio: VBoxContainer
+var _proximas: Control
 var _botao_continuar: Button
 var _botao_lista: Button
 var _botao_nao: Button
 var _dica: Label
+var _selo_da_dica: Control
 var _indice_dica := -1
 
 
@@ -118,6 +120,7 @@ func _criar_folha() -> Control:
 	selo_dica.position = Vector2(48, TAMANHO_FOLHA.y - 104)
 	selo_dica.rotation = deg_to_rad(-3.0)
 	folha.add_child(selo_dica)
+	_selo_da_dica = selo_dica
 	# Rabisco de caveira no canto (doodle do zine).
 	var caveira := TemaDaInterface.icone("skull", 54, Color(0, 0, 0, 0.75))
 	caveira.position = Vector2(TAMANHO_FOLHA.x - 96, TAMANHO_FOLHA.y - 86)
@@ -133,6 +136,15 @@ func _opcao(texto: String, acao: Callable, tipo := TemaDaInterface.TipoDeBotao.C
 
 
 func _preencher_relatorio() -> void:
+	if _proximas:
+		_proximas.queue_free()
+	# No lugar da dica enquanto houver fita para buscar.
+	_proximas = BilheteDasFitas.criar(2, 384.0)
+	_proximas.position = Vector2(46, 466)
+	_proximas.rotation = deg_to_rad(-0.8)
+	_folha.add_child(_proximas)
+	_dica.visible = not _proximas.visible
+	_selo_da_dica.visible = _dica.visible
 	for filho in _relatorio.get_children():
 		_relatorio.remove_child(filho)
 		filho.queue_free()

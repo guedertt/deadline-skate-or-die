@@ -143,7 +143,7 @@ func _pose_skate(delta: float) -> Dictionary:
 			alvo_pivo_pos.y += BonecoNoSkate.SUBIDA_NO_AR
 			var m := manobras.manobra_atual
 			visual.fita.ligada = true
-			visual.fita.cor = (m.cor_da_familia() if m else DadosDaManobra.COR_DA_FAMILIA[DadosDaManobra.Familia.OLLIE])
+			visual.fita.seguir(m)
 			if m:
 				visual.posar_aerea(pose, m, manobras.progresso, manobras.rotacao_da_prancha(), manobras.giro_do_corpo())
 				return pose
@@ -154,7 +154,7 @@ func _pose_skate(delta: float) -> Dictionary:
 			alvo_pivo_rot = alvos["rot"]
 			alvo_pivo_pos = alvos["pos"]
 			visual.fita.ligada = true
-			visual.fita.cor = continua.cor_da_familia()
+			visual.fita.seguir(continua)
 			if skate.estado == ControladorDoSkate.EstadoSkate.GRIND:
 				alvo_inclinacao.z = _pender_no_trilho(pose, visual.rot_raiz == 0.0)
 			else:
@@ -169,6 +169,7 @@ func _pose_skate(delta: float) -> Dictionary:
 	if skate.mult_turbo > 1.0:
 		visual.fita.ligada = true
 		visual.fita.cor = Color(1.0, 0.5, 0.1)
+		visual.fita.jeito = "grosso"
 	var rapido := jogador.derrapada.ativa or skate.estado == ControladorDoSkate.EstadoSkate.GRIND
 	var fator := 1.0 - exp(-(28.0 if jogador.derrapada.ativa else 16.0) * delta)
 	pivo_skate.rotation = pivo_skate.rotation.lerp(alvo_pivo_rot, fator)

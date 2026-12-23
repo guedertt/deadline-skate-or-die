@@ -100,7 +100,7 @@ func teste_manobra_em_andamento() -> void:
 
 
 func teste_malditas_pedem_dono_e_conquista() -> void:
-	var antes: Array = Salvamento.dados["conquistas"].duplicate()
+	var antes: Array = Salvamento.dados["fitas"].duplicate()
 	var corrida := [Corrida.ativa, Corrida.personagem_id]
 	Corrida.ativa = true
 	var donos := {}
@@ -114,15 +114,15 @@ func teste_malditas_pedem_dono_e_conquista() -> void:
 		verificar(c != null, "%s tem conquista" % id)
 		for quem in ["bode", "rata", "tijolo", "corre", "marrom"]:
 			Corrida.personagem_id = quem
-			Salvamento.dados["conquistas"] = []
+			Salvamento.dados["fitas"] = []
 			verificar(not Salvamento.manobra_desbloqueada(m), "%s bloqueada sem a conquista (%s)" % [id, quem])
-			Salvamento.dados["conquistas"] = [String(c.id)]
+			Salvamento.dados["fitas"] = ["manobra:%s" % id]
 			verificar_igual(Salvamento.manobra_desbloqueada(m), donos[id] in ["", quem], "%s com a conquista, jogando de %s" % [id, quem])
 	# As exclusivas antigas continuam vindo com o personagem.
-	Salvamento.dados["conquistas"] = []
+	Salvamento.dados["fitas"] = []
 	Corrida.personagem_id = "rata"
 	verificar(Salvamento.manobra_desbloqueada(BancoDeDados.manobra(&"rata_flip")), "Rata Flip continua dela sem conquista")
-	Salvamento.dados["conquistas"] = antes
+	Salvamento.dados["fitas"] = antes
 	Corrida.ativa = corrida[0]
 	Corrida.personagem_id = corrida[1]
 
@@ -171,10 +171,9 @@ func teste_manobra_da_vez() -> void:
 	var sistema := ManobraDaVez.new()
 	raiz.add_child(sistema)
 	verificar(sistema.sortear() == null, "Sem aéreas liberadas, não há manobra da vez")
-	# A primeira conquista libera Kickflip e Shove-it.
-	var conquistas: Array = Salvamento.dados["conquistas"]
-	var antes := conquistas.duplicate()
-	conquistas.append("primeiro_sangue")
+	var fitas: Array = Salvamento.dados["fitas"]
+	var antes := fitas.duplicate()
+	fitas.append_array(["manobra:kickflip", "manobra:shove_it"])
 	var sorteada := sistema.sortear()
 	verificar(sorteada != null, "Deveria sortear uma manobra da vez")
 	if sorteada:
@@ -188,7 +187,7 @@ func teste_manobra_da_vez() -> void:
 	sistema.encerrar()
 	verificar(sistema.atual == null, "Encerrar apaga a manobra da vez")
 	sistema.free()
-	Salvamento.dados["conquistas"] = antes
+	Salvamento.dados["fitas"] = antes
 
 
 func teste_tipos_de_trilho() -> void:

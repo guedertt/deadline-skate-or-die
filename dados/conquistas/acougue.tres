@@ -6,9 +6,9 @@
 script = ExtResource("1")
 id = &"acougue"
 nome = "Açougue Ambulante"
-descricao = "Abata 400 zumbis."
+descricao = "Abata 400 zumbis. Libera o shape Risco Biológico."
 estatistica = "abates"
 meta = 400.0
 icone = "exploding"
-recompensas = PackedStringArray("manobra:varial_kickflip", "manobra:varial_heelflip")
+recompensas = PackedStringArray("peca:deck_biohazard")
 ordem = 9

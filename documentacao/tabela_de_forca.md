@@ -269,6 +269,41 @@ Uma partida inteira do robô bom na Pista Velha com cada um. O efeito para em 8%
 | TV de Tubo | ÉPICO | +0% | +0 | 32 | 0,0% |
 <!-- fim shapes -->
 
+<!-- fitas -->
+## Efeito próprio das manobras (6.2)
+
+O robô bom em 3 partidas (fases 1, 3 e 6). O efeito de cada manobra para em 8% do que ela feriu; quem não aparece com dano só empurra, puxa, prende ou ajuda o skatista. O dano da manobra conta o golpe inteiro, mesmo quando o zumbi morre com muito menos; por isso a parte do efeito parece menor do que se sente, principalmente nas últimas fases.
+
+| Manobra | O que o efeito faz | Dano da manobra | Dano do efeito |
+|---|---|---|---|
+| 900 do Apocalipse | O chão fica em brasa por 1,5 s. | 2688936 | 0,0% |
+| Bigspin Flip | O giro largo deixa três zumbis zonzos. | 1562794 | 0,0% |
+| Bode Flip | Chifre no chão: joga cinco zumbis para cima. | 1093051 | 0,0% |
+| Boneless | O pé no chão levanta o zumbi mais perto. | 11543 | 0,0% |
+| 50-50 Grind | As faíscas do truck pegam o zumbi mais perto. | 11305 | 0,0% |
+| Frontside Shove-it | Puxa o zumbi mais longe para dentro da onda. | 20381 | 0,0% |
+| Ghetto Bird | A sombra do pássaro bate meio segundo depois. | 1667201 | 0,1% |
+| Hardflip | Atravessa o primeiro zumbi e acerta o de trás. | 214514 | 0,0% |
+| Heelflip | O calcanhar empurra quem está na frente. | 33414 | 0,0% |
+| Heelflip Duplo | Os dois calcanhares riscam uma linha na frente. | 382643 | 0,0% |
+| Impossible | Enrola o skate e prende um zumbi por 0,5 s. | 32275 | 0,0% |
+| Inward Heelflip | Vira para dentro: puxa três que estavam longe. | 1181906 | 0,0% |
+| Kickflip | Uma faísca pula para mais um zumbi. | 39147 | 0,2% |
+| Kickflip Duplo | Bate de novo no mesmo zumbi. | 395141 | 0,1% |
+| Kickflip Triplo | Bate mais duas vezes no mesmo zumbi. | 1978624 | 0,0% |
+| Laser Flip | Um risco reto corta quem estiver na linha. | 1334365 | 0,1% |
+| Nosegrind | O nariz abre o trilho: empurra quem está na frente. | 12880 | 0,0% |
+| 180 Ollie | De costas para o perigo: 0,25 s sem levar dano. | 102772 | 0,0% |
+| 360 Ollie | O vento do giro leva todo mundo de lado. | 461274 | 0,0% |
+| Pop Shove-it | Deixa três zumbis lerdos por 1 s. | 29528 | 0,0% |
+| Shove-it | O shape varre: quem está em volta sai girando. | 25036 | 0,0% |
+| 360 Shove-it | A onda volta: bate fraquinho outra vez. | 617054 | 0,0% |
+| Smith Grind | O truck torto risca e deixa lerdo quem está perto. | 22720 | 0,0% |
+| 360 Flip | Segura o combo: +0,6 s para emendar a próxima. | 1312536 | 0,0% |
+| Varial Heelflip | Abre caminho: joga os da frente para os lados. | 148469 | 0,0% |
+| Varial Kickflip | Puxa os zumbis um pouco para o meio. | 326871 | 0,0% |
+<!-- fim fitas -->
+
 <!-- antes -->
 ## Antes (v5, medida em 22/12/2026)
 

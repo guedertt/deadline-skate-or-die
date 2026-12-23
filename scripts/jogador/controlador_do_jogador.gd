@@ -27,6 +27,10 @@ var passiva: PassivaDoPersonagem
 var marcos: MarcosDeMelhoria
 ## O que o shape equipado faz na fase.
 var shape: EfeitosDoShape
+## Efeito próprio de cada manobra e golpe.
+var proprios: EfeitosProprios
+## Desafios das fitas e domínio.
+var fitas: DesafiosDasFitas
 ## O dash do skate e o que acontece em cima do trilho (criados em _ready).
 var derrapada: Derrapada
 var efeitos_de_manobra: EfeitosDeManobra
@@ -82,6 +86,12 @@ func _ready() -> void:
 	marcos = MarcosDeMelhoria.new()
 	marcos.name = "MarcosDeMelhoria"
 	add_child(marcos)
+	proprios = EfeitosProprios.new()
+	proprios.name = "EfeitosProprios"
+	add_child(proprios)
+	fitas = DesafiosDasFitas.new()
+	fitas.name = "DesafiosDasFitas"
+	add_child(fitas)
 	shape = EfeitosDoShape.new()
 	shape.name = "EfeitosDoShape"
 	add_child(shape)

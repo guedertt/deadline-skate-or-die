@@ -21,19 +21,47 @@ static func validar_tudo() -> PackedStringArray:
 	return problemas
 
 
-## Toda manobra e golpe que não vem liberado precisa de uma conquista que o libere
-## (senão a lista de golpes não tem como explicar como liberar). Os exclusivos vêm com o skatista.
+## Toda fita (manobra ou golpe) tem uma forma de conseguir, e só uma: a forma dita nela bate com o que existe no jogo.
 static func validar_conquistas() -> PackedStringArray:
 	var problemas: PackedStringArray = []
 	if BancoDeDados.conquistas().is_empty():
 		problemas.append("Nenhuma conquista carregada.")
 		return problemas
-	for m in BancoDeDados.manobras():
-		if not m.desbloqueada_inicialmente and m.personagem == &"" and _conquista_que_libera("manobra", m.id) == null:
-			problemas.append("Manobra %s sem conquista que a libere." % m.id)
-	for g in BancoDeDados.golpes():
-		if not g.inicial and g.personagem == &"" and _conquista_que_libera("golpe", g.id) == null:
-			problemas.append("Golpe %s sem conquista que o libere." % g.id)
+	var de_lugar := {}
+	for m in CaminhoDasFitas.todas():
+		var alvo := CaminhoDasFitas.alvo(m)
+		var que := m.forma.get_slice(":", 0)
+		var onde := m.forma.get_slice(":", 1)
+		var c := _conquista_que_libera(alvo.get_slice(":", 0), alvo.get_slice(":", 1))
+		if (c != null) != (que == "conquista") or (c != null and String(c.id) != onde):
+			problemas.append("%s: a forma é '%s' e a conquista é '%s'." % [alvo, m.forma, c.id if c else &""])
+		var inicial: bool = m.get("desbloqueada_inicialmente") if m is DadosDaManobra else m.get("inicial")
+		if inicial != (que == "inicial"):
+			problemas.append("%s: inicial e forma não batem." % alvo)
+		match que:
+			"inicial", "conquista":
+				pass
+			"skatista":
+				if m.get("personagem") == &"":
+					problemas.append("%s: exclusiva sem dono." % alvo)
+			"desafio":
+				for id: String in m.desafio.get("com", []):
+					var outro: Resource = BancoDeDados.manobra(StringName(id)) if m is DadosDaManobra else BancoDeDados.golpe(StringName(id))
+					if outro == null or outro == m:
+						problemas.append("%s: o desafio pede '%s'." % [alvo, id])
+				if int(m.desafio.get("meta", 0)) <= 0 or not String(m.desafio.get("tipo", "")) in ["acertar", "mesmo_combo", "seguidas", "zumbis"]:
+					problemas.append("%s: desafio sem meta ou de tipo desconhecido." % alvo)
+			"fita", "bonus", "chefe":
+				var existe: bool = {"fita": FitaEscondida.LUGARES.has(onde), "bonus": MapaDaCorrida.eh_bonus(onde), "chefe": BancoDeDados.chefe(StringName(onde)) != null}[que]
+				if not existe or de_lugar.has(m.forma):
+					problemas.append("%s: '%s' não existe ou já dá outra fita." % [alvo, m.forma])
+				de_lugar[m.forma] = true
+			_:
+				problemas.append("%s: forma '%s' desconhecida." % [alvo, m.forma])
+		if que != "inicial" and que != "skatista" and CaminhoDasFitas.como(m) == "":
+			problemas.append("%s: não diz como se consegue." % alvo)
+		if m.efeitos.is_empty() or m.efeito_texto == "" or DesenhosDeImpacto.linhas(m.desenho).is_empty() or not FitaDeRastro.JEITOS.has(m.rastro):
+			problemas.append("%s: sem efeito próprio, desenho ou rastro." % alvo)
 	return problemas
 
 

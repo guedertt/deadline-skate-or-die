@@ -158,7 +158,7 @@ func nova_prateleira() -> Rect2:
 
 
 ## Põe a próxima fita (duas por linha) e devolve o índice dela.
-func nova_fita(cor: Color, bloqueada: bool) -> int:
+func nova_fita(cor: Color, bloqueada: bool, dominio := 0) -> int:
 	var i := _fitas.size()
 	var no := Node3D.new()
 	no.position = Vector3(COLUNAS[_coluna], _y - PASSO * 0.5, 0.0)
@@ -167,13 +167,21 @@ func nova_fita(cor: Color, bloqueada: bool) -> int:
 	_por_malha(no, "caixa", null)
 	var etiqueta: MeshInstance3D = null
 	if not bloqueada:
-		etiqueta = _por_malha(no, "etiqueta", _chapado(ETIQUETA))
+		etiqueta = _por_malha(no, "etiqueta", _chapado(cor_da_etiqueta(dominio, false)))
 		_por_malha(no, "faixa", _chapado(cor))
-	_fitas.append({"no": no, "etiqueta": etiqueta, "x": no.position.x, "y": no.position.y})
+		if dominio > 0:
+			_por_malha(no, "friso", _chapado(CaminhoDasFitas.CORES_DO_DOMINIO[dominio]))
+	_fitas.append({"no": no, "etiqueta": etiqueta, "dominio": dominio, "x": no.position.x, "y": no.position.y})
 	_coluna += 1
 	if _coluna >= COLUNAS.size():
 		_fechar_linha()
 	return i
+
+
+## A etiqueta puxa para a cor do metal conforme o domínio (sempre clara: o nome é escrito em preto).
+static func cor_da_etiqueta(dominio: int, acesa: bool) -> Color:
+	var base := ETIQUETA_ACESA if acesa else ETIQUETA
+	return base if dominio == 0 else base.lerp(CaminhoDasFitas.CORES_DO_DOMINIO[dominio], 0.35 if acesa else 0.55)
 
 
 func _fechar_linha() -> void:
@@ -203,6 +211,10 @@ func _por_malha(pai: Node3D, qual: String, material: Material) -> MeshInstance3D
 				m.caixa(Vector3(FITA.x * 0.5 - 0.09, 0, FITA.z * 0.5), Vector3(0.08, FITA.y - 0.12, 0.03), PLASTICO.lightened(0.14))
 			"etiqueta":
 				m.caixa(Vector3(0.05, 0, FITA.z * 0.5), Vector3(FITA.x - 0.3, FITA.y - 0.08, 0.02), Color.WHITE)
+			"friso":
+				# Domínio: duas ripas de metal em cima e embaixo da etiqueta.
+				for y: float in [-1.0, 1.0]:
+					m.caixa(Vector3(0.05, y * (FITA.y * 0.5 - 0.03), FITA.z * 0.5 + 0.02), Vector3(FITA.x - 0.2, 0.05, 0.03), Color.WHITE)
 			"faixa":
 				m.caixa(Vector3(-FITA.x * 0.5 + 0.23, 0, FITA.z * 0.5 + 0.01), Vector3(0.2, FITA.y - 0.08, 0.02), Color.WHITE)
 		_malhas[qual] = m.construir(Materiais.cenario())
@@ -258,6 +270,19 @@ func mostrar(i: int, na_hora := false) -> void:
 		_rolo.position.y = rolagem
 
 
+## Fita nova: fica escondida lá em cima até cair no lugar dela.
+func guardar_no_alto(i: int) -> void:
+	(_fitas[i]["no"] as Node3D).position.y = float(_fitas[i]["y"]) + 6.0
+
+
+func derrubar(i: int, pronto: Callable) -> void:
+	var no: Node3D = _fitas[i]["no"]
+	var t := no.create_tween()
+	t.tween_property(no, "position:y", float(_fitas[i]["y"]), 0.1 if Configuracoes.reduzir_efeitos else 0.55).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	t.tween_interval(0.05 if Configuracoes.reduzir_efeitos else 0.25)
+	t.tween_callback(pronto)
+
+
 func rolar_para(valor: float) -> void:
 	alvo_da_rolagem = clampf(valor, 0.0, rolagem_maxima)
 
@@ -276,7 +301,7 @@ func _mover_fita(i: int, para_fora: bool) -> void:
 	var fita := _fitas[i]
 	var no: Node3D = fita["no"]
 	if fita["etiqueta"]:
-		(fita["etiqueta"] as MeshInstance3D).material_override = _chapado(ETIQUETA_ACESA if para_fora else ETIQUETA)
+		(fita["etiqueta"] as MeshInstance3D).material_override = _chapado(cor_da_etiqueta(int(fita["dominio"]), para_fora))
 	if fita.has("tween"):
 		(fita["tween"] as Tween).kill()
 	var x: float = fita["x"]

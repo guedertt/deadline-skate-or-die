@@ -18,7 +18,7 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_historia_na_hora_certa", "_cutscenes_1", "_cutscenes_2", "_cutscenes_3", "_cutscenes_4", "_pular_cutscenes_1", "_pular_cutscenes_2",
 	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga", "_marcos_no_tres", "_marcos_no_maximo",
 	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_entrada", "_dificuldade_por_fase", "_portas_enquadradas", "_cartas_de_verdade", "_mochila",
-	"_loja_sete_pontos", "_loja_que_muda_1", "_loja_que_muda_2", "_loja_no_estado_certo", "_selecao_na_calcada", "_ficha_do_skatista", "_efeitos_dos_shapes", "_pecas_ganhas_na_fase", "_garagem_cheia", "_camera_do_lado_de_ca", "_atuacoes_dos_skatistas",
+	"_loja_sete_pontos", "_loja_que_muda_1", "_loja_que_muda_2", "_loja_no_estado_certo", "_selecao_na_calcada", "_ficha_do_skatista", "_efeitos_dos_shapes", "_pecas_ganhas_na_fase", "_fitas_na_fase", "_fitas_na_filmadora", "_fitas_escondidas", "_garagem_cheia", "_camera_do_lado_de_ca", "_atuacoes_dos_skatistas",
 	"_fase_cheia_pista_velha", "_fase_cheia_pizzaria", "_fase_cheia_metro", "_fase_cheia_glub_park", "_fase_cheia_usina", "_fase_cheia_marco_zero",
 	"_sem_defeito_1", "_sem_defeito_2", "_sem_defeito_3", "_sem_defeito_4", "_sem_defeito_5", "_sem_defeito_6", "_sem_defeito_nas_bonus", "_sem_defeito_nas_cutscenes", "_pixo_no_muro",
 	"_acontecimentos_da_fase", "_entrada_da_fase", "_metas_na_pausa", "_partida_robo_1", "_partida_robo_2", "_partida_robo_3", "_partida_robo_4", "_partida_robo_5", "_partida_robo_6", "_portao_em_qualquer_arena_1", "_portao_em_qualquer_arena_2",
@@ -59,9 +59,9 @@ func _apertar(acao: String, duracao: float = 0.05) -> void:
 
 func _partida_completa() -> void:
 	_teste_atual = "integracao_partida"
-	# O kickflip vem da conquista "Primeiro Sangue" (gravação desligada durante os testes).
-	if not Salvamento.conquista_obtida(&"primeiro_sangue"):
-		Salvamento.dados["conquistas"].append("primeiro_sangue")
+	# O teste usa o kickflip (gravação desligada durante os testes).
+	if not Salvamento.tem_fita("manobra:kickflip"):
+		Salvamento.dados["fitas"].append("manobra:kickflip")
 	var jogo := _novo_jogo(0)
 	await _esperar(1.5)
 	var jogador := jogo.jogador
@@ -618,12 +618,12 @@ func _ate_pousar(pista: PistaDeEnsaio) -> void:
 	await pista.passos(2)
 
 
-## Libera todas as manobras (sem gravar) e devolve as conquistas de antes.
+## Dá todas as fitas (sem gravar) e devolve as de antes.
 func _liberar_manobras() -> Array:
-	var antes: Array = Salvamento.dados["conquistas"].duplicate()
-	for c: DadosDaConquista in BancoDeDados.conquistas():
-		if not String(c.id) in Salvamento.dados["conquistas"]:
-			Salvamento.dados["conquistas"].append(String(c.id))
+	var antes: Array = Salvamento.dados["fitas"].duplicate()
+	for m in CaminhoDasFitas.todas():
+		if not Salvamento.tem_fita(CaminhoDasFitas.alvo(m)):
+			Salvamento.dados["fitas"].append(CaminhoDasFitas.alvo(m))
 	return antes
 
 
@@ -707,7 +707,7 @@ func _transformar_no_ar() -> void:
 	await _digitar(pista, ["E", "F"], 2)
 	verificar(j.manobras._digitando == null and not "kickflip_triplo" in combo.ids.slice(ids), "Grindando não há o que transformar")
 	trilho.queue_free()
-	Salvamento.dados["conquistas"] = antes
+	Salvamento.dados["fitas"] = antes
 	await _desmontar_ensaio(pista)
 
 
@@ -756,7 +756,7 @@ func _malditas() -> void:
 			await _digitar(pista, Array(BancoDeDados.manobra(&"chifrada_do_capeta").sequencia))
 			verificar(j.skate.estado == ControladorDoSkate.EstadoSkate.CAIDO, "Maldita de outro dono derruba (%s)" % quem)
 		await _desmontar_ensaio(pista)
-	Salvamento.dados["conquistas"] = antes
+	Salvamento.dados["fitas"] = antes
 
 
 func _malditas_erradas() -> void:
@@ -813,7 +813,7 @@ func _malditas_erradas() -> void:
 	await _digitar(pista, ["E", "F", "M"])
 	await _ate_pousar(pista)
 	verificar(j.skate.estado == ControladorDoSkate.EstadoSkate.ROLANDO, "Sem Maldita liberada o H não derruba")
-	Salvamento.dados["conquistas"] = antes
+	Salvamento.dados["fitas"] = antes
 	await _desmontar_ensaio(pista)
 
 
@@ -4867,6 +4867,165 @@ func _efeitos_dos_shapes() -> void:
 	randomize()
 	jogo.free()
 	await _esperar(0.1)
+
+
+## Desafio fecha no meio da manobra: a fita vale na hora, o jogo não para, e duas nunca saem juntas.
+func _fitas_na_fase() -> void:
+	_teste_atual = "integracao_fitas_na_fase"
+	Salvamento.dados = Salvamento._dados_padrao()
+	var jogo := _novo_jogo(0)
+	await _esperar(1.2)
+	jogo.ondas.ativo = false
+	var j := jogo.jogador
+	var avisos: Array = []
+	var ouvir := func(tipo: int, texto: String, _d: Dictionary) -> void:
+		if texto.begins_with("FITA NOVA"):
+			avisos.append([tipo, texto])
+	Eventos.aviso.connect(ouvir)
+	var ollie := BancoDeDados.manobra(&"ollie")
+	# Kickflip e Shove-it a um Ollie de sair ao mesmo tempo.
+	Salvamento.dados["desafios"] = {"manobra:shove_it": 9, "manobra:kickflip": 14}
+	j.combos.contagem = 3
+	j.combos.ids = PackedStringArray(["ollie", "ollie", "ollie"])
+	j.fitas.ao_manobrar(ollie, 1)
+	verificar_igual((Salvamento.dados["fitas"] as Array).size(), 1, "Uma fita por vez")
+	verificar(not raiz.get_tree().paused, "Ganhar fita não para o jogo")
+	verificar(avisos.size() == 1 and avisos[0][0] == CentralDeAvisos.Tipo.PREMIO, "Um aviso de prêmio: %s" % str(avisos))
+	j.fitas.ao_manobrar(ollie, 1)
+	verificar_igual((Salvamento.dados["fitas"] as Array).size(), 1, "A segunda espera a folga")
+	await _esperar(DesafiosDasFitas.FOLGA + 0.3)
+	j.fitas.ao_manobrar(ollie, 1)
+	verificar_igual((Salvamento.dados["fitas"] as Array).size(), 2, "Depois da folga sai a segunda")
+	for m: StringName in [&"kickflip", &"shove_it"]:
+		verificar(BancoDeDados.manobra(m) in j.manobras._disponiveis, "%s já dá para usar" % m)
+	# Golpe a pé.
+	Salvamento.dados["desafios"]["golpe:direto"] = 14
+	await _esperar(DesafiosDasFitas.FOLGA + 0.3)
+	j.fitas.ao_golpear(BancoDeDados.golpe(&"soco"), 1, 1)
+	verificar(Salvamento.tem_fita("golpe:direto") and j.combate.luta._disponiveis.any(func(g: DadosDoGolpe) -> bool: return g.id == &"direto"), "O Direto já sai a pé")
+	# O efeito próprio age, desenha e não passa do teto.
+	var alvo_z := await _zumbis_em_volta(jogo, 6)
+	var antes: int = j.proprios._desenhos.mostrados
+	for m in CaminhoDasFitas.todas():
+		var alvo := CaminhoDasFitas.alvo(m)
+		j.proprios.dano_da_fita[alvo] = 1000.0
+		j.proprios.agir(m, j.global_position, 6.0, 1000.0, alvo_z.slice(0, 1))
+	await _esperar(2.0)
+	verificar_igual(j.proprios._desenhos.mostrados - antes, CaminhoDasFitas.todas().size(), "Toda fita desenha a dela no chão")
+	for alvo: String in j.proprios.dano_do_efeito:
+		verificar(float(j.proprios.dano_do_efeito[alvo]) <= 1000.0 * EfeitosProprios.LIMITE + 0.5, "%s feriu %.1f, além do teto" % [alvo, j.proprios.dano_do_efeito[alvo]])
+	# No chefe, o efeito que fere vale (com o mesmo teto) e o que empurra não mexe com ele.
+	var chefe: Chefe = jogo.chefes._criar(BancoDeDados.chefe(&"zelador"), j.global_position + Vector3(2.0, 0.2, 0))
+	await _esperar(0.3)
+	chefe.invulneravel = false
+	var triplo := BancoDeDados.manobra(&"kickflip_triplo")
+	j.proprios.dano_da_fita["manobra:kickflip_triplo"] = 1000.0
+	j.proprios.dano_do_efeito.erase("manobra:kickflip_triplo")
+	j.proprios.agir(triplo, j.global_position, 6.0, 100.0, [chefe])
+	await _esperar(1.0)
+	var no_chefe := float(j.proprios.dano_do_efeito.get("manobra:kickflip_triplo", 0.0))
+	verificar(no_chefe > 1.0 and no_chefe <= 80.5, "O Kickflip Triplo bate de novo no chefe, dentro do teto (%.1f)" % no_chefe)
+	Eventos.aviso.disconnect(ouvir)
+	jogo.free()
+	Salvamento.dados = Salvamento._dados_padrao()
+
+
+func _zumbis_em_volta(jogo: GerenciadorDeFases, n: int) -> Array:
+	var lista: Array = []
+	for i in n:
+		var z: Inimigo = jogo.inimigos.gerar(BancoDeDados.inimigo(&"tanque"), jogo.jogador.global_position + Vector3(2.0 + i * 0.3, 0.2, 0).rotated(Vector3.UP, TAU * i / n), false, 50.0, 0.0)
+		lista.append(z)
+	await _esperar(0.1)
+	return lista
+
+
+## No resultado, as fitas novas passam na filmadora uma por vez e só saem quando a pessoa confirma.
+func _fitas_na_filmadora() -> void:
+	_teste_atual = "integracao_fitas_na_filmadora"
+	Salvamento.dados = Salvamento._dados_padrao()
+	var jogo := _novo_jogo(0)
+	await _esperar(1.2)
+	jogo.ondas.ativo = false
+	Salvamento.ganhar_fita("manobra:kickflip")
+	Salvamento.ganhar_fita("golpe:pisao")
+	Salvamento.ganhar_peca("deck_boca", false)
+	var tela := jogo.get_node("FitasNovas") as FitasNovas
+	await _esperar(FitasNovas.ESPERA + 0.5)
+	verificar(tela.mostrando == "", "Durante a fase nada tampa a tela")
+	jogo.concluir_sem_sufoco() if jogo.has_method("concluir_sem_sufoco") else jogo.tela_fase_concluida.abrir({"nome": "Teste", "estrelas": 1, "estrelas_antes": 0, "metas": "", "tempo": 60.0,
+		"abates": 1, "melhor_combo": 2, "nivel": 1, "pontuacao": 10, "pontos_bonus": 0, "latinhas_bonus": 0, "indice": 0, "ciclo": 0})
+	for alvo: String in ["manobra:kickflip", "golpe:pisao"]:
+		await _ate_que(func() -> bool: return tela.mostrando == alvo and tela.filmadora != null and tela.filmadora.visible and tela._botao != null, 8.0)
+		verificar_igual(tela.mostrando, alvo, "A fita da vez")
+		verificar((jogo.get_node("PecaNova") as PecaNova).mostrando == null, "A peça nova espera as fitas")
+		var antes: String = tela.mostrando
+		await _esperar(1.0)
+		verificar_igual(tela.mostrando, antes, "Não passa sozinha")
+		tela._botao.pressed.emit()
+	await _ate_que(func() -> bool: return tela.mostrando == "", 4.0)
+	verificar(tela.mostrando == "" and Salvamento.proxima_fita_a_mostrar() == "", "Acabou a fila")
+	await _ate_que(func() -> bool: return (jogo.get_node("PecaNova") as PecaNova).mostrando != null, 3.0)
+	verificar((jogo.get_node("PecaNova") as PecaNova).mostrando != null, "Depois das fitas, a peça")
+	jogo.free()
+	raiz.get_tree().paused = false
+	Salvamento.dados = Salvamento._dados_padrao()
+
+
+## Uma fita escondida por fase: dá para chegar, vale ao encostar (mesmo morrendo depois) e não volta.
+func _fitas_escondidas() -> void:
+	_teste_atual = "integracao_fitas_escondidas"
+	Salvamento.dados = Salvamento._dados_padrao()
+	for i in 6:
+		var jogo := _novo_jogo(i)
+		await _esperar(1.0)
+		var j := jogo.jogador
+		jogo.ondas.ativo = false
+		var id := String(BancoDeDados.fase(i).id)
+		var fita := jogo.find_child("FitaEscondida", true, false) as FitaEscondida
+		verificar(fita != null, "%s tem fita escondida" % id)
+		if fita == null:
+			jogo.free()
+			continue
+		var alvo := CaminhoDasFitas.alvo(fita.movimento)
+		verificar(_da_para_chegar(jogo, fita.global_position), "%s: dá para chegar na fita" % id)
+		verificar(fita.global_position.distance_to(jogo.pista.ponto_inicial) > 25.0 and fita.global_position.y > 4.0, "%s: fica no alto e longe da saída" % id)
+		verificar(not _dentro_de_parede(jogo, fita.global_position), "%s: a fita não está dentro de nada" % id)
+		j.global_position = fita.global_position - Vector3(0, 0.6, 0)
+		await _ate_que(func() -> bool: return Salvamento.tem_fita(alvo), 2.0)
+		verificar(Salvamento.tem_fita(alvo) and not raiz.get_tree().paused, "%s: encostou, ganhou e o jogo segue" % id)
+		jogo.free()
+		await _esperar(0.1)
+		var outro := _novo_jogo(i)
+		await _esperar(0.3)
+		verificar(Salvamento.tem_fita(alvo) and outro.find_child("FitaEscondida", true, false) == null, "%s: achada uma vez, não volta" % id)
+		outro.free()
+		await _esperar(0.1)
+	Salvamento.dados = Salvamento._dados_padrao()
+
+
+## Andando (malha de navegação) até embaixo dela, ou no fim de um corrimão que sai do chão.
+func _da_para_chegar(jogo: GerenciadorDeFases, p: Vector3) -> bool:
+	var chao: Vector3 = jogo.inimigos.ponto_navegavel(p)
+	var caminho: PackedVector3Array = jogo.inimigos.calcular_caminho(jogo.pista.ponto_inicial, chao)
+	if not caminho.is_empty() and caminho[-1].distance_to(chao) < 1.0 and FuncoesAuxiliares.achatar(chao - p).length() < 1.5 and p.y - chao.y < 2.2:
+		return true
+	for no in raiz.get_tree().get_nodes_in_group(Constantes.GRUPO_TRILHOS):
+		var t := no as Trilho
+		var pontas: Array[Vector3] = [t.global_transform * t.ponto_a, t.global_transform * t.ponto_b]
+		for k in 2:
+			if pontas[k].distance_to(p) < 1.8 and pontas[1 - k].y < 1.2:
+				return true
+	return false
+
+
+func _dentro_de_parede(jogo: GerenciadorDeFases, p: Vector3) -> bool:
+	var q := PhysicsShapeQueryParameters3D.new()
+	var bola := SphereShape3D.new()
+	bola.radius = 0.35
+	q.shape = bola
+	q.transform.origin = p
+	q.collision_mask = Constantes.CAMADA_MUNDO
+	return not jogo.jogador.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
 
 
 ## Peça de chefe aparece na hora e para o jogo; a de desafio espera; o segredo só se pega em cima do skate.

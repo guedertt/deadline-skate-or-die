@@ -120,6 +120,9 @@ func montar() -> void:
 	acontecimentos.name = "Acontecimentos"
 	miuda.tamanho_bloco = 24.0
 	fixos()
+	var fita := FitaEscondida.da_fase(String(Corrida.dados_da_fase().id))
+	if fita:
+		pista.ponto_do_mundo(fita, FitaEscondida.LUGARES[String(Corrida.dados_da_fase().id)], 0.0)
 	oc = OcupacaoDoLugar.new(pista)
 	for l: Dictionary in pista.lugares:
 		for p: Vector3 in l["portas"]:
