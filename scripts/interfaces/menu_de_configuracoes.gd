@@ -8,6 +8,7 @@ signal fechado
 
 var _abas: TabContainer
 var _lista_controles: VBoxContainer
+var _botoes_apertados: Array = []
 var _acao_capturando := ""
 var _botao_capturando: Button
 
@@ -49,7 +50,7 @@ func _input(evento: InputEvent) -> void:
 	if _acao_capturando != "":
 		var valido: bool = (evento is InputEventKey and evento.pressed and not evento.echo) \
 			or (evento is InputEventMouseButton and evento.pressed and evento.button_index <= MOUSE_BUTTON_MIDDLE) \
-			or (evento is InputEventJoypadButton and evento.pressed)
+			or evento is InputEventJoypadButton
 		if not valido:
 			return
 		get_viewport().set_input_as_handled()
@@ -57,7 +58,19 @@ func _input(evento: InputEvent) -> void:
 			_acao_capturando = ""
 			_reconstruir_controles()
 			return
-		Configuracoes.redefinir_acao(_acao_capturando, evento)
+		if evento is InputEventJoypadButton:
+			# Solta para valer: assim dá para gravar uma combinação (segurar LB e apertar RB).
+			if evento.pressed:
+				if not _botoes_apertados.has(int(evento.button_index)):
+					_botoes_apertados.append(int(evento.button_index))
+				_botao_capturando.text = " + ".join(_botoes_apertados.map(func(b: int) -> String: return Configuracoes.nome_do_botao(b)))
+				return
+			if _botoes_apertados.is_empty():
+				return
+			Configuracoes.redefinir_com_botoes(_acao_capturando, _botoes_apertados)
+			_botoes_apertados.clear()
+		else:
+			Configuracoes.redefinir_acao(_acao_capturando, evento)
 		Audio.tocar("compra", -6.0)
 		_acao_capturando = ""
 		_reconstruir_controles()
@@ -119,7 +132,7 @@ func _aba_jogabilidade() -> Control:
 
 func _aba_controles() -> Control:
 	var caixa := _nova_aba("Controles")
-	caixa.add_child(TemaDaInterface.rotulo("Clique em uma ação e pressione a nova tecla ou botão (ESC cancela). O controle (gamepad) continua funcionando.", 16, Constantes.COR_CONCRETO_ESCURO, false, 0))
+	caixa.add_child(TemaDaInterface.rotulo("Clique em uma ação e pressione a nova tecla ou botão (ESC cancela). No controle vale também segurar um e apertar outro.", 16, Constantes.COR_CONCRETO_ESCURO, false, 0))
 	_lista_controles = VBoxContainer.new()
 	_lista_controles.add_theme_constant_override("separation", 4)
 	caixa.add_child(_lista_controles)
@@ -226,12 +239,22 @@ func _seletor(texto: String, opcao: String, itens: Array) -> Control:
 func _reconstruir_controles() -> void:
 	for filho in _lista_controles.get_children():
 		filho.queue_free()
+	var recados: Array = Array(Configuracoes.recados_de_controles)
+	for c: Array in Configuracoes.conflitos():
+		recados.append("%s faz duas coisas: \"%s\" e \"%s\". Troque uma." % [c[2], Configuracoes.nome_da_acao(c[0]), Configuracoes.nome_da_acao(c[1])])
+	for recado: String in recados:
+		var aviso := TemaDaInterface.rotulo(recado, 18, Constantes.COR_VERMELHO)
+		aviso.name = "Recado"
+		aviso.add_theme_constant_override("outline_size", 0)
+		aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		aviso.custom_minimum_size.x = 600
+		_lista_controles.add_child(aviso)
 	for acao in Configuracoes.acoes_redefiniveis():
 		var linha := _linha(Configuracoes.nome_da_acao(acao))
 		var botao := Button.new()
 		botao.custom_minimum_size = Vector2(300, 40)
 		botao.add_theme_font_size_override("font_size", 18)
-		botao.text = "Pressione..." if _acao_capturando == acao else Configuracoes.texto_da_acao(acao)
+		botao.text = "Pressione..." if _acao_capturando == acao else Configuracoes.texto_da_acao(acao) + ("  ·  " + Configuracoes.texto_do_controle(acao) if Configuracoes.texto_do_controle(acao) != "" else "")
 		TemaDaInterface.vestir_botao(botao, TemaDaInterface.TipoDeBotao.COMUM, Vector4(20, 4, 20, 7))
 		TemaDaInterface.dar_vida(botao)
 		botao.pressed.connect(_capturar.bind(acao, botao))
@@ -244,6 +267,7 @@ func _capturar(acao: String, botao: Button) -> void:
 	await get_tree().process_frame
 	_acao_capturando = acao
 	_botao_capturando = botao
+	_botoes_apertados.clear()
 	botao.text = "Pressione uma tecla..."
 	Audio.tocar("selecionar", -6.0)
 

@@ -44,6 +44,9 @@ static func criar(nova_acao: String, nova_altura := 44.0, novo_simbolo := {}) ->
 func _ready() -> void:
 	Eventos.dispositivo_alterado.connect(func(_c): atualizar())
 	Configuracoes.alterado.connect(atualizar)
+	Configuracoes.combo_do_controle.connect(func(qual: String, agora: bool) -> void:
+		if qual == acao and is_visible_in_tree():
+			definir_apertada(agora))
 
 
 func atualizar() -> void:
@@ -54,7 +57,7 @@ func atualizar() -> void:
 	var texto := String(simbolo.get("texto", ""))
 	_rotulo.text = texto
 	_rotulo.visible = texto != ""
-	var corpo := altura * (0.5 if texto.length() <= 2 else 0.36)
+	var corpo := altura * (0.5 if texto.length() <= 2 or texto.contains("+") else 0.36)
 	_rotulo.add_theme_font_size_override("font_size", maxi(9, int(corpo)))
 	_rotulo.add_theme_color_override("font_color", simbolo.get("cor", TINTA))
 	_posicionar()
@@ -121,6 +124,9 @@ func _draw() -> void:
 # --- O que cada ação mostra ------------------------------------------------------------------------
 ## Símbolo da primeira tecla (ou do botão do controle) configurada para a ação.
 static func simbolo_da_acao(nome_da_acao: String, controle: bool) -> Dictionary:
+	var combo := Configuracoes.combo_da_acao(nome_da_acao)
+	if controle and not combo.is_empty():
+		return {"texto": "+".join(combo.map(func(b: int) -> String: return Configuracoes.nome_do_botao(b))), "largura": 0.5 + combo.size() * 0.95}
 	var eventos := InputMap.action_get_events(nome_da_acao) if InputMap.has_action(nome_da_acao) else []
 	for evento in eventos:
 		var s := _do_controle(evento) if controle else _do_teclado(evento)

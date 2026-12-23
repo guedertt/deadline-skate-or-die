@@ -65,10 +65,10 @@ func rodar(ataque: String, dados: DadosDoChefe, fase2: bool, derrapadas: Array) 
 		if proxima < derrapadas.size() and _relogio >= float(derrapadas[proxima][0]):
 			PistaDeEnsaio.soltar_teclas()
 			Input.action_press(derrapadas[proxima][1])
-			Input.action_press("frear")
+			Input.action_press("derrapar")
 			proxima += 1
 		elif proxima > 0:
-			Input.action_release("frear")
+			Input.action_release("derrapar")
 		await pista.passos(1)
 		_relogio += 1.0 / 60.0
 		# Terminou: o que ficou no ar ou no chão ainda conta por um instante, o chefe não.

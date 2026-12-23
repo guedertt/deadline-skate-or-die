@@ -304,6 +304,12 @@ func _initialize() -> void:
 		"vista_de_cima":  # a fase inteira vista de cima (FASE=n), sem interface nem zumbis
 			passos = [["tutorial_visto"], ["fase", int(OS.get_environment("FASE"))], ["esperar", 4.0], ["sem_ondas"], ["limpar_zumbis"],
 				["vista_de_cima"], ["esperar", 0.6], ["foto", "cima_%s" % OS.get_environment("FASE")], ["sair"]]
+		"teclas":  # rodapé, tutorial, Maldita e tela de Controles, no teclado e no controle
+			passos = [["liberar_tudo"], ["fase", 0], ["esperar", 3.5], ["foto", "teclas_tutorial"], ["tutorial_visto"], ["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["sem_xp"],
+				["pressionar", "mover_frente"], ["esperar", 1.5], ["soltar", "mover_frente"], ["apertar", "derrapar"], ["esperar", 0.1], ["foto", "teclas_derrapada"], ["esperar", 0.6],
+				["tecla_maldita"], ["aparelho", true], ["esperar", 0.3], ["foto", "teclas_maldita_controle"], ["aparelho", false], ["esperar", 0.2], ["foto", "teclas_maldita_teclado"],
+				["no", "Interface/MenuDePausa", "abrir"], ["esperar", 0.6], ["no", "Interface/MenuDePausa", "_abrir_configuracoes"], ["esperar", 0.5], ["recado_de_controles"], ["aba", 3], ["esperar", 0.4], ["foto", "teclas_config"],
+				["sair"]]
 		"arena":  # a arena do chefe de cima e a ponta de um trilho cortado (FASE=n)
 			var fase_a := OS.get_environment("FASE")
 			passos = [["tutorial_visto"], ["fase", int(fase_a)], ["esperar", 3.0], ["sem_ondas"], ["limpar_zumbis"], ["chefe"], ["esperar", 6.5],
@@ -1008,6 +1014,20 @@ func _executar(p: Array) -> void:
 			current_scene.get_node(p[1]).call(p[2])
 		"no_arg":
 			current_scene.get_node(p[1]).call(p[2], p[3], func(): pass)
+		"aparelho":
+			root.get_node("Configuracoes").usando_controle = p[1]
+			root.get_node("Eventos").dispositivo_alterado.emit(p[1])
+		"tecla_maldita":
+			var painel_m = current_scene.find_children("*", "PainelDeManobras", true, false)[0]
+			for nome_m in 11:
+				current_scene.jogador.combos.acrescentar("Teste %d" % nome_m, 100)
+			painel_m._tecla_maldita.visible = true
+		"recado_de_controles":
+			var cfg_r = root.get_node("Configuracoes")
+			cfg_r._acoes_usuario["manobra_flip"] = PackedStringArray(["tecla:Q", "joy_botao:2"])
+			cfg_r._migrar_teclas_da_v6()
+			cfg_r._acoes_usuario["mochila"] = PackedStringArray(["tecla:E", "joy_botao:7"])
+			current_scene.find_children("*", "MenuDeConfiguracoes", true, false)[0]._reconstruir_controles()
 		"aba":
 			var abas: TabContainer = current_scene.find_children("*", "TabContainer", true, false)[0]
 			abas.current_tab = p[1]

@@ -2,6 +2,11 @@
 
 ## Versão 6.1.0 — Pontes, arena, teclas e madeira de verdade (dezembro de 2026)
 
+### Teclas novas (etapa 02)
+- **Q** (RB) derrapa e rola; **R** (R3) sobe e desce do skate; **Ctrl** (LT) só freia. Sem direção, a derrapada sai para a frente.
+- Um toque dado um pouco antes da hora fica guardado. No controle, a Maldita é **segurar LB e apertar RB**.
+- Quem já tinha trocado teclas mantém as escolhas. A tela de Controles mostra teclado e controle e aponta tecla repetida.
+
 ### Erros graves (etapa 01)
 - **As pontes abrem**: a corrida vencida era trocada por uma nova quando se apertava Enter na loja. A loja agora abre em CONTINUAR e
   JOGAR pergunta antes de fechar uma corrida que está andando.

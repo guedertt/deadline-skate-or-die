@@ -8,7 +8,7 @@ extends Node
 ## As teclas entram nos textos como {ação} (TeclaDeSucata.com_teclas): valem as redefinidas e o controle.
 const PASSOS := [
 	{"id": "remar", "titulo": "REMA!", "acoes": ["mover_frente", "mover_esquerda", "mover_direita", "acelerar"],
-		"texto": "Segure {mover_frente} para remar e {mover_esquerda} ou {mover_direita} para virar. {acelerar} rema mais forte. {frear} DERRAPA para o lado que você apontar."},
+		"texto": "Segure {mover_frente} para remar e {mover_esquerda} ou {mover_direita} para virar. {acelerar} rema mais forte. {derrapar} DERRAPA: por um instante nada te acerta."},
 	{"id": "ollie", "titulo": "OLLIE", "acoes": ["pular"],
 		"texto": "{pular} dá um ollie. Toda manobra que você acerta solta uma ONDA DE DANO em volta. Mande 2 ollies."},
 	{"id": "grind", "titulo": "GRIND", "acoes": ["manobra_grind", "mover_esquerda", "mover_direita"],

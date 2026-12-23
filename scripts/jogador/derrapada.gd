@@ -1,6 +1,6 @@
 class_name Derrapada
 extends Node
-## O dash do skate: Ctrl / LT com uma direção segurada. Compara a direção pedida com o rumo:
+## O dash do skate (ação "derrapar"). Compara a direção pedida com o rumo; sem direção, sai para a frente:
 ##  - LADO:   shape atravessado, desliza de lado e volta ao rumo quase sem perder velocidade;
 ##  - TRAS:   giro de 180° na rabeta e sai para o outro lado;
 ##  - FRENTE: remada explosiva que atravessa a horda e termina mais rápido;
@@ -15,6 +15,8 @@ enum Tipo { LADO, TRAS, FRENTE, AR }
 
 const ESCALA_DO_TEMPO := 0.3
 const MARCAS_DURAM := 3.5
+## Um toque até este tempo antes de poder derrapar fica guardado.
+const TOQUE_GUARDADO := 0.12
 
 var jogador: Jogador
 var cargas := 2
@@ -99,6 +101,12 @@ func _ao_concluir_manobra(manobra: DadosDaManobra) -> void:
 	if manobra.tipo != DadosDaManobra.Tipo.OLLIE and cargas < cargas_maximas():
 		cargas += 1
 		_recarga = 0.0
+
+
+## Dá para derrapar agora?
+func pode() -> bool:
+	return not ativa and jogador.pode_agir() and cargas > 0 \
+		and not (_usou_no_ar and jogador.skate.estado == ControladorDoSkate.EstadoSkate.NO_AR)
 
 
 ## Tenta derrapar para `direcao` (mundo). Sem carga (ou já usada no ar), só o som seco.

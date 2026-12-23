@@ -127,7 +127,7 @@ Feito e testado (196 testes, 36.247 verificações, 0 falhas). O andamento de ca
 - **Interface de sucata**: botões de tábua (`Sucata3D`), teclas 3D que seguem teclado/controle (`TeclaDeSucata`), papel colado
   (`TemaDaInterface.folha_colada`). Nada de painel preto liso. Em texto, tecla é `{acao}` + `TeclaDeSucata.com_teclas()`.
 - **HUD**: `Eventos.aviso(tipo, texto, dados)` com lugar por tipo (`CentralDeAvisos`); terço central livre; rostos novos.
-- **Movimento**: `Derrapada` (Ctrl + direção no skate, 2 cargas, desvio perfeito); corrimão acelera, carrega e explode; equilíbrio por
+- **Movimento**: `Derrapada` (Q / RB no skate; freio no Ctrl; skate no R, 2 cargas, desvio perfeito); corrimão acelera, carrega e explode; equilíbrio por
   reação (um toque para o lado contrário).
 - **Manobras**: 39 em 6 classes; Lendárias transformam a manobra no ar; Malditas com H e combo de 10 ou mais.
 - **Filmadora** e estante de fitas VHS; **cartas 3D** por raridade; **mochila** (I / L3).

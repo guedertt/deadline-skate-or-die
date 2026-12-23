@@ -113,7 +113,7 @@ static func do_controle(nova_acao: String, texto: String) -> FichaDeMovimento:
 	f.nome = texto
 	f.acao = nova_acao
 	f.cor = Constantes.COR_CIANO
-	f.linhas = ["Tecla atual: %s. Troque em Opções › Controles." % Configuracoes.texto_da_acao(nova_acao),
+	f.linhas = ["Tecla atual: %s. Troque em Opções › Controles." % TeclaDeSucata.nome_da_tecla(nova_acao),
 		"No skate: %s FLIP · %s GIRO · %s GRIND · %s MALDITA." % [Configuracoes.texto_da_acao("manobra_flip"), Configuracoes.texto_da_acao("manobra_giro"),
 			Configuracoes.texto_da_acao("manobra_grind"), Configuracoes.texto_da_acao("manobra_maldita")],
 		"A pé: %s SOCO · %s CHUTE · %s SHAPE. Direções primeiro, botão no fim." % [Configuracoes.texto_da_acao("manobra_flip"),

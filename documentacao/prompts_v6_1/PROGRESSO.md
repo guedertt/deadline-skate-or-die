@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapa 01 pronta. Etapa 02 em andamento.
+Etapas 01 e 02 prontas. Etapa 03 em andamento.
 
 ## Tarefas
 
@@ -24,14 +24,14 @@ Etapa 01 pronta. Etapa 02 em andamento.
 - [x] C5. Teste de fuga (6 fases e Revanche, 60 arenas)
 - [x] Testes e capturas
 
-### [ ] 02 — Teclas novas
-- [ ] 1. Ação `derrapar` (Q / RB) e skate no R
-- [ ] 2. Sem direção sai para a frente
-- [ ] 3. Mesmo quadro e toque guardado 0,12 s
-- [ ] 4. Maldita no controle (LB + RB)
-- [ ] 5. Migração das teclas
-- [ ] 6. Textos e desenhos
-- [ ] Testes e capturas
+### [x] 02 — Teclas novas
+- [x] 1. Ação `derrapar` (Q / RB) e skate no R
+- [x] 2. Sem direção sai para a frente
+- [x] 3. Mesmo quadro e toque guardado 0,12 s
+- [x] 4. Maldita no controle (LB + RB)
+- [x] 5. Migração das teclas
+- [x] 6. Textos e desenhos
+- [x] Testes e capturas
 
 ### [ ] 03 — Madeira 3D
 - [ ] 1. Tábua com volume
@@ -104,6 +104,9 @@ Etapa 01 pronta. Etapa 02 em andamento.
 - **01** Zumbi do lado de fora pula a cerca. A cerca tem camada de colisão própria: segura skatista, chefe e projétil.
 - **01** A onda verde do Glub Park solta o skatista na cerca, em vez de carregá-lo contra ela.
 - **01** As 60 arenas por fase foram divididas em três processos de 20; metade em lugar escolhido, metade em lugar ruim de propósito.
+- **02** Se Q ou R já eram de outra ação do jogador, a dele fica e a nova vai para a primeira livre de C, V, X, Z, G, B; a tela de Controles avisa.
+- **02** O toque guardado (0,12 s) vale também para o rolamento a pé.
+- **02** A tela de Controles mostra teclado e controle lado a lado ("Q · RB").
 
 ## Travado
 
@@ -111,3 +114,5 @@ Etapa 01 pronta. Etapa 02 em andamento.
 | Etapa | Testes | Verificações | Falhas | Tempo | Desempenho com horda (física / processo) |
 |---|---|---|---|---|---|
 | base (6.0) | 196 | 36.246 | 0 | 192 s | 4,55 / 3,55 ms |
+| 01 | 227 | 39.615 | 0 | 362 s | 4,11 / 3,87 ms |
+| 02 | 232 | 40.655 | 0 | 391 s | 4,53 / 3,77 ms |

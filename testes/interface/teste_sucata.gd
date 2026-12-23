@@ -81,16 +81,16 @@ func teste_textos_seguem_as_teclas_redefinidas() -> void:
 		for escrita: String in ["ESPAÇO", "SHIFT", "CTRL", "Ctrl", "TAB "]:
 			verificar(not frase.contains(escrita), "Tecla escrita à mão (%s): %s" % [escrita, frase])
 	Configuracoes.usando_controle = false
-	var antes := InputMap.action_get_events("frear")
-	InputMap.action_erase_events("frear")
+	var antes := InputMap.action_get_events("derrapar")
+	InputMap.action_erase_events("derrapar")
 	var nova := InputEventKey.new()
 	nova.physical_keycode = KEY_P
-	InputMap.action_add_event("frear", nova)
-	verificar(TeclaDeSucata.com_teclas("{frear} derrapa").begins_with("P "), "A frase usa a tecla redefinida")
-	InputMap.action_erase_events("frear")
+	InputMap.action_add_event("derrapar", nova)
+	verificar(TeclaDeSucata.com_teclas("{derrapar} derrapa").begins_with("P "), "A frase usa a tecla redefinida")
+	InputMap.action_erase_events("derrapar")
 	for e in antes:
-		InputMap.action_add_event("frear", e)
-	verificar(TeclaDeSucata.com_teclas("{frear} derrapa").begins_with("CTRL "), "E volta para a padrão")
+		InputMap.action_add_event("derrapar", e)
+	verificar(TeclaDeSucata.com_teclas("{derrapar} derrapa").begins_with("Q "), "E volta para a padrão")
 
 
 func teste_entrada_do_controle_avisa_a_interface() -> void:

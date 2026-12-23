@@ -12,7 +12,8 @@ const TAMANHO_FOLHA := Vector2(930, 610)
 const DICAS := [
 	"Repetir a mesma manobra rende cada vez menos. Varie e o combo sobe que nem foguete.",
 	"No Metrô, quando a luz vermelha piscar, saia do trilho: o trem não freia.",
-	"{frear} derrapa no skate e rola a pé: por um instante nada te acerta.",
+	"{derrapar} derrapa no skate e rola a pé: por um instante nada te acerta.",
+	"{frear} freia. Com curva e embalo, vira powerslide.",
 	"No corrimão, espere o corpo pender e dê UM toque pro lado contrário.",
 	"Cada skatista tem uma passiva. Leia a sua na ficha e jogue a favor dela.",
 	"Algumas paradas do mapa têm saída secreta. A ficha da parada dá a pista.",

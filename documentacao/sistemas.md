@@ -9,7 +9,7 @@ em `configuracoes/balanceamento/balanceamento.tres`; os de conteúdo, em `dados/
 
 ### A pé — `scripts/jogador/movimentacao.gd`
 Mais lento que o skate, de propósito: anda, corre (Shift), pula, sobe escadas e **luta** (seção 3).
-**Q** sobe e desce do skate. **Ctrl** a pé é o **rolamento** (`tentar_rolar`): 0,45 s de deslocamento
+**R** sobe e desce do skate. **Q** (ação `derrapar`) a pé é o **rolamento** (`tentar_rolar`): 0,45 s de deslocamento
 rápido na direção do movimento, invencível nos primeiros 0,3 s (sem piscar), recarga de 0,8 s.
 
 ### Skate — `scripts/jogador/controlador_do_skate.gd`
@@ -20,7 +20,10 @@ Física própria (não é um personagem deslizando):
 - **Curva** limitada pelos trucks e mais fechada em baixa velocidade; apontar para trás freia em vez de girar.
 - **Aderência**: virar rápido demais faz a direção real atrasar em relação ao shape (derrapagem).
   Segurar **Ctrl** (ou apertar sem direção) freia; com curva em alta velocidade vira **powerslide**.
-- **Derrapada** (Ctrl, `scripts/jogador/derrapada.gd`): esquiva invencível para o **lado**, para **trás** (meia-volta) ou
+- **Combinação do controle** (`joy_combo:9+10` em `controles_padrao.cfg`): `Configuracoes` lê os botões, aciona a ação e
+  `Configuracoes.apertou_agora(acao)` ignora o último botão da combinação na ação simples dele (LB + RB = Maldita, sem derrapar).
+  Toque até 0,12 s antes de poder derrapar ou rolar fica guardado.
+- **Derrapada** (Q / RB, ação `derrapar`, `scripts/jogador/derrapada.gd`): esquiva invencível para o **lado**, para **trás** (meia-volta) ou
   para a **frente** (empurrão); no ar também. Tem **cargas** (rodinhas ao lado do retrato), deixa marca de roda no chão e,
   se um golpe passar durante ela, é **desvio perfeito**: câmera lenta curta. Números em `balanceamento.tres`, grupo Derrapada.
 - **Rampas e bowls**: a gravidade age ao longo da superfície; o skate decola nas bordas e volta em
@@ -616,7 +619,7 @@ Cada peça é um componente independente que só lê sinais e dados reais (nada 
 | Baixo esquerdo | `RetratoDeVida` | Retrato 3D (cabeça e ombros) em moldura de tábuas. Rosto `RostoExpressivo` com 10 expressões e `definir_estrago(0..3)`: >75% limpo, 75–50% arranhão e curativo, 50–25% olho roxo e gosma, <25% dente faltando. Vira para o lado do dano (`jogador_ferido(dano, origem)`), grita no combo ≥10, sua abaixo de 30%, língua no grind. Ao lado: nome, vida, modo e as **rodinhas** da derrapada (`RodinhasDaDerrapada`). |
 | Perto do skatista | `PertoDoSkatista` | Teclas digitadas no lado livre e adesivo de manobra no outro (desvia do tutorial). |
 | Vários | `CentralDeAvisos` | `Eventos.aviso(tipo, texto, dados)`: PERIGO (placa no topo), MANOBRA (adesivo), PREMIO (papelão à direita), ERRO (combo racha), DICA (rodapé). Fila por tipo, perigo na frente, descarte após 3 s salvo `fixo`. O terço central da tela fica sem texto. |
-| Baixo direito | `RodapeDeAcoes` | "[TAB] LISTA DE GOLPES", "[ESC] ABRIR MENU", "[Q] SAIR DO SKATE" com as **teclas configuradas**; clicar aciona a ação de verdade. |
+| Baixo direito | `RodapeDeAcoes` | "[TAB] LISTA DE GOLPES", "[ESC] ABRIR MENU", "[R] SAIR DO SKATE" com as **teclas configuradas**; clicar aciona a ação de verdade. |
 
 Também: contador de HITS na luta a pé, sequência digitada, equilíbrio, mensagens, cartão do tutorial,
 aviso de área proibida, aviso de conquista e lista de golpes (TAB).

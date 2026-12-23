@@ -8,7 +8,7 @@ extends Control
 ## - topo direito: PainelDeNivel (nível e XP) e os ContadorPunk de abates e latinhas;
 ## - centro: PainelDeManobras (manobra, histórico e placar do combo), equilíbrio, HITS a pé;
 ## - embaixo à esquerda: RetratoDeVida (personagem em 3D que muda de cara + barra de vida);
-## - embaixo à direita: RodapeDeAcoes ([TAB] LISTA DE GOLPES, [ESC] ABRIR MENU, [Q] SAIR DO SKATE);
+## - embaixo à direita: RodapeDeAcoes ([TAB] LISTA DE GOLPES, [ESC] ABRIR MENU, [R] SAIR DO SKATE);
 ## - CentralDeAvisos (perigo no topo, prêmio à direita, dica no rodapé) e PertoDoSkatista (teclas
 ##   digitadas e adesivo de manobra ao lado do corpo): o terço central da tela fica livre;
 ## - avisos de conquista deslizando pela direita; TAB abre a lista de golpes (pausa o jogo).

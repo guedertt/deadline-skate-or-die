@@ -2,7 +2,11 @@
 
 Todas as teclas podem ser redefinidas em **Configurações → Controles** (clique na ação e pressione a
 nova tecla; ESC cancela; "Restaurar padrão" volta ao mapeamento original). Os ícones de tecla
-mostrados no HUD, no tutorial e na lista de golpes acompanham a redefinição.
+mostrados no HUD, no tutorial e na lista de golpes acompanham a redefinição. No controle dá para gravar um botão ou uma
+combinação (segure um, aperte o outro e solte). Tecla repetida em duas ações aparece em vermelho no alto da lista.
+
+Quem já tinha trocado teclas na 6.0 continua com as escolhas; se uma delas era o **Q** ou o **R**, a ação nova vai para uma
+tecla livre e a tela de Controles avisa.
 
 ## Teclado e mouse
 
@@ -11,9 +15,10 @@ mostrados no HUD, no tutorial e na lista de golpes acompanham a redefinição.
 | Mover | **W A S D** | Direção relativa à câmera: o skate curva até ela (limitado pelos trucks) e rema; apontar para trás freia | Anda nas 4 direções |
 | Pular / Ollie | **Espaço** | Ollie (também sai do grind) | Pulo |
 | Acelerar / Correr | **Shift** | Remada forte | Correr |
-| Derrapar / Rolar | **Ctrl** | **Derrapada** para o lado apontado (lado, trás = meia-volta, frente = empurrão); invencível por um instante; 2 cargas. **Segurar** depois dela (ou sem direção) freia; com curva em alta = powerslide | **Rolamento**: esquiva rápida na direção do movimento, invencível por um instante (recarga curta) |
+| Derrapar / Rolar | **Q** | **Derrapada** para o lado apontado (lado, trás = meia-volta, frente = empurrão; sem direção sai para a frente); invencível por um instante; 2 cargas | **Rolamento**: esquiva rápida na direção do movimento, invencível por um instante (recarga curta) |
+| Frear | **Ctrl** | Segurar freia; com curva e embalo vira powerslide | — |
 | Interagir | **E** | Caixas, muros de grafite, máquina de refri, cofre, esconderijo, sobrevivente, Sucateiro | idem |
-| Subir / descer do skate | **Q** | Desce e anda a pé | Sobe no skate |
+| Subir / descer do skate | **R** | Desce e anda a pé | Sobe no skate |
 | Botão de Flip / SOCO | **J** ou **clique esquerdo** | Finaliza manobras de flip | Soco |
 | Botão de Giro / CHUTE | **K** ou **clique direito** | Finaliza manobras de giro (shove-it, 180, 360) | Chute |
 | Botão de Grind / SHAPE | **L** ou **F** | Grind perto de corrimão/borda; manual no chão | Golpe com o skate |
@@ -36,9 +41,10 @@ mostrados no HUD, no tutorial e na lista de golpes acompanham a redefinição.
 | Flip / Soco | X |
 | Giro / Chute | B |
 | Grind, manual / Shape | Y |
-| Botão Maldito | RB |
+| Botão Maldito | segurar LB e apertar RB |
 | Acelerar | RT |
-| Derrapada (a pé: rolamento) | LT |
+| Derrapada (a pé: rolamento) | RB |
+| Freio e powerslide | LT |
 | Interagir | LB |
 | Subir/descer do skate | R3 (clicar o analógico direito) |
 | Pausar | Start |
@@ -161,7 +167,7 @@ Você começa só com o **Soco**.
 | Mosh | ↑ ↓ K | **exclusivo da Marrom** |
 | Tijolada | ↓ ↓ J | **exclusivo do Tijolo** |
 
-Para fugir de cuspida ou investida, **Ctrl** a pé é o **rolamento** (esquiva invencível).
+Para fugir de cuspida ou investida, **Q** a pé é o **rolamento** (esquiva invencível).
 
 ## Combos especiais
 

@@ -407,9 +407,9 @@ func _derrapar_ensaio(pista: PistaDeEnsaio, tecla: String, rapidez: float) -> Ar
 	var j := pista.jogador
 	var antes := j.global_position
 	Input.action_press(tecla)
-	Input.action_press("frear")
+	Input.action_press("derrapar")
 	await pista.passos(2)
-	verificar(j.derrapada.ativa, "Ctrl com %s derrapa no mesmo quadro" % tecla)
+	verificar(j.derrapada.ativa, "Derrapar com %s responde no mesmo quadro" % tecla)
 	verificar(j.esta_invencivel(), "A derrapada começa invencível")
 	PistaDeEnsaio.soltar_teclas()
 	var passos := 2
@@ -462,8 +462,47 @@ func _derrapada() -> void:
 	verificar_igual(d.cargas, 2, "Em 2 s volta mais uma")
 	Input.action_press("frear")
 	await pista.passos(2)
-	verificar(not d.ativa and d.cargas == 2, "Ctrl sem direção é só o freio")
+	verificar(not d.ativa and d.cargas == 2, "O freio é só o freio")
 	Input.action_release("frear")
+	# Sem direção sai para a frente, no passo seguinte ao botão.
+	pista.colocar(Vector3.ZERO, 0.0, 6.0)
+	await pista.passos(3)
+	Input.action_press("derrapar")
+	await pista.passos(1)
+	Input.action_release("derrapar")
+	await pista.passos(1)
+	verificar(d.ativa and d.tipo == Derrapada.Tipo.FRENTE, "Sem direção, a derrapada sai para a frente")
+	await pista.passos(12)
+	# Toque um instante antes de acabar: fica guardado e sai assim que der.
+	Input.action_press("derrapar")
+	await pista.passos(1)
+	Input.action_release("derrapar")
+	verificar_igual(d.cargas, 1, "O toque guardado ainda não gastou carga")
+	await pista.passos(7)
+	verificar(d.ativa and d.cargas == 0, "O toque guardado vira a segunda derrapada")
+	await pista.passos(30)
+	# Freio e skate não derrapam; derrapar não desce do skate.
+	verificar(j.no_skate, "Derrapar não desce do skate")
+	Input.action_press("alternar_skate")
+	await pista.passos(2)
+	Input.action_release("alternar_skate")
+	verificar(not j.no_skate and not d.ativa, "O R desce do skate")
+	await pista.passos(5)
+	Input.action_press("frear")
+	await pista.passos(2)
+	Input.action_release("frear")
+	verificar(not j.movimentacao.rolando(), "O Ctrl não rola mais")
+	var olhando := j.direcao_frente()
+	Input.action_press("derrapar")
+	await pista.passos(2)
+	Input.action_release("derrapar")
+	verificar(j.movimentacao.rolando() and j.movimentacao._rolamento_direcao.dot(olhando) > 0.98, "A pé o Q rola para onde olha")
+	await pista.passos(60)
+	Input.action_press("alternar_skate")
+	await pista.passos(2)
+	Input.action_release("alternar_skate")
+	verificar(j.no_skate, "O R sobe no skate")
+	await pista.passos(30)
 	# Parede.
 	var parede := pista.caixa(Vector3(-2.0, 1.5, 0), Vector3(1.0, 3.0, 60.0))
 	r = await _derrapar_ensaio(pista, "mover_direita", 6.0)
@@ -1393,7 +1432,7 @@ func _medir_horda(lugar: String) -> void:
 	await _esperar(0.3)
 
 
-## v4: rolamento (Ctrl a pé) e o aviso de interação que some depois de usar.
+## v4: rolamento (Q a pé) e o aviso de interação que some depois de usar.
 func _rolamento_e_interacao() -> void:
 	_teste_atual = "integracao_rolamento"
 	var jogo := _novo_jogo(0)
@@ -1406,7 +1445,7 @@ func _rolamento_e_interacao() -> void:
 	verificar(not jogador.no_skate, "O jogador deve descer do skate")
 	var inicio := jogador.global_position
 	var direcao := Vector3(sin(jogador.rumo), 0, cos(jogador.rumo))
-	verificar(jogador.movimentacao.tentar_rolar(direcao), "Ctrl a pé deve rolar")
+	verificar(jogador.movimentacao.tentar_rolar(direcao), "A pé deve rolar")
 	verificar(jogador.esta_invencivel(), "O rolamento deve deixar invencível por um instante")
 	verificar(not jogador.movimentacao.tentar_rolar(direcao), "Não dá para rolar de novo antes da recarga")
 	await _esperar(0.5)

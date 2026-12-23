@@ -9,7 +9,7 @@ const ACELERACAO_CHAO := 28.0
 const ACELERACAO_AR := 7.0
 const PULO := 6.2
 const VELOCIDADE_GIRO := 12.0
-## Rolamento (Ctrl a pé): esquiva rápida para a direção do movimento, invencível no começo.
+## Rolamento (ação "derrapar" a pé): esquiva rápida para a direção do movimento, invencível no começo.
 const ROLAMENTO_DURACAO := 0.45
 const ROLAMENTO_INVENCIVEL := 0.3
 const ROLAMENTO_RECARGA := 0.8
@@ -24,6 +24,7 @@ var _tempo_no_ar := 0.0
 var _golpe_tempo := 0.0
 var _golpe_impulso := Vector3.ZERO
 var _rolamento := 0.0
+var _toque_de_rolar := 0.0
 var _recarga_rolamento := 0.0
 var _rolamento_direcao := Vector3.ZERO
 
@@ -34,7 +35,7 @@ func iniciar_golpe(duracao: float, impulso: Vector3) -> void:
 	_golpe_impulso = impulso
 
 
-## Rolando agora (esquiva do Ctrl).
+## Rolando agora (esquiva a pé).
 func rolando() -> bool:
 	return _rolamento > 0.0
 
@@ -61,8 +62,11 @@ func processar_fisica(delta: float) -> void:
 	var j := jogador
 	var direcao := j.entrada_no_mundo()
 	_recarga_rolamento = maxf(_recarga_rolamento - delta, 0.0)
-	if Input.is_action_just_pressed("frear"):
-		tentar_rolar(direcao)
+	_toque_de_rolar -= delta
+	if Configuracoes.apertou_agora("derrapar"):
+		_toque_de_rolar = Derrapada.TOQUE_GUARDADO
+	if _toque_de_rolar > 0.0 and tentar_rolar(direcao):
+		_toque_de_rolar = 0.0
 	correndo = Input.is_action_pressed("acelerar") and direcao.length() > 0.1
 	var velocidade_alvo := VELOCIDADE_BASE * j.atributos.velocidade_caminhada * (MULTIPLICADOR_CORRIDA if correndo else 1.0)
 	var horizontal := Vector3(j.velocity.x, 0.0, j.velocity.z)

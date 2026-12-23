@@ -93,7 +93,7 @@ func colocar(posicao: Vector3, rumo := 0.0, rapidez := 0.0) -> void:
 
 
 static func soltar_teclas() -> void:
-	for acao in ["mover_frente", "mover_tras", "mover_esquerda", "mover_direita", "frear", "pular", "acelerar"]:
+	for acao in ["mover_frente", "mover_tras", "mover_esquerda", "mover_direita", "frear", "derrapar", "pular", "acelerar"]:
 		Input.action_release(acao)
 
 

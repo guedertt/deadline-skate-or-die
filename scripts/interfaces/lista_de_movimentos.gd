@@ -14,7 +14,7 @@ const CATEGORIAS := [
 const ACOES_BASICAS := [
 	["mover_frente", "Remar / andar"], ["mover_tras", "Frear / ré"], ["mover_esquerda", "Virar à esquerda"],
 	["mover_direita", "Virar à direita"], ["pular", "Ollie / pulo"], ["acelerar", "Remada forte / correr"],
-	["frear", "Frear / Rolar a pé"], ["alternar_skate", "Subir / descer do skate"], ["interagir", "Interagir"], ["mochila", "Mochila: meus itens"], ["pausar", "Pausar"],
+	["derrapar", "Derrapar / rolar a pé"], ["frear", "Frear / powerslide"], ["alternar_skate", "Subir / descer do skate"], ["interagir", "Interagir"], ["mochila", "Mochila: meus itens"], ["pausar", "Pausar"],
 ]
 ## Cores do texto da lombada: [comum, escolhida]. O fundo é a etiqueta (PrateleiraDeFitas) ou, na fita
 ## bloqueada, o plástico preto. Contraste conferido em teste.

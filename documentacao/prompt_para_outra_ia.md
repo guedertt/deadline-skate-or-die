@@ -140,16 +140,17 @@ com o Bode. Depois da primeira morte ou vitória, o JOGAR passa a abrir a seleç
 | Mover | W A S D | curva limitada pelos trucks e rema; apontar para trás freia | anda |
 | Pular | Espaço | ollie (também sai do grind) | pulo |
 | Acelerar | Shift | remada forte | correr |
-| Ctrl | Ctrl | **derrapada**: esquiva invencível curta para o lado, trás (meia-volta) ou frente, com 2 cargas | **rolamento** (esquiva invencível curta) |
+| Derrapar / rolar | Q | **derrapada**: esquiva invencível curta para o lado, trás (meia-volta) ou frente, com 2 cargas | **rolamento** (esquiva invencível curta) |
 | Interagir | E | caixas, muros de grafite, máquina de refri, cofre, esconderijo, Sucateiro | idem |
-| Subir/descer do skate | Q | | |
+| Frear (com curva: powerslide) | Ctrl | freio | |
+| Subir/descer do skate | R | | |
 | Flip / Soco | J ou clique esquerdo | finaliza manobras de flip | soco |
 | Giro / Chute | K ou clique direito | finaliza giros (shove-it, 180, 360) | chute |
 | Grind / Shape | L ou F | grind perto de corrimão; manual no chão | golpe com o skate |
 | Lista de golpes | TAB | | |
 | Pausa | Esc | | |
 
-No controle: A pula, X flip/soco, B giro/chute, Y grind/shape, RT acelera, LT derrapa/rola, LB interage,
+No controle: A pula, X flip/soco, B giro/chute, Y grind/shape, RT acelera, RB derrapa/rola, LT freia, segurar LB + RB = Maldita, LB interage,
 R3 sobe/desce do skate.
 
 ## 7. Skate e manobras
@@ -360,7 +361,7 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
   na superfície (topo esquerdo), relógio com a hora (FIM DE TARDE → NOITE → MADRUGADA — CHEFE! →
   SUFOCO), nível e XP, abates e latinhas, pontos e multiplicador no topo, painel de manobras e combo no
   centro, retrato 3D do skatista com rosto expressivo e barra de vida (baixo esquerdo) e rodapé com as
-  teclas ([TAB] LISTA DE GOLPES, [I] MEUS ITENS, [ESC] MENU, [Q] SAIR DO SKATE).
+  teclas ([TAB] LISTA DE GOLPES, [I] MEUS ITENS, [ESC] MENU, [R] SAIR DO SKATE).
 - **Pausa**: uma página de zine xerocada em cima de uma **mesa 3D PS1** (lata de spray, Glub Cola, VHS,
   caneca, lápis, rolamentos, luminária), com relatório da corrida e
   uma dica do zine. Ações destrutivas pedem confirmação num **post-it 3D** que cai na mesa ("CERTEZA?").

@@ -59,6 +59,7 @@ var _parametro_grind := 0.0
 var _sentido_grind := 1.0
 var _deriva := 0.0
 var _tempo_caido := 0.0
+var _toque_de_derrapar := 0.0
 ## Duração do tombo em andamento.
 var duracao_da_queda := 0.9
 var _recarga_grind := 0.0
@@ -107,13 +108,22 @@ func velocidade_maxima() -> float:
 	return VELOCIDADE_MAXIMA * jogador.atributos.velocidade_maxima * mult_turbo * entrega
 
 
-## Frear com uma direção segurada: derrapada na hora. Devolve true enquanto ela manda no movimento
+## Botão de derrapar: na hora, para a direção segurada ou para a frente. O toque dado um instante antes de poder
+## fica guardado. Devolve true enquanto a derrapada manda no movimento
 ## (no chão; no ar ela só soma um empurrão ao voo).
 func _derrapar(delta: float) -> bool:
 	var derrapada := jogador.derrapada
-	if Input.is_action_just_pressed("frear") and estado != EstadoSkate.GRIND and estado != EstadoSkate.CAIDO:
+	_toque_de_derrapar -= delta
+	if Configuracoes.apertou_agora("derrapar"):
+		_toque_de_derrapar = Derrapada.TOQUE_GUARDADO
+		if derrapada.cargas <= 0 and estado != EstadoSkate.GRIND and estado != EstadoSkate.CAIDO:
+			Audio.tocar("derrapada_vazia", -5.0, 0.05)
+	if _toque_de_derrapar > 0.0 and derrapada.pode() and estado != EstadoSkate.GRIND and estado != EstadoSkate.CAIDO:
 		var direcao := jogador.entrada_no_mundo()
-		if direcao.length() > 0.3 and derrapada.tentar(direcao):
+		if direcao.length() <= 0.3:
+			direcao = jogador.direcao_frente()
+		if derrapada.tentar(direcao):
+			_toque_de_derrapar = 0.0
 			if estado == EstadoSkate.MANUAL:
 				_encerrar_continua()
 				estado = EstadoSkate.ROLANDO
