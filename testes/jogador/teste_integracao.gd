@@ -18,7 +18,7 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_historia_na_hora_certa", "_cutscenes_1", "_cutscenes_2", "_cutscenes_3", "_cutscenes_4", "_pular_cutscenes_1", "_pular_cutscenes_2",
 	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga", "_marcos_no_tres", "_marcos_no_maximo",
 	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_entrada", "_dificuldade_por_fase", "_portas_enquadradas", "_cartas_de_verdade", "_mochila",
-	"_loja_sete_pontos", "_loja_que_muda_1", "_loja_que_muda_2", "_loja_no_estado_certo", "_selecao_na_calcada", "_ficha_do_skatista", "_efeitos_dos_shapes", "_pecas_ganhas_na_fase", "_fitas_na_fase", "_fitas_na_filmadora", "_fitas_escondidas", "_garagem_cheia", "_camera_do_lado_de_ca", "_atuacoes_dos_skatistas",
+	"_loja_sete_pontos", "_loja_que_muda_1", "_loja_que_muda_2", "_loja_no_estado_certo", "_selecao_na_calcada", "_ficha_do_skatista", "_efeitos_dos_shapes", "_pecas_ganhas_na_fase", "_fitas_na_fase", "_fitas_na_filmadora", "_fitas_escondidas", "_cortica_e_bancada", "_garagem_cheia", "_camera_do_lado_de_ca", "_atuacoes_dos_skatistas",
 	"_fase_cheia_pista_velha", "_fase_cheia_pizzaria", "_fase_cheia_metro", "_fase_cheia_glub_park", "_fase_cheia_usina", "_fase_cheia_marco_zero",
 	"_sem_defeito_1", "_sem_defeito_2", "_sem_defeito_3", "_sem_defeito_4", "_sem_defeito_5", "_sem_defeito_6", "_sem_defeito_nas_bonus", "_sem_defeito_nas_cutscenes", "_pixo_no_muro",
 	"_acontecimentos_da_fase", "_entrada_da_fase", "_metas_na_pausa", "_partida_robo_1", "_partida_robo_2", "_partida_robo_3", "_partida_robo_4", "_partida_robo_5", "_partida_robo_6", "_portao_em_qualquer_arena_1", "_portao_em_qualquer_arena_2",
@@ -4937,6 +4937,75 @@ func _zumbis_em_volta(jogo: GerenciadorDeFases, n: int) -> Array:
 		lista.append(z)
 	await _esperar(0.1)
 	return lista
+
+
+## Cortiça: martelada, conta, grupos e papel. Bancada: compra com e sem latinhas, no máximo e travada.
+func _cortica_e_bancada() -> void:
+	var arvore := raiz.get_tree()
+	_teste_atual = "integracao_cortica_e_bancada"
+	Salvamento.dados = Salvamento._dados_padrao()
+	Salvamento.dados["conquistas"] = ["trilheiro", "abatedor"]
+	Salvamento.dados["conquistas_a_pregar"] = ["trilheiro"]
+	Salvamento.dados["estatisticas"]["abates"] = 160
+	Salvamento.dados["estatisticas"]["golpes_a_pe"] = 45
+	var tela := TelaDeConquistas.new()
+	raiz.add_child(tela)
+	await _esperar(0.2)
+	verificar_igual(tela.grupo_atual(), 1, "A cortiça abre no grupo da conquista nova")
+	verificar_vazio(Salvamento.dados["conquistas_a_pregar"], "A nova sai da fila quando a tela abre")
+	await _esperar(1.6)
+	var nova: Dictionary = tela.quadro.casas[tela.quadro.escolhida]
+	verificar(nova.id == "trilheiro" and not nova.pregando and nova.no.visible, "A martelada termina com o objeto na cortiça")
+	verificar_igual(tela.botoes.size(), BancoDeDados.conquistas().size(), "Uma casa por conquista")
+	for c: Dictionary in tela.quadro.casas:
+		verificar(c.feita == Salvamento.conquista_obtida(StringName(c.id)), "%s: objeto se feita, giz se falta" % c.id)
+	verificar_igual(TelaDeConquistas.conta(BancoDeDados.conquista(&"chute_de_rua")), "45 / 60", "A conta riscada é a do salvamento")
+	# Roda do mouse, ombro do controle e clique.
+	var ombro := InputEventJoypadButton.new()
+	ombro.button_index = JOY_BUTTON_RIGHT_SHOULDER
+	ombro.pressed = true
+	Input.parse_input_event(ombro)
+	await _esperar(0.2)
+	verificar_igual(tela.grupo_atual(), 2, "O ombro do controle passa de grupo")
+	var roda := InputEventMouseButton.new()
+	roda.button_index = MOUSE_BUTTON_WHEEL_UP
+	roda.pressed = true
+	Input.parse_input_event(roda)
+	await _esperar(0.2)
+	verificar_igual(tela.grupo_atual(), 1, "A roda do mouse volta de grupo")
+	for i in tela.botoes.size():
+		tela.botoes[i].grab_focus()
+		await arvore.process_frame
+		verificar(tela.quadro.escolhida == i and tela._texto.get_node_or_null("Premios") != null, "%s mostra o prêmio" % tela.conquistas[i].id)
+		verificar(tela._papel.get_combined_minimum_size().y <= TelaDeConquistas.PAPEL.size.y + 1.0, "%s cabe no papel (%.0f)" % [tela.conquistas[i].id, tela._papel.get_combined_minimum_size().y])
+	tela.queue_free()
+	await arvore.process_frame
+	# Oficina: sem latinhas nada muda; com latinhas entra um parafuso e sai o preço.
+	Salvamento.dados["latinhas"] = 0
+	var oficina := TelaDeDesbloqueios.new()
+	raiz.add_child(oficina)
+	await _esperar(0.2)
+	var d := oficina.melhorias[0]
+	oficina._comprar(d)
+	verificar(Salvamento.nivel_permanente(d.id) == 0 and oficina.bancada.parafusos_de(0) == 0 and oficina.bancada.lugares[0].treme > 0.5,
+		"Sem latinhas: nenhum parafuso e o preço treme")
+	Salvamento.dados["latinhas"] = 100000
+	for n in d.nivel_maximo:
+		var antes := Salvamento.latinhas()
+		oficina.botoes[0].pressed.emit()
+		verificar_igual(antes - Salvamento.latinhas(), d.custo_do_nivel(n), "Nível %d cobra o preço certo" % (n + 1))
+		verificar_igual(oficina.bancada.parafusos_de(0), n + 1, "Nível %d = %d parafusos" % [n + 1, n + 1])
+	var cheia := Salvamento.latinhas()
+	oficina._comprar(d)
+	verificar(Salvamento.latinhas() == cheia and Salvamento.nivel_permanente(d.id) == d.nivel_maximo, "No máximo não cobra de novo")
+	for i in oficina.melhorias.size():
+		if TelaDeDesbloqueios.travada(oficina.melhorias[i]):
+			oficina._comprar(oficina.melhorias[i])
+			verificar(Salvamento.latinhas() == cheia and oficina.bancada.parafusos_de(i) == 0, "%s espera as estrelas" % oficina.melhorias[i].id)
+	await _esperar(1.0)
+	verificar(not oficina.bancada._chave.visible, "A chave sai da bancada depois")
+	oficina.queue_free()
+	await _esperar(0.1)
 
 
 ## No resultado, as fitas novas passam na filmadora uma por vez e só saem quando a pessoa confirma.

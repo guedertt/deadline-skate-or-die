@@ -19,13 +19,6 @@ func teste_toda_melhoria_tem_icone_pixel() -> void:
 			"Melhoria %s deve ter ícone de pixel" % melhoria.id)
 
 
-func teste_toda_conquista_tem_icone_pixel() -> void:
-	for c in BancoDeDados.conquistas():
-		var conquista := c as DadosDaConquista
-		verificar(TemaDaInterface.existe_icone_pixel("conquista_" + String(conquista.id)),
-			"Conquista %s deve ter ícone de pixel" % conquista.id)
-
-
 func teste_dicas_da_pausa() -> void:
 	verificar(MenuDePausa.DICAS.size() >= 5, "A página de pausa deve ter várias dicas")
 	for dica: String in MenuDePausa.DICAS:

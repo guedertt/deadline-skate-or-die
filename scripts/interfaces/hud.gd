@@ -527,7 +527,7 @@ func _proxima_conquista() -> void:
 	var linha := HBoxContainer.new()
 	linha.add_theme_constant_override("separation", 12)
 	cartao.add_child(linha)
-	linha.add_child(TemaDaInterface.icone_de_conquista(conquista, 52))
+	linha.add_child(MiniaturaDeObjeto.da_conquista(String(conquista.id), 60))
 	var coluna := VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 0)
 	linha.add_child(coluna)

@@ -1,67 +1,106 @@
 class_name TelaDeDesbloqueios
 extends Control
-## Oficina do Sucateiro: gasta latinhas (moeda permanente) em melhorias permanentes de
-## atributos, que valem para todas as corridas. Algumas exigem estrelas das fases.
-## (Manobras, golpes e personagens agora saem das CONQUISTAS; personagens também podem ser
-## comprados na seleção de skatista.)
+## Oficina do Sucateiro: gasta latinhas (moeda permanente) em melhorias que valem para todas as corridas.
+## A bancada 3D (BancadaDaOficina) mostra uma peça por melhoria; o papelão de baixo conta a escolhida.
+## Algumas exigem estrelas das fases. Manobras vêm em fita; skatistas, de conquista ou compra na seleção.
 
-var _grade: GridContainer
+const PAPELAO := Rect2(150, 582, 980, 126)
+
+var bancada: BancadaDaOficina
+var melhorias: Array[DadosDaMelhoriaPermanente] = []
+var botoes: Array[Button] = []
+
+var _escolhida := 0
 var _latinhas: Label
-var _aviso: Label
+var _nome: Label
+var _descricao: Label
+var _efeito: Label
+var _comprar_botao: Button
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = TemaDaInterface.tema()
-	add_child(TemaDaInterface.fundo_pixo(0.95, 73))
-	var margem := MarginContainer.new()
-	margem.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for lado in ["left", "right", "top", "bottom"]:
-		margem.add_theme_constant_override("margin_" + lado, 28)
-	add_child(margem)
-	var coluna := VBoxContainer.new()
-	coluna.add_theme_constant_override("separation", 10)
-	margem.add_child(coluna)
-	var topo := HBoxContainer.new()
-	topo.add_theme_constant_override("separation", 16)
-	coluna.add_child(topo)
-	var titulo := TemaDaInterface.titulo_pixo("OFICINA DO SUCATEIRO", 54, Constantes.COR_VERMELHO)
-	titulo.rotation = deg_to_rad(-2.0)
-	topo.add_child(titulo)
-	var vao := Control.new()
-	vao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	topo.add_child(vao)
-	topo.add_child(TemaDaInterface.icone_latinha(40))
-	_latinhas = TemaDaInterface.rotulo_pixo("", 40, Color(0.88, 0.9, 0.95), 8)
-	_latinhas.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	topo.add_child(_latinhas)
-	var estrelas := TemaDaInterface.selo("★ %d" % Salvamento.total_de_estrelas(), Constantes.COR_AMARELO, 24)
-	estrelas.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	topo.add_child(estrelas)
-	var voltar := TemaDaInterface.botao("VOLTAR", queue_free, 22)
-	voltar.custom_minimum_size = Vector2(200, 52)
-	voltar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	topo.add_child(voltar)
-	var sub := HBoxContainer.new()
-	coluna.add_child(sub)
-	var explicacao := TemaDaInterface.rotulo_marcador("melhorias pra sempre, em todas as corridas. manobras e skatistas saem das conquistas.", 16, Constantes.COR_TEXTO, 4)
-	explicacao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sub.add_child(explicacao)
-	_aviso = TemaDaInterface.rotulo_pixo("", 24, Constantes.COR_VERDE_SPRAY, 6)
-	sub.add_child(_aviso)
-	var rolagem := ScrollContainer.new()
-	rolagem.follow_focus = true  # teclado e controle: a lista acompanha
-	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	coluna.add_child(rolagem)
-	_grade = GridContainer.new()
-	_grade.columns = 4
-	_grade.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_grade.add_theme_constant_override("h_separation", 14)
-	_grade.add_theme_constant_override("v_separation", 14)
-	rolagem.add_child(_grade)
+	bancada = BancadaDaOficina.new()
+	add_child(bancada)
+	for p: DadosDaMelhoriaPermanente in BancoDeDados.melhorias_permanentes():
+		var b := Palco3D.botao_invisivel(bancada.por(p), String(p.id))
+		b.focus_entered.connect(_escolher.bind(melhorias.size()))
+		b.mouse_entered.connect(b.grab_focus)
+		b.pressed.connect(_comprar.bind(p))
+		add_child(b)
+		melhorias.append(p)
+		botoes.append(b)
+	var voltar := _montar_topo()
+	_montar_papelao()
+	_ligar_vizinhos(voltar)
 	_preencher()
-	voltar.grab_focus.call_deferred()
+	botoes[0].grab_focus.call_deferred()
+
+
+func _montar_topo() -> Button:
+	var titulo := TemaDaInterface.titulo_pixo("OFICINA", 50, Constantes.COR_VERMELHO)
+	titulo.position = Vector2(22, 8)
+	titulo.size = Vector2(260, 70)
+	titulo.rotation = deg_to_rad(-2.0)
+	add_child(titulo)
+	var conta := HBoxContainer.new()
+	conta.alignment = BoxContainer.ALIGNMENT_END
+	conta.position = Vector2(700, 14)
+	conta.size = Vector2(390, 52)
+	conta.add_theme_constant_override("separation", 12)
+	conta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(conta)
+	conta.add_child(TemaDaInterface.icone_latinha(40))
+	_latinhas = TemaDaInterface.rotulo_pixo("", 38, Constantes.COR_PAPEL, 8)
+	conta.add_child(_latinhas)
+	var estrelas := TemaDaInterface.selo("★ %d" % Salvamento.total_de_estrelas(), Constantes.COR_AMARELO, 22)
+	estrelas.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	conta.add_child(estrelas)
+	var voltar := TemaDaInterface.botao("VOLTAR", queue_free, 18)
+	voltar.position = Vector2(1112, 16)
+	voltar.custom_minimum_size = Vector2(150, 50)
+	add_child(voltar)
+	return voltar
+
+
+func _montar_papelao() -> void:
+	var papelao := TemaDaInterface.folha_colada(Color("c39a63"))
+	papelao.position = PAPELAO.position
+	papelao.custom_minimum_size = PAPELAO.size
+	papelao.size = PAPELAO.size
+	add_child(papelao)
+	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 20)
+	papelao.add_child(linha)
+	var coluna := VBoxContainer.new()
+	coluna.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	coluna.alignment = BoxContainer.ALIGNMENT_CENTER
+	coluna.add_theme_constant_override("separation", 0)
+	linha.add_child(coluna)
+	_nome = TemaDaInterface.rotulo("", 28, Constantes.COR_TINTA, true, 0)
+	coluna.add_child(_nome)
+	_descricao = TemaDaInterface.rotulo("", 17, Constantes.COR_TINTA, false, 0)
+	_descricao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	coluna.add_child(_descricao)
+	_efeito = TemaDaInterface.rotulo_marcador("", 20, Color(0.62, 0.07, 0.05), 0)
+	coluna.add_child(_efeito)
+	_comprar_botao = TemaDaInterface.botao_principal("APERTAR", func() -> void: _comprar(melhorias[_escolhida]), 22)
+	_comprar_botao.custom_minimum_size = Vector2(290, 66)
+	_comprar_botao.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	linha.add_child(_comprar_botao)
+
+
+func _ligar_vizinhos(voltar: Button) -> void:
+	var n := botoes.size()
+	for i in n:
+		var b := botoes[i]
+		var coluna := i % BancadaDaOficina.COLUNAS
+		b.focus_neighbor_left = b.get_path_to(botoes[i - 1] if coluna > 0 else b)
+		b.focus_neighbor_right = b.get_path_to(botoes[i + 1] if coluna < BancadaDaOficina.COLUNAS - 1 and i + 1 < n else b)
+		b.focus_neighbor_top = b.get_path_to(botoes[i - BancadaDaOficina.COLUNAS] if i >= BancadaDaOficina.COLUNAS else voltar)
+		b.focus_neighbor_bottom = b.get_path_to(botoes[i + BancadaDaOficina.COLUNAS] if i + BancadaDaOficina.COLUNAS < n else _comprar_botao)
+	voltar.focus_neighbor_bottom = voltar.get_path_to(botoes[BancadaDaOficina.COLUNAS - 1])
 
 
 func _unhandled_input(evento: InputEvent) -> void:
@@ -70,103 +109,80 @@ func _unhandled_input(evento: InputEvent) -> void:
 		queue_free()
 
 
+func _escolher(i: int) -> void:
+	if i != _escolhida:
+		Audio.tocar("madeira_foco", -10.0)
+	_escolhida = i
+	bancada.escolher(i)
+	# Subindo do botão de comprar, volta para a mesma peça.
+	_comprar_botao.focus_neighbor_top = _comprar_botao.get_path_to(botoes[i])
+	_escrever()
+
+
 func _preencher() -> void:
 	_latinhas.text = FuncoesAuxiliares.formatar_numero(Salvamento.latinhas())
-	for filho in _grade.get_children():
-		_grade.remove_child(filho)
-		filho.queue_free()
-	for p in BancoDeDados.melhorias_permanentes():
-		_grade.add_child(_cartao(p))
+	for i in melhorias.size():
+		var d := melhorias[i]
+		var nivel := Salvamento.nivel_permanente(d.id)
+		bancada.atualizar(i, nivel, _preco_a_giz(d, nivel), _da_pra(d, nivel), travada(d))
+	_escrever()
 
 
-func _cartao(dados: DadosDaMelhoriaPermanente) -> Control:
-	var nivel := Salvamento.nivel_permanente(dados.id)
-	var maximo := nivel >= dados.nivel_maximo
-	var travada := Salvamento.total_de_estrelas() < dados.estrelas_necessarias
-	var chave: String = dados.efeitos.keys()[0] if not dados.efeitos.is_empty() else ""
-	var ficha: Array = TelaDeMelhorias.FICHA_DO_ATRIBUTO.get(chave, ["hexagon_question", ""])
-	var painel := TemaDaInterface.folha_colada(TemaDaInterface.COR_PAPEL_VELHO if travada else Constantes.COR_PAPEL)
-	painel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var coluna := VBoxContainer.new()
-	coluna.add_theme_constant_override("separation", 3)
-	painel.add_child(coluna)
-	var mancha := PanelContainer.new()
-	mancha.add_theme_stylebox_override("panel", TemaDaInterface.caixa_estilo(Constantes.COR_PAPEL, Constantes.COR_TINTA, 4, 40, 10))
-	mancha.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	if TemaDaInterface.existe_icone_pixel("oficina_" + String(dados.id)):
-		mancha.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-		mancha.add_child(TemaDaInterface.icone_pixel("travado" if travada else "oficina_" + String(dados.id), 46))
+static func travada(d: DadosDaMelhoriaPermanente) -> bool:
+	return Salvamento.total_de_estrelas() < d.estrelas_necessarias
+
+
+static func _da_pra(d: DadosDaMelhoriaPermanente, nivel: int) -> bool:
+	return nivel >= d.nivel_maximo or (not travada(d) and Salvamento.latinhas() >= d.custo_do_nivel(nivel))
+
+
+static func _preco_a_giz(d: DadosDaMelhoriaPermanente, nivel: int) -> String:
+	if nivel >= d.nivel_maximo:
+		return "PRONTO"
+	return "★ %d" % d.estrelas_necessarias if travada(d) else FuncoesAuxiliares.formatar_numero(d.custo_do_nivel(nivel))
+
+
+func _escrever() -> void:
+	var d := melhorias[_escolhida]
+	var nivel := Salvamento.nivel_permanente(d.id)
+	_nome.text = "%s  ·  NÍVEL %d DE %d" % [d.nome.to_upper(), nivel, d.nivel_maximo]
+	_descricao.text = d.descricao
+	_efeito.text = texto_do_efeito(d, nivel)
+	if nivel >= d.nivel_maximo:
+		_comprar_botao.text = "NO MÁXIMO"
+	elif travada(d):
+		_comprar_botao.text = "PRECISA DE ★ %d" % d.estrelas_necessarias
 	else:
-		mancha.add_child(TemaDaInterface.icone(ficha[0] if not travada else "lock_closed", 44, Constantes.COR_TINTA))
-	coluna.add_child(mancha)
-	# Nome numa linha só (nomes longos diminuem a letra): todos os cartões ficam com a mesma altura.
-	var nome := TemaDaInterface.rotulo_pixo(dados.nome, 20 if dados.nome.length() <= 15 else 16, Constantes.COR_PRETO, 0)
-	nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nome.custom_minimum_size = Vector2(240, 30)
-	nome.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	coluna.add_child(nome)
-	# Bolinhas de nível.
-	var bolinhas := HBoxContainer.new()
-	bolinhas.alignment = BoxContainer.ALIGNMENT_CENTER
-	bolinhas.add_theme_constant_override("separation", 4)
-	coluna.add_child(bolinhas)
-	for i in dados.nivel_maximo:
-		var ponto := Panel.new()
-		ponto.custom_minimum_size = Vector2(20, 12)
-		ponto.add_theme_stylebox_override("panel", TemaDaInterface.adesivo(Constantes.COR_VERDE_ACIDO if i < nivel else Color(0.5, 0.48, 0.44), Constantes.COR_TINTA, 2, 2, 0.3, 0))
-		bolinhas.add_child(ponto)
-	# Efeito por nível.
-	for efeito in dados.efeitos:
-		var f: Array = TelaDeMelhorias.FICHA_DO_ATRIBUTO.get(efeito, ["hexagon_question", String(efeito).to_upper()])
-		var linha := HBoxContainer.new()
-		linha.alignment = BoxContainer.ALIGNMENT_CENTER
-		linha.add_theme_constant_override("separation", 6)
-		linha.add_child(TemaDaInterface.rotulo(FuncoesAuxiliares.formatar_atributo(efeito, float(dados.efeitos[efeito])), 22, Constantes.COR_VERMELHO, true, 0))
-		linha.add_child(TemaDaInterface.rotulo_marcador(f[1] + " / NÍVEL", 13, Constantes.COR_PRETO, 0))
-		coluna.add_child(linha)
-	var descricao := TemaDaInterface.rotulo(dados.descricao, 15, Constantes.COR_CONCRETO_ESCURO, false, 0)
-	descricao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	descricao.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	descricao.custom_minimum_size = Vector2(240, 0)
-	coluna.add_child(descricao)
-	# Empurra o botão para o pé do cartão (alinhado entre cartões da mesma linha).
-	var mola := Control.new()
-	mola.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	coluna.add_child(mola)
-	var botao: Button
-	if maximo:
-		botao = TemaDaInterface.botao("NO MÁXIMO" if dados.nivel_maximo > 1 else "COMPRADO", func(): Audio.tocar("erro", -8.0), 18)
-		botao.disabled = true
-	elif travada:
-		botao = TemaDaInterface.botao("PRECISA ★ %d" % dados.estrelas_necessarias, _comprar.bind(dados), 18)
-	else:
-		var custo := dados.custo_do_nivel(nivel)
-		var pode := Salvamento.latinhas() >= custo
-		botao = TemaDaInterface.botao("%s" % FuncoesAuxiliares.formatar_numero(custo), _comprar.bind(dados), 22)
-		TemaDaInterface.pintar_principal(botao, pode)
-		TemaDaInterface.com_latinha(botao)
-	coluna.add_child(botao)
-	return painel
+		_comprar_botao.text = "APERTAR  ·  %s" % FuncoesAuxiliares.formatar_numero(d.custo_do_nivel(nivel))
+	TemaDaInterface.pintar_principal(_comprar_botao, _da_pra(d, nivel) and nivel < d.nivel_maximo)
+
+
+## "HOJE +20 VIDA → +30": o que já tem e o que o próximo parafuso dá.
+static func texto_do_efeito(d: DadosDaMelhoriaPermanente, nivel: int) -> String:
+	var partes: PackedStringArray = []
+	for efeito: String in d.efeitos:
+		var quanto := float(d.efeitos[efeito])
+		var nome: String = (TelaDeMelhorias.FICHA_DO_ATRIBUTO.get(efeito, ["", efeito.to_upper()]) as Array)[1]
+		if nivel >= d.nivel_maximo:
+			partes.append("%s %s" % [FuncoesAuxiliares.formatar_atributo(efeito, quanto * nivel), nome])
+		elif nivel == 0:
+			partes.append("VAI DAR %s %s" % [FuncoesAuxiliares.formatar_atributo(efeito, quanto), nome])
+		else:
+			partes.append("HOJE %s %s, DEPOIS %s" % [FuncoesAuxiliares.formatar_atributo(efeito, quanto * nivel), nome, FuncoesAuxiliares.formatar_atributo(efeito, quanto * (nivel + 1))])
+	return " · ".join(partes)
 
 
 func _comprar(dados: DadosDaMelhoriaPermanente) -> void:
+	var i := melhorias.find(dados)
 	var nivel := Salvamento.nivel_permanente(dados.id)
 	if nivel >= dados.nivel_maximo:
+		Audio.tocar("erro", -10.0)
 		return
-	if Salvamento.total_de_estrelas() < dados.estrelas_necessarias:
-		_avisar("PRECISA DE %d ESTRELAS" % dados.estrelas_necessarias, false)
-		return
-	if not Salvamento.gastar_latinhas(dados.custo_do_nivel(nivel)):
-		_avisar("FALTAM LATINHAS", false)
+	if travada(dados) or not Salvamento.gastar_latinhas(dados.custo_do_nivel(nivel)):
+		bancada.escorregar(i)
 		return
 	Salvamento.definir_nivel_permanente(dados.id, nivel + 1)
 	Salvamento.incrementar("desbloqueios")
 	Salvamento.salvar()
-	_avisar("%s NÍVEL %d!" % [dados.nome, nivel + 1], true)
+	bancada.apertar(i)
 	_preencher()
-
-
-func _avisar(texto: String, sucesso: bool) -> void:
-	_aviso.text = texto
-	_aviso.add_theme_color_override("font_color", Constantes.COR_VERDE_SPRAY if sucesso else Constantes.COR_ROSA)
-	Audio.tocar("compra" if sucesso else "erro", -2.0)

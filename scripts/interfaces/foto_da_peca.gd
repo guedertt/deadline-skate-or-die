@@ -1,7 +1,7 @@
 class_name FotoDaPeca
 extends SubViewport
-## Fotografa peças do skate em 3D para a lista da Garagem: monta a peça, tira uma foto e guarda. Uma peça por
-## vez, então nem quarenta shapes pesam na tela. Em headless não há foto (a lista usa o desenho de reserva).
+## Fotografa peças do skate (lista da Garagem) e objetos soltos (conquistas, recompensas, placar) em 3D: monta, tira
+## uma foto e guarda. Uma por vez, então nem quarenta shapes pesam na tela. Em headless não há foto (a lista usa o desenho de reserva).
 
 signal pronta(id: String, foto: Texture2D)
 
@@ -11,7 +11,8 @@ const LADO := {"deck": Vector2(-68, 90), "lixa": Vector2(68, 90), "trucks": Vect
 
 static var _fotos := {}
 
-var _fila: Array[DadosDoComponente] = []
+## Cada pedido: {id, montar (devolve o Node3D), giro (Vector2, graus)}.
+var _fila: Array[Dictionary] = []
 var _esperando := 0
 var _eixo: Node3D
 var _camera: Camera3D
@@ -60,14 +61,20 @@ static func guardada(id: String) -> Texture2D:
 
 
 func pedir(peca: DadosDoComponente) -> void:
-	if DisplayServer.get_name() != "headless" and not _fotos.has(String(peca.id)) and not peca in _fila:
-		_fila.append(peca)
+	pedir_objeto(String(peca.id), PecasDoSkate.construir.bind(peca.tipo, String(peca.id), {}), LADO[peca.tipo])
+
+
+## Qualquer coisa em 3D: `montar` só é chamada na vez dela. `recorte` enquadra só um pedaço (o busto de alguém).
+func pedir_objeto(id: String, montar: Callable, giro := Vector2(12, 24), recorte := AABB()) -> void:
+	if DisplayServer.get_name() == "headless" or _fotos.has(id) or _fila.any(func(p: Dictionary) -> bool: return p.id == id):
+		return
+	_fila.append({"id": id, "montar": montar, "giro": giro, "recorte": recorte})
 
 
 ## Quem saiu da vista não precisa mais de foto.
 func esvaziar() -> void:
 	if not _fila.is_empty():
-		_fila = _fila.slice(0, 1) if _esperando > 0 else [] as Array[DadosDoComponente]
+		_fila = _fila.slice(0, 1) if _esperando > 0 else [] as Array[Dictionary]
 
 
 func _process(_delta: float) -> void:
@@ -81,22 +88,24 @@ func _process(_delta: float) -> void:
 	_esperando += 1
 	if _esperando < 4:
 		return
-	var peca: DadosDoComponente = _fila.pop_front()
+	var pedido: Dictionary = _fila.pop_front()
 	_esperando = 0
 	var foto := ImageTexture.create_from_image(get_texture().get_image())
-	_fotos[String(peca.id)] = foto
-	pronta.emit(String(peca.id), foto)
+	_fotos[pedido.id] = foto
+	pronta.emit(pedido.id, foto)
 
 
-func _montar(peca: DadosDoComponente) -> void:
+func _montar(pedido: Dictionary) -> void:
 	for filho in _eixo.get_children():
 		_eixo.remove_child(filho)
 		filho.queue_free()
-	var modelo := PecasDoSkate.construir(peca.tipo, String(peca.id), {})
-	var caixa := PecasDoSkate.caixa_envolvente(modelo)
+	var modelo := Node3D.new()
+	modelo.add_child(pedido.montar.call())
+	var recorte: AABB = pedido.recorte
+	var caixa := recorte if recorte.has_volume() else PecasDoSkate.caixa_envolvente(modelo)
 	modelo.position = -caixa.get_center()
 	_eixo.add_child(modelo)
-	var lado: Vector2 = LADO[peca.tipo]
+	var lado: Vector2 = pedido.giro
 	_eixo.basis = Basis(Vector3.RIGHT, deg_to_rad(lado.x)) * Basis(Vector3.UP, deg_to_rad(lado.y))
 	var maior := maxf(caixa.size.x, maxf(caixa.size.y, caixa.size.z))
-	_camera.size = maxf(maior / 1.62, minf(caixa.size.x, maior)) * 1.06
+	_camera.size = maxf(maior * size.y / size.x * 1.045, minf(caixa.size.x, maior)) * 1.06

@@ -172,9 +172,18 @@ func _initialize() -> void:
 		"sem_lofi":
 			passos = [["fase", 0], ["esperar", 3.0], ["foto", "lofi_ligado"], ["lofi", false], ["esperar", 0.6], ["foto", "lofi_desligado"],
 				["lofi", true], ["esperar", 0.6], ["foto", "lofi_religado"], ["sair"]]
-		"oficina":
-			passos = [["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0], ["metodo_menu_arg", "_abrir", "res://scripts/interfaces/tela_de_desbloqueios.gd"],
-				["esperar", 1.0], ["foto", "oficina"], ["sair"]]
+		"cortica":  # conquistas: meio do jogo (com uma nova sendo pregada), foco, faltando e tudo feito
+			passos = [["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.0], ["salvo_demo"], ["a_pregar", "trilheiro"],
+				["metodo_menu_arg", "_abrir", "res://scripts/interfaces/tela_de_conquistas.gd"], ["esperar", 0.62], ["foto", "cortica_martelo"],
+				["esperar", 1.6], ["foto", "cortica_nova"], ["focar_na_tela", "abatedor"], ["esperar", 1.4], ["foto", "cortica_falta"],
+				["focar_na_tela", "mao_pesada"], ["esperar", 1.2], ["foto", "cortica_feita"], ["focar_na_tela", "chifre_quente"], ["esperar", 1.4], ["foto", "cortica_skatistas"],
+				["fechar_sobre"], ["liberar_tudo"], ["metodo_menu_arg", "_abrir", "res://scripts/interfaces/tela_de_conquistas.gd"], ["esperar", 1.0], ["focar_na_tela", "brigona"],
+				["esperar", 1.3], ["foto", "cortica_cheia"], ["focar_na_tela", "lenda"], ["esperar", 1.3], ["foto", "cortica_fases"], ["sair"]]
+		"oficina":  # a bancada, a compra em três quadros e a compra sem latinhas
+			passos = [["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.0], ["salvo_demo"], ["metodo_menu_arg", "_abrir", "res://scripts/interfaces/tela_de_desbloqueios.gd"],
+				["esperar", 1.0], ["foto", "oficina"], ["comprar_na_tela", 0], ["esperar", 0.14], ["foto", "oficina_compra_1"], ["esperar", 0.14], ["foto", "oficina_compra_2"],
+				["esperar", 0.6], ["foto", "oficina_compra_3"], ["focar_na_tela", "sorte_grande"], ["esperar", 0.8], ["foto", "oficina_travada"],
+				["sem_latinhas"], ["focar_na_tela", "treino_de_rua"], ["esperar", 0.8], ["comprar_na_tela", 1], ["esperar", 0.12], ["foto", "oficina_escorrega"], ["sair"]]
 		"hud_v4":
 			passos = [["fase", 0], ["esperar", 3.0], ["zumbis", 3], ["esperar", 0.3], ["matar_zumbis"], ["esperar", 0.5],
 				["pressionar", "mover_frente"], ["esperar", 1.2], ["apertar", "pular"], ["esperar", 0.12], ["apertar", "manobra_flip"], ["esperar", 0.2], ["foto", "hud_v4_seq"],
@@ -1795,6 +1804,16 @@ func _executar(p: Array) -> void:
 				salv.dados["estatisticas"][k] = {"abates": 120, "golpes_a_pe": 45, "manobras": 190, "grinds": 22, "abates_a_pe": 61}[k]
 			salv.dados["estatisticas"]["melhor_combo"] = 7
 			salv.dados["estatisticas"]["tempo_jogado"] = 1500.0
+		"a_pregar":
+			root.get_node("Salvamento").dados["conquistas_a_pregar"] = [String(p[1])]
+		"focar_na_tela":
+			current_scene.get_node("Interface/Menu")._sobreposicao.find_child(String(p[1]), true, false).grab_focus()
+		"comprar_na_tela":
+			var oficina = current_scene.get_node("Interface/Menu")._sobreposicao
+			oficina._comprar(oficina.melhorias[p[1]])
+		"sem_latinhas":
+			root.get_node("Salvamento").dados["latinhas"] = 3
+			current_scene.get_node("Interface/Menu")._sobreposicao._preencher()
 		"focar_perso":
 			var menu = current_scene.get_node("Interface/Menu")
 			menu._focar_personagem(load("res://dados/personagens/%s.tres" % p[1]))

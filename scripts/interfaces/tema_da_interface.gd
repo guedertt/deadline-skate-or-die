@@ -487,14 +487,6 @@ static func icone_de_melhoria(melhoria: DadosDaMelhoria, tamanho: float = 64.0) 
 	return icone(TelaDeMelhorias.icone_da_melhoria(melhoria), tamanho, Constantes.COR_TINTA)
 
 
-## Ícone de uma conquista (pixel art; apagado enquanto não for feita).
-static func icone_de_conquista(conquista: DadosDaConquista, tamanho: float = 64.0, feita := true) -> Control:
-	if existe_icone_pixel("conquista_" + String(conquista.id)):
-		return icone_pixel("conquista_" + String(conquista.id), tamanho, not feita)
-	return icone(conquista.icone if conquista.icone != "" else "award", tamanho,
-		Constantes.COR_TINTA if feita else Constantes.COR_TEXTO_SECUNDARIO)
-
-
 ## Tecla 3D da ação (a configurada; vira o botão do controle quando ele está em uso).
 static func tecla(acao: String, tamanho: float = 44.0) -> TeclaDeSucata:
 	return TeclaDeSucata.criar(acao, tamanho)

@@ -247,10 +247,68 @@ Manobra e golpe são **fitas** (`DadosDeMovimento`, base de `DadosDaManobra` e `
 sequência de golpes, manobras, grinds, combos, combos especiais, chefes, minichefes, elites, fases,
 tempo de jogo, latinhas juntadas, vitória na última fase). Cada uma libera recompensas
 (`latinhas:<n>`, `personagem:<id>`, `peca:<id>` e, em algumas, uma fita `manobra:<id>`). Ao conquistar, o HUD mostra um
-aviso com a recompensa. A tela **Conquistas** do menu lista todas, com progresso e recompensas.
+aviso com a recompensa. A tela **Conquistas** é a cortiça da loja vista de perto.
+
+**Cortiça** (v6.2, `TelaDeConquistas` + `QuadroDeCortica`): um trecho por grupo e um objeto por conquista (`TrofeusDasConquistas`). Feita =
+objeto pregado; faltando = silhueta a giz (`giz.gdshader` sobre a foto de `FotoDaPeca`) com palitinhos (meta até 12) ou número. A escolhida
+se solta e gira na direita; o papel mostra regra, conta e o prêmio em miniatura (`MiniaturaDeObjeto`). A que foi feita jogando espera em
+`conquistas_a_pregar` no salvamento: a placa da loja diz quantas são novas e elas são marteladas na entrada. LB/RB, Page Up/Down e a roda trocam de grupo.
 
 Exemplos: **Trilheiro** (10 grinds) → Boardslide; **Manobreira** (150 manobras) → Rata e Impossible; **Brigona** (100 abates
 a pé) → Marrom; **Exterminador** (1.500 abates) → shape Raio-X; **Maratonista** (40 min de jogo) → Corre.
+
+| Grupo | Conquista | Regra | Objeto |
+|---|---|---|---|
+| Combate | Primeiro Sangue | Abata 50 zumbis. | dente de zumbi arrancado |
+| Combate | Mão Pesada | Acerte 20 golpes a pé. | punho enfaixado |
+| Combate | Abatedor | Abata 150 zumbis. | colar de dentes |
+| Combate | Chute de Rua | Acerte 60 golpes a pé. | coturno |
+| Combate | Brigão | Abata 20 zumbis lutando a pé. | soqueira de cano |
+| Combate | Açougue Ambulante | Abata 400 zumbis. | cutelo lascado |
+| Combate | Voadora | Abata 50 zumbis lutando a pé. | tênis com asa de papelão |
+| Combate | Rasteira | Acerte 150 golpes a pé. | casca de banana |
+| Combate | Brigona | Abata 100 zumbis lutando a pé. | luva de boxe remendada |
+| Combate | Na Sequência | Acerte 8 golpes a pé seguidos sem parar. | corrente de oito elos |
+| Combate | Terremoto | Abata 250 zumbis lutando a pé. | asfalto rachado com pegada |
+| Combate | Exterminador | Abata 1.500 zumbis. | dentadura de zumbi |
+| Combate | Elite da Quebrada | Abata 10 zumbis de elite. | olho de elite no pote |
+| Combate | Coveiro | Abata 5.000 zumbis. | pá de coveiro |
+| Skate | Na Manha | Acerte 25 manobras. | rodinha gasta |
+| Skate | Trilheiro | Faça 10 grinds em corrimãos e bordas. | pedaço de corrimão torto |
+| Skate | Combo de Cinco | Faça um combo de 5 manobras. | cinco dominós caindo |
+| Skate | Manobreira | Acerte 150 manobras. | shape partido |
+| Skate | Combo de Dez | Faça um combo de 10 manobras. | pilha estourada |
+| Skate | Rei do Corrimão | Faça 50 grinds. | coroa em cima do truck |
+| Skate | Girador | Acerte 400 manobras. | pião |
+| Skate | Combo de Vinte | Faça um combo de 20 manobras. | mola de vinte voltas |
+| Skate | Especialista | Dispare 5 combos especiais. | bomba de cinco pavios |
+| Skate | Pacto com o Asfalto | Feche 25 combos de 15 ou mais. | contrato carimbado |
+| Skate | Língua de Fogo | Faça um combo de 30 manobras. | isqueiro aceso |
+| Fases | Caçador de Minichefes | Derrote 3 minichefes. | três plaquinhas de identidade |
+| Fases | Caçador de Chefes | Derrote um chefe de fase. | coroa de papelão |
+| Fases | Maratonista | Jogue 40 minutos no total. | relógio parado |
+| Fases | Sobrevivente | Conclua 5 fases. | maleta de curativo |
+| Fases | Ferro-Velho | Junte 2.500 latinhas ao longo das corridas. | fardo de latas prensadas |
+| Fases | Lenda do Apocalipse | Vença o Marco Zero. | taça feita de lata |
+| Fases | Doze de Ouro | Ache as 12 latinhas douradas escondidas na cidade. | latinha dourada |
+| Fases | A Rua Inteira | Vença as 6 fases numa corrida só. | placa de rua arrancada |
+| Fases | Sol na Cara | Aguente até o amanhecer nas 6 fases. | sol de óculos escuros |
+| Fases | Dentro do Prazo | Vença o Marco Zero no Deadline. | ampulheta |
+| Skatistas | Chifre Quente | Com o Bode, acerte 150 Lendárias ou Especialistas. | chifre em chamas |
+| Skatistas | Cabra da Peste | Conclua 5 fases com o Bode. | par de chifres na tábua |
+| Skatistas | Teimoso que Nem Bode | Se segure 40 vezes com a Teimosia do Bode. | cincerro de bode |
+| Skatistas | Rata de Pista | Faça um combo de 12 manobras com a Rata. | ratoeira |
+| Skatistas | Coroa de Esgoto | Com a Rata, faça um combo com 12 manobras diferentes. | tampa de bueiro com coroa |
+| Skatistas | Rainha do Esgoto | Faça um combo de 25 manobras com a Rata. | desentupidor dourado |
+| Skatistas | Alvará Vencido | Com o Tijolo, abata 1.000 zumbis. | capacete de obra rachado |
+| Skatistas | Parede de Tijolo | Derrote 3 chefes com o Tijolo. | três tijolos com massa |
+| Skatistas | Obra Embargada | Conclua 10 fases com o Tijolo. | cone de obra |
+| Skatistas | Cinco Estrelas | Com o Corre, pegue 6.000 latinhas. | celular com cinco estrelas |
+| Skatistas | Entrega no Prazo | Pegue 1.500 latinhas com o Corre. | mochila de entrega |
+| Skatistas | Motoboy do Apocalipse | Conclua 10 fases com o Corre. | capacete de moto |
+| Skatistas | Última Música | Com a Marrom, derrote um chefe terminando a pé. | guitarra rachada |
+| Skatistas | Roda Punk | Derrube 300 zumbis a pé com a Marrom. | pulseira de espinhos |
+| Skatistas | Sem Chefe, Sem Patrão | Derrote 5 chefes com a Marrom. | crachá rasgado |
 
 ---
 
@@ -694,6 +752,9 @@ níveis somados aparece um **anel de aura** sob o skate (cor da categoria domina
 - **Oficina** (`scripts/interfaces/tela_de_desbloqueios.gd`): 8 melhorias permanentes de atributo
   (Saúde de Ferro, Treino de Rua, Mente Afiada, Bolso Magnético, Sucateiro, Sorte Grande, Respiração de
   Combo, Segunda Chance). Manobras e golpes vêm em **fita** (3.1); personagens, de conquista ou compra.
+  A tela é a **bancada 3D** do Sucateiro (`BancadaDaOficina`, v6.2): uma peça por melhoria (Saúde de Ferro = coração de motor; Treino de Rua = halter de cano; Mente Afiada = rádio velho; Bolso Magnético = ímã com latinhas; Sucateiro = carrinho de sucata; Sorte Grande = dado de porca; Respiração de Combo = fole; Segunda Chance = coração remendado).
+  Nível = parafuso apertado na chapa, preço a giz na madeira (vermelho = não dá). Comprar aperta o parafuso com faísca; sem latinhas a chave
+  escorrega e o preço treme; sem estrelas a peça fica no escuro. `Palco3D` é a base das telas 3D (cortiça, bancada e fliperama).
 - **Garagem** (`scripts/skate/personalizacao_do_skate.gd`) — 67 peças: 43 shapes, 7 trucks, 7 rodas, 4 rolamentos e 6 lixas (contando a de
   fábrica de cada tipo). Mural em duas colunas com a **foto 3D** de cada peça (`FotoDaPeca`) na cor da raridade, filtro por
   raridade e por TENHO / FALTA, **VER EM AÇÃO** (a filmadora com a peça que está sendo olhada), o que muda, o conjunto e o que falta dele.
@@ -849,7 +910,7 @@ aviso de área proibida, aviso de conquista e lista de golpes (TAB).
   escrito nele; a pergunta e os botões SIM/NÃO ficam por cima).
 - **Telas**: escolha de melhoria (cartas), fase concluída (papéis com fita: estrelas, metas, bônus, prêmio do Sufoco). Todo papel é
   `TemaDaInterface.folha_colada()` / `papel_colado()` com letra preta sem contorno; trancado ou por fazer usa `COR_PAPEL_VELHO`.
-  Configurações, Conquistas, Oficina, Estatísticas, Garagem, tutorial e fim de jogo seguem isso (nada de painel preto liso).
+  Configurações, Estatísticas, Garagem, tutorial e fim de jogo seguem isso (nada de painel preto liso). Conquistas e Oficina são cenas 3D próprias (`Palco3D`).
 - **Teclas dentro de texto**: escreva `{acao}` e passe por `TeclaDeSucata.com_teclas()`, que troca pela tecla configurada ou pelo
   botão do controle. Nunca escreva o nome da tecla à mão.
 - **Só com direções**: toda tela abre com um botão em foco, todos se alcançam pelas setas ou pelo direcional e as listas rolam

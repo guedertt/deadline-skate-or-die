@@ -139,6 +139,9 @@ func _focar_ponto(ponto: String) -> void:
 
 ## CONTINUAR diz também em que parada a corrida está.
 func _nome_do_ponto(ponto: String) -> String:
+	if ponto == "conquistas":  # as que esperam a martelada chamam a pessoa para a cortiça
+		var novas := (Salvamento.dados["conquistas_a_pregar"] as Array).size()
+		return NOMES_DOS_PONTOS[ponto] + ("" if novas == 0 else "\n%d NOVA%s" % [novas, "S" if novas > 1 else ""])
 	if ponto != "continuar" or not Salvamento.tem_corrida_salva():
 		return NOMES_DOS_PONTOS[ponto]
 	var salva := Salvamento.corrida_salva()

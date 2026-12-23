@@ -84,6 +84,8 @@ func _dados_padrao() -> Dictionary:
 		## quanto já foi feito em cada desafio e quantas vezes cada uma foi usada (domínio).
 		"fitas": [],
 		"fitas_a_mostrar": [],
+		# Conquistas feitas que ainda não foram pregadas na cortiça da loja.
+		"conquistas_a_pregar": [],
 		"desafios": {},
 		"usos": {},
 		"fases_amanhecidas": [],
@@ -603,9 +605,19 @@ func verificar_conquistas(chave: String = "", silencioso := false) -> void:
 				ganhar_fita(r, silencioso)
 		novas += 1
 		if not silencioso:
+			dados["conquistas_a_pregar"].append(String(conquista.id))
 			Eventos.conquista_obtida.emit(conquista)
 	if novas > 0:
 		salvar()
+
+
+## Devolve as conquistas que esperam a martelada e esvazia a fila.
+func pregar_conquistas() -> Array:
+	var novas: Array = (dados["conquistas_a_pregar"] as Array).duplicate()
+	if not novas.is_empty():
+		dados["conquistas_a_pregar"].clear()
+		salvar()
+	return novas
 
 
 func total_de_conquistas() -> int:

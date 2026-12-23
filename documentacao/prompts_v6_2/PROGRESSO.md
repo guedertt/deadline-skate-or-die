@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapa 04.
+Etapa 05.
 
 ## Tarefas
 
@@ -37,11 +37,11 @@ Etapa 04.
 - [x] 4. Domínio
 - [x] Testes, capturas e documentação
 
-### [ ] 04 — Conquistas e Oficina
-- [ ] 1. Cortiça 3D
-- [ ] 2. Bancada 3D
-- [ ] 3. Objetos no lugar dos ícones
-- [ ] Testes, capturas e documentação
+### [x] 04 — Conquistas e Oficina
+- [x] 1. Cortiça 3D
+- [x] 2. Bancada 3D
+- [x] 3. Objetos no lugar dos ícones
+- [x] Testes, capturas e documentação
 
 ### [ ] 05 — Estatísticas
 - [ ] 1. Gabinete
@@ -99,6 +99,13 @@ Etapa 04.
 - **Duas fitas nunca saem juntas**: a segunda espera a próxima manobra, com 4 s de folga.
 - **Save antigo**: tudo o que uma conquista já feita liberava virou fita do jogador.
 - **Domínio** só muda desenho e cor da fita; nenhum bônus.
+
+### Etapa 04
+- **Quatro trechos de cortiça**: Combate, Skate, Fases e Skatistas. Cinquenta objetos de uma vez viravam bagunça.
+- **Feita** é malha 3D ao vivo; **faltando** é a foto do objeto virando risco de giz.
+- **Conquista nova** é martelada quando a pessoa abre a cortiça, e a placa da loja diz quantas esperam.
+- **Oficina**: clicar ou apertar Enter na peça já compra. Sem latinhas a chave escorrega; sem estrelas a peça fica no escuro.
+- **Ícones de pixel** das conquistas e melhorias permanentes saíram das telas. Os PNG ficam no disco até o fechamento.
 
 ## Travado
 
