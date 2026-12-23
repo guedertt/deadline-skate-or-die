@@ -18,7 +18,7 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_historia_na_hora_certa", "_cutscenes_1", "_cutscenes_2", "_cutscenes_3", "_cutscenes_4", "_pular_cutscenes_1", "_pular_cutscenes_2",
 	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga", "_marcos_no_tres", "_marcos_no_maximo",
 	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_entrada", "_dificuldade_por_fase", "_portas_enquadradas", "_cartas_de_verdade", "_mochila",
-	"_loja_sete_pontos", "_loja_que_muda_1", "_loja_que_muda_2", "_loja_no_estado_certo", "_selecao_na_calcada", "_ficha_do_skatista", "_efeitos_dos_shapes", "_pecas_ganhas_na_fase", "_fitas_na_fase", "_fitas_na_filmadora", "_fitas_escondidas", "_cortica_e_bancada", "_garagem_cheia", "_camera_do_lado_de_ca", "_atuacoes_dos_skatistas",
+	"_loja_sete_pontos", "_loja_que_muda_1", "_loja_que_muda_2", "_loja_no_estado_certo", "_selecao_na_calcada", "_ficha_do_skatista", "_efeitos_dos_shapes", "_pecas_ganhas_na_fase", "_fitas_na_fase", "_fitas_na_filmadora", "_fitas_escondidas", "_cortica_e_bancada", "_fliperama", "_garagem_cheia", "_camera_do_lado_de_ca", "_atuacoes_dos_skatistas",
 	"_fase_cheia_pista_velha", "_fase_cheia_pizzaria", "_fase_cheia_metro", "_fase_cheia_glub_park", "_fase_cheia_usina", "_fase_cheia_marco_zero",
 	"_sem_defeito_1", "_sem_defeito_2", "_sem_defeito_3", "_sem_defeito_4", "_sem_defeito_5", "_sem_defeito_6", "_sem_defeito_nas_bonus", "_sem_defeito_nas_cutscenes", "_pixo_no_muro",
 	"_acontecimentos_da_fase", "_entrada_da_fase", "_metas_na_pausa", "_partida_robo_1", "_partida_robo_2", "_partida_robo_3", "_partida_robo_4", "_partida_robo_5", "_partida_robo_6", "_portao_em_qualquer_arena_1", "_portao_em_qualquer_arena_2",
@@ -5005,6 +5005,88 @@ func _cortica_e_bancada() -> void:
 	await _esperar(1.0)
 	verificar(not oficina.bancada._chave.visible, "A chave sai da bancada depois")
 	oficina.queue_free()
+	await _esperar(0.1)
+
+
+## Fliperama: números do salvamento, páginas sozinhas e pelo jogador, parada, ranking e save vazio.
+func _fliperama() -> void:
+	var arvore := raiz.get_tree()
+	_teste_atual = "integracao_fliperama"
+	Salvamento.dados = Salvamento._dados_padrao()
+	var i := 0
+	for p in TelaDeEstatisticas.NUMEROS:
+		for n: Array in TelaDeEstatisticas.NUMEROS[p]:
+			i += 1
+			Salvamento.dados["estatisticas"][n[1]] = i * 1237
+	Salvamento.registrar_recorde(500, "Metrô", 1, "rata", "role")
+	Salvamento.registrar_recorde(91500, "Usina", 1, "tijolo", "deadline")
+	Salvamento.registrar_recorde(7000, "Pizzaria", 1, "bode", "quebrada")
+	Salvamento.registrar_estrelas("metro", 2, "deadline")
+	var tela := TelaDeEstatisticas.new()
+	raiz.add_child(tela)
+	await arvore.process_frame
+	verificar(tela._conta < 1.0, "Os números começam contando")
+	await _esperar(1.2)
+	for p in 3:
+		tela.ir_para(p)
+		await _esperar(1.1)
+		for n: Array in TelaDeEstatisticas.NUMEROS[TelaDeEstatisticas.PAGINAS[p]]:
+			var numero := tela._miolo.get_node("Numero_" + n[1]) as Label
+			verificar_igual(numero.text, TelaDeEstatisticas.texto_do_numero(n[1], float(Salvamento.estatistica(n[1]))), "%s bate com o salvamento" % n[1])
+	tela.ir_para(3)
+	for f: DadosDaFase in BancoDeDados.fases():
+		for d: String in TelaDeEstatisticas.DIFICULDADES:
+			var t := tela._miolo.get_node("Tampinhas_%s_%s" % [f.id, d]) as TampinhasDePlacar
+			verificar_igual(t.cheias, 2 if String(f.id) == "metro" and d == "deadline" else 0, "%s em %s" % [f.id, d])
+	tela.ir_para(4)
+	await _esperar(1.1)
+	var pontos: Array[String] = []
+	for k in 3:
+		pontos.append((tela._miolo.get_node("Recorde%d/Pontos" % (k + 1)) as Label).text)
+	verificar_igual(pontos, ["91.500", "7.000", "500"] as Array[String], "Ranking do maior para o menor")
+	verificar(tela._miolo.get_node_or_null("Recorde4") == null, "Só os recordes que existem")
+	# Sozinha, parada e pelo jogador.
+	tela._faltam = 0.05
+	await _esperar(0.3)
+	verificar_igual(tela.pagina, 0, "Depois da última volta para a primeira, sozinha")
+	tela.alternar_parada()
+	tela._faltam = 0.05
+	await _esperar(0.3)
+	verificar_igual(tela.pagina, 0, "Parada não troca sozinha")
+	var direita := InputEventAction.new()
+	direita.action = "ui_right"
+	direita.pressed = true
+	tela.botoes[0].grab_focus()
+	Input.parse_input_event(direita)
+	await _esperar(0.15)
+	verificar_igual(tela.pagina, 1, "A seta passa a página, mesmo parada")
+	var ombro := InputEventJoypadButton.new()
+	ombro.button_index = JOY_BUTTON_RIGHT_SHOULDER
+	ombro.pressed = true
+	Input.parse_input_event(ombro)
+	await _esperar(0.05)
+	verificar_igual(tela.pagina, 2, "O ombro do controle passa a página")
+	verificar(absf(tela.gabinete.inclinacao_da_alavanca()) > 0.05, "A alavanca vai junto")
+	verificar(tela.botoes[2].has_focus(), "O foco acompanha a página")
+	var roda := InputEventMouseButton.new()
+	roda.button_index = MOUSE_BUTTON_WHEEL_UP
+	roda.pressed = true
+	Input.parse_input_event(roda)
+	await _esperar(0.15)
+	verificar_igual(tela.pagina, 1, "A roda do mouse volta")
+	tela.botoes[2].pressed.emit()
+	verificar(not tela.parada, "Apertar de novo solta")
+	tela.queue_free()
+	await arvore.process_frame
+	# Save novo: zeros e SEM RECORDE.
+	Salvamento.dados = Salvamento._dados_padrao()
+	tela = TelaDeEstatisticas.new()
+	raiz.add_child(tela)
+	await _esperar(1.1)
+	verificar_igual((tela._miolo.get_node("Numero_abates") as Label).text, "0", "Save novo mostra zero")
+	tela.ir_para(4)
+	verificar(tela._miolo.get_node_or_null("Vazio") != null, "Save novo mostra SEM RECORDE")
+	tela.queue_free()
 	await _esperar(0.1)
 
 

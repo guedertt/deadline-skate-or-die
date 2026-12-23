@@ -319,7 +319,7 @@ func atualizar_fase_concluida(resultado: Dictionary) -> void:
 func _guardar_melhores(resultado: Dictionary) -> void:
 	var id := String(resultado.get("id_fase", ""))
 	Salvamento.registrar_recorde_da_fase(id, int(resultado.get("pontos_da_fase", 0)), dificuldade_id)
-	Salvamento.registrar_estrelas(id, int(resultado.get("estrelas", 0)))
+	Salvamento.registrar_estrelas(id, int(resultado.get("estrelas", 0)), dificuldade_id)
 	transferir_latinhas()
 
 

@@ -179,6 +179,12 @@ func _initialize() -> void:
 				["focar_na_tela", "mao_pesada"], ["esperar", 1.2], ["foto", "cortica_feita"], ["focar_na_tela", "chifre_quente"], ["esperar", 1.4], ["foto", "cortica_skatistas"],
 				["fechar_sobre"], ["liberar_tudo"], ["metodo_menu_arg", "_abrir", "res://scripts/interfaces/tela_de_conquistas.gd"], ["esperar", 1.0], ["focar_na_tela", "brigona"],
 				["esperar", 1.3], ["foto", "cortica_cheia"], ["focar_na_tela", "lenda"], ["esperar", 1.3], ["foto", "cortica_fases"], ["sair"]]
+		"fliperama", "fliperama_vazio":  # as cinco páginas dos recordes (com dados de exemplo ou save novo)
+			passos = [["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.0], ["salvo_demo"], ["recordes_demo", roteiro == "fliperama"],
+				["metodo_menu_arg", "_abrir", "res://scripts/interfaces/tela_de_estatisticas.gd"], ["esperar", 0.45], ["foto", roteiro + "_contando"], ["esperar", 1.4]]
+			for i in 5:
+				passos += [["foto", "%s_%d" % [roteiro, i + 1]], ["virar_pagina", 1], ["esperar", 0.12]] + ([["foto", roteiro + "_alavanca"]] if i == 0 else []) + [["esperar", 1.3]]
+			passos += [["sair"]]
 		"oficina":  # a bancada, a compra em três quadros e a compra sem latinhas
 			passos = [["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.0], ["salvo_demo"], ["metodo_menu_arg", "_abrir", "res://scripts/interfaces/tela_de_desbloqueios.gd"],
 				["esperar", 1.0], ["foto", "oficina"], ["comprar_na_tela", 0], ["esperar", 0.14], ["foto", "oficina_compra_1"], ["esperar", 0.14], ["foto", "oficina_compra_2"],
@@ -1804,6 +1810,24 @@ func _executar(p: Array) -> void:
 				salv.dados["estatisticas"][k] = {"abates": 120, "golpes_a_pe": 45, "manobras": 190, "grinds": 22, "abates_a_pe": 61}[k]
 			salv.dados["estatisticas"]["melhor_combo"] = 7
 			salv.dados["estatisticas"]["tempo_jogado"] = 1500.0
+		"recordes_demo":
+			var salv = root.get_node("Salvamento")
+			if not p[1]:
+				salv.dados = salv._dados_padrao()
+				return
+			for k in ["elites", "minichefes", "chefes", "melhor_sequencia_a_pe", "combos_especiais", "corridas", "mortes", "fases_concluidas", "vitorias", "latinhas_totais"]:
+				salv.dados["estatisticas"][k] = {"elites": 38, "minichefes": 12, "chefes": 9, "melhor_sequencia_a_pe": 14, "combos_especiais": 27, "corridas": 21, "mortes": 13,
+					"fases_concluidas": 17, "vitorias": 1, "latinhas_totais": 18450}[k]
+			var gente := ["bode", "rata", "tijolo", "corre", "marrom"]
+			for i in 10:
+				salv.registrar_recorde([2960625, 1929946, 1107411, 520043, 492009, 315527, 208828, 99453, 54016, 12000][i], ["Marco Zero", "Usina Nuclear", "Pizzaria 24h"][i % 3], 100, gente[i % 5], ["deadline", "quebrada", "role"][i % 3])
+			var ids := []
+			for f in load("res://scripts/utilidades/banco_de_dados.gd").fases():
+				ids.append(String(f.id))
+			for i in 9:
+				salv.registrar_estrelas(ids[i % 5], 1 + i % 3, ["quebrada", "role", "deadline"][i / 4])
+		"virar_pagina":
+			current_scene.get_node("Interface/Menu")._sobreposicao.passar(p[1])
 		"a_pregar":
 			root.get_node("Salvamento").dados["conquistas_a_pregar"] = [String(p[1])]
 		"focar_na_tela":

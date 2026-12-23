@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapa 05.
+Etapa 06.
 
 ## Tarefas
 
@@ -43,14 +43,14 @@ Etapa 05.
 - [x] 3. Objetos no lugar dos ícones
 - [x] Testes, capturas e documentação
 
-### [ ] 05 — Estatísticas
-- [ ] 1. Gabinete
-- [ ] 2. Tela de tubo
-- [ ] 3. Páginas
-- [ ] 4. Troca sozinha e pelo jogador
-- [ ] 5. Números
-- [ ] 6. Sprites de placar
-- [ ] Testes, capturas e documentação
+### [x] 05 — Estatísticas
+- [x] 1. Gabinete
+- [x] 2. Tela de tubo
+- [x] 3. Páginas
+- [x] 4. Troca sozinha e pelo jogador
+- [x] 5. Números
+- [x] 6. Sprites de placar
+- [x] Testes, capturas e documentação
 
 ### [ ] 06 — Fechamento 6.2.0
 - [ ] 1. Travado
@@ -106,6 +106,13 @@ Etapa 05.
 - **Conquista nova** é martelada quando a pessoa abre a cortiça, e a placa da loja diz quantas esperam.
 - **Oficina**: clicar ou apertar Enter na peça já compra. Sem latinhas a chave escorrega; sem estrelas a peça fica no escuro.
 - **Ícones de pixel** das conquistas e melhorias permanentes saíram das telas. Os PNG ficam no disco até o fechamento.
+
+### Etapa 05
+- **Estrelas por dificuldade**: o salvamento só guardava a melhor. Passou a guardar as três; as antigas entram na dificuldade em que o recorde foi feito.
+- **Nome na tela**: "RECORDES", igual à placa do fliperama na loja.
+- **Número grande** com ponto de milhar (1.929.946) e "x" nos combos; nenhum deles tem casa decimal.
+- **Enter ou clique** param a página; a seta continua trocando mesmo parada.
+- **Rosto do skatista** no ranking é a miniatura 3D dele, não ícone.
 
 ## Travado
 

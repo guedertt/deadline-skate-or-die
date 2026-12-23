@@ -57,6 +57,8 @@ func _dados_padrao() -> Dictionary:
 		"personagens": personagens,
 		"personagem_selecionado": "bode",
 		"estrelas": {},
+		## As mesmas tampinhas, separadas: {fase: {dificuldade: quantas}} (6.2).
+		"estrelas_por_dificuldade": {},
 		"recordes": [],
 		"dificuldade": Constantes.DIFICULDADE_PADRAO,
 		"tutorial_concluido": false,
@@ -144,6 +146,7 @@ static func migrar(conteudo: Dictionary) -> void:
 		_por_dificuldade_nos_recordes(conteudo)
 	if int(conteudo.get("versao", 0)) < 9:
 		_guardar_as_fitas(conteudo)
+	_separar_estrelas(conteudo)
 	# _mesclar() copia o que está aqui por cima do padrão: a versão nova precisa ir junto.
 	conteudo["versao"] = VERSAO
 
@@ -191,6 +194,19 @@ static func _por_dificuldade_nos_recordes(conteudo: Dictionary) -> void:
 		for r in conteudo["recordes"]:
 			if r is Dictionary and not r.has("dificuldade"):
 				r["dificuldade"] = Constantes.DIFICULDADE_PADRAO
+
+
+## 6.2: as estrelas passaram a ser guardadas também por dificuldade. As de antes vão para a do recorde da fase.
+static func _separar_estrelas(conteudo: Dictionary) -> void:
+	if conteudo.has("estrelas_por_dificuldade") or not conteudo.get("estrelas") is Dictionary:
+		return
+	var separadas := {}
+	for id in conteudo["estrelas"]:
+		var recorde = (conteudo.get("recordes_por_fase", {}) as Dictionary).get(id, {})
+		var onde := String(recorde.get("dificuldade", Constantes.DIFICULDADE_PADRAO)) if recorde is Dictionary else Constantes.DIFICULDADE_PADRAO
+		if int(conteudo["estrelas"][id]) > 0:
+			separadas[id] = {onde: int(conteudo["estrelas"][id])}
+	conteudo["estrelas_por_dificuldade"] = separadas
 
 
 ## v6: o Glub Park entrou entre o Metrô e a Usina, então a Usina foi do índice 3 para o 4 e o Marco Zero
@@ -289,7 +305,7 @@ static func _renomear_fases(valor: Variant) -> Variant:
 func _mesclar(destino: Dictionary, origem: Dictionary) -> void:
 	for chave in origem:
 		if destino.has(chave) and typeof(destino[chave]) == TYPE_DICTIONARY and typeof(origem[chave]) == TYPE_DICTIONARY \
-				and chave not in ["quedas_de_chefe", "melhorias_permanentes", "estrelas", "corrida_salva", "equipados", "recordes_por_fase"]:
+				and chave not in ["quedas_de_chefe", "melhorias_permanentes", "estrelas", "estrelas_por_dificuldade", "corrida_salva", "equipados", "recordes_por_fase"]:
 			_mesclar(destino[chave], origem[chave])
 		else:
 			destino[chave] = origem[chave]
@@ -659,7 +675,13 @@ func estrelas_da_fase(id_fase) -> int:
 	return int(dados["estrelas"].get(String(id_fase), 0))
 
 
-func registrar_estrelas(id_fase, quantidade: int) -> bool:
+func estrelas_na_dificuldade(id_fase: String, dificuldade: String) -> int:
+	return int((dados["estrelas_por_dificuldade"] as Dictionary).get(id_fase, {}).get(dificuldade, 0))
+
+
+func registrar_estrelas(id_fase, quantidade: int, dificuldade := Constantes.DIFICULDADE_PADRAO) -> bool:
+	if quantidade > estrelas_na_dificuldade(String(id_fase), dificuldade):
+		(dados["estrelas_por_dificuldade"] as Dictionary).get_or_add(String(id_fase), {})[dificuldade] = quantidade
 	if quantidade > estrelas_da_fase(id_fase):
 		dados["estrelas"][String(id_fase)] = quantidade
 		salvar()

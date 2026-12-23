@@ -792,8 +792,19 @@ Separada de XP e de latinhas. Abates e combos fechados dão pontos multiplicados
 - As **metas de estrelas** saem de medição com três robôs (`testes/robo_de_pontos.gd`, `ferramentas/qa/medir_pontos.sh`); a conta e a
   tabela estão em `documentacao/tabela_de_pontos.md`. São iguais nas três dificuldades.
 
-Bônus por chefes, fase concluída, estrelas e tempo. **Ranking local** com os 10 melhores (Estatísticas)
+Bônus por chefes, fase concluída, estrelas e tempo. **Ranking local** com os 10 melhores (Recordes, no fliperama)
 e recorde exibido no HUD.
+
+### Recordes no fliperama (6.2) — `scripts/interfaces/tela_de_estatisticas.gd`
+O **gabinete** é 3D (`GabineteDeFliperama`, em cima do `Palco3D`): madeira gasta, adesivos de skate e da Glub, queimado de cigarro, uma alavanca
+que vai para o lado da troca e um botão por página, que acende e afunda. A tela é de **tubo** (`tubo_de_fliperama.gdshader`: fósforo atrás do
+texto, vidro com linhas e canto escuro na frente); o texto no meio é `Label` nítido.
+- **Cinco páginas**: Combate, Skate, Corrida, Estrelas (tampinhas por fase nas três dificuldades) e Recordes (os 10 melhores, com skatista, fase
+  e dificuldade). Save novo mostra zeros e SEM RECORDE.
+- Troca sozinha a cada 7 s. Setas, botões do painel, ombros do controle, Page Up/Down e roda do mouse também trocam; Enter, clique ou PARAR seguram a página.
+- Números sobem de 0 ao valor em 0,8 s. Cada um tem o próprio desenho em `SpriteDePlacar` (grade de 14 × 14 no código, sem PNG).
+- **Estrelas por dificuldade**: `estrelas_por_dificuldade` no salvamento. `estrelas` continua sendo a melhor de todas (é ela que abre caminhos). Save
+  antigo: as estrelas vão para a dificuldade em que o recorde da fase foi feito.
 
 ## 12. Interface — `scripts/interfaces/`
 
@@ -910,7 +921,7 @@ aviso de área proibida, aviso de conquista e lista de golpes (TAB).
   escrito nele; a pergunta e os botões SIM/NÃO ficam por cima).
 - **Telas**: escolha de melhoria (cartas), fase concluída (papéis com fita: estrelas, metas, bônus, prêmio do Sufoco). Todo papel é
   `TemaDaInterface.folha_colada()` / `papel_colado()` com letra preta sem contorno; trancado ou por fazer usa `COR_PAPEL_VELHO`.
-  Configurações, Estatísticas, Garagem, tutorial e fim de jogo seguem isso (nada de painel preto liso). Conquistas e Oficina são cenas 3D próprias (`Palco3D`).
+  Configurações, Garagem, tutorial e fim de jogo seguem isso (nada de painel preto liso). Conquistas, Oficina e Recordes são cenas 3D próprias (`Palco3D`).
 - **Teclas dentro de texto**: escreva `{acao}` e passe por `TeclaDeSucata.com_teclas()`, que troca pela tecla configurada ou pelo
   botão do controle. Nunca escreva o nome da tecla à mão.
 - **Só com direções**: toda tela abre com um botão em foco, todos se alcançam pelas setas ou pelo direcional e as listas rolam
