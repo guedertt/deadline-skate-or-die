@@ -28,7 +28,7 @@ func _montar_lugar() -> void:
 	malha.material = MAT_LISO
 	malha.caixa(Vector3(-1.0, 1.65, -5.5), Vector3(4.8, 3.3, 0.2), Color(0.05, 0.07, 0.05))
 	_malha_brilho(Color(0.5, 1.0, 0.25), 1.8).caixa(Vector3(-1.0, 0.5, -5.36), Vector3(4.0, 0.5, 0.06), Color.WHITE)
-	letreiro = letra("PERIGO: TRABALHO", Vector3(-1.0, 3.62, -4.32), 0, 0.5, Color(0.08, 0.08, 0.08))
+	letreiro = letra(LetreiroDoLugar.Tipo.OBRA, "PERIGO: TRABALHO", Vector3(-1.0, 3.68, -4.27), 0, 0.62, Color(0.1, 0.09, 0.08), 5.4)
 	# Cúpula do reator e sala de controle.
 	malha.material = MAT_CONCRETO
 	malha.esfera(Vector3(12.6, 0.4, -6.8), Vector3(4.0, 4.4, 4.0), Color(0.66, 0.68, 0.62), 11, 6)

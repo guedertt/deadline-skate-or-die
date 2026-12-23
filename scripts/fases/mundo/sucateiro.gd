@@ -48,7 +48,7 @@ func _ready() -> void:
 	_modelo = ModeloHumanoide.criar(_aparencia())
 	add_child(_modelo)
 	_modelo.tocar(&"parado_bracos_cruzados")
-	_placa = placa_pichada("SUCATEIRO", 40, COR_LOJA)
+	_placa = placa_a_mao("SUCATEIRO", 40, COR_LOJA)
 	_placa.position = Vector3(0, 2.8, 0.4)
 	add_child(_placa)
 	_montar_estoque()

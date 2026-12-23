@@ -166,8 +166,8 @@ func _pendurar() -> void:
 	var usados: Array[Vector3] = []
 	for c: Array in recheio.onde_ha_cartaz:
 		usados.append(c[0])
-	for r: Node3D in recheio.pista._objetos.find_children("*", "Label3D", true, false):
-		usados.append(r.global_position * Vector3(1, 0, 1))
+	for r in recheio.pista.textos_na_parede():
+		usados.append(r * Vector3(1, 0, 1))
 	for m: Array in recheio.pista._muros:
 		usados.append((m[0] as Vector3) * Vector3(1, 0, 1))
 	var postos := 0

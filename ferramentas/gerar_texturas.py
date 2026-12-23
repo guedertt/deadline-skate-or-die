@@ -232,16 +232,15 @@ def calcada(rng):
 
 
 def pichado(rng):
+    """Muro de rua gasto: manchas de chuva escorridas. A pichação de verdade é Decal (gerar_pixos.py)."""
     img = concreto(rng)
-    for _ in range(5):
-        x, y = rng.uniform(0, L), rng.uniform(0, L)
-        ang = rng.uniform(0, math.tau)
-        for _ in range(rng.randint(20, 45)):
-            for dx in (0, 1):
-                img[int(y) % L][(int(x) + dx) % L] = 0.45
-            ang += rng.uniform(-1.2, 1.2)
-            x += math.cos(ang) * 1.2
-            y += math.sin(ang) * 1.2
+    for _ in range(7):
+        x0, y0 = rng.randrange(L), rng.randrange(L)
+        largo, comprido = rng.randint(2, 6), rng.randint(14, 40)
+        for k in range(comprido):
+            for dx in range(largo):
+                y, x = (y0 + k) % L, (x0 + dx) % L
+                img[y][x] *= 1.0 - 0.10 * (1.0 - k / comprido)
     return img
 
 

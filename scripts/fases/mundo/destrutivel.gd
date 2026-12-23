@@ -53,7 +53,7 @@ func _ready() -> void:
 			m.caixa(Vector3(1.4, 1.2, 0.04), Vector3(0.3, 1.2, 0.01), Color(0.85, 0.95, 1.0), Vector3(0, 0, -30))
 			m.caixa(Vector3(0, 0.12, 0), Vector3(7.8, 0.24, 0.2), Color(0.2, 0.2, 0.22))
 			m.caixa(Vector3(0, 2.48, 0), Vector3(7.8, 0.12, 0.2), Color(0.2, 0.2, 0.22))
-			var saldao := placa_pichada("QUEIMA TOTAL", 60, Constantes.COR_AMARELO, true)
+			var saldao := placa_a_mao("QUEIMA TOTAL", 60, Constantes.COR_AMARELO, true)
 			saldao.position = Vector3(0, 1.6, 0.06)
 			saldao.rotation.z = deg_to_rad(4.0)
 			_visual.add_child(saldao)
@@ -116,7 +116,7 @@ func _montar_quiosque(m: MalhaLowPoly) -> void:
 		m.caixa(Vector3(-1.1 + i * 0.44, 2.35, 0), Vector3(0.44, 0.12, 1.6), Color(0.95, 0.76, 0.28) if i % 2 == 0 else Color(0.94, 0.91, 0.82))
 	for i in 4:
 		m.cilindro(Vector3(-0.7 + i * 0.4, 1.27, 0.2), 0.09, 0.28, 6, Color(0.35, 0.85, 0.28))
-	var placa := placa_pichada("ESPETINHO", 44, Constantes.COR_AMARELO, true)
+	var placa := placa_a_mao("ESPETINHO", 44, Constantes.COR_AMARELO, true)
 	placa.position = Vector3(0, 0.8, 0.57)
 	_visual.add_child(placa)
 

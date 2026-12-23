@@ -33,7 +33,7 @@ func fixos() -> void:
 		movel(Vector3(23.0 + i * 1.5, 0, 73.6), 180, partes([["x", Vector3(0, 1.9, 0), Vector3(0.42, 1.5, 0.08), null, Vector3(0, 0, 4 if i % 3 == 0 else 0)], ["x", Vector3(0, 1.9, 0.05), Vector3(0.2, 0.7, 0.03), PAPEL]], [VERDE, Color(0.8, 0.25, 0.2), Color(0.9, 0.7, 0.2), Color(0.35, 0.45, 0.7)]), Vector3.ZERO, i)
 	pista.corrimao(Vector3(25, 0, 67.4), Vector3(31.5, 0, 67.4), 0.5)
 	achado(Vector3(33.8, 0, 70.6), -90, AchadoDoLugar.Tipo.CAIXA_REGISTRADORA, "TUDO COM 100% DE DESCONTO")
-	letreiro(Vector3(34.6, 3.0, 67), -90, "SKATE NÃO MORRE", 60, Constantes.COR_VERDE_ACIDO)
+	pista.grafite(Vector3(34.6, 3.0, 67), -90, "SKATE NÃO MORRE", 110, Color(1, 1, 1), 1.2)
 	situacao(Vector3(27, 0, 72.7), 0, "bobo")
 	# Ônibus tombado: bancos na parede.
 	for i in 5:
@@ -82,7 +82,7 @@ func _lata_gigante(p: Vector3) -> void:
 			var a := TAU * i / 10.0
 			pontos.append(t * Vector3(cos(a) * 4.1, y, sin(a) * 4.1))
 	pista.colisao_convexa(pontos)
-	var r := PontoDoMundo.placa_pichada("GLUB COLA", 260, Color(0.94, 0.92, 0.82), true)
+	var r := PontoDoMundo.placa_a_mao("GLUB COLA", 260, Color(0.94, 0.92, 0.82), true)
 	r.double_sided = false
 	pista._objetos.add_child(r)
 	r.global_transform = t * Transform3D(Basis(Vector3.UP, deg_to_rad(180)) * Basis(Vector3.BACK, deg_to_rad(90)), Vector3(0, 0, -4.7))

@@ -70,6 +70,7 @@ func fundo_do_lugar(silhuetas := 48, alturas := Vector2(20, 80)) -> void:
 		var tamanho := Vector3(rng.randf_range(16, 34), rng.randf_range(alturas.x, alturas.y), rng.randf_range(16, 34))
 		var cor := _cor("fundo").darkened(rng.randf_range(0.1, 0.4))
 		malha.caixa(centro + Vector3(0, tamanho.y * 0.5, 0), tamanho, cor, Vector3(0, rad_to_deg(-angulo), 0))
+		predios_do_horizonte.append([centro, tamanho])
 		for j in 5:
 			if rng.randf() < float(paleta["janelas"]) * 2.0:
 				var p := centro + Vector3(rng.randf_range(-0.4, 0.4) * tamanho.x, rng.randf_range(4.0, tamanho.y - 2.0), 0)

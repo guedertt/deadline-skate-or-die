@@ -372,6 +372,11 @@ func _initialize() -> void:
 			var bonus_d := OS.get_environment("BONUS")
 			passos = [["tutorial_visto"], ["bonus", bonus_d] if bonus_d != "" else ["fase", int(OS.get_environment("FASE"))], ["esperar", 4.0], ["sem_ondas"], ["sem_xp"],
 				["limpar_zumbis"], ["ronda_de_defeitos", bonus_d if bonus_d != "" else OS.get_environment("FASE")], ["sair"]]
+		"muro":  # a mini cutscene do muro de taguear em 4 quadros + a manobra da vez no muro (FASE=n, PERSONAGEM=id)
+			passos = [["tutorial_visto"], ["fase", int(OS.get_environment("FASE"))], ["esperar", 4.0], ["sem_xp"], ["pichar_muro"], ["sair"]]
+		"pixos":  # os pixos da fase (FASE=n) de perto e de longe: muro da largada, bomb, tag, turma, frase, topo, horizonte
+			passos = [["tutorial_visto"], ["fase", int(OS.get_environment("FASE"))], ["esperar", 4.0], ["sem_ondas"], ["sem_xp"], ["limpar_zumbis"],
+				["ronda_de_pixos", OS.get_environment("FASE")], ["sair"]]
 		"peso_das_telas":  # quadros por segundo na loja, no mapa, na mochila cheia, na filmadora, na pausa e em Configurações
 			passos = [["tutorial_visto"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0], ["medir", "loja"],
 				["mapa_estado"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 3.0], ["medir", "mapa"],
@@ -950,6 +955,10 @@ func _executar(p: Array) -> void:
 			_cam_recheio.current = true
 		"ronda_de_defeitos":
 			await _ronda_de_defeitos(p[1])
+		"pichar_muro":
+			await _pichar_muro()
+		"ronda_de_pixos":
+			await _ronda_de_pixos(p[1])
 		"arena_de_cima":
 			var ar = get_first_node_in_group("arena_do_chefe")
 			print("ARENA para fora %.1f m, raio %.0f, trilhos inteiros %d, cortados %d, cerca em obstáculo %d, %.1f ms" % [ar.lugar.para_fora, ar.raio, ar.lugar.inteiros, ar.lugar.cortados, ar.lugar.ruins, ar.lugar.tempo_ms])
@@ -1916,6 +1925,77 @@ func _ronda_de_defeitos(nome: String) -> void:
 		await _executar(["folha", "defeitos_%s_%d" % [nome, n]])
 		_quadros = resto
 		n += 1
+
+
+func _pichar_muro() -> void:
+	var jogo = get_first_node_in_group("gerenciador_de_fases")
+	var muro = null
+	for no in get_nodes_in_group("interativos"):
+		if "tipo" in no and no.has_method("bloqueado_pelo_chefe") and no.tipo == 1:
+			muro = no
+			break
+	var vez = get_first_node_in_group("manobra_da_vez")
+	if vez:
+		vez.sortear()
+	var j = jogo.jogador
+	j.global_position = muro.global_transform * Vector3(0.6, 0.3, 2.2)
+	j.velocity = Vector3.ZERO
+	for q: Array in [["comum", -3.0, 1.2], ["comum", -2.4, 2.4], ["corredor", 3.2, 1.6], ["tanque", 0.8, 3.4]]:
+		jogo.inimigos.gerar(load("res://dados/inimigos/%s.tres" % q[0]), muro.global_transform * Vector3(q[1], 0.1, q[2]))
+	await create_timer(0.5).timeout
+	await _guardar_quadro()
+	var relogio: float = jogo.tempo
+	muro.interagir(j)
+	for espera in [0.25, 0.55, 0.55, 0.55]:
+		await create_timer(espera).timeout
+		await _guardar_quadro()
+	await create_timer(0.6).timeout
+	print("RELÓGIO da fase andou %.3f s durante a cutscene (pausado agora: %s)" % [jogo.tempo - relogio, paused])
+	await _guardar_quadro()
+	await _executar(["folha", "muro"])
+
+
+func _ronda_de_pixos(nome: String) -> void:
+	var jogo = get_first_node_in_group("gerenciador_de_fases")
+	current_scene.find_child("HUD", true, false).visible = false
+	var cam := Camera3D.new()
+	cam.far = 600.0
+	cam.fov = 60.0
+	current_scene.add_child(cam)
+	cam.current = true
+	var por_tipo := {}
+	for d in current_scene.find_children("*", "Decal", true, false):
+		var tipo := "porta" if d.has_meta("porta_de_aco") else "topo" if d.has_meta("topo") else ("longe" if d.has_meta("longe") else String(d.get_meta("estilo", "")))
+		if d.has_meta("velho") or tipo == "tinta" or tipo == "vez":
+			continue
+		if not por_tipo.has(tipo):
+			por_tipo[tipo] = []
+		por_tipo[tipo].append(d)
+	var contagem := {}
+	for t in por_tipo:
+		contagem[t] = por_tipo[t].size()
+	print("PIXOS fase %s: %s, no total %d decals" % [nome, contagem, current_scene.find_children("*", "Decal", true, false).size()])
+	for t in ["bomb", "porta", "tag", "turma", "pixo", "topo", "longe", "chao"]:
+		for i in mini({"tag": 3, "turma": 2, "pixo": 3}.get(t, 1), por_tipo.get(t, []).size()):
+			var d: Decal = por_tipo[t][i]
+			var largo := d.size.x
+			var normal := d.global_basis.y.normalized()
+			var lado := normal.cross(Vector3.UP).normalized() if absf(normal.y) < 0.5 else Vector3.ZERO
+			var vistas := [normal * (largo * 0.75 + 1.0) + lado * 1.0]
+			if t in ["tag", "turma"] and i == 0:
+				vistas.append(normal * (largo + 7.0) + lado * 5.0 + Vector3(0, 1.0, 0))
+			if t == "topo":
+				vistas = [normal * 15.0 + lado * 4.0 + Vector3(0, -d.global_position.y + 2.0, 0)]
+			elif t == "longe":
+				vistas = [normal * 70.0 + Vector3(0, -d.global_position.y + 6.0, 0)]
+			elif t == "chao":
+				vistas = [Vector3(0, 1.8, 0) + d.global_basis.z.normalized() * 3.2]
+			for v in vistas:
+				cam.global_position = d.global_position + v
+				cam.look_at(d.global_position, Vector3.UP)
+				await create_timer(0.35).timeout
+				await _guardar_quadro()
+	await _executar(["folha", "pixos_%s" % nome])
 
 
 func _guardar_quadro() -> void:

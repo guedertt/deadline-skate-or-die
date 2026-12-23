@@ -51,7 +51,8 @@ func _caixa_dagua_de_bode(p: Vector3) -> void:
 	m.caixa(Vector3(0, -1.35, 3.0), Vector3(1.2, 0.14, 0.7), Color(0.3, 0.12, 0.12))
 	m.cilindro(Vector3(0, -3.3, 2.6), 0.08, 1.5, 6, Color(0.55, 0.5, 0.44), Vector3.ZERO, 0.6)
 	m.base = antigo
-	letreiro(p + Vector3(0, 6.6, 0) + pista._transformacao(Vector3.ZERO, 145.0).basis.z * 2.6, 145.0, "PISTA VELHA", 110, Constantes.COR_VERDE_ACIDO)
+	letreiro(p + Vector3(0, 6.6, 0) + pista._transformacao(Vector3.ZERO, 145.0).basis.z * 2.6, 145.0, "PISTA VELHA", 110, Constantes.COR_VERDE_ACIDO)  # placa entre as pernas; o pixo está no tanque
+	pista.grafite(p + Vector3(0, 10.1, 0) + pista._transformacao(Vector3.ZERO, -20.0).basis.z * 2.4, -20.0, "NÃO PARE DE REMAR", 130, Pixo.PRETO, 2.6)
 
 
 # --- Peças de manobra ------------------------------------------------------------------------------------

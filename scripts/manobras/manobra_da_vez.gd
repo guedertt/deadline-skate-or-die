@@ -48,7 +48,7 @@ func sortear() -> DadosDaManobra:
 	Eventos.manobra_da_vez.emit(atual, DURACAO)
 	for no in get_tree().get_nodes_in_group(Constantes.GRUPO_INTERATIVOS):
 		if no.has_method("pichar_manobra_da_vez"):
-			no.pichar_manobra_da_vez(atual.nome)
+			no.pichar_manobra_da_vez(atual)
 	return atual
 
 
@@ -59,7 +59,7 @@ func encerrar() -> void:
 	Eventos.manobra_da_vez.emit(null, 0.0)
 	for no in get_tree().get_nodes_in_group(Constantes.GRUPO_INTERATIVOS):
 		if no.has_method("pichar_manobra_da_vez"):
-			no.pichar_manobra_da_vez("")
+			no.pichar_manobra_da_vez(null)
 
 
 ## Vale o bônus para esta manobra agora?

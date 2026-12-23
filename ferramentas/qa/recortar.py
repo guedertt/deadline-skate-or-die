@@ -18,7 +18,7 @@ def ler_png(caminho):
         elif tipo == b"IDAT":
             idat += corpo
         pos += 12 + n
-    canais = {2: 3, 6: 4}[cor]
+    canais = {0: 1, 2: 3, 4: 2, 6: 4}[cor]
     bruto = zlib.decompress(idat)
     linha = w * canais
     saida = []

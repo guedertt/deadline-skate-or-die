@@ -36,7 +36,7 @@ func _ready() -> void:
 	_porta.add_child(instancia_de(porta))
 	add_child(_porta)
 	colisao(Vector3(0, 0.6, 0), Vector3(1.1, 1.2, 0.9))
-	_placa = placa_pichada("", 34, COR_DESAFIO)
+	_placa = placa_a_mao("", 34, COR_DESAFIO)
 	_placa.position = Vector3(0, 2.0, 0)
 	add_child(_placa)
 	_atualizar_placa()

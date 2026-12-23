@@ -17,7 +17,7 @@ var vezes := 0
 var _indice := 0
 var _sentido := 1
 var _sem_avancar := 0.0
-var _rotulos: Array[Label3D] = []
+var _rotulos: Array[Decal] = []
 
 
 func _ready() -> void:
@@ -26,12 +26,12 @@ func _ready() -> void:
 		var frente: Vector3 = ((primeiro[2] as Vector3) - (primeiro[1] as Vector3)) * (1.0 if ponta == 0 else -1.0)
 		frente.y = 0.0
 		frente = frente.normalized()
-		var r := PontoDoMundo.placa_pichada(nome + " ››", 58, Color(Constantes.COR_VERDE_ACIDO, 0.8), true)
-		r.visibility_range_end = 45.0
+		var r := Pixo.criar("chao", Pixo.apelido(nome), 0.46, Constantes.COR_VERDE_ACIDO, 0.9, 0.5)
+		r.distance_fade_begin = 36.0
 		add_child(r)
 		var de: Vector3 = primeiro[1] if ponta == 0 else primeiro[2]
 		# Deitada no chão, para ler vindo de trás.
-		r.global_transform = Transform3D(Basis(Vector3.UP, atan2(-frente.x, -frente.z)) * Basis(Vector3.RIGHT, -PI * 0.5), Vector3(de.x, 0.07, de.z) - frente * 2.6)
+		r.global_transform = Transform3D(Basis(Vector3.UP, atan2(-frente.x, -frente.z)), Vector3(de.x, 0.07, de.z) - frente * 2.6)
 		_rotulos.append(r)
 
 

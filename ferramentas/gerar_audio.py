@@ -1089,11 +1089,34 @@ def sons_dos_shapes():
     salvar("efeitos_sonoros", "chiado_da_tv", fade(chiado, 0.01, 0.3), 0.5)
 
 
+def efeitos_v62():
+    """Muro de taguear (6.2): a bolinha chacoalhando na lata e o chiado do jato, com as paradas da mão."""
+    rng = random.Random(62)
+    lata = buffer(0.5)
+    for i, t in enumerate((0.0, 0.07, 0.13, 0.2, 0.26, 0.33, 0.39)):
+        bolinha = aplicar(passa_faixa(ruido(0.05, rng), 2700.0 + 420.0 * (i % 3), 0.75), envelope_exp(int(0.05 * TAXA), 0.007))
+        misturar(lata, bolinha, t + rng.uniform(0, 0.012), 0.75 + 0.25 * (i % 2))
+        oco = aplicar(seno(620.0 + 60.0 * (i % 2), 0.04), envelope_exp(int(0.04 * TAXA), 0.01))
+        misturar(lata, oco, t, 0.25)
+    salvar("efeitos_sonoros", "lata_chacoalha", lata, 0.7)
+    total = buffer(1.4)
+    t = 0.0
+    while t < 1.22:
+        dura = min(rng.uniform(0.12, 0.26), 1.32 - t)
+        chiado = somar(escalar(passa_alta(ruido(dura, rng), 3000.0), 0.7), escalar(passa_faixa(ruido(dura, rng), rng.uniform(4600.0, 6200.0), 0.35), 0.6))
+        misturar(total, fade(chiado, 0.012, 0.03), t, rng.uniform(0.75, 1.0))
+        t += dura + rng.uniform(0.01, 0.035)
+    salvar("efeitos_sonoros", "spray_chiado", total, 0.6)
+
+
 def main():
     alvo = sys.argv[1] if len(sys.argv) > 1 else "tudo"
     if alvo in ("tudo", "efeitos", "v6"):
         print("Sons da v6:")
         efeitos_v6()
+    if alvo in ("tudo", "efeitos", "v62"):
+        print("Sons da v6.2:")
+        efeitos_v62()
     if alvo in ("tudo", "efeitos", "cartas"):
         print("Cartas e mochila:")
         sons_das_cartas()

@@ -568,7 +568,7 @@ func achado(p: Vector3, rot: float, tipo: AchadoDoLugar.Tipo, bilhete: String) -
 
 
 func letreiro(p: Vector3, rot: float, texto: String, tamanho := 70, cor := Constantes.COR_PAPEL) -> void:
-	var r := PontoDoMundo.placa_pichada(texto, tamanho, cor, true)
+	var r := PontoDoMundo.placa_a_mao(texto, tamanho, cor, true)
 	r.double_sided = false
 	r.visibility_range_end = 60.0
 	pista._objetos.add_child(r)
@@ -579,7 +579,7 @@ func letreiro(p: Vector3, rot: float, texto: String, tamanho := 70, cor := Const
 ## Paredes com folga na frente recebem o cartaz do Pro Morto vivo e sorrindo.
 func _por_cartazes() -> void:
 	var usados: Array[Vector3] = []
-	var rotulos := pista._objetos.find_children("*", "Label3D", true, false)
+	var rotulos := pista.textos_na_parede()
 	var formas := pista.corpo.get_children()
 	for i in range(formas.size() - 1, 0, -1):
 		var k := rng.randi() % (i + 1)
@@ -607,7 +607,7 @@ func _por_cartazes() -> void:
 				continue
 			if usados.any(func(q: Vector3) -> bool: return q.distance_to(p) < 24.0):
 				continue
-			if rotulos.any(func(r: Label3D) -> bool: return Vector2(r.global_position.x - p.x, r.global_position.z - p.z).length() < 5.0):
+			if rotulos.any(func(r: Vector3) -> bool: return Vector2(r.x - p.x, r.z - p.z).length() < 5.0):
 				continue
 			CartazDaGlub.desenhar(self, p, rad_to_deg(atan2(normal.x, normal.z)), clampf((forma.position.y + caixa.size.y * 0.5 - 0.3) / 3.3, 0.8, 1.15), estrago_dos_cartazes())
 			usados.append(p)

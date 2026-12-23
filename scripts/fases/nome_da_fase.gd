@@ -18,7 +18,6 @@ var numero := "1"
 var nome := ""
 var _parte: Node3D
 var _letras: Array[Label3D] = []
-var _escorridos: Array[MeshInstance3D] = []
 var _lampadas: Array[MeshInstance3D] = []
 var _brilho: StandardMaterial3D
 var _luz: OmniLight3D
@@ -61,7 +60,9 @@ func _ready() -> void:
 			_rua(m, p)
 	for par: Array in [[m, self], [p, _parte]]:
 		if not (par[0] as MalhaLowPoly).esta_vazia():
-			(par[1] as Node3D).add_child(PontoDoMundo.instancia_de(par[0]))
+			var malha := PontoDoMundo.instancia_de(par[0])
+			Pixo.aceitar(malha)
+			(par[1] as Node3D).add_child(malha)
 	_atualizar()
 
 
@@ -123,21 +124,19 @@ func _muro(m: MalhaLowPoly) -> void:
 		m.caixa(Vector3(-3.6 + (i * 37 % 73) * 0.1, 0.3 + (i * 53 % 29) * 0.1, 0.23), Vector3(0.7, 0.26, 0.02), Color(0.66, 0.36, 0.28))
 	m.caixa(Vector3(3.8, 3.5, 0), Vector3(0.9, 0.7, 0.7), cor.darkened(0.4), Vector3(0, 0, 30))
 	_colisao(Vector3(0, 1.75, 0), Vector3(8.2, 3.5, 0.5))
-	_texto(numero, TemaDaInterface.fonte_grafite(), 230, Constantes.COR_VERMELHO, Vector3(-3.15, 2.35, 0.27), self, 2.0, 18)
-	_texto(nome, TemaDaInterface.fonte_grafite(), 180, Constantes.COR_VERDE_ACIDO, Vector3(0.65, 1.75, 0.28), self, 6.2, 18)
-	# Tinta escorrendo: cresce com o tempo.
-	for i in 9:
-		var tinta := MeshInstance3D.new()
-		var caixa := BoxMesh.new()
-		caixa.size = Vector3(0.055, 1.0, 0.02)
-		tinta.mesh = caixa
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Constantes.COR_VERMELHO if i < 2 else Constantes.COR_VERDE_ACIDO
-		tinta.material_override = mat
-		tinta.position = Vector3((-3.6 + i * 0.6) if i < 2 else (-2.1 + (i - 2) * 0.85), 1.45, 0.26)
-		add_child(tinta)
-		_escorridos.append(tinta)
+	# O nome é tinta no reboco: letra gorda por cima de um pixo velho, e o número em spray vermelho.
+	_pintar(Pixo.criar("pixo", "aqui_jaz_a_pista", 0.95, Color(0.25, 0.24, 0.27), 0.34), Vector3(1.5, 1.35, 0.23), 2.0, -3.0)
+	var id := Pixo.apelido(nome)
+	var estilo_da_letra := "bomb" if Pixo.existe("bomb", id) else "pixo"
+	_pintar(Pixo.criar(estilo_da_letra, id, Pixo.letra_que_cabe(estilo_da_letra, id, 1.5, Vector2(5.2, 3.1)),
+		Color.WHITE if estilo_da_letra == "bomb" else Pixo.PRETO), Vector3(1.0, 1.78, 0.23))
+	_pintar(Pixo.criar("pixo", Pixo.apelido(numero), 2.1, Pixo.VERMELHO), Vector3(-3.1, 1.75, 0.23), 3.0)
+
+
+func _pintar(d: Decal, p: Vector3, giro := 0.0, ordem := 0.0) -> void:
+	add_child(d)
+	d.transform = Transform3D(Pixo.base_da_parede(0.0, giro), p)
+	d.sorting_offset = ordem
 
 
 func _neon(m: MalhaLowPoly) -> void:
@@ -230,12 +229,7 @@ func _atualizar() -> void:
 	var suave := Configuracoes.reduzir_efeitos
 	match estilo:
 		Estilo.MURO:
-			for i in _escorridos.size():
-				var c := clampf(_t * 0.35 - (i * 7 % 5) * 0.07, 0.02, 0.45 + 0.25 * (i % 3))
-				_escorridos[i].scale.y = c
-				_escorridos[i].position.y = 1.5 - c * 0.5
-			if _t > 5.0:
-				set_process(false)
+			set_process(false)
 		Estilo.NEON:
 			# Falha em soluços (parado com "reduzir efeitos").
 			var falha := not suave and (fmod(_t, 2.7) < 0.09 or (fmod(_t, 2.7) > 0.2 and fmod(_t, 2.7) < 0.27))

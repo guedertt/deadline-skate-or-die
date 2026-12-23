@@ -23,7 +23,7 @@ var entrada := Vector3.ZERO
 var rumo_da_entrada := 180.0
 var lugar_do_tapume := Vector3.ZERO
 ## O nome do lugar em cima da porta (nulo onde a própria construção diz o que é).
-var letreiro: Label3D
+var letreiro: LetreiroDoLugar
 ## Onde o skatista aparece ao voltar da fase.
 var chegada := Vector3.ZERO
 var latinhas: Array[Vector3] = []
@@ -451,33 +451,18 @@ func casinha(centro: Vector3, giro: float, tamanho: Vector3, cor: Color, cor_do_
 		malha.caixa(t * Vector3(tamanho.x * 0.22, 1.35, tamanho.z * 0.5 + 0.06), Vector3(0.85, 0.75, 0.04), Color(0.08, 0.08, 0.1), Vector3(0, giro, 0))
 
 
-## Letreiro solto (Label3D) preso à ilha.
-func letra(texto: String, p: Vector3, giro: float, tamanho: float, cor: Color, fonte: Font = null, contorno_da_letra := 0) -> Label3D:
-	var r := Label3D.new()
-	r.text = texto
-	r.font = fonte if fonte else TemaDaInterface.fonte_pixo()
-	r.font_size = 96
-	r.pixel_size = tamanho / 96.0
-	r.modulate = cor
-	r.outline_size = contorno_da_letra
-	r.outline_modulate = Constantes.COR_PRETO
-	r.double_sided = false
-	r.rotation = Vector3(0, deg_to_rad(giro), 0)
-	r.position = p
-	add_child(r)
-	return r
+## Letreiro de verdade (letra com volume, presa numa placa) na ilha. `largura` = o máximo que o texto ocupa.
+func letra(tipo: LetreiroDoLugar.Tipo, texto: String, p: Vector3, giro: float, tamanho: float, cor: Color, largura := 12.0, fonte: Font = null) -> LetreiroDoLugar:
+	var l := LetreiroDoLugar.criar(tipo, texto, tamanho, largura, cor, fonte)
+	l.rotation = Vector3(0, deg_to_rad(giro), 0)
+	l.position = p
+	add_child(l)
+	return l
 
 
 ## Os quatro cantos do letreiro da porta, em coordenadas da ilha.
 func cantos_do_letreiro() -> PackedVector3Array:
-	var p := PackedVector3Array()
-	if letreiro == null:
-		return p
-	var meio := letreiro.font.get_string_size(letreiro.text, HORIZONTAL_ALIGNMENT_LEFT, -1, letreiro.font_size) * letreiro.pixel_size * 0.5
-	meio.y *= 0.8  # a altura da linha tem folga em cima e embaixo da letra
-	for canto: Vector2 in [Vector2(-1, 1), Vector2(1, 1), Vector2(1, -1), Vector2(-1, -1)]:
-		p.append(letreiro.transform * Vector3(meio.x * canto.x, meio.y * canto.y, 0))
-	return p
+	return letreiro.cantos() if letreiro else PackedVector3Array()
 
 
 ## Varal de lampadazinhas entre dois pontos, com barriga.
@@ -527,9 +512,9 @@ func acender(acesa: bool) -> void:
 	_acesa = acesa
 	for no in find_children("*", "GeometryInstance3D", true, false):
 		var g := no as GeometryInstance3D
-		if g is Label3D:
-			(g as Label3D).modulate = _cor_do_letreiro(g, acesa)
-		elif g is CPUParticles3D:
+		if g.get_parent() is LetreiroDoLugar:
+			continue
+		if g is CPUParticles3D:
 			g.visible = acesa
 		elif g is MeshInstance3D and (g as MeshInstance3D).mesh and (g as MeshInstance3D).mesh.get_surface_count() > 0 \
 				and (g as MeshInstance3D).mesh.surface_get_material(0) is StandardMaterial3D:
@@ -537,20 +522,15 @@ func acender(acesa: bool) -> void:
 		else:
 			g.set_instance_shader_parameter("sem_cor", 0.0 if acesa else 1.0)
 			g.set_instance_shader_parameter("tinta", Color.WHITE if acesa else CINZA)
+	for l in get_children():
+		if l is LetreiroDoLugar:
+			(l as LetreiroDoLugar).acender(acesa)
 	for par: Array in _pedido_da_luz:
 		(par[0] as OmniLight3D).light_energy = par[1] if acesa else 0.0
 
 
 func esta_acesa() -> bool:
 	return _acesa
-
-
-func _cor_do_letreiro(r: Label3D, acesa: bool) -> Color:
-	if not r.has_meta("cor"):
-		r.set_meta("cor", r.modulate)
-	var cor: Color = r.get_meta("cor")
-	var v := cor.get_luminance() * 0.35
-	return cor if acesa else Color(v, v, v * 1.08)
 
 
 ## A entrada acende quando o skatista chega perto.

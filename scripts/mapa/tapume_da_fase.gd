@@ -16,8 +16,8 @@ const RABISCOS := {
 }
 const REGRAS := {"grind": "SÓ GRIND", "manobras": "SÓ MANOBRA", "revanche": "REVANCHE"}
 const COR_DO_NOME := {
-	"pista_velha": Color(1.0, 0.5, 0.2), "pizzaria": Color(0.98, 0.24, 0.18), "metro": Color(0.35, 0.66, 1.0),
-	"glub_park": Color(1.0, 0.42, 0.62), "usina": Color(1.0, 0.86, 0.2), "marco_zero": Color(1.0, 0.36, 0.12),
+	"pista_velha": Color(0.72, 0.24, 0.02), "pizzaria": Color(0.7, 0.05, 0.04), "metro": Color(0.03, 0.2, 0.62),
+	"glub_park": Color(0.72, 0.06, 0.3), "usina": Color(0.08, 0.07, 0.07), "marco_zero": Color(0.6, 0.08, 0.02),
 }
 
 var id := ""
@@ -53,13 +53,13 @@ func refazer() -> void:
 	var nome := MapaDaCorrida.nome(id).to_upper()
 	if bonus:
 		nome = nome.replace("REVANCHE: ", "")
-		_texto(nome, Rect2(-2.15, 2.34, 4.3, 0.8), TemaDaInterface.fonte_pixo(), Color(0.5, 0.95, 0.2), 2.0, "Nome", 22)
+		_pixar(nome, Rect2(-2.15, 2.34, 4.3, 0.8), Color(0.12, 0.42, 0.06), 2.0)
 		_texto(REGRAS[String(MapaDaCorrida.no(id)["regra"])], Rect2(-0.1, 1.4, 2.2, 0.6), TemaDaInterface.fonte_pixo(), Constantes.COR_PRETO, 3.0, "Regra")
 		_texto("FEITO!" if MapaDaCorrida.concluido(id) else "1 MELHORIA", Rect2(-0.1, 0.85, 2.2, 0.42), TemaDaInterface.fonte_marcador(), Color(0.7, 0.12, 0.1), -2.0, "Premio")
 	else:
 		var indice := MapaDaCorrida.indice_da_fase(id)
 		_texto(str(indice + 1), Rect2(-2.2, 2.5, 0.5, 0.7), TemaDaInterface.fonte_pixo(), Constantes.COR_PRETO, 5.0, "Numero")
-		_texto(nome, Rect2(-1.6, 2.56, 3.7, 0.6), TemaDaInterface.fonte_pixo(), COR_DO_NOME[id], 1.6, "Nome", 22)
+		_pixar(nome, Rect2(-1.5 if id == "usina" else -1.6, 2.52, 3.75, 0.68), COR_DO_NOME[id], 1.6)
 		var fase := BancoDeDados.fase(indice)
 		_tampinhas(Salvamento.estrelas_da_fase(fase.id), fase.metas_de_pontos)
 		_chefe(String(fase.chefe), Salvamento.fase_vencida(String(fase.id)))
@@ -67,7 +67,9 @@ func refazer() -> void:
 		if RABISCOS.has(id) and not MapaDaCorrida.secreta_achada(id):
 			_texto(RABISCOS[id], Rect2(-2.1, 0.18, 4.2, 0.36), TemaDaInterface.fonte_marcador(), Color(0.16, 0.56, 0.1), -2.6, "Rabisco")
 	_recorte(Vector3(-1.45, 1.42, 0.16) if bonus else Vector3(-1.66, 1.5, 0.16), 1.0 if bonus else 0.74)
-	_corpo.add_child(_m.instancia())
+	var madeira := _m.instancia()
+	Pixo.aceitar(madeira)
+	_corpo.add_child(madeira)
 	visible = _exposto > 0.01
 
 
@@ -81,7 +83,7 @@ func cantos() -> PackedVector3Array:
 
 
 func nome_escrito() -> String:
-	return (_corpo.get_node("Nome") as Label3D).text
+	return String(_corpo.get_node("Nome").get_meta("texto"))
 
 
 func mostrar(perto: bool) -> void:
@@ -121,6 +123,19 @@ func _montar_madeira() -> void:
 		var cor := Madeira3D.PONTA_CRUA.darkened(_rng.randf() * 0.16)
 		var giro := Basis(Vector3.BACK, PI * 0.5 + deg_to_rad(_rng.randf_range(-0.9, 0.9)))
 		Madeira3D.prancha(_m, Transform3D(giro, Vector3(-LARGURA * 0.5 + (i + 0.5) * l, 0.1 + h * 0.5, -0.05)), Vector3(h, l - 0.02, 0.22), cor, _rng, true)
+
+
+## O nome em spray, direto na madeira (a tinta pega o relevo das tábuas).
+func _pixar(texto: String, lugar: Rect2, cor: Color, giro: float) -> void:
+	var id_do_pixo := Pixo.apelido(texto)
+	var d := Pixo.criar("nome", id_do_pixo, Pixo.letra_que_cabe("nome", id_do_pixo, 1.0, lugar.size), cor)
+	d.name = "Nome"
+	d.set_meta("texto", texto)
+	d.distance_fade_enabled = false
+	_corpo.add_child(d)
+	d.transform = Transform3D(Pixo.base_da_parede(0.0, giro), Vector3(lugar.get_center().x, lugar.get_center().y, 0.06))
+	d.size.y = 0.5
+	d.normal_fade = 0.0
 
 
 ## Texto que se ajusta para caber no retângulo (metros; origem = canto de baixo à esquerda).

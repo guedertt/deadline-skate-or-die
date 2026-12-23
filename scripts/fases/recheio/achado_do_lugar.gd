@@ -52,7 +52,7 @@ func _ready() -> void:
 	add_child(instancia_de(m))
 	_tampa.add_child(instancia_de(t))
 	add_child(_tampa)
-	_rotulo = placa_pichada(bilhete, 30, Constantes.COR_PAPEL, true)
+	_rotulo = placa_a_mao(bilhete, 30, Constantes.COR_PAPEL, true)
 	_rotulo.position = Vector3(0, 2.3, 0)
 	_rotulo.visible = false
 	_rotulo.visibility_range_end = 14.0

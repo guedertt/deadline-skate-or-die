@@ -82,6 +82,11 @@ var manobraveis: Array = []
 var lugares: Array = []
 ## Tudo que enche a fase (linhas de combo, quebráveis, acontecimentos...). Nulo nas pistas bônus.
 var recheio: RecheioDaFase
+## Prédios do horizonte: [centro no chão, tamanho] (o topo deles também leva pixo).
+var predios_do_horizonte: Array = []
+## Paredes desenhadas (blocos altos): [centro, tamanho, rotação, faces com janela (1/-1 = ±Z, 2/-2 = ±X), altura
+## da última janela, cor]. É onde o pixo pode ficar.
+var paredes: Array = []
 
 
 func _ready() -> void:
@@ -104,6 +109,7 @@ func _ready() -> void:
 	_construir()
 	if recheio:
 		recheio.montar()
+	PixosDaFase.new(self).espalhar((get_script() as Script).resource_path.get_file().get_basename())
 	_paredes_invisiveis()
 	_finalizar_malhas()
 	luzes.preparar(_luzes_disponiveis)
@@ -121,18 +127,21 @@ func _finalizar_malhas() -> void:
 			var parte := MeshInstance3D.new()
 			parte.name = "Geometria_%d" % indice
 			parte.mesh = pedaco
+			Pixo.aceitar(parte)
 			regiao.add_child(parte)
 			indice += 1
 	else:
 		var instancia := MeshInstance3D.new()
 		instancia.name = "Geometria"
 		instancia.mesh = malha.construir(Materiais.cenario())
+		Pixo.aceitar(instancia)
 		regiao.add_child(instancia)
 	for extra in malhas_extras:
 		var fundo := MeshInstance3D.new()
 		fundo.name = "Fundo"
 		fundo.mesh = extra.construir(Materiais.cenario())
 		fundo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		Pixo.aceitar(fundo)
 		add_child(fundo)
 	for chave in malhas_brilho:
 		var dados: Array = malhas_brilho[chave]
@@ -300,6 +309,8 @@ func bloco(centro: Vector3, tamanho: Vector3, cor: Color, rotacao_y: float = 0.0
 	malha.material = anterior
 	if com_colisao:
 		colisao_caixa(centro, tamanho, rotacao_y)
+		if tamanho.y >= 1.0 and malhas_extras.find(malha) < 0:
+			paredes.append([centro, tamanho, rotacao_y, [], 0.0, cor])
 
 
 func _transformacao(posicao: Vector3, rotacao_y: float) -> Transform3D:
@@ -614,7 +625,11 @@ func predio(centro_base: Vector3, tamanho: Vector3, cor: Color, rotacao_y: float
 		material := MAT_REBOCO, faces: Array = [1.0, -1.0]) -> void:
 	var t := _transformacao(centro_base, rotacao_y)
 	bloco(centro_base + Vector3(0, tamanho.y * 0.5, 0), tamanho, cor, rotacao_y, cor.darkened(0.2), true, material)
+	paredes[-1][3] = faces
 	var andares := int(tamanho.y / 3.2)
+	for andar in andares:
+		if 1.8 + andar * 3.2 <= tamanho.y - 0.8:
+			paredes[-1][4] = 2.6 + andar * 3.2
 	var colunas := int(tamanho.x / 2.6)
 	# Janelas: um quad colado em cada fachada pedida (1 = +Z local, -1 = -Z local).
 	var anterior := _mat(MAT_LISO)
@@ -686,33 +701,36 @@ func alambrado(de: Vector3, ate: Vector3, altura: float = 2.4) -> void:
 	colisao_caixa(meio + Vector3(0, altura * 0.5, 0), Vector3(comprimento, altura, 0.15), rotacao)
 
 
-## Grafite: texto colorido pintado numa parede. `rotacao_y` define para onde ele "olha".
-func grafite(posicao: Vector3, rotacao_y: float, texto: String = "", tamanho: int = 160, cor := Color(0, 0, 0, 0)) -> void:
+## Pixo na parede (Decal). `rotacao_y` define para onde ele "olha"; `tamanho` / 100 = altura aproximada em metros.
+## O nome da fase sai em letra gorda (bomb); o resto é pixação, de uma cor só.
+func grafite(posicao: Vector3, rotacao_y: float, texto: String = "", tamanho: int = 160, cor := Color(0, 0, 0, 0), fundura := Pixo.FUNDURA) -> Decal:
 	if texto == "":
 		texto = FRASES_GRAFITE[rng.randi() % FRASES_GRAFITE.size()]
 	if cor.a == 0.0:
-		cor = CORES_GRAFITE[rng.randi() % CORES_GRAFITE.size()]
-	var rotulo := Label3D.new()
-	rotulo.text = texto
-	rotulo.font = TemaDaInterface.fonte_grafite()
-	rotulo.font_size = tamanho
-	rotulo.outline_size = int(tamanho * 0.18)
-	rotulo.modulate = cor
-	rotulo.outline_modulate = Color(0.05, 0.04, 0.06)
-	rotulo.pixel_size = 0.01
-	rotulo.double_sided = false
-	rotulo.shaded = true
-	rotulo.alpha_cut = Label3D.ALPHA_CUT_DISCARD
-	rotulo.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	rotulo.rotation = Vector3(0, deg_to_rad(rotacao_y), deg_to_rad(rng.randf_range(-6.0, 6.0)))
-	_objetos.add_child(rotulo)
-	rotulo.global_position = posicao
-	# Respingos de tinta ao redor.
-	var t := _transformacao(posicao, rotacao_y)
-	for i in 5:
-		var p := t * Vector3(rng.randf_range(-2.5, 2.5), rng.randf_range(-0.9, 0.9), -0.015 + 0.003 * i)
-		malha.caixa(p, Vector3(rng.randf_range(0.1, 0.5), rng.randf_range(0.05, 0.25), 0.01), cor.darkened(0.2),
-			Vector3(0, rotacao_y, rng.randf_range(-40, 40)))
+		rng.randi()
+	# O sorteio do lugar depende da ordem das jogadas: estas 26 mantêm a planta de sempre.
+	for i in 26:
+		rng.randf_range(0.0, 1.0)
+	var id := Pixo.apelido(texto)
+	var gordo := Pixo.existe("bomb", id)
+	var sorte := absi(hash(texto + str(posicao.snapped(Vector3.ONE))))
+	var tinta: Color = Color.WHITE if gordo else [Pixo.PRETO, Pixo.PRETO, Pixo.PRETO, Pixo.VERMELHO, Pixo.PRETO, Pixo.BRANCO][sorte % 6]
+	var d := Pixo.criar("bomb" if gordo else "pixo", id, tamanho * (0.0082 if gordo else 0.0076), tinta, 1.0, fundura)
+	_objetos.add_child(d)
+	d.global_transform = Transform3D(Pixo.base_da_parede(rotacao_y, float(sorte % 70) * 0.1 - 3.5 if not gordo else 0.0), posicao)
+	d.set_meta("principal", true)
+	return d
+
+
+## Onde já há letra na parede (pixo ou placa): o recheio não põe nada por cima.
+func textos_na_parede() -> Array[Vector3]:
+	var lista: Array[Vector3] = []
+	for r: Node3D in _objetos.find_children("*", "Label3D", true, false):
+		lista.append(r.global_position)
+	for d: Decal in _objetos.find_children("*", "Decal", true, false):
+		if d.has_meta("principal"):
+			lista.append(d.global_position)
+	return lista
 
 
 ## Placa com texto (lojas, avisos).

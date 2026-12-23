@@ -20,7 +20,7 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_entrada", "_dificuldade_por_fase", "_portas_enquadradas", "_cartas_de_verdade", "_mochila",
 	"_loja_sete_pontos", "_loja_que_muda_1", "_loja_que_muda_2", "_loja_no_estado_certo", "_selecao_na_calcada", "_ficha_do_skatista", "_efeitos_dos_shapes", "_pecas_ganhas_na_fase", "_garagem_cheia", "_camera_do_lado_de_ca", "_atuacoes_dos_skatistas",
 	"_fase_cheia_pista_velha", "_fase_cheia_pizzaria", "_fase_cheia_metro", "_fase_cheia_glub_park", "_fase_cheia_usina", "_fase_cheia_marco_zero",
-	"_sem_defeito_1", "_sem_defeito_2", "_sem_defeito_3", "_sem_defeito_4", "_sem_defeito_5", "_sem_defeito_6", "_sem_defeito_nas_bonus", "_sem_defeito_nas_cutscenes",
+	"_sem_defeito_1", "_sem_defeito_2", "_sem_defeito_3", "_sem_defeito_4", "_sem_defeito_5", "_sem_defeito_6", "_sem_defeito_nas_bonus", "_sem_defeito_nas_cutscenes", "_pixo_no_muro",
 	"_acontecimentos_da_fase", "_entrada_da_fase", "_metas_na_pausa", "_partida_robo_1", "_partida_robo_2", "_partida_robo_3", "_partida_robo_4", "_partida_robo_5", "_partida_robo_6", "_portao_em_qualquer_arena_1", "_portao_em_qualquer_arena_2",
 	"_vitoria_na_queda_1", "_vitoria_na_queda_2", "_vitoria_na_queda_3", "_vitoria_na_queda_4", "_vitoria_na_queda_5", "_vitoria_na_queda_6", "_jogar_com_corrida_salva",
 	"_fuga_da_arena_1a", "_fuga_da_arena_1b", "_fuga_da_arena_1c", "_fuga_da_arena_2a", "_fuga_da_arena_2b", "_fuga_da_arena_2c", "_fuga_da_arena_3a", "_fuga_da_arena_3b", "_fuga_da_arena_3c", "_fuga_da_arena_4a", "_fuga_da_arena_4b", "_fuga_da_arena_4c",
@@ -4177,7 +4177,10 @@ func _entrada_da_fase() -> void:
 			continue
 		verificar(not hud.visible, "Sem HUD durante a entrada")
 		var nome := jogo.find_child("NomeDaFase", true, false) as NomeDaFase
-		verificar(nome != null and nome.find_children("*", "Label3D", true, false).size() == 2, "O nome é um objeto 3D só com número e nome")
+		if nome.estilo == NomeDaFase.Estilo.MURO:
+			verificar(nome.find_children("*", "Label3D", true, false).is_empty() and nome.find_children("Pixo_bomb*", "Decal", true, false).size() == 1, "O nome é tinta no muro")
+		else:
+			verificar(nome != null and nome.find_children("*", "Label3D", true, false).size() == 2, "O nome é um objeto 3D só com número e nome")
 		verificar(is_equal_approx(entrada.duracao(), {"inteira": 3.05, "pulada": 3.05, "reduzida": 1.9}[caso[1]]), "Duração da entrada (%.2f s)" % entrada.duracao())
 		await _esperar(0.5)
 		verificar_igual(jogo.tempo, 0.0, "Relógio parado")
@@ -5029,6 +5032,7 @@ func _sem_defeito(indice: int) -> void:
 	var vazio := VazioDeCenario.medir(pista)
 	verificar(vazio.fracao() <= VazioDeCenario.MAXIMO, "Cenário vazio em no máximo 5%% das casas (deu %.1f%%)" % (vazio.fracao() * 100.0))
 	verificar(pista.lugares.size() >= 3, "A fase tem lugares para entrar")
+	_conferir_pixos(jogo)
 	var camera := jogo.jogador.find_children("*", "CameraDoJogador", true, false)[0] as CameraDoJogador
 	for l: Dictionary in pista.lugares:
 		var regras := RegrasDosInteriores.new(pista, l["centro"])
@@ -5049,6 +5053,125 @@ func _sem_defeito(indice: int) -> void:
 					vistos += 1
 			verificar(vistos >= 2,
 				"%s: a câmera vê o skatista olhando de %d graus (olho %s, pé %s, na frente %s)" % [l["nome"], k * 45, olho, pe, regras.ultimo])
+	jogo.queue_free()
+	await _esperar(0.3)
+
+
+## Pixo é Decal na parede: tem de todo tipo em cada fase, só pega no cenário e fica inteiro numa parede livre.
+func _conferir_pixos(jogo: GerenciadorDeFases) -> void:
+	var contagem := {}
+	var espaco := jogo.get_world_3d().direct_space_state
+	var presos: Array[String] = []
+	var todos := jogo.find_children("*", "Decal", true, false)
+	for d: Decal in todos:
+		var estilo := String(d.get_meta("estilo", ""))
+		contagem[estilo] = int(contagem.get(estilo, 0)) + 1
+		verificar_igual(d.cull_mask, Pixo.CAMADA, "%s só pinta o cenário" % d.name)
+		verificar(d.texture_albedo != null, "%s tem pintura" % d.name)
+		verificar(d.size.y <= 3.0, "%s não atravessa o que está longe da parede" % d.name)
+		if d.has_meta("principal") or d.has_meta("longe") or d.has_meta("porta_de_aco") or not estilo in ["pixo", "tag", "turma"] or not jogo.pista._objetos.is_ancestor_of(d) or d.get_parent() is Interativo:
+			continue
+		for x: float in [-0.48, -0.24, 0.0, 0.24, 0.48]:
+			var p := PhysicsPointQueryParameters3D.new()
+			p.collision_mask = Constantes.CAMADA_MUNDO
+			p.position = d.global_transform * Vector3(d.size.x * x, 0.28, 0)
+			for batida: Dictionary in espaco.intersect_point(p, 4):
+				if batida["collider"] == jogo.pista.corpo:
+					presos.append("%s em %s" % [d.name, p.position])
+	verificar(presos.is_empty(), "Nenhum pixo atrás ou no meio de outra coisa: %s" % ", ".join(presos))
+	for estilo: String in ["pixo", "bomb", "tag", "turma", "chao"]:
+		verificar(int(contagem.get(estilo, 0)) > 0, "A fase tem %s" % estilo)
+	verificar(todos.size() <= 110, "Decals com conta (%d)" % todos.size())
+	for malha: VisualInstance3D in jogo.jogador.find_children("*", "VisualInstance3D", true, false):
+		verificar(malha.layers & Pixo.CAMADA == 0, "O skatista nunca sai pichado")
+	for r: Label3D in jogo.pista._objetos.find_children("*", "Label3D", true, false):
+		verificar(r.font != TemaDaInterface.fonte_grafite(), "Nenhum texto solto fingindo ser pixo: %s" % r.text)
+
+
+## Muro de taguear: a mini cutscene para tudo, a tag é a do skatista, a recompensa é a de sempre e o chefe tranca.
+func _pixo_no_muro() -> void:
+	_teste_atual = "integracao_pixo_no_muro"
+	# Toda manobra que pode ser a da vez, todo texto do cenário e toda tag têm pintura.
+	for m: DadosDaManobra in BancoDeDados.manobras():
+		verificar(Pixo.existe("vez", Pixo.apelido(m.nome)), "Pintura da vez: %s" % m.nome)
+	for t: String in ConstrutorDeCenario.FRASES_GRAFITE:
+		verificar(Pixo.existe("pixo", Pixo.apelido(t)), "Pintura da frase: %s" % t)
+	for id: String in ["bode", "rata", "tijolo", "corre", "marrom"]:
+		verificar(Pixo.existe("tag", id) and TracosDasTags.TRACOS.has(id), "Tag de %s" % id)
+	for id: String in MapaDaCorrida.NOS:
+		verificar(Pixo.existe("nome", Pixo.apelido(MapaDaCorrida.nome(id).to_upper().replace("REVANCHE: ", ""))), "Nome no tapume: %s" % id)
+	var jogo := _novo_jogo(0)
+	await _esperar(1.0)
+	jogo.ondas.ativo = false
+	var muros: Array[Interativo] = []
+	for no in raiz.get_tree().get_nodes_in_group(Constantes.GRUPO_INTERATIVOS):
+		if no is Interativo and no.tipo == Interativo.Tipo.GRAFITE:
+			muros.append(no)
+	verificar(muros.size() >= 3, "A fase tem muros")
+	var j := jogo.jogador
+	var muro := muros[0]
+	verificar(muro.find_children("*", "Label3D", true, false).is_empty(), "O muro não tem texto solto")
+	var da_vez: DadosDaManobra = BancoDeDados.manobras().filter(func(m: DadosDaManobra) -> bool: return m.sequencia.size() >= 3)[0]
+	muro.pichar_manobra_da_vez(da_vez)
+	verificar(muro.find_children("Pixo_vez*", "Decal", true, false).size() == 1, "A manobra da vez é pintada no muro")
+	verificar_igual(muro.find_children("*", "TeclaNaParede", true, false).size(), da_vez.sequencia.size(), "Uma tecla na parede para cada comando")
+	# Cutscene de verdade, com zumbi colado e tiro no ar.
+	PichacaoDoMuro.ativa = true
+	j.global_position = muro.global_transform * Vector3(0.4, 0.2, 2.0)
+	j.velocity = Vector3(3, 0, 0)
+	for i in 3:
+		jogo.inimigos.gerar(BancoDeDados.inimigo(&"tanque"), j.global_position + Vector3(1.2 + i, 0, 1.0))
+	await _esperar(0.3)
+	var antes := {}
+	for z: Node3D in jogo.inimigos.ativos:
+		antes[z] = z.global_position
+	verificar(antes.size() >= 3, "Há zumbis em volta")
+	var relogio := jogo.tempo
+	var vida: float = j.vida
+	var pontos := Corrida.pontuacao
+	var multiplicador := jogo.pontuacao.multiplicador
+	muro.interagir(j)
+	verificar(PichacaoDoMuro.em_curso and raiz.get_tree().paused, "O jogo para durante a pichação")
+	verificar(muro.usado and not muro.pode_interagir(), "O muro é de uso único")
+	verificar((antes.keys()[0] as Inimigo).animador.process_mode == Node.PROCESS_MODE_ALWAYS, "Os zumbis continuam se mexendo no lugar")
+	var inicio := Time.get_ticks_msec()
+	var maximo := 0.0
+	while PichacaoDoMuro.em_curso and Time.get_ticks_msec() - inicio < 9000:
+		for tecla: String in ["pular", "ui_accept", "pausar"]:
+			var evento := InputEventAction.new()
+			evento.action = tecla
+			evento.pressed = true
+			raiz.get_viewport().push_input(evento)
+		for z: Variant in antes:
+			if is_instance_valid(z):
+				maximo = maxf(maximo, (z as Node3D).global_position.distance_to(antes[z]))
+		await raiz.get_tree().process_frame
+	var durou := (Time.get_ticks_msec() - inicio) / 1000.0
+	PichacaoDoMuro.ativa = false
+	verificar(durou > 1.6 and not PichacaoDoMuro.em_curso, "Dura uns 2 s e não dá para pular (%.2f s)" % durou)
+	verificar(maximo < 0.001, "Nenhum zumbi anda (%.3f m)" % maximo)
+	verificar(absf(jogo.tempo - relogio) < 0.1, "O relógio da fase para (%.3f s)" % (jogo.tempo - relogio))
+	verificar_igual(j.vida, vida, "Nenhum dano entra")
+	verificar(j.esta_invencivel(), "Uns instantes de proteção na volta")
+	verificar(j.animacoes.visual.visible and j.camera.camera.current, "O skatista e a câmera voltam")
+	verificar(muro.find_children("Tag", "Decal", true, false).size() == 1 and String(muro.get_node("Tag").get_meta("id")) == String(j.dados_personagem.id), "Fica a tag do skatista em uso")
+	verificar(Corrida.pontuacao >= pontos + 750, "750 pontos, como antes")
+	verificar(is_equal_approx(jogo.pontuacao.multiplicador, minf(multiplicador + 0.5, BancoDeDados.balanceamento().multiplicador_rua_maximo)) or jogo.pontuacao.multiplicador > multiplicador + 0.3, "O Multiplicador de Rua sobe 0,5")
+	await _fechar_escolhas(jogo)
+	# Chefe da fase vivo: o muro mostra que está fechado e não paga nada.
+	jogo.tempo = jogo.fase.duracao + 0.1
+	var chefe := await _chefe_vulneravel()
+	var outro := muros[1]
+	verificar(outro.bloqueado_pelo_chefe() and "chefe" in outro.texto_interacao(), "Com o chefe vivo o muro avisa que está fechado")
+	pontos = Corrida.pontuacao
+	outro.interagir(j)
+	verificar(not outro.usado and outro._faixa_do_chefe != null and outro._faixa_do_chefe.visible, "Fechado com tábuas, sem gastar o muro")
+	chefe.vida = 1.0
+	chefe.receber_dano(chefe.vida_maxima * 3.0, {"tipo": "manobra", "classe": 5})
+	await _esperar_sufoco(jogo)
+	verificar(not outro.bloqueado_pelo_chefe(), "No Sufoco o muro volta a funcionar")
+	outro.interagir(j)
+	verificar(outro.usado and outro.find_children("Tag", "Decal", true, false).size() == 1, "No Sufoco dá para taguear")
 	jogo.queue_free()
 	await _esperar(0.3)
 

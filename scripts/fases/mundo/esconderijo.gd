@@ -62,7 +62,7 @@ func _ready() -> void:
 	_corpo_portao = colisao(Vector3(0, ALTURA * 0.5, meia), Vector3(TAMANHO - 2.0, ALTURA, 0.2))
 	if cabine:
 		_montar_cabine()
-	var placa := placa_pichada("SÓ SALVA-VIDAS" if cabine else "PROPRIEDADE PRIVADA", 30, Constantes.COR_VERMELHO, true)
+	var placa := placa_a_mao("SÓ SALVA-VIDAS" if cabine else "PROPRIEDADE PRIVADA", 30, Constantes.COR_VERMELHO, true)
 	placa.position = Vector3(0, ALTURA + 0.35, meia + 0.05)
 	add_child(placa)
 	Eventos.manobra_executada.connect(_ao_manobrar)

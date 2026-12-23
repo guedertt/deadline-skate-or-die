@@ -272,6 +272,8 @@ func _espalhados() -> void:
 ## (algumas pegando fogo) e ferros retorcidos.
 func _ruina(centro_base: Vector3, tamanho: Vector3, cor: Color, com_fogo: bool) -> void:
 	bloco(centro_base + Vector3(0, tamanho.y * 0.5, 0), tamanho, cor, 0.0, cor.darkened(0.25), true, MAT_REBOCO)
+	paredes[-1][3] = [1.0, -1.0, 2.0, -2.0]
+	paredes[-1][4] = 2.6 + (int(tamanho.y / 3.4) - 1) * 3.4
 	for i in 4:
 		var canto := Vector3((0.5 if i % 2 == 0 else -0.5) * tamanho.x * 0.7, 0, (0.5 if i < 2 else -0.5) * tamanho.z * 0.7)
 		var t := Vector3(rng.randf_range(2, 4), rng.randf_range(1, 3.5), rng.randf_range(2, 4))

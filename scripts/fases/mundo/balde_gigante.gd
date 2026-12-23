@@ -36,7 +36,7 @@ func _ready() -> void:
 	b.cilindro(Vector3(0, -0.26, 0), 1.8, 0.03, 10, Color(0.4, 0.95, 0.3))
 	b.caixa(Vector3(0, -1.7, 1.72), Vector3(1.5, 0.7, 0.1), Color(0.95, 0.92, 0.82), Vector3(-12, 0, 0))
 	_eixo.add_child(instancia_de(b))
-	var placa := placa_pichada("GLUB!", 90, Color(0.2, 0.6, 0.2), true)
+	var placa := placa_a_mao("GLUB!", 90, Color(0.2, 0.6, 0.2), true)
 	placa.position = Vector3(0, -1.7, 1.8)
 	placa.rotation.x = deg_to_rad(-12.0)
 	_eixo.add_child(placa)

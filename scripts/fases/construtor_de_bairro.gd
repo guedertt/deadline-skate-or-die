@@ -284,6 +284,7 @@ func _fundo_distante() -> void:
 		var tamanho := Vector3(rng.randf_range(16, 34), rng.randf_range(25, 95), rng.randf_range(16, 34))
 		var cor := _cor("fundo").darkened(rng.randf_range(0.1, 0.4))
 		malha.caixa(centro + Vector3(0, tamanho.y * 0.5, 0), tamanho, cor, Vector3(0, rad_to_deg(-angulo), 0))
+		predios_do_horizonte.append([centro, tamanho])
 		for j in 6:
 			if rng.randf() < paleta["janelas"] * 2.0:
 				var p := centro + Vector3(rng.randf_range(-0.4, 0.4) * tamanho.x, rng.randf_range(4.0, tamanho.y - 2.0), 0)
@@ -930,8 +931,18 @@ func zona_comercio() -> void:
 			malha.caixa(_p(x, frente - lado * 1.1, 3.0), Vector3(7.6, 0.12, 2.0), toldo, Vector3(-14.0 * lado, _r(0), 0))
 			malha.material = anterior
 			placa(_p(x, frente - lado * 0.08, 4.4), _r(virada), nomes[k % nomes.size()], cor.darkened(0.6), _destaque().lightened(0.2), 6.6, true, 0.85)
-			malha.caixa(_p(x, frente - lado * 0.04, 1.3), Vector3(7.4, 2.4, 0.05), Color(0.1, 0.12, 0.15), Vector3(0, _r(0), 0))
-			_vitrines.append([_p(x, frente - lado * 0.12), _r(virada)])
+			if k % 2 == 0:
+				malha.caixa(_p(x, frente - lado * 0.04, 1.3), Vector3(7.4, 2.4, 0.05), Color(0.1, 0.12, 0.15), Vector3(0, _r(0), 0))
+				_vitrines.append([_p(x, frente - lado * 0.12), _r(virada)])
+			else:  # porta de aço arriada, pichada de ponta a ponta
+				anterior = _mat(MAT_ONDULADO)
+				malha.caixa(_p(x, frente - lado * 0.1, 1.3), Vector3(7.4, 2.4, 0.05), Color(0.62, 0.64, 0.66), Vector3(0, _r(0), 0))
+				malha.material = anterior
+				for peca: Array in [["pixo", "a_rua_e_nossa", -1.9], ["tag", ["bode", "tijolo", "corre"][k % 3], 2.3]]:
+					var d := Pixo.criar(peca[0], peca[1], Pixo.letra_que_cabe(peca[0], peca[1], 1.1, Vector2(3.4, 2.0)), Pixo.PRETO)
+					_objetos.add_child(d)
+					d.global_transform = Transform3D(Pixo.base_da_parede(_r(virada), 1.5), _p(x + float(peca[2]) * -lado, frente - lado * 0.12, 1.35))
+					d.set_meta("porta_de_aco", true)
 			if rng.randf() < 0.5:
 				ar_condicionado(_p(x + 3.0, lado * 21.5, altura), _r(0))
 			k += 1

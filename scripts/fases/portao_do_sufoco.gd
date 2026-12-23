@@ -48,12 +48,12 @@ func _ready() -> void:
 		folha.add_child(PontoDoMundo.instancia_de(f))
 		_visual.add_child(folha)
 		_folhas.append(folha)
-	var letreiro := PontoDoMundo.placa_pichada("SAÍDA", 84, Constantes.COR_PAPEL, true)
+	var letreiro := PontoDoMundo.placa_a_mao("SAÍDA", 84, Constantes.COR_PAPEL, true)
 	letreiro.position = Vector3(0, ALTURA + 1.05, 0.06)
 	letreiro.rotation.z = deg_to_rad(-2.5)
 	letreiro.double_sided = false
 	_visual.add_child(letreiro)
-	var verso := PontoDoMundo.placa_pichada("SAÍDA", 84, Constantes.COR_PAPEL, true)
+	var verso := PontoDoMundo.placa_a_mao("SAÍDA", 84, Constantes.COR_PAPEL, true)
 	verso.position = Vector3(0, ALTURA + 1.05, -0.06)
 	verso.rotation = Vector3(0, PI, deg_to_rad(2.5))
 	verso.double_sided = false

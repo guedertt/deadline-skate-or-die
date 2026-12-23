@@ -11,10 +11,15 @@ enum Tipo { CAIXA, GRAFITE }
 var usado := false
 var _visual: Node3D
 var _luz: OmniLight3D
-var _rotulo: Label3D
 var _tempo := 0.0
-## Pichação da "manobra da vez" (só nos muros de grafite).
-var _rotulo_da_vez: Label3D
+## Pichação da "manobra da vez" (só nos muros): o nome em spray e as teclas parafusadas embaixo.
+var _da_vez: Node3D
+var _faixa_do_chefe: Node3D
+
+## Onde a tag é pintada (no espaço do muro) e o espaço que ela tem.
+const LUGAR_DA_TAG := Vector3(0, 1.12, 0.2)
+const ESPACO_DA_TAG := Vector2(3.3, 1.75)
+const VERDE_DA_VEZ := Color(0.32, 0.72, 0.08)
 
 
 func _ready() -> void:
@@ -29,21 +34,21 @@ func _ready() -> void:
 			m.caixa(Vector3(0, 0.4, 0.42), Vector3(0.12, 0.36, 0.02), Color(0.8, 0.1, 0.1))
 			m.caixa(Vector3(0, 0.4, 0.425), Vector3(0.36, 0.12, 0.02), Color(0.8, 0.1, 0.1))
 		Tipo.GRAFITE:
-			m.caixa(Vector3(0, 1.4, 0), Vector3(4.0, 2.8, 0.4), Color(0.5, 0.48, 0.46))
-			m.caixa(Vector3(0, 0.15, 0.3), Vector3(0.3, 0.3, 0.2), Color(0.85, 0.2, 0.5))  # lata de spray
-			_rotulo = Label3D.new()
-			_rotulo.text = "?"
-			_rotulo.font = TemaDaInterface.fonte_grafite()
-			_rotulo.font_size = 120
-			_rotulo.outline_size = 18
-			_rotulo.modulate = Color(1, 1, 1, 0.25)
-			_rotulo.pixel_size = 0.01
-			_rotulo.double_sided = false
-			_rotulo.position = Vector3(0, 1.5, 0.22)
-			add_child(_rotulo)
+			m.material = ConstrutorDeCenario.MAT_PICHADO
+			m.caixa(Vector3(0, 1.4, 0), Vector3(4.0, 2.8, 0.4), Color(0.72, 0.69, 0.65))
+			m.material = ConstrutorDeCenario.MAT_LISO
+			m.cilindro(Vector3(1.6, 0.12, 0.42), 0.05, 0.24, 8, Color(0.82, 0.16, 0.14))  # latas de spray no pé
+			m.cilindro(Vector3(1.42, 0.05, 0.5), 0.05, 0.24, 8, Color(0.2, 0.2, 0.22), Vector3(90, 40, 0))
+			# Tela pronta: um pixo velho meio coberto pela tinta cinza da prefeitura.
+			_pintar(Pixo.criar("pixo", ["nao_pare_de_remar", "rip_skatepark", "a_rua_e_nossa", "deadline"][get_index() % 4], 0.62, Color(0.25, 0.24, 0.27), 0.4), Vector3(0.1, 1.2, 0.2), 2.0, -3.0)
+			var cinza := Pixo.criar("tinta", "cinza_1", 1.0, Color(0.6, 0.59, 0.57), 0.9)
+			cinza.size = Vector3(2.7, Pixo.FUNDURA, 1.15)
+			_pintar(cinza, Vector3(-0.25, 1.15, 0.2), 0.0, -2.0)
 	var instancia := MeshInstance3D.new()
 	instancia.mesh = m.construir(Materiais.cenario())
 	_visual.add_child(instancia)
+	if tipo == Tipo.GRAFITE:
+		Pixo.aceitar(instancia)
 	var corpo := StaticBody3D.new()
 	corpo.collision_layer = Constantes.CAMADA_MUNDO
 	corpo.collision_mask = 0
@@ -64,10 +69,54 @@ func _process(delta: float) -> void:
 	_tempo += delta
 	if tipo == Tipo.CAIXA and not usado:
 		_visual.position.y = absf(sin(_tempo * 2.0)) * 0.05
+	elif tipo == Tipo.GRAFITE and not usado and _tempo > 0.5:
+		_tempo = 0.0
+		_mostrar_bloqueio(bloqueado_pelo_chefe())
 
 
 func pode_interagir() -> bool:
 	return not usado
+
+
+func _pintar(d: Decal, p: Vector3, giro := 0.0, ordem := 0.0) -> Decal:
+	add_child(d)
+	d.transform = Transform3D(Pixo.base_da_parede(0.0, giro), p)
+	d.sorting_offset = ordem
+	return d
+
+
+## A assinatura do skatista em uso (o Bode empresta a dele se faltar pintura).
+static func tag_do(jogador: Jogador) -> String:
+	var id := String(jogador.dados_personagem.id) if jogador and jogador.dados_personagem else "bode"
+	return id if TracosDasTags.TRACOS.has(id) else "bode"
+
+
+static func area_da_tag(id: String) -> Vector2:
+	return Pixo.medida("tag", id, Pixo.letra_que_cabe("tag", id, 1.5, ESPACO_DA_TAG))
+
+
+## O chefe da fase está vivo? Então ninguém para para pintar.
+func bloqueado_pelo_chefe() -> bool:
+	if tipo != Tipo.GRAFITE or not is_inside_tree():
+		return false
+	for no in get_tree().get_nodes_in_group(Constantes.GRUPO_CHEFES):
+		var chefe := no as Chefe
+		if chefe and chefe.dados and not chefe.dados.eh_mini and chefe.estado != Chefe.Estado.MORRENDO:
+			return true
+	return false
+
+
+## Tábuas em X e fita zebrada na frente do muro enquanto o chefe da fase estiver de pé.
+func _mostrar_bloqueio(sim: bool) -> void:
+	if sim and _faixa_do_chefe == null:
+		var m := MalhaLowPoly.new()
+		m.material = ConstrutorDeCenario.MAT_MADEIRA
+		for lado: float in [-1.0, 1.0]:
+			m.caixa(Vector3(0, 1.3, 0.24 + lado * 0.022), Vector3(3.7, 0.24, 0.04), Color(0.62, 0.44, 0.26), Vector3(0, 0, 26.0 * lado))
+		_faixa_do_chefe = PontoDoMundo.instancia_de(m)
+		add_child(_faixa_do_chefe)
+	if _faixa_do_chefe:
+		_faixa_do_chefe.visible = sim
 
 
 ## Cor do pino no mini planeta.
@@ -83,7 +132,7 @@ func texto_interacao() -> String:
 		Tipo.CAIXA:
 			return "Abrir caixa de suprimentos"
 		Tipo.GRAFITE:
-			return "Taguear o muro"
+			return "Muro fechado: derrube o chefe primeiro" if bloqueado_pelo_chefe() else "Taguear o muro"
 	return "Interagir"
 
 
@@ -95,8 +144,22 @@ func interagir(jogador: Jogador) -> void:
 			usado = true
 			_abrir_caixa(jogador)
 		Tipo.GRAFITE:
+			if bloqueado_pelo_chefe():
+				_mostrar_bloqueio(true)
+				Audio.tocar("erro", -6.0)
+				Eventos.aviso.emit(CentralDeAvisos.Tipo.ERRO, "MURO FECHADO: DERRUBE O CHEFE", {})
+				return
+			if get_tree().paused or PichacaoDoMuro.em_curso:
+				return
 			usado = true
-			_taguear(jogador)
+			if not PichacaoDoMuro.ativa:
+				_taguear(jogador)
+				return
+			var cena := PichacaoDoMuro.new()
+			cena.name = "PichacaoDoMuro"
+			cena.terminou.connect(_taguear.bind(jogador))
+			get_parent().add_child(cena)
+			cena.iniciar(self, jogador)
 
 
 func _abrir_caixa(_jogador: Jogador) -> void:
@@ -121,34 +184,43 @@ func _abrir_caixa(_jogador: Jogador) -> void:
 	tween.tween_callback(func(): _visual.visible = false)
 
 
-## Picha (ou apaga, com texto vazio) a manobra da vez no alto do muro.
-func pichar_manobra_da_vez(nome: String) -> void:
+## Picha (ou apaga, sem manobra) a manobra da vez no alto do muro: o nome em spray e, embaixo, as teclas do comando.
+func pichar_manobra_da_vez(manobra: DadosDaManobra) -> void:
 	if tipo != Tipo.GRAFITE:
 		return
-	if _rotulo_da_vez == null:
-		_rotulo_da_vez = Label3D.new()
-		_rotulo_da_vez.font = TemaDaInterface.fonte_grafite()
-		_rotulo_da_vez.font_size = 48
-		_rotulo_da_vez.outline_size = 14
-		_rotulo_da_vez.outline_modulate = Constantes.COR_PRETO
-		_rotulo_da_vez.modulate = Constantes.COR_VERDE_ACIDO
-		_rotulo_da_vez.pixel_size = 0.01
-		_rotulo_da_vez.double_sided = false
-		_rotulo_da_vez.position = Vector3(0, 2.4, 0.23)
-		_rotulo_da_vez.rotation.z = deg_to_rad(-3.0)
-		add_child(_rotulo_da_vez)
-	_rotulo_da_vez.visible = nome != ""
-	_rotulo_da_vez.text = "DA VEZ: %s ×3" % nome.to_upper()
-	if nome != "" and is_inside_tree():
-		EfeitosVisuais.particulas(global_position + Vector3(0, 2.4, 0.4), Constantes.COR_VERDE_ACIDO, 10, 2.0, 0.12, 0.6, 2.0)
+	if _da_vez:
+		_da_vez.queue_free()
+		_da_vez = null
+	if manobra == null:
+		return
+	var id := Pixo.apelido(manobra.nome)
+	if not Pixo.existe("vez", id):
+		push_warning("Falta pintar a manobra da vez %s" % manobra.nome)
+		return
+	_da_vez = Node3D.new()
+	_da_vez.name = "DaVez"
+	add_child(_da_vez)
+	var d := Pixo.criar("vez", id, Pixo.letra_que_cabe("vez", id, 0.34, Vector2(3.7, 0.5)), VERDE_DA_VEZ)
+	_da_vez.add_child(d)
+	d.transform = Transform3D(Pixo.base_da_parede(0.0, 1.5), Vector3(0, 2.52, 0.2))
+	d.sorting_offset = 4.0
+	var n := manobra.sequencia.size()
+	for i in n:
+		var tecla := TeclaNaParede.criar(manobra.sequencia[i])
+		tecla.position = Vector3((i - (n - 1) * 0.5) * 0.32, 2.13, 0.2)
+		tecla.rotation.z = deg_to_rad([2.0, -3.0, 1.5][i % 3])
+		_da_vez.add_child(tecla)
+	if is_inside_tree():
+		EfeitosVisuais.particulas(global_transform * Vector3(0, 2.4, 0.4), VERDE_DA_VEZ, 10, 2.0, 0.12, 0.6, 2.0)
 
 
-func _taguear(_jogador: Jogador) -> void:
-	var frase: String = ConstrutorDeCenario.FRASES_GRAFITE[randi() % ConstrutorDeCenario.FRASES_GRAFITE.size()]
-	var cor: Color = ConstrutorDeCenario.CORES_GRAFITE[randi() % ConstrutorDeCenario.CORES_GRAFITE.size()]
-	_rotulo.text = frase
-	_rotulo.modulate = cor
-	_rotulo.font_size = 80 if frase.length() > 12 else 110
+func _taguear(jogador: Jogador) -> void:
+	var id := tag_do(jogador)
+	_mostrar_bloqueio(false)
+	var tag := _pintar(Pixo.criar("tag", id, 1.0, Pixo.PRETO), LUGAR_DA_TAG)
+	var area := area_da_tag(id)
+	tag.size = Vector3(area.x, Pixo.FUNDURA, area.y)
+	tag.name = "Tag"
 	var xp := get_tree().get_first_node_in_group(Constantes.GRUPO_XP) as SistemaDeXP
 	if xp:
 		xp.adicionar(8.0 + Corrida.ciclo * 4.0)
@@ -156,6 +228,6 @@ func _taguear(_jogador: Jogador) -> void:
 	if pontuacao:
 		pontuacao.multiplicador = min(pontuacao.multiplicador + 0.5, BancoDeDados.balanceamento().multiplicador_rua_maximo)
 		pontuacao.adicionar(750, global_position + Vector3(0, 2.5, 0))
-	EfeitosVisuais.particulas(global_position + Vector3(0, 1.5, 0.4), cor, 24, 3.0, 0.15, 0.8, 2.0)
 	Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "MURO TAGUEADO! +Multiplicador de Rua", {})
-	Audio.tocar("cuspe", -4.0, 0.0, 1.6)
+	if not PichacaoDoMuro.ativa:
+		Audio.tocar("spray", -6.0)

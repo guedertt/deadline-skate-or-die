@@ -116,13 +116,13 @@ func colisao(centro: Vector3, tamanho: Vector3) -> StaticBody3D:
 	return corpo
 
 
-## Placa de texto 3D na fonte de pichação (nomes de gaps, preços, avisos).
-static func placa_pichada(texto: String, tamanho: int, cor: Color, fixa := false) -> Label3D:
+## Letra de placa escrita à mão com pincel (preços, avisos). Pixo não é placa: é tinta na parede (Pixo).
+static func placa_a_mao(texto: String, tamanho: int, cor: Color, fixa := false) -> Label3D:
 	var r := Label3D.new()
 	r.text = texto
-	r.font = TemaDaInterface.fonte_grafite()
+	r.font = TemaDaInterface.fonte_marcador()
 	r.font_size = tamanho
-	r.outline_size = maxi(6, tamanho / 6)
+	r.outline_size = 0 if fixa else maxi(6, tamanho / 8)
 	r.outline_modulate = Constantes.COR_PRETO
 	r.modulate = cor
 	r.pixel_size = 0.01

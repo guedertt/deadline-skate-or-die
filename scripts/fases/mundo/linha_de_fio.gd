@@ -55,7 +55,7 @@ func _ready() -> void:
 	# Se a posição da linha for definida depois de entrar na árvore, o trilho recalcula as pontas.
 	trilho.atualizar.call_deferred()
 	if eletrico:
-		var zumbido := placa_pichada("ALTA TENSÃO", 36, Color(0.4, 0.85, 1.0), true)
+		var zumbido := placa_a_mao("ALTA TENSÃO", 36, Color(0.4, 0.85, 1.0), true)
 		zumbido.position = Vector3(afastamento - 0.2, 2.2, -0.16)
 		add_child(zumbido)
 

@@ -35,7 +35,7 @@ func _ready() -> void:
 	_modelo.position = Vector3(0, 1.45, -0.2)
 	add_child(_modelo)
 	_modelo.tocar(&"negar")
-	_fala = placa_pichada("", 40, COR_AJUDA)
+	_fala = placa_a_mao("", 40, COR_AJUDA)
 	_fala.position = Vector3(0, 3.8, 0)
 	add_child(_fala)
 

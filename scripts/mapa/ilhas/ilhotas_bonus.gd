@@ -66,7 +66,7 @@ func _show_de_manobras() -> void:
 	malha.caixa(Vector3(0, 6.6, 0.2), Vector3(0.75, 1.0, 0.18), Color(0.12, 0.12, 0.13))
 	malha.caixa(Vector3(0, 0.3, 0.36), Vector3(0.9, 0.2, 0.1), Color(0.9, 0.9, 0.9))
 	malha.base = antigo
-	letreiro = letra("SHOW", Vector3(0, 0.58, -3.26), 0, 0.8, Color(0.7, 1.5, 0.5))
+	letreiro = letra(LetreiroDoLugar.Tipo.LAMPADAS, "SHOW", Vector3(0, 0.52, -3.18), 0, 0.8, Color(0.6, 0.95, 0.35), 3.0)
 	_boca()
 
 

@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapa 02.
+Etapa 03.
 
 ## Tarefas
 
@@ -22,13 +22,13 @@ Etapa 02.
 - [x] D. Cenários das 12 cutscenes
 - [x] Testes, capturas e documentação
 
-### [ ] 02 — Pixo de verdade
-- [ ] 1. Decal com textura gerada
-- [ ] 2. Estilo e camadas
-- [ ] 3. Textos, tags e turmas rivais
-- [ ] 4. Muro de taguear com mini cutscene
-- [ ] 5. Letreiros do mapa
-- [ ] Testes, capturas e documentação
+### [x] 02 — Pixo de verdade
+- [x] 1. Decal com textura gerada
+- [x] 2. Estilo e camadas
+- [x] 3. Textos, tags e turmas rivais
+- [x] 4. Muro de taguear com mini cutscene
+- [x] 5. Letreiros do mapa
+- [x] Testes, capturas e documentação
 
 ### [ ] 03 — Manobras
 - [ ] 1. Formas de conseguir
@@ -79,8 +79,20 @@ Etapa 02.
 - **Resultado**: 263 testes, 43.067 verificações; as 3 falhas da bateria foram corrigidas ou eram da máquina ocupada (a partida simulada agora aceita
   o skatista subir de nível sozinho antes; a medida da arena passou com a máquina livre: 2,7 a 4,5 ms).
 
+### Etapa 02
+- **Texturas prontas em PNG**, não geradas na hora: a fase abre sem espera e dá para olhar cada pixo. São 171, pintadas por `gerar_pixos.py`.
+- **Turmas**: Insones, Laje Fria, Mão Suja e Resto de Nada.
+- **Muro**: a pausa do jogo inteiro garante que nada anda nem machuca. Só o chefe da fase fecha o muro; com minichefe ele funciona. A câmera corta para o
+  muro e corta de volta, como em vídeo de skate.
+- **Tábuas em X** mostram o muro fechado.
+- **Placas** (cofre, sucateiro, portão do Sufoco) não são pixo: ficaram com letra de pincel, sem contorno grosso.
+- **Janelas**: pixo nunca fica por cima; vai para a faixa livre do prédio.
+
 ## Travado
 
 Nada até agora.
 
 ## Resultado dos testes por etapa
+- Bateria da etapa 02: 264 testes, 44.717 verificações, 130 processos. Nove falhas na primeira rodada: seis eram do próprio teste da vitória (uma troca de
+  texto tinha estragado como ele dá os pontos; o jogo estava certo) e três eram o tempo de escolher a arena com a máquina ocupada por outras janelas do jogo.
+  Teste corrigido e tudo rodado de novo, sem outros programas: 0 falhas.

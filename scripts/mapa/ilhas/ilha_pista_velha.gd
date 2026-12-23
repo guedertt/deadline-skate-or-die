@@ -48,7 +48,7 @@ func _montar_lugar() -> void:
 	trilho_curvo(PackedVector3Array([Vector3(-2.6, 0.5, -1.4), Vector3(-6.6, 2.5, -0.4), Vector3(-10.4, 5.0, 0.9)]), Color(0.85, 0.25, 0.2))
 	# Piada: a lápide do joelho.
 	bloco(Vector3(-17.0, 0.6, 5.6), Vector3(1.3, 1.2, 0.3), Color(0.55, 0.55, 0.58), 62, Color(0.6, 0.6, 0.62), true, MAT_PEDRA)
-	letra("AQUI JAZ\nMEU JOELHO\n1987-2003", Vector3(-17.0, 0.68, 5.6) + Vector3(sin(deg_to_rad(62.0)), 0, cos(deg_to_rad(62.0))) * 0.17, 62, 0.2, Color(0.12, 0.12, 0.14), TemaDaInterface.fonte_marcador())
+	letra(LetreiroDoLugar.Tipo.PEDRA, "AQUI JAZ\nMEU JOELHO\n1987-2003", Vector3(-17.0, 0.68, 5.6) + Vector3(sin(deg_to_rad(62.0)), 0, cos(deg_to_rad(62.0))) * 0.155, 62, 0.2, Color(0.12, 0.12, 0.14), 1.15, TemaDaInterface.fonte_marcador())
 	latinhas = [Vector3(6, 0, -14.5), Vector3(0, 1.0, 6.6), Vector3(-2.4, 1.0, 6.6), Vector3(-2, 1.3, -15.6), Vector3(15.5, 0, 4.0), Vector3(-9, 0, 15.4),
 		Vector3(1.5, 0, 16.6), Vector3(11.4, 0, -12.6)]
 	douradas = [Vector3(-13.6, 4.75, 2.4), Vector3(-6.0, 0, -18.2)]
@@ -69,7 +69,7 @@ func _portao() -> void:
 			malha.viga(p + Vector3(0, 0.1, 0), p + Vector3(0, 2.1 - j * 0.05, 0), Vector2(0.05, 0.05), Color(0.5, 0.52, 0.56))
 		for y: float in [0.3, 1.9]:
 			malha.viga(dobra + Vector3(0, y, 0), dobra + Vector3(1.4 * lado, y - 0.1, 1.68), Vector2(0.05, 0.05), Color(0.5, 0.52, 0.56))
-	letreiro = letra("PISTA VELHA", Vector3(-2, 3.68, -6.0), 0, 1.0, Constantes.COR_AMARELO)
+	letreiro = letra(LetreiroDoLugar.Tipo.CHAPA, "PISTA VELHA", Vector3(-2, 3.7, -6.02), 0, 1.1, Color(1.0, 0.74, 0.16), 7.0)
 	letreiro.rotation.z = deg_to_rad(-2.5)
 
 
@@ -99,7 +99,7 @@ func _loja() -> void:
 		for x: float in [-0.72, 0.72]:
 			malha.cilindro(Vector3(x - 0.17, y, 0.42), 0.36, 0.34, 9, Color(0.95, 0.92, 0.8), Vector3(0, 0, -90))
 	malha.base = antigo
-	letra("LOJA DO SEU ZÉ", t * Vector3(0, 3.55, 2.95), giro, 0.72, Color(1.5, 1.2, 0.5))
+	letra(LetreiroDoLugar.Tipo.CAIXA_DE_LUZ, "LOJA DO SEU ZÉ", t * Vector3(0, 3.55, 2.95), giro, 0.72, Color(0.62, 0.1, 0.08), 5.6)
 
 
 func _quadra() -> void:

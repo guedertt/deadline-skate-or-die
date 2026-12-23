@@ -31,7 +31,7 @@ func _ready() -> void:
 	m.caixa(Vector3(0.38, 0.5, 0.405), Vector3(0.2, 0.25, 0.01), Color(0.95, 0.95, 0.9), Vector3(0, 0, 12))
 	add_child(instancia_de(m))
 	colisao(Vector3(0, 0.95, 0), Vector3(1.0, 1.9, 0.8))
-	var placa := placa_pichada("REFRI %d" % PRECO, 34, Constantes.COR_PAPEL, true)
+	var placa := placa_a_mao("REFRI %d" % PRECO, 34, Constantes.COR_PAPEL, true)
 	placa.position = Vector3(0, 2.05, 0.42)
 	add_child(placa)
 	_luz = OmniLight3D.new()

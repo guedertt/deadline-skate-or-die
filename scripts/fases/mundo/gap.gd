@@ -13,15 +13,14 @@ extends PontoDoMundo
 var feito := false
 var _no_ar_dentro := false
 var _recarga := 0.0
-var _seta: Label3D
+var _seta: Decal
 
 
 func _ready() -> void:
 	super()
-	_seta = placa_pichada("%s ›" % nome_do_gap, 46, Color(1, 1, 1, 0.75), true)
-	_seta.rotation = Vector3(deg_to_rad(-90.0), 0, 0)
+	_seta = Pixo.criar("chao", Pixo.apelido(nome_do_gap), 0.4, Pixo.BRANCO, 0.85, 1.0)
 	_seta.position = Vector3(0, 0.05, tamanho.z * 0.5 + 0.9)
-	_seta.double_sided = true
+	_seta.distance_fade_begin = 36.0
 	add_child(_seta)
 
 

@@ -42,7 +42,7 @@ func _ready() -> void:
 	var brilho := MeshInstance3D.new()
 	brilho.mesh = b.construir(Materiais.brilhante(Color(0.45, 1.0, 0.25), 2.2))
 	add_child(brilho)
-	var placa := PontoDoMundo.placa_pichada("USINA ↓", 90, Constantes.COR_AMARELO)
+	var placa := PontoDoMundo.placa_a_mao("USINA ↓", 90, Constantes.COR_AMARELO)
 	placa.position = Vector3(0, 2.1, 0)
 	add_child(placa)
 	var chuva := CPUParticles3D.new()

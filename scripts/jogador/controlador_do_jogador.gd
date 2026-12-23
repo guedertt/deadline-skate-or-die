@@ -173,6 +173,11 @@ func pode_agir() -> bool:
 	return estado == Estado.NORMAL
 
 
+## Uns instantes sem poder levar dano (volta de cutscene).
+func proteger(segundos: float) -> void:
+	_invencivel_ate = maxf(_invencivel_ate, tempo + segundos)
+
+
 func esta_invencivel() -> bool:
 	return tempo < _invencivel_ate or tempo < _esquiva_ate
 

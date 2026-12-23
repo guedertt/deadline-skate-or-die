@@ -45,7 +45,7 @@ func _montar_lugar() -> void:
 		malha._triangulo_orientado(Vector3(0, 3.3, -4.62), Vector3(-cos(a) * 4.6, 3.3 + sin(a) * 1.6, -4.62), Vector3(-cos(b) * 4.6, 3.3 + sin(b) * 1.6, -4.62), Color(0.16, 0.2, 0.3), Vector3.BACK)
 	for x: float in [-4.4, 4.4]:
 		bloco(Vector3(x, 1.65, -4.9), Vector3(0.3, 3.3, 0.3), Color(0.3, 0.32, 0.38))
-	letreiro = letra("LINHA FINAL", Vector3(0, 3.75, -4.55), 0, 0.92, Color(1.5, 1.35, 0.7))
+	letreiro = letra(LetreiroDoLugar.Tipo.ESTACAO, "LINHA FINAL", Vector3(0, 3.78, -4.44), 0, 0.92, Color(0.96, 0.96, 0.92), 5.4)
 	entrada = Vector3(0, 0, -3.2)
 	lugar_do_tapume = Vector3(6.4, 0, -3.4)
 	chegada = Vector3(0, 0, 0.8)

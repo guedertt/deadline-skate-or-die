@@ -365,6 +365,20 @@ seguranças do metrô, banhistas de boia de patinho, macacões com máscara de g
 - **Luzes**: `LuzesProximas` registra todos os pontos de luz e só os mais próximos da câmera ganham uma
   luz de verdade (trocam a cada meio segundo, com esmaecimento).
 - **Interativos** (tecla E): **Caixa de suprimentos** (cura, XP ou latinhas) e **Muro de grafite** (XP, pontos e Multiplicador de Rua).
+- **Pixo** (`scripts/fases/pixo/`, 6.2): tinta é **`Decal`**, nunca texto solto. `ferramentas/gerar_pixos.py` lê os textos do próprio jogo (frases, saltos,
+  linhas, manobras, nomes das fases) e pinta um PNG para cada um em `recursos/pixos/` (rode de novo ao criar texto; o teste acusa o que faltar).
+  `Pixo.criar()` monta o Decal, que só pinta a camada `Pixo.CAMADA` (cenário fixo: gente, zumbi e objeto que se mexe nunca saem pichados).
+  `ConstrutorDeCenario.grafite()` é o pixo posto à mão; `PixosDaFase` espalha o resto em parede sólida com a frente livre: tag, turma, topo de prédio,
+  prédios do horizonte e as camadas (pixo velho desbotado, atropelo riscado, tinta cinza da prefeitura). Letra gorda colorida só no nome da fase e em um
+  ou dois muros grandes. Teto de 64 Decals no cenário de cada fase; o custo ficou dentro da variação da medida (até 5%).
+- **Tags dos skatistas** (a de quem é do pedaço aparece mais): Bode (chifres e barbicha) na Pista Velha, Corre (riscos de velocidade) na Pizzaria, Rata
+  (orelhas e rabo) no Metrô, Marrom (estrela) no Glub Park, Tijolo (fileira de tijolos) na Usina; no Marco Zero passaram Bode, Rata e Marrom.
+- **Turmas rivais** (só cenário, fora da história): **Insones** (Pista Velha e Pizzaria), **Laje Fria** (Metrô), **Mão Suja** (Glub Park e Usina) e
+  **Resto de Nada** (Marco Zero). Cada uma tem a sua letra.
+- **Muro de taguear** (`Interativo` + `PichacaoDoMuro`): mini cutscene de uns 2 s, sem pular. O jogo inteiro fica pausado (relógio, Sufoco, tiro, poça);
+  os zumbis de perto só balançam e rosnam. O skatista chacoalha a lata e pinta a própria tag, com o braço no traço (`TracosDasTags`). Na volta há 0,7 s
+  de proteção. Com o chefe da fase vivo o muro fica fechado com tábuas (minichefe não fecha). A "manobra da vez" é spray no alto do muro com as teclas
+  parafusadas embaixo (`TeclaNaParede`). A recompensa é a mesma: XP, 750 pontos e +0,5 no Multiplicador de Rua.
 - **Pontos do mundo** (`scripts/fases/mundo/`, v4): cada fase define no seu script (`mundo = {...}`)
   quantos de cada aparecem, então cada bairro tem brinquedos diferentes:
   **lançadores** (colchão, bueiro, carro capotado) que jogam o skatista para o alto; **destrutíveis**
@@ -448,6 +462,8 @@ Glub Cola, por onde se anda livre de skate: remada, ollie, grind automático e p
 - `MapaMundi` (cena) junta tudo: ambiente, ilhas, ligações, skatista, câmera, itens, moradores e entrada nas fases.
 - `IlhaDoMapa` é a base (herda o `ConstrutorDeCenario`); cada lugar tem seu roteiro em `scripts/mapa/ilhas/`. Ilha a que ainda
   não se chega fica **cinza e sem luz** (`acender`).
+- `LetreiroDoLugar`: o nome do lugar é objeto, com letra de volume presa numa placa: luminoso (Pizzaria), caixa de luz (Loja do Seu Zé), placa de
+  estação (Metrô), placa de obra (Usina), chapa recortada (Pista Velha e Marco Zero), tábua com lâmpadas (Show). No tapume, o nome é pixo na madeira.
 - `LigacaoDoMapa`: pontes de tapume, viaduto, trilho, tobogã, cano, placas pichadas (secretas) e sucata. Fechada, não tem chão. Uma
   ligação nova **se monta na frente do jogador** numa cena de menos de 4 s, que dá para pular.
 - `RelevoDoMapa`: o chão em números (caixas, rampas, cilindros, pisos e trilhos), sem motor de física. Responde altura, parede e
