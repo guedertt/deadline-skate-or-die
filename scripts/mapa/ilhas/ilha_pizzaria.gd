@@ -25,7 +25,7 @@ func _montar_lugar() -> void:
 	for i in 11:  # toldo listrado
 		malha.material = MAT_LISO
 		malha.caixa(Vector3(-5.0 + i, 3.0, -5.4), Vector3(1.0, 0.12, 1.7), Color(0.85, 0.16, 0.13) if i % 2 == 0 else Color(0.95, 0.92, 0.84), Vector3(18, 0, 0))
-	letra("PIZZARIA 24H", Vector3(0, 3.98, -6.1), 0, 1.05, Color(1.7, 0.5, 0.3))
+	letreiro = letra("PIZZARIA 24H", Vector3(0, 3.98, -6.1), 0, 1.05, Color(1.7, 0.5, 0.3))
 	_pizza_gigante(Vector3(-0.6, 4.8, -9.6))
 	# Chaminé do forno.
 	malha.material = MAT_TIJOLO

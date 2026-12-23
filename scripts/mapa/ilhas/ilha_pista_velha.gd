@@ -58,7 +58,7 @@ func _montar_lugar() -> void:
 func _portao() -> void:
 	for x: float in [-5.4, 1.4]:
 		malha.material = MAT_FERRUGEM
-		bloco(Vector3(x, 1.8, -6.2), Vector3(0.34, 3.6, 0.34), Color(0.7, 0.38, 0.25))
+		bloco(Vector3(x, 1.8, -6.36), Vector3(0.34, 3.6, 0.34), Color(0.7, 0.38, 0.25))
 	malha.material = MAT_ONDULADO
 	malha.caixa(Vector3(-2, 3.7, -6.2), Vector3(7.6, 1.15, 0.16), Color(0.2, 0.2, 0.24), Vector3(0, 0, -2.5))
 	malha.material = MAT_LISO
@@ -69,7 +69,8 @@ func _portao() -> void:
 			malha.viga(p + Vector3(0, 0.1, 0), p + Vector3(0, 2.1 - j * 0.05, 0), Vector2(0.05, 0.05), Color(0.5, 0.52, 0.56))
 		for y: float in [0.3, 1.9]:
 			malha.viga(dobra + Vector3(0, y, 0), dobra + Vector3(1.4 * lado, y - 0.1, 1.68), Vector2(0.05, 0.05), Color(0.5, 0.52, 0.56))
-	letra("PISTA VELHA", Vector3(-2, 3.68, -6.1), 0, 1.0, Constantes.COR_AMARELO).rotation.z = deg_to_rad(-2.5)
+	letreiro = letra("PISTA VELHA", Vector3(-2, 3.68, -6.0), 0, 1.0, Constantes.COR_AMARELO)
+	letreiro.rotation.z = deg_to_rad(-2.5)
 
 
 func _loja() -> void:

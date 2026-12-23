@@ -52,6 +52,11 @@ func _jornada() -> void:
 	await _esperar(0.8)
 	await _foto("pergunta_do_tutorial")
 	await _tecla(KEY_ENTER)
+	if not await _cena("mapa_mundi"):
+		return
+	await _esperar(1.6)
+	await _foto("primeira_dificuldade")
+	await _tecla(KEY_ENTER)
 	# --- fase 1
 	if not await _cena("jogo"):
 		return
@@ -121,6 +126,9 @@ func _jornada() -> void:
 	await _esperar(0.6)
 	await _foto("mapa_porta_da_pizzaria")
 	await _tecla(KEY_ENTER)
+	await _esperar(0.9)
+	await _foto("dificuldade_na_pizzaria")
+	await _tecla(KEY_ENTER)
 	if not await _cena("cutscene"):
 		return
 	await _esperar(6.0)
@@ -176,6 +184,8 @@ func _jornada() -> void:
 		return
 	await _esperar(2.5)
 	await _foto("mapa_nova_corrida")
+	await _tecla(KEY_ENTER)
+	await _esperar(0.4)
 	await _tecla(KEY_ENTER)
 	if not await _cena("jogo"):
 		return

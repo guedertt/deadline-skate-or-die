@@ -66,7 +66,7 @@ func _show_de_manobras() -> void:
 	malha.caixa(Vector3(0, 6.6, 0.2), Vector3(0.75, 1.0, 0.18), Color(0.12, 0.12, 0.13))
 	malha.caixa(Vector3(0, 0.3, 0.36), Vector3(0.9, 0.2, 0.1), Color(0.9, 0.9, 0.9))
 	malha.base = antigo
-	letra("SHOW", Vector3(0, 0.5, -3.26), 0, 0.8, Color(0.7, 1.5, 0.5))
+	letreiro = letra("SHOW", Vector3(0, 0.58, -3.26), 0, 0.8, Color(0.7, 1.5, 0.5))
 	_boca()
 
 
@@ -86,7 +86,7 @@ func _trilho_energizado() -> void:
 	colisao_cilindro(Vector3(0, 0, -5.4), 1.4, 7.0)
 	var volta := PackedVector3Array()
 	for i in 9:
-		var a := PI * 0.1 + i * 0.25
+		var a := PI * 0.24 + i * 0.25
 		volta.append(Vector3(cos(a) * 6.6, 0.6, sin(a) * 6.6 - 0.6))
 	trilho_curvo(volta, Color(0.65, 0.66, 0.72), 2, 0.14)
 

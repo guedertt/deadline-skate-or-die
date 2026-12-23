@@ -23,6 +23,8 @@ static var _material: ShaderMaterial
 static var _materiais_de_icone := {}
 
 var espessura := 14.0
+## Altura (z) da face da frente, onde a letra é pregada.
+var frente := 0.0
 var tamanho := Vector2.ONE
 ## Pose parada: x e y em graus (já com a câmera).
 var repouso := Vector2.ZERO
@@ -69,14 +71,13 @@ static func criar(peca: Sucata3D.Peca, t: Vector2, semente: int, letra := {}, in
 	p.espessura = clampf(t.y * 0.36, 8.0, 20.0)
 	p.repouso = Vector2(CAMERA.x, 0.0)
 	var m := MalhaLowPoly.new()
-	var frente := 0.0
 	match peca:
 		Sucata3D.Peca.TABUA:
-			frente = p._tabua(m, t, rng, false)
+			p.frente = p._tabua(m, t, rng, false)
 		Sucata3D.Peca.TABUA_PINTADA:
-			frente = p._tabua(m, t, rng, true)
+			p.frente = p._tabua(m, t, rng, true)
 		Sucata3D.Peca.PLACA:
-			frente = p._placa(m, t, rng)
+			p.frente = p._placa(m, t, rng)
 		Sucata3D.Peca.TECLA:
 			p._tecla(m, t, apertada)
 		Sucata3D.Peca.MOLDURA:
@@ -91,7 +92,7 @@ static func criar(peca: Sucata3D.Peca, t: Vector2, semente: int, letra := {}, in
 		p._casca.position.z = 0.0
 	p._iluminadas.append(p._parte(malha, Color.WHITE))
 	if String(letra.get("texto", "")) != "" or letra.get("icone") != null:
-		p._pregar_letra(letra, frente)
+		p.pregar_letra(letra)
 	p.posar(p.repouso)
 	return p
 
@@ -121,6 +122,21 @@ func no_lugar(centro: Vector3, escala: float) -> void:
 		parte.set_instance_shader_parameter("distancia", tamanho.x * 1.1 + 190.0)
 
 
+## Peça solta que acompanha esta (corrente, objeto pendurado), com o mesmo ponto de fuga.
+func anexar(malha: Mesh, pai: Node3D, tinta := Color.WHITE, chapada := false) -> MeshInstance3D:
+	var no := _parte(malha, tinta, chapada)
+	no.reparent(pai, false)
+	if not chapada:
+		_iluminadas.append(no)
+	return no
+
+
+## Escurece ou acende a peça inteira, letra pintada também (1 = normal). Chamar depois de `posar`.
+func clarear(quanto: float) -> void:
+	for parte in _partes:
+		parte.set_instance_shader_parameter("brilho", quanto)
+
+
 func desligar() -> void:
 	for parte in _partes:
 		parte.set_instance_shader_parameter("cinza", 1.0)
@@ -144,7 +160,8 @@ func _parte(malha: Mesh, tinta: Color, chapada := false, lado := Color(0, 0, 0, 
 
 
 # --- Letra -----------------------------------------------------------------------------------------
-func _pregar_letra(letra: Dictionary, frente: float) -> void:
+## Prega mais uma letra na frente da peça. `quebrar`: o texto quebra em linhas na largura da área.
+func pregar_letra(letra: Dictionary) -> void:
 	var area: Rect2 = letra["area"]
 	var corpo: int = letra["corpo"]
 	var cor: Color = letra["cor"]
@@ -168,6 +185,9 @@ func _pregar_letra(letra: Dictionary, frente: float) -> void:
 	malha.text = letra["texto"]
 	malha.horizontal_alignment = letra["alinhamento"]
 	malha.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if letra.get("quebrar", false):
+		malha.autowrap_mode = TextServer.AUTOWRAP_WORD
+		malha.width = area.size.x
 	var largura := malha.get_aabb().size.x
 	var aperto := minf(1.0, area.size.x / maxf(largura, 1.0))
 	if letra["alinhamento"] == HORIZONTAL_ALIGNMENT_LEFT:
@@ -200,7 +220,7 @@ static func _material_do_icone(textura: Texture2D) -> ShaderMaterial:
 # --- Formas ----------------------------------------------------------------------------------------
 ## Bloco grosso com o contorno dado (em volta, no sentido do relógio): frente lascada em poucas faces,
 ## chanfro em toda a beirada e laterais. `dobra` levanta as pontas (chapa torta).
-static func _bloco(m: MalhaLowPoly, contorno: PackedVector2Array, z0: float, z1: float, chanfro: float, cor: Color, cor_lado: Color,
+static func bloco(m: MalhaLowPoly, contorno: PackedVector2Array, z0: float, z1: float, chanfro: float, cor: Color, cor_lado: Color,
 		rng: RandomNumberGenerator, relevo := 1.8, dobra := 0.0) -> void:
 	var n := contorno.size()
 	var dentro := PackedVector2Array()
@@ -279,7 +299,7 @@ static func prancha(m: MalhaLowPoly, lugar: Transform3D, medida: Vector3, cor: C
 	m.base = antes * lugar * Transform3D(Basis.from_scale(Vector3.ONE * e), Vector3.ZERO)
 	var t := Vector2(medida.x, medida.y) / e
 	var g := medida.z / e * 0.5
-	_bloco(m, _contorno_de_tabua(t, 6.0, rng), -g, g, minf(4.0, g), cor, cor.darkened(0.12), rng, 1.2)
+	bloco(m, _contorno_de_tabua(t, 6.0, rng), -g, g, minf(4.0, g), cor, cor.darkened(0.12), rng, 1.2)
 	if com_pregos:
 		for lado: float in [-1.0, 1.0]:
 			var p := Vector3(lado * (t.x * 0.5 - 26.0), rng.randf_range(-6.0, 6.0), g)
@@ -300,11 +320,11 @@ func _tabua(m: MalhaLowPoly, t: Vector2, rng: RandomNumberGenerator, pintada: bo
 		var torto := deg_to_rad(rng.randf_range(-1.0, 1.0) * minf(1.0, 110.0 / t.x))
 		m.base = Transform3D(Basis(Vector3.BACK, torto), Vector3(0, t.y * 0.5 - altura * (r + 0.5) + e * 0.06, -r % 2 * 1.5))
 		var corpo := Vector2(t.x, altura - e * 0.12 + (2.0 if ripas > 1 else 0.0))
-		_bloco(m, _contorno_de_tabua(corpo, quebra, rng), -e * 0.5, e * 0.5, c, tom, tom.darkened(0.12), rng)
+		bloco(m, _contorno_de_tabua(corpo, quebra, rng), -e * 0.5, e * 0.5, c, tom, tom.darkened(0.12), rng)
 		if pintada:
 			var tinta := Constantes.COR_VERDE_ACIDO.darkened(0.05)
 			var demao := corpo - Vector2(c * 2.6 + 5.0, c * 2.2)
-			_bloco(m, _contorno_de_tabua(demao, quebra * 1.5, rng), e * 0.5, e * 0.5 + 3.4, 1.8, tinta, tinta.darkened(0.25), rng, 0.6)
+			bloco(m, _contorno_de_tabua(demao, quebra * 1.5, rng), e * 0.5, e * 0.5 + 3.4, 1.8, tinta, tinta.darkened(0.25), rng, 0.6)
 			for k in 2 if t.x > 110.0 else 1:
 				var lado := -1.0 if k == 0 else 1.0
 				_lasca(m, Vector3(lado * (demao.x * 0.5 - rng.randf_range(12.0, 20.0)), rng.randf_range(-0.22, 0.22) * demao.y, e * 0.5 + 4.2), minf(7.5, altura * 0.13), tom, rng)
@@ -364,8 +384,8 @@ func _prego(m: MalhaLowPoly, p: Vector3, raio: float, rng: RandomNumberGenerator
 func _placa(m: MalhaLowPoly, t: Vector2, rng: RandomNumberGenerator) -> float:
 	var e := espessura * 0.75
 	espessura = e
-	_bloco(m, _contorno_de_placa(t), -e * 0.5, e * 0.5, 1.6, Constantes.COR_PAPEL.darkened(0.16), METAL, rng, 0.0, 5.0)
-	_bloco(m, _contorno_de_placa(t - Vector2(11, 11)), e * 0.5 - 1.0, e * 0.5 + 1.6, 1.4, LATA, LATA.darkened(0.3), rng, 1.4, 5.0)
+	bloco(m, _contorno_de_placa(t), -e * 0.5, e * 0.5, 1.6, Constantes.COR_PAPEL.darkened(0.16), METAL, rng, 0.0, 5.0)
+	bloco(m, _contorno_de_placa(t - Vector2(11, 11)), e * 0.5 - 1.0, e * 0.5 + 1.6, 1.4, LATA, LATA.darkened(0.3), rng, 1.4, 5.0)
 	for lado: float in [-1.0, 1.0]:
 		_prego(m, Vector3(lado * (t.x * 0.5 - 15.0), 0, e * 0.5 + 4.5), clampf(t.y * 0.07, 2.4, 4.2), rng)
 		# Amassado: duas faces grandes, sem ferrugem pintada.
@@ -387,10 +407,10 @@ func _moldura(m: MalhaLowPoly, t: Vector2, rng: RandomNumberGenerator) -> void:
 	espessura = 10.0
 	for lado: float in [-1.0, 1.0]:
 		m.base = Transform3D(Basis(Vector3.BACK, PI * 0.5 + deg_to_rad(rng.randf_range(-0.8, 0.8))), Vector3(lado * (t.x * 0.5 - g * 0.5), 0, -4.0))
-		_bloco(m, _contorno_de_tabua(Vector2(t.y - 4.0, g), 3.0, rng), -5.0, 5.0, 2.4, MADEIRA.darkened(0.1), MADEIRA.darkened(0.2), rng, 0.8)
+		bloco(m, _contorno_de_tabua(Vector2(t.y - 4.0, g), 3.0, rng), -5.0, 5.0, 2.4, MADEIRA.darkened(0.1), MADEIRA.darkened(0.2), rng, 0.8)
 	for lado: float in [1.0, -1.0]:
 		m.base = Transform3D(Basis(Vector3.BACK, deg_to_rad(rng.randf_range(-1.2, 1.2))), Vector3(0, lado * (t.y * 0.5 - g * 0.5), 4.0))
-		_bloco(m, _contorno_de_tabua(Vector2(t.x + 5.0, g), 5.0, rng), -5.0, 5.0, 2.6, MADEIRA.lightened(0.05), MADEIRA.darkened(0.1), rng, 0.8)
+		bloco(m, _contorno_de_tabua(Vector2(t.x + 5.0, g), 5.0, rng), -5.0, 5.0, 2.6, MADEIRA.lightened(0.05), MADEIRA.darkened(0.1), rng, 0.8)
 	m.base = Transform3D.IDENTITY
 	for canto: Vector2 in [Vector2(-1, 1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, -1)]:
 		_prego(m, Vector3(canto.x * (t.x * 0.5 - g * 0.6), canto.y * (t.y * 0.5 - g * 0.5), 9.2), 2.6, rng)

@@ -371,6 +371,7 @@ func _iniciar_sufoco() -> void:
 	_latinhas_vistas = Corrida.latinhas_coletadas
 	dificuldade.chefe_em_combate = false
 	dificuldade.sufoco = true
+	pontuacao.fator = BancoDeDados.balanceamento().pontos_no_sufoco
 	Eventos.aviso.emit(CentralDeAvisos.Tipo.PERIGO, "SUFOCO! AGUENTA ATÉ O AMANHECER.", {})
 	Audio.tocar_musica("horda", 1.0)
 	_musica_horda = 0.0
@@ -477,6 +478,7 @@ func _encerrar_sufoco(como: String) -> void:
 	encerrada = true
 	ondas.ativo = false
 	dificuldade.sufoco = false
+	pontuacao.fator = 1.0
 	_contar_latinhas()
 	var amanheceu := como == "amanheceu"
 	var perdidas := 0

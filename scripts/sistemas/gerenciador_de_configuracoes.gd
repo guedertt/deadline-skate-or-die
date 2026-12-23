@@ -354,6 +354,8 @@ const TECLAS_DE_RESERVA := ["C", "V", "X", "Z", "G", "B"]
 
 
 func salvar() -> void:
+	if FuncoesAuxiliares.aberto_por_ferramenta():
+		return
 	var cfg := ConfigFile.new()
 	cfg.set_value("opcoes", "versao", VERSAO_OPCOES)
 	for opcao in OPCOES:

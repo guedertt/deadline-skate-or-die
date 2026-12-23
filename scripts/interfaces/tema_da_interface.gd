@@ -462,6 +462,18 @@ static func textura_latinha() -> Texture2D:
 	return _textura(PASTA_ICONES_PIXEL + "moeda_latinha.png")
 
 
+## Chinelo, shape quebrado ou caveira: em que dificuldade aquilo foi feito. Quem não conhece o objeto lê o
+## nome parando o mouse.
+static func icone_de_dificuldade(id: String, tamanho := 26.0) -> TextureRect:
+	var d := BancoDeDados.dificuldade(id)
+	var r := icone_pixel(ObjetoDeDificuldade.ICONE % d.id, tamanho)
+	r.name = "Dificuldade"
+	r.tooltip_text = d.nome
+	r.mouse_filter = Control.MOUSE_FILTER_PASS
+	r.set_meta("dificuldade", String(d.id))
+	return r
+
+
 static func existe_icone_pixel(nome: String) -> bool:
 	return _textura(PASTA_ICONES_PIXEL + nome + ".png") != null
 

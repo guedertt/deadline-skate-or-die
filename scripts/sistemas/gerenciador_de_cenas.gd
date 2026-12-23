@@ -149,6 +149,8 @@ var cutscene_pulada := false
 var _depois_da_cutscene := Callable()
 ## Na primeira intro, a cutscene pergunta se o jogador quer o tutorial antes da Fase 1.
 var perguntar_tutorial := false
+## O mapa abre já com a escolha da dificuldade na porta da primeira fase (primeira vez no jogo).
+var perguntar_dificuldade := false
 
 
 func tocar_cutscene(id: String, depois := Callable()) -> void:
@@ -185,10 +187,15 @@ func cutscene_terminou() -> void:
 		ir_para_menu()
 
 
-## Primeira vez: intro → pergunta do tutorial (dentro da cena da intro) → Pista Velha com o Bode,
-## sem seleção de skatista nem mapa.
+## Primeira vez: intro → pergunta do tutorial (dentro da cena da intro) → as três tábuas da dificuldade na
+## porta da Pista Velha → a fase, com o Bode e sem seleção de skatista.
 func iniciar_primeira_corrida() -> void:
 	Corrida.nova_corrida("bode", Constantes.DIFICULDADE_PADRAO)
 	Salvamento.selecionar_personagem("bode")
 	perguntar_tutorial = true
-	tocar_cutscene("intro", entrar_no_do_mapa.bind(MapaDaCorrida.INICIO))
+	tocar_cutscene("intro", _perguntar_a_dificuldade)
+
+
+func _perguntar_a_dificuldade() -> void:
+	perguntar_dificuldade = true
+	trocar_para(Constantes.CENA_MAPA)

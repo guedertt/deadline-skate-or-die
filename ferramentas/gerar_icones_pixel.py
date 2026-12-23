@@ -1602,6 +1602,36 @@ ESTATISTICAS = {"tempo": estat_tempo, "zumbis": estat_zumbis, "latinhas": moeda_
                 "nivel": estat_nivel, "pontos": estat_pontos, "multiplicador": estat_multiplicador}
 
 
+# --- Dificuldades (recordes e tapume): chinelo, shape quebrado e caveira em fogo, soltos ------------
+def dif_role():
+    a = Arte()
+    a.poli([(8, 2), (15, 1), (20, 6), (19, 13), (16, 17), (17, 23), (13, 25), (8, 24), (7, 17), (5, 11), (5, 5)], BRANCO)
+    a.poli([(9, 4), (14, 3), (18, 7), (17, 13), (14, 17), (15, 22), (12, 23), (9, 22), (9, 17), (7, 11), (7, 6)], AZUL)
+    a.traco([(12, 7), (7, 14)], 2.4, BRANCO)
+    a.traco([(12, 7), (17, 14)], 2.4, BRANCO)
+    return a
+
+
+def dif_quebrada():
+    a = Arte()
+    a.poli([(9, 2), (16, 2), (19, 5), (19, 23), (16, 20), (14, 24), (12, 19), (9, 23), (7, 19), (6, 21), (6, 5)], MADEIRA)
+    a.poli([(10, 4), (15, 4), (17, 7), (17, 16), (14, 14), (12, 17), (8, 14), (8, 7)], VERDE)
+    a.ret(3, 8, 22, 9, METAL, liso=True)
+    a.ret(2, 6, 5, 11, OSSO)
+    a.ret(20, 6, 23, 11, OSSO)
+    return a
+
+
+def dif_deadline():
+    a = Arte()
+    a.poli([(3, 22), (2, 12), (5, 14), (6, 5), (10, 9), (13, 1), (16, 8), (20, 4), (21, 13), (24, 10), (23, 22)], FOGO)
+    caveira(a, 6, 9, 1.0, OSSO)
+    return a
+
+
+DIFICULDADES = {"role": dif_role, "quebrada": dif_quebrada, "deadline": dif_deadline}
+
+
 # --- Skatistas (ficha da seleção): passiva e movimento de cada um, soltos, sem moldura -----------
 def s_bode_passiva(a):  # tombou e levantou: queda riscada
     tenis(a, 4, 12, 1.0, VERMELHO)
@@ -1722,13 +1752,15 @@ def gerar():
     gravar_png(os.path.join(PASTA, "moeda_latinha.png"), montar_solto(moeda_latinha()))
     for ident, desenho in ESTATISTICAS.items():
         gravar_png(os.path.join(PASTA, "estat_%s.png" % ident), montar_solto(desenho()))
+    for ident, desenho in DIFICULDADES.items():
+        gravar_png(os.path.join(PASTA, "dificuldade_%s.png" % ident), montar_solto(desenho()))
     for ident, (passiva, movimento, poder) in SKATISTAS.items():
         for qual, desenho in (("passiva", passiva), ("movimento", movimento), ("poder", MELHORIAS[poder][0])):
             arte = Arte()
             desenho(arte)
             gravar_png(os.path.join(PASTA, "skatista_%s_%s.png" % (ident, qual)), montar_solto(arte))
             total += 1
-    print("[Ícones pixel] %d ícones -> %s" % (total + 2 + len(ESTATISTICAS), os.path.normpath(PASTA)))
+    print("[Ícones pixel] %d ícones -> %s" % (total + 2 + len(ESTATISTICAS) + len(DIFICULDADES), os.path.normpath(PASTA)))
 
 
 if __name__ == "__main__":

@@ -48,8 +48,8 @@ func _montar_lugar() -> void:
 		malha.material = MAT_CONCRETO
 		bloco(Vector3(x, 1.5, 2.6), Vector3(0.7, 3.0 if x < 0 else 2.2, 0.7), Color(0.5, 0.47, 0.46), 12)
 	malha.caixa(Vector3(-2.4, 3.2, 2.6), Vector3(5.4, 0.9, 0.5), Color(0.5, 0.47, 0.46), Vector3(0, 0, -9))
-	var nome := letra("MARCO ZERO", Vector3(-2.4, 3.2, 2.9), 0, 0.78, Color(1.6, 0.5, 0.25))
-	nome.rotation.z = deg_to_rad(-9.0)
+	letreiro = letra("MARCO ZERO", Vector3(-2.4, 3.2, 2.9), 0, 0.78, Color(1.6, 0.5, 0.25))
+	letreiro.rotation.z = deg_to_rad(-9.0)
 	_predio_torto(Vector3(-13.4, 0, -9.0))
 	_predio_tombado()
 	carro(Vector3(8.6, 0, -8.8), 130, Color(0.5, 0.2, 0.18), true)

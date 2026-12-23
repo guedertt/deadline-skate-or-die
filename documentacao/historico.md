@@ -1,6 +1,13 @@
 # Histórico de desenvolvimento
 
-## Versão 6.1.0 — Pontes, arena, teclas e madeira de verdade (dezembro de 2026)
+## Versão 6.1.0 — Pontes, arena, teclas, madeira de verdade e metas novas (dezembro de 2026)
+
+### Dificuldade na porta e metas novas (etapa 04)
+- A dificuldade saiu da seleção: agora são **três tábuas 3D que descem na porta da fase**, com objeto, o que muda e quanto paga. Dá para
+  mudar a cada fase.
+- O recorde de cada fase guarda a **dificuldade** em que foi feito.
+- Diante da porta, o **tapume e o nome da ilha aparecem inteiros**.
+- **Metas de estrelas medidas** com robôs de três níveis. Matar em massa e ficar no Sufoco rendem menos pontos; combo variado, mais.
 
 ### Madeira 3D de verdade (etapa 03)
 - Botões, plaquinhas, placas, moldura e teclas são **objetos grossos em perspectiva**, com chanfro, ponta quebrada, prego saltado e sombra.

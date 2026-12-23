@@ -6,7 +6,7 @@ extends Control
 ## da loja. Uma tábua embaixo (GuiaDeComandos) ensina os comandos.
 ##
 ## JOGAR abre a seleção na calçada (FilaDeSkatistas): A/D ou clique no boneco (ou no nome pichado)
-## escolhem, W/S trocam a dificuldade, Enter dropa (o skatista faz a graça dele antes; Enter de novo
+## escolhem, Enter dropa (o skatista faz a graça dele antes; Enter de novo
 ## pula) e segurar SHIFT abre os detalhes da ficha (FichaDoSkatista).
 
 @export var cenario_path: NodePath
@@ -22,7 +22,6 @@ var _plaquinha: PanelContainer
 var _nome_na_plaquinha: Label
 var _selecao: Control
 var _ficha: FichaDoSkatista
-var _dificuldades: PichacoesDeDificuldade
 var _botao_dropar: Button
 var _personagem_escolhido := ""
 var _personagem_em_foco := ""
@@ -215,13 +214,6 @@ func _criar_selecao() -> Control:
 	_ficha.offset_right -= 16
 	_ficha.offset_top += 20
 	_ficha.offset_bottom += 20
-	_dificuldades = PichacoesDeDificuldade.new()
-	_dificuldades.name = "Dificuldades"
-	_dificuldades.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_dificuldades.offset_left = 34
-	_dificuldades.offset_top = -62
-	_dificuldades.offset_bottom = -20
-	raiz.add_child(_dificuldades)
 	var acoes := HBoxContainer.new()
 	acoes.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	acoes.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -409,10 +401,6 @@ func _input(evento: InputEvent) -> void:
 		_passar_personagem(1)
 	elif evento.is_action_pressed("mover_esquerda") or evento.is_action_pressed("ui_left"):
 		_passar_personagem(-1)
-	elif evento.is_action_pressed("mover_tras") or evento.is_action_pressed("ui_down"):
-		_dificuldades.passar(1)
-	elif evento.is_action_pressed("mover_frente") or evento.is_action_pressed("ui_up"):
-		_dificuldades.passar(-1)
 	elif evento.is_action_pressed("ui_cancel"):
 		_fechar_selecao()
 	else:

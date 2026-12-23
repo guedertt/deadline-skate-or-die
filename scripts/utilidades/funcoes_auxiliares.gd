@@ -159,3 +159,15 @@ static func listar_recursos(pasta: String) -> PackedStringArray:
 	dir.list_dir_end()
 	arquivos.sort()
 	return arquivos
+
+
+## O projeto foi aberto por uma ferramenta de QA ou pelos testes (Godot com "-s script" ou com uma cena na linha
+## de comando)? Aí nada é gravado na pasta do jogador, desde o primeiro quadro. Quem usa uma pasta temporária
+## e precisa gravar de verdade define GRAVAR_NA_PASTA_TEMPORARIA=1. No jogo exportado é sempre falso.
+static func aberto_por_ferramenta() -> bool:
+	if not OS.has_feature("editor") or OS.has_environment("GRAVAR_NA_PASTA_TEMPORARIA"):
+		return false
+	for argumento in OS.get_cmdline_args():
+		if argumento in ["-s", "--script"] or argumento.ends_with(".tscn") or argumento.ends_with(".gd"):
+			return true
+	return false

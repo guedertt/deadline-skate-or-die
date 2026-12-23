@@ -2,9 +2,7 @@
 
 ## Onde parei
 
-Etapas 01, 02 e 03 prontas. **Parado em 22/12/2026 a pedido do dono, para ele testar o jogo.** As etapas 04 a 07 estão pendentes e
-nenhum código delas foi começado: a seleção ainda tem as três pichações de dificuldade no rodapé, e as metas de estrelas são as antigas.
-Ao retomar: ler o que o dono achou do teste e começar por `04_dificuldade_na_entrada.md`.
+Etapas 01, 02 e 03 prontas (o dono pediu uma pausa para testar em 22/12 e depois mandou continuar). Etapa 04 em andamento.
 
 ## Tarefas
 
@@ -43,12 +41,12 @@ Ao retomar: ler o que o dono achou do teste e começar por `04_dificuldade_na_en
 - [x] Testes e capturas
 
 ### [ ] 04 — Dificuldade na entrada e metas
-- [ ] 1. Tirar da seleção
-- [ ] 2. Três tábuas na entrada
-- [ ] 3. Dificuldade de cada fase
-- [ ] 4. Recordes com dificuldade
-- [ ] 5. Primeira vez
-- [ ] 6. Tapume e nome inteiros
+- [x] 1. Tirar da seleção
+- [x] 2. Três tábuas na entrada
+- [x] 3. Dificuldade de cada fase
+- [x] 4. Recordes com dificuldade
+- [x] 5. Primeira vez
+- [x] 6. Tapume e nome inteiros
 - [ ] 7. Metas de estrelas medidas
 - [ ] Testes e capturas
 
@@ -112,6 +110,16 @@ Ao retomar: ler o que o dono achou do teste e começar por `04_dificuldade_na_en
 - **03** A foto sai na resolução da janela, com aresta limpa, em vez de pixel grande: lado a lado, foi o que mais leu como objeto.
 - **03** A câmera das peças olha de cima para baixo o bastante para a parte de baixo aparecer; a grossura fica entre 8 e 20 px.
 - **03** Tábua que leva papel ou etiqueta solta por cima (sem texto próprio) fica reta, para o conteúdo não descolar dela.
+- **04** Save na versão 8 (a 7 já tinha saído no executável de teste): recorde da fase vira pontos + dificuldade.
+- **04** A câmera do mapa se afasta sozinha na porta; mexer nela com a mão desfaz.
+- **04** O mouse só troca de tábua quando anda: parado em cima de uma, não briga com o teclado.
+- **04** Ranking da corrida: vale a dificuldade mais baixa usada nela.
+- **04** No tapume as metas aparecem curtas ("15 MIL"); na pausa e no resultado, por extenso como antes.
+- **04** Pontos: abate era 85 a 97% dos pontos do iniciante e mais da metade dos do médio. Agora a rua conta até ×1,5 para abate, só com combo aberto; fora de combo vale metade;
+  no Sufoco tudo vale metade.
+- **04** As ferramentas de QA desligavam a gravação só depois de o jogo abrir, e a abertura podia tentar gravar no save do dono (o arquivo dele não
+  foi trocado: conferido). Agora qualquer abertura por ferramenta ou teste nasce sem gravar (`FuncoesAuxiliares.aberto_por_ferramenta`).
+- **04** De quebra, um erro do jogo: o que se ganhava ao abrir (conquista nova em save antigo) não ia para o disco, porque o arquivo ainda estava aberto.
 
 ## Travado
 

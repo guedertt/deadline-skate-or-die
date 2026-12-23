@@ -39,6 +39,8 @@ var _bate_bate: Array = []
 var _menu: MenuDoMapa
 var _conversa: Array = []
 var _falando_com: MoradorDoMapa
+## As três tábuas na porta (nulo = ninguém escolhendo).
+var escolha_de_dificuldade: EscolhaDeDificuldade
 var _entrando := false
 var _em_cena := false
 var _pular_cena := false
@@ -67,6 +69,10 @@ func _ready() -> void:
 	Audio.iniciar_loop("mapa_rodas", "rodas_loop")
 	Audio.iniciar_loop("mapa_grind", "grind_loop")
 	_abrir_novas()
+	if Cenas.perguntar_dificuldade:
+		Cenas.perguntar_dificuldade = false
+		entrada_perto = MapaDaCorrida.INICIO
+		_abrir_escolha(true)
 
 
 func _exit_tree() -> void:
@@ -409,6 +415,8 @@ func _conferir_entradas() -> void:
 		ilha.acender_entrada(clampf(1.0 - (d - ALCANCE_DA_ENTRADA) / 5.0, 0.0, 1.0) if pode and ilha.esta_acesa() else 0.0)
 		if d < ALCANCE_DA_ENTRADA and pode:
 			entrada_perto = id
+	var enquadra := entrada_perto != "" and not _em_cena and _menu == null
+	camera.olhar_a_porta(pontos_da_porta(entrada_perto) if enquadra else PackedVector3Array())
 	if not _em_cena:
 		var rotulo := ""
 		if entrada_perto != "" and _menu == null:
@@ -416,6 +424,16 @@ func _conferir_entradas() -> void:
 		if camera.altura_do_mapa > 0.0:
 			rotulo = ""
 		interface.oferecer(rotulo, morador_perto() != null and _menu == null and camera.altura_do_mapa == 0.0)
+
+
+## O que tem de caber na tela diante da porta: o skatista, o nome do lugar e o tapume inteiro.
+func pontos_da_porta(id: String) -> PackedVector3Array:
+	var ilha: IlhaDoMapa = ilhas[id]
+	var p := PackedVector3Array([skatista.position, skatista.position + Vector3(0, 2.1, 0)])
+	for q in ilha.cantos_do_letreiro():
+		p.append(ilha.no_mapa(q))
+	p.append_array((tapumes[id] as TapumeDaFase).cantos())
+	return p
 
 
 func _conferir_itens(delta: float) -> void:
@@ -567,16 +585,49 @@ func abrir_menu() -> void:
 	_menu.tree_exited.connect(func() -> void: _menu = null)
 
 
-## Entra na fase (ou pista bônus) cuja entrada está ao alcance.
+## ENTRAR ou REJOGAR na porta ao alcance: antes de entrar, a dificuldade.
 func entrar() -> void:
 	if _entrando or _em_cena or entrada_perto == "" or not MapaDaCorrida.pode_entrar(entrada_perto):
 		return
+	Audio.tocar("selecionar")
+	_abrir_escolha(false)
+
+
+## A câmera chega na porta e as três tábuas descem.
+func _abrir_escolha(primeira_vez: bool) -> void:
+	_calar()
+	guardar_lugar()
 	_entrando = true
 	skatista.parado = true
+	skatista.pedido = Vector2.ZERO
+	Audio.ajustar_loop("mapa_rodas", -80.0)
+	Audio.ajustar_loop("mapa_grind", -80.0)
+	interface.esconder(true)
+	(tapumes[entrada_perto] as TapumeDaFase).mostrar(false)
+	var ilha: IlhaDoMapa = ilhas[entrada_perto]
+	var porta := ilha.no_mapa(ilha.entrada)
+	# Entre o skatista e a porta: a cabeça dele não fica atrás das tábuas.
+	camera.mostrar(porta + Vector3(0, 3.4, 3.4), porta + Vector3(0, 2.7, -4.0))
+	escolha_de_dificuldade = EscolhaDeDificuldade.criar(primeira_vez)
+	escolha_de_dificuldade.escolhida.connect(_entrar_com)
+	escolha_de_dificuldade.cancelada.connect(_desistir_da_entrada)
+	add_child(escolha_de_dificuldade)
+
+
+func _desistir_da_entrada() -> void:
+	escolha_de_dificuldade.sumir()
+	escolha_de_dificuldade = null
+	camera.devolver()
+	interface.esconder(false)
+	skatista.parado = false
+	_entrando = false
+
+
+func _entrar_com(dificuldade: String) -> void:
+	Corrida.escolher_dificuldade(dificuldade)
 	Corrida.no_do_mapa = entrada_perto
 	Corrida.lugar_no_mapa = []
 	Corrida.salvar_checkpoint()
-	Audio.tocar("selecionar")
 	Cenas.entrar_no_do_mapa(entrada_perto)
 
 

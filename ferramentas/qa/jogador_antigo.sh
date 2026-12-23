@@ -1,6 +1,7 @@
 #!/bin/bash
 # Abre o jogo com cópias de salvamentos antigos, cada uma numa pasta temporária, e confere que nada se perde.
 # Uso: GODOT=... ferramentas/qa/jogador_antigo.sh a.json b.json ...   (exemplos em ferramentas/qa/salvamentos_antigos/)
+export GRAVAR_NA_PASTA_TEMPORARIA=1  # o APPDATA aqui é temporário: pode gravar
 AQUI="$(cd "$(dirname "$0")" && pwd)"
 PROJETO="$(cd "$AQUI/../.." && pwd)"
 : "${GODOT:?defina GODOT com o caminho do Godot 4.8 (_console.exe)}"

@@ -64,9 +64,10 @@ mouse (ou os gatilhos) para aproximar.
   **LB / RB** andam pela estante; **Enter / A / clique** põe a fita na filmadora. **ESC / B** volta para a mesma fita e, de
   novo, fecha a lista.
 - **Cutscenes**: **Enter / Espaço / A / clique** completam a fala e passam para a próxima; **segurar ESC (Start) por 1 s** pula.
-- **Seleção de skatista**: **A / D** (ou **← →**) ou clique no boneco ou no nome pichado troca o skatista; **W / S** (ou **↑ ↓**)
-  ou clique troca a dificuldade; segure **Shift / LT** para ver a ficha completa; arraste o mouse para girar. **Enter / A** dropa
+- **Seleção de skatista**: **A / D** (ou **← →**) ou clique no boneco ou no nome pichado troca o skatista; segure **Shift / LT** para ver a ficha completa; arraste o mouse para girar. **Enter / A** dropa
   (de novo pula a animação) ou, num bloqueado, compra em dois toques; **ESC / B** volta.
+- **Dificuldade (na porta da fase, no mapa)**: **A / D** (ou **← →**, ou o analógico) ou o mouse escolhem a tábua; **Enter / A / clique**
+  entra; **ESC / B** volta para o mapa.
 - **Portão de SAÍDA do Sufoco**: segure **E / Y** (interagir) por 1 segundo.
 - **Mapa da cidade** (andar livre de skate): **W A S D** ou analógico andam; **Espaço / A** dá ollie; **Shift** embala e a
   tecla de frear freia; perto de um corrimão o grind é automático. **Botão direito do mouse** arrastado (ou o analógico

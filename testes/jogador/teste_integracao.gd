@@ -17,7 +17,7 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_menus_fora_da_partida", "_guia_de_comandos", "_telas_so_com_direcoes", "_hud_cheio", "_derrapada", "_golpe_maximo", "_corrimao", "_chefes_desviaveis",
 	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_historia_na_hora_certa", "_cutscenes_1", "_cutscenes_2", "_cutscenes_3", "_cutscenes_4", "_pular_cutscenes_1", "_pular_cutscenes_2",
 	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga", "_marcos_no_tres", "_marcos_no_maximo",
-	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_selecao", "_cartas_de_verdade", "_mochila",
+	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_entrada", "_dificuldade_por_fase", "_portas_enquadradas", "_cartas_de_verdade", "_mochila",
 	"_loja_sete_pontos", "_loja_que_muda_1", "_loja_que_muda_2", "_loja_no_estado_certo", "_selecao_na_calcada", "_atuacoes_dos_skatistas",
 	"_fase_cheia_pista_velha", "_fase_cheia_pizzaria", "_fase_cheia_metro", "_fase_cheia_glub_park", "_fase_cheia_usina", "_fase_cheia_marco_zero",
 	"_acontecimentos_da_fase", "_entrada_da_fase", "_metas_na_pausa", "_partida_robo_1", "_partida_robo_2", "_partida_robo_3", "_partida_robo_4", "_partida_robo_5", "_partida_robo_6", "_portao_em_qualquer_arena_1", "_portao_em_qualquer_arena_2",
@@ -2047,7 +2047,7 @@ func _mapa_tapumes_e_moradores() -> void:
 	_teste_atual = "integracao_mapa_tapumes"
 	Salvamento.dados["fases_vencidas"] = []
 	Salvamento.dados["estrelas"] = {"pizzaria": 2}
-	Salvamento.dados["recordes_por_fase"] = {"pizzaria": 123456}
+	Salvamento.dados["recordes_por_fase"] = {"pizzaria": {"pontos": 123456, "dificuldade": "role"}}
 	var mapa := _abrir_mapa(["pista_velha", "pizzaria"], ["pista_velha"])
 	await _esperar(0.1)
 	for id: String in mapa.tapumes:
@@ -2947,39 +2947,231 @@ func _relogio_e_portao(finais: Array) -> void:
 		await _esperar(0.3)
 
 
-## As três pichações ao lado de DROPAR: foco de teclado/controle e clique escolhem, e a escolha fica.
-func _dificuldade_na_selecao() -> void:
+## Espera o skatista parar diante de uma porta e a câmera chegar.
+func _na_porta(mapa: MapaMundi, id: String) -> void:
+	var ilha: IlhaDoMapa = mapa.ilhas[id]
+	mapa.skatista.colocar(ilha.no_mapa(ilha.chegada), PI)
+	await _ate_que(func() -> bool: return mapa.entrada_perto == id and mapa.camera.na_porta(), 4.0)
+
+
+func _acao(nome: String) -> void:
+	var e := InputEventAction.new()
+	e.action = nome
+	e.pressed = true
+	raiz.get_viewport().push_input(e)
+
+
+## As três tábuas na porta: teclado, mouse e controle; Esc devolve tudo; a escolhida vale para a fase.
+func _dificuldade_na_entrada() -> void:
 	_teste_atual = "integracao_dificuldade"
-	var guardada := Salvamento.dificuldade_selecionada()
-	Salvamento.selecionar_dificuldade("quebrada")
-	var cena := (load(Constantes.CENA_MENU_PRINCIPAL) as PackedScene).instantiate()
-	raiz.add_child(cena)
-	await _esperar(0.4)
-	var menu = cena.get_node("Interface/Menu")
+	Salvamento.dados = Salvamento._dados_padrao()
+	var foi := []
+	Cenas.desvio = func(c: String) -> void: foi.append(c)
+	# Na seleção de skatista não existe mais dificuldade.
+	var loja := _abrir_loja()
+	await _esperar(0.3)
+	var menu := loja.find_children("*", "MenuPrincipal", true, false)[0] as MenuPrincipal
 	menu._abrir_selecao()
-	await _esperar(0.3)
-	var trio: PichacoesDeDificuldade = menu.find_child("Dificuldades", true, false)
-	var dropar: Button = menu._botao_dropar
-	verificar(trio != null and trio.get_child_count() == 3, "A seleção mostra as três dificuldades")
-	var evento := InputEventAction.new()
-	evento.action = "ui_down"
-	evento.pressed = true
-	raiz.get_viewport().push_input(evento)
+	await _esperar(0.2)
+	verificar(menu.find_child("Dificuldades", true, false) == null, "A seleção não escolhe dificuldade")
+	_acao("ui_down")
+	verificar_igual(Salvamento.dificuldade_selecionada(), "quebrada", "Para baixo não muda nada na seleção")
+	loja.queue_free()
+	await _esperar(0.2)
+	var mapa := _abrir_mapa(FASES_DO_MAPA, SECRETAS_DO_MAPA, false)
+	await _na_porta(mapa, "pizzaria")
+	verificar_igual(mapa.interface.botao_entrar.text, "REJOGAR", "Fase vencida oferece REJOGAR")
+	var antes_da_camera := mapa.camera.global_transform
+	var antes_do_skatista := mapa.skatista.position
+	_acao("entrar_na_fase")
+	await _esperar(0.6)
+	var e := mapa.escolha_de_dificuldade
+	verificar(e != null and foi.is_empty(), "REJOGAR abre as tábuas em vez de entrar")
+	verificar(not mapa.interface.visible and mapa.skatista.parado, "O HUD do mapa sai e o skatista espera")
+	verificar(mapa.camera.emprestada() and mapa.camera._emprestimo > 0.99, "Em 0,6 s a câmera já chegou")
+	verificar_igual(e.id_marcada(), "quebrada", "Vem marcada a última usada")
+	for i in 3:
+		var d: DadosDaDificuldade = BancoDeDados.dificuldades()[i]
+		verificar_igual(EscolhaDeDificuldade.premio(d), "LATINHAS ×%s" % ["0,8", "1", "1,5"][i], "Quanto a %s paga" % d.nome)
+		verificar(raiz.get_viewport().get_visible_rect().encloses(Rect2(e._botoes[i].global_position, e._botoes[i].size)), "%s inteira na tela" % d.nome)
+	# Teclado, sem dar a volta.
+	_acao("mover_direita")
+	verificar_igual(e.id_marcada(), "deadline", "D passa para a direita")
+	_acao("mover_direita")
+	verificar_igual(e.id_marcada(), "deadline", "Não dá a volta")
+	_acao("ui_left")
+	# Controle: uma inclinada, uma tábua.
+	for valor: float in [-0.7, -0.9, -1.0, -0.5, 0.0]:
+		var manche := InputEventJoypadMotion.new()
+		manche.axis = JOY_AXIS_LEFT_X
+		manche.axis_value = valor
+		raiz.get_viewport().push_input(manche)
+	verificar_igual(e.id_marcada(), "role", "Uma inclinada do analógico passa uma tábua só")
+	await _esperar(0.5)
+	verificar(e._estado[0]["luz"] > 0.95 and e._estado[2]["luz"] < 0.7, "A marcada acende e as outras escurecem")
+	verificar(e._estado[0]["z"] > 30.0, "A marcada vem para a frente")
+	# Mouse parado não rouba a marca; andando, escolhe.
+	var rato := InputEventMouseMotion.new()
+	e._botoes[2].gui_input.emit(rato)
+	verificar_igual(e.id_marcada(), "role", "Mouse parado não escolhe")
+	rato.relative = Vector2(3, 0)
+	e._botoes[2].gui_input.emit(rato)
+	verificar_igual(e.id_marcada(), "deadline", "Mouse que anda escolhe")
+	# Esc: câmera, HUD e skatista como estavam, e nada foi guardado.
+	_acao("ui_cancel")
+	await _esperar(1.3)
+	verificar(mapa.escolha_de_dificuldade == null and not is_instance_valid(e), "Esc fecha a escolha")
+	verificar(mapa._menu == null, "O mesmo Esc não abre o menu do mapa")
+	verificar(mapa.interface.visible and not mapa.skatista.parado and foi.is_empty(), "O mapa volta")
+	verificar(mapa.skatista.position.distance_to(antes_do_skatista) < 0.1, "O skatista ficou onde estava")
+	verificar(mapa.camera.global_position.distance_to(antes_da_camera.origin) < 0.4, "A câmera voltou para onde estava")
+	verificar_igual(Salvamento.dificuldade_selecionada(), "quebrada", "Desistir não guarda a escolha")
+	# Entrar com o clique, numa pista bônus.
+	await _na_porta(mapa, "show_de_manobras")
+	_acao("entrar_na_fase")
 	await _esperar(0.1)
-	verificar_igual(Salvamento.dificuldade_selecionada(), "deadline", "S ou ↓ passa para a Deadline")
-	(trio.get_child(0) as Button).pressed.emit()
-	verificar_igual(Salvamento.dificuldade_selecionada(), "role", "Clicar escolhe o Rolê")
-	verificar(trio.get_child(0).modulate.a > trio.get_child(1).modulate.a, "A escolhida fica acesa")
-	for b: Control in trio.get_children():
-		verificar(b.get_global_rect().end.x <= dropar.get_global_rect().position.x + 1.0, "A pichação não entra no botão")
-		verificar((b.get_node("Frase") as Label).get_global_rect().end.x <= dropar.get_global_rect().position.x + 1.0, "A frase cabe (%s)" % b.name)
-	verificar(dropar.get_global_rect().end.x <= 1280.0, "DROPAR cabe na tela")
-	Corrida.nova_corrida("bode")
-	verificar_igual(Corrida.dificuldade_id, "role", "A corrida nova usa a escolhida")
-	Corrida.ativa = false
-	Salvamento.selecionar_dificuldade(guardada)
-	cena.queue_free()
-	await _esperar(0.3)
+	mapa.escolha_de_dificuldade._botoes[2].pressed.emit()
+	verificar_igual(foi.size(), 1, "Clicar entra uma vez, mesmo com as tábuas ainda descendo")
+	verificar_igual(Corrida.dificuldade_id, "deadline", "A corrida guarda a escolhida")
+	verificar_igual(Salvamento.dificuldade_selecionada(), "deadline", "E ela vira a última usada")
+	mapa.free()
+	# Rejogar em outra dificuldade: dois Enter seguidos entram na última.
+	Corrida.escolher_dificuldade("role")
+	foi.clear()
+	mapa = _abrir_mapa(FASES_DO_MAPA, SECRETAS_DO_MAPA, false)
+	await _na_porta(mapa, "metro")
+	_acao("entrar_na_fase")
+	_acao("ui_accept")
+	verificar(foi.size() == 1 and Corrida.dificuldade_id == "role", "Dois Enter seguidos entram na última usada")
+	mapa.free()
+	# A primeira vez no jogo.
+	foi.clear()
+	Salvamento.dados = Salvamento._dados_padrao()
+	Cenas.iniciar_primeira_corrida()
+	Cenas.perguntar_tutorial = false
+	Cenas.cutscene_terminou()
+	verificar(foi[-1] == Constantes.CENA_MAPA and Cenas.perguntar_dificuldade, "Depois da intro, o mapa pergunta a dificuldade")
+	mapa = (load(Constantes.CENA_MAPA) as PackedScene).instantiate() as MapaMundi
+	raiz.add_child(mapa)
+	e = mapa.escolha_de_dificuldade
+	verificar(e != null and e.id_marcada() == "quebrada" and not Cenas.perguntar_dificuldade, "Primeira vez: as tábuas já abertas na Quebrada, uma vez só")
+	_acao("ui_cancel")
+	await _esperar(0.4)
+	verificar(mapa.escolha_de_dificuldade == e, "Na primeira vez não há para onde voltar")
+	_acao("mover_esquerda")
+	_acao("ui_accept")
+	verificar_igual(Corrida.dificuldade_id, "role", "A primeira escolha vale")
+	verificar(foi[-1] in [Constantes.CENA_JOGO, Constantes.CENA_CUTSCENE], "E entra na Pista Velha")
+	mapa.free()
+	Cenas.desvio = Callable()
+	await _esperar(0.2)
+
+
+## A escolhida manda nos números da fase, no recorde e no ranking.
+func _dificuldade_por_fase() -> void:
+	_teste_atual = "integracao_dificuldade_por_fase"
+	Salvamento.dados = Salvamento._dados_padrao()
+	var taxas := {}
+	for id: String in ["role", "deadline"]:
+		var jogo := _novo_jogo(0)
+		Corrida.escolher_dificuldade(id)
+		jogo.dificuldade.tempo = 120.0
+		taxas[id] = [jogo.dificuldade.taxa_de_surgimento(), jogo.dificuldade.mult_vida(), jogo.dificuldade.mult_dano()]
+		jogo.free()
+		await _esperar(0.1)
+	for i in 3:
+		verificar(taxas["deadline"][i] > taxas["role"][i], "Deadline aperta mais que Rolê (conta %d)" % i)
+	Corrida.nova_corrida("bode", "deadline")
+	Corrida.entrar_no("pista_velha")
+	Corrida._guardar_melhores({"id_fase": "pista_velha", "pontos_da_fase": 5000})
+	verificar_igual(Salvamento.dificuldade_do_recorde("pista_velha"), "deadline", "O recorde guarda a dificuldade")
+	Corrida.escolher_dificuldade("role")
+	Corrida.entrar_no("pista_velha")
+	Corrida._guardar_melhores({"id_fase": "pista_velha", "pontos_da_fase": 4000})
+	verificar_igual(Salvamento.dificuldade_do_recorde("pista_velha"), "deadline", "Pontuação menor não troca o recorde")
+	Corrida.escolher_dificuldade("quebrada")
+	Corrida.entrar_no("pizzaria")
+	Corrida.restaurar(JSON.parse_string(JSON.stringify(Corrida.serializar())))
+	Corrida.pontuacao = 9000
+	Corrida.encerrar("morte")
+	verificar_igual(String(Salvamento.recordes()[0]["dificuldade"]), "role", "O ranking mostra a mais baixa usada na corrida")
+	# O tapume mostra o objeto da dificuldade do recorde e as metas em número.
+	var tapume := TapumeDaFase.criar("pista_velha")
+	raiz.add_child(tapume)
+	verificar_igual(String(tapume._corpo.get_node("DificuldadeDoRecorde").get_meta("dificuldade")), "deadline", "O tapume mostra a dificuldade do recorde")
+	for i in 3:
+		verificar_igual((tapume._corpo.get_node("Meta%d" % i) as Label3D).text, TapumeDaFase.meta_curta(BancoDeDados.fase(0).metas_de_pontos[i]), "Meta %d no tapume" % (i + 1))
+	tapume.free()
+	# Recordes antigos: Quebrada, uma vez só.
+	var antigo := {"versao": 7, "recordes_por_fase": {"metro": 777.0}, "recordes": [{"pontos": 10}, {"pontos": 5, "dificuldade": "deadline"}]}
+	Salvamento.migrar(antigo)
+	verificar_igual(antigo["recordes_por_fase"]["metro"], {"pontos": 777, "dificuldade": "quebrada"}, "Recorde antigo vira Quebrada")
+	verificar(antigo["recordes"][0]["dificuldade"] == "quebrada" and antigo["recordes"][1]["dificuldade"] == "deadline", "O ranking que já tinha dificuldade não muda")
+	antigo["recordes_por_fase"]["metro"]["dificuldade"] = "deadline"
+	Salvamento.migrar(antigo)
+	verificar_igual(antigo["recordes_por_fase"]["metro"]["dificuldade"], "deadline", "A migração não roda de novo")
+	verificar_igual(int(antigo["versao"]), Salvamento.VERSAO, "A versão do save sobe")
+
+
+## Parado diante de cada porta: skatista, nome do lugar e tapume inteiros na tela e nada na frente deles.
+func _portas_enquadradas() -> void:
+	_teste_atual = "integracao_portas_enquadradas"
+	var mapa := _abrir_mapa(FASES_DO_MAPA, SECRETAS_DO_MAPA, false)
+	await _esperar(0.1)
+	for id: String in mapa.ilhas:
+		var ilha: IlhaDoMapa = mapa.ilhas[id]
+		var tapume: TapumeDaFase = mapa.tapumes[id]
+		await _na_porta(mapa, id)
+		await _esperar(0.5)
+		var alvos := {"tapume": [], "nome": []}
+		for x: float in [-2.3, -1.2, 0.0, 1.2, 2.3]:
+			for y: float in [0.35, 1.2, 2.2, 3.1]:
+				alvos["tapume"].append(tapume.to_global(Vector3(x, y, 0.3)))
+		if ilha.letreiro:
+			var c := ilha.cantos_do_letreiro()
+			for i in 13:
+				for j in 3:
+					var no_alto := c[0].lerp(c[1], i / 12.0)
+					var embaixo := c[3].lerp(c[2], i / 12.0)
+					alvos["nome"].append(ilha.no_mapa(no_alto.lerp(embaixo, 0.12 + j * 0.38) + Vector3(0, 0, 0.03)))
+		var faces := PackedVector3Array()
+		for no: MeshInstance3D in ilha.find_children("*", "MeshInstance3D", true, false):
+			if no.mesh is ArrayMesh:
+				for v in no.mesh.get_faces():
+					faces.append(no.global_transform * v)
+		verificar(faces.size() > 300, "%s: a ilha tem malha para conferir (%d)" % [id, faces.size()])
+		var solido := TriangleMesh.new()
+		solido.create_from_faces(faces)
+		for medida: Vector2 in [Vector2(1280, 720), Vector2(1920, 1080), Vector2(1280, 960)]:
+			var vista := CameraDoMapa.enquadramento(mapa.pontos_da_porta(id), medida.x / medida.y)
+			var camera := Camera3D.new()
+			var janela := SubViewport.new()
+			janela.size = medida
+			raiz.add_child(janela)
+			janela.add_child(camera)
+			camera.fov = CameraDoMapa.CAMPO
+			camera.global_transform = vista
+			var livre := Rect2(Vector2.ZERO, medida)
+			for qual: String in alvos:
+				var fora := 0
+				var tampados := 0
+				for p: Vector3 in alvos[qual]:
+					if not livre.has_point(camera.unproject_position(p)):
+						fora += 1
+					var caminho := vista.origin - p
+					if not solido.intersect_segment(p + caminho.normalized() * 0.12, vista.origin).is_empty():
+						tampados += 1
+				verificar_igual(fora, 0, "%s: %s fora da tela em %s" % [id, qual, medida])
+				verificar_igual(tampados, 0, "%s: %s tampado em %s" % [id, qual, medida])
+			var pes := camera.unproject_position(mapa.skatista.position)
+			verificar(livre.has_point(pes) and pes.y < medida.y * 0.86, "%s: o skatista aparece acima do botão" % id)
+			janela.free()
+	# Quem gira a câmera na mão fica com ela.
+	mapa.camera.girar(Vector2(0.6, 0))
+	await _esperar(0.8)
+	verificar(not mapa.camera.na_porta(), "Girar a câmera solta o enquadramento da porta")
+	mapa.free()
+	await _esperar(0.1)
 
 
 # --- Glub Park --------------------------------------------------------------------------------------
@@ -3585,7 +3777,7 @@ func _selecao_na_calcada() -> void:
 			verificar(TemaDaInterface.existe_icone_pixel("skatista_%s_%s" % [dados.id, qual]), "%s tem ícone de %s" % [dados.nome, qual])
 	menu._abrir_selecao()
 	await _esperar(0.2)
-	verificar_igual(menu._selecao.find_children("*", "Button", true, false).size(), 5, "Embaixo só DROPAR, VOLTAR e as três dificuldades (sem carta de skatista)")
+	verificar_igual(menu._selecao.find_children("*", "Button", true, false).size(), 2, "Embaixo só DROPAR e VOLTAR (sem carta de skatista nem dificuldade)")
 	# Os cinco, os nomes e os apelidos na tela, fora da ficha, com cada um escolhido.
 	var camera := Camera3D.new()
 	camera.fov = 58.0

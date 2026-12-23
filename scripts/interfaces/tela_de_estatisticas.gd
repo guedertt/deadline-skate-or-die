@@ -105,6 +105,10 @@ func _bloco_fases_e_recordes() -> Control:
 		var nome := TemaDaInterface.rotulo("%d. %s" % [fase.indice + 1, fase.nome.to_upper()], 18, Constantes.COR_PRETO, true, 0)
 		nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		linha.add_child(nome)
+		var recorde := Salvamento.recorde_da_fase(String(fase.id))
+		if recorde > 0:
+			linha.add_child(TemaDaInterface.rotulo(FuncoesAuxiliares.formatar_numero(recorde), 16, Constantes.COR_CONCRETO_ESCURO, false, 0))
+			linha.add_child(TemaDaInterface.icone_de_dificuldade(Salvamento.dificuldade_do_recorde(String(fase.id)), 24))
 		linha.add_child(TemaDaInterface.rotulo(TemaDaInterface.estrelas_texto(Salvamento.estrelas_da_fase(fase.id)), 22, Constantes.COR_VERMELHO, true, 0))
 		coluna.add_child(linha)
 	coluna.add_child(TemaDaInterface.espacador(10))
@@ -117,13 +121,15 @@ func _bloco_fases_e_recordes() -> Control:
 		var r: Dictionary = recordes[i]
 		var personagem := BancoDeDados.personagem(StringName(String(r.get("personagem", ""))))
 		var linha := HBoxContainer.new()
-		linha.add_theme_constant_override("separation", 8)
-		linha.add_child(TemaDaInterface.selo("%dº" % (i + 1), cores_podio[i] if i < 3 else Color(0.41, 0.41, 0.4), 15))
+		linha.add_theme_constant_override("separation", 14)
+		var medalha := TemaDaInterface.selo("%dº" % (i + 1), cores_podio[i] if i < 3 else Color(0.41, 0.41, 0.4), 15)
+		medalha.custom_minimum_size.x = 48
+		linha.add_child(medalha)
 		var pontos := TemaDaInterface.rotulo(FuncoesAuxiliares.formatar_numero(int(r.get("pontos", 0))), 20, Constantes.COR_PRETO, true, 0)
 		pontos.custom_minimum_size = Vector2(110, 0)
 		linha.add_child(pontos)
-		var info := TemaDaInterface.rotulo("%s • %s • %s" % [personagem.nome if personagem else "?", String(r.get("fase", "?")),
-			BancoDeDados.dificuldade(String(r.get("dificuldade", ""))).nome], 14, Constantes.COR_CONCRETO_ESCURO, false, 0)
+		linha.add_child(TemaDaInterface.icone_de_dificuldade(String(r.get("dificuldade", "")), 26))
+		var info := TemaDaInterface.rotulo("%s • %s" % [personagem.nome if personagem else "?", String(r.get("fase", "?"))], 14, Constantes.COR_CONCRETO_ESCURO, false, 0)
 		info.clip_text = true
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		linha.add_child(info)

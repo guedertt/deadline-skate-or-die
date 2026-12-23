@@ -400,10 +400,14 @@ bônus dura 1,5 s; com "Reduzir efeitos" é um plano só. As metas de pontos fic
   volta para o bairro, tremor e som) e tenta de novo enquanto ele continuar fora.
 
 ### Outros
-- **Três dificuldades** (`dados/dificuldades/`, `DadosDaDificuldade`), pichadas ao lado de DROPAR (`PichacoesDeDificuldade`):
+- **Três dificuldades** (`dados/dificuldades/`, `DadosDaDificuldade`), escolhidas **na porta de cada fase e pista bônus**
+  (`EscolhaDeDificuldade`: três tábuas 3D penduradas, cada uma com um objeto, o que muda e quanto paga em latinhas):
   **Rolê** (menos zumbis, ataques espaçados, 0,8× latinhas), **Quebrada** (o padrão) e **Deadline** (zumbis emendam golpes,
-  chefes com um ataque a mais, 1,5× latinhas). A escolha fica no salvamento, aparece na pausa e nos recordes; corridas antigas
-  entram na Quebrada.
+  chefes com um ataque a mais, 1,5× latinhas). A última escolha já vem marcada. Na primeira
+  vez do jogo as tábuas descem sozinhas depois da intro. O recorde de cada fase guarda a dificuldade em que foi feito (tapume, resultado
+  e Estatísticas mostram o objeto dela); no ranking vale a **mais baixa** usada na corrida.
+- **Na porta** a câmera do mapa se ajeita (`CameraDoMapa.olhar_a_porta`) para o tapume e o nome da ilha caberem inteiros, em qualquer
+  proporção de tela; girar a câmera com a mão solta o enquadramento.
 - **Vida dos zumbis**: `vida = base × (1 + (mult_vida − 1) × escala_vida)`. Comum e corredor quase não engordam (0,25); tanque
   engorda por inteiro (1,0). Assim o skatista passa a atravessar a horda e só os pesados seguram.
 - **Régua**: `ferramentas/qa/tabela_de_forca.gd` conta golpes por zumbi e segundos por chefe com o código real e grava
@@ -587,6 +591,12 @@ níveis somados aparece um **anel de aura** sob o skate (cor da categoria domina
 
 Separada de XP e de latinhas. Abates e combos fechados dão pontos multiplicados pelo **Multiplicador de Rua**
 (até ×8: +0,04 por abate, +0,35 por combo; cai após 4 s sem ação e ao levar dano) e pelo ciclo.
+- **Abate** sozinho leva a rua só até ×1,5 e é multiplicado por ela até ×1,5, e só **com um combo aberto**; fora de combo vale
+  metade. Passar disso é com combo.
+- No **Sufoco** tudo vale metade dos pontos: o prêmio dele são as latinhas e os baús.
+- As **metas de estrelas** saem de medição com três robôs (`testes/robo_de_pontos.gd`, `ferramentas/qa/medir_pontos.sh`); a conta e a
+  tabela estão em `documentacao/tabela_de_pontos.md`. São iguais nas três dificuldades.
+
 Bônus por chefes, fase concluída, estrelas e tempo. **Ranking local** com os 10 melhores (Estatísticas)
 e recorde exibido no HUD.
 

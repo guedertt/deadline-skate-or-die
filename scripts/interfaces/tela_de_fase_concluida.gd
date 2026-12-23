@@ -60,8 +60,7 @@ func abrir(resultado: Dictionary) -> void:
 		tween.tween_interval(0.35 + i * 0.4)
 		tween.tween_callback(_revelar_estrela.bind(suporte, estrela, i < quantidade))
 	var metas := TemaDaInterface.rotulo_marcador(String(resultado["metas"]).to_lower(), 17, Constantes.COR_TEXTO, 4)
-	metas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_conteudo.add_child(metas)
+	_com_dificuldade(metas)
 	if quantidade > int(resultado["estrelas_antes"]):
 		# Ao lado das estrelas, para não ocupar mais uma linha.
 		var novo := TemaDaInterface.fita("NOVO RECORDE!", 22, Constantes.COR_VERDE_ACIDO, Constantes.COR_PRETO, -0.14)
@@ -116,8 +115,7 @@ func _abrir_bonus(resultado: Dictionary) -> void:
 		"revanche":
 			meta = "chefe derrubado!" if sucesso else "o chefe continua de pé"
 	var texto_meta := TemaDaInterface.rotulo_marcador(meta, 22, Constantes.COR_TEXTO, 5)
-	texto_meta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_conteudo.add_child(texto_meta)
+	_com_dificuldade(texto_meta)
 	_colar_numeros([
 		["estat_tempo", "TEMPO", FuncoesAuxiliares.formatar_tempo(resultado["tempo"]), false],
 		["estat_pontos", "PONTOS", FuncoesAuxiliares.formatar_numero(resultado["pontuacao"]), true],
@@ -134,6 +132,19 @@ func _abrir_bonus(resultado: Dictionary) -> void:
 		_conteudo.add_child(dica)
 	_conteudo.add_child(TemaDaInterface.espacador(10))
 	_botoes_do_fim(resultado)
+
+
+## Linha com o objeto e o nome da dificuldade jogada, e o texto das metas ao lado.
+func _com_dificuldade(texto: Label) -> void:
+	var linha := HBoxContainer.new()
+	linha.alignment = BoxContainer.ALIGNMENT_CENTER
+	linha.add_theme_constant_override("separation", 8)
+	var d := Corrida.dificuldade()
+	linha.add_child(TemaDaInterface.icone_de_dificuldade(String(d.id), 34))
+	linha.add_child(TemaDaInterface.rotulo_pixo(d.nome.to_upper(), 22, d.cor, 6))
+	linha.add_child(TemaDaInterface.espacador(1))
+	linha.add_child(texto)
+	_conteudo.add_child(linha)
 
 
 func _botoes_do_fim(resultado: Dictionary) -> void:

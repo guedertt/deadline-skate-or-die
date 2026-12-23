@@ -5,7 +5,10 @@ extends Node
 
 var ativa: bool = false
 var personagem_id: String = "bode"
+## A da fase em jogo: escolhida na porta, vale até a próxima entrada.
 var dificuldade_id: String = Constantes.DIFICULDADE_PADRAO
+## A mais baixa usada na corrida ("" = nenhuma fase começou): é a que o ranking mostra.
+var dificuldade_mais_baixa := ""
 var indice_fase: int = 0
 var ciclo: int = 0
 var nivel: int = 1
@@ -53,11 +56,12 @@ var ciclo_a_fechar := false
 ## Melhorias que saíram do jogo → a que ficou com o efeito delas (corridas salvas antigas).
 const MELHORIAS_ABSORVIDAS := {"freio_de_mao": "trucks_soltos", "asa_delta": "mola_no_shape"}
 
-## `dificuldade` vazia = a última escolhida na seleção (Quebrada na primeira vez).
+## `dificuldade` vazia = a última escolhida (Quebrada na primeira vez). Ela é trocada na porta de cada fase.
 func nova_corrida(personagem: String, dificuldade := "") -> void:
 	ativa = true
 	personagem_id = personagem
 	dificuldade_id = String(BancoDeDados.dificuldade(dificuldade if dificuldade != "" else Salvamento.dificuldade_selecionada()).id)
+	dificuldade_mais_baixa = ""
 	indice_fase = 0
 	ciclo = 0
 	nivel = 1
@@ -97,12 +101,24 @@ func _reiniciar_mapa() -> void:
 
 
 ## Entra num nó do mapa: a fase (ou a pista bônus, que usa a fase de base para clima e música).
+## A escolha feita na porta: vale para a fase inteira, e o reinício usa a mesma.
+func escolher_dificuldade(id: String) -> void:
+	dificuldade_id = String(BancoDeDados.dificuldade(id).id)
+	Salvamento.selecionar_dificuldade(dificuldade_id)
+
+
+func _anotar_dificuldade() -> void:
+	if dificuldade_mais_baixa == "" or dificuldade().indice < BancoDeDados.dificuldade(dificuldade_mais_baixa).indice:
+		dificuldade_mais_baixa = dificuldade_id
+
+
 func entrar_no(id: String) -> void:
 	var dados := MapaDaCorrida.no(id)
 	if dados.is_empty():
 		return
 	no_do_mapa = id
 	no_em_jogo = id
+	_anotar_dificuldade()
 	lugar_no_mapa = []  # volta pela porta da fase
 	indice_fase = MapaDaCorrida.indice_da_fase(id)
 	bonus_atual = id if MapaDaCorrida.eh_bonus(id) else ""
@@ -187,7 +203,7 @@ func adicionar_melhoria(id) -> int:
 # --- Checkpoint (botão Continuar) -----------------------------------------------------
 func serializar() -> Dictionary:
 	return {
-		"personagem_id": personagem_id, "dificuldade_id": dificuldade_id, "indice_fase": indice_fase, "ciclo": ciclo, "nivel": nivel, "xp": xp,
+		"personagem_id": personagem_id, "dificuldade_id": dificuldade_id, "dificuldade_mais_baixa": dificuldade_mais_baixa, "indice_fase": indice_fase, "ciclo": ciclo, "nivel": nivel, "xp": xp,
 		"vida": vida, "pontuacao": pontuacao, "abates": abates, "latinhas_coletadas": latinhas_coletadas,
 		"latinhas_transferidas": latinhas_transferidas, "chefes_derrotados": chefes_derrotados,
 		"minichefes_derrotados": minichefes_derrotados, "melhor_combo": melhor_combo, "maior_multiplicador": maior_multiplicador,
@@ -207,6 +223,8 @@ func restaurar(estado: Dictionary) -> bool:
 	ativa = true
 	personagem_id = String(estado.get("personagem_id", "bode"))
 	dificuldade_id = String(BancoDeDados.dificuldade(String(estado.get("dificuldade_id", ""))).id)
+	# Corrida salva antes da 6.1: tinha uma dificuldade só.
+	dificuldade_mais_baixa = String(estado.get("dificuldade_mais_baixa", dificuldade_id))
 	indice_fase = int(estado.get("indice_fase", 0))
 	ciclo = int(estado.get("ciclo", 0))
 	nivel = int(estado.get("nivel", 1))
@@ -294,7 +312,7 @@ func atualizar_fase_concluida(resultado: Dictionary) -> void:
 
 func _guardar_melhores(resultado: Dictionary) -> void:
 	var id := String(resultado.get("id_fase", ""))
-	Salvamento.registrar_recorde_da_fase(id, int(resultado.get("pontos_da_fase", 0)))
+	Salvamento.registrar_recorde_da_fase(id, int(resultado.get("pontos_da_fase", 0)), dificuldade_id)
 	Salvamento.registrar_estrelas(id, int(resultado.get("estrelas", 0)))
 	transferir_latinhas()
 
@@ -312,7 +330,8 @@ func encerrar(motivo: String) -> Dictionary:
 		Salvamento.incrementar("mortes")
 	Salvamento.incrementar("tempo_jogado", 0.0)
 	Salvamento.registrar_maximo("melhor_combo", melhor_combo)
-	var posicao := Salvamento.registrar_recorde(pontuacao, nome_da_fase_atual(), abates, personagem_id, dificuldade_id)
+	var posicao := Salvamento.registrar_recorde(pontuacao, nome_da_fase_atual(), abates, personagem_id,
+		dificuldade_mais_baixa if dificuldade_mais_baixa != "" else dificuldade_id)
 	Salvamento.apagar_corrida_salva()
 	if ciclo_a_fechar:
 		Salvamento.incrementar("vitorias")

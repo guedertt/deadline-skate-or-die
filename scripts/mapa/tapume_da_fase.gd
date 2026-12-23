@@ -1,8 +1,9 @@
 class_name TapumeDaFase
 extends Node3D
 ## A ficha da parada: um tapume fincado ao lado da entrada, que sobe do chão quando o skatista chega perto
-## e se vira para a câmera. Nome em spray, recorte pregado do lugar, três tampinhas de Glub (as metas),
-## o rosto do chefe (silhueta até a vitória), o recorde riscado na madeira e, se falta achar a saída
+## e se vira para a câmera. Nome em spray (pequeno: o letreiro da porta já diz), recorte pregado do lugar,
+## três tampinhas de Glub com as metas de pontos, o rosto do chefe (silhueta até a vitória), o recorde riscado
+## na madeira com o objeto da dificuldade em que foi feito e, se falta achar a saída
 ## secreta, um rabisco verde que não explica nada.
 
 const LARGURA := 4.7
@@ -57,17 +58,26 @@ func refazer() -> void:
 		_texto("FEITO!" if MapaDaCorrida.concluido(id) else "1 MELHORIA", Rect2(-0.1, 0.85, 2.2, 0.42), TemaDaInterface.fonte_marcador(), Color(0.7, 0.12, 0.1), -2.0, "Premio")
 	else:
 		var indice := MapaDaCorrida.indice_da_fase(id)
-		_texto(str(indice + 1), Rect2(-2.2, 2.2, 0.75, 1.0), TemaDaInterface.fonte_pixo(), Constantes.COR_PRETO, 5.0, "Numero")
-		_texto(nome, Rect2(-1.45, 2.3, 3.65, 0.86), TemaDaInterface.fonte_pixo(), COR_DO_NOME[id], 1.6, "Nome", 22)
+		_texto(str(indice + 1), Rect2(-2.2, 2.5, 0.5, 0.7), TemaDaInterface.fonte_pixo(), Constantes.COR_PRETO, 5.0, "Numero")
+		_texto(nome, Rect2(-1.6, 2.56, 3.7, 0.6), TemaDaInterface.fonte_pixo(), COR_DO_NOME[id], 1.6, "Nome", 22)
 		var fase := BancoDeDados.fase(indice)
-		_tampinhas(Salvamento.estrelas_da_fase(fase.id))
+		_tampinhas(Salvamento.estrelas_da_fase(fase.id), fase.metas_de_pontos)
 		_chefe(String(fase.chefe), Salvamento.fase_vencida(String(fase.id)))
-		_recorde(Salvamento.recorde_da_fase(String(fase.id)))
+		_recorde(Salvamento.recorde_da_fase(String(fase.id)), Salvamento.dificuldade_do_recorde(String(fase.id)))
 		if RABISCOS.has(id) and not MapaDaCorrida.secreta_achada(id):
 			_texto(RABISCOS[id], Rect2(-2.1, 0.18, 4.2, 0.36), TemaDaInterface.fonte_marcador(), Color(0.16, 0.56, 0.1), -2.6, "Rabisco")
-	_recorte(Vector3(-1.45, 1.42, 0.16))
+	_recorte(Vector3(-1.45, 1.42, 0.16) if bonus else Vector3(-1.66, 1.5, 0.16), 1.0 if bonus else 0.74)
 	_corpo.add_child(_m.instancia())
 	visible = _exposto > 0.01
+
+
+## Os cantos da madeira no mundo, virada para a porta (é o que a câmera precisa mostrar).
+func cantos() -> PackedVector3Array:
+	var p := PackedVector3Array()
+	for x: float in [-LARGURA * 0.5 - 0.1, LARGURA * 0.5 + 0.1]:
+		for y: float in [0.1, ALTURA + 0.32]:
+			p.append(position + Vector3(x, y, 0.25))
+	return p
 
 
 func nome_escrito() -> String:
@@ -135,10 +145,12 @@ func _texto(texto: String, lugar: Rect2, fonte: Font, cor: Color, giro: float, n
 
 
 ## Metas de pontos: tampinhas amassadas e sem brilho até conquistar.
-func _tampinhas(conquistadas: int) -> void:
+func _tampinhas(conquistadas: int, metas: PackedInt32Array) -> void:
 	for i in 3:
 		var feita := i < conquistadas
-		var c := Vector3(-0.42 + i * 0.52, 1.62 + 0.05 * (i % 2), 0.1)
+		var x := -0.78 + i * 0.7
+		var c := Vector3(x, 1.98 + 0.05 * (i % 2), 0.1)
+		_texto(meta_curta(metas[i]), Rect2(x - 0.33, 1.4, 0.66, 0.27), TemaDaInterface.fonte_titulo(), Color(0.13, 0.36, 0.08) if feita else Color(0.22, 0.13, 0.07), 0.0, "Meta%d" % i)
 		var cor := Color(0.36, 0.86, 0.26) if feita else Color(0.4, 0.38, 0.36)
 		var alvo := MalhaLowPoly.new()
 		var achata := Vector3(1, 1, 1) if feita else Vector3(1.0, 0.78 + 0.08 * i, 1)
@@ -165,6 +177,13 @@ func _tampinhas(conquistadas: int) -> void:
 		_corpo.add_child(no)
 
 
+## "15 MIL", "1,2 MI": a meta do jeito que se fala.
+static func meta_curta(pontos: int) -> String:
+	if pontos >= 1000000:
+		return String.num(pontos / 1000000.0, 2).trim_suffix(".0").replace(".", ",") + " MI"
+	return String.num(pontos / 1000.0, 1).trim_suffix(".0").replace(".", ",") + " MIL"
+
+
 func _chefe(id_do_chefe: String, vencido: bool) -> void:
 	# Folha pregada torta com o rosto por cima.
 	_m.caixa(Vector3(1.62, 1.36, 0.07), Vector3(1.2, 1.5, 0.02), Color(0.9, 0.87, 0.77) if vencido else Color(0.72, 0.68, 0.6), Vector3(0, 0, -4))
@@ -178,19 +197,27 @@ func _chefe(id_do_chefe: String, vencido: bool) -> void:
 	_corpo.add_child(rosto)
 
 
-func _recorde(pontos: int) -> void:
+func _recorde(pontos: int, dificuldade: String) -> void:
 	if pontos <= 0:
 		return
 	var texto := FuncoesAuxiliares.formatar_numero(pontos)
-	var lugar := Rect2(-0.72, 0.72, 1.6, 0.42)
+	var lugar := Rect2(-0.62, 0.74, 1.5, 0.42)
 	# Riscado na madeira: a letra escura e a farpa clara um dedo para baixo.
 	var farpa := _texto(texto, lugar, TemaDaInterface.fonte_marcador(), Color(0.95, 0.82, 0.6), 1.5, "Farpa")
 	farpa.position += Vector3(0.012, -0.016, -0.012)
 	_texto(texto, lugar, TemaDaInterface.fonte_marcador(), Color(0.27, 0.16, 0.09), 1.5, "Recorde")
+	var m := MalhaLowPoly.new()
+	m.base = Transform3D(Basis(Vector3.BACK, deg_to_rad(-14.0)).scaled(Vector3.ONE * 0.0062), Vector3.ZERO)
+	ObjetoDeDificuldade.desenhar(m, dificuldade)
+	var objeto := m.instancia()
+	objeto.name = "DificuldadeDoRecorde"
+	objeto.position = Vector3(-0.86, 0.92, 0.12)
+	objeto.set_meta("dificuldade", dificuldade)
+	_corpo.add_child(objeto)
 
 
 ## O objeto pregado que diz que lugar é este.
-func _recorte(c: Vector3) -> void:
+func _recorte(c: Vector3, escala := 1.0) -> void:
 	var m := MalhaLowPoly.new()
 	var bonus := MapaDaCorrida.eh_bonus(id)
 	match id if not bonus else String(MapaDaCorrida.no(id)["regra"]):
@@ -245,5 +272,6 @@ func _recorte(c: Vector3) -> void:
 	m.caixa(Vector3(0, 0.0, 0.14), Vector3(0.07, 0.07, 0.05), Color(0.55, 0.55, 0.58))
 	var no := m.instancia()
 	no.name = "Recorte"
+	no.scale = Vector3.ONE * escala
 	no.position = c
 	_corpo.add_child(no)

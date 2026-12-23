@@ -1,7 +1,8 @@
 class_name SistemaDePontuacao
 extends Node
 ## Pontuação da corrida (separada de XP e de latinhas).
-## - Cada abate vale pontos e aumenta o "Multiplicador de Rua".
+## - Cada abate vale pontos e aumenta o "Multiplicador de Rua" até ×1,5 (acima disso, só combo).
+##   Com um combo aberto ele vale até ×1,5; fora de combo, vale metade.
 ## - Combos fechados com sucesso valem (pontos das manobras × multiplicador do combo) e
 ##   também aumentam o Multiplicador de Rua.
 ## - Sem matar/combar por alguns segundos, o multiplicador começa a cair. Levar dano o reduz.
@@ -10,6 +11,8 @@ extends Node
 var pontos := 0
 var multiplicador := 1.0
 var abates := 0
+## 1 na fase; menos no Sufoco (GerenciadorDeFases troca).
+var fator := 1.0
 var _tempo_sem_acao := 0.0
 
 
@@ -33,7 +36,7 @@ func _process(delta: float) -> void:
 
 
 func adicionar(quantidade: float, mostrar_em: Vector3 = Vector3.INF) -> int:
-	var ganho := int(quantidade * multiplicador * Corrida.multiplicador_do_ciclo())
+	var ganho := int(quantidade * multiplicador * fator * Corrida.multiplicador_do_ciclo())
 	pontos += ganho
 	Corrida.pontuacao = pontos
 	if mostrar_em != Vector3.INF and ganho >= 500:
@@ -51,9 +54,18 @@ func _ao_matar(_posicao: Vector3, dados: DadosDoInimigo, elite: bool) -> void:
 	if elite:
 		Salvamento.incrementar("elites")
 	_tempo_sem_acao = 0.0
-	multiplicador = min(multiplicador + bal.ganho_multiplicador_por_abate * (3.0 if elite else 1.0), bal.multiplicador_rua_maximo)
-	adicionar(dados.pontos * (4.0 if elite else 1.0))
+	if multiplicador < bal.teto_da_rua_por_abate:
+		multiplicador = minf(multiplicador + bal.ganho_multiplicador_por_abate * (3.0 if elite else 1.0), bal.teto_da_rua_por_abate)
+	adicionar(valor_do_abate(dados, elite) / multiplicador)
 	Eventos.abates_alterados.emit(abates)
+
+
+## Quanto um abate vale agora, já com a parte da rua que conta para ele.
+func valor_do_abate(dados: DadosDoInimigo, elite: bool) -> float:
+	var j := get_tree().get_first_node_in_group(Constantes.GRUPO_JOGADOR) as Jogador
+	var no_embalo := j != null and j.combos.esta_ativo()
+	var bal := BancoDeDados.balanceamento()
+	return dados.pontos * (4.0 if elite else 1.0) * (minf(multiplicador, bal.teto_da_rua_por_abate) if no_embalo else bal.abate_fora_de_combo)
 
 
 ## Golpes a pé pontuam por acerto, com bônus pela sequência de HITS.

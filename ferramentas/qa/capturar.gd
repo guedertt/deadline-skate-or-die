@@ -442,6 +442,24 @@ func _initialize() -> void:
 			for par_t in [["pista_velha>pizzaria", 0], ["pizzaria>metro", 1], ["glub_park>usina", 2]]:
 				passos += [["olhar_ponte", par_t[0]], ["esperar", 0.4], ["foto", "tapume_%d" % par_t[1]]]
 			passos += [["sair"]]
+		"entradas":  # a porta de cada ilha, com o nome e o tapume inteiros (SO=id1,id2)
+			passos = [["mapa_estado", "completo"], ["recordes_de_foto"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 1.0]]
+			var so_as := OS.get_environment("SO")
+			for id: String in load("res://scripts/mapa/mapa_da_corrida.gd").NOS:
+				if so_as == "" or id in so_as.split(","):
+					passos.append_array([["mapa_na_porta", id], ["esperar", 1.5], ["foto", "porta_" + id]])
+			passos.append(["sair"])
+		"escolha":  # as três tábuas da dificuldade na porta (SO=id; padrão pista_velha)
+			var porta := OS.get_environment("SO") if OS.get_environment("SO") != "" else "pista_velha"
+			passos = [["dificuldade_marcada", "quebrada"], ["mapa_estado", "completo"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 1.0], ["mapa_na_porta", porta], ["esperar", 1.2],
+				["tecla", "entrar_na_fase"], ["esperar", 0.16], ["foto", "escolha_%s_descendo" % porta], ["esperar", 1.2], ["foto", "escolha_%s_quebrada" % porta], ["tecla", "mover_esquerda"], ["esperar", 0.9],
+				["foto", "escolha_%s_role" % porta], ["tecla", "mover_direita"], ["esperar", 0.1], ["tecla", "mover_direita"], ["esperar", 0.9], ["foto", "escolha_%s_deadline" % porta], ["medir", "escolha"], ["tecla", "ui_cancel"],
+				["esperar", 1.0], ["foto", "escolha_%s_depois" % porta], ["sair"]]
+		"escolha_primeira":  # a primeira vez no jogo: as tábuas logo depois da intro
+			passos = [["dificuldade_marcada", "quebrada"], ["mapa_estado", "comeco"], ["perguntar_dificuldade"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 1.8], ["foto", "escolha_primeira"], ["sair"]]
+		"recordes":  # a tela de Recordes com a dificuldade de cada um
+			passos = [["recordes_falsos"], ["recordes_de_foto"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.0],
+				["abrir_menu", "res://scripts/interfaces/tela_de_estatisticas.gd"], ["esperar", 0.8], ["foto", "recordes"], ["sair"]]
 		"mapa_vida":  # grind, pulo no vão, conversa e menu
 			passos = [["mapa_estado", "meio"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 0.6], ["mapa_embalo", "pista_velha", Vector3(1.4, 0, -2.4), Vector2(-1, 0.13)], ["esperar", 0.62], ["foto", "vida_grind"],
 				["mapa_em", "pista_velha", Vector3(-6.4, 0, 9.6), 0.4], ["esperar", 0.5], ["tecla", "interagir"], ["esperar", 0.5], ["foto", "vida_seu_ze"],
@@ -769,6 +787,20 @@ func _executar(p: Array) -> void:
 			var hud_r = current_scene.find_child("HUD", true, false)
 			if hud_r:
 				hud_r.visible = false
+		"dificuldade_marcada":
+			root.get_node("Salvamento").dados["dificuldade"] = p[1]
+		"perguntar_dificuldade":
+			root.get_node("Cenas").perguntar_dificuldade = true
+		"recordes_de_foto":
+			var quais := ["role", "quebrada", "deadline"]
+			var fases_r := ["pista_velha", "pizzaria", "metro", "glub_park", "usina", "marco_zero"]
+			for i in 6:
+				root.get_node("Salvamento").dados["recordes_por_fase"][fases_r[i]] = {"pontos": 123456 * (i + 1), "dificuldade": quais[i % 3]}
+		"mapa_na_porta":
+			var mapa_p = current_scene
+			var ilha_p = mapa_p.ilhas[p[1]]
+			mapa_p.skatista.colocar(ilha_p.no_mapa(ilha_p.chegada), PI)
+			mapa_p.camera.colocar(0.6)
 		"mapa_estado":
 			var qual: String = p[1] if p.size() > 1 and p[1] != "" else "completo"
 			var cor_m = root.get_node("Corrida")
@@ -780,7 +812,7 @@ func _executar(p: Array) -> void:
 			for id_v in feitos[qual]:
 				sal_m.registrar_fase_vencida(id_v)
 			sal_m.dados["estrelas"] = {"pista_velha": 3, "pizzaria": 1} if qual != "comeco" else {}
-			sal_m.dados["recordes_por_fase"] = {"pista_velha": 92340, "pizzaria": 31870} if qual != "comeco" else {}
+			sal_m.dados["recordes_por_fase"] = {"pista_velha": {"pontos": 92340, "dificuldade": "quebrada"}, "pizzaria": {"pontos": 31870, "dificuldade": "role"}} if qual != "comeco" else {}
 			sal_m.dados["latinhas_douradas"] = ["pista_velha:0"] if qual != "comeco" else []
 			var regras = load("res://scripts/mapa/mapa_da_corrida.gd")
 			cor_m.caminhos_vistos = []
@@ -983,7 +1015,7 @@ func _executar(p: Array) -> void:
 		"metodo_cenario":
 			current_scene.get_node("Cenario").call(p[1], p[2])
 		"recordes_falsos":
-			root.get_node("Salvamento").dados["recordes"] = [{"pontos": 184200, "personagem": "bode"}, {"pontos": 96350, "personagem": "rata"}, {"pontos": 41080, "personagem": "bode"}]
+			root.get_node("Salvamento").dados["recordes"] = [{"pontos": 184200, "personagem": "bode", "dificuldade": "deadline"}, {"pontos": 96350, "personagem": "rata", "dificuldade": "quebrada"}, {"pontos": 41080, "personagem": "bode", "dificuldade": "role"}]
 		"quadro_da_atuacao":
 			# Congela a atuação num ponto (0 a 1), com os efeitos até ali.
 			var at = current_scene.get_node("Cenario").fila.skatistas[p[1]]["atuacao"]

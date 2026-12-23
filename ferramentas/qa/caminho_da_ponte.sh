@@ -4,6 +4,7 @@
 # Uso: GODOT=... ferramentas/qa/caminho_da_ponte.sh                    (todas as combinações, no projeto)
 #      JOGO="executavel/X.exe" ferramentas/qa/caminho_da_ponte.sh      (no executável exportado)
 #      ferramentas/qa/caminho_da_ponte.sh "0 amanheceu sair enter pular"   (só esta)
+export GRAVAR_NA_PASTA_TEMPORARIA=1  # o APPDATA aqui é temporário: pode gravar
 export AQUI="$(cd "$(dirname "$0")" && pwd)"
 export PROJETO="$(cd "$AQUI/../.." && pwd)"
 export JOGO="${JOGO:-}"

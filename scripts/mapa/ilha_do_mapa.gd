@@ -22,6 +22,8 @@ var saidas: Array[Vector2] = []
 var entrada := Vector3.ZERO
 var rumo_da_entrada := 180.0
 var lugar_do_tapume := Vector3.ZERO
+## O nome do lugar em cima da porta (nulo onde a própria construção diz o que é).
+var letreiro: Label3D
 ## Onde o skatista aparece ao voltar da fase.
 var chegada := Vector3.ZERO
 var latinhas: Array[Vector3] = []
@@ -464,6 +466,18 @@ func letra(texto: String, p: Vector3, giro: float, tamanho: float, cor: Color, f
 	r.position = p
 	add_child(r)
 	return r
+
+
+## Os quatro cantos do letreiro da porta, em coordenadas da ilha.
+func cantos_do_letreiro() -> PackedVector3Array:
+	var p := PackedVector3Array()
+	if letreiro == null:
+		return p
+	var meio := letreiro.font.get_string_size(letreiro.text, HORIZONTAL_ALIGNMENT_LEFT, -1, letreiro.font_size) * letreiro.pixel_size * 0.5
+	meio.y *= 0.8  # a altura da linha tem folga em cima e embaixo da letra
+	for canto: Vector2 in [Vector2(-1, 1), Vector2(1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+		p.append(letreiro.transform * Vector3(meio.x * canto.x, meio.y * canto.y, 0))
+	return p
 
 
 ## Varal de lampadazinhas entre dois pontos, com barriga.

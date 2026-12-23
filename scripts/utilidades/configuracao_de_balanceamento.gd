@@ -90,6 +90,14 @@ extends Resource
 
 @export_group("Pontuação")
 @export var multiplicador_rua_maximo: float = 8.0
+## Até onde os abates levam o Multiplicador de Rua, e o máximo que ele multiplica um abate feito com um
+## combo aberto. Dali para cima, só combo: matar em massa não rende como
+## andar bem.
+@export var teto_da_rua_por_abate: float = 1.5
+## Abate sem combo aberto (poder que mata sozinho, trombada) vale esta parte.
+@export var abate_fora_de_combo: float = 0.5
+## No Sufoco a rua está lotada: tudo vale esta parte dos pontos (o prêmio dele são as latinhas e os baús).
+@export var pontos_no_sufoco: float = 0.5
 @export var ganho_multiplicador_por_abate: float = 0.04
 @export var ganho_multiplicador_por_combo: float = 0.35
 @export var tempo_decaimento_multiplicador: float = 4.0

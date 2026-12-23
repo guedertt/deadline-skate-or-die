@@ -56,6 +56,9 @@ void fragment() {
 		// Reflexo que corre pelas faces quando a peça é escolhida.
 		cor *= brilho + 0.42 * smoothstep(46.0, 0.0, abs(lugar.x - lugar.y * 0.7 - faixa));
 	}
+	else {
+		cor *= brilho;
+	}
 	cor = mix(cor, vec3(dot(cor, vec3(0.3, 0.59, 0.11))) * 0.8, cinza);
 	ALBEDO = para_linear(clamp(cor, 0.0, 1.0));
 }

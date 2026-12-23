@@ -4,7 +4,7 @@ extends Node
 ## recordes, estrelas por fase e a corrida salva (para o botão "Continuar").
 
 ## Versão do arquivo. As migrações que não podem rodar duas vezes olham a versão lida (ver migrar()).
-const VERSAO := 7
+const VERSAO := 8
 const MAXIMO_RECORDES := 10
 ## Latinhas douradas escondidas no mapa da cidade (duas por ilha).
 const TOTAL_DE_DOURADAS := 12
@@ -16,6 +16,7 @@ var gravacao_ativa := true
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	gravacao_ativa = not FuncoesAuxiliares.aberto_por_ferramenta()
 	carregar()
 
 
@@ -88,6 +89,8 @@ func carregar() -> void:
 		push_error("Não foi possível abrir o salvamento.")
 		return
 	var conteudo = JSON.parse_string(arquivo.get_as_text())
+	# Fechado já: verificar_conquistas() pode salvar aqui dentro, e o Windows não troca arquivo aberto.
+	arquivo.close()
 	if typeof(conteudo) != TYPE_DICTIONARY:
 		push_error("Arquivo de salvamento corrompido; usando progresso novo.")
 		return
@@ -123,8 +126,23 @@ static func migrar(conteudo: Dictionary) -> void:
 		_migrar_para_v6(conteudo)
 	if int(conteudo.get("versao", 0)) < 7:
 		_recuperar_ponte_perdida(conteudo)
+	if int(conteudo.get("versao", 0)) < 8:
+		_por_dificuldade_nos_recordes(conteudo)
 	# _mesclar() copia o que está aqui por cima do padrão: a versão nova precisa ir junto.
 	conteudo["versao"] = VERSAO
+
+
+## v8 (jogo 6.1): o recorde de cada fase guarda também a dificuldade. Os antigos entram como Quebrada.
+static func _por_dificuldade_nos_recordes(conteudo: Dictionary) -> void:
+	var por_fase = conteudo.get("recordes_por_fase")
+	if por_fase is Dictionary:
+		for id in por_fase:
+			if not por_fase[id] is Dictionary:
+				por_fase[id] = {"pontos": int(por_fase[id]), "dificuldade": Constantes.DIFICULDADE_PADRAO}
+	if conteudo.get("recordes") is Array:
+		for r in conteudo["recordes"]:
+			if r is Dictionary and not r.has("dificuldade"):
+				r["dificuldade"] = Constantes.DIFICULDADE_PADRAO
 
 
 ## v6: o Glub Park entrou entre o Metrô e a Usina, então a Usina foi do índice 3 para o 4 e o Marco Zero
@@ -283,13 +301,22 @@ func fase_vencida(id: String) -> bool:
 	return id in dados.get("fases_vencidas", [])
 
 
-func registrar_recorde_da_fase(id: String, pontos: int) -> void:
+func registrar_recorde_da_fase(id: String, pontos: int, dificuldade := Constantes.DIFICULDADE_PADRAO) -> void:
 	if id != "" and pontos > recorde_da_fase(id):
-		dados["recordes_por_fase"][id] = pontos
+		dados["recordes_por_fase"][id] = {"pontos": pontos, "dificuldade": dificuldade}
 
 
 func recorde_da_fase(id: String) -> int:
-	return int((dados.get("recordes_por_fase", {}) as Dictionary).get(id, 0))
+	return int(_recorde_guardado(id).get("pontos", 0))
+
+
+## Em que dificuldade o recorde da fase foi feito ("" = sem recorde).
+func dificuldade_do_recorde(id: String) -> String:
+	return String(_recorde_guardado(id).get("dificuldade", ""))
+
+
+func _recorde_guardado(id: String) -> Dictionary:
+	return (dados.get("recordes_por_fase", {}) as Dictionary).get(id, {})
 
 
 func achou_dourada(id: String) -> bool:
@@ -549,7 +576,7 @@ func registrar_recorde(pontos: int, fase_alcancada: String, abates: int, persona
 	return posicao + 1 if posicao >= 0 else 0
 
 
-## Última dificuldade escolhida na seleção (Quebrada até a pessoa mudar).
+## Última dificuldade escolhida na porta de uma fase (Quebrada até a pessoa mudar).
 func dificuldade_selecionada() -> String:
 	return String(dados.get("dificuldade", Constantes.DIFICULDADE_PADRAO))
 
