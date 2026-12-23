@@ -18,6 +18,8 @@ var tipos: Array[Dictionary] = []
 var de_parede: Array[Dictionary] = []
 ## [nome, posição, é peça nova da 6.2?]
 var objetos: Array = []
+## Pé de cada objeto de parede: ali não vai pixo (eles não têm colisão).
+var pendurados: Array[Vector3] = []
 var _lugares: Dictionary = {}
 
 
@@ -186,6 +188,7 @@ func _pendurar() -> void:
 				continue
 			_por(de_parede[postos % de_parede.size()], p, rad_to_deg(atan2(normal.x, normal.z)))
 			usados.append(p)
+			pendurados.append(p)
 			postos += 1
 
 

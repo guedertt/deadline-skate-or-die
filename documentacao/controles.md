@@ -60,6 +60,9 @@ mouse (ou os gatilhos) para aproximar.
   (Garagem), o seu skatista (Continuar, com corrida salva), porta (Jogar), cortiça (Conquistas), TV (Configurações),
   fliperama (Recordes) e bancada (Oficina). **Enter / Espaço / A** entra; **ESC** abre o menu de zine (Configurações,
   Controles, Cutscenes, Sair do jogo; ESC de novo fecha). O mouse aponta e o clique entra.
+- **Conquistas (cortiça)**: setas, analógico ou mouse escolhem o objeto; **roda do mouse**, **Page Up / Page Down** ou **LB / RB** trocam de grupo; **Enter** gira.
+- **Oficina (bancada)**: setas, analógico ou mouse escolhem a peça; **Enter / A / clique** compra o próximo nível.
+- **Recordes (fliperama)**: **← →**, **LB / RB**, roda do mouse ou os botões do painel trocam a página; **Enter / A / clique** para e solta.
 - **Lista de golpes (fitas)**: setas, mouse ou analógico escolhem a fita; **roda do mouse**, **Page Up / Page Down** ou
   **LB / RB** andam pela estante; **Enter / A / clique** põe a fita na filmadora. **ESC / B** volta para a mesma fita e, de
   novo, fecha a lista.

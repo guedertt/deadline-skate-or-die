@@ -25,6 +25,13 @@ func _comecar() -> void:
 	await _esperar(4.0)
 	await _foto("loja")
 	var menu = current_scene.get_node("Interface/Menu")
+	# As telas da 6.2 abrem com o que a pessoa já tinha.
+	for tela: String in ["conquistas", "desbloqueios", "estatisticas"]:
+		menu._abrir("res://scripts/interfaces/tela_de_%s.gd" % tela)
+		await _esperar(3.0)
+		await _foto(tela)
+		menu._sobreposicao.queue_free()
+		await _esperar(0.4)
 	if antigo.get("corrida_salva", {}).is_empty():
 		menu._abrir_selecao()
 		await _esperar(2.5)
@@ -37,6 +44,7 @@ func _comecar() -> void:
 	salvamento.salvar()
 	salvamento.carregar()
 	_comparar(antigo, salvamento.dados, "depois de gravar e abrir de novo")
+	print(_nome, ": fitas ", (salvamento.dados["fitas"] as Array).size(), " conquistas ", (salvamento.dados["conquistas"] as Array).size())
 	print(_nome, ": fases vencidas ", salvamento.dados["fases_vencidas"], " estrelas ", salvamento.dados["estrelas"], " latinhas ", salvamento.dados["latinhas"])
 	print(_nome, ": ", "NADA SE PERDEU" if _ruins == 0 else "PROBLEMAS: %d" % _ruins)
 	quit()
@@ -53,6 +61,15 @@ func _comparar(antigo: Dictionary, novo: Dictionary, quando: String) -> void:
 		_conferir(int(novo["melhorias_permanentes"].get(id, 0)) == int(antigo["melhorias_permanentes"][id]), "%s: oficina %s" % [quando, id])
 	for tipo in antigo.get("equipados", {}):
 		_conferir(novo["equipados"][tipo] == antigo["equipados"][tipo], "%s: peça equipada %s" % [quando, tipo])
+	# Toda manobra que uma conquista antiga liberava continua liberada (vira fita).
+	for id in antigo.get("conquistas", []):
+		for alvo: String in root.get_node("Salvamento").FITAS_ATE_A_V8.get(String(id), []):
+			_conferir((novo["fitas"] as Array).has(alvo), "%s: perdeu a fita %s" % [quando, alvo])
+	for id in novo["estrelas"]:
+		var melhor := 0
+		for d in novo["estrelas_por_dificuldade"].get(id, {}).values():
+			melhor = maxi(melhor, int(d))
+		_conferir(melhor == int(novo["estrelas"][id]), "%s: estrelas por dificuldade de %s" % [quando, id])
 	var estrelas := 0
 	for id in antigo.get("estrelas", {}):
 		estrelas += int(antigo["estrelas"][id])

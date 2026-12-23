@@ -108,6 +108,7 @@ func _percorrer() -> void:
 	elif _botao == "mapa":
 		await _apertar_botao("VOLTAR AO MAPA")
 	else:
+		await _ver_novidades()
 		await _apertar_botao("SALVAR E SAIR")
 		if not await _cena("menu_principal"):
 			return
@@ -117,7 +118,7 @@ func _percorrer() -> void:
 		else:
 			# Quem só aperta ENTER até o jogo andar.
 			print("  a loja abriu com o foco em: ", _menu()._ponto_atual if _menu() else "?")
-			for i in 14:
+			for i in 40:
 				if _nome_da_cena() != "menu_principal":
 					break
 				await _tecla(KEY_ENTER)
@@ -185,6 +186,7 @@ func _continuar() -> void:
 	if menu == null:
 		_erros.append("loja sem menu")
 		return
+	await _ver_novidades()
 	menu._focar_ponto("continuar")
 	await _esperar(0.3)
 	await _tecla(KEY_ENTER)
@@ -274,7 +276,29 @@ func _apertar_botao(texto: String) -> void:
 func _mapa_pronto() -> bool:
 	if not await _cena("mapa_mundi"):
 		return false
-	return await _ate(func() -> bool: return not get_tree().current_scene.em_cena(), 12.0, "fim da cena da ponte")
+	var acabou := await _ate(func() -> bool: return not get_tree().current_scene.em_cena(), 20.0, "fim da cena da ponte")
+	if acabou:
+		await _ver_novidades()
+	return acabou
+
+
+## Fitas e peças novas: confirma uma por uma, como a pessoa, até a fila acabar.
+func _ver_novidades() -> void:
+	var dados: Dictionary = get_tree().root.get_node("Salvamento").dados
+	var inicio := Time.get_ticks_msec()
+	var fim := inicio + 200000
+	print("  novidades: ", dados["fitas_a_mostrar"], dados["pecas_a_mostrar"])
+	while Time.get_ticks_msec() < fim:
+		var fitas = get_tree().root.find_child("FitasNovas", true, false)
+		var peca = get_tree().root.find_child("PecaNova", true, false)
+		var mostrando: bool = (fitas != null and fitas.mostrando != "") or (peca != null and peca.mostrando != null)
+		if not mostrando and (dados["fitas_a_mostrar"] as Array).is_empty() and (dados["pecas_a_mostrar"] as Array).is_empty():
+			print("  novidades vistas em %.0f s" % ((Time.get_ticks_msec() - inicio) / 1000.0))
+			return
+		if mostrando:
+			await _tecla(KEY_ENTER)
+		await _esperar(0.4)
+	_erros.append("as fitas e peças novas não terminaram: %s %s" % [dados["fitas_a_mostrar"], dados["pecas_a_mostrar"]])
 
 
 ## Rola de verdade (W A S D pela câmera) até a porta do nó.

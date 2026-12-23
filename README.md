@@ -10,7 +10,7 @@ parque aquático, a usina nuclear e, no fim, o que sobrou da cidade.
 - **Engine:** Godot 4.8 (GDScript, renderizador Forward+, física Jolt)
 - **Plataforma alvo:** Windows (roda também em Linux/macOS pelo editor)
 - **Visual:** 3D low-poly com bonecos geométricos (humanos organizados, zumbis tortos e
-  assimétricos), filtro lo-fi opcional e interface zine punk / xerox com tipografia de **pixação**
+  assimétricos), filtro lo-fi opcional e interface zine punk / xerox com tipografia de **pixação** e **pixo de verdade** pintado nas paredes
 - **Idioma:** todo o jogo, a documentação e o código em português do Brasil
 
 **Tudo o que o jogo tem, as decisões e as ideias, num arquivo só:** [documentacao/CONTEXTO_COMPLETO.md](documentacao/CONTEXTO_COMPLETO.md)
@@ -47,7 +47,7 @@ godot --path .
 ```
 
 - Jogo pronto para baixar: na página **Releases** do repositório no GitHub (`.zip` com o `.exe` e o `.pck`).
-- Pelo executável: `executavel/DEADLINE - SKATE OR DIE 6.1.exe` (precisa do `.pck` de mesmo nome
+- Pelo executável: `executavel/DEADLINE - SKATE OR DIE 6.2.exe` (precisa do `.pck` de mesmo nome
   ao lado). Como gerar de novo: [documentacao/instalacao.md](documentacao/instalacao.md#5-gerar-um-executável-para-windows-opcional).
 
 ## Como executar os testes
@@ -72,7 +72,7 @@ O código de saída é `0` quando tudo passa. Resultado mais recente:
 | **História** | Doze **cutscenes** com bonecos 3D nos lugares do jogo contam o rastro de uma latinha de Glub Cola, da pista até a cratera: uma antes de cada fase, uma ligação curta depois da primeira vitória e a final com os créditos. A fala espera você; todas podem ser revistas no Esc da loja. |
 | **Loop** | Escolha o skatista na calçada da loja e siga pelo **mapa da cidade** (ilhas de cidade quebrada para andar livre de skate, com saídas secretas e **pistas bônus**). Cada fase começa no **fim de tarde** e escurece com o relógio (6 a 10 min). Sobreviva, ganhe XP, suba de nível e escolha melhorias e **poderes** (o jogo pausa). De **noite** chega um minichefe; de **madrugada**, o chefe — com cutscene e **arena fechada**. Derrubou o chefe? Aguente o **Sufoco** até o amanhecer. |
 | **Visual** | Zine punk / xerox: mundo 3D lo-fi escuro com bolsões de luz, HUD nítido com mini planeta 3D, retrato do skatista com expressões e ícones em pixel art. Morreu? Câmera no rosto (olhos em X) e a tela **"SE FERROU!"**. |
-| **Skate** | 39 manobras em 6 classes, até as **Malditas** (só com combo de 10 ou mais), com famílias de papel diferente no combate (flip certeiro, giro vendaval, pegada que atordoa...), feitas com sequências de direções + botão (Flip/Giro/Grind). Você **começa só com o Ollie e o 50-50**; o resto vem das **conquistas** (ex.: abater 50 zumbis libera o Kickflip). |
+| **Skate** | 39 manobras em 6 classes, até as **Malditas** (só com combo de 10 ou mais), com famílias de papel diferente no combate (flip certeiro, giro vendaval, pegada que atordoa...), feitas com sequências de direções + botão (Flip/Giro/Grind). Você **começa só com o Ollie e o 50-50**; cada uma das outras é uma **fita** que se ganha de um jeito: desafio (15 Ollies em combo dão o Kickflip), fita escondida na fase, pista bônus, chefe ou conquista. Cada manobra tem um efeito só dela. |
 | **A pé** | Luta estilo jogo de luta: 14 golpes (três exclusivos; soco, chute, gancho, voadora, rasteira, golpe com o shape...) com sequências e encadeamentos. Começa só com o **Soco**. |
 | **Conquistas** | 50 conquistas permanentes dão skatistas, peças do skate, latinhas e algumas manobras. |
 | **Skatistas** | 5 personagens com atributos, porte e animações próprios: **Bode**, **Rata**, **Tijolo**, **Corre** e **Marrom**, cada um com **passiva**, **movimento exclusivo**, **poder exclusivo** e conquistas que liberam shapes próprios. Os bloqueados aparecem como silhueta de xerox e são liberados por conquista ou comprados com latinhas. |
@@ -80,7 +80,7 @@ O código de saída é `0` quando tudo passa. Resultado mais recente:
 | **Zumbis** | 6 tipos com várias aparências cada (civis, presidiário-bomba, tropa de choque...) + **Elite**. Parte deles vaga espalhada pelo bairro e só persegue quando percebe você. |
 | **Dificuldade** | Rolê, Quebrada (padrão) e Deadline, escolhidas na porta de cada fase. Depois do chefe vem o **Sufoco**: 3 minutos de horda com baús cada vez melhores e um portão para sair antes. |
 | **Chefes** | 5 minichefes e 6 chefes com ataques telegrafados e segunda fase. |
-| **Progressão** | Latinhas para a **Oficina** (melhorias permanentes) e a **Garagem** (67 peças em cinco raridades: shapes que se mexem, trucks, rodas, rolamentos e lixas, com efeitos e conjuntos). |
+| **Progressão** | Latinhas para a **Oficina** (melhorias permanentes, numa bancada 3D) e a **Garagem** (67 peças em cinco raridades: shapes que se mexem, trucks, rodas, rolamentos e lixas, com efeitos e conjuntos). |
 | **Visual das melhorias** | Cada melhoria aparece no personagem ou no skate: capacete, joelheiras, asinhas, corrente, serra no nariz do shape, rodas elétricas, fogo na rabeta... |
 
 Controles completos: [documentacao/controles.md](documentacao/controles.md). No jogo, **TAB** mostra a lista de manobras e golpes.
@@ -129,7 +129,7 @@ bode/
 ├── testes/                  executor + suítes por sistema (jogador, manobras, combate, ...)
 ├── ferramentas/             geradores (dados, cenas, áudio, texturas, ícones, fonte, animações)
 │   └── qa/                  testes em paralelo, partidas com robô, jornada do jogador, capturas por roteiro,
-│                            tabela de força, mapa de vazios, vitrine dos bonecos
+│                            tabela de força, mapa de vazios, faces sobrepostas, vitrine dos bonecos
 └── documentacao/            arquitetura, sistemas, controles, instalação, histórico, testes, decisões,
                              pedidos do dono e o CONTEXTO_COMPLETO.md
 ```

@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapa 06.
+Tudo pronto: a 6.2.0 está no ramo `v6.2`, sem push. Falta o dono jogar e decidir.
 
 ## Tarefas
 
@@ -52,15 +52,15 @@ Etapa 06.
 - [x] 6. Sprites de placar
 - [x] Testes, capturas e documentação
 
-### [ ] 06 — Fechamento 6.2.0
-- [ ] 1. Travado
-- [ ] 2. Conferir cada item
-- [ ] 3. Caminho do dono no executável
-- [ ] 4. Cópia do save do dono
-- [ ] 5. Pontos e desempenho
-- [ ] 6. Restos
-- [ ] 7. Documentação
-- [ ] 8. Versão, exportação e commit
+### [x] 06 — Fechamento 6.2.0
+- [x] 1. Travado
+- [x] 2. Conferir cada item
+- [x] 3. Caminho do dono no executável
+- [x] 4. Cópia do save do dono
+- [x] 5. Pontos e desempenho
+- [x] 6. Restos
+- [x] 7. Documentação
+- [x] 8. Versão, exportação e commit
 
 ## Decisões tomadas
 
@@ -114,9 +114,18 @@ Etapa 06.
 - **Enter ou clique** param a página; a seta continua trocando mesmo parada.
 - **Rosto do skatista** no ranking é a miniatura 3D dele, não ícone.
 
+### Etapa 06
+- **Ícones de pixel sem uso** (60) saíram do projeto; continuam no histórico do git.
+- **Telas 3D da loja**: o que está atrás delas não é desenhado. Elas tinham ficado mais lentas que as antigas (40 a 44 quadros contra 49); agora fazem 145 a 160.
+- **Fita nova**: o Enter não vaza para o botão de trás enquanto ela cai, e no mapa ela espera a ponte abrir. Achado pelo robô das pontes.
+- **Robôs de QA** passaram a taguear o muro e a confirmar fitas e peças, como a pessoa.
+- **Metas da Pista Velha**: medindo a 6.1 nesta máquina, viu-se que a descida (40 → 30 e 130 → 120 mil) vem mais do computador que do mapa menor. Ficaram as
+  novas, que só facilitam a primeira fase; o dono pode pedir as antigas de volta. As fases 2 a 6 não mudaram.
+- **Sem 6.1 para arquivar**: neste computador não havia executável antigo, então `executavel/antigas/` não foi criada.
+
 ## Travado
 
-Nada até agora.
+Nada.
 
 ## Resultado dos testes por etapa
 - Bateria da etapa 02: 264 testes, 44.717 verificações, 130 processos. Nove falhas na primeira rodada: seis eram do próprio teste da vitória (uma troca de
@@ -124,3 +133,6 @@ Nada até agora.
   Teste corrigido e tudo rodado de novo, sem outros programas: 0 falhas.
 - Ritmo das fitas (etapa 03), três robôs em dois ciclos inteiros: 14 ou 15 fitas no fim da fase 1, 29 no fim do 1º ciclo e 38 no fim do 2º. As 4 a 6 que
   faltam são quase todas golpes a pé (robô quase não desce do skate) e o Varial Kickflip, já corrigido.
+- Bateria da etapa 03: 274 testes, 45.137 verificações, 133 processos, 0 falhas.
+- Etapas 04 e 05: testes rápidos (146 e 150 testes) e os cenários das telas mexidas, 0 falhas. A bateria completa rodou sobre a árvore da 06, que contém as duas.
+- Bateria final (etapa 06): 284 testes, 46.055 verificações, 135 processos, 0 falhas. 30 de 30 pontes no executável.

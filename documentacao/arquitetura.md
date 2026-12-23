@@ -44,7 +44,7 @@ Primeiro JOGAR: menu ──► cutscenes/cutscene.tscn ("intro") ──► pergu
 Entrada numa fase pela 1ª vez: mapa ──► cutscene da fase ──► jogo.tscn   (CatalogoDeCutscenes.da_fase)
 Primeira vitória numa fase: resultado ──► ligação (ou a final) ──► mapa   (`cutscene_pendente`, Cenas.ir_para_mapa)
 
-menu_principal: seleção de skatista (lá fora, sob o poste), Oficina, Conquistas, Estatísticas e
+menu_principal: seleção de skatista (lá fora, sob o poste), Oficina, Conquistas, Recordes e
 Configurações são painéis da mesma cena; cada botão tem um objeto clicável na loja. Esc abre o
 menu de zine (`MenuDaLoja`: configurações, controles, cutscenes, sair).
 ```

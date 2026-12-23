@@ -34,8 +34,31 @@ parte mais frágil da conta** e a primeira a rever quando houver mais partidas d
 
 ## Pista Velha menor (6.2)
 
-O mapa da fase 1 encolheu de 172 para 131 m e foi medido de novo com 60 partidas na Quebrada. O iniciante passou a fazer menos pontos (menos abate, mais
-manobra), então a primeira e a segunda meta desceram; a terceira ficou. As linhas da fase 1 em Rolê e Deadline ainda são do mapa antigo.
+O mapa da fase 1 encolheu de 172 para 131 m e foi medido de novo com 60 partidas na Quebrada. A primeira meta desceu de 40 para 30 mil e a segunda de 130
+para 120 mil; a terceira ficou. As linhas da fase 1 em Rolê e Deadline ainda são do mapa antigo.
+
+**Cuidado ao ler:** a 6.2 foi medida em outro computador, e nele os robôs fazem menos pontos. No fechamento a 6.1.0 rodou ali também, com os mesmos robôs:
+
+| Fase | Robô | 6.1 na máquina antiga | 6.1 na máquina nova | 6.2 na máquina nova |
+|---|---|---|---|---|
+| 1 | iniciante | 45.078 | 39.733 (10) | 38.434 (4) |
+| 1 | medio | 142.641 | 157.670 (10) | 168.297 (4) |
+| 2 | iniciante | 75.567 | 65.952 (4) | 57.571 (4) |
+| 2 | medio | 223.093 | 192.421 (4) | 202.750 (4) |
+| 3 | iniciante | 124.958 | 93.072 (4) | 94.042 (4) |
+| 3 | medio | 289.416 | 253.629 (4) | 291.666 (4) |
+| 4 | iniciante | 212.233 | 152.990 (4) | 137.885 (4) |
+| 4 | medio | 423.589 | 501.722 (4) | 518.138 (4) |
+| 5 | iniciante | 249.014 | 125.119 (4) | 129.788 (4) |
+| 5 | medio | 552.624 | 515.008 (4) | 622.162 (4) |
+| 6 | iniciante | 416.086 | 207.359 (4) | 199.932 (4) |
+| 6 | medio | 972.835 | 823.930 (4) | 855.463 (4) |
+
+Mediana dos pontos até o chefe; entre parênteses, quantas partidas.
+
+Comparando na mesma máquina, a 6.2 não mudou os pontos das fases 2 a 6 além da variação normal, e nem o mapa menor mudou muito os da fase 1. Ou seja, a
+descida das duas metas da Pista Velha vem mais do computador que do mapa. Ficou assim porque a diferença é pequena e só facilita a primeira fase; para voltar,
+40 / 130 / 900 mil em `ferramentas/gerar_dados.py`. Nunca misture medidas de dois computadores para mudar meta.
 
 ## Limites da medição
 

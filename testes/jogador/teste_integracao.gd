@@ -1813,6 +1813,7 @@ func _mapa_da_corrida() -> void:
 	verificar(not Corrida.caminhos_vistos.has("pista_velha>pizzaria"), "Caminho novo só conta como visto quando a cena acaba")
 	verificar(not mapa.relevo.fechado("pista_velha>pizzaria"), "Mas a ponte já tem chão desde o começo")
 	verificar(mapa.em_cena() and mapa.skatista.parado, "A ponte nova se monta numa cena")
+	verificar(not mapa.pode_apresentar(), "Fita e peça novas esperam a ponte abrir")
 	verificar(not (mapa.ilhas["pizzaria"] as IlhaDoMapa).esta_acesa(), "A Pizzaria só acende quando a ponte chega")
 	var segundos := 0.0
 	while mapa.em_cena() and segundos < 6.0:
@@ -4952,6 +4953,7 @@ func _cortica_e_bancada() -> void:
 	raiz.add_child(tela)
 	await _esperar(0.2)
 	verificar_igual(tela.grupo_atual(), 1, "A cortiça abre no grupo da conquista nova")
+	verificar(raiz.get_viewport().disable_3d, "Com a cortiça aberta, a loja de trás não é desenhada")
 	verificar_vazio(Salvamento.dados["conquistas_a_pregar"], "A nova sai da fila quando a tela abre")
 	await _esperar(1.6)
 	var nova: Dictionary = tela.quadro.casas[tela.quadro.escolhida]
@@ -5009,6 +5011,10 @@ func _cortica_e_bancada() -> void:
 
 
 ## Fliperama: números do salvamento, páginas sozinhas e pelo jogador, parada, ranking e save vazio.
+	await _esperar(0.1)
+	verificar(not raiz.get_viewport().disable_3d, "Ao fechar as telas 3D, a loja volta a ser desenhada")
+
+
 func _fliperama() -> void:
 	var arvore := raiz.get_tree()
 	_teste_atual = "integracao_fliperama"
@@ -5105,6 +5111,21 @@ func _fitas_na_filmadora() -> void:
 	verificar(tela.mostrando == "", "Durante a fase nada tampa a tela")
 	jogo.concluir_sem_sufoco() if jogo.has_method("concluir_sem_sufoco") else jogo.tela_fase_concluida.abrir({"nome": "Teste", "estrelas": 1, "estrelas_antes": 0, "metas": "", "tempo": 60.0,
 		"abates": 1, "melhor_combo": 2, "nivel": 1, "pontuacao": 10, "pontos_bonus": 0, "latinhas_bonus": 0, "indice": 0, "ciclo": 0})
+	# Enter com a fita ainda caindo não aperta o botão que ficou atrás.
+	await _ate_que(func() -> bool: return tela.mostrando != "", 6.0)
+	verificar(tela.mostrando != "" and tela._botao == null, "A fita começa caindo")
+	var de_tras := raiz.get_viewport().gui_get_focus_owner() as Button
+	var vazou := [false]
+	if de_tras:
+		de_tras.pressed.connect(func() -> void: vazou[0] = true)
+	for apertada: bool in [true, false]:
+		var enter := InputEventKey.new()
+		enter.keycode = KEY_ENTER
+		enter.physical_keycode = KEY_ENTER
+		enter.pressed = apertada
+		raiz.get_viewport().push_input(enter)
+	await _esperar(0.1)
+	verificar(de_tras != null and not vazou[0], "O Enter não vaza para o resultado")
 	for alvo: String in ["manobra:kickflip", "golpe:pisao"]:
 		await _ate_que(func() -> bool: return tela.mostrando == alvo and tela.filmadora != null and tela.filmadora.visible and tela._botao != null, 8.0)
 		verificar_igual(tela.mostrando, alvo, "A fita da vez")
@@ -5381,6 +5402,10 @@ func _conferir_pixos(jogo: GerenciadorDeFases) -> void:
 		verificar(d.size.y <= 3.0, "%s não atravessa o que está longe da parede" % d.name)
 		if d.has_meta("principal") or d.has_meta("longe") or d.has_meta("porta_de_aco") or not estilo in ["pixo", "tag", "turma"] or not jogo.pista._objetos.is_ancestor_of(d) or d.get_parent() is Interativo:
 			continue
+		for pe: Vector3 in jogo.pista.recheio.tema.pendurados:
+			var ali: Vector3 = d.global_transform.affine_inverse() * (pe + Vector3.UP * 1.6)
+			if absf(ali.x) < d.size.x * 0.5 and absf(ali.y) < 1.0 and absf(ali.z) < 1.4:
+				presos.append("%s atrás de objeto de parede" % d.name)
 		for x: float in [-0.48, -0.24, 0.0, 0.24, 0.48]:
 			var p := PhysicsPointQueryParameters3D.new()
 			p.collision_mask = Constantes.CAMADA_MUNDO

@@ -1,14 +1,14 @@
 # Prompt de contexto para outra IA
 
 Texto pronto para colar numa outra IA (ChatGPT, Gemini, outro Claude...) que vá ajudar no jogo.
-Ele descreve a ideia, o estado atual (versão **6.1.0**) e as regras do projeto.
+Ele descreve a ideia, o estado atual (versão **6.2.0**) e as regras do projeto.
 **Copie tudo a partir da linha abaixo.** Atualize este arquivo a cada versão e rode `python -I ferramentas/gerar_contexto.py`: ele
 entra no `CONTEXTO_COMPLETO.md`, que traz também o catálogo inteiro e as decisões.
 
 ---
 
 Você vai me ajudar a desenvolver o meu jogo, **DEADLINE: SKATE OR DIE** (eu chamo de "BODE").
-Abaixo está tudo o que você precisa saber: a ideia, como o jogo está hoje (versão 6.1.0, dezembro
+Abaixo está tudo o que você precisa saber: a ideia, como o jogo está hoje (versão 6.2.0, dezembro
 de 2026), como o código é organizado e as regras que valem para qualquer ajuda. Leia tudo antes de
 responder. Se alguma coisa não estiver aqui, pergunte: não invente arquivos, funções, classes ou
 sistemas que não foram descritos.
@@ -169,7 +169,9 @@ dentro de uma janela de tempo. No chão, as aéreas saem com ollie automático. 
 combo se perde.
 
 **39 manobras em 6 classes** (7 delas exclusivas de skatista). O jogador começa só com o **Ollie** e o
-**50-50**; o resto vem de **conquistas permanentes**.
+**50-50**; cada uma das outras é uma **fita VHS** ganha uma por vez: desafio da própria manobra (Fáceis e Médias), fita escondida
+ou desafio (Difíceis), fita escondida ou pista bônus (Especialistas), queda de chefe (Lendárias); umas 1 em cada 4 vêm de conquista.
+Cada manobra e golpe tem um **efeito próprio** pequeno (até 8% do dano dela), um desenho próprio no chão e **domínio** bronze, prata e ouro, só visual.
 Sequências (↑ ↓ ← → direções; F = Flip, G = Giro, R = Grind, P = Pulo, H = Maldita):
 
 | Classe (dano-base / raio) | Manobras |
@@ -213,7 +215,7 @@ dano = base_da_classe × multiplicador_da_manobra × multiplicador_do_combo
 
 Três botões (**Soco** J, **Chute** K, **Shape** L, em que o skate vira arma) mais as direções, com um
 buffer de 1,6 s: sai o golpe liberado de sequência mais longa. Apertar durante um golpe enfileira o
-próximo (cancelamento a partir de 55% do golpe). Contador de **HITS** no HUD. Começa só com o Soco.
+próximo (cancelamento a partir de 55% do golpe). Contador de **HITS** no HUD. Começa só com o Soco; os outros também são fitas.
 
 **14 golpes**: Soco (J), Direto (J J), Chute Frontal (K), Shape na Cara (L), Rasteira (↓ K, atordoa),
 Gancho (↓ ↑ J, lança para cima), Chute Giratório (← → K), Ombrada (↑ ↑ J), Voadora (↑ ↑ K), Sequência
@@ -295,7 +297,8 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
   para grind (elétricos no Metrô e na Usina), **máquina de refri** (paga latinhas e cura, ou chute e
   torça), **cofre** (desafio de combo com tempo), **esconderijo** trancado (pague ou estoure o cadeado
   com um flip), **sobrevivente** encurralado num carro e o **Sucateiro**, que vende tralha. Também caixas
-  de suprimentos e muros de grafite (tecla E).
+  de suprimentos e **muros de taguear** (tecla E): o jogo para 2 s e o skatista pixa a tag dele.
+- **Pixo** nas paredes é tinta projetada (Decal): letra de pixação paulistana, camadas, tags dos cinco skatistas e quatro turmas rivais.
 - **Viatura**: patrulha a avenida da Pista Velha (e das pistas bônus de bairro). Cruzou a linha
   vermelha, o HUD avisa "VOLTA PRA ÁREA!" com contagem de 5 s; se zerar, a viatura atropela. Os lugares
   das fases 2 a 6 são cercados e não têm viatura.
@@ -354,10 +357,10 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
   latinhas, ganha-se de chefe (25%, garantido na 4ª vitória), acha-se escondido em fase ou vence-se um desafio.
   Quatro conjuntos (Fogo, Glub, Lata Velha, Barulho). VER EM AÇÃO mostra a peça na filmadora antes de comprar.
 - **50 conquistas permanentes** por estatísticas (abates, golpes a pé, manobras, grinds, combos,
-  chefes, fases, tempo de jogo...) liberam manobras, golpes, skatistas, shapes e latinhas. Ex.: 50 abates
-  → Kickflip e Shove-it; 150 manobras → Rata e Impossible; 100 abates a pé → Marrom e Chute Giratório.
+  chefes, fases, tempo de jogo...) dão skatistas, peças do skate, latinhas e no máximo uma manobra cada. Ex.:
+  10 grinds → Boardslide; 150 manobras → Rata e Impossible; 100 abates a pé → Marrom.
 - **Pontuação** separada de XP: abates e combos × **Multiplicador de Rua** (até ×8, cai sem ação ou ao
-  levar dano). Ranking local com os 10 melhores.
+  levar dano). Ranking local com os 10 melhores; tampinhas (estrelas) guardadas nas três dificuldades.
 
 ## 15. Interface
 
@@ -371,6 +374,9 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
   uma dica do zine. Ações destrutivas pedem confirmação num **post-it 3D** que cai na mesa ("CERTEZA?").
 - **Lista de golpes** (TAB): uma **estante 3D com uma fita VHS por manobra, golpe e combo**; a escolhida vai para uma
   **filmadora de ombro**, que mostra o movimento ao vivo na telinha com as teclas acendendo na hora certa.
+- **Conquistas** = cortiça 3D com 50 objetos pregados (o que falta é silhueta a giz); **Oficina** = bancada 3D com oito peças e
+  parafusos; **Recordes** = gabinete de fliperama 3D com tela de tubo e cinco páginas.
+- **Fita nova**: aviso na hora sem pausar e, no fim da fase, cada fita passa na filmadora. A pausa mostra a próxima e quanto falta.
 - **Botões**: tábuas de madeira 3D pregadas; o de ação principal leva tinta verde falhada e o perigoso é uma placa de
   rua enferrujada. As teclas são de teclado velho e afundam. Nomes de personagem em **fita Dymo**.
 - **Mochila** (I): os itens da corrida viram objetos espalhados na calçada, com ficha e dica de fusão.
@@ -399,7 +405,7 @@ impactos, explosão, zumbis, viatura...), sons ambientes por lugar e 8 sons de i
   que sobrevive à troca de fase e o progresso no mapa) e `Cenas` (troca de cenas e fluxo, incluindo
   primeira corrida e cutscenes).
 - **Fluxo de cenas**: `inicializacao.tscn` (bode 3D) → `menu_principal.tscn` (loja; seleção, Oficina,
-  Conquistas, Estatísticas e Configurações são painéis da mesma cena) → `mapa_mundi.tscn` (ilhas) →
+  Conquistas, Recordes e Configurações são telas da mesma cena) → `mapa_mundi.tscn` (ilhas) →
   `jogo.tscn` (uma cena genérica para todas as fases; o `GerenciadorDeFases` lê a fase em `Corrida` e
   instancia a pista). `garagem.tscn` à parte. Cutscenes: uma cena só (`cenas/cutscenes/cutscene.tscn`)
   com o roteiro escolhido por `Cenas.cutscene_atual`.
@@ -435,7 +441,7 @@ impactos, explosão, zumbis, viatura...), sons ambientes por lugar e 8 sons de i
 
 - Executor próprio (`testes/executar_testes.tscn`): carrega **todos** os scripts, cenas e recursos do
   projeto (pega referência quebrada e script que não compila), roda as suítes unitárias e, no fim,
-  partidas simuladas na cena real (integração). Hoje: **255 testes, 42.784 verificações, 0 falhas**
+  partidas simuladas na cena real (integração). Hoje: **284 testes, 46.055 verificações, 0 falhas**
   (~3 min em processos simultâneos; há um modo rápido sem a integração, ~10 s).
 - `Validacoes` confere a integridade de todos os dados (sequências duplicadas, referências que não
   existem, valores fora de faixa).
@@ -454,7 +460,7 @@ impactos, explosão, zumbis, viatura...), sons ambientes por lugar e 8 sons de i
 
 ## 20. Estado atual e onde a ajuda é útil
 
-Tudo descrito acima está **feito e testado** na versão 6.1.0. Histórico resumido:
+Tudo descrito acima está **feito e testado** na versão 6.2.0. Histórico resumido:
 - **v1**: base (skate com física, manobras como combate, inimigos, chefes, 5 fases, melhorias).
 - **v2**: modelos CC0 com visual PS1, conquistas permanentes, viatura, mapas 200 × 200 m, 5 skatistas,
   luta a pé, gosma no lugar de sangue.
@@ -470,10 +476,12 @@ Tudo descrito acima está **feito e testado** na versão 6.1.0. Histórico resum
 - **v6.1**: pontes que sempre abrem, vitória na queda do chefe, arena sem fuga, Q derrapa e R desce do skate, madeira 3D
   com letra pregada, dificuldade escolhida na porta de cada fase, metas de estrelas medidas, ficha de papel pregado e 25
   shapes novos com raridade, efeito e conjunto.
+- **v6.2**: fases cheias do próprio tema e sem defeito, Pista Velha menor, pixo de verdade, muro de taguear com mini cutscene,
+  manobras e golpes em fita com efeito próprio e domínio, Conquistas em cortiça, Oficina em bancada e Recordes em fliperama.
 
 O que ainda **não** foi feito ou está em aberto:
-- Não houve **playtest humano extenso** da versão 6.1. Espere ajustes de balanceamento e de sensação: derrapada,
-  pendidas do corrimão, dificuldade das Malditas, ritmo das ondas, metas de pontos e duração das cutscenes.
+- Não houve **playtest humano extenso** da versão 6.2. Espere ajustes de balanceamento e de sensação: derrapada,
+  pendidas do corrimão, dificuldade das Malditas, ritmo das fitas e das ondas, metas de pontos e duração das cutscenes.
 
 Frentes em que você pode ajudar (quando eu pedir):
 - Balanceamento (dano, vida, curvas de XP, metas de estrelas, preços), com números e justificativa.

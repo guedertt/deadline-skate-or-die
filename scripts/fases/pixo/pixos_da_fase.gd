@@ -134,6 +134,8 @@ func espalhar(lugar: String) -> void:
 	if pista.recheio:
 		for c: Array in pista.recheio.onde_ha_cartaz:
 			_usados.append([(c[0] as Vector3) + Vector3.UP * 1.6, 2.0])
+		for p: Vector3 in (pista.recheio.tema.pendurados if pista.recheio.tema else []):
+			_usados.append([p + Vector3.UP * 1.6, 1.4])
 	postos = pista._objetos.find_children("*", "Decal", true, false).size()
 	if not DONOS.has(lugar):
 		return  # pista bônus, loja e vitrine: só o que foi posto à mão

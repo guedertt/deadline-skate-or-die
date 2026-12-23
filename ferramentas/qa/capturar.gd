@@ -409,6 +409,9 @@ func _initialize() -> void:
 				["ronda_de_pixos", OS.get_environment("FASE")], ["sair"]]
 		"peso_das_telas":  # quadros por segundo na loja, no mapa, na mochila cheia, na filmadora, na pausa e em Configurações
 			passos = [["tutorial_visto"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0], ["medir", "loja"],
+				["metodo_menu_arg", "_abrir", "res://scripts/interfaces/tela_de_conquistas.gd"], ["esperar", 3.0], ["medir", "conquistas"], ["fechar_do_menu"], ["esperar", 0.3],
+				["metodo_menu_arg", "_abrir", "res://scripts/interfaces/tela_de_desbloqueios.gd"], ["esperar", 1.5], ["medir", "oficina"], ["fechar_do_menu"], ["esperar", 0.3],
+				["metodo_menu_arg", "_abrir", "res://scripts/interfaces/tela_de_estatisticas.gd"], ["esperar", 1.5], ["medir", "recordes"], ["fechar_do_menu"], ["esperar", 0.3],
 				["mapa_estado"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 3.0], ["medir", "mapa"],
 				["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["medir", "fase vazia"], ["tab"], ["esperar", 1.0], ["medir", "filmadora"], ["tab"], ["esperar", 0.5],
 				["no", "Interface/MenuDePausa", "abrir"], ["esperar", 0.8], ["medir", "pausa"], ["no", "Interface/MenuDePausa", "_abrir_configuracoes"], ["esperar", 0.8], ["medir", "configuracoes"],
@@ -985,6 +988,8 @@ func _executar(p: Array) -> void:
 			_cam_recheio.current = true
 		"ronda_de_defeitos":
 			await _ronda_de_defeitos(p[1])
+		"fechar_do_menu":
+			current_scene.get_node("Interface/Menu")._sobreposicao.queue_free()
 		"pichar_muro":
 			await _pichar_muro()
 		"ronda_de_pixos":

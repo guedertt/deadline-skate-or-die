@@ -83,6 +83,7 @@ func _jornada() -> void:
 	await _tecla(KEY_ENTER)
 	await _jogar_ate(func() -> bool: return current_scene.tempo > 60.0, 60.0, "um minuto de fase")
 	await _foto("fase_1_um_minuto")
+	await _taguear()
 	await _jogar_ate(func() -> bool: return not current_scene.chefes.chefes_vivos.is_empty(), 120.0, "minichefe")
 	await _esperar(1.6)
 	await _foto("minichefe")
@@ -101,9 +102,11 @@ func _jornada() -> void:
 	await _foto("sufoco_portao")
 	await _jogar_ate(func() -> bool: return current_scene.tela_fase_concluida.visible, 200.0, "amanhecer")
 	_soltar_robo()
-	await _esperar(3.0)
+	await _esperar(1.9)
 	await _foto("fase_concluida")
+	await _fitas_novas()
 	await _esperar(2.0)
+	await _foto("resultado_depois_das_fitas")
 	await _tecla(KEY_ENTER)
 	# --- ligação, mapa, Pizzaria
 	if not await _cena("cutscene"):
@@ -167,6 +170,7 @@ func _jornada() -> void:
 		return
 	await _esperar(2.0)
 	await _foto("loja_mudada_espanto")
+	await _fitas_novas()
 	await _esperar(5.0)
 	await _foto("loja_mudada")
 	await _tecla(KEY_ENTER)
@@ -266,6 +270,48 @@ func _jogar_ate(condicao: Callable, limite: float, nome: String, para := false) 
 	if para:
 		_robo.set_physics_process(false)
 		Input.action_release("mover_frente")
+
+
+## Vai até o muro mais perto e usa a tecla de verdade; a mini cutscene para o jogo e devolve sozinha.
+func _taguear() -> void:
+	_soltar_robo()
+	await _ate(func() -> bool: return not current_scene.melhorias.aberta and not paused, 4.0, "")
+	var j: Node3D = current_scene.jogador
+	var muro: Node3D = null
+	for m: Node3D in current_scene.find_children("*", "Node3D", true, false):
+		if m.has_method("texto_interacao") and m.has_method("pode_interagir") and m.pode_interagir() and m.texto_interacao().begins_with("Taguear") and (muro == null or m.global_position.distance_to(j.global_position) < muro.global_position.distance_to(j.global_position)):
+			muro = m
+	if muro == null:
+		print("RUIM: nenhum muro de taguear aberto na fase")
+		return
+	j.global_position = muro.global_transform * Vector3(0, 0.2, 1.6)
+	j.velocity = Vector3.ZERO
+	await _esperar(0.5)
+	await _tecla(_tecla_da_acao("interagir"))
+	await _ate(func() -> bool: return paused, 2.0, "o muro começa")
+	await _esperar(1.2)
+	await _foto("muro_de_taguear")
+	await _ate(func() -> bool: return not paused or current_scene.melhorias.aberta, 6.0, "o muro termina")
+
+
+## No resultado ou na loja, cada fita nova passa na filmadora e só sai com a confirmação.
+func _fitas_novas() -> void:
+	var tela = root.find_child("FitasNovas", true, false)
+	var salvamento := root.get_node("Salvamento")
+	var quantas: int = (salvamento.dados["fitas_a_mostrar"] as Array).size()
+	print("fitas novas: ", quantas, "  ", salvamento.dados["fitas"])
+	for i in quantas:
+		await _ate(func() -> bool: return tela.filmadora != null and tela._botao != null, 25.0, "fita na filmadora")
+		await _esperar(1.5)
+		if i < 2:
+			await _foto("fita_nova_%d" % (i + 1))
+		await _tecla(KEY_ENTER)
+		await _esperar(0.8)
+	await _ate(func() -> bool: return tela.mostrando == "", 8.0, "fitas guardadas")
+	# As peças ganhas em conquista vêm depois das fitas e saem sozinhas.
+	var peca = root.find_child("PecaNova", true, false)
+	print("peças novas: ", salvamento.dados["pecas_a_mostrar"])
+	await _ate(func() -> bool: return peca == null or (peca.mostrando == null and (salvamento.dados["pecas_a_mostrar"] as Array).is_empty()), 40.0, "peças novas")
 
 
 func _soltar_robo() -> void:

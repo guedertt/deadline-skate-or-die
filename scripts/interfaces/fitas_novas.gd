@@ -56,7 +56,12 @@ func _process(delta: float) -> void:
 
 
 func _input(evento: InputEvent) -> void:
-	if mostrando == "" or _botao == null:
+	if mostrando == "":
+		return
+	if _botao == null:
+		# A fita ainda está caindo: o botão que ficou atrás não pode receber o Enter.
+		if evento is InputEventKey or evento is InputEventJoypadButton or evento is InputEventJoypadMotion:
+			get_viewport().set_input_as_handled()
 		return
 	if evento.is_action_pressed("ui_cancel") or evento.is_action_pressed("pausar"):
 		get_viewport().set_input_as_handled()

@@ -1,5 +1,39 @@
 # Histórico de desenvolvimento
 
+## Versão 6.2.0 — Fases cheias, pixo na parede, fitas e telas de objeto (dezembro de 2026)
+
+### Fases e cutscenes (etapa 01)
+- **Paredes piscando**: caçadas com uma ferramenta que acha duas faces no mesmo lugar, nas 11 pistas e nos cenários das cutscenes. A bateria reprova se voltar.
+- Interior sem teto agora tem motivo à vista (telhado desabado, vigas, laje caída).
+- **Objetos do lugar em toda parte**: no máximo 5% do chão andável fica longe de algo do tema, sem atrapalhar linha de skate.
+- **Pista Velha menor**: 131 × 131 m, a menor das seis, com metas de estrelas medidas de novo.
+
+### Pixo de verdade (etapa 02)
+- O texto flutuante saiu: o pixo é **tinta projetada na parede**, com borda de spray, falha e escorrido, e o tijolo aparece por baixo.
+- Letra de pixação paulistana, camadas (velho desbotado, atropelo, cinza da prefeitura), topo de prédio, uma **tag por skatista** e quatro turmas rivais.
+- **Muro de taguear**: mini cutscene em que o skatista pixa a tag dele, traço por traço, com o jogo parado.
+- Letreiros do mapa viraram placa, neon ou letra pintada, conforme o lugar.
+
+### Manobras em fita (etapa 03)
+- **Cada manobra e golpe tem um jeito próprio de ser conseguido**, um por vez: desafio, fita escondida, pista bônus, chefe ou conquista.
+- Aviso **FITA NOVA** na hora; no fim da fase a fita passa na filmadora. A pausa e a estante mostram a próxima e quanto falta.
+- **Efeito próprio** e desenho próprio no chão para cada uma, com teto de 8% do dano. **Domínio** bronze, prata e ouro, só visual.
+- Conquistas passaram a dar peças do skate. Quem já tinha manobra continua com ela.
+
+### Conquistas e Oficina (etapa 04)
+- **Conquistas** é a cortiça da loja: 50 objetos 3D, um por conquista; o que falta é silhueta a giz com a conta riscada. A nova é pregada a martelada.
+- **Oficina** é a bancada: oito peças de sucata, e o nível é parafuso apertado.
+
+### Recordes (etapa 05)
+- **Fliperama 3D** com tela de tubo: cinco páginas que trocam sozinhas ou pelo jogador, números que sobem, um desenho para cada número.
+- As **tampinhas** passaram a ser guardadas nas três dificuldades.
+
+### Fechamento (etapa 06)
+- Saíram 60 ícones de pixel sem uso e o código que os desenhava.
+- **Conquistas, Oficina e Recordes três vezes mais leves**: a loja atrás delas deixou de ser desenhada enquanto estão abertas.
+- Enter com a fita nova ainda caindo não aperta mais o "Voltar ao mapa" que ficou atrás; no mapa, a fita espera a ponte terminar de abrir.
+- Nenhum pixo atrás de cano, extintor ou outro objeto preso na parede.
+
 ## Versão 6.1.0 — Pontes, arena, teclas, madeira de verdade e metas novas (dezembro de 2026)
 
 ### Documentação para continuar em outro computador

@@ -1,4 +1,4 @@
-"""Gera os ícones em pixel art das melhorias, da oficina e das conquistas
+"""Gera os ícones em pixel art das melhorias, das dificuldades e dos skatistas
 (recursos/interface/icones_pixel/<grupo>_<id>.png).
 
 Estilo: objeto detalhado num quadro 32x32 (mostrado ampliado, sem suavização), com contorno
@@ -39,11 +39,9 @@ AZUL = [(0.08, 0.2, 0.4), (0.15, 0.4, 0.7), (0.35, 0.65, 0.95), (0.75, 0.9, 1.0)
 ZUMBI = [(0.2, 0.32, 0.18), (0.4, 0.55, 0.32), (0.58, 0.72, 0.45), (0.8, 0.9, 0.65)]
 ROSA = [(0.5, 0.15, 0.25), (0.85, 0.4, 0.5), (0.98, 0.62, 0.68), (1.0, 0.85, 0.88)]
 ROXO = [(0.22, 0.08, 0.35), (0.45, 0.2, 0.65), (0.65, 0.4, 0.85), (0.88, 0.75, 1.0)]
-JEANS = [(0.1, 0.15, 0.3), (0.2, 0.3, 0.55), (0.35, 0.48, 0.75), (0.6, 0.72, 0.9)]
 BRANCO = [(0.55, 0.55, 0.6), (0.82, 0.82, 0.85), (0.95, 0.95, 0.96), (1.0, 1.0, 1.0)]
 PELE = [(0.45, 0.25, 0.15), (0.78, 0.52, 0.36), (0.92, 0.7, 0.52), (1.0, 0.88, 0.75)]
 # Cópias com a mesma cor: peças "diferentes" do mesmo material ganham linha interna entre si.
-LARANJA = [(0.55, 0.2, 0.04), (0.9, 0.42, 0.08), (1.0, 0.62, 0.2), (1.0, 0.85, 0.55)]
 PAPELAO = [(0.35, 0.22, 0.1), (0.58, 0.4, 0.22), (0.74, 0.56, 0.34), (0.88, 0.75, 0.55)]
 TIJOLO = [(0.4, 0.12, 0.06), (0.66, 0.24, 0.12), (0.82, 0.38, 0.2), (0.95, 0.6, 0.4)]
 FANTASMA = [(0.2, 0.35, 0.6), (0.45, 0.65, 0.9), (0.7, 0.88, 1.0), (0.93, 0.98, 1.0)]
@@ -332,16 +330,6 @@ def estrela(a, cx, cy, r, rampa=OURO, pontas=5, interno=0.45):
     a.poli(pts, rampa)
 
 
-def cabeca_zumbi(a, x, y, s=1.0):
-    a.elipse(x + 7 * s, y + 7 * s, 6.5 * s, 7 * s, ZUMBI)
-    a.elipse(x + 4.5 * s, y + 6.5 * s, 1.6 * s, 1.4 * s, VERMELHO, liso=True)
-    a.elipse(x + 9.5 * s, y + 6.5 * s, 1.6 * s, 1.4 * s, VERMELHO, liso=True)
-    a.ret(x + 4 * s, y + 10 * s, x + 10 * s, y + 11 * s, PRETO, liso=True)
-    for dx in (5, 7, 9):
-        a.ponto(round(x + dx * s), round(y + 10 * s), OSSO[2])
-    a.linha(round(x + 2 * s), round(y + 2 * s), round(x + 4 * s), round(y + 4 * s), ZUMBI[0])
-
-
 def trilho(a, y, x0=2, x1=23):
     a.ret(x0, y, x1, y + 2, METAL)
     for xx in (x0 + 3, x1 - 4):
@@ -477,10 +465,6 @@ def m_mola_no_shape(a):
     shape(a, 3, 3, 23, 3, 4.0, VERMELHO)
 
 
-def m_mola_ferramenta(a):
-    m_mola_no_shape(a)
-
-
 def m_nitro_punk(a):
     chama(a, 13, 25, 9, 9)
     a.ret(8, 6, 18, 17, AZUL)
@@ -600,56 +584,6 @@ def m_trucks_soltos(a):
 
 
 # --- Oficina ---------------------------------------------------------------------------------
-def o_bolso_magnetico(a):
-    a.poli([(3, 3), (23, 3), (23, 18), (13, 24), (3, 18)], JEANS)
-    for y in (6,):
-        a.linha(4, y, 22, y, OURO[2])
-    a.linha(4, 17, 13, 22, OURO[2])
-    a.linha(22, 17, 13, 22, OURO[2])
-    a.traco([(10, 9), (10, 15)], 3.2, VERMELHO, liso=True)
-    a.traco([(16, 9), (16, 15)], 3.2, VERMELHO, liso=True)
-    a.arco(13, 15, 3, 0, 180, 3.2, VERMELHO, 10, liso=True)
-
-
-def o_mente_afiada(a):
-    a.elipse(13, 13, 11, 9, ROSA)
-    for pts in (((5, 10), (8, 8), (10, 11)), ((14, 7), (17, 10), (20, 8)), ((7, 16), (11, 14), (13, 17)),
-                ((16, 15), (19, 17), (21, 14))):
-        a.linha(*pts[0], *pts[1], ROSA[0])
-        a.linha(*pts[1], *pts[2], ROSA[0])
-    a.linha(13, 5, 13, 21, ROSA[0])
-    raio(a, 15, 1, 0.8, OURO)
-
-
-def o_respiracao_de_combo(a):
-    a.ret(5, 2, 21, 4, MADEIRA)
-    a.ret(5, 22, 21, 24, MADEIRA)
-    a.poli([(7, 5), (19, 5), (13, 13)], AZUL)
-    a.poli([(13, 13), (19, 21), (7, 21)], AZUL)
-    a.poli([(10, 18), (16, 18), (18, 21), (8, 21)], OURO, liso=True)
-    a.linha(13, 13, 13, 17, OURO[2])
-
-
-def o_saude_de_ferro(a):
-    coracao(a, 13, 12, 10, METAL)
-    for x, y in ((8, 9), (18, 9), (13, 17), (9, 14), (17, 14)):
-        a.ponto(x, y, PRETO[2])
-    a.linha(13, 6, 13, 19, METAL[0])
-
-
-def o_segunda_chance(a):
-    coracao(a, 13, 12, 10, VERMELHO)
-    a.poli([(6, 15), (17, 4), (21, 8), (10, 19)], OSSO)
-    for x, y in ((11, 10), (13, 11), (12, 12), (14, 9)):
-        a.ponto(x, y, OSSO[0])
-
-
-def o_sorte_grande(a):
-    a.poli([(4, 9), (13, 4), (22, 9), (13, 14)], BRANCO)
-    a.poli([(4, 9), (13, 14), (13, 24), (4, 19)], BRANCO)
-    a.poli([(13, 14), (22, 9), (22, 19), (13, 24)], BRANCO)
-    for x, y in ((13, 9), (7, 13), (10, 19), (16, 13), (19, 16), (17, 19)):
-        a.ponto(x, y, VERMELHO[1])
 
 
 def o_sucateiro(a):
@@ -657,203 +591,6 @@ def o_sucateiro(a):
     lata_amassada(a, 14, 14, VERDE)
     lata_amassada(a, 8, 6, AZUL)
     lata_amassada(a, 14, 2, OURO)
-
-
-def o_treino_de_rua(a):
-    a.traco([(5, 13), (21, 13)], 2.2, METAL)
-    for x in (4, 7, 19, 22):
-        a.ret(x - 1, 6 if x in (4, 22) else 7, x + 1, 20 if x in (4, 22) else 19, PRETO)
-    a.brilho(3, 7)
-
-
-# --- Conquistas ------------------------------------------------------------------------------
-def c_primeiro_sangue(a):
-    caveira(a, 5, 4, 1.15)
-    a.poli([(20, 3), (17, 9), (20, 11), (23, 9)], VERMELHO)
-
-
-def c_abatedor(a):
-    a.traco([(3, 21), (23, 5)], 2.6, OSSO)
-    a.traco([(3, 5), (23, 21)], 2.6, OSSO)
-    caveira(a, 6, 5, 1.0)
-
-
-def c_acougue(a):
-    a.poli([(4, 4), (18, 4), (20, 15), (4, 15)], METAL)
-    a.elipse(15, 7, 1.6, 1.6, None)
-    a.traco([(6, 15), (6, 23)], 3.4, MADEIRA)
-    for x, y in ((10, 12), (14, 13), (18, 11)):
-        a.ponto(x, y, VERMELHO[1])
-    a.linha(4, 15, 20, 15, BRANCO[3])
-
-
-def c_exterminador(a):
-    caveira(a, 1, 11, 0.85)
-    caveira(a, 13, 11, 0.85)
-    caveira(a, 7, 2, 0.9, OSSO, VERMELHO)
-
-
-def c_brigao(a):
-    punho(a, 6, 6, 1.0, PELE)
-    for x, y in ((3, 4), (22, 5), (21, 20)):
-        a.ponto(x, y, OURO[3])
-
-
-def c_brigona(a):
-    """Luva de boxe: corpo redondo, polegar separado e punho de amarrar."""
-    a.ret(8, 17, 20, 24, OSSO)
-    for y in (19, 21):
-        a.linha(10, y, 18, y, OSSO[0])
-    a.elipse(14, 10, 9, 8.5, VERMELHO)
-    a.elipse(6.5, 13, 3.4, 4.6, VERMELHO_B)
-    a.linha(10, 8, 10, 15, VERMELHO[0])
-    a.brilho(10, 4)
-    a.brilho(11, 4)
-    a.brilho(9, 5)
-
-
-def c_voadora(a):
-    tenis(a, 6, 6, 1.0, VERDE, BRANCO)
-    for y in (8, 11, 14):
-        a.linha(1, y, 5, y, OSSO[1])
-    estrela(a, 22, 18, 4, OURO, 6, 0.5)
-
-
-def c_terremoto(a):
-    a.ret(1, 14, 24, 24, CONCRETO)
-    a.linha(13, 14, 11, 18, PRETO[0])
-    a.linha(11, 18, 14, 21, PRETO[0])
-    a.linha(14, 21, 12, 24, PRETO[0])
-    a.linha(6, 14, 4, 19, PRETO[0])
-    a.linha(19, 14, 21, 20, PRETO[0])
-    for x, y, r in ((6, 9, 2), (19, 7, 2.4), (12, 5, 1.6)):
-        a.elipse(x, y, r, r, CONCRETO)
-    punho(a, 8, 1, 0.55, PELE)
-
-
-def c_mao_pesada(a):
-    punho(a, 5, 6, 1.1, PELE)
-    a.ret(5, 6, 21, 9, METAL)
-    for i in range(4):
-        a.ponto(7 + i * 4, 7, BRANCO[3])
-
-
-def c_chute_de_rua(a):
-    tenis(a, 2, 10, 1.0, VERMELHO, BRANCO)
-    estrela(a, 21, 9, 5, OURO, 6, 0.45)
-
-
-def c_rasteira(a):
-    tenis(a, 4, 10, 1.0, AZUL, BRANCO)
-    a.ret(1, 21, 24, 23, CONCRETO)
-    for x, y, r in ((3, 18, 2.2), (6, 16, 1.6), (2, 14, 1.2)):
-        a.elipse(x, y, r, r, OSSO)
-
-
-def c_combo_a_pe(a):
-    punho(a, 2, 4, 0.9, PELE)
-    a.traco([(15, 6), (21, 6)], 1.4, OURO, liso=True)
-    a.traco([(15, 10), (22, 10)], 1.4, OURO, liso=True)
-    selo(a, "8", 24, 24, VERDE)
-
-
-def _combo(a, numero):
-    shape(a, 3, 20, 22, 4, 6.0, VERDE)
-    selo(a, numero, 24, 24, OSSO)
-
-
-def c_combo_5(a):
-    _combo(a, "5")
-
-
-def c_combo_10(a):
-    _combo(a, "10")
-
-
-def c_combo_20(a):
-    _combo(a, "20")
-
-
-def c_na_manha(a):
-    shape(a, 3, 17, 23, 13, 5.0, VERMELHO)
-    ondas(a, 13, 26, [5, 8], OSSO, 210, 330, 1.2)
-
-
-def c_manobreira(a):
-    shape(a, 3, 20, 22, 6, 5.5, ROXO)
-    estrela(a, 18, 18, 5.5, OURO)
-
-
-def c_girador(a):
-    shape(a, 4, 18, 22, 8, 5.0, VERMELHO)
-    a.arco(13, 13, 11, 180, 330, 1.8, OURO, liso=True)
-    a.poli([(22, 5), (25, 9), (20, 10)], OURO, liso=True)
-
-
-def c_especialista(a):
-    a.ret(8, 7, 17, 23, VERDE)
-    a.ret(10, 3, 15, 7, METAL)
-    a.ret(11, 1, 14, 3, PRETO, liso=True)
-    a.ret(8, 12, 17, 15, PRETO, liso=True)
-    for x, y in ((18, 2), (21, 1), (20, 4), (23, 3), (22, 6)):
-        a.ponto(x, y, VERDE[2])
-    a.brilho(9, 8)
-
-
-def c_elite_da_quebrada(a):
-    cabeca_zumbi(a, 5, 7, 1.15)
-    estrela(a, 13, 4, 4, OURO, 5, 0.45)
-
-
-def c_cacador_de_chefes(a):
-    caveira(a, 5, 9, 1.15, OSSO, VERMELHO, chifres=True)
-    a.poli([(7, 7), (7, 2), (10, 5), (13, 1), (16, 5), (19, 2), (19, 7)], OURO)
-
-
-def c_cacador_de_minis(a):
-    a.traco([(4, 22), (20, 6)], 2.6, METAL)
-    a.traco([(5, 17), (9, 21)], 2.0, MADEIRA, liso=True)
-    caveira(a, 11, 12, 0.8, OSSO, VERMELHO, chifres=True)
-
-
-def c_lenda(a):
-    a.poli([(5, 3), (21, 3), (19, 12), (13, 15), (7, 12)], OURO)
-    a.arco(5, 7, 3, 90, 270, 1.6, OURO, liso=True)
-    a.arco(21, 7, 3, -90, 90, 1.6, OURO, liso=True)
-    a.ret(11, 15, 15, 19, OURO)
-    a.ret(7, 19, 19, 23, MADEIRA)
-    caveira(a, 9, 4, 0.55, OSSO)
-
-
-def c_maratonista(a):
-    o_respiracao_de_combo(a)
-
-
-def c_rei_do_corrimao(a):
-    trilho(a, 13)
-    a.poli([(6, 11), (6, 4), (9, 7), (13, 2), (17, 7), (20, 4), (20, 11)], OURO)
-    a.elipse(13, 9, 1.4, 1.4, VERMELHO, liso=True)
-
-
-def c_trilheiro(a):
-    trilho(a, 12)
-    shape(a, 4, 8, 20, 8, 4.0, VERDE)
-    for x, y in ((21, 15), (23, 14), (22, 17), (24, 16)):
-        a.ponto(x, y, OURO[3])
-    a.ponto(22, 15, FOGO[2])
-
-
-def c_sobrevivente(a):
-    a.elipse(13, 20, 8, 6, OURO)
-    a.ret(1, 20, 24, 24, PRETO)
-    a.traco([(6, 22), (6, 3)], 1.6, METAL, liso=True)
-    a.poli([(7, 3), (18, 5), (14, 8), (19, 11), (7, 11)], VERMELHO)
-
-
-def c_sucateiro(a):
-    o_sucateiro(a)
-    selo(a, "x", 24, 24, OURO)
-
 
 
 # --- v4: poderes, fusões e conquistas de personagem ------------------------------------------
@@ -1112,148 +849,7 @@ def f_show_de_alta_tensao(a):
     estrela(a, 13, 3, 3, OURO, 4, 0.35)
 
 
-def c_cabra_da_peste(a):
-    cabeca_bode(a, 12, 13)
-    selo(a, "5", 24, 24, OURO)
-
-
-def c_teimoso_que_nem_bode(a):
-    cabeca_bode(a, 12, 13, 1.0, OSSO, OURO)
-    a.ret(14, 4, 18, 6, OSSO, liso=True)
-    a.linha(15, 5, 17, 5, PELE[1])
-    selo(a, "40", 24, 24, OURO)
-
-
-def caixa_de_entrega(a, x, y, s=1.0, rampa=PAPELAO):
-    a.poli([(x, y + 4 * s), (x + 8 * s, y), (x + 18 * s, y + 4 * s), (x + 10 * s, y + 8 * s)], rampa)
-    a.poli([(x, y + 4 * s), (x + 10 * s, y + 8 * s), (x + 10 * s, y + 19 * s), (x, y + 15 * s)], rampa)
-    a.poli([(x + 10 * s, y + 8 * s), (x + 18 * s, y + 4 * s), (x + 18 * s, y + 15 * s), (x + 10 * s, y + 19 * s)], rampa)
-    a.traco([(x + 4 * s, y + 2 * s), (x + 14 * s, y + 6 * s)], 1.6 * s, OSSO, liso=True)
-
-
-def c_entrega_no_prazo(a):
-    caixa_de_entrega(a, 2, 3)
-    lata_amassada(a, 15, 15, VERDE)
-    lata_amassada(a, 4, 17, VERDE)
-
-
-def c_motoboy_do_apocalipse(a):
-    caixa_de_entrega(a, 3, 8, 0.9, OURO)
-    a.elipse(9, 6, 6, 5, VERMELHO)
-    a.ret(3, 6, 15, 11, None)
-    a.ret(4, 6, 14, 7.5, PRETO, liso=True)
-    selo(a, "10", 24, 24, OURO)
-
-
-def c_obra_embargada(a):
-    a.poli([(10, 2), (14, 2), (19, 21), (5, 21)], LARANJA)
-    a.poli([(8.8, 7), (15.2, 7), (16, 10), (8, 10)], BRANCO, liso=True)
-    a.poli([(7.3, 13), (16.7, 13), (17.5, 16), (6.5, 16)], BRANCO, liso=True)
-    a.ret(2, 21, 22, 23, PRETO)
-    tijolo(a, 21, 17, -10, 7, 3.6)
-    selo(a, "10", 24, 24, OURO)
-
-
-def c_doze_de_ouro(a):
-    lata_amassada(a, 2, 13, OURO)
-    lata_amassada(a, 14, 13, OURO)
-    lata_amassada(a, 8, 3, OURO)
-    selo(a, "12", 24, 24, VERDE)
-
-
-def c_parede_de_tijolo(a):
-    for linha in range(5):
-        y = 3 + linha * 4
-        deslocamento = 0 if linha % 2 == 0 else 4
-        for coluna in range(4):
-            x = 1 + deslocamento + coluna * 8
-            if x + 7 > 25:
-                continue
-            a.ret(x, y, x + 6.6, y + 3.2, TIJOLO)
-    a.linha(12, 3, 10, 9, PRETO[0])
-    a.linha(10, 9, 13, 14, PRETO[0])
-    selo(a, "3", 24, 24, OURO)
-
-
-def c_rainha_do_esgoto(a):
-    rato(a, 0, 10, 1.0)
-    a.poli([(2, 9), (3, 3), (5.5, 6.5), (7.5, 2), (9.5, 6.5), (12, 3), (13, 9)], OURO)
-    a.elipse(7.5, 6.5, 0.9, 0.9, VERMELHO, liso=True)
-    selo(a, "25", 24, 24, OURO)
-
-
-def c_rata_de_pista(a):
-    rato(a, 1, 3, 0.85)
-    shape(a, 2, 18, 22, 18, 4.4, ROSA)
-    selo(a, "12", 24, 24, OURO)
-
-
-def c_roda_punk(a):
-    punho(a, 6, 2, 1.0)
-    a.ret(6, 15, 20, 19, PRETO)
-    for x in (8, 11, 14, 17):
-        a.poli([(x - 1, 15), (x + 1, 15), (x, 12.5)], METAL, liso=True)
-        a.poli([(x - 1, 19), (x + 1, 19), (x, 21.5)], METAL, liso=True)
-    selo(a, "300", 24, 24, OURO)
-
-
-def c_sem_chefe_sem_patrao(a):
-    a.anel(12, 13, 10.5, 8.2, VERMELHO)
-    a.traco([(3, 24), (12, 1), (21, 24)], 2.6, PRETO)
-    a.traco([(5, 16), (19, 16)], 2.4, PRETO)
-    selo(a, "5", 25, 25, OURO)
-
-
 # --- v6: conquistas que liberam as Malditas ---
-MALDITO = [(0.12, 0.03, 0.18), (0.27, 0.1, 0.38), (0.42, 0.95, 0.25), (0.8, 1.0, 0.6)]
-
-
-def c_pacto_com_o_asfalto(a):
-    shape(a, 3, 23, 23, 3, 5.4, VERMELHO)
-    shape(a, 3, 3, 23, 23, 5.4, PRETO)
-    caveira(a, 8, 7, 0.95, OSSO)
-    a.ret(10, 12, 12, 13, MALDITO[2:] + MALDITO[2:], liso=True)
-    a.ret(15, 12, 17, 13, MALDITO[2:] + MALDITO[2:], liso=True)
-
-
-def c_chifre_quente(a):
-    chama(a, 6, 11, 5, 9)
-    chama(a, 19, 11, 5, 9)
-    cabeca_bode(a, 12.5, 15, 1.0, OSSO, FOGO)
-
-
-def c_coroa_de_esgoto(a):
-    a.elipse(13, 19, 11, 5, METAL)
-    for x in (6, 10, 14, 18):
-        a.ret(x, 16, x + 1, 22, PRETO, liso=True)
-    a.poli([(4, 15), (3, 4), (8, 9), (13, 2), (18, 9), (23, 4), (22, 15)], OURO)
-    for x, y in ((8, 11.5), (13, 9.5), (18, 11.5)):
-        a.elipse(x, y, 1.3, 1.3, VERDE, liso=True)
-    a.traco([(20, 14), (20.5, 19)], 1.6, VERDE, liso=True)
-
-
-def c_alvara_vencido(a):
-    a.poli([(4, 1), (19, 1), (22, 5), (22, 24), (4, 24)], OSSO)
-    for y in (6, 9, 12):
-        a.linha(7, y, 18, y, PRETO[2])
-    a.anel(13, 17, 6.5, 4.8, VERMELHO)
-    a.traco([(8, 20), (18, 14)], 2.4, VERMELHO)
-    tijolo(a, 20, 21, -15, 9, 4.4)
-
-
-def c_cinco_estrelas(a):
-    caixa_de_entrega(a, 4, 7, 0.95, LARANJA)
-    for x, y in ((3, 6), (8, 3), (13, 2), (18, 3), (23, 6)):
-        estrela(a, x, y, 2.7, OURO, 5, 0.42)
-
-
-def c_ultima_musica(a):
-    a.traco([(8, 18), (20, 3)], 2.6, MADEIRA)
-    a.ret(18, 1, 23, 4, PRETO)
-    a.elipse(8, 18, 6.5, 5.5, VERMELHO)
-    a.elipse(11, 14, 4, 3.6, VERMELHO)
-    a.elipse(8.5, 17.5, 1.9, 1.9, PRETO, liso=True)
-    raio(a, 14, 11, 0.8, OURO)
 
 
 # Tabela: (grupo, id) -> (desenho, categoria da moldura)
@@ -1290,78 +886,6 @@ MELHORIAS = {
     "fusao_nuvem_quimica": (f_nuvem_quimica, "fusao"), "fusao_shape_acorrentado": (f_shape_acorrentado, "fusao"),
     "fusao_show_de_alta_tensao": (f_show_de_alta_tensao, "fusao"),
 }
-OFICINA = {
-    "bolso_magnetico": o_bolso_magnetico, "mente_afiada": o_mente_afiada, "respiracao_de_combo": o_respiracao_de_combo,
-    "saude_de_ferro": o_saude_de_ferro, "segunda_chance": o_segunda_chance, "sorte_grande": o_sorte_grande,
-    "sucateiro": o_sucateiro, "treino_de_rua": o_treino_de_rua,
-}
-# --- v6.1: desafios que liberam os shapes lendários e malditos ---
-def c_rua_inteira(a):
-    a.poli([(8, 1), (18, 1), (25, 25), (1, 25)], PRETO)
-    for y0, y1, l in ((3, 7, 1.0), (10, 15, 1.5), (18, 24, 2.2)):
-        a.poli([(13 - l * 0.7, y0), (13 + l * 0.7, y0), (13 + l, y1), (13 - l, y1)], OURO, liso=True)
-    chama(a, 5, 13, 3.5, 7)
-    chama(a, 21, 13, 3.5, 7)
-
-
-def c_sol_na_cara(a):
-    estrela(a, 13, 12, 12.0, OURO, 12, 0.66)
-    a.elipse(13, 12, 6.6, 6.6, LARANJA)
-    a.ret(7, 10, 12, 12, PRETO, liso=True)
-    a.ret(14, 10, 19, 12, PRETO, liso=True)
-    a.ret(2, 19, 24, 24, VERDE)
-
-
-def c_coveiro(a):
-    a.poli([(8, 1), (18, 1), (23, 9), (19, 25), (7, 25), (3, 9)], [(0.2, 0.1, 0.05), (0.36, 0.2, 0.1), (0.52, 0.32, 0.17), (0.66, 0.44, 0.25)])
-    a.ret(12, 4, 14, 20, OURO, liso=True)
-    a.ret(8, 8, 18, 10, OURO, liso=True)
-
-
-def c_lingua_de_fogo(a):
-    a.elipse(13, 10, 11.5, 9, VERMELHO)
-    a.elipse(13, 11, 8.5, 6, PRETO)
-    for x in (6, 10, 14, 18):
-        a.poli([(x, 5), (x + 3, 5), (x + 1.5, 9)], OSSO, liso=True)
-    chama(a, 13, 18, 5.5, 13)
-
-
-def c_dentro_do_prazo(a):
-    a.ret(9, 1, 17, 25, PRETO)
-    a.elipse(13, 13, 10, 10, OURO)
-    a.elipse(13, 13, 7.6, 7.6, OSSO)
-    a.traco([(13, 13), (13, 7)], 1.8, VERMELHO, liso=True)
-    a.traco([(13, 13), (9.5, 15)], 1.8, PRETO, liso=True)
-
-
-CONQUISTAS = {
-    "rua_inteira": (c_rua_inteira, "abates"), "sol_na_cara": (c_sol_na_cara, "abates"), "coveiro": (c_coveiro, "abates"),
-    "lingua_de_fogo": (c_lingua_de_fogo, "abates"), "dentro_do_prazo": (c_dentro_do_prazo, "abates"),
-    "primeiro_sangue": (c_primeiro_sangue, "abates"), "abatedor": (c_abatedor, "abates"),
-    "acougue": (c_acougue, "abates"), "exterminador": (c_exterminador, "abates"),
-    "elite_da_quebrada": (c_elite_da_quebrada, "abates"),
-    "brigao": (c_brigao, "a_pe"), "brigona": (c_brigona, "a_pe"), "voadora": (c_voadora, "a_pe"),
-    "terremoto": (c_terremoto, "a_pe"), "mao_pesada": (c_mao_pesada, "a_pe"), "chute_de_rua": (c_chute_de_rua, "a_pe"),
-    "rasteira": (c_rasteira, "a_pe"), "combo_a_pe": (c_combo_a_pe, "a_pe"),
-    "combo_5": (c_combo_5, "manobras"), "combo_10": (c_combo_10, "manobras"), "combo_20": (c_combo_20, "manobras"),
-    "na_manha": (c_na_manha, "manobras"), "manobreira": (c_manobreira, "manobras"), "girador": (c_girador, "manobras"),
-    "especialista": (c_especialista, "manobras"),
-    "cacador_de_chefes": (c_cacador_de_chefes, "chefes"), "cacador_de_minis": (c_cacador_de_minis, "chefes"),
-    "lenda": (c_lenda, "chefes"), "sobrevivente": (c_sobrevivente, "chefes"),
-    "rei_do_corrimao": (c_rei_do_corrimao, "grind"), "trilheiro": (c_trilheiro, "grind"),
-    "maratonista": (c_maratonista, "jornada"), "sucateiro": (c_sucateiro, "jornada"),
-    "cabra_da_peste": (c_cabra_da_peste, "personagem"), "teimoso_que_nem_bode": (c_teimoso_que_nem_bode, "personagem"),
-    "entrega_no_prazo": (c_entrega_no_prazo, "personagem"), "motoboy_do_apocalipse": (c_motoboy_do_apocalipse, "personagem"),
-    "obra_embargada": (c_obra_embargada, "personagem"), "parede_de_tijolo": (c_parede_de_tijolo, "personagem"),
-    "rainha_do_esgoto": (c_rainha_do_esgoto, "personagem"), "rata_de_pista": (c_rata_de_pista, "personagem"),
-    "roda_punk": (c_roda_punk, "personagem"), "sem_chefe_sem_patrao": (c_sem_chefe_sem_patrao, "personagem"),
-    "doze_de_ouro": (c_doze_de_ouro, "personagem"),
-    "pacto_com_o_asfalto": (c_pacto_com_o_asfalto, "maldita"), "chifre_quente": (c_chifre_quente, "maldita"),
-    "coroa_de_esgoto": (c_coroa_de_esgoto, "maldita"), "alvara_vencido": (c_alvara_vencido, "maldita"),
-    "cinco_estrelas": (c_cinco_estrelas, "maldita"), "ultima_musica": (c_ultima_musica, "maldita"),
-}
-
-
 # --- Montagem do quadro ----------------------------------------------------------------------
 def misturar(a, b, t):
     return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
@@ -1639,7 +1163,7 @@ def estat_multiplicador():
     return a
 
 
-ESTATISTICAS = {"tempo": estat_tempo, "zumbis": estat_zumbis, "latinhas": moeda_latinha,
+ESTATISTICAS = {"tempo": estat_tempo, "zumbis": estat_zumbis,
                 "nivel": estat_nivel, "pontos": estat_pontos, "multiplicador": estat_multiplicador}
 
 
@@ -1890,23 +1414,12 @@ def gravar_png(caminho, img):
 def gerar():
     os.makedirs(PASTA, exist_ok=True)
     total = 0
-    lotes = [("melhoria", {k: v for k, v in MELHORIAS.items()}),
-             ("oficina", {k: (f, "oficina") for k, f in OFICINA.items()}),
-             ("conquista", CONQUISTAS)]
-    for prefixo, tabela in lotes:
-        for ident, (desenho, categoria) in tabela.items():
-            arte = Arte()
-            desenho(arte)
-            semente = sum(ord(c) * (i + 1) for i, c in enumerate(ident)) % 9973
-            gravar_png(os.path.join(PASTA, "%s_%s.png" % (prefixo, ident)), montar(arte, categoria, semente))
-            total += 1
-    # Cadeado (conquista/oficina travada).
-    arte = Arte()
-    arte.arco(13, 10, 6, 180, 360, 2.6, METAL, 12)
-    arte.ret(5, 10, 21, 23, OURO)
-    arte.elipse(13, 15, 2, 2, PRETO, liso=True)
-    arte.ret(12, 16, 14, 19, PRETO, liso=True)
-    gravar_png(os.path.join(PASTA, "travado.png"), montar(arte, "travado", 5))
+    for ident, (desenho, categoria) in MELHORIAS.items():
+        arte = Arte()
+        desenho(arte)
+        semente = sum(ord(c) * (i + 1) for i, c in enumerate(ident)) % 9973
+        gravar_png(os.path.join(PASTA, "melhoria_%s.png" % ident), montar(arte, categoria, semente))
+        total += 1
     gravar_png(os.path.join(PASTA, "moeda_latinha.png"), montar_solto(moeda_latinha()))
     for ident, desenho in ESTATISTICAS.items():
         gravar_png(os.path.join(PASTA, "estat_%s.png" % ident), montar_solto(desenho()))
@@ -1918,7 +1431,7 @@ def gerar():
             desenho(arte)
             gravar_png(os.path.join(PASTA, "skatista_%s_%s.png" % (ident, qual)), montar_solto(arte))
             total += 1
-    print("[Ícones pixel] %d ícones -> %s" % (total + 2 + len(ESTATISTICAS) + len(DIFICULDADES), os.path.normpath(PASTA)))
+    print("[Ícones pixel] %d ícones -> %s" % (total + 1 + len(ESTATISTICAS) + len(DIFICULDADES), os.path.normpath(PASTA)))
 
 
 if __name__ == "__main__":

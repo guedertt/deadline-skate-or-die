@@ -9,6 +9,8 @@ var vista: SubViewport
 var camera: Camera3D
 var _tremor := 0.0
 var _lugar_da_camera := Vector3.ZERO
+## A vista em que o cenário de trás foi desligado por este palco.
+var _vista_de_tras: Viewport
 
 
 func _init() -> void:
@@ -21,6 +23,20 @@ func _init() -> void:
 	add_child(vista)
 	camera = Camera3D.new()
 	vista.add_child(camera)
+
+
+## O palco cobre a tela inteira: o 3D de trás (a loja) deixa de ser desenhado enquanto ele estiver aberto.
+func _enter_tree() -> void:
+	var tras := get_viewport()
+	if tras and not tras.disable_3d:
+		tras.disable_3d = true
+		_vista_de_tras = tras
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_vista_de_tras):
+		_vista_de_tras.disable_3d = false
+	_vista_de_tras = null
 
 
 func ambiente(fundo: Color, claridade: Color, energia: float) -> void:

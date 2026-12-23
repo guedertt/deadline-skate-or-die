@@ -7,7 +7,7 @@ config_version=5
 
 config/name="DEADLINE: SKATE OR DIE"
 config/description="Roguelite 3D de sobrevivência zumbi onde as manobras de skate são a sua arma."
-config/version="6.1.0"
+config/version="6.2.0"
 run/main_scene="res://cenas/principal/inicializacao.tscn"
 boot_splash/bg_color=Color(0.02, 0.02, 0.025, 1)
 boot_splash/show_image=false

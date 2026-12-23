@@ -2,7 +2,7 @@
 
 Guia para quem (humano ou Claude) for continuar o **DEADLINE: SKATE OR DIE** (o dono chama de
 "BODE"): roguelite 3D de sobrevivência zumbi em que as manobras de skate são a arma, feito em
-**Godot 4.8 + GDScript**. Versão atual: **6.1.0**. Leia também o `README.md` e a pasta `documentacao/`.
+**Godot 4.8 + GDScript**. Versão atual: **6.2.0**. Leia também o `README.md` e a pasta `documentacao/`.
 
 ## Regras do dono do projeto (obrigatórias)
 
@@ -56,11 +56,16 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 | Jornada ou salvamento copiado, dentro do `.exe` exportado | `JOGO="x.exe" ferramentas/qa/no_executavel.sh jornada` (ou `jogador_antigo copia.json`) |
 | Refazer a tabela de força | `"$GODOT" --headless --path . -s ferramentas/qa/tabela_de_forca.gd` |
 | Pesar telas e fases, procurar vazamento | `ROTEIRO=peso_das_telas`, `peso_da_fase` (com `FASE=n`) ou `vazamento` no `foto_jogo.sh` |
-| Exportar o `.exe` (Windows) | `rm -rf .godot/exported && "$GODOT" --headless --path . --export-release "Windows Desktop" "executavel/DEADLINE - SKATE OR DIE 6.1.exe"` |
+| Exportar o `.exe` (Windows) | `rm -rf .godot/exported && "$GODOT" --headless --path . --export-release "Windows Desktop" "executavel/DEADLINE - SKATE OR DIE 6.2.exe"` |
 | Capturas de QA de um roteiro | `ROTEIRO=loja ferramentas/qa/foto_jogo.sh` (fotos em `fotos_qa/`) |
 | Juntar capturas numa folha | `python -I ferramentas/qa/folha.py fotos_qa/folha.png 3 2 fotos_qa/a.png fotos_qa/b.png` |
 | Folha com todas as manobras em 6 quadros | `PERSONAGEM=bode MANOBRAS=kickflip,heelflip "$GODOT" --path . -s ferramentas/qa/folha_de_manobras.gd --resolution 1920x1080` |
 | Os shapes em folha (`SO=ids`, `LADO=baixo/cima/montado/manobra/combo`, `TIPO=trucks/rodas`) | `SO=deck_lava LADO=manobra SAIDA=folha.png "$GODOT" --path . -s ferramentas/qa/folha_de_shapes.gd --resolution 1920x1080` |
+| Os 50 troféus ou as 8 peças da bancada em folha | `DE=trofeus SAIDA=folha.png "$GODOT" --path . -s ferramentas/qa/folha_de_objetos.gd --resolution 1920x1080` |
+| Achar parede piscando (duas faces no mesmo lugar) | `"$GODOT" --headless --path . -s ferramentas/qa/faces_sobrepostas.gd` |
+| Em que ordem as fitas saem (robô em dois ciclos; demora) | `PERFIL=medio SEMENTE=1 "$GODOT" --headless --path . -s ferramentas/qa/ritmo_das_fitas.gd` |
+| Refazer as tabelas de fitas da documentação (depois de mudar dados) | `python -I ferramentas/tabelas_das_fitas.py` |
+| Refazer os pixos | `python -I ferramentas/gerar_pixos.py` e depois `--import` |
 | Medir pontos por fase com três robôs (demora; `CONTINUAR=1` retoma) | `PARTIDAS=20 SAIDA=pontos.jsonl ferramentas/qa/medir_pontos.sh 11` e depois `python -I ferramentas/qa/tabela_de_pontos.py pontos.jsonl --sugerir` |
 | Vitrine dos bonecos | `VITRINE=humanos ferramentas/qa/vitrine.sh` (ou `zumbis`, `chefes`, `perto`) |
 | Liberar tudo no save para testar (jogo fechado!) | `python -I ferramentas/qa/liberar_tudo.py . "<salvamento.json>" "<copia.json>"` |
@@ -79,7 +84,7 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
   `intro_mini`, `hud`, `hud_v4`, `morte`, `luta`, `grind`, `queda`, `garagem`, `oficina`, `tutorial`,
   `policia`, `distribuicao`, `visual_melhorias`, `ceu` (com `FASE=n`), `panorama` (com `FASE=n`), `loja_sem_texto`,
   `loja_continuar`, `cutscene` (com `CUTSCENE=id` e `FOTOS="1.5,4,9"` em segundos), `rostos`, `fitas` (com `SO=id1,id2`), `telas`, `menus_da_loja`,
-  `cartas`, `garagem_shapes`, `peca_nova` (com `SO=id`), `segredos` (com `FASE=1` ou `3`), `shape_nas_telas` e `shape_em_acao` (com `SO=id`), `fichas`, `mochila`, `recheio` (com `FASE=n`), `fins`, `vazamento`, `peso_das_telas` e outros. Para um caso novo,
+  `cartas`, `garagem_shapes`, `peca_nova` (com `SO=id`), `segredos` (com `FASE=1` ou `3`), `shape_nas_telas` e `shape_em_acao` (com `SO=id`), `fichas`, `mochila`, `cortica`, `oficina`, `fliperama`, `fliperama_vazio`, `fitas_novas`, `fita_escondida` (com `FASE=n`), `visual_das_fitas` (com `SO=ids`), `pixos`, `muro` e `defeitos` (com `FASE=n`), `recheio` (com `FASE=n`), `fins`, `vazamento`, `peso_das_telas` e outros. Para um caso novo,
   acrescente um roteiro com os passos que já existem (`cena`, `fase`, `esperar`, `foto`, `pressionar`,
   `apertar`, `metodo_menu`, `no`, `zumbis`, `melhorias_visuais`...).
 
@@ -131,10 +136,17 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 - `grab_focus` adiado num controle que pode sair da árvore: use o `_focar(controle)` dos menus.
 - Escala da interface: base 1280×720 com `stretch canvas_items` (tamanhos de UI pensados nessa base).
 
-## Estado atual (v6.1.0, dezembro de 2026)
+## Estado atual (v6.2.0, dezembro de 2026)
 
-Feito e testado (255 testes, 42.784 verificações, 0 falhas). O andamento de cada etapa, com as decisões tomadas, está em
+Feito e testado (284 testes, 46.055 verificações, 0 falhas). O andamento de cada etapa, com as decisões tomadas, está em
 `documentacao/prompts_v6_1/PROGRESSO.md` (e o da 6.0 em `documentacao/prompts_v6/PROGRESSO.md`):
+- **6.2, em uma linha cada** (ver `documentacao/prompts_v6_2/PROGRESSO.md`):
+  - Fases cheias do próprio tema, sem parede piscando (`testes/faces_sobrepostas.gd`) e Pista Velha de 131 m.
+  - **Pixo** é Decal (`scripts/fases/pixo/`, texturas de `ferramentas/gerar_pixos.py`); muro de taguear com mini cutscene.
+  - **Fitas**: cada manobra e golpe tem uma forma de conseguir e um efeito próprio (`ferramentas/fitas_e_efeitos.py`, `CaminhoDasFitas`,
+    `DesafiosDasFitas`, `EfeitosProprios` com teto de 8%). Salvamento versão 9.
+  - **Telas 3D** em cima do `Palco3D`: cortiça (`TelaDeConquistas`), bancada (`TelaDeDesbloqueios`) e fliperama (`TelaDeEstatisticas`). Objeto low poly se faz com
+    `OficinaDeObjetos`; objeto no meio de texto é `MiniaturaDeObjeto`. Conquista ou melhoria nova precisa do objeto dela (o teste cobra).
 - **Interface de sucata**: botões de tábua 3D com letra pregada (`Madeira3D` + `Sucata3D`), teclas 3D que seguem teclado/controle (`TeclaDeSucata`), papel colado
   (`TemaDaInterface.folha_colada`). Nada de painel preto liso. Em texto, tecla é `{acao}` + `TeclaDeSucata.com_teclas()`.
 - **HUD**: `Eventos.aviso(tipo, texto, dados)` com lugar por tipo (`CentralDeAvisos`); terço central livre; rostos novos.
@@ -156,16 +168,16 @@ Feito e testado (255 testes, 42.784 verificações, 0 falhas). O andamento de ca
 - Modo de teste: `"mapa_liberado": true` no salvamento abre o mapa todo (`MapaDaCorrida.liberado()`).
 
 Pendências conhecidas:
-- O executável canônico é o `DEADLINE - SKATE OR DIE 6.1.exe`; os
+- O executável canônico é o `DEADLINE - SKATE OR DIE 6.2.exe`; os
   antigos ficam em `executavel/antigas/`.
 - O save do dono foi zerado a pedido dele em 22/12/2026, duas vezes. **Não zerar de novo sem ele pedir.**
-- Sem playtest humano da v6.1: espere ajustes nas metas de pontos, nos preços da Garagem, na força dos efeitos dos shapes, na derrapada,
+- Sem playtest humano da v6.1 nem da v6.2: espere ajustes no ritmo das fitas, na força dos efeitos próprios, nas metas de pontos, nos preços da Garagem, na força dos efeitos dos shapes, na derrapada,
   nas Malditas e no ritmo das ondas.
 
 ## Decisões do dono ao longo das versões (resumo)
 
 - **v2**: modelos de pacotes CC0 com visual PS1; manobras e golpes liberados por **conquistas
-  permanentes** (começa com Ollie, 50-50 e Soco); viatura patrulha o limite do mapa (aviso, 5 s,
+  permanentes** (mudou na 6.2: viraram fitas; começa com Ollie, 50-50 e Soco); viatura patrulha o limite do mapa (aviso, 5 s,
   atropela); mapas ~200×200 m; **5 skatistas** (Bode, Rata, Tijolo, Corre — o entregador — e Marrom,
   punk toda tatuada), visíveis mesmo bloqueados, liberados por conquista ou compra; luta a pé estilo
   jogo de luta; gosma cartunesca em vez de sangue.
@@ -197,3 +209,5 @@ Pendências conhecidas:
 - **v6.1**: ponte que sempre abre; vitória vale na queda do chefe; arena sem fuga; Q derrapa, R sobe e desce do skate, Ctrl só freia; madeira
   com volume de verdade e letra pregada; dificuldade na porta da fase; metas de estrelas que dão orgulho; ficha entendida sem ler; shapes
   absurdos com raridade, que se mexem e têm efeito pequeno (tempero, não obrigação).
+- **v6.2**: fases com cara do lugar e sem defeito; pixo pintado de verdade na parede; uma fita por vez, cada uma com o seu jeito de conseguir e um efeito
+  pequeno só dela; domínio só visual; conquistas dão peça e skatista; cortiça, bancada e fliperama no lugar das listas de cartão.

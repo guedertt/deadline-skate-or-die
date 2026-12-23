@@ -1,7 +1,7 @@
 # Decisões e ideias do dono
 
 O **porquê** do jogo: o que foi decidido em cada rodada, o que foi recusado e as ideias que ainda não viraram jogo. Serve para outra pessoa ou
-outra IA continuar sem desfazer escolhas. Os textos originais estão em `documentacao/pedidos_do_dono/`, `prompts_v6/` e `prompts_v6_1/`.
+outra IA continuar sem desfazer escolhas. Os textos originais estão em `documentacao/pedidos_do_dono/`, `prompts_v6/`, `prompts_v6_1/` e `prompts_v6_2/`.
 
 **Quando duas fontes discordam, a mais nova vence**: dados do jogo → esta página (rodada mais recente) → pedidos antigos.
 
@@ -26,6 +26,9 @@ skate ser mais gostoso ou mais importante?*
 |---|---|
 | Painel preto liso, cartão marrom, botão chapado, visual de papel plano | madeira 3D com volume, papel pregado, metal, objetos |
 | Madeira com cara de pixel art chapado (6.0) | tábua 3D grossa, cor chapada por face, letra pregada |
+| Pixo como texto flutuando na frente do muro (6.1) | tinta projetada, com o tijolo por baixo |
+| Lista de cartão bege com ícone de pixel em Conquistas, Oficina e Estatísticas (6.1) | cortiça, bancada e fliperama 3D |
+| Conquista que solta duas ou três manobras de uma vez (6.1) | uma fita por vez |
 | Lo-fi forte ligado por padrão | existe, desligado; quem quiser liga |
 | Desgaste de manobra repetida além do combo; zumbi com fraqueza a certa manobra | cada família tem um papel, e a Manobra da Vez vale ×3 |
 | Desafios de rua dentro de um círculo; juntar as letras B-O-D-E | gaps, linhas com nome, cofre, sobrevivente, Sucateiro |
@@ -85,7 +88,14 @@ permanente. As cinco fases daquele texto e as estrelas por tempo foram **trocada
 - Dificuldade na porta de cada fase; metas de estrelas medidas, que dão orgulho.
 - 25 shapes absurdos, com raridade, movimento e efeito pequeno: "é tempero, não obrigação" (no máximo 8% do dano).
 
-As decisões miúdas que o Claude tomou no caminho estão na seção "Decisões tomadas" dos dois `PROGRESSO.md`.
+### v6.2 — cada coisa com cara própria
+- **Pixo é tinta na parede**, estilo pixação paulistana; bomb colorido só em poucos muros. Cada skatista tem a sua tag.
+- **Uma manobra por vez**, cada uma com o seu jeito de conseguir e um efeito próprio pequeno (até 8% do dano). Cerca de 1 em cada 4 vem de conquista.
+  Domínio só visual. Sem lembrete de teclas no HUD e sem "manobra quente".
+- **Conquistas, Oficina e Recordes** são três lugares diferentes à primeira vista: cortiça, bancada e fliperama. Nada de ícone de pixel genérico.
+- **Pista Velha** é a menor das seis. Nenhuma fase com parede piscando, sala sem teto sem motivo ou chão sem nada do tema por perto.
+
+As decisões miúdas que o Claude tomou no caminho estão na seção "Decisões tomadas" dos três `PROGRESSO.md`.
 
 ## 5. Como ele gosta do trabalho
 
@@ -99,7 +109,7 @@ As decisões miúdas que o Claude tomou no caminho estão na seção "Decisões 
 **Citadas pelo dono e ainda sem cenário próprio**: shopping abandonado, loja de conveniência, zona industrial com contêineres. São candidatas naturais a fase ou
 pista bônus novas.
 
-**Em aberto, esperando ele jogar a 6.1**: metas de estrelas, preços da Garagem, força dos efeitos dos shapes, derrapada, Malditas, ritmo das ondas e duração
+**Em aberto, esperando ele jogar a 6.2**: ritmo das fitas, força dos efeitos próprios, metas de estrelas, preços da Garagem, força dos efeitos dos shapes, derrapada, Malditas, ritmo das ondas e duração
 das cutscenes.
 
 **Sugestões do Claude, que o dono ainda NÃO aprovou** (perguntar antes de fazer):

@@ -68,8 +68,8 @@ func _ready() -> void:
 	Audio.tocar_ambiente("vento", -16.0)
 	Audio.iniciar_loop("mapa_rodas", "rodas_loop")
 	Audio.iniciar_loop("mapa_grind", "grind_loop")
-	FitasNovas.criar(self, func() -> bool: return not get_tree().paused)
-	PecaNova.criar(self, func() -> bool: return not get_tree().paused)
+	FitasNovas.criar(self, pode_apresentar)
+	PecaNova.criar(self, pode_apresentar)
 	_abrir_novas()
 	if Cenas.perguntar_dificuldade:
 		Cenas.perguntar_dificuldade = false
@@ -371,6 +371,11 @@ func _concluir_ligacoes() -> void:
 
 func em_cena() -> bool:
 	return _em_cena
+
+
+## Fita e peça novas esperam a ponte terminar de abrir e a porta da fase estar livre.
+func pode_apresentar() -> bool:
+	return not get_tree().paused and not _em_cena and escolha_de_dificuldade == null
 
 
 # --- Quadro a quadro ---------------------------------------------------------------------------------------------

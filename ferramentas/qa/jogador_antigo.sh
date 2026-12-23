@@ -13,6 +13,6 @@ for ARQUIVO in "$@"; do
 	PASTA="$T/Godot/app_userdata/DEADLINE- SKATE OR DIE"
 	mkdir -p "$PASTA" && cp "$ARQUIVO" "$PASTA/salvamento.json"
 	(cd "$PROJETO" && NOME="$(basename "$ARQUIVO" .json)" SALVAMENTO="$(cygpath -m "$(realpath "$ARQUIVO")")" APPDATA="$(cygpath -w "$T")" \
-		timeout 120 "$GODOT" --path . --resolution 1280x720 -s "$AQUI/jogador_antigo.gd" 2>&1 | grep -E "RUIM|NADA|PROBL|continuou|vencidas|ERROR") &
+		timeout 120 "$GODOT" --path . --resolution 1280x720 -s "$AQUI/jogador_antigo.gd" 2>&1 | grep -E "RUIM|NADA|PROBL|continuou|vencidas|fitas|ERROR") &
 done
 wait
