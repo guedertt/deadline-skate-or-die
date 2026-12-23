@@ -2,27 +2,27 @@
 
 ## Onde parei
 
-Etapa 01 em andamento.
+Etapa 01 pronta. Etapa 02 em andamento.
 
 ## Tarefas
 
-### [ ] 01 — Erros graves
-- [ ] A1. Olhar a cópia do save e os logs do dono
-- [ ] A2. Reproduzir (executável e editor, todos os fins e botões)
-- [ ] A3. Conferir os caminhos suspeitos
-- [ ] A4. Ponte fechada diz o que falta vencer
-- [ ] A5. Corrigir a causa; estado recalculado de `nos_concluidos`
-- [ ] A6. Teste de ponta a ponta nas 6 fases e no executável
-- [ ] B1. Vitória registrada e salva na queda do chefe
-- [ ] B2. Sufoco vira prêmio extra, sem pagar duas vezes
-- [ ] B3. Fechar em cada momento e continuar; Marco Zero separado
-- [ ] B4. Aviso FASE VENCIDA! O RESTO É LUCRO
-- [ ] C1. Arena que se ajusta ao lugar
-- [ ] C2. Trilho cortado vale só por dentro
-- [ ] C3. Ninguém fica do lado de fora
-- [ ] C4. Cerca alta, zumbis e volta ao normal
-- [ ] C5. Teste de fuga (6 fases e Revanche, 60 arenas)
-- [ ] Testes e capturas
+### [x] 01 — Erros graves
+- [x] A1. Olhar a cópia do save e os logs do dono
+- [x] A2. Reproduzir (executável e editor, todos os fins e botões)
+- [x] A3. Conferir os caminhos suspeitos
+- [x] A4. Ponte fechada diz o que falta vencer
+- [x] A5. Corrigir a causa; estado recalculado de `nos_concluidos`
+- [x] A6. Teste de ponta a ponta nas 6 fases e no executável
+- [x] B1. Vitória registrada e salva na queda do chefe
+- [x] B2. Sufoco vira prêmio extra, sem pagar duas vezes
+- [x] B3. Fechar em cada momento e continuar; Marco Zero separado
+- [x] B4. Aviso FASE VENCIDA! O RESTO É LUCRO
+- [x] C1. Arena que se ajusta ao lugar
+- [x] C2. Trilho cortado vale só por dentro
+- [x] C3. Ninguém fica do lado de fora
+- [x] C4. Cerca alta, zumbis e volta ao normal
+- [x] C5. Teste de fuga (6 fases e Revanche, 60 arenas)
+- [x] Testes e capturas
 
 ### [ ] 02 — Teclas novas
 - [ ] 1. Ação `derrapar` (Q / RB) e skate no R
@@ -83,10 +83,31 @@ Etapa 01 em andamento.
 - [ ] 8. Documentação
 - [ ] 9. Versão, exportação e commit
 
+## Causa das pontes (etapa 01)
+
+- **O que aconteceu no save do dono:** a Pista Velha estava em `fases_vencidas`, com recorde e com a cutscene de ligação pendente, mas a
+  corrida salva estava zerada (`nos_concluidos` vazio) e a corrida vencida não tinha ido para o ranking. Ela foi **sobrescrita**.
+- **O caminho:** vitória, SALVAR E SAIR, a loja abria com o foco em JOGAR, Enter: começava outra corrida por cima da salva, sem avisar, e o
+  mapa novo vinha com a ponte fechada. Reproduzido na 6.0, no editor e no executável.
+- **Segundo erro:** fechar o jogo no Sufoco ou no resultado perdia a vitória inteira. Também reproduzido.
+- **Correção:** vitória gravada na queda do chefe; a loja abre em CONTINUAR; JOGAR com corrida andando pergunta antes; o chão e o visual da
+  ponte saem sempre de `nos_concluidos`, e a cena é só enfeite.
+- **Prova:** `caminho_da_ponte.sh` joga fase, chefe, Sufoco, resultado, cutscene e mapa e atravessa a ponte rolando. 30 de 30 caminhos no
+  executável exportado da 6.1. A cópia do save do dono abre com a Pista Velha vencida de volta.
+
 ## Decisões tomadas
+
+- **01** Save na versão 7. Quem perdeu a corrida pelo erro da 6.0 recebe de volta as fases vencidas (só nesse caso exato, uma vez).
+- **01** A corrida trocada por JOGAR entra no ranking antes de sumir.
+- **01** O tapume da ponte fechada diz "VENÇA" e o nome da fase; INTERDITADO ficou só nas passagens secretas.
+- **01** Arena: além do pedido, foge da borda do mapa (perto do limite, metade dela ficava no vazio).
+- **01** Zumbi do lado de fora pula a cerca. A cerca tem camada de colisão própria: segura skatista, chefe e projétil.
+- **01** A onda verde do Glub Park solta o skatista na cerca, em vez de carregá-lo contra ela.
+- **01** As 60 arenas por fase foram divididas em três processos de 20; metade em lugar escolhido, metade em lugar ruim de propósito.
 
 ## Travado
 
 ## Resultado dos testes por etapa
 | Etapa | Testes | Verificações | Falhas | Tempo | Desempenho com horda (física / processo) |
 |---|---|---|---|---|---|
+| base (6.0) | 196 | 36.246 | 0 | 192 s | 4,55 / 3,55 ms |

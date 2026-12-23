@@ -4,7 +4,7 @@ extends Node
 ## recordes, estrelas por fase e a corrida salva (para o botão "Continuar").
 
 ## Versão do arquivo. As migrações que não podem rodar duas vezes olham a versão lida (ver migrar()).
-const VERSAO := 6
+const VERSAO := 7
 const MAXIMO_RECORDES := 10
 ## Latinhas douradas escondidas no mapa da cidade (duas por ilha).
 const TOTAL_DE_DOURADAS := 12
@@ -121,6 +121,8 @@ static func migrar(conteudo: Dictionary) -> void:
 		conteudo["corrida_salva"] = _renomear_fases(corrida)
 	if int(conteudo.get("versao", 0)) < 6:
 		_migrar_para_v6(conteudo)
+	if int(conteudo.get("versao", 0)) < 7:
+		_recuperar_ponte_perdida(conteudo)
 	# _mesclar() copia o que está aqui por cima do padrão: a versão nova precisa ir junto.
 	conteudo["versao"] = VERSAO
 
@@ -169,6 +171,24 @@ static func _migrar_para_v6(conteudo: Dictionary) -> void:
 		if vencidas.has(id):
 			lista.append(id)
 	conteudo["fases_vencidas"] = lista
+
+
+## v7: na 6.0, JOGAR na loja apagava sem aviso a corrida em que a fase tinha acabado de ser vencida. O rastro é a
+## cutscene de ligação que ficou esperando o mapa: a corrida salva recebe de volta as fases até aquela.
+static func _recuperar_ponte_perdida(conteudo: Dictionary) -> void:
+	var pendente := String(conteudo.get("cutscene_pendente", ""))
+	var corrida: Variant = conteudo.get("corrida_salva")
+	if not pendente.begins_with("ligacao_") or not corrida is Dictionary or corrida.is_empty() or not corrida.has("nos_concluidos"):
+		return
+	var vencida := pendente.trim_prefix("ligacao_")
+	if not vencida in (conteudo.get("fases_vencidas", []) as Array) or vencida in (corrida["nos_concluidos"] as Array):
+		return
+	for i in BancoDeDados.total_de_fases():
+		var id := MapaDaCorrida.no_da_fase(i)
+		if not id in (corrida["nos_concluidos"] as Array):
+			corrida["nos_concluidos"].append(id)
+		if id == vencida:
+			break
 
 
 static func _indice_v6(indice: int) -> int:

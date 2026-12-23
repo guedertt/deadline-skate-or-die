@@ -92,8 +92,8 @@ func _criar_folha() -> Control:
 	_botao_lista = _opcao("LISTA DE GOLPES", _abrir_controles)
 	_opcao("CONFIGURAÇÕES", _abrir_configuracoes)
 	_opcao("REINICIAR CORRIDA", _confirmar.bind("Reiniciar a corrida do zero? O progresso desta corrida será perdido.", _reiniciar), TemaDaInterface.TipoDeBotao.PERIGO)
-	_opcao("MENU PRINCIPAL", _confirmar.bind("Voltar ao menu? Você poderá CONTINUAR do início desta fase.", _ir_ao_menu))
-	_opcao("ABANDONAR CORRIDA", _confirmar.bind("Abandonar a corrida? As latinhas coletadas serão guardadas.", _abandonar), TemaDaInterface.TipoDeBotao.PERIGO)
+	_opcao("MENU PRINCIPAL", _perguntar_do_menu)
+	_opcao("ABANDONAR CORRIDA", _confirmar.bind("Abandonar a corrida? As latinhas ficam, mas as pontes do mapa fecham.", _abandonar), TemaDaInterface.TipoDeBotao.PERIGO)
 
 	# Coluna da direita: relatório da corrida, do alto até a caveira.
 	var direita := VBoxContainer.new()
@@ -278,6 +278,13 @@ func _fechar_controles() -> void:
 		_lista = null
 	_principal.visible = true
 	_focar.call_deferred(_botao_lista)
+
+
+## Depois do chefe a fase já está salva: sair só deixa para trás o que o Sufoco rendeu.
+func _perguntar_do_menu() -> void:
+	var fase := get_tree().get_first_node_in_group(Constantes.GRUPO_FASE) as GerenciadorDeFases
+	_confirmar("Sair agora? A fase já é sua: CONTINUAR volta pro mapa. Só o que o Sufoco rendeu fica pra trás." if fase and fase.vencida
+		else "Voltar ao menu? Você poderá CONTINUAR do início desta fase.", _ir_ao_menu)
 
 
 func _confirmar(texto: String, acao: Callable) -> void:

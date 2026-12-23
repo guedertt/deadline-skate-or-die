@@ -320,12 +320,13 @@ func trilho_proximo(alcance := ALCANCE_TRILHO) -> Trilho:
 	var menor := alcance
 	for no in j.get_tree().get_nodes_in_group(Constantes.GRUPO_TRILHOS):
 		var trilho := no as Trilho
-		if trilho == null:
+		if trilho == null or trilho.interditado:
 			continue
 		var p := trilho.ponto_mais_proximo(j.global_position)
 		var distancia := FuncoesAuxiliares.distancia_horizontal(p, j.global_position)
 		var altura := p.y - j.global_position.y
-		if distancia < menor and altura > -1.5 and altura < ALTURA_MAXIMA_TRILHO:
+		if distancia < menor and altura > -1.5 and altura < ALTURA_MAXIMA_TRILHO \
+				and (trilho.trechos.is_empty() or trilho.vale_em(trilho.parametro(j.global_position))):
 			menor = distancia
 			melhor = trilho
 	return melhor
@@ -342,10 +343,10 @@ func trilho_para_encaixe() -> Trilho:
 	var menor := ALCANCE_ENCAIXE
 	for no in j.get_tree().get_nodes_in_group(Constantes.GRUPO_TRILHOS):
 		var trilho := no as Trilho
-		if trilho == null or trilho.comprimento() < 0.8:
+		if trilho == null or trilho.interditado or trilho.comprimento() < 0.8:
 			continue
 		var t := trilho.parametro(j.global_position)
-		if t <= 0.03 or t >= 0.97:
+		if t <= 0.03 or t >= 0.97 or not trilho.vale_em(t):
 			continue
 		var p := trilho.ponto_em(t)
 		var distancia := FuncoesAuxiliares.distancia_horizontal(p, j.global_position)
@@ -364,7 +365,8 @@ func trilho_para_encaixe() -> Trilho:
 ## O trilho para onde o ollie da linha mirou, quando os pés chegam nele.
 func trilho_da_linha() -> Trilho:
 	var alvo := jogador.corrimao.alvo
-	if alvo == null or not is_instance_valid(alvo) or jogador.velocity.y > 0.5:
+	if alvo == null or not is_instance_valid(alvo) or jogador.velocity.y > 0.5 \
+			or not alvo.vale_em(alvo.parametro(jogador.global_position)):
 		return null
 	var p := alvo.ponto_mais_proximo(jogador.global_position)
 	var altura := p.y - jogador.global_position.y
@@ -389,6 +391,10 @@ func iniciar_grind(manobra: DadosDaManobra, escolhido: Trilho = null) -> bool:
 	trilho_atual = trilho
 	var antes := j.global_position
 	_parametro_grind = clampf(trilho.parametro(j.global_position), 0.02, 0.98)
+	var vale := trilho.trecho_em(_parametro_grind)
+	if vale.x > 0.0 or vale.y < 1.0:
+		var folga := minf(0.4 / trilho.comprimento(), (vale.y - vale.x) * 0.25)
+		_parametro_grind = clampf(_parametro_grind, maxf(vale.x + folga, 0.02), minf(vale.y - folga, 0.98))
 	var horizontal := Vector3(j.velocity.x, 0.0, j.velocity.z)
 	var referencia := horizontal if horizontal.length() > 0.5 else j.direcao_frente()
 	var direcao := trilho.direcao_em(_parametro_grind)
@@ -425,7 +431,16 @@ func _grind(delta: float) -> void:
 		cair("Perdeu o equilíbrio no grind!")
 		return
 	_velocidade_grind = clampf(_velocidade_grind + impulso, 3.5, velocidade_maxima() * bal.corrimao_teto)
+	var vale := trilho.trecho_em(_parametro_grind)
 	_parametro_grind += _sentido_grind * _velocidade_grind * delta / maxf(trilho.comprimento(), 0.1)
+	if vale != Vector2(0, 1) and (vale.x < 0.0 or (_parametro_grind <= vale.x and vale.x > 0.0) or (_parametro_grind >= vale.y and vale.y < 1.0)):
+		# A cerca da arena corta o trilho aqui.
+		if vale.x >= 0.0:
+			_parametro_grind = clampf(_parametro_grind, vale.x, vale.y)
+			j.global_position = trilho.ponto_em(_parametro_grind)
+		sair_do_grind(false)
+		_voltar_para_a_arena()
+		return
 	if _parametro_grind <= 0.0 or _parametro_grind >= 1.0:
 		_parametro_grind = clampf(_parametro_grind, 0.0, 1.0)
 		sair_do_grind(false)
@@ -438,6 +453,19 @@ func _grind(delta: float) -> void:
 	j.velocity = nova * _velocidade_grind
 	if trilho.tipo_trilho == Trilho.TipoDeTrilho.ENFERRUJADO and randf() < 0.4:
 		EfeitosVisuais.particulas(j.global_position, Trilho.COR_FERRUGEM.lightened(0.15), 2, 3.0, 0.12, 0.6, 14.0)
+
+
+## Bateu na chapa que fecha o trilho: a saída explode normalmente e joga para dentro.
+func _voltar_para_a_arena() -> void:
+	var arena := jogador.get_tree().get_first_node_in_group(Constantes.GRUPO_ARENA) as ArenaDoChefe
+	if arena == null:
+		return
+	var dentro := FuncoesAuxiliares.achatar(arena.centro - jogador.global_position).normalized()
+	var rapidez := maxf(_velocidade_grind * 0.75, 7.0)
+	jogador.velocity = Vector3(dentro.x * rapidez, jogador.velocity.y, dentro.z * rapidez)
+	jogador.rumo = FuncoesAuxiliares.rumo_da_direcao(dentro)
+	EfeitosVisuais.faiscas(jogador.global_position, Color(1.0, 0.8, 0.3), 18)
+	Audio.tocar("placa_balanca", 0.0, 0.05, 0.8)
 
 
 func sair_do_grind(pulando: bool) -> void:

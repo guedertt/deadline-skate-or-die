@@ -197,7 +197,8 @@ func _cuidar_do_zumbi(delta: float, trilho: Trilho, parametro: float, sentido: f
 
 ## Um zumbi se agarra ao trilho à frente, se houver espaço para ver, pular e cair de volta.
 func agarrar_zumbi(trilho: Trilho, parametro: float, sentido: float, velocidade: float) -> bool:
-	var folga := (1.0 - parametro if sentido > 0.0 else parametro) * trilho.comprimento()
+	var vale := trilho.trecho_em(parametro)
+	var folga := (vale.y - parametro if sentido > 0.0 else parametro - vale.x) * trilho.comprimento()
 	var distancia := maxf(9.0, velocidade * 1.15)
 	if folga < distancia + 4.0:
 		return false
@@ -247,13 +248,14 @@ func _mirar(trilho: Trilho, parametro: float, sentido: float, velocidade: float)
 	if is_instance_valid(obstaculo) and obstaculo.agarrado and obstaculo.trilho == trilho:
 		var ate_ele := (obstaculo.parametro - parametro) * sentido * trilho.comprimento()
 		var pouso := parametro + sentido * alcance / trilho.comprimento()
-		if ate_ele > 0.0 and ate_ele < alcance - 0.4 and pouso > 0.04 and pouso < 0.96:
+		if ate_ele > 0.0 and ate_ele < alcance - 0.4 and pouso > 0.04 and pouso < 0.96 \
+				and trilho.vale_em(parametro) and trilho.trecho_em(pouso) == trilho.trecho_em(parametro):
 			alvo = trilho
 			_obstaculo_pulado = obstaculo
 			obstaculo = null
 			return _impulso_ate(de, trilho.ponto_em(pouso))
 	var proximo := trilho.seguinte(sentido)
-	if proximo == null:
+	if proximo == null or proximo.interditado:
 		return Vector3.INF
 	var pela_a := FuncoesAuxiliares.distancia_horizontal(de, proximo.a_global()) < FuncoesAuxiliares.distancia_horizontal(de, proximo.b_global())
 	var ponta := proximo.a_global() if pela_a else proximo.b_global()
@@ -262,6 +264,8 @@ func _mirar(trilho: Trilho, parametro: float, sentido: float, velocidade: float)
 	var margem := maxf(0.5, comprimento * 0.05)
 	var dentro := clampf(alcance - ate_a_ponta, margem, maxf(comprimento * 0.85, margem))
 	var fracao := dentro / comprimento
+	if not proximo.vale_em(fracao if pela_a else 1.0 - fracao):
+		return Vector3.INF
 	var destino := proximo.ponto_em(fracao if pela_a else 1.0 - fracao)
 	var impulso_da_linha := _impulso_ate(de, destino)
 	if impulso_da_linha == Vector3.INF or impulso_da_linha.length() > velocidade * 1.5 + 1.0:

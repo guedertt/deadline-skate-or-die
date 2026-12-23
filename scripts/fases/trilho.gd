@@ -28,6 +28,15 @@ const COR_TORTO := Color(0.85, 0.75, 0.2)
 var proximo_pela_a: Trilho
 var proximo_pela_b: Trilho
 
+## Partes que valem agora, em parâmetro (início, fim). Vazio = o trilho inteiro. A arena do chefe corta os
+## trilhos que atravessam a cerca (limitar) e devolve tudo quando abre (liberar).
+var trechos := PackedVector2Array()
+## Inteiro do lado de fora da arena: não encaixa nem é mirado.
+var interditado := false
+
+## Pedaço menor que isso não vale um grind (m).
+const TRECHO_MINIMO := 2.0
+
 var _a := Vector3.ZERO
 var _b := Vector3.ZERO
 
@@ -108,6 +117,60 @@ func _procurar_seguinte(trilhos: Array, ponta: Vector3, sentido: Vector3) -> Tri
 
 func nome_do_tipo() -> String:
 	return NOME_DO_TIPO[tipo_trilho]
+
+
+# --- Cortado pela arena -----------------------------------------------------------------------------
+## Só vale o que fica dentro do círculo. Devolve os parâmetros em que o trilho foi cortado.
+func limitar(centro: Vector3, raio: float) -> PackedFloat32Array:
+	liberar()
+	var cortes := PackedFloat32Array()
+	for pedaco in _dentro_do_circulo(Vector2(centro.x, centro.z), raio):
+		if (pedaco.y - pedaco.x) * comprimento() >= minf(TRECHO_MINIMO, comprimento() * 0.9):
+			trechos.append(pedaco)
+			for t: float in [pedaco.x, pedaco.y]:
+				if t > 0.0 and t < 1.0:
+					cortes.append(t)
+	interditado = trechos.is_empty()
+	if cortes.is_empty():
+		trechos.clear()
+	return cortes
+
+
+func liberar() -> void:
+	trechos.clear()
+	interditado = false
+
+
+func _dentro_do_circulo(centro: Vector2, raio: float) -> PackedVector2Array:
+	var a := Vector2(_a.x, _a.z) - centro
+	var d := Vector2(_b.x, _b.z) - centro - a
+	var aa := d.length_squared()
+	if aa < 0.0001:
+		return PackedVector2Array([Vector2(0, 1)]) if a.length() <= raio else PackedVector2Array()
+	var meio_b := a.dot(d)
+	var delta := meio_b * meio_b - aa * (a.length_squared() - raio * raio)
+	if delta <= 0.0:
+		return PackedVector2Array()
+	var raiz := sqrt(delta)
+	var de := maxf((-meio_b - raiz) / aa, 0.0)
+	var ate := minf((-meio_b + raiz) / aa, 1.0)
+	return PackedVector2Array([Vector2(de, ate)]) if ate > de else PackedVector2Array()
+
+
+## Trecho que vale em volta do parâmetro, ou (-1, -1) se ali o trilho está cortado.
+func trecho_em(t: float) -> Vector2:
+	if interditado:
+		return Vector2(-1, -1)
+	if trechos.is_empty():
+		return Vector2(0, 1)
+	for pedaco in trechos:
+		if t >= pedaco.x - 0.0005 and t <= pedaco.y + 0.0005:
+			return pedaco
+	return Vector2(-1, -1)
+
+
+func vale_em(t: float) -> bool:
+	return trecho_em(t).x >= 0.0
 
 
 func atualizar() -> void:

@@ -41,6 +41,9 @@ const CAMADA_JOGADOR := 2
 const CAMADA_INIMIGOS := 4
 const CAMADA_CHEFES := 8
 const CAMADA_PROJETEIS := 16
+## A cerca da arena do chefe: segura o skatista, o chefe e os projéteis; os zumbis pulam por cima e a
+## câmera passa.
+const CAMADA_ARENA := 32
 
 # --- Grupos -------------------------------------------------------------------
 const GRUPO_INIMIGOS := "inimigos"

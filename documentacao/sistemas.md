@@ -276,6 +276,11 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
 - **Apresentação** (`apresentacao_de_chefe.gd`): quando um minichefe ou chefe aparece, o jogo pausa, a
   câmera voa até ele (ângulo baixo, de frente), ele termina de sair do chão e faz a sua provocação, com
   faixas de cinema e um cartão de zine com o nome. Pular/confirmar encerra.
+- **Lugar da arena** (`lugar_da_arena.gd`, v6.1): 33 centros por 6 raios (18 a 30 m), nota por trilhos inteiros, cortados, borda do mapa e
+  distância do ideal; os 7 melhores passam por raios de física na cerca e pelo caminho entre jogador e chefe. Uns 2 ms.
+- **Trilho na arena**: `Trilho.limitar(centro, raio)` guarda os `trechos` que valem (reto e curvo) e `liberar()` devolve tudo. No corte, a
+  saída explode e joga para dentro; trilho `interditado` não encaixa nem é mirado. `ArenaDoChefe` confere jogador e chefe a cada quadro de
+  física e devolve quem saiu. A cerca usa a `CAMADA_ARENA`.
 - **Arena** (`arena_do_chefe.gd`): no chefe da fase, uma barricada de sucata (alambrado com arame farpado,
   pneus, tambores em chamas, carcaças) sobe do chão num círculo em volta do jogador e do chefe; ninguém
   entra nem sai até o chefe cair, e então tudo afunda.
@@ -299,6 +304,8 @@ skatepark) é o bairro do Bode; as outras cinco são lugares de verdade, cada um
 - **Toda fase começa no fim de tarde** e escurece com o relógio (`tempo / duracao`): a 55% já é
   **noite** e chega o **minichefe**; no fim do relógio é **madrugada** e chega o **chefe final**. A
   dificuldade (surgimento, vida e dano dos zumbis) cresce junto com o tempo.
+- **Vitória na queda do chefe** (v6.1): `_registrar_vitoria()` paga, marca o nó (`Corrida.vencer_no`) e salva; `_concluir()` acerta só a diferença
+  no fim do Sufoco. No Marco Zero, `Corrida.ciclo_a_fechar` espera o fim do Sufoco (ou o Continuar) para `fechar_ciclo()`.
 - Etapas: `ANOITECENDO` → `CHEFE` → `SUFOCO`. A barra de tempo do HUD enche com o relógio (não com abates).
 - Com o **chefe em campo** a barra de tempo some; ela volta no Sufoco com seis tampinhas, uma por baú.
 - **Sufoco** (depois do chefe): 3 minutos até o amanhecer, 2,5 a 3,75 vezes mais zumbis. Paga **1 latinha/s** e um **baú a

@@ -20,7 +20,10 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_selecao", "_cartas_de_verdade", "_mochila",
 	"_loja_sete_pontos", "_loja_que_muda_1", "_loja_que_muda_2", "_loja_no_estado_certo", "_selecao_na_calcada", "_atuacoes_dos_skatistas",
 	"_fase_cheia_pista_velha", "_fase_cheia_pizzaria", "_fase_cheia_metro", "_fase_cheia_glub_park", "_fase_cheia_usina", "_fase_cheia_marco_zero",
-	"_acontecimentos_da_fase", "_entrada_da_fase", "_metas_na_pausa", "_partida_robo_1", "_partida_robo_2", "_partida_robo_3", "_partida_robo_4", "_partida_robo_5", "_partida_robo_6", "_portao_em_qualquer_arena_1", "_portao_em_qualquer_arena_2"]
+	"_acontecimentos_da_fase", "_entrada_da_fase", "_metas_na_pausa", "_partida_robo_1", "_partida_robo_2", "_partida_robo_3", "_partida_robo_4", "_partida_robo_5", "_partida_robo_6", "_portao_em_qualquer_arena_1", "_portao_em_qualquer_arena_2",
+	"_vitoria_na_queda_1", "_vitoria_na_queda_2", "_vitoria_na_queda_3", "_vitoria_na_queda_4", "_vitoria_na_queda_5", "_vitoria_na_queda_6", "_jogar_com_corrida_salva",
+	"_fuga_da_arena_1a", "_fuga_da_arena_1b", "_fuga_da_arena_1c", "_fuga_da_arena_2a", "_fuga_da_arena_2b", "_fuga_da_arena_2c", "_fuga_da_arena_3a", "_fuga_da_arena_3b", "_fuga_da_arena_3c", "_fuga_da_arena_4a", "_fuga_da_arena_4b", "_fuga_da_arena_4c",
+	"_fuga_da_arena_5a", "_fuga_da_arena_5b", "_fuga_da_arena_5c", "_fuga_da_arena_6a", "_fuga_da_arena_6b", "_fuga_da_arena_6c", "_fuga_da_revanche_a", "_fuga_da_revanche_b", "_fuga_da_revanche_c", "_arena_de_verdade_1", "_arena_de_verdade_2", "_arena_de_verdade_3"]
 
 
 func executar(no_executor: Node, cenarios: Array = CENARIOS + ["_desempenho_com_horda"]) -> void:
@@ -1324,6 +1327,28 @@ func _desempenho_com_horda() -> void:
 	_teste_atual = "integracao_desempenho"
 	await _medir_horda("glub_park")
 	await _medir_horda("marco_zero")
+	await _medir_arena(["pista_velha", "glub_park", "marco_zero"])
+
+
+## Escolher o lugar da arena acontece num quadro só: precisa caber em 5 ms.
+func _medir_arena(lugares: Array) -> void:
+	for lugar: String in lugares:
+		var jogo := _novo_jogo(BancoDeDados.indice_da_fase(lugar))
+		await _esperar(1.0)
+		var sorteio := RandomNumberGenerator.new()
+		sorteio.seed = 9
+		var area := jogo.pista.limites.grow(-22.0)
+		var tempos := PackedFloat32Array()
+		for i in 40:
+			var a := jogo.inimigos.ponto_navegavel(Vector3(sorteio.randf_range(area.position.x, area.end.x), 0.5, sorteio.randf_range(area.position.y, area.end.y)))
+			var b := jogo.inimigos.ponto_navegavel(a + Vector3.RIGHT.rotated(Vector3.UP, sorteio.randf() * TAU) * 15.0)
+			tempos.append(LugarDaArena.procurar(jogo.get_world_3d(), raiz.get_tree().get_nodes_in_group(Constantes.GRUPO_TRILHOS), a, b, 1.2, jogo.pista.limites).tempo_ms)
+			await raiz.get_tree().physics_frame
+		tempos.sort()
+		print("    arena em %s: mediana %.2f ms, 9 em 10 até %.2f ms, pior %.2f ms" % [lugar, tempos[20], tempos[36], tempos[-1]])
+		verificar(tempos[36] < 5.0, "Escolher o lugar da arena cabe em 5 ms em %s (%.2f ms)" % [lugar, tempos[36]])
+		jogo.queue_free()
+		await _esperar(0.2)
 
 
 func _medir_horda(lugar: String) -> void:
@@ -1739,7 +1764,8 @@ func _mapa_da_corrida() -> void:
 	var mapa := (load(Constantes.CENA_MAPA) as PackedScene).instantiate() as MapaMundi
 	raiz.add_child(mapa)
 	verificar_igual(mapa.ilhas.size(), MapaDaCorrida.NOS.size(), "Todo nó tem ilha no mapa")
-	verificar(Corrida.caminhos_vistos.has("pista_velha>pizzaria"), "Caminho novo entra na lista dos já montados")
+	verificar(not Corrida.caminhos_vistos.has("pista_velha>pizzaria"), "Caminho novo só conta como visto quando a cena acaba")
+	verificar(not mapa.relevo.fechado("pista_velha>pizzaria"), "Mas a ponte já tem chão desde o começo")
 	verificar(mapa.em_cena() and mapa.skatista.parado, "A ponte nova se monta numa cena")
 	verificar(not (mapa.ilhas["pizzaria"] as IlhaDoMapa).esta_acesa(), "A Pizzaria só acende quando a ponte chega")
 	var segundos := 0.0
@@ -1747,6 +1773,7 @@ func _mapa_da_corrida() -> void:
 		await _esperar(0.1)
 		segundos += 0.1
 	verificar(segundos <= 4.05, "A cena da ponte cabe em 4 segundos (%.1f)" % segundos)
+	verificar(Corrida.caminhos_vistos.has("pista_velha>pizzaria"), "Vista a cena, a ponte entra na lista")
 	verificar(not mapa.skatista.parado and (mapa.ilhas["pizzaria"] as IlhaDoMapa).esta_acesa(), "Depois da cena, anda e a Pizzaria está acesa")
 	verificar(not (mapa.ilhas["metro"] as IlhaDoMapa).esta_acesa(), "O Metrô continua apagado")
 	mapa.skatista.parado = true
@@ -4012,3 +4039,442 @@ func _ate_que(condicao: Callable, limite: float) -> void:
 	var fim := Time.get_ticks_msec() + int(limite * 1000.0)
 	while not condicao.call() and Time.get_ticks_msec() < fim:
 		await raiz.get_tree().process_frame
+
+
+# --- v6.1: a vitória vale na queda do chefe -----------------------------------------------------------------
+func _vitoria_na_queda_1() -> void:
+	await _vitoria_na_queda(0)
+
+
+func _vitoria_na_queda_2() -> void:
+	await _vitoria_na_queda(1)
+
+
+func _vitoria_na_queda_3() -> void:
+	await _vitoria_na_queda(2)
+
+
+func _vitoria_na_queda_4() -> void:
+	await _vitoria_na_queda(3)
+
+
+func _vitoria_na_queda_5() -> void:
+	await _vitoria_na_queda(4)
+
+
+func _vitoria_na_queda_6() -> void:
+	await _vitoria_na_queda(5)
+
+
+func _vitoria_na_queda(indice: int) -> void:
+	_teste_atual = "vitoria_na_queda"
+	Salvamento.dados = Salvamento._dados_padrao()
+	Salvamento.dados["tutorial_concluido"] = true
+	Corrida.nova_corrida("bode")
+	for i in indice:
+		Corrida.entrar_no(MapaDaCorrida.no_da_fase(i))
+		Corrida.concluir_no({})
+	var id := MapaDaCorrida.no_da_fase(indice)
+	var ultima := indice == BancoDeDados.total_de_fases() - 1
+	Corrida.entrar_no(id)
+	var jogo := (load(Constantes.CENA_JOGO) as PackedScene).instantiate() as GerenciadorDeFases
+	raiz.add_child(jogo)
+	await _esperar(1.0)
+	var corridas_antes := int(Salvamento.estatistica("fases_concluidas"))
+	var chefes_antes := int(Salvamento.estatistica("chefes"))
+	jogo.pontuacao.pontos += jogo.fase.metas_de_pontos[0] + 1000
+	Corrida.pontuacao = jogo.pontuacao.pontos
+	jogo._minichefe_chamado = true
+	jogo.tempo = jogo.fase.duracao + 0.1
+	var chefe := await _chefe_vulneravel()
+	verificar(chefe != null, "O chefe da fase %d chega" % (indice + 1))
+	if chefe == null:
+		jogo.free()
+		return
+	verificar(not Corrida.nos_concluidos.has(id), "Antes do chefe cair a fase não está vencida")
+	chefe.vida = 1.0
+	chefe.receber_dano(chefe.vida_maxima * 3.0, {"tipo": "manobra", "classe": 5})
+	await _ate_que(func() -> bool: return jogo.vencida, 3.0)
+	verificar(jogo.vencida and Corrida.nos_concluidos.has(id), "A fase é vencida na queda do chefe")
+	verificar(Salvamento.fase_vencida(id), "fases_vencidas guarda %s na hora" % id)
+	verificar_igual(Salvamento.cutscene_pendente(), CatalogoDeCutscenes.depois_da_fase(id), "A cutscene de ligação fica pendente")
+	verificar(Salvamento.estrelas_da_fase(id) >= 1, "As estrelas valem na hora")
+	verificar_igual(Corrida.latinhas_transferidas, Corrida.latinhas_coletadas, "As latinhas da vitória já foram para o saldo")
+	verificar_igual(Corrida.ciclo, 0, "O ciclo não muda no meio do Sufoco")
+	_conferir_volta(id, ultima, "logo depois da queda")
+	var estrelas_no_chefe := Corrida.estrelas_total
+	var latinhas_no_chefe := Corrida.latinhas_coletadas
+	var vencedor: int = jogo._pago["latinhas"]
+	await _esperar_sufoco(jogo)
+	verificar(jogo.etapa == GerenciadorDeFases.Etapa.SUFOCO, "O Sufoco vem depois")
+	jogo.ondas.ativo = false
+	jogo.inimigos.limpar_todos(false)
+	jogo.jogador.esquivar(60.0)
+	await _esperar(0.5)
+	_conferir_volta(id, ultima, "no meio do Sufoco")
+	# O Sufoco rende mais estrelas: paga só a diferença.
+	jogo.pontuacao.pontos += 5000000
+	Corrida.pontuacao = jogo.pontuacao.pontos
+	jogo.tempo_sufoco = GerenciadorDeFases.DURACAO_SUFOCO - 0.2
+	await _ate_que(func() -> bool: return jogo.encerrada, 4.0)
+	_conferir_volta(id, ultima, "com o Sufoco acabando")
+	await _ate_que(func() -> bool:
+		if jogo.tela_melhorias.visible:
+			jogo.tela_melhorias._escolher(0)
+		return jogo.tela_fase_concluida.visible, 14.0)
+	verificar(jogo.tela_fase_concluida.visible, "O resultado aparece")
+	var bal := BancoDeDados.balanceamento()
+	verificar_igual(int(jogo._resultado["estrelas"]), 3, "O Sufoco levou às três estrelas")
+	verificar_igual(Corrida.estrelas_total, 3, "As estrelas da corrida contam a fase uma vez (eram %d)" % estrelas_no_chefe)
+	var esperado := int((jogo.fase.recompensa_base + bal.latinhas_fase_concluida + 3 * bal.latinhas_por_estrela) * Corrida.dificuldade().mult_latinhas)
+	verificar(absi(int(jogo._resultado["latinhas_bonus"]) - esperado) <= 2, "A vitória paga %d latinhas, uma vez só (pagou %d, %d na queda)" % [esperado, int(jogo._resultado["latinhas_bonus"]), vencedor])
+	verificar(Corrida.latinhas_coletadas > latinhas_no_chefe, "O Sufoco soma por cima")
+	verificar_igual(Corrida.latinhas_transferidas, Corrida.latinhas_coletadas, "Tudo foi para o saldo")
+	verificar_igual(int(Salvamento.estatistica("fases_concluidas")), corridas_antes + 1, "fases_concluidas sobe uma vez")
+	verificar_igual(int(Salvamento.estatistica("chefes")), chefes_antes + 1, "chefes sobe uma vez")
+	verificar_igual(Corrida.fases_concluidas, 1, "A corrida conta a fase uma vez")
+	verificar_igual(Corrida.historico_fases.size(), 1, "O histórico guarda a fase uma vez")
+	verificar_igual(int(Salvamento.estatistica("vitorias")), 1 if ultima else 0, "A vitória da corrida só conta na última fase")
+	verificar_igual(Corrida.ciclo, 1 if ultima else 0, "O ciclo fecha depois do Sufoco da última fase")
+	if indice == 0:
+		verificar(Corrida.saidas_secretas.has("pista_velha"), "O amanhecer abre a saída secreta da Pista Velha")
+	raiz.get_tree().paused = false
+	jogo.free()
+	await _esperar(0.2)
+	# E o mapa mostra a ponte de verdade, com chão, mesmo que a cena dela nunca rode.
+	if not ultima:
+		verificar(Corrida.restaurar(Salvamento.corrida_salva()), "Continuar depois do resultado")
+		var mapa := (load(Constantes.CENA_MAPA) as PackedScene).instantiate() as MapaMundi
+		raiz.add_child(mapa)
+		mapa.set_process(false)
+		var seguinte := MapaDaCorrida.no_da_fase(indice + 1)
+		var chave := "%s>%s" % [id, seguinte]
+		verificar(not mapa.relevo.fechado(chave), "A ponte %s tem chão antes mesmo da cena" % chave)
+		mapa.skatista.colocar(mapa.ilhas[id].no_mapa(mapa.ilhas[id].chegada), PI)
+		verificar(_seguir_no_mapa(mapa, mapa.ilhas[seguinte].no_mapa(mapa.ilhas[seguinte].chegada)), "Atravessa rolando até %s" % seguinte)
+		mapa.set_process(true)
+		await _ate_que(func() -> bool: return not mapa.em_cena(), 6.0)
+		verificar(not mapa.em_cena(), "A cena da ponte sempre acaba")
+		var ligacao: LigacaoDoMapa = mapa.ligacoes[chave]
+		verificar(ligacao.aberta and not ligacao._barreiras.visible and ligacao._tramos.all(func(n: Node3D) -> bool: return n.visible), "A ponte fica inteira e sem barreira")
+		mapa.free()
+	Salvamento.dados = Salvamento._dados_padrao()
+	await _esperar(0.1)
+
+
+## Se o jogo fechasse agora: o que está gravado devolve a fase vencida, e o ciclo fecha uma vez só.
+func _conferir_volta(id: String, ultima: bool, quando: String) -> void:
+	var aqui := Corrida.serializar()
+	var no_em_jogo := Corrida.no_em_jogo
+	var estatisticas: Dictionary = Salvamento.dados["estatisticas"].duplicate()
+	var salva: Dictionary = JSON.parse_string(JSON.stringify(Salvamento.corrida_salva()))
+	verificar(Corrida.restaurar(salva), "Há corrida para continuar %s" % quando)
+	verificar(Corrida.nos_concluidos.has(id), "Fechar %s não perde a fase" % quando)
+	verificar_igual(Corrida.fechar_ciclo(), ultima, "Continuar %s: o ciclo só fecha no Marco Zero" % quando)
+	verificar(not Corrida.fechar_ciclo(), "O ciclo não fecha duas vezes")
+	if not ultima:
+		verificar(MapaDaCorrida.alcancaveis().has(MapaDaCorrida.no_da_fase(MapaDaCorrida.indice_da_fase(id) + 1)), "Continuar %s abre a fase seguinte" % quando)
+	Corrida.restaurar(aqui)
+	Corrida.no_em_jogo = no_em_jogo
+	Salvamento.dados["estatisticas"] = estatisticas
+
+
+## JOGAR com uma corrida andando: a loja abre em CONTINUAR e a outra só começa depois de perguntar.
+func _jogar_com_corrida_salva() -> void:
+	_teste_atual = "jogar_com_corrida_salva"
+	Salvamento.dados = Salvamento._dados_padrao()
+	Salvamento.dados["primeira_corrida_feita"] = true
+	Corrida.nova_corrida("bode")
+	Corrida.concluir_no({})
+	Corrida.pontuacao = 777
+	Corrida.salvar_checkpoint()
+	Salvamento.guardar_cutscene_pendente("ligacao_pista_velha")
+	var foi := []
+	Cenas.desvio = func(c: String) -> void: foi.append(c)
+	var loja := _abrir_loja()
+	await _esperar(0.6)
+	var menu := loja.find_children("*", "MenuPrincipal", true, false)[0] as MenuPrincipal
+	verificar_igual(menu._ponto_atual, "continuar", "Com corrida salva, a loja abre em CONTINUAR")
+	menu._ativar("jogar")
+	await _esperar(0.3)
+	verificar(menu._sobreposicao is AvisoDeCorridaAberta and not menu._selecao.visible, "JOGAR pergunta antes de fechar a corrida")
+	verificar(Salvamento.tem_corrida_salva(), "Perguntar não apaga nada")
+	var foco := raiz.get_viewport().gui_get_focus_owner() as Button
+	verificar(foco != null and foco.text == "CONTINUAR A CORRIDA", "O foco nasce em continuar")
+	(menu._sobreposicao as AvisoDeCorridaAberta).queue_free()
+	await _esperar(0.2)
+	verificar(menu._sobreposicao == null and menu._principal.visible, "Esc volta para a loja")
+	menu._ativar("jogar")
+	await _esperar(0.2)
+	menu._sobreposicao._escolher(menu._sobreposicao.nova_pedida)
+	await _esperar(0.3)
+	verificar(menu._selecao.visible and Salvamento.tem_corrida_salva(), "Começar do zero abre a seleção, e a corrida ainda existe")
+	menu._iniciar_corrida()
+	menu._trocar_de_cena()
+	verificar(Corrida.nos_concluidos.is_empty() and Corrida.pontuacao == 0, "Aí sim a corrida é nova")
+	verificar_igual(int(Salvamento.recordes()[0]["pontos"]), 777, "A corrida trocada entra no ranking")
+	verificar_igual(Salvamento.cutscene_pendente(), "", "A ligação da ponte que fechou não toca fora de hora")
+	verificar_igual(foi[-1], Constantes.CENA_MAPA, "E vai para o mapa")
+	loja.queue_free()
+	Cenas.desvio = Callable()
+	await _esperar(0.3)
+	# A vitória perdida na 6.0 volta sozinha.
+	var perdido := {"versao": 6, "cutscene_pendente": "ligacao_metro", "fases_vencidas": ["pista_velha", "pizzaria", "metro"],
+		"corrida_salva": {"nos_concluidos": [], "no_do_mapa": "pista_velha"}}
+	Salvamento.migrar(perdido)
+	verificar_igual(perdido["corrida_salva"]["nos_concluidos"], ["pista_velha", "pizzaria", "metro"], "A corrida apagada recebe as fases de volta")
+	perdido["corrida_salva"]["nos_concluidos"] = []
+	Salvamento.migrar(perdido)
+	verificar_igual(perdido["corrida_salva"]["nos_concluidos"], [], "A recuperação roda uma vez só")
+	var normal := {"versao": 6, "cutscene_pendente": "", "fases_vencidas": ["pista_velha"], "corrida_salva": {"nos_concluidos": []}}
+	Salvamento.migrar(normal)
+	verificar_igual(normal["corrida_salva"]["nos_concluidos"], [], "Corrida nova de verdade não ganha fase")
+	Salvamento.dados = Salvamento._dados_padrao()
+
+
+# --- v6.1: ninguém foge da arena --------------------------------------------------------------------------------
+func _fuga_da_arena_1a() -> void:
+	await _fuga_da_arena(0, "", 101)
+
+
+func _fuga_da_arena_1b() -> void:
+	await _fuga_da_arena(0, "", 202)
+
+
+func _fuga_da_arena_1c() -> void:
+	await _fuga_da_arena(0, "", 303)
+
+
+func _fuga_da_arena_2a() -> void:
+	await _fuga_da_arena(1, "", 101)
+
+
+func _fuga_da_arena_2b() -> void:
+	await _fuga_da_arena(1, "", 202)
+
+
+func _fuga_da_arena_2c() -> void:
+	await _fuga_da_arena(1, "", 303)
+
+
+func _fuga_da_arena_3a() -> void:
+	await _fuga_da_arena(2, "", 101)
+
+
+func _fuga_da_arena_3b() -> void:
+	await _fuga_da_arena(2, "", 202)
+
+
+func _fuga_da_arena_3c() -> void:
+	await _fuga_da_arena(2, "", 303)
+
+
+func _fuga_da_arena_4a() -> void:
+	await _fuga_da_arena(3, "", 101)
+
+
+func _fuga_da_arena_4b() -> void:
+	await _fuga_da_arena(3, "", 202)
+
+
+func _fuga_da_arena_4c() -> void:
+	await _fuga_da_arena(3, "", 303)
+
+
+func _fuga_da_arena_5a() -> void:
+	await _fuga_da_arena(4, "", 101)
+
+
+func _fuga_da_arena_5b() -> void:
+	await _fuga_da_arena(4, "", 202)
+
+
+func _fuga_da_arena_5c() -> void:
+	await _fuga_da_arena(4, "", 303)
+
+
+func _fuga_da_arena_6a() -> void:
+	await _fuga_da_arena(5, "", 101)
+
+
+func _fuga_da_arena_6b() -> void:
+	await _fuga_da_arena(5, "", 202)
+
+
+func _fuga_da_arena_6c() -> void:
+	await _fuga_da_arena(5, "", 303)
+
+
+func _fuga_da_revanche_a() -> void:
+	await _fuga_da_arena(4, "revanche_do_rei", 101)
+
+
+func _fuga_da_revanche_b() -> void:
+	await _fuga_da_arena(4, "revanche_do_rei", 202)
+
+
+func _fuga_da_revanche_c() -> void:
+	await _fuga_da_arena(4, "revanche_do_rei", 303)
+
+
+## 20 arenas sorteadas (60 somando os três cenários de cada fase), um minuto de jogo em cada, com o robô tentando sair.
+func _fuga_da_arena(indice: int, bonus: String, semente: int) -> void:
+	_teste_atual = "fuga_da_arena"
+	var sorteio := RandomNumberGenerator.new()
+	sorteio.seed = semente
+	Corrida.nova_corrida("bode")
+	Corrida.indice_fase = indice
+	Corrida.bonus_atual = bonus
+	var jogo := (load(Constantes.CENA_JOGO) as PackedScene).instantiate() as GerenciadorDeFases
+	raiz.add_child(jogo)
+	await _esperar(1.0)
+	jogo.ondas.ativo = false
+	jogo.ondas.process_mode = Node.PROCESS_MODE_DISABLED
+	jogo.set_process(false)
+	jogo.inimigos.limpar_todos(false)
+	if jogo.patrulha:
+		jogo.patrulha.process_mode = Node.PROCESS_MODE_DISABLED
+	for c in jogo.chefes.chefes_vivos.duplicate():
+		c.free()
+	jogo.chefes.chefes_vivos.clear()
+	for a in raiz.get_tree().get_nodes_in_group(Constantes.GRUPO_ARENA):
+		a.free()
+	if jogo.bonus:
+		jogo.bonus.process_mode = Node.PROCESS_MODE_DISABLED
+	Corrimao.sortear_zumbis = false
+	var j := jogo.jogador
+	var robo := EnsaioDeArena.new(jogo, semente)
+	var antes := [Engine.physics_ticks_per_second, Engine.max_physics_steps_per_frame, Engine.time_scale]
+	Engine.time_scale = 60.0
+	Engine.physics_ticks_per_second = 3600
+	Engine.max_physics_steps_per_frame = 400
+	var area := jogo.pista.limites.grow(-22.0)
+	var tempos := PackedFloat32Array()
+	var sem_dois := 0
+	var fora_do_mapa := 0.0
+	var devolvidos := 0
+	for i in 20:
+		var meio := jogo.inimigos.ponto_navegavel(Vector3(sorteio.randf_range(area.position.x, area.end.x), 0.5, sorteio.randf_range(area.position.y, area.end.y)))
+		var chefe := jogo.inimigos.ponto_navegavel(meio + Vector3.RIGHT.rotated(Vector3.UP, sorteio.randf() * TAU) * sorteio.randf_range(13.0, 18.0))
+		j.skate.estado = ControladorDoSkate.EstadoSkate.ROLANDO
+		j.global_position = meio + Vector3(0, 0.1, 0)
+		j.velocity = Vector3.ZERO
+		var arena := ArenaDoChefe.new()
+		arena.process_mode = Node.PROCESS_MODE_PAUSABLE
+		jogo.add_child(arena)
+		if i % 2 == 1:
+			# Metade num lugar qualquer, sem escolher: é onde sobra corrimão atravessando a cerca.
+			arena.lugar = LugarDaArena.new()
+			arena.lugar.centro = Vector3((meio.x + chefe.x) * 0.5, meio.y, (meio.z + chefe.z) * 0.5)
+			arena.lugar.raio = 18.0 + (i % 3) * 4.0
+		arena.montar(meio, chefe)
+		if i % 2 == 0:
+			tempos.append(arena.lugar.tempo_ms)
+			if arena.lugar.inteiros < 2:
+				sem_dois += 1
+			fora_do_mapa = maxf(fora_do_mapa, arena.lugar.para_fora)
+		verificar(arena.dentro(meio) and arena.dentro(chefe), "Fase %d: jogador e chefe dentro da arena %d" % [indice + 1, i])
+		for t: Trilho in arena._limitados:
+			for pedaco in t.trechos:
+				for p: float in [pedaco.x, pedaco.y]:
+					verificar(FuncoesAuxiliares.distancia_horizontal(t.ponto_em(p), arena.centro) <= arena.raio - 0.8, "Trilho cortado acaba antes da cerca")
+		robo.trocar_de_arena(arena)
+		for quadro in 3600:
+			await raiz.get_tree().physics_frame
+			# Nada de carta parando o jogo no meio da fuga.
+			while raiz.get_tree().paused:
+				if jogo.tela_melhorias.visible:
+					jogo.tela_melhorias._escolher(0)
+				else:
+					raiz.get_tree().paused = false
+				await raiz.get_tree().process_frame
+			# A câmera lenta do jogo devolve o tempo para 1.
+			Engine.time_scale = 60.0
+			# No talo, sempre (carta escolhida recalcula tudo).
+			j.vida = 1.0e6
+			j.atributos.velocidade_maxima = 1.7
+			j.atributos.impulso_pulo = 1.6
+			robo.passo(1.0 / 60.0)
+		devolvidos += arena.devolvidos
+		arena.abrir()
+		verificar(raiz.get_tree().get_nodes_in_group(Constantes.GRUPO_TRILHOS).all(func(t: Trilho) -> bool: return t.trechos.is_empty() and not t.interditado), "A arena abriu: todo trilho vale inteiro de novo")
+		arena.free()
+	Engine.physics_ticks_per_second = antes[0]
+	Engine.max_physics_steps_per_frame = antes[1]
+	Engine.time_scale = antes[2]
+	PistaDeEnsaio.soltar_teclas()
+	Corrimao.sortear_zumbis = true
+	verificar(j.tempo > 20 * 58.0, "Fase %d: o robô jogou os 20 minutos (%.0f s)" % [indice + 1, j.tempo])
+	verificar_igual(robo.fugas, 0, "Fase %d %s: ninguém foge da arena (%s)" % [indice + 1, bonus, robo.tentativas])
+	verificar(robo.pior > -1.2, "Fase %d: o robô chegou mesmo a encostar na cerca (%.1f m)" % [indice + 1, robo.pior])
+	verificar_igual(robo.passou_do_corte, 0, "Fase %d: ninguém desliza além do corte" % (indice + 1))
+	verificar(devolvidos < 40, "Fase %d: o vigia é exceção, não rotina (%d devoluções em 20 minutos)" % [indice + 1, devolvidos])
+	verificar(fora_do_mapa < 9.0, "Fase %d: a arena não sobe para fora do mapa (%.1f m)" % [indice + 1, fora_do_mapa])
+	tempos.sort()
+	print("  arena fase %d %s: %d escolhidas, mediana %.1f ms, pior %.1f ms, %d sem dois trilhos inteiros, %d devoluções, cortes %s, %d grinds, %.0f s de jogo, mais longe %.2f m, tentativas %s" % [indice + 1, bonus, tempos.size(),
+		tempos[tempos.size() / 2], tempos[-1], sem_dois, devolvidos, robo.cortes_no_sentido, robo.grinds, j.tempo, robo.pior, robo.tentativas])
+	jogo.free()
+	await _esperar(0.1)
+
+
+func _arena_de_verdade_1() -> void:
+	await _arena_de_verdade([0, 1])
+
+
+func _arena_de_verdade_2() -> void:
+	await _arena_de_verdade([2, 3])
+
+
+func _arena_de_verdade_3() -> void:
+	await _arena_de_verdade([4, 5])
+
+
+## Com o chefe de verdade atacando nas duas metades da vida: ele também não sai, e os zumbis entram.
+func _arena_de_verdade(fases: Array) -> void:
+	_teste_atual = "arena_de_verdade"
+	for indice: int in fases:
+		var jogo := _novo_jogo(indice)
+		await _esperar(0.8)
+		jogo.ondas.ativo = false
+		jogo.inimigos.limpar_todos(false)
+		jogo.jogador.atributos.reducao_dano = 1.0
+		jogo.jogador.vida = 1.0e6
+		jogo._minichefe_chamado = true
+		jogo.tempo = jogo.fase.duracao + 0.1
+		var chefe := await _chefe_vulneravel()
+		await _ate_que(func() -> bool: return raiz.get_tree().get_first_node_in_group(Constantes.GRUPO_ARENA) != null, 3.0)
+		var arena := raiz.get_tree().get_first_node_in_group(Constantes.GRUPO_ARENA) as ArenaDoChefe
+		verificar(chefe != null and arena != null, "Fase %d: chefe e arena" % (indice + 1))
+		if chefe == null or arena == null:
+			jogo.free()
+			continue
+		var fora := jogo.inimigos.gerar(BancoDeDados.inimigo(&"comum"), jogo.inimigos.ponto_navegavel(arena.centro + Vector3(arena.raio + 3.0, 0, 0)))
+		if fora:
+			fora.ia.alertar()
+		var entrou := [false]
+		var saiu := 0
+		Engine.time_scale = 6.0
+		Engine.physics_ticks_per_second = 360
+		Engine.max_physics_steps_per_frame = 64
+		for quadro in 60 * 50:
+			if quadro == 60 * 22:
+				chefe.vida = chefe.vida_maxima * 0.4
+			chefe.vida = maxf(chefe.vida, chefe.vida_maxima * 0.3)
+			await raiz.get_tree().physics_frame
+			if not chefe.esta_vivo():
+				break
+			if not arena.dentro(chefe.global_position) or not arena.dentro(jogo.jogador.global_position):
+				saiu += 1
+			if fora and fora.esta_vivo() and arena.dentro(fora.global_position):
+				entrou[0] = true
+			if jogo.tela_melhorias.visible:
+				jogo.tela_melhorias._escolher(0)
+		Engine.time_scale = 1.0
+		Engine.physics_ticks_per_second = 60
+		Engine.max_physics_steps_per_frame = 8
+		verificar_igual(saiu, 0, "Fase %d: %s e o skatista ficam dentro o tempo todo" % [indice + 1, chefe.dados.nome])
+		verificar(entrou[0], "Fase %d: zumbi de fora pula a cerca" % (indice + 1))
+		print("  arena de verdade %d: %s, %d devoluções" % [indice + 1, chefe.dados.nome, arena.devolvidos])
+		raiz.get_tree().paused = false
+		jogo.free()
+		await _esperar(0.1)

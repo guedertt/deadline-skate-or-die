@@ -94,10 +94,15 @@ func _ao_lado(i: int, x: float, y: float) -> Vector3:
 
 
 # --- Abrir e fechar ------------------------------------------------------------------------------------
-## Mostra o estado sem animação. Caminho secreto fechado não aparece nem quebrado.
+## Mostra o estado sem animação: chão e visual sempre juntos. Caminho secreto fechado não aparece nem quebrado.
 func definir(aberto: bool, relevo: RelevoDoMapa) -> void:
 	aberta = aberto
 	relevo.fechar(chave, not aberto)
+	_mostrar(aberto)
+
+
+## Só o visual (a cena da ponte desmonta e remonta o que já está aberto; o chão não depende dela).
+func _mostrar(aberto: bool) -> void:
 	visible = aberto or not secreta
 	_barreiras.visible = not aberto
 	for i in _tramos.size():
@@ -121,10 +126,14 @@ func _pintar(no: Node3D, apagado: bool) -> void:
 		(g as GeometryInstance3D).set_instance_shader_parameter("tinta", IlhaDoMapa.CINZA if apagado else Color.WHITE)
 
 
-## Os tramos sobem do mar um a um e se encaixam. O chão só vale quando termina.
-func montar_na_frente(relevo: RelevoDoMapa) -> Tween:
-	definir(true, relevo)
-	relevo.fechar(chave)
+## Antes da cena: a ponte já vale, mas ainda aparece quebrada.
+func parecer_quebrada() -> void:
+	_mostrar(false)
+
+
+## Os tramos sobem do mar um a um e se encaixam. É só enfeite: o chão já está aberto.
+func montar_na_frente() -> Tween:
+	_mostrar(true)
 	_montagem = create_tween().set_parallel(true)
 	var n := _tramos.size()
 	for i in n:
@@ -136,7 +145,7 @@ func montar_na_frente(relevo: RelevoDoMapa) -> Tween:
 		_montagem.tween_property(no, "position", fim.origin, DURACAO_DA_MONTAGEM * 0.28).set_delay(atraso).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		_montagem.tween_property(no, "rotation", Vector3.ZERO, DURACAO_DA_MONTAGEM * 0.28).set_delay(atraso)
 		_montagem.tween_callback(Audio.tocar.bind("madeira_aperta" if i % 2 else "impacto", -7.0, 0.15)).set_delay(atraso + DURACAO_DA_MONTAGEM * 0.2)
-	_montagem.finished.connect(definir.bind(true, relevo))
+	_montagem.finished.connect(_mostrar.bind(true))
 	return _montagem
 
 
@@ -171,9 +180,10 @@ func _barreira(i: int) -> void:
 	_barreiras.add_child(no)
 	for lado: float in [-1.0, 1.0]:
 		var r := Label3D.new()
-		r.text = "INTERDITADO"
+		r.text = "INTERDITADO" if secreta else "VENÇA\n%s" % MapaDaCorrida.nome(chave.get_slice(">", 0)).to_upper()
 		r.font = TemaDaInterface.fonte_pixo()
 		r.font_size = 72
+		r.line_spacing = -18.0
 		r.pixel_size = 0.0062
 		r.modulate = Color(0.85, 0.15, 0.12)
 		r.outline_size = 0

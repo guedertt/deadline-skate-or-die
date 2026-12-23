@@ -236,6 +236,9 @@ func _cuidar_do_jogador(delta: float) -> void:
 	if j == null or not j.pode_agir():
 		surfando = false
 		return
+	if _na_cerca_da_arena(j):
+		surfando = false
+		return
 	if surfando:
 		_surfar(j, delta)
 		return
@@ -256,6 +259,16 @@ func _cuidar_do_jogador(delta: float) -> void:
 			j.skate._decolar()
 		EfeitosVisuais.particulas(j.global_position + Vector3(0, 0.6, 0), Color(0.6, 1.0, 0.4), 20, 5.0, 0.2, 0.7)
 		Audio.tocar("cuspe", -4.0, 0.05, 0.6)
+
+
+## A arena do chefe não deixa a onda levar ninguém embora: ela solta o skatista na cerca.
+func _na_cerca_da_arena(j: Jogador) -> bool:
+	var arena := get_tree().get_first_node_in_group(Constantes.GRUPO_ARENA) as ArenaDoChefe
+	if arena == null or FuncoesAuxiliares.distancia_horizontal(j.global_position + global_basis.z * 2.0, arena.centro) < arena.raio - 1.0:
+		return false
+	if surfando:
+		j.velocity = FuncoesAuxiliares.achatar(arena.centro - j.global_position).normalized() * 8.0 + Vector3.UP * 3.0
+	return true
 
 
 func _comecar_a_surfar(j: Jogador) -> void:

@@ -51,6 +51,7 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 | Testes rápidos, sem a partida simulada (~10 s) | `"$GODOT" --headless --path . res://testes/executar_testes.tscn -- --rapido` |
 | 30 partidas inteiras com robô (6 fases × 5 skatistas, 3 dificuldades, ciclo 2) | `ferramentas/qa/partidas.sh` |
 | Jornada do jogador novo, com teclas de verdade e salvamento temporário | `ferramentas/qa/jornada.sh` (fotos em `fotos_qa/jornada/`) |
+| Percorrer o caminho que abre cada ponte (fase até a travessia) | `ferramentas/qa/caminho_da_ponte.sh` (`JOGO="x.exe"` roda no exportado) |
 | Abrir cópias de salvamentos antigos e conferir que nada se perde | `ferramentas/qa/jogador_antigo.sh [a.json ...]` |
 | Refazer a tabela de força | `"$GODOT" --headless --path . -s ferramentas/qa/tabela_de_forca.gd` |
 | Pesar telas e fases, procurar vazamento | `ROTEIRO=peso_das_telas`, `peso_da_fase` (com `FASE=n`) ou `vazamento` no `foto_jogo.sh` |

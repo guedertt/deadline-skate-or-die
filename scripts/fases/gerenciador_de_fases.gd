@@ -6,7 +6,8 @@ extends Node3D
 ## A fase é guiada pelo tempo (DadosDaFase.duracao):
 ##   ANOITECENDO — do fim de tarde à madrugada; o minichefe chega de noite (fracao_minichefe).
 ##   CHEFE       — o tempo acabou: madrugada, o chefe final chega.
-##   SUFOCO      — chefe derrotado: 3 minutos de hordas muito fortes até o amanhecer. Cada segundo
+##   A fase é VENCIDA na queda do chefe: tudo é registrado e salvo ali (_registrar_vitoria).
+##   SUFOCO      — prêmio extra: 3 minutos de hordas muito fortes até o amanhecer. Cada segundo
 ##                 rende latinhas e cada 30 s um baú, cada um melhor. Um portão abre logo no começo:
 ##                 quem sai leva tudo. Morrer aqui NÃO encerra a corrida, mas custa metade das
 ##                 latinhas do Sufoco. A próxima fase começa com vida cheia.
@@ -69,6 +70,11 @@ var _minichefe_chamado := false
 ## Tempo restante da música de horda antes de voltar à trilha da fase.
 var _musica_horda := 0.0
 var _resultado: Dictionary = {}
+## O chefe caiu: a fase já é do jogador, aconteça o que acontecer.
+var vencida := false
+## O que a vitória já pagou nesta fase (o fim do Sufoco paga só a diferença).
+var _pago := {"estrelas": 0, "pontos": 0, "latinhas": 0, "tempo": 0.0, "secreta": false}
+var _estrelas_antes := 0
 ## Chefes esperando a vez da apresentação: [chefe, dados].
 var _fila_de_apresentacoes: Array = []
 ## Maior combo feito nesta fase (saída secreta do Metrô).
@@ -251,7 +257,7 @@ func _fechar_arena(chefe: Node3D) -> void:
 	arena.name = "ArenaDoChefe"
 	arena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(arena)
-	arena.montar(jogador.global_position, chefe.global_position)
+	arena.montar(jogador.global_position, chefe.global_position, (chefe as Chefe).raio_de_acerto() if chefe is Chefe else 1.0)
 	_arena = Vector3(arena.centro.x, arena.raio, arena.centro.z)
 
 
@@ -507,50 +513,89 @@ func _encerrar_sufoco(como: String) -> void:
 
 
 # --- Conclusão --------------------------------------------------------------------------------
-## Chefe derrotado: a fase não acaba ainda — começa o sufoco.
+## Chefe derrotado: a fase está vencida e salva. Ela não acaba ainda: começa o sufoco.
 func _ao_derrotar_chefe_final(_dados: DadosDoChefe, _posicao: Vector3) -> void:
 	if encerrada or etapa == Etapa.SUFOCO or bonus:
 		return
-	Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "CHEFE DERROTADO!", {"fixo": true})
+	_registrar_vitoria()
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "FASE VENCIDA! O RESTO É LUCRO.", {"fixo": true})
 	await get_tree().create_timer(2.5).timeout
 	if not encerrada:
 		_iniciar_sufoco()
 
 
-func _concluir(tempo_final: float, como: String, latinhas_perdidas := 0) -> void:
-	var bal := BancoDeDados.balanceamento()
-	var pontos_da_fase := Corrida.pontuacao - pontos_no_inicio
-	var estrelas := SistemaDeEstrelas.calcular(fase, pontos_da_fase)
-	var estrelas_antes := Salvamento.estrelas_da_fase(fase.id)
-	var pontos_bonus := pontuacao.adicionar(bal.pontos_fase_concluida + estrelas * bal.pontos_por_estrela)
-	var latinhas := int((fase.recompensa_base + bal.latinhas_fase_concluida + estrelas * bal.latinhas_por_estrela) * (1.0 + Corrida.ciclo * 0.5) * Corrida.dificuldade().mult_latinhas)
-	Corrida.latinhas_coletadas += latinhas
+## Pontos feitos jogando nesta fase (sem o prêmio por vencer): são eles que valem estrelas.
+func pontos_da_fase() -> int:
+	return Corrida.pontuacao - pontos_no_inicio - int(_pago["pontos"])
+
+
+## A queda do chefe: nó concluído, estrelas, latinhas e cutscene de ligação, tudo gravado na hora.
+## Fechar o jogo daqui em diante não tira a vitória.
+func _registrar_vitoria() -> void:
+	if vencida:
+		return
+	vencida = true
+	_estrelas_antes = Salvamento.estrelas_da_fase(fase.id)
+	_latinhas_vistas = Corrida.latinhas_coletadas
+	_pagar_vitoria(true, tempo)
+	_montar_resultado(tempo, "venceu", 0)
+	Corrida.registrar_fase_concluida(_resultado)
+	_pago["secreta"] = Corrida.vencer_no(_resultado)
 	# Vida cheia na próxima fase (o amanhecer e a queda no sufoco renovam o skatista).
 	Corrida.vida = -1.0
-	Corrida.tempo_total += tempo_final  # O relógio da fase já inclui o sufoco.
+	if fase.indice == 0 and not Salvamento.tutorial_concluido():
+		Salvamento.marcar_tutorial_concluido()
+	Salvamento.marcar_primeira_corrida_feita()
+	Salvamento.guardar_cutscene_pendente(CatalogoDeCutscenes.depois_da_fase(String(fase.id)))
+	Corrida.salvar_checkpoint()
+	_latinhas_vistas = Corrida.latinhas_coletadas
+
+
+## Paga o que a vitória vale com os pontos de agora: na primeira vez a base e as estrelas; depois, só as
+## estrelas que entraram desde então.
+func _pagar_vitoria(primeira: bool, tempo_agora: float) -> void:
+	var bal := BancoDeDados.balanceamento()
+	var estrelas := maxi(SistemaDeEstrelas.calcular(fase, pontos_da_fase()), int(_pago["estrelas"]))
+	var novas := estrelas - int(_pago["estrelas"])
+	var pontos := novas * bal.pontos_por_estrela + (bal.pontos_fase_concluida if primeira else 0)
+	var valor := novas * bal.latinhas_por_estrela + (fase.recompensa_base + bal.latinhas_fase_concluida if primeira else 0)
+	var latinhas := int(valor * (1.0 + Corrida.ciclo * 0.5) * Corrida.dificuldade().mult_latinhas)
+	if pontos > 0:
+		_pago["pontos"] += pontuacao.adicionar(pontos)
+	Corrida.latinhas_coletadas += latinhas
+	Corrida.tempo_total += tempo_agora - float(_pago["tempo"])  # O relógio da fase já inclui o sufoco.
+	_pago["estrelas"] = estrelas
+	_pago["latinhas"] += latinhas
+	_pago["tempo"] = tempo_agora
+
+
+func _montar_resultado(tempo_final: float, como: String, latinhas_perdidas: int) -> void:
 	_resultado = {
 		"id_fase": String(fase.id), "nome": fase.nome, "indice": fase.indice, "ciclo": Corrida.ciclo,
-		"tempo": tempo_final, "estrelas": estrelas, "estrelas_antes": estrelas_antes,
-		"pontos_da_fase": pontos_da_fase, "amanheceu": como == "amanheceu", "saiu": como == "saiu", "latinhas_perdidas": latinhas_perdidas, "tempo_sufoco": tempo_sufoco,
+		"tempo": tempo_final, "estrelas": _pago["estrelas"], "estrelas_antes": _estrelas_antes,
+		"pontos_da_fase": pontos_da_fase(), "amanheceu": como == "amanheceu", "saiu": como == "saiu", "latinhas_perdidas": latinhas_perdidas, "tempo_sufoco": tempo_sufoco,
 		"latinhas_sufoco": latinhas_sufoco, "baus_sufoco": baus_sufoco,
-		"pontos_bonus": pontos_bonus, "latinhas_bonus": latinhas, "pontuacao": Corrida.pontuacao,
+		"pontos_bonus": _pago["pontos"], "latinhas_bonus": _pago["latinhas"], "pontuacao": Corrida.pontuacao,
 		"abates": Corrida.abates, "nivel": xp.nivel, "melhor_combo": Corrida.melhor_combo,
 		"metas": SistemaDeEstrelas.texto_das_metas(fase), "ultima_fase": fase.indice == BancoDeDados.total_de_fases() - 1,
 		"melhor_combo_da_fase": melhor_combo_da_fase,
 	}
 	_resultado.merge(feitos)
-	Corrida.registrar_fase_concluida(_resultado)
-	var no_concluido := Corrida.no_em_jogo if Corrida.no_em_jogo != "" else MapaDaCorrida.no_da_fase(fase.indice)
+
+
+## Fim do sufoco: acerta pontos, estrelas e latinhas com o que ele rendeu, fecha o ciclo na última fase e
+## mostra o resultado.
+func _concluir(tempo_final: float, como: String, latinhas_perdidas := 0) -> void:
+	_registrar_vitoria()
+	_pagar_vitoria(false, tempo_final)
+	_montar_resultado(tempo_final, como, latinhas_perdidas)
+	Corrida.atualizar_fase_concluida(_resultado)
+	_resultado["no"] = Corrida.no_da_vez()
 	var mapa := Corrida.concluir_no(_resultado)
-	_resultado["no"] = no_concluido
-	_resultado["secreta"] = mapa["secreta"]
+	_resultado["secreta"] = mapa["secreta"] or _pago["secreta"]
 	_resultado["novo_ciclo"] = mapa["novo_ciclo"]
-	if fase.indice == 0 and not Salvamento.tutorial_concluido():
-		Salvamento.marcar_tutorial_concluido()
-	Salvamento.guardar_cutscene_pendente(CatalogoDeCutscenes.depois_da_fase(String(fase.id)))
-	Salvamento.salvar()
+	Corrida.salvar_checkpoint()
 	Eventos.fase_concluida.emit(_resultado)
-	Salvamento.marcar_primeira_corrida_feita()
 	tela_fase_concluida.abrir(_resultado)
 
 
@@ -621,8 +666,8 @@ func _ao_morrer_jogador() -> void:
 		# Cair na pista bônus não encerra a corrida: só fecha o bônus.
 		bonus.encerrar(false)
 		return
-	if etapa == Etapa.SUFOCO:
-		# Cair no sufoco não encerra a corrida: leva o prêmio do que aguentou.
+	if vencida:
+		# Cair depois do chefe não encerra a corrida: leva o prêmio do que aguentou.
 		_encerrar_sufoco("caiu")
 		return
 	encerrada = true

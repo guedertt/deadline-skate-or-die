@@ -383,7 +383,7 @@ func _atualizar_meta() -> void:
 	if g.bonus:
 		_meta.text = "BÔNUS · " + g.bonus.texto_da_meta()
 		return
-	var meta := SistemaDeEstrelas.proxima_meta(g.fase, Corrida.pontuacao - g.pontos_no_inicio)
+	var meta := SistemaDeEstrelas.proxima_meta(g.fase, g.pontos_da_fase())
 	if int(meta["estrelas"]) > 0:
 		_meta.text = "%s  FALTAM %s" % [TemaDaInterface.estrelas_texto(meta["estrelas"]), FuncoesAuxiliares.formatar_numero(meta["faltam"])]
 	else:

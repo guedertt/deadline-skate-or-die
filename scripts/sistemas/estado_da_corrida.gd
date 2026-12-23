@@ -46,6 +46,9 @@ var caminhos_vistos: Array = []
 ## mapa já pegas neste ciclo ("ilha:número").
 var lugar_no_mapa: Array = []
 var latinhas_do_mapa: Array = []
+## A última fase foi vencida, mas o ciclo só fecha depois do Sufoco (os números dela não mudam no meio).
+## Se o jogo fechar entre os dois, CONTINUAR fecha o ciclo.
+var ciclo_a_fechar := false
 
 ## Melhorias que saíram do jogo → a que ficou com o efeito delas (corridas salvas antigas).
 const MELHORIAS_ABSORVIDAS := {"freio_de_mao": "trucks_soltos", "asa_delta": "mola_no_shape"}
@@ -90,6 +93,7 @@ func _reiniciar_mapa() -> void:
 	caminhos_vistos = []
 	lugar_no_mapa = []
 	latinhas_do_mapa = []
+	ciclo_a_fechar = false
 
 
 ## Entra num nó do mapa: a fase (ou a pista bônus, que usa a fase de base para clima e música).
@@ -108,28 +112,45 @@ func em_bonus() -> bool:
 	return bonus_atual != ""
 
 
-## Conclusão do nó em jogo: marca no mapa, confere a saída secreta e, na última fase, fecha o
-## ciclo. Devolve {"secreta": achou agora, "novo_ciclo": bool}.
-func concluir_no(resultado: Dictionary, sucesso := true) -> Dictionary:
-	var id := no_em_jogo if no_em_jogo != "" else MapaDaCorrida.no_da_fase(indice_fase)
-	var saida := {"secreta": false, "novo_ciclo": false}
+## Nó que está sendo jogado (ou o da fase atual, se ela foi aberta sem passar pelo mapa).
+func no_da_vez() -> String:
+	return no_em_jogo if no_em_jogo != "" else MapaDaCorrida.no_da_fase(indice_fase)
+
+
+## O nó em jogo foi vencido: vale na hora, mesmo com a fase ainda correndo (Sufoco). Pode ser chamado de novo
+## com um resultado melhor. Devolve true se achou agora a saída secreta.
+func vencer_no(resultado: Dictionary) -> bool:
+	var id := no_da_vez()
 	no_do_mapa = id
-	no_em_jogo = ""
-	bonus_atual = ""
-	if not sucesso:
-		return saida
 	if not nos_concluidos.has(id):
 		nos_concluidos.append(id)
+	if id == MapaDaCorrida.ultimo_no():
+		ciclo_a_fechar = true
 	if MapaDaCorrida.SEGREDOS.has(id) and not saidas_secretas.has(id) and MapaDaCorrida.condicao_cumprida(id, resultado):
 		saidas_secretas.append(id)
-		saida["secreta"] = true
-	if id == MapaDaCorrida.ultimo_no():
-		ciclo += 1
-		Salvamento.incrementar("vitorias")
-		_reiniciar_mapa()
-		indice_fase = 0
-		saida["novo_ciclo"] = true
-	return saida
+		return true
+	return false
+
+
+## Depois da última fase: ciclo novo e mapa recomeçado. Devolve false se não havia ciclo para fechar.
+func fechar_ciclo() -> bool:
+	if not ciclo_a_fechar:
+		return false
+	ciclo += 1
+	Salvamento.incrementar("vitorias")
+	_reiniciar_mapa()
+	indice_fase = 0
+	return true
+
+
+## Fim do nó em jogo: marca no mapa, confere a saída secreta e, na última fase, fecha o ciclo.
+## Devolve {"secreta": achou agora, "novo_ciclo": bool}.
+func concluir_no(resultado: Dictionary, sucesso := true) -> Dictionary:
+	no_do_mapa = no_da_vez()
+	var secreta := vencer_no(resultado) if sucesso else false
+	no_em_jogo = ""
+	bonus_atual = ""
+	return {"secreta": secreta, "novo_ciclo": sucesso and fechar_ciclo()}
 
 
 func dados_da_fase() -> DadosDaFase:
@@ -176,7 +197,7 @@ func serializar() -> Dictionary:
 		"bonus_da_corrida": bonus_da_corrida.duplicate(),
 		"no_do_mapa": no_do_mapa, "nos_concluidos": nos_concluidos.duplicate(), "saidas_secretas": saidas_secretas.duplicate(),
 		"caminhos_vistos": caminhos_vistos.duplicate(), "lugar_no_mapa": lugar_no_mapa.duplicate(),
-		"latinhas_do_mapa": latinhas_do_mapa.duplicate(),
+		"latinhas_do_mapa": latinhas_do_mapa.duplicate(), "ciclo_a_fechar": ciclo_a_fechar,
 	}
 
 
@@ -225,6 +246,7 @@ func restaurar(estado: Dictionary) -> bool:
 	caminhos_vistos = (estado.get("caminhos_vistos", []) as Array).duplicate()
 	lugar_no_mapa = (estado.get("lugar_no_mapa", []) as Array).duplicate()
 	latinhas_do_mapa = (estado.get("latinhas_do_mapa", []) as Array).duplicate()
+	ciclo_a_fechar = bool(estado.get("ciclo_a_fechar", false))
 	no_em_jogo = ""
 	bonus_atual = ""
 	return true
@@ -250,6 +272,8 @@ func transferir_latinhas() -> int:
 	return max(pendentes, 0)
 
 
+## A fase foi vencida (o chefe caiu): conta uma vez só. O Sufoco corrige os números depois, com
+## atualizar_fase_concluida().
 func registrar_fase_concluida(resultado: Dictionary) -> void:
 	fases_concluidas += 1
 	estrelas_total += int(resultado.get("estrelas", 0))
@@ -258,9 +282,27 @@ func registrar_fase_concluida(resultado: Dictionary) -> void:
 	Salvamento.incrementar_do_personagem("fases_concluidas")
 	Salvamento.registrar_maximo("maior_fase", indice_fase + 1 + ciclo * BancoDeDados.total_de_fases())
 	Salvamento.registrar_fase_vencida(String(resultado.get("id_fase", "")))
-	Salvamento.registrar_recorde_da_fase(String(resultado.get("id_fase", "")), int(resultado.get("pontos_da_fase", 0)))
-	Salvamento.registrar_estrelas(resultado.get("id_fase", ""), int(resultado.get("estrelas", 0)))
+	_guardar_melhores(resultado)
+
+
+## O resultado final da mesma fase: troca o da queda do chefe, somando só a diferença.
+func atualizar_fase_concluida(resultado: Dictionary) -> void:
+	estrelas_total += int(resultado.get("estrelas", 0)) - int(historico_fases[-1].get("estrelas", 0))
+	historico_fases[-1] = resultado
+	_guardar_melhores(resultado)
+
+
+func _guardar_melhores(resultado: Dictionary) -> void:
+	var id := String(resultado.get("id_fase", ""))
+	Salvamento.registrar_recorde_da_fase(id, int(resultado.get("pontos_da_fase", 0)))
+	Salvamento.registrar_estrelas(id, int(resultado.get("estrelas", 0)))
 	transferir_latinhas()
+
+
+## Começar outra corrida com uma ainda salva: a antiga termina de verdade (ranking e latinhas), não some.
+func encerrar_salva() -> void:
+	if Salvamento.tem_corrida_salva() and restaurar(Salvamento.corrida_salva()):
+		encerrar("abandono")
 
 
 ## Encerra a corrida (morte ou abandono) e devolve o resumo exibido na tela de fim de jogo.
@@ -272,6 +314,9 @@ func encerrar(motivo: String) -> Dictionary:
 	Salvamento.registrar_maximo("melhor_combo", melhor_combo)
 	var posicao := Salvamento.registrar_recorde(pontuacao, nome_da_fase_atual(), abates, personagem_id, dificuldade_id)
 	Salvamento.apagar_corrida_salva()
+	if ciclo_a_fechar:
+		Salvamento.incrementar("vitorias")
+		ciclo_a_fechar = false
 	var resumo := {
 		"motivo": motivo, "pontuacao": pontuacao, "fases_concluidas": fases_concluidas, "abates": abates,
 		"melhor_combo": melhor_combo, "chefes": chefes_derrotados, "minichefes": minichefes_derrotados,

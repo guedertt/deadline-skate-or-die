@@ -71,7 +71,7 @@ func _physics_process(delta: float) -> void:
 	var ate := de + velocidade * delta
 	alcance_restante -= velocidade.length() * delta
 	var espaco := get_world_3d().direct_space_state
-	var consulta := PhysicsRayQueryParameters3D.create(de, ate, Constantes.CAMADA_MUNDO)
+	var consulta := PhysicsRayQueryParameters3D.create(de, ate, Constantes.CAMADA_MUNDO | Constantes.CAMADA_ARENA)
 	var resultado := espaco.intersect_ray(consulta)
 	if not resultado.is_empty():
 		_impacto(resultado["position"])

@@ -82,7 +82,8 @@ func _montar() -> void:
 	_selecao = _criar_selecao()
 	_selecao.visible = false
 	add_child(_selecao)
-	_focar_ponto("jogar")
+	# Com uma corrida andando, ENTER continua: ninguém perde as pontes por reflexo.
+	_focar_ponto("continuar" if Salvamento.tem_corrida_salva() else "jogar")
 
 
 ## Tábua com as teclas pregadas: some depois do uso e volta se a pessoa ficar parada.
@@ -95,12 +96,24 @@ func _abrir_menu_da_loja() -> void:
 	_mostrar_sobreposicao(MenuDaLoja.new())
 
 
-## JOGAR: na primeira vez vai direto para a intro (Bode, Pista Velha); depois, a seleção.
+## JOGAR: na primeira vez vai direto para a intro (Bode, Pista Velha); depois, a seleção. Com uma corrida que
+## já andou, pergunta antes: começar outra fecha as pontes.
 func _ao_jogar() -> void:
 	if Salvamento.primeira_vez():
 		Cenas.iniciar_primeira_corrida()
-		return
-	_abrir_selecao()
+	elif _corrida_andou():
+		var aviso := AvisoDeCorridaAberta.new()
+		aviso.continuar_pedido.connect(_continuar)
+		aviso.nova_pedida.connect(_abrir_selecao)
+		_mostrar_sobreposicao(aviso)
+	else:
+		_abrir_selecao()
+
+
+## A corrida salva tem algo a perder?
+func _corrida_andou() -> bool:
+	var salva := Salvamento.corrida_salva()
+	return not (salva.get("nos_concluidos", []) as Array).is_empty() or int(salva.get("ciclo", 0)) > 0 or int(salva.get("nivel", 1)) > 1
 
 
 ## Objetos da loja na ordem em que A/D passam por eles (CONTINUAR só com corrida salva).
@@ -324,8 +337,6 @@ func _trocar_de_cena() -> void:
 	if not _dropando:
 		return
 	_dropando = false
-	if Salvamento.tem_corrida_salva():
-		Salvamento.apagar_corrida_salva()
 	Cenas.iniciar_nova_corrida(_personagem_escolhido)
 
 

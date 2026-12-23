@@ -52,6 +52,24 @@ func comprimento() -> float:
 	return _comprimento
 
 
+func _dentro_do_circulo(centro: Vector2, raio: float) -> PackedVector2Array:
+	var pedacos := PackedVector2Array()
+	var passos := maxi(int(_comprimento / 0.25), 1)
+	var de := -1.0
+	for i in passos + 1:
+		var t := float(i) / passos
+		var p := ponto_em(t)
+		if Vector2(p.x, p.z).distance_to(centro) <= raio:
+			if de < 0.0:
+				de = t
+			if i == passos:
+				pedacos.append(Vector2(de, 1.0))
+		elif de >= 0.0:
+			pedacos.append(Vector2(de, float(i - 1) / passos))
+			de = -1.0
+	return pedacos
+
+
 ## Trecho [índice, fração] em que cai o parâmetro.
 func _trecho(t: float) -> Vector2:
 	var d := clampf(t, 0.0, 1.0) * _comprimento

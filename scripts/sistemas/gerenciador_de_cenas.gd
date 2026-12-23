@@ -5,6 +5,8 @@ extends Node
 var _camada: CanvasLayer
 var _cortina: ColorRect
 var _trocando := false
+var _cena_trocada := false
+var _proxima := ""
 ## Só nos testes: recebe o caminho no lugar da troca de verdade.
 var desvio := Callable()
 
@@ -30,6 +32,9 @@ func _notification(what: int) -> void:
 
 ## Encerra o jogo de forma limpa: grava progresso e configurações e libera o áudio.
 func sair_do_jogo() -> void:
+	var cena := get_tree().current_scene
+	if cena is MapaMundi:
+		(cena as MapaMundi).guardar()
 	Salvamento.salvar()
 	Configuracoes.salvar()
 	Audio.liberar_tudo()
@@ -42,8 +47,12 @@ func trocar_para(caminho: String, duracao: float = 0.35) -> void:
 		desvio.call(caminho)
 		return
 	if _trocando:
+		# A cena nova já entrou e só falta a cortina abrir: o pedido espera a vez, não se perde.
+		if _cena_trocada:
+			_proxima = caminho
 		return
 	_trocando = true
+	_cena_trocada = false
 	_cortina.mouse_filter = Control.MOUSE_FILTER_STOP
 	var entrada := create_tween()
 	entrada.tween_property(_cortina, "color:a", 1.0, duracao)
@@ -56,6 +65,7 @@ func trocar_para(caminho: String, duracao: float = 0.35) -> void:
 	var erro := get_tree().change_scene_to_file(caminho)
 	if erro != OK:
 		push_error("Falha ao carregar a cena %s (%s)." % [caminho, error_string(erro)])
+	_cena_trocada = true
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var saida := create_tween()
@@ -63,6 +73,10 @@ func trocar_para(caminho: String, duracao: float = 0.35) -> void:
 	await saida.finished
 	_cortina.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_trocando = false
+	if _proxima != "":
+		var seguinte := _proxima
+		_proxima = ""
+		trocar_para(seguinte)
 
 
 # --- Atalhos do fluxo ---------------------------------------------------------------
@@ -75,17 +89,24 @@ func ir_para_garagem() -> void:
 	trocar_para(Constantes.CENA_GARAGEM)
 
 
-## Nova corrida: começa no mapa-múndi, em frente à Pista Velha.
+## Nova corrida: começa no mapa-múndi, em frente à Pista Velha. A que estiver salva é encerrada antes.
 func iniciar_nova_corrida(personagem: String, dificuldade := "") -> void:
+	Corrida.encerrar_salva()
 	Corrida.nova_corrida(personagem, dificuldade)
+	# A ligação de uma ponte que fechou não toca fora de hora: ela volta quando a fase for vencida de novo.
+	if Salvamento.cutscene_pendente().begins_with("ligacao_"):
+		Salvamento.guardar_cutscene_pendente("")
 	Corrida.salvar_checkpoint()
-	trocar_para(Constantes.CENA_MAPA)
+	_abrir_mapa()
 
 
 ## "Continuar": a corrida salva volta para o mapa, no nó em que o skatista parou.
 func continuar_corrida() -> bool:
 	if not Corrida.restaurar(Salvamento.corrida_salva()):
 		return false
+	# O jogo fechou no Sufoco da última fase: o ciclo fecha agora, e o final toca.
+	if Corrida.fechar_ciclo():
+		Corrida.salvar_checkpoint()
 	_abrir_mapa()
 	return true
 

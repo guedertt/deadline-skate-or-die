@@ -14,6 +14,20 @@ var ocupado := false
 
 var _quadros: Array = []
 
+func _ponto_aceso(onde: Vector3, cor: Color, lado: float) -> void:
+	var ponto := MeshInstance3D.new()
+	var caixa := BoxMesh.new()
+	caixa.size = Vector3(lado, 0.2, lado)
+	ponto.mesh = caixa
+	var tinta := StandardMaterial3D.new()
+	tinta.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tinta.no_depth_test = true
+	tinta.albedo_color = cor
+	ponto.material_override = tinta
+	current_scene.add_child(ponto)
+	ponto.global_position = onde
+
+
 func _initialize() -> void:
 	pasta = OS.get_environment("PASTA_FOTOS")
 	var roteiro := OS.get_environment("ROTEIRO")
@@ -290,6 +304,10 @@ func _initialize() -> void:
 		"vista_de_cima":  # a fase inteira vista de cima (FASE=n), sem interface nem zumbis
 			passos = [["tutorial_visto"], ["fase", int(OS.get_environment("FASE"))], ["esperar", 4.0], ["sem_ondas"], ["limpar_zumbis"],
 				["vista_de_cima"], ["esperar", 0.6], ["foto", "cima_%s" % OS.get_environment("FASE")], ["sair"]]
+		"arena":  # a arena do chefe de cima e a ponta de um trilho cortado (FASE=n)
+			var fase_a := OS.get_environment("FASE")
+			passos = [["tutorial_visto"], ["fase", int(fase_a)], ["esperar", 3.0], ["sem_ondas"], ["limpar_zumbis"], ["chefe"], ["esperar", 6.5],
+				["arena_de_cima"], ["esperar", 0.8], ["foto", "arena%s_cima" % fase_a], ["arena_no_trilho"], ["esperar", 1.4], ["trilho_cortado"], ["esperar", 0.4], ["foto", "arena%s_corte" % fase_a], ["sair"]]
 		"entrada":  # a entrada da fase em quatro quadros (FASE=n ou BONUS=id)
 			var qual_e := OS.get_environment("BONUS")
 			passos = [["tutorial_visto"], ["com_entrada"]]
@@ -405,6 +423,11 @@ func _initialize() -> void:
 		"mapa_ponte":  # a ponte nova se montando na chegada
 			passos = [["mapa_estado", "ponte"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 0.75], ["foto", "ponte_1"], ["esperar", 0.7], ["foto", "ponte_2"], ["esperar", 0.7], ["foto", "ponte_3"],
 				["esperar", 2.6], ["foto", "ponte_4"], ["sair"]]
+		"mapa_tapume":  # ponte fechada: o tapume diz o que falta vencer
+			passos = [["mapa_estado", "ponte"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 5.0]]
+			for par_t in [["pista_velha>pizzaria", 0], ["pizzaria>metro", 1], ["glub_park>usina", 2]]:
+				passos += [["olhar_ponte", par_t[0]], ["esperar", 0.4], ["foto", "tapume_%d" % par_t[1]]]
+			passos += [["sair"]]
 		"mapa_vida":  # grind, pulo no vão, conversa e menu
 			passos = [["mapa_estado", "meio"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 0.6], ["mapa_embalo", "pista_velha", Vector3(1.4, 0, -2.4), Vector2(-1, 0.13)], ["esperar", 0.62], ["foto", "vida_grind"],
 				["mapa_em", "pista_velha", Vector3(-6.4, 0, 9.6), 0.4], ["esperar", 0.5], ["tecla", "interagir"], ["esperar", 0.5], ["foto", "vida_seu_ze"],
@@ -831,6 +854,62 @@ func _executar(p: Array) -> void:
 			_cam_recheio.global_position = de_r
 			_cam_recheio.look_at(alvo_r, Vector3.UP)
 			_cam_recheio.current = true
+		"arena_de_cima":
+			var ar = get_first_node_in_group("arena_do_chefe")
+			print("ARENA para fora %.1f m, raio %.0f, trilhos inteiros %d, cortados %d, cerca em obstáculo %d, %.1f ms" % [ar.lugar.para_fora, ar.raio, ar.lugar.inteiros, ar.lugar.cortados, ar.lugar.ruins, ar.lugar.tempo_ms])
+			var cam_a := Camera3D.new()
+			cam_a.projection = Camera3D.PROJECTION_ORTHOGONAL
+			cam_a.size = ar.raio * 2.0 + 10.0
+			cam_a.far = 300.0
+			current_scene.add_child(cam_a)
+			cam_a.global_position = ar.centro + Vector3(0, 90, 0)
+			var sol_a := DirectionalLight3D.new()
+			sol_a.light_energy = 2.2
+			sol_a.rotation_degrees = Vector3(-70, 30, 0)
+			current_scene.add_child(sol_a)
+			# Os trilhos acesos: verde = inteiro lá dentro, amarelo = cortado, vermelho = fora de uso.
+			for tr0 in ar._limitados:
+				if tr0.ponto_em(0.5).distance_to(ar.centro) > ar.raio + 25.0:
+					continue
+				var cor0 := Color.GREEN if tr0.trechos.is_empty() else Color.YELLOW
+				for k in int(tr0.comprimento() * 1.5):
+					var tk: float = k / (tr0.comprimento() * 1.5)
+					_ponto_aceso(tr0.ponto_em(tk), cor0 if tr0.vale_em(tk) else Color.RED, 0.5)
+			for k2 in 90:
+				_ponto_aceso(ar.centro + Vector3(cos(TAU * k2 / 90.0) * ar.raio, 0.4, sin(TAU * k2 / 90.0) * ar.raio), Color.WHITE, 0.6)
+			cam_a.rotation_degrees = Vector3(-90, 0, 0)
+			cam_a.current = true
+			current_scene.find_child("HUD", true, false).visible = false
+		"arena_no_trilho":  # refaz a arena num lugar que corta um corrimão, para ver a chapa
+			var velha = get_first_node_in_group("arena_do_chefe")
+			velha.remove_from_group("arena_do_chefe")
+			velha.free()
+			var nova_a = load("res://scripts/chefes/arena_do_chefe.gd").new()
+			nova_a.lugar = load("res://scripts/chefes/lugar_da_arena.gd").new()
+			var escolhido = null
+			for tr in get_nodes_in_group("trilhos"):
+				if escolhido == null or tr.comprimento() > escolhido.comprimento():
+					escolhido = tr
+			var dir_a: Vector3 = escolhido.direcao_em(0.5) * Vector3(1, 0, 1)
+			nova_a.lugar.centro = Vector3(escolhido.ponto_em(0.5).x, 0.0, escolhido.ponto_em(0.5).z) - dir_a.normalized() * 20.0
+			nova_a.lugar.raio = 20.0
+			current_scene.add_child(nova_a)
+			nova_a.montar(current_scene.jogador.global_position, current_scene.jogador.global_position)
+		"trilho_cortado":
+			var ar2 = get_first_node_in_group("arena_do_chefe")
+			for tr2 in ar2._limitados:
+				if tr2.trechos.is_empty():
+					continue
+				var t_c: float = tr2.trechos[0].y if tr2.trechos[0].y < 1.0 else tr2.trechos[0].x
+				var pc: Vector3 = tr2.ponto_em(t_c)
+				var para_dentro: Vector3 = (ar2.centro - pc) * Vector3(1, 0, 1)
+				para_dentro = para_dentro.normalized()
+				var cam_c := Camera3D.new()
+				current_scene.add_child(cam_c)
+				cam_c.global_position = pc + para_dentro * 5.0 + para_dentro.cross(Vector3.UP) * 2.2 + Vector3(0, 1.8, 0)
+				cam_c.look_at(pc + Vector3(0, 0.4, 0), Vector3.UP)
+				cam_c.current = true
+				break
 		"vista_de_cima":
 			var cam_v := Camera3D.new()
 			cam_v.projection = Camera3D.PROJECTION_ORTHOGONAL
@@ -844,6 +923,16 @@ func _executar(p: Array) -> void:
 			current_scene.find_child("HUD", true, false).visible = false
 		"mapa_alto":
 			Input.action_press("ver_mapa") if p[1] else Input.action_release("ver_mapa")
+		"olhar_ponte":
+			var lig = current_scene.ligacoes[p[1]]
+			var alvo_p: Vector3 = lig._barreiras.get_child(0).global_position if lig._barreiras.get_child_count() > 0 else lig.global_position
+			var de_p: Vector3 = current_scene.ilhas[String(p[1]).get_slice(">", 0)].global_position
+			var cam_p := Camera3D.new()
+			current_scene.add_child(cam_p)
+			var volta_p: Vector3 = (de_p - alvo_p) * Vector3(1, 0, 1)
+			cam_p.global_position = alvo_p + volta_p.normalized() * 7.0 + Vector3(0, 3.0, 0)
+			cam_p.look_at(alvo_p + Vector3(0, 0.8, 0), Vector3.UP)
+			cam_p.current = true
 		"mapa_no":  # id, na porta (true) ou no canto de baixo da ilha
 			var ilha_q = current_scene.ilhas[p[1]]
 			current_scene.skatista.colocar(ilha_q.no_mapa(ilha_q.chegada if p[2] else Vector3(0, 0, 0.82 * ilha_q.borda_na_direcao(Vector2(0, 1)).y)), PI)

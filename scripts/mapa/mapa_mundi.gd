@@ -166,8 +166,15 @@ func _montar_ligacoes() -> void:
 		add_child(l)
 		l.montar(c, a.no_mapa(Vector3(sai.x, 0, sai.y)), b.no_mapa(Vector3(chega.x, 0, chega.y)))
 		l.registrar(relevo)
-		l.definir(MapaDaCorrida.caminho_aberto(c) and Corrida.caminhos_vistos.has(l.chave), relevo)
+		# O estado vem sempre das fases vencidas. A cena da ponte é só enfeite por cima.
+		l.definir(MapaDaCorrida.caminho_aberto(c), relevo)
+		if _ligacao_nova(l.chave, c):
+			l.parecer_quebrada()
 		ligacoes[l.chave] = l
+
+
+func _ligacao_nova(chave: String, caminho: Array) -> bool:
+	return MapaDaCorrida.caminho_aberto(caminho) and not Corrida.caminhos_vistos.has(chave)
 
 
 func _montar_itens() -> void:
@@ -284,69 +291,74 @@ func ilha_em(p: Vector3) -> String:
 
 
 # --- A ponte que se monta --------------------------------------------------------------------------------------
+## Instantes da cena (s): a montagem começa, a montagem acabou, a câmera volta.
+const CENA_MONTA := 0.5
+const CENA_PRONTA := CENA_MONTA + LigacaoDoMapa.DURACAO_DA_MONTAGEM
+const CENA_ACABA := CENA_PRONTA + 0.7
+
+var _novas: Array[LigacaoDoMapa] = []
+var _tempo_da_cena := 0.0
+var _etapa_da_cena := 0
+
+
 func _abrir_novas() -> void:
-	var novas: Array[LigacaoDoMapa] = []
 	for c: Array in MapaDaCorrida.CAMINHOS:
 		var chave := MapaDaCorrida.chave_do_caminho(c)
-		if MapaDaCorrida.caminho_aberto(c) and not Corrida.caminhos_vistos.has(chave):
-			Corrida.caminhos_vistos.append(chave)
-			novas.append(ligacoes[chave])
-	if novas.is_empty():
+		if _ligacao_nova(chave, c):
+			_novas.append(ligacoes[chave])
+	if _novas.is_empty():
 		return
-	if MapaDaCorrida.liberado() and novas.size() > 4:
+	if MapaDaCorrida.liberado() and _novas.size() > 4:
 		# Tudo aberto de uma vez (modo de teste): sem cena.
-		for l in novas:
-			_concluir_ligacao(l)
+		_concluir_ligacoes()
 		return
-	_cena_da_ponte(novas)
-
-
-func _cena_da_ponte(novas: Array[LigacaoDoMapa]) -> void:
 	_em_cena = true
-	_pular_cena = false
 	skatista.parado = true
 	interface.em_cena(true)
 	# Enquadra todas as ligações novas de uma vez: a cena inteira dura menos de 4 s.
 	var meio := Vector3.ZERO
-	for l in novas:
+	for l in _novas:
 		meio += l.meio()
-	meio /= novas.size()
+	meio /= _novas.size()
 	var raio := 14.0
-	for l in novas:
+	for l in _novas:
 		raio = maxf(raio, l.meio().distance_to(meio) + 12.0)
 	camera.mostrar(meio + Vector3(0, 0.72, 1.0).normalized() * raio * 1.75 + Vector3(0, 0, 5), meio + Vector3(0, 1, 5))
 	Audio.tocar("placa_balanca", -3.0)
-	await _esperar_cena(0.5)
-	if not _pular_cena:
-		for l in novas:
-			l.montar_na_frente(relevo)
-		await _esperar_cena(LigacaoDoMapa.DURACAO_DA_MONTAGEM)
-	if not is_inside_tree():
-		return
-	for l in novas:
-		_concluir_ligacao(l)
-	Audio.tocar("compra", -4.0)
-	await _esperar_cena(0.7)
-	if not is_inside_tree():
-		return
-	camera.devolver()
-	interface.em_cena(false)
-	skatista.parado = false
-	_em_cena = false
 
 
-func _concluir_ligacao(l: LigacaoDoMapa) -> void:
-	l.terminar_montagem(relevo)
+## Anda pelo relógio do mapa, um quadro por vez: não há espera que possa se perder no caminho.
+func _avancar_cena(delta: float) -> void:
+	_tempo_da_cena += delta
+	if _pular_cena:
+		_pular_cena = false
+		_tempo_da_cena = maxf(_tempo_da_cena, CENA_PRONTA)
+	if _etapa_da_cena == 0 and _tempo_da_cena >= CENA_MONTA:
+		_etapa_da_cena = 1
+		if _tempo_da_cena < CENA_PRONTA:
+			for l in _novas:
+				l.montar_na_frente()
+	if _etapa_da_cena == 1 and _tempo_da_cena >= CENA_PRONTA:
+		_etapa_da_cena = 2
+		_concluir_ligacoes()
+		Audio.tocar("compra", -4.0)
+	if _tempo_da_cena >= CENA_ACABA:
+		camera.devolver()
+		interface.em_cena(false)
+		skatista.parado = false
+		_em_cena = false
+
+
+func _concluir_ligacoes() -> void:
+	for l in _novas:
+		l.terminar_montagem(relevo)
+		if not Corrida.caminhos_vistos.has(l.chave):
+			Corrida.caminhos_vistos.append(l.chave)
+	_novas = []
 	for id: String in ilhas:
 		var ilha: IlhaDoMapa = ilhas[id]
 		if not ilha.esta_acesa() and ilha_aberta(id):
 			ilha.acender(true)
-
-
-func _esperar_cena(segundos: float) -> void:
-	var fim := _tempo + segundos
-	while is_inside_tree() and _tempo < fim and not _pular_cena:
-		await get_tree().process_frame
 
 
 func em_cena() -> bool:
@@ -357,6 +369,8 @@ func em_cena() -> bool:
 func _process(delta: float) -> void:
 	_tempo += delta
 	_animar_vida(delta)
+	if _em_cena:
+		_avancar_cena(delta)
 	if _entrando:
 		return
 	_ler_comandos(delta)
@@ -575,10 +589,16 @@ func guardar_lugar() -> void:
 		Corrida.lugar_no_mapa = []
 
 
+## Guarda a corrida com o skatista onde está (sair pelo menu ou fechar a janela).
+func guardar() -> void:
+	if not _entrando:
+		guardar_lugar()
+	Corrida.salvar_checkpoint()
+
+
 func voltar_ao_menu() -> void:
 	if _entrando:
 		return
+	guardar()
 	_entrando = true
-	guardar_lugar()
-	Corrida.salvar_checkpoint()
 	Cenas.ir_para_menu()

@@ -52,7 +52,7 @@ var _ponto_seguro := Vector3.ZERO
 func _ready() -> void:
 	add_to_group(Constantes.GRUPO_JOGADOR)
 	collision_layer = Constantes.CAMADA_JOGADOR
-	collision_mask = Constantes.CAMADA_MUNDO
+	collision_mask = Constantes.CAMADA_MUNDO | Constantes.CAMADA_ARENA
 	floor_max_angle = deg_to_rad(52.0)
 	floor_snap_length = 0.45
 	floor_stop_on_slope = false

@@ -1,5 +1,15 @@
 # Histórico de desenvolvimento
 
+## Versão 6.1.0 — Pontes, arena, teclas e madeira de verdade (dezembro de 2026)
+
+### Erros graves (etapa 01)
+- **As pontes abrem**: a corrida vencida era trocada por uma nova quando se apertava Enter na loja. A loja agora abre em CONTINUAR e
+  JOGAR pergunta antes de fechar uma corrida que está andando.
+- **A vitória vale quando o chefe cai**: fase, estrelas e latinhas são gravadas na hora. O Sufoco paga só o que render a mais.
+- **Ponte fechada diz o que falta**: "VENÇA PIZZARIA 24H".
+- **Ninguém foge da arena**: ela escolhe um lugar com corrimãos inteiros, longe da borda do mapa; corrimão cortado acaba numa chapa de
+  sucata e devolve o skatista para dentro; cerca mais alta, com parede invisível em cima. Zumbis de fora pulam a cerca.
+
 ## Versão 6.0.0 — Sucata, Glub Park e a história nova (dezembro de 2026)
 
 ### Revisão final (etapa 15)

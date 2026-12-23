@@ -62,7 +62,7 @@ func configurar(novos_dados: DadosDoChefe, alvo: Jogador, multiplicador_vida: fl
 func _ready() -> void:
 	add_to_group(Constantes.GRUPO_CHEFES)
 	collision_layer = Constantes.CAMADA_CHEFES
-	collision_mask = Constantes.CAMADA_MUNDO
+	collision_mask = Constantes.CAMADA_MUNDO | Constantes.CAMADA_ARENA
 	floor_max_angle = deg_to_rad(50.0)
 	floor_snap_length = 0.5
 	_forma = CollisionShape3D.new()
