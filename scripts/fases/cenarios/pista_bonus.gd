@@ -76,7 +76,7 @@ func _cercar(meia: float, altura := 3.2) -> void:
 		for j in 4:
 			if rng.randf() < 0.35:
 				var p := centro + Vector3(rng.randf_range(-0.3, 0.3) * tamanho.x, rng.randf_range(3.0, tamanho.y - 2.0), 0)
-				_malha_brilho(Color(1.0, 0.75, 0.4), 1.4).caixa(p, Vector3(1.2, 1.4, tamanho.z + 0.1), Color.WHITE, Vector3(0, rad_to_deg(-angulo), 0))
+				_malha_brilho(Color(1.0, 0.75, 0.4), 1.4).caixa(p, Vector3(1.2, 1.4, tamanho.z + 0.24), Color.WHITE, Vector3(0, rad_to_deg(-angulo), 0))
 	malha = principal
 	ponto_inicial = Vector3(0, 0.4, meia - 6.0)
 	rumo_inicial = PI
@@ -240,7 +240,7 @@ func _adornos_do_lugar(meia: float) -> void:
 				placa(Vector3(x, 2.2, meia - 0.3), 180.0, MARCA + " — A SEDE NÃO ESPERA", Color(0.08, 0.3, 0.1), VERDE_GLUB, 7.0, true, 0.9)
 		"glub_park":
 			neon(Vector3(0, 3.0, -meia + 0.35), 0.0, "TOBOGÃ SEM FIM", VERDE_GLUB, 0.014)
-			placa(Vector3(0, 2.4, meia - 0.3), 180.0, "PROIBIDO DESCER EM PÉ", Color(0.92, 0.89, 0.79), Color(0.7, 0.16, 0.12), 7.0, false, 0.9)
+			placa(Vector3(9.0, 2.4, meia - 0.3), 180.0, "PROIBIDO DESCER EM PÉ", Color(0.92, 0.89, 0.79), Color(0.7, 0.16, 0.12), 7.0, false, 0.9)
 		"usina":
 			for p: Vector3 in [Vector3(-junto, 0, junto), Vector3(junto, 0, -junto), Vector3(junto, 0, junto)]:
 				for k in 3:

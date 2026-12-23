@@ -46,6 +46,9 @@ var material := -1
 ## centro no plano XZ) para o cenário grande poder ser descartado por pedaços fora da câmera.
 ## Use construir_blocos() em vez de construir().
 var tamanho_bloco := 0.0
+## Só para a caça às paredes que piscam (testes/faces_sobrepostas.gd): quem criou cada triângulo.
+static var rastreando := false
+static var rastro: Dictionary = {}
 var _blocos: Dictionary = {}
 
 
@@ -72,6 +75,21 @@ func construir_blocos(material_da_malha: Material = null) -> Array[ArrayMesh]:
 	return resultado
 
 
+static func chave_do_rastro(a: Vector3, b: Vector3, c: Vector3) -> Vector3i:
+	return Vector3i(((a + b + c) * 100.0).round())
+
+
+## As duas funções fora desta classe que pediram a peça.
+static func _quem_chamou() -> String:
+	var nomes: PackedStringArray = []
+	for pilha in Engine.capture_script_backtraces(false):
+		for i in pilha.get_frame_count():
+			var arquivo := pilha.get_frame_file(i).get_file()
+			if arquivo != "malha_low_poly.gd" and nomes.size() < 3:
+				nomes.append("%s:%d" % [pilha.get_frame_function(i), pilha.get_frame_line(i)])
+	return " < ".join(nomes)
+
+
 func _bloco_de(ponto: Vector3) -> Vector2i:
 	return Vector2i(floori(ponto.x / tamanho_bloco), floori(ponto.z / tamanho_bloco))
 
@@ -94,6 +112,8 @@ func triangulo(a: Vector3, b: Vector3, c: Vector3, cor: Color,
 	if normal.length_squared() < 1e-12:
 		return
 	normal = normal.normalized()
+	if rastreando:
+		rastro[chave_do_rastro(a, b, c)] = _quem_chamou()
 	if material >= 0:
 		cor.a = float(material) / 16.0
 	var balde := _balde if tamanho_bloco <= 0.0 else _balde_do_bloco(_bloco_de((a + b + c) / 3.0))
@@ -180,6 +200,10 @@ func _caixa_do_molde(t: Transform3D, tamanho: Vector3, cor: Color, topo: Color) 
 		cores[6 + i] = baixo
 		cores[24 + i] = frente
 		cores[30 + i] = frente
+	if rastreando:
+		var quem := _quem_chamou()
+		for i in range(0, 36, 3):
+			rastro[chave_do_rastro(vertices[i], vertices[i + 1], vertices[i + 2])] = quem
 	balde.vertices.append_array(vertices)
 	balde.normais.append_array(Transform3D(final.basis.orthonormalized(), Vector3.ZERO) * _molde_n)
 	balde.cores.append_array(cores)

@@ -218,7 +218,7 @@ func _sudoeste() -> void:
 			alvo.caixa(p, Vector3(1.8, 0.02, 1.6), Color.WHITE if acesa else Color(0.08, 0.09, 0.1), Vector3(0, rotacao, 0))
 	for lado: float in [-1.0, 1.0]:
 		trilho(t * Vector3(lado * 4.9, 8.06, -24.5), t * Vector3(lado * 4.9, 8.06, 24.5), "Quina da torre")
-		malha.viga(t * Vector3(lado * 4.95, 8.0, -25), t * Vector3(lado * 4.95, 8.0, 25), Vector2(0.1, 0.1), COR_METAL)
+		malha.viga(t * Vector3(lado * 4.98, 8.0, -25.03), t * Vector3(lado * 4.98, 8.0, 25.03), Vector2(0.1, 0.1), COR_METAL)
 	# Entulho do pé da torre vira a rampa de subida (sul).
 	var direcao := Vector3(sin(deg_to_rad(rotacao)), 0, cos(deg_to_rad(rotacao)))
 	var topo := centro + direcao * 24.5 + Vector3(0, 8, 0)

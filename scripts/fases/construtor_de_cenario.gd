@@ -68,6 +68,14 @@ var _pecas: Dictionary = {}
 ## grandes (prédios, muros altos, contêineres) [centro, tamanho, rotação em graus].
 var planta_chao: Array = []
 var planta_volumes: Array = []
+## Buracos em que se anda de skate (bowls e piscinas secas): são a própria peça, ninguém põe objeto dentro.
+var areas_de_manobra: Array[Rect2] = []
+## Topos de plataforma em que cabe gente: [área, altura].
+var pisos_altos: Array = []
+## O que a planta já tem de objeto do lugar (carro, orelhão, mesa, engradado...): [nome, posição].
+var objetos_da_planta: Array = []
+## Lugar que ficou a céu aberto porque o teto veio abaixo: [nome, área, quantas peças do desabamento se veem].
+var desabados: Array = []
 ## Rampas, quarter pipes e bowls: [tipo, ponto de entrada, rotação, comprimento] (ver MapaDeVazios e OcupacaoDoLugar).
 var manobraveis: Array = []
 ## Lugares para entrar: {"nome", "centro", "meia" (x, z), "rotacao", "portas" (pontos do lado de fora)}.
@@ -252,12 +260,31 @@ func chao(area: Rect2, y: float, cor_a: Color, cor_b: Color, ladrilho: float = 4
 		colisao_caixa(Vector3(area.get_center().x, y - espessura * 0.5, area.get_center().y), Vector3(area.size.x, espessura, area.size.y))
 
 
-## Faixas pintadas no asfalto (sem colisão).
+## Faixas já pintadas: [área no chão, altura do chão, camada, cor].
+var _faixas: Array = []
+
+
+## Faixas pintadas no asfalto (sem colisão). Onde duas se cruzam, a de cima sobe uma camada: tinta no mesmo
+## plano pisca. Cor igual pode ficar por baixo; cor diferente cobre a que já estava lá.
 func faixa(de: Vector3, ate: Vector3, largura: float, cor: Color) -> void:
 	var direcao := (ate - de)
 	direcao.y = 0.0
 	var lateral := direcao.normalized().cross(Vector3.UP) * largura * 0.5
-	var y := Vector3(0, 0.025, 0)
+	var area := Rect2(de.x, de.z, 0, 0)
+	for p: Vector3 in [de - lateral, de + lateral, ate - lateral, ate + lateral]:
+		area = area.expand(Vector2(p.x, p.z))
+	var camada := 0
+	var ocupadas: Array = []
+	for outra: Array in _faixas:
+		if absf(outra[1] - de.y) < 0.1 and area.intersects(outra[0]):
+			if outra[3] == cor:
+				ocupadas.append(outra[2])
+			else:
+				camada = maxi(camada, int(outra[2]) + 1)
+	while camada in ocupadas:
+		camada += 1
+	_faixas.append([area, de.y, camada, cor])
+	var y := Vector3(0, 0.025 + 0.004 * camada, 0)
 	malha.quad(de - lateral + y, de + lateral + y, ate + lateral + y, ate - lateral + y, cor, Vector3.UP)
 
 
@@ -387,6 +414,10 @@ func escada(posicao: Vector3, rotacao_y: float, largura: float, degraus: int, al
 func plataforma(centro: Vector3, tamanho: Vector3, cor: Color = COR_CONCRETO, rotacao_y: float = 0.0,
 		material := MAT_CONCRETO) -> void:
 	bloco(centro + Vector3(0, tamanho.y * 0.5, 0), tamanho, cor, rotacao_y, cor.lightened(0.06), true, material)
+	var meia := Vector2(tamanho.x, tamanho.z) * 0.5
+	if absf(sin(deg_to_rad(rotacao_y))) > 0.7:
+		meia = Vector2(meia.y, meia.x)
+	pisos_altos.append([Rect2(Vector2(centro.x, centro.z) - meia, meia * 2.0), centro.y + tamanho.y])
 
 
 ## Corrimão solto (dois postes + cano) entre dois pontos no chão.
@@ -492,6 +523,7 @@ func carro(centro: Vector3, rotacao_y: float, cor: Color, destruido := false) ->
 
 
 func cacamba(centro: Vector3, rotacao_y: float, cor: Color = Color(0.2, 0.35, 0.22)) -> void:
+	objetos_da_planta.append(["caçamba", centro])
 	var t := _transformacao(centro, rotacao_y)
 	malha.caixa(centro + Vector3(0, 0.7, 0), Vector3(2.0, 1.4, 1.3), cor, Vector3(0, rotacao_y, 0))
 	malha.caixa(t * Vector3(0, 1.45, -0.1), Vector3(2.05, 0.1, 1.2), cor.darkened(0.3), Vector3(8, rotacao_y, 0))
@@ -603,12 +635,32 @@ func predio(centro_base: Vector3, tamanho: Vector3, cor: Color, rotacao_y: float
 	malha.material = anterior
 
 
+## Topos de parede já erguidos: [área no chão, altura].
+var _topos: Array = []
+
+
+## Quanto baixar o topo desta parede para não ficar no mesmo plano do topo de uma vizinha (quina que pisca).
+func _desnivel(de: Vector3, ate: Vector3, topo: float, espessura: float) -> float:
+	var area := Rect2(de.x, de.z, 0, 0).expand(Vector2(ate.x, ate.z)).grow(espessura * 0.5)
+	var baixar := 0.0
+	var mudou := true
+	while mudou:
+		mudou = false
+		for outro: Array in _topos:
+			if absf(outro[1] - (topo - baixar)) < 0.006 and area.intersects(outro[0]):
+				baixar += 0.012
+				mudou = true
+	_topos.append([area, topo - baixar])
+	return baixar
+
+
 ## Muro (com colisão) entre dois pontos.
 func muro(de: Vector3, ate: Vector3, altura: float, cor: Color, espessura: float = 0.4, material := MAT_PICHADO) -> void:
 	var meio := (de + ate) * 0.5
 	var direcao := ate - de
 	var comprimento := Vector2(direcao.x, direcao.z).length()
 	var rotacao := rad_to_deg(atan2(direcao.x, direcao.z)) + 90.0
+	altura -= _desnivel(de, ate, de.y + altura, espessura)
 	bloco(meio + Vector3(0, altura * 0.5, 0), Vector3(comprimento, altura, espessura), cor, rotacao, cor.darkened(0.2), true, material)
 
 
@@ -658,7 +710,7 @@ func grafite(posicao: Vector3, rotacao_y: float, texto: String = "", tamanho: in
 	# Respingos de tinta ao redor.
 	var t := _transformacao(posicao, rotacao_y)
 	for i in 5:
-		var p := t * Vector3(rng.randf_range(-2.5, 2.5), rng.randf_range(-0.9, 0.9), -0.015)
+		var p := t * Vector3(rng.randf_range(-2.5, 2.5), rng.randf_range(-0.9, 0.9), -0.015 + 0.003 * i)
 		malha.caixa(p, Vector3(rng.randf_range(0.1, 0.5), rng.randf_range(0.05, 0.25), 0.01), cor.darkened(0.2),
 			Vector3(0, rotacao_y, rng.randf_range(-40, 40)))
 
@@ -750,6 +802,7 @@ static func area_do_bowl(centro: Vector3, meia: Vector2) -> Rect2:
 ## quem chama, com chao_com_buraco(..., area_do_bowl(centro, meia)).
 func bowl(centro: Vector3, meia: Vector2, raio_canto: float, profundidade: float, cor_parede: Color,
 		cor_fundo: Color, cor_borda: Color, angulo_max := 46.0) -> void:
+	areas_de_manobra.append(area_do_bowl(centro, meia))
 	manobraveis.append(["bowl", centro - Vector3(0, profundidade, 0)])
 	var th := deg_to_rad(angulo_max)
 	var r := profundidade / (1.0 - cos(th))
@@ -884,13 +937,14 @@ const CARROS_KENNEY := ["sedan.glb", "sedan-sports.glb", "hatchback-sports.glb",
 
 ## Carro de um kit Kenney, com colisão. `modelo` vazio sorteia um.
 func carro_kenney(centro: Vector3, rotacao_y: float, modelo := "", destruido := false) -> void:
+	objetos_da_planta.append(["carro", centro])
 	if modelo == "":
 		modelo = CARROS_KENNEY[rng.randi() % CARROS_KENNEY.size()]
 	var escala := 1.45
 	peca(PecasKenney.PASTA_CARROS + modelo, centro, rotacao_y + (rng.randf_range(-12, 12) if destruido else 0.0), escala)
 	colisao_caixa(centro + Vector3(0, 1.0, 0), Vector3(2.1, 2.0, 4.2), rotacao_y)
 	if destruido:
-		malha.caixa(centro + Vector3(0, 0.02, 0), Vector3(3.2, 0.02, 5.2), Color(0.05, 0.04, 0.04), Vector3(0, rotacao_y, 0))
+		malha.caixa(centro + Vector3(0, 0.02, 0), Vector3(3.2, 0.05, 5.2), Color(0.05, 0.04, 0.04), Vector3(0, rotacao_y, 0))
 		if rng.randf() < 0.45:
 			fogueira(centro + Vector3(0, 1.9, 0), 0.6)
 
@@ -929,6 +983,7 @@ func cavalete(base: Vector3, rotacao_y: float) -> void:
 
 ## Orelhão (telefone público): concha laranja num poste.
 func orelhao(base: Vector3, rotacao_y := 0.0) -> void:
+	objetos_da_planta.append(["orelhão", base])
 	var t := _transformacao(base, rotacao_y)
 	malha.cilindro(base, 0.07, 2.3, 6, Color(0.3, 0.3, 0.32))
 	var antigo := malha.base
@@ -946,12 +1001,14 @@ func hidrante(base: Vector3) -> void:
 
 
 func lixeira(base: Vector3, cor := Color(0.95, 0.55, 0.1)) -> void:
+	objetos_da_planta.append(["lixeira", base])
 	malha.cilindro(base + Vector3(0, 0.5, 0), 0.24, 0.55, 7, cor)
 	malha.cilindro(base, 0.04, 0.5, 5, Color(0.25, 0.25, 0.27))
 
 
 ## Ponto de ônibus: cobertura, banco (borda grindável) e placa.
 func ponto_de_onibus(centro: Vector3, rotacao_y: float, cor := Color(0.15, 0.5, 0.85)) -> void:
+	objetos_da_planta.append(["ponto de ônibus", centro])
 	var t := _transformacao(centro, rotacao_y)
 	for x in [-1.8, 1.8]:
 		malha.viga(t * Vector3(x, 0, -0.6), t * Vector3(x, 2.6, -0.6), Vector2(0.1, 0.1), Color(0.3, 0.3, 0.32))
@@ -982,11 +1039,12 @@ const COR_CONTEINERES := [Color(0.75, 0.2, 0.12), Color(0.15, 0.4, 0.65), Color(
 
 ## Contêiner com bordas de cima grindáveis.
 func conteiner(base: Vector3, rotacao_y: float, cor_indice: int) -> void:
+	objetos_da_planta.append(["contêiner", base])
 	var cor: Color = COR_CONTEINERES[cor_indice % COR_CONTEINERES.size()]
 	var t := _transformacao(base, rotacao_y)
 	bloco(base + Vector3(0, 1.3, 0), Vector3(2.5, 2.6, 6.0), cor, rotacao_y, cor.darkened(0.15), true, MAT_ONDULADO)
 	for lado in [-1.0, 1.0]:
-		trilho(t * Vector3(lado * 1.2, 2.62, -3.0), t * Vector3(lado * 1.2, 2.62, 3.0), "Contêiner")
+		trilho(t * Vector3(lado * 1.17, 2.62, -2.97), t * Vector3(lado * 1.17, 2.62, 2.97), "Contêiner")
 
 
 ## Cano grosso apoiado em suportes, grindável por cima.
@@ -1035,6 +1093,7 @@ func vagao(centro: Vector3, rotacao_y: float) -> void:
 
 
 func onibus(centro: Vector3, rotacao_y: float, cor := Color(0.85, 0.65, 0.12)) -> void:
+	objetos_da_planta.append(["ônibus", centro])
 	var t := _transformacao(centro, rotacao_y)
 	var antigo := malha.base
 	malha.base = t
@@ -1050,7 +1109,7 @@ func onibus(centro: Vector3, rotacao_y: float, cor := Color(0.85, 0.65, 0.12)) -
 	colisao_caixa(centro + Vector3(0, 1.6, 0), Vector3(2.6, 3.2, 11.0), rotacao_y)
 	trilho(t * Vector3(0.9, 3.25, -5.2), t * Vector3(0.9, 3.25, 5.2), "Teto do ônibus")
 	gap(centro, Vector3(3.8, 6.5, 11.6), rotacao_y, "PULO DO BUZÃO", 900)
-	grafite(t * Vector3(1.33, 1.9, 0), rotacao_y + 90.0, "", 110)
+	grafite(t * Vector3(1.36, 1.9, 0), rotacao_y + 90.0, "", 110)
 
 
 func semaforo(base: Vector3, rotacao_y := 0.0) -> void:

@@ -20,6 +20,7 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_entrada", "_dificuldade_por_fase", "_portas_enquadradas", "_cartas_de_verdade", "_mochila",
 	"_loja_sete_pontos", "_loja_que_muda_1", "_loja_que_muda_2", "_loja_no_estado_certo", "_selecao_na_calcada", "_ficha_do_skatista", "_efeitos_dos_shapes", "_pecas_ganhas_na_fase", "_garagem_cheia", "_camera_do_lado_de_ca", "_atuacoes_dos_skatistas",
 	"_fase_cheia_pista_velha", "_fase_cheia_pizzaria", "_fase_cheia_metro", "_fase_cheia_glub_park", "_fase_cheia_usina", "_fase_cheia_marco_zero",
+	"_sem_defeito_1", "_sem_defeito_2", "_sem_defeito_3", "_sem_defeito_4", "_sem_defeito_5", "_sem_defeito_6", "_sem_defeito_nas_bonus", "_sem_defeito_nas_cutscenes",
 	"_acontecimentos_da_fase", "_entrada_da_fase", "_metas_na_pausa", "_partida_robo_1", "_partida_robo_2", "_partida_robo_3", "_partida_robo_4", "_partida_robo_5", "_partida_robo_6", "_portao_em_qualquer_arena_1", "_portao_em_qualquer_arena_2",
 	"_vitoria_na_queda_1", "_vitoria_na_queda_2", "_vitoria_na_queda_3", "_vitoria_na_queda_4", "_vitoria_na_queda_5", "_vitoria_na_queda_6", "_jogar_com_corrida_salva",
 	"_fuga_da_arena_1a", "_fuga_da_arena_1b", "_fuga_da_arena_1c", "_fuga_da_arena_2a", "_fuga_da_arena_2b", "_fuga_da_arena_2c", "_fuga_da_arena_3a", "_fuga_da_arena_3b", "_fuga_da_arena_3c", "_fuga_da_arena_4a", "_fuga_da_arena_4b", "_fuga_da_arena_4c",
@@ -101,7 +102,13 @@ func _partida_completa() -> void:
 	verificar(not alvo.esta_vivo() or alvo.vida < vida_antes, "A onda de impacto da manobra deve ferir o zumbi próximo")
 
 	# Subir de nível abre a escolha de melhoria e pausa; escolher aplica a melhoria.
-	jogo.xp.adicionar(SistemaDeNiveis.xp_necessaria(1) + 0.5)
+	# (Andando e batendo no caminho ele pode ter subido sozinho: fecha essas cartas antes.)
+	if jogador.esquivando() or jogo.tela_melhorias.visible:
+		await _esperar(SistemaDeXP.ATRASO_DAS_CARTAS + 0.4)
+		await _fechar_escolhas(jogo)
+		await _esperar(0.6)
+	jogo.xp.xp = 0.0
+	jogo.xp.adicionar(jogo.xp.necessaria() + 0.5)
 	verificar(not jogo.tela_melhorias.visible and jogador.esquivando(), "A explosão vem antes das cartas, com o skatista protegido")
 	await _esperar(SistemaDeXP.ATRASO_DAS_CARTAS + 0.2)
 	var tela := jogo.tela_melhorias
@@ -4985,3 +4992,95 @@ func _camera_do_lado_de_ca() -> void:
 	verificar(quadros == 280 and atras <= 4, "Pivô da câmera do mesmo lado que o skatista (%d de %d quadros do outro lado)" % [atras, quadros])
 	jogo.free()
 	await _esperar(0.1)
+
+
+func _sem_defeito_1() -> void:
+	await _sem_defeito(0)
+
+
+func _sem_defeito_2() -> void:
+	await _sem_defeito(1)
+
+
+func _sem_defeito_3() -> void:
+	await _sem_defeito(2)
+
+
+func _sem_defeito_4() -> void:
+	await _sem_defeito(3)
+
+
+func _sem_defeito_5() -> void:
+	await _sem_defeito(4)
+
+
+func _sem_defeito_6() -> void:
+	await _sem_defeito(5)
+
+
+## Parede piscando, sala sem teto sem motivo, canto vazio e câmera tapada dentro dos lugares, na cena real da fase.
+func _sem_defeito(indice: int) -> void:
+	_teste_atual = "sem_defeito_%d" % (indice + 1)
+	var jogo := _novo_jogo(indice)
+	await _esperar(1.0)
+	jogo.ondas.ativo = false
+	var pista := jogo.pista
+	_conferir_faces(pista)
+	var vazio := VazioDeCenario.medir(pista)
+	verificar(vazio.fracao() <= VazioDeCenario.MAXIMO, "Cenário vazio em no máximo 5%% das casas (deu %.1f%%)" % (vazio.fracao() * 100.0))
+	verificar(pista.lugares.size() >= 3, "A fase tem lugares para entrar")
+	var camera := jogo.jogador.find_children("*", "CameraDoJogador", true, false)[0] as CameraDoJogador
+	for l: Dictionary in pista.lugares:
+		var regras := RegrasDosInteriores.new(pista, l["centro"])
+		if not String(l["nome"]).begins_with("TELHADO"):
+			verificar_igual(regras.falta_teto(pista, l), "", "%s tem teto, ou o teto desabou" % l["nome"])
+		jogo.jogador.velocity = Vector3.ZERO
+		jogo.jogador.global_position = (l["centro"] as Vector3) + Vector3(0, 0.2, 0)
+		await _esperar(0.5)
+		for k in 8:
+			camera._yaw = TAU * k / 8.0
+			camera._tempo_sem_mouse = 0.0
+			await _esperar(0.12)
+			var olho := camera.camera.global_position
+			var pe := jogo.jogador.global_position
+			var vistos := 0
+			for ponto: Vector2 in [Vector2(0, 1.0), Vector2(0, 1.6), Vector2(-0.3, 1.2), Vector2(0.3, 1.2)]:
+				if not regras.tapado(olho, pe + camera.global_basis.x * ponto.x + Vector3(0, ponto.y, 0)):
+					vistos += 1
+			verificar(vistos >= 2,
+				"%s: a câmera vê o skatista olhando de %d graus (olho %s, pé %s, na frente %s)" % [l["nome"], k * 45, olho, pe, regras.ultimo])
+	jogo.queue_free()
+	await _esperar(0.3)
+
+
+func _sem_defeito_nas_bonus() -> void:
+	for lugar: Array in FacesSobrepostas.pistas():
+		if lugar[1] >= 0:
+			continue
+		_teste_atual = "sem_defeito_%s" % lugar[0]
+		var pista := FacesSobrepostas.montar(lugar, raiz)
+		await raiz.get_tree().physics_frame
+		await raiz.get_tree().physics_frame
+		_conferir_faces(pista)
+		for l: Dictionary in pista.lugares:
+			verificar_igual(RegrasDosInteriores.new(pista, l["centro"]).falta_teto(pista, l), "", "%s tem teto, ou o teto desabou" % l["nome"])
+		pista.queue_free()
+		await raiz.get_tree().process_frame
+
+
+func _conferir_faces(no: Node3D) -> void:
+	var faces := FacesSobrepostas.procurar(no)
+	verificar(faces.is_empty(), "Nenhuma parede piscando (achou %d%s)" % [faces.size(), "" if faces.is_empty() else ", a primeira em %s: %s x %s" % [faces[0]["ponto"], faces[0]["origem_a"], faces[0]["origem_b"]]])
+
+
+func _sem_defeito_nas_cutscenes() -> void:
+	for par: Array in FacesSobrepostas.lugares_de_cutscene():
+		_teste_atual = "sem_defeito_%s" % par[0]
+		var no: Node3D = (par[1] as Callable).call()
+		raiz.add_child(no)
+		await raiz.get_tree().process_frame
+		_conferir_faces(no)
+		if no is CenarioFabrica:
+			for p: Vector3 in [Vector3(0, 0, 0), Vector3(-12, 0, -18), Vector3(12, 0, 18), Vector3(-3, 0, 9), Vector3(7, 0, -10)]:
+				verificar(RegrasDosInteriores.new(no, p).tapado(p + Vector3(0, 6.6, 0), p + Vector3(0, 13, 0)), "A fábrica tem telhado em %s" % p)
+		no.free()

@@ -109,7 +109,7 @@ func coisas_que_quebram() -> void:
 
 
 func enfeites() -> void:
-	enfeite("jaleco no gancho", 6, true, partes([["v", Vector3.ZERO, Vector3(0, 1.8, 0), 0.06, METAL], ["x", Vector3(0, 1.2, 0.05), Vector3(0.55, 1.0, 0.16), BRANCO], ["x", Vector3(-0.34, 1.3, 0.05), Vector3(0.14, 0.75, 0.14), BRANCO, Vector3(0, 0, -8)], ["x", Vector3(0.34, 1.3, 0.05), Vector3(0.14, 0.75, 0.14), BRANCO, Vector3(0, 0, 8)], ["x", Vector3(0.12, 1.4, 0.15), Vector3(0.14, 0.1, 0.02), null]], CORES))
+	enfeite("jaleco no gancho", 6, true, partes([["v", Vector3.ZERO, Vector3(0, 1.8, 0), 0.06, METAL], ["x", Vector3(0, 1.2, 0.065), Vector3(0.55, 1.0, 0.16), BRANCO], ["x", Vector3(-0.34, 1.3, 0.05), Vector3(0.14, 0.75, 0.14), BRANCO, Vector3(0, 0, -8)], ["x", Vector3(0.34, 1.3, 0.05), Vector3(0.14, 0.75, 0.14), BRANCO, Vector3(0, 0, 8)], ["x", Vector3(0.12, 1.4, 0.15), Vector3(0.14, 0.1, 0.02), null]], CORES))
 	for i in 3:
 		var p := vaga(true, 1.2)
 		if p != Vector3.INF:
@@ -137,3 +137,76 @@ func coisas_que_acontecem() -> void:
 	acontece_em("luz de alerta", Acontecimentos.Tipo.ALARME, Vector3(-12, 5.8, -21), 0, Callable(), {"cor": Color(1.0, 0.25, 0.1), "som": "sirene", "chama": true})
 	acontece("comporta batendo", Acontecimentos.Tipo.VAIVEM, true, partes([["v", Vector3.ZERO, Vector3(0, 2.2, 0), 0.16, PRETO], ["x", Vector3(0.75, 1.1, 0), Vector3(1.4, 2.0, 0.12), AMARELO], ["x", Vector3(0.75, 1.1, 0.07), Vector3(0.3, 2.0, 0.03), PRETO, Vector3(0, 0, 30)]]), {"som": "impacto_grave", "graus": 75.0}, 1.6)
 	acontece("relatórios voando", Acontecimentos.Tipo.REVOADA, false, partes([["x", Vector3(0, 0.05, 0), Vector3(0.4, 0.1, 0.5), BRANCO]]), {"cor": BRANCO, "som": "manobra"})
+
+
+# --- Objetos da usina (tema) ----------------------------------------------------------------------------------------
+func objetos_do_tema() -> void:
+	var vermelho := Color(0.8, 0.15, 0.12)
+	var de_frente := Vector3(90, 0, 0)
+	var deitado := Vector3(0, 0, -90)
+	var barris: Array = []
+	for o: Vector3 in [Vector3(-0.62, 0, 0), Vector3(0.1, 0, -0.3), Vector3(0.72, 0, 0.2), Vector3(0.02, 0.92, 0)]:
+		barris.append_array([["c", o, 0.34, 0.9, null], ["c", o + Vector3(0, 0.3, 0), 0.355, 0.28, PRETO], ["c", o + Vector3(0, 0.88, 0), 0.3, 0.05, METAL], ["x", o + Vector3(0, 0.44, 0.35), Vector3(0.2, 0.2, 0.04), AMARELO, Vector3(0, 0, 45)]])
+	barris.append(["c", Vector3(0.5, 0.01, 0.8), 0.65, 0.04, VERDE])
+	tema.tipo("barris tóxicos", barris, [AMARELO, LARANJA], {"folga": 1.5, "solido": Vector3(1.8, 1.3, 1.1)})
+	var perigo: Array = [["v", Vector3(-0.5, 0, 0), Vector3(-0.5, 1.6, 0), 0.08, METAL], ["v", Vector3(0.5, 0, 0), Vector3(0.5, 1.6, 0), 0.08, METAL], ["x", Vector3(0, 1.7, 0), Vector3(1.4, 1.3, 0.1), AMARELO], ["c", Vector3(0, 1.75, 0.04), 0.1, 0.06, PRETO, -1.0, de_frente], ["x", Vector3(0, 1.17, 0.06), Vector3(1.1, 0.12, 0.04), PRETO]]
+	for i in 3:
+		var a := TAU * i / 3.0 + PI / 2.0
+		perigo.append(["x", Vector3(cos(a) * 0.29, 1.75 + sin(a) * 0.29, 0.06), Vector3(0.3, 0.3, 0.04), PRETO, Vector3(0, 0, rad_to_deg(a) + 45)])
+	tema.tipo("placa de radiação", perigo, [Color.WHITE], {"folga": 1.1})
+	var painel: Array = [["x", Vector3(0, 1.0, 0), Vector3(1.8, 2.0, 0.6), METAL.darkened(0.25)], ["x", Vector3(0, 0.55, 0.3), Vector3(1.6, 0.8, 0.06), METAL], ["x", Vector3(-0.42, 1.45, 0.3), Vector3(0.7, 0.6, 0.06), PRETO]]
+	for i in 3:
+		painel.append(["c", Vector3(0.2 + i * 0.26, 1.58, 0.3), 0.1, 0.05, BRANCO, -1.0, de_frente])
+		painel.append(["v", Vector3(0.2 + i * 0.26, 1.2, 0.33), Vector3(0.2 + i * 0.26, 1.36, 0.42), 0.05, LARANJA])
+	tema.tipo("painel elétrico", painel, [Color.WHITE], {"folga": 1.4, "encostado": true, "solido": Vector3(1.8, 2.0, 0.6),
+		"brilho": [[Vector3(-0.42, 1.45, 0.345), Vector3(0.6, 0.06, 0.02), Color(0.3, 1.0, 0.35)], [Vector3(-0.42, 1.6, 0.345), Vector3(0.6, 0.03, 0.02), Color(0.3, 1.0, 0.35)], [Vector3(0.72, 1.82, 0.31), Vector3(0.1, 0.1, 0.04), Color(1.0, 0.25, 0.15)], [Vector3(0.52, 1.82, 0.31), Vector3(0.1, 0.1, 0.04), Color(1.0, 0.75, 0.2)]]})
+	var empilhadeira: Array = [["x", Vector3(0, 0.65, -0.3), Vector3(1.1, 0.7, 1.7), null], ["x", Vector3(0, 0.95, -0.9), Vector3(1.0, 0.5, 0.5), PRETO], ["x", Vector3(0, 1.08, -0.2), Vector3(0.6, 0.14, 0.5), PRETO], ["x", Vector3(0, 1.36, -0.45), Vector3(0.6, 0.5, 0.12), PRETO], ["x", Vector3(0, 2.1, -0.3), Vector3(1.1, 0.08, 1.3), null],
+		["v", Vector3(0, 0.95, 0.25), Vector3(0, 1.4, 0.05), 0.06, PRETO], ["x", Vector3(0, 0.62, 1.35), Vector3(1.1, 0.1, 1.1), Color(0.62, 0.46, 0.28)], ["x", Vector3(0, 0.98, 1.35), Vector3(0.9, 0.62, 0.85), METAL.darkened(0.1)]]
+	for x: float in [-0.5, 0.5]:
+		empilhadeira.append_array([["v", Vector3(x, 0.9, -0.9), Vector3(x, 2.1, -0.85), 0.08, PRETO], ["v", Vector3(x, 0.9, 0.4), Vector3(x, 2.1, 0.25), 0.08, PRETO], ["v", Vector3(x * 0.6, 0.1, 0.68), Vector3(x * 0.6, 2.4, 0.68), 0.12, METAL.darkened(0.3)], ["x", Vector3(x * 0.6, 0.5, 1.3), Vector3(0.14, 0.06, 1.2), METAL]])
+		for z: float in [-0.85, 0.3]:
+			empilhadeira.append(["c", Vector3(x * 1.05 - 0.11, 0.3, z), 0.3, 0.22, PRETO, -1.0, deitado])
+	tema.tipo("empilhadeira", empilhadeira, [AMARELO, LARANJA], {"folga": 2.0, "solido": Vector3(1.2, 2.0, 3.0)})
+	var carrinho: Array = [["x", Vector3(0, 0.28, 0), Vector3(0.8, 0.07, 1.4), METAL], ["v", Vector3(-0.35, 0.28, -0.68), Vector3(-0.35, 1.15, -0.95), 0.06, null], ["v", Vector3(0.35, 0.28, -0.68), Vector3(0.35, 1.15, -0.95), 0.06, null], ["v", Vector3(-0.35, 1.15, -0.95), Vector3(0.35, 1.15, -0.95), 0.06, null],
+		["c", Vector3(0, 0.32, 0.25), 0.33, 0.85, AMARELO], ["c", Vector3(0, 0.6, 0.25), 0.345, 0.26, PRETO], ["x", Vector3(0, 0.5, -0.35), Vector3(0.6, 0.36, 0.36), Color(0.3, 0.5, 0.36)]]
+	for x: float in [-0.42, 0.35]:
+		for z: float in [-0.5, 0.5]:
+			carrinho.append(["c", Vector3(x, 0.13, z), 0.13, 0.07, PRETO, -1.0, deitado])
+	tema.tipo("carrinho com barril", carrinho, [LARANJA, Color(0.3, 0.5, 0.6)], {"folga": 1.4, "solido": Vector3(0.8, 1.1, 1.5)})
+	var canos: Array = []
+	for i in 3:
+		var x := -0.7 + i * 0.7
+		var alto := 1.2 + 0.3 * i
+		var cor: Color = [FERRUGEM, METAL, LARANJA][i]
+		canos.append_array([["c", Vector3(x, 0, 0), 0.2, alto + 0.1, cor], ["c", Vector3(x, 0.5, 0), 0.27, 0.12, METAL.darkened(0.3)], ["c", Vector3(x, alto, -0.2), 0.2, 1.1, cor, -1.0, de_frente], ["c", Vector3(x, alto, 0.55), 0.27, 0.12, METAL.darkened(0.3), -1.0, de_frente]])
+	canos.append_array([["v", Vector3(0, 0.95, 0.2), Vector3(0, 0.95, 0.45), 0.07, METAL], ["c", Vector3(0, 0.95, 0.45), 0.26, 0.05, vermelho, -1.0, de_frente], ["x", Vector3(0, 1.0, -0.05), Vector3(2.1, 0.1, 0.1), METAL.darkened(0.2)]])
+	tema.tipo("tubulação", canos, [Color.WHITE], {"folga": 1.6, "encostado": true, "solido": Vector3(2.0, 1.8, 1.0)})
+	var cabide: Array = [["v", Vector3(-1.1, 0, 0), Vector3(-1.1, 2.1, 0), 0.08, METAL], ["v", Vector3(1.1, 0, 0), Vector3(1.1, 2.1, 0), 0.08, METAL], ["v", Vector3(-1.1, 2.1, 0), Vector3(1.1, 2.1, 0), 0.08, METAL], ["x", Vector3(-1.1, 0.04, 0), Vector3(0.12, 0.08, 0.7), METAL], ["x", Vector3(1.1, 0.04, 0), Vector3(0.12, 0.08, 0.7), METAL]]
+	for i in 3:
+		var x := -0.68 + i * 0.68
+		var capacete: Color = [AMARELO, BRANCO, LARANJA][i]
+		cabide.append_array([["x", Vector3(x, 1.5, 0), Vector3(0.46, 0.7, 0.2), null], ["x", Vector3(x - 0.12, 0.85, 0), Vector3(0.18, 0.7, 0.18), null], ["x", Vector3(x + 0.12, 0.85, 0), Vector3(0.18, 0.7, 0.18), null], ["v", Vector3(x - 0.2, 1.8, 0), Vector3(x - 0.36, 1.15, 0.05), 0.13, null],
+			["v", Vector3(x + 0.2, 1.8, 0), Vector3(x + 0.36, 1.15, 0.05), 0.13, null], ["x", Vector3(x, 1.5, 0.02), Vector3(0.48, 0.07, 0.2), BRANCO], ["e", Vector3(x, 2.24, 0), Vector3(0.19, 0.15, 0.22), capacete], ["x", Vector3(x, 2.18, 0.1), Vector3(0.36, 0.04, 0.34), capacete]])
+	tema.tipo("cabideiro de macacão", cabide, [AMARELO, LARANJA], {"folga": 1.5, "encostado": true, "solido": Vector3(2.3, 2.1, 0.5)})
+	var barreira: Array = [["x", Vector3(0, 0.9, 0), Vector3(2.2, 0.3, 0.08), BRANCO], ["x", Vector3(0, 0.45, 0), Vector3(2.2, 0.2, 0.08), BRANCO], ["c", Vector3(-0.9, 1.05, 0), 0.1, 0.18, LARANJA], ["c", Vector3(0.9, 1.05, 0), 0.1, 0.18, LARANJA]]
+	for i in 5:
+		barreira.append(["x", Vector3(-0.88 + i * 0.44, 0.9, 0), Vector3(0.2, 0.33, 0.12), vermelho])
+	for x: float in [-0.9, 0.9]:
+		barreira.append_array([["v", Vector3(x, 0, -0.35), Vector3(x, 1.05, 0), 0.07, METAL], ["v", Vector3(x, 0, 0.35), Vector3(x, 1.05, 0), 0.077, METAL]])
+	tema.tipo("barreira com sinal", barreira, [Color.WHITE], {"folga": 1.4, "solido": Vector3(2.2, 1.0, 0.5), "brilho": [[Vector3(-0.9, 1.26, 0), Vector3(0.12, 0.05, 0.12), Color(1.0, 0.45, 0.1)], [Vector3(0.9, 1.26, 0), Vector3(0.12, 0.05, 0.12), Color(1.0, 0.45, 0.1)]]})
+	# Paredes.
+	var quadro: Array = [["x", Vector3(0, 1.6, 0.1), Vector3(1.9, 1.5, 0.2), METAL.darkened(0.3)], ["x", Vector3(0, 1.6, 0.18), Vector3(1.7, 1.3, 0.08), PRETO]]
+	var luzes: Array = []
+	for i in 8:
+		quadro.append(["x", Vector3(-0.6 + (i % 4) * 0.4, 1.3 + (i / 4) * 0.3, 0.23), Vector3(0.2, 0.16, 0.06), [LARANJA, BRANCO, METAL][i % 3]])
+	for i in 4:
+		luzes.append([Vector3(-0.55 + i * 0.35, 2.05, 0.235), Vector3(0.12, 0.12, 0.04), [Color(1.0, 0.25, 0.15), Color(0.3, 1.0, 0.35), Color(1.0, 0.75, 0.2), Color(0.3, 1.0, 0.35)][i]])
+	tema.na_parede("painel com luzes", quadro, [Color.WHITE], {"brilho": luzes})
+	var na_parede: Array = []
+	for i in 3:
+		na_parede.append(["v", Vector3(-1.4, 2.0 + i * 0.28, 0.16), Vector3(1.4, 2.0 + i * 0.28, 0.16), 0.17, [FERRUGEM, METAL, LARANJA][i]])
+	for x: float in [-1.0, 1.0]:
+		na_parede.append(["x", Vector3(x, 2.28, 0.14), Vector3(0.12, 0.95, 0.28), PRETO])
+	na_parede.append_array([["v", Vector3(0.3, 2.0, 0.16), Vector3(0.3, 0.7, 0.16), 0.14, FERRUGEM], ["c", Vector3(0.3, 1.3, 0.24), 0.2, 0.05, vermelho, -1.0, de_frente]])
+	tema.na_parede("canos na parede", na_parede)
+	tema.na_parede("aviso de emergência", [["x", Vector3(0, 1.7, 0.07), Vector3(1.2, 1.5, 0.14), AMARELO], ["x", Vector3(0, 2.2, 0.12), Vector3(1.05, 0.3, 0.08), PRETO], ["x", Vector3(0, 1.75, 0.13), Vector3(0.4, 0.4, 0.06), PRETO, Vector3(0, 0, 45)], ["x", Vector3(0, 1.3, 0.12), Vector3(0.9, 0.08, 0.07), PRETO], ["x", Vector3(0, 1.14, 0.12), Vector3(0.7, 0.08, 0.07), PRETO]])

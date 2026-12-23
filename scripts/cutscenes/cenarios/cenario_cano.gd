@@ -28,7 +28,7 @@ func _trecho(m: MalhaLowPoly, i: int, no: Node3D) -> void:
 		for l in LADOS:
 			var a0 := TAU * l / LADOS
 			var a1 := TAU * (l + 1) / LADOS
-			m.viga(Vector3(sin(a0) * RAIO, -cos(a0) * RAIO + centro, z0), Vector3(sin(a1) * RAIO, -cos(a1) * RAIO + centro, z0), Vector2(0.16, 0.3), Color(0.24, 0.27, 0.25))
+			m.viga(Vector3(sin(a0) * RAIO, -cos(a0) * RAIO + centro, z0), Vector3(sin(a1) * RAIO, -cos(a1) * RAIO + centro, z0), Vector2(0.16 + 0.02 * (l % 2), 0.3), Color(0.24, 0.27, 0.25))
 	for lado: float in [-1.0, 1.0]:
 		m.viga(Vector3(lado * 2.9, 1.7, 0), Vector3(lado * 2.9, 1.7, 16.0), Vector2(0.14, 0.14), Color(0.6, 0.42, 0.2))
 	var gosma := MalhaLowPoly.new()

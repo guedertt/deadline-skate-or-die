@@ -46,7 +46,7 @@ func _sessao() -> void:
 
 
 func _conversa() -> void:
-	cena("pista", [volume_da_musica(-9.0), poe_obj("maquina", Vector3(8.5, 0, 23.0), Vector3(0, 180, 0)), poe("ze", Vector3(8.4, 0, 21.6), Vector3(8.5, 0, 23), {}),
+	cena("pista", [volume_da_musica(-9.0), poe_obj("maquina", Vector3(8.5, 0, 19.2), Vector3(0, 180, 0)), poe("ze", Vector3(8.4, 0, 17.8), Vector3(8.5, 0, 19.2), {}),
 		poe("bode", Vector3(0, 0, 13.0), Vector3(0, 0, 9)), poe("rata", Vector3(-1.8, 0, 12.2), Vector3(0.6, 0, 11)), poe("tijolo", Vector3(1.9, 0, 12.3), Vector3(-0.6, 0, 11), {"pose": "cruza"}),
 		poe("marrom", Vector3(-1.1, 0, 14.3), Vector3(0.4, 0, 11)), poe("corre", Vector3(1.4, 0, 14.4), Vector3(0, 0, 11)),
 		cam_de(Vector3(-3.4, 1.9, 6.6), Vector3(0.6, 1.1, 13), Vector3(-2.4, 1.7, 7.4), Vector3(0.7, 1.2, 13), 6.0, 46)])
@@ -55,8 +55,8 @@ func _conversa() -> void:
 	fala("tijolo", "Não perguntei.", [cam(Vector3(0.6, 1.65, 10.0), Vector3(2.0, 1.5, 12.6), 0.0, 36)])
 	fala("marrom", "E eu vou tocar numa festa! Palco, luz, fumaça. Pagam em refri. Mas é PALCO.", [cam(Vector3(0.1, 1.5, 10.6), Vector3(-1.2, 1.35, 14.4), 0.0, 40),
 		cara("marrom", "FELIZ"), vira("marrom", Vector3(0.2, 0, 11)), em(0.4, pose("marrom", "comemora")), em(1.5, pose("marrom", ""))])
-	acao(2.6, [cam(Vector3(5.6, 1.5, 18.2), Vector3(8.6, 1.1, 22.4), 0.0, 44), em(0.2, som("lata_abrindo", -6.0)), em(0.3, segura("ze", "lata_do_ze")), em(0.3, vira("ze", Vector3(5, 0, 19))),
-		em(0.8, pose("ze", "bebe")), cam_de(Vector3(5.4, 1.6, 17.9), Vector3(8.6, 1.2, 22.4), Vector3(6.4, 1.5, 19.0), Vector3(8.5, 1.3, 22.0), 2.6, 44)])
+	acao(2.6, [cam(Vector3(5.6, 1.5, 14.4), Vector3(8.6, 1.1, 18.6), 0.0, 44), em(0.2, som("lata_abrindo", -6.0)), em(0.3, segura("ze", "lata_do_ze")), em(0.3, vira("ze", Vector3(5, 0, 15.2))),
+		em(0.8, pose("ze", "bebe")), cam_de(Vector3(5.4, 1.6, 14.1), Vector3(8.6, 1.2, 18.6), Vector3(6.4, 1.5, 15.2), Vector3(8.5, 1.3, 18.2), 2.6, 44)])
 	fala("corre", "Apitou. Pizzaria 24h, onze minutos. Se atrasar, eles baixam a minha nota!", [som("toque_celular", -10.0), cam(Vector3(-0.2, 1.6, 11.0), Vector3(1.5, 1.4, 14.5), 0.0, 40),
 		pose("corre", "celular"), cara("corre", "MEDO")])
 	acao(2.2, [pose("corre", ""), rola("corre", [Vector3(5.5, 0, 12.5), Vector3(22, 0, 9)], 2.6), cam_olha(Vector3(-2.0, 1.4, 9.4), "corre", Vector3(0, 1.0, 0), 50), acena("bode", 1.6),
@@ -68,17 +68,17 @@ func _conversa() -> void:
 func _a_lata() -> void:
 	cena("pista", [volume_da_musica(-14.0, 1.0), poe("bode", Vector3(-4, 0, 11.5), Vector3(4, 0, 12), {}), poe("rata", Vector3(-9, 0, 14.5), Vector3(-26, 0, 16), {"skate": true}),
 		poe("tijolo", Vector3(-10.6, 0, 13.2), Vector3(-26, 0, 14), {}), poe("marrom", Vector3(-8.6, 0, 12.4), Vector3(-26, 0, 13), {"skate": true}), poe_obj("lata", Vector3(3.2, 0.09, 12.6), Vector3(0, 30, 82)),
-		poe_obj("maquina", Vector3(8.5, 0, 23.0), Vector3(0, 180, 0))], "fusao", 0.16)
+		poe_obj("maquina", Vector3(8.5, 0, 19.2), Vector3(0, 180, 0))], "fusao", 0.16)
 	acao(3.0, [rola("rata", [Vector3(-24, 0, 16)], 3.4), rola("marrom", [Vector3(-23, 0, 13)], 3.6), vai("tijolo", [Vector3(-20, 0, 14)], 6.0), vai("bode", [Vector3(2.0, 0, 12.4)], 4.6),
 		cam_de(Vector3(5.6, 0.35, 13.6), Vector3(-3, 0.9, 12.2), Vector3(5.0, 0.3, 13.4), Vector3(-1, 0.75, 12.3), 3.0, 50)])
 	acao(2.6, [cam_de(Vector3(4.3, 0.24, 11.6), Vector3(3.1, 0.14, 12.7), Vector3(4.0, 0.3, 11.8), Vector3(3.1, 0.2, 12.7), 2.2, 34), em(1.6, pose("bode", "agachado")), em(2.1, segura("bode", "lata")), em(1.7, som("lata_abrindo", -22.0, 1.6))])
 	fala("bode", "Glub Cola. Fechada. Geladinha. Hoje é meu dia.", [cam(Vector3(4.4, 1.0, 13.9), Vector3(2.1, 1.25, 12.4), 0.0, 40), pose("bode", "lata_na_mao"), cara("bode", "FELIZ"), vira("bode", Vector3(5, 0, 13))])
-	acao(2.4, [poe("ze", Vector3(7.6, 0, 20.6), Vector3(3, 0, 13), {"pose": "engasga", "cara": "DOR"}), sacode("ze", 1.0), som("zumbi_gemido", -5.0), volume_da_musica(-30.0, 0.3),
-		cam_de(Vector3(2.9, 1.7, 9.4), Vector3(5.6, 1.1, 18), Vector3(3.2, 1.65, 9.9), Vector3(6.4, 1.1, 20), 2.4, 40), em(0.8, vira("bode", Vector3(7.6, 0, 20.6))), em(0.9, pose("bode", "")), em(0.9, cara("bode", "NORMAL"))])
+	acao(2.4, [poe("ze", Vector3(7.6, 0, 16.8), Vector3(3, 0, 13), {"pose": "engasga", "cara": "DOR"}), sacode("ze", 1.0), som("zumbi_gemido", -5.0), volume_da_musica(-30.0, 0.3),
+		cam_de(Vector3(2.9, 1.7, 9.4), Vector3(5.6, 1.1, 14.2), Vector3(3.2, 1.65, 9.9), Vector3(6.4, 1.1, 16.2), 2.4, 40), em(0.8, vira("bode", Vector3(7.6, 0, 16.8))), em(0.9, pose("bode", "")), em(0.9, cara("bode", "NORMAL"))])
 	fala("bode", "Seu Waldemar? O senhor tá bem?", [cam(Vector3(5.2, 1.5, 15.4), Vector3(2.0, 1.4, 12.4), 0.0, 38)])
-	acao(2.8, [cam_de(Vector3(5.6, 1.2, 17.6), Vector3(7.6, 1.15, 20.6), Vector3(6.4, 0.9, 18.8), Vector3(7.6, 1.5, 20.6), 1.4, 42), pose("ze", "torto"), sacode("ze", 2.4), som("berro", -4.0, 0.6),
-		em(1.2, juntos([clarao(Color(0.6, 1.0, 0.3), 0.5), tira("ze"), tira_obj("lata_do_ze"), poe("zelador", Vector3(7.6, 0, 20.6), Vector3(3, 0, 13)), efeito("glub", Vector3(7.6, 1.4, 20.6)), treme(0.8), som("chefe_rugido", -5.0), musica("perseguicao", 0.2)])),
-		em(1.4, clipe("zelador", "zumbi_arranhar", 0.8)), cam(Vector3(5.7, 0.8, 17.4), Vector3(7.5, 1.7, 20.6), 0.0, 46)])
+	acao(2.8, [cam_de(Vector3(5.6, 1.2, 13.8), Vector3(7.6, 1.15, 16.8), Vector3(6.4, 0.9, 15.0), Vector3(7.6, 1.5, 16.8), 1.4, 42), pose("ze", "torto"), sacode("ze", 2.4), som("berro", -4.0, 0.6),
+		em(1.2, juntos([clarao(Color(0.6, 1.0, 0.3), 0.5), tira("ze"), tira_obj("lata_do_ze"), poe("zelador", Vector3(7.6, 0, 16.8), Vector3(3, 0, 13)), efeito("glub", Vector3(7.6, 1.4, 16.8)), treme(0.8), som("chefe_rugido", -5.0), musica("perseguicao", 0.2)])),
+		em(1.4, clipe("zelador", "zumbi_arranhar", 0.8)), cam(Vector3(5.7, 0.8, 13.6), Vector3(7.5, 1.7, 16.8), 0.0, 46)])
 	fala("bode", "...Não tá.", [cam(Vector3(4.0, 1.5, 14.6), Vector3(2.0, 1.45, 12.4), 0.0, 32), cara("bode", "MEDO"), pose("bode", "susto")])
 
 

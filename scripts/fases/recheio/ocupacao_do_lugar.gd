@@ -73,6 +73,15 @@ func _area_de(forma: CollisionShape3D) -> Array:
 	return [[(minimo + maximo) * 0.5, Vector2(maximo.x - minimo.x, maximo.z - minimo.z) * 0.5, 0.0], maximo.y, minimo.y]
 
 
+## A caixa (AABB) no mundo de uma forma convexa.
+static func caixa_convexa(forma: CollisionShape3D) -> AABB:
+	var pontos := (forma.shape as ConvexPolygonShape3D).points
+	var caixa := AABB(forma.transform * pontos[0], Vector3.ZERO)
+	for p in pontos:
+		caixa = caixa.expand(forma.transform * p)
+	return caixa
+
+
 ## Corrida de entrada e pouso livres.
 func _reservar_rampa(m: Array) -> void:
 	var giro := deg_to_rad(m[2])

@@ -3,7 +3,7 @@ extends ConstrutorDeLugar
 ## Corre fazia entrega, e o estoque está lotado de GLUB COLA.
 ##  - Sul: estacionamento com motos de entrega, carros, o caminhão da Glub Cola, canteiros
 ##    grindáveis e quarter pipes no muro. O skatista começa aqui.
-##  - Centro: o prédio sem teto (só as tesouras e as luminárias, para a câmera ver tudo): o salão
+##  - Centro: o prédio com o telhado desabado (telha só nas beiradas, para a câmera ver tudo): o salão
 ##    com mesas e o balcão de inox; atrás, a cozinha gigante com bancadas de inox (grind), mesa
 ##    da massa e três fornos a lenha que lançam o skatista (Lancador FORNO). A arena do chefe
 ##    fica no meio da cozinha.
@@ -36,6 +36,7 @@ func _construir() -> void:
 	cercar(4.5, _cor("muro"))
 	_estacionamento()
 	_predio()
+	_telhado_desabado()
 	_salao()
 	_cozinha()
 	_estoque()
@@ -127,7 +128,7 @@ func _predio() -> void:
 	parede(Vector3(-46, 0, -22), Vector3(-46, 0, 18), 7.0, PAREDE, [Vector2(6, 12), Vector2(26, 32)], 3.6)
 	parede(Vector3(46, 0, -36), Vector3(46, 0, 18), 7.0, PAREDE, [Vector2(20, 26), Vector2(34, 38), Vector2(44, 50)], 3.6)
 	balcao(Vector3(45.0, 0, -2.0), Vector3(45.0, 0, 2.0), 1.0, 1.2, INOX, "Janela do drive-thru")
-	# Tesouras do telhado (sem telhado) e luminárias penduradas.
+	# Tesouras do telhado e luminárias penduradas.
 	var aco := Color(0.3, 0.3, 0.33)
 	for z in range(-27, 18, 9):
 		malha.viga(Vector3(-46, 7.0, z), Vector3(46, 7.0, z), Vector2(0.35, 0.35), aco)
@@ -140,6 +141,60 @@ func _predio() -> void:
 			_malha_brilho(Color(1.0, 0.8, 0.5), 2.5).caixa(Vector3(x, 5.22, z), Vector3(0.6, 0.04, 0.6), Color.WHITE)
 	for p: Vector3 in [Vector3(-24, 5, 8), Vector3(24, 5, 8), Vector3(0, 5, -12), Vector3(30, 5, -24), Vector3(-30, 5, -12)]:
 		luz(p, Color(1.0, 0.75, 0.45), 16.0, 1.3)
+
+
+## O telhado veio abaixo no meio: sobraram as telhas das beiradas, chapas penduradas nas tesouras e viga torta. As
+## telhas e o entulho do chão são objetos do tema (RecheioDaPizzaria). Tudo acima de 7 m: a câmera nem encosta.
+func _telhado_desabado() -> void:
+	var ferro := Color(0.3, 0.3, 0.33)
+	var telha := Color(0.62, 0.36, 0.26)
+	var quedas := rng_do_telhado()
+	var anterior := _mat(MAT_ONDULADO)
+	var pecas := 0
+	var tramos := [[-36.0, -27.0], [-27.0, -18.0], [-18.0, -9.0], [-9.0, 0.0], [0.0, 9.0], [9.0, 17.6]]
+	for t in tramos.size():
+		var z0: float = tramos[t][0]
+		var z1: float = tramos[t][1]
+		for i in 16:
+			var x := -43.125 + i * 5.75
+			if x < -10.0 and z0 < -22.0:
+				if z1 < -22.0:
+					continue  # o estoque tem a laje dele
+				z0 = -21.8
+			var y := 7.42 + 2.2 * (1.0 - absf(x) / 46.0)
+			var tombo := -signf(x) * 2.74
+			var cor := telha.darkened(quedas.randf_range(0.0, 0.35)).lerp(Color(0.5, 0.52, 0.55), 0.6 if quedas.randf() < 0.25 else 0.0)
+			var ate_onde := 26.0 + 5.0 * sin(t * 2.1 + signf(x))
+			if t == 0 or t == tramos.size() - 1:
+				ate_onde -= 9.0
+			var fundo := z1 - z0 - 0.12
+			if absf(x) > ate_onde:
+				malha.caixa(Vector3(x, y, (z0 + z1) * 0.5), Vector3(5.6, 0.08, fundo), cor, Vector3(0, 0, tombo))
+				pecas += 1
+			elif absf(x) > ate_onde - 6.5 and not (t == 0 and x > -13.0 and x < 1.0):  # ali fica o forro
+				# A última de cada fila ficou pendurada pela tesoura.
+				var torta := fundo * quedas.randf_range(0.45, 0.8)
+				var inclina := quedas.randf_range(22.0, 40.0)
+				malha.caixa(Vector3(x, y - 0.1 - sin(deg_to_rad(inclina)) * torta * 0.5, z0 + cos(deg_to_rad(inclina)) * torta * 0.5 + 0.2), Vector3(quedas.randf_range(3.0, 5.0), 0.08, torta), cor.darkened(0.15),
+					Vector3(inclina, 0, tombo + quedas.randf_range(-8, 8)))
+				pecas += 1
+	malha.material = anterior
+	# Terças partidas, com a ponta caindo para o buraco.
+	for i in 12:
+		var x := (22.0 + 5.0 * (i % 3)) * (1.0 if i % 2 else -1.0)
+		var z := -22.0 + 3.4 * i
+		var y := 7.2 + 2.2 * (1.0 - absf(x) / 46.0)
+		malha.viga(Vector3(x, y, z), Vector3(x - signf(x) * 5.0, y - 0.7 - 0.12 * (i % 4), z + 1.2), Vector2(0.14, 0.14), ferro)
+		malha.viga(Vector3(x - signf(x) * 5.0, y - 0.7 - 0.12 * (i % 4), z + 1.2), Vector3(x - signf(x) * 6.6, y - 1.7, z + 0.6), Vector2(0.12, 0.12), ferro)
+		pecas += 1
+	desabados.append(["PIZZARIA", Rect2(-46, -36, 92, 54), pecas])
+
+
+## Sorteio só do telhado: mexer nele não muda o resto da fase.
+static func rng_do_telhado() -> RandomNumberGenerator:
+	var sorteio := RandomNumberGenerator.new()
+	sorteio.seed = 24
+	return sorteio
 
 
 # --- Salão -----------------------------------------------------------------------------------------
@@ -205,7 +260,7 @@ func _estoque() -> void:
 	# Paredes internas do estoque (as externas são do prédio) e a laje andável a 5 m.
 	parede(Vector3(-46, 0, -22), Vector3(-10, 0, -22), 5.0, PAREDE.darkened(0.1), [Vector2(30, 34)], 3.4)
 	parede(Vector3(-10, 0, -36), Vector3(-10, 0, -22), 5.0, PAREDE.darkened(0.1), [Vector2(6, 10)], 3.4)
-	bloco(Vector3(-28, 4.8, -29), Vector3(36, 0.4, 14), Color(0.5, 0.5, 0.52), 0.0, Color(0.42, 0.42, 0.45), true, MAT_CONCRETO)
+	bloco(Vector3(-28, 4.8, -29), Vector3(35.4, 0.4, 13.4), Color(0.5, 0.5, 0.52), 0.0, Color(0.42, 0.42, 0.45), true, MAT_CONCRETO)
 	planta_chao.append([Rect2(-46, -36, 36, 14), 5.0, Color(0.42, 0.42, 0.45)])
 	engradados(Vector3(-40, 0, -33), 0.0, 4, 4)
 	engradados(Vector3(-24, 0, -34), 0.0, 3, 3)
@@ -214,7 +269,7 @@ func _estoque() -> void:
 	guarda_corpo(Vector3(-27.0, 5.0, -35.6), Vector3(-10.4, 5.0, -35.6))
 	guarda_corpo(Vector3(-45.6, 5.0, -35.6), Vector3(-45.6, 5.0, -22.4))
 	# Forro em cima da porta dos fundos: só se entra pelo telhado.
-	bloco(Vector3(-6, 4.8, -31.8), Vector3(8, 0.4, 7.6), Color(0.5, 0.4, 0.3), 0.0, Color(0.55, 0.45, 0.34), true, MAT_MADEIRA)
+	bloco(Vector3(-6, 4.77, -31.8), Vector3(8, 0.4, 7.6), Color(0.5, 0.4, 0.3), 0.0, Color(0.55, 0.45, 0.34), true, MAT_MADEIRA)
 	comodo("FORRO", Vector3(-6, 5.0, -31.8), 0.0, Vector3(8, 4.0, 7.6), PAREDE.darkened(0.25), [[3, 0.0, 4.2]], Color(0.55, 0.45, 0.34))
 	gap(Vector3(-24, 5.0, -18.5), Vector3(14, 6, 7), 0.0, "TELHADO DA PIZZA", 1000)
 	# A placa: uma pizza gigante de pé, virada para o estacionamento.
@@ -295,7 +350,7 @@ func _lados() -> void:
 	faixa(Vector3(54, 0, -36), Vector3(54, 0, 18), 0.2, Color(0.95, 0.8, 0.15))
 	for x: float in [50.0, 58.0]:
 		bloco(Vector3(x, 1.7, 10), Vector3(0.4, 3.4, 0.4), Color(0.95, 0.8, 0.15), 0.0)
-	malha.viga(Vector3(49.8, 3.45, 10), Vector3(58.2, 3.45, 10), Vector2(0.18, 0.18), Color(0.95, 0.8, 0.15))
+	malha.viga(Vector3(49.7, 3.45, 10), Vector3(58.3, 3.45, 10), Vector2(0.18, 0.18), Color(0.95, 0.8, 0.15))
 	trilho(Vector3(50.2, 3.6, 10), Vector3(57.8, 3.6, 10), "Barra de altura")
 	placa(Vector3(54, 4.2, 10), 0.0, "DRIVE-THRU", VERMELHO, Color(1.0, 0.95, 0.8), 6.0, true)
 	bloco(Vector3(60, 1.5, -6), Vector3(0.4, 3.0, 4.0), Color(0.15, 0.15, 0.17), 0.0)

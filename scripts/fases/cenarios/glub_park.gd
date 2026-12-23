@@ -142,7 +142,7 @@ func _rio_lento() -> void:
 		var d := _caminho_do_rio.direcao_em(t)
 		var lado := Vector3.UP.cross(d)
 		for s: float in [-1.0, 1.0]:
-			malha.viga(p + d * 0.9, p - d * 0.3 + lado * s * 0.9, Vector2(0.2, 0.03), CREME)
+			malha.viga(p + d * 0.9 + Vector3(0, 0.01 * s, 0), p - d * 0.3 + lado * s * 0.9 + Vector3(0, 0.01 * s, 0), Vector2(0.2, 0.03), CREME)
 	gap(Vector3(0, 0, 36.5), Vector3(14, 5, 7.4), 0.0, "ATRAVESSOU O RIO", 700)
 	gap(Vector3(-29.5, 0, 6), Vector3(14, 5, 7.4), 90.0, "PULO DA BOIA", 700)
 	gap(Vector3(29.5, 0, 6), Vector3(14, 5, 7.4), 90.0, "RIO QUE NADA", 700)
@@ -260,7 +260,7 @@ func _entrada() -> void:
 	var o := Vector3(0, 0, 51)
 	var verde := Color(0.36, 0.82, 0.28)
 	for lado: float in [-1.0, 1.0]:
-		bloco(o + Vector3(lado * 6.4, 2.6, 0), Vector3(3.2, 5.2, 2.6), verde, 0.0, verde.lightened(0.1), true, MAT_REBOCO)
+		bloco(o + Vector3(lado * 6.4, 2.4, 0), Vector3(3.14, 4.8, 2.54), verde, 0.0, verde.lightened(0.1), true, MAT_REBOCO)
 	bloco(o + Vector3(0, 6.0, 0), Vector3(16.0, 2.4, 2.6), verde, 0.0, verde.lightened(0.1), true, MAT_REBOCO)
 	# Cabeça redonda de gota, com o topete.
 	malha.esfera(o + Vector3(0, 7.4, -0.4), Vector3(8.0, 4.2, 2.6), verde.lightened(0.05), 12, 6)
@@ -375,7 +375,7 @@ func _boca_do_glubao(p: Vector3) -> void:
 	var m := malha
 	for lado: float in [-1.0, 1.0]:
 		m.caixa(p + Vector3(0.6, 1.6, lado * 2.2), Vector3(1.8, 3.2, 1.0), verde)
-	m.caixa(p + Vector3(0.6, 3.7, 0), Vector3(1.8, 1.2, 5.4), verde)
+	m.caixa(p + Vector3(0.6, 3.7, 0), Vector3(1.86, 1.2, 5.46), verde)
 	m.esfera(p + Vector3(0.6, 4.4, 0), Vector3(1.3, 1.9, 3.0), verde.lightened(0.06), 9, 5)
 	m.cilindro(p + Vector3(0.6, 5.9, 0), 0.9, 1.5, 7, verde.lightened(0.12), Vector3.ZERO, 0.1)
 	for i in 4:
@@ -432,7 +432,7 @@ func _quiosque(c: Vector3, nome: String, cor: Color) -> void:
 	colisao_caixa(c + Vector3(0, 2.8, 0), Vector3(7.2, 0.4, 7.2))
 	planta_volumes.append([c + Vector3(0, 1.5, 0), Vector3(7.2, 3, 7.2), 0.0])
 	for lado: float in [-1.0, 1.0]:
-		trilho(c + Vector3(lado * 3.55, 3.05, -3.4), c + Vector3(lado * 3.55, 3.05, 3.4), "Telhado de palha")
+		trilho(c + Vector3(lado * 3.53, 3.05, -3.4), c + Vector3(lado * 3.55, 3.05, 3.4), "Telhado de palha")
 	placa(c + Vector3(0, 1.75, 2.56), 0.0, nome, CREME, Color(0.7, 0.16, 0.12), 4.6)
 	_malha_brilho(Color(1.0, 0.8, 0.45), 1.8).caixa(c + Vector3(0, 2.5, 2.3), Vector3(3.0, 0.1, 0.1), Color.WHITE)
 
@@ -503,16 +503,17 @@ func _palmeira(p: Vector3) -> void:
 		var m1 := topo + d * 1.3 + Vector3(0, 0.35, 0)
 		var ponta := topo + d * 2.6 + Vector3(0, -0.7, 0)
 		var tom := folha.darkened(0.1 * (i % 3)) if i != 3 else Color(0.55, 0.45, 0.25)
-		for normal: Vector3 in [Vector3.UP, Vector3.DOWN]:
-			malha.quad(topo, m1 - lado, m1 + lado, topo, tom, normal)
-			malha.quad(m1 - lado, ponta, ponta, m1 + lado, tom.darkened(0.08), normal)
+		malha.triangulo(topo, m1 - lado, m1 + lado, tom)
+		malha.triangulo(topo, m1 + lado, m1 - lado, tom.darkened(0.2))
+		malha.triangulo(ponta, m1 + lado, m1 - lado, tom.darkened(0.08))
+		malha.triangulo(ponta, m1 - lado, m1 + lado, tom.darkened(0.25))
 	colisao_caixa(p + Vector3(0, 1.5, 0), Vector3(0.45, 3, 0.45))
 
 
 func _espreguicadeira(p: Vector3, rotacao: float) -> void:
 	var t := _transformacao(p, rotacao)
 	bloco(p + Vector3(0, 0.3, 0), Vector3(0.9, 0.16, 2.3), CREME, rotacao, [CORAL, AMARELO, AZUL][absi(int(p.z)) % 3], true, MAT_LISO)
-	malha.caixa(t * Vector3(0, 0.62, -1.1), Vector3(0.9, 0.1, 0.9), CREME.darkened(0.08), Vector3(48, rotacao, 0))
+	malha.caixa(t * Vector3(0, 0.62, -1.1), Vector3(0.86, 0.1, 0.9), CREME.darkened(0.08), Vector3(48, rotacao, 0))
 	trilho(t * Vector3(0.45, 0.42, -1.1), t * Vector3(0.45, 0.42, 1.15), "Espreguiçadeira")
 
 

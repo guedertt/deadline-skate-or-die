@@ -44,12 +44,16 @@ var vista_forte: Array = [Vector3(0, 14, 40), Vector3.ZERO]
 ## Onde fica o nome da fase: [posição, rotação]. Vazio = procurar um vão perto da largada.
 var nome_em: Array = []
 var pecas_de_manobra := 0
+## Objetos que dizem que lugar é este (orelhão, moto de entrega, guarda-sol...).
+var tema: CenarioDoTema
+var _alturas: Dictionary = {}
 ## Detalhes pequenos: malha à parte, em blocos que somem de longe.
 var miuda := MalhaLowPoly.new()
 
 
 func _init(nova_pista: ConstrutorDeBairro) -> void:
 	pista = nova_pista
+	tema = CenarioDoTema.new(self)
 	rng.seed = hash(String(nova_pista.paleta["nome"])) + 77
 
 
@@ -91,6 +95,16 @@ func coisas_que_acontecem() -> void:
 	pass
 
 
+## Declara os objetos do lugar (tema.tipo / tema.na_parede) e finca os que têm lugar certo (tema.por).
+func objetos_do_tema() -> void:
+	pass
+
+
+## Onde a turma fica parada nas cutscenes que usam esta pista: [centro, meia]. Nada do recheio nasce ali.
+func palcos_das_cutscenes() -> Array:
+	return []
+
+
 func quantos_quebraveis() -> int:
 	return 60
 
@@ -114,6 +128,8 @@ func montar() -> void:
 	# Saída livre: o skatista larga remando em frente.
 	var frente := Vector3(sin(pista.rumo_inicial), 0, cos(pista.rumo_inicial))
 	oc.ocupar(Vector3(pista.ponto_inicial.x, 0, pista.ponto_inicial.z) + frente * 13.0, Vector2(1.8, 13.0), pista.rumo_inicial)
+	for palco: Array in palcos_das_cutscenes():
+		oc.ocupar(palco[0], palco[1], 0.0)
 	oc.aproximar(_pontos_de_manobra())
 	for i in 2:
 		_montar_atalho()
@@ -126,6 +142,8 @@ func montar() -> void:
 	_espalhar_quebraveis()
 	enfeites()
 	_por_cartazes()
+	objetos_do_tema()
+	tema.montar()
 	pista.add_child(quebraveis)
 	pista.add_child(acontecimentos)
 	for l in linhas:
@@ -175,11 +193,21 @@ func _achar_vaga_do_nome() -> void:
 		nome_em = [Vector3(pista.ponto_inicial.x, 0, pista.ponto_inicial.z) + Vector3(sin(pista.rumo_inicial), 0, cos(pista.rumo_inicial)) * 12.0, rad_to_deg(pista.rumo_inicial) + 180.0]
 
 
+var _folga_da_linha := 1.5
+var _vao := VAO_DA_LINHA
+
+
 # --- Linhas de combo -------------------------------------------------------------------------------------
 func _montar_linha(nome: String, numero: int) -> void:
-	for encolher in 3:
+	for encolher in 5:
 		var receita: Array = RECEITAS[numero % RECEITAS.size()] if encolher == 0 else RECEITAS[4]
-		for tentativa in 500 * (encolher + 1):
+		# Lugar apertado (a Pista Velha): primeiro as peças chegam mais perto das coisas, depois
+		# as peças da linha são as curtas e os vãos encolhem um metro (continuam 5 peças).
+		_folga_da_linha = 1.5 if encolher < 3 else 1.15
+		_vao = VAO_DA_LINHA if encolher < 4 else 4.0
+		if encolher == 4:
+			receita = ["salto", "trilho", "salto", "borda", "salto"]
+		for tentativa in (mini(500 * (encolher + 1), 1500) if encolher < 4 else 4000):
 			var p := oc.ponto(rng.randi() % oc.casas.size())
 			if not oc.casa_livre(p):
 				continue
@@ -196,7 +224,7 @@ func _seguir(p: Vector3, giro: float, receita: Array, trecho: Array) -> bool:
 	if i == receita.size():
 		return true
 	var comprimento: float = COMPRIMENTO[receita[i]]
-	var vao := 0.0 if i == 0 else VAO_DA_LINHA
+	var vao := 0.0 if i == 0 else _vao
 	var viradas := [0.0] if i == 0 else [0.0, 0.22, -0.22, 0.45, -0.45, 0.65, -0.65]
 	if i > 0 and rng.randf() < 0.5:
 		viradas = [0.22, -0.22, 0.45, -0.45, 0.0, 0.65, -0.65]
@@ -205,9 +233,9 @@ func _seguir(p: Vector3, giro: float, receita: Array, trecho: Array) -> bool:
 		var d := Vector3(sin(g), 0, cos(g))
 		var a := p + d * vao
 		var b := a + d * comprimento
-		if not oc.livre((a + b) * 0.5, Vector2(1.5, comprimento * 0.5 + 0.5), g):
+		if not oc.livre((a + b) * 0.5, Vector2(_folga_da_linha, comprimento * 0.5 + 0.5), g):
 			continue
-		if i > 0 and not oc.livre((p + a) * 0.5, Vector2(1.0, vao * 0.5 - 0.6), g):
+		if i > 0 and not oc.livre((p + a) * 0.5, Vector2(_folga_da_linha - 0.5, vao * 0.5 - 0.6), g):
 			continue
 		var cruza := false
 		for k in trecho.size() - 1:
@@ -234,7 +262,7 @@ func _construir_linha(nome: String, receita: Array, trecho: Array) -> void:
 		if i > 0:
 			var de: Vector3 = trecho[i - 1][1]
 			_seta(de.lerp(a, 0.42), a - de)
-			oc.ocupar((de + a) * 0.5, Vector2(1.0, VAO_DA_LINHA * 0.5), trecho[i][2])
+			oc.ocupar((de + a) * 0.5, Vector2(1.0, _vao * 0.5), trecho[i][2])
 	linhas.append(linha)
 
 
@@ -265,27 +293,30 @@ func _construir_peca(tipo: String, a: Vector3, b: Vector3, rot: float) -> void:
 ## Duas rampinhas costas com costas: passa dos dois lados.
 func lombada(p: Vector3, rot: float, altura: float, cor: Color, material: int, largura := 3.0) -> void:
 	var d := Vector3(sin(deg_to_rad(rot)), 0, cos(deg_to_rad(rot)))
-	pista.rampa(p - d * 1.7, rot, largura, 1.7, altura, cor, cor.lightened(0.12), material)
-	pista.rampa(p + d * 1.7, rot + 180.0, largura, 1.7, altura, cor, cor.lightened(0.12), material)
+	# Um dedo entre as costas das duas: encostadas, os canos do topo ocupariam o mesmo plano e piscariam.
+	pista.rampa(p - d * 1.745, rot, largura, 1.7, altura, cor, cor.lightened(0.12), material)
+	pista.rampa(p + d * 1.745, rot + 180.0, largura, 1.7, altura, cor, cor.lightened(0.12), material)
 
 
 # --- Atalhos -----------------------------------------------------------------------------------------------
 ## Rampinha, corrimão que sobe e uma laje no alto com prêmio: sem escada, só deslizando.
 func _montar_atalho() -> void:
-	for tentativa in 900:
+	for tentativa in 15000:
 		var p := oc.ponto(rng.randi() % oc.casas.size())
 		if not oc.casa_livre(p):
 			continue
 		var g := TAU * (rng.randi() % 16) / 16.0
 		var d := Vector3(sin(g), 0, cos(g))
-		if not oc.livre(p + d * 11.0, Vector2(1.5, 12.0), g) or not oc.livre(p + d * 21.0, Vector2(2.9, 3.0), g):
+		# Sem lugar para o comprido, o corrimão fica 3 m mais curto (e mais em pé).
+		var fim := 21.0 if tentativa < 1500 else 18.0
+		if not oc.livre(p + d * (fim * 0.5 + 0.5), Vector2(1.5, fim * 0.5 + 1.5), g) or not oc.livre(p + d * fim, Vector2(2.9, 3.0), g):
 			continue
-		if atalhos.any(func(q: Vector3) -> bool: return Vector2(q.x - p.x, q.z - p.z).length() < 45.0):
+		if atalhos.any(func(q: Vector3) -> bool: return Vector2(q.x - p.x, q.z - p.z).length() < (45.0 if tentativa < 900 else 28.0)):
 			continue
-		var topo := p + d * 21.0 + Vector3(0, ALTURA_DO_ATALHO, 0)
+		var topo := p + d * fim + Vector3(0, ALTURA_DO_ATALHO, 0)
 		var de := p + d * 5.0 + Vector3(0, 0.6, 0)
-		var ate := p + d * 18.2 + Vector3(0, ALTURA_DO_ATALHO + 0.35, 0)
-		pista.malha.viga(de, ate, Vector2(0.1, 0.1), Color(0.95, 0.8, 0.15))
+		var ate := p + d * (fim - 2.8) + Vector3(0, ALTURA_DO_ATALHO + 0.35, 0)
+		pista.malha.viga(de, ate, Vector2(0.13, 0.13), Color(0.95, 0.8, 0.15))
 		for k in 4:
 			var q := de.lerp(ate, k / 3.0)
 			pista.malha.viga(Vector3(q.x, 0, q.z), q, Vector2(0.08, 0.08), ConstrutorDeCenario.COR_METAL.darkened(0.25))
@@ -296,7 +327,7 @@ func _montar_atalho() -> void:
 		achado.bilhete = "SÓ CHEGA QUEM DESLIZA"
 		pista.ponto_do_mundo(achado, topo + d * 1.2, rad_to_deg(g) + 180.0)
 		atalhos.append(topo)
-		oc.ocupar(p + d * 11.0, Vector2(1.5, 12.0), g)
+		oc.ocupar(p + d * (fim * 0.5 + 0.5), Vector2(1.5, fim * 0.5 + 1.5), g)
 		oc.ocupar(topo, Vector2(3.2, 3.2), g)
 		oc.aproximar(PackedVector3Array([de, ate]))
 		return
@@ -309,7 +340,7 @@ func _laje_do_atalho(topo: Vector3, rot: float) -> void:
 	for x: float in [-2.2, 2.2]:
 		for z: float in [-2.2, 2.2]:
 			var pe := t * Vector3(x, 0, z)
-			pista.malha.viga(Vector3(pe.x, 0, pe.z), pe, Vector2(0.18, 0.18), ConstrutorDeCenario.COR_FERRUGEM)
+			pista.malha.viga(Vector3(pe.x, 0, pe.z), pe - Vector3(0, 0.2, 0), Vector2(0.18, 0.18), ConstrutorDeCenario.COR_FERRUGEM)
 			pista.colisao_caixa(Vector3(pe.x, topo.y * 0.5, pe.z), Vector3(0.2, topo.y, 0.2), rot)
 
 
@@ -377,18 +408,21 @@ func _por_peca(tipo: String, centro: Vector3) -> bool:
 static func partes(lista: Array, cores: Array = [Color.WHITE]) -> Callable:
 	return func(m: MalhaLowPoly, v: int) -> void:
 		var da_vez: Color = cores[v % cores.size()]
+		var folga := -1
 		for p: Array in lista:
+			# Cada peça fica um fio de cabelo maior que a anterior: encostadas no mesmo plano, elas piscariam.
+			folga = (folga + 1) % 7
 			var indice := 3 if p[0] in ["x", "e"] else 4
 			var cor: Color = da_vez if p[indice] == null else p[indice]
 			match p[0]:
 				"x":
-					m.caixa(p[1], p[2], cor, p[4] if p.size() > 4 else Vector3.ZERO)
+					m.caixa(p[1], p[2] + Vector3.ONE * 0.005 * folga, cor, p[4] if p.size() > 4 else Vector3.ZERO)
 				"c":
-					m.cilindro(p[1], p[2], p[3], 8, cor, p[6] if p.size() > 6 else Vector3.ZERO, p[5] if p.size() > 5 else -1.0)
+					m.cilindro(p[1], p[2] + 0.0025 * folga, p[3] + 0.0025 * folga, 8, cor, p[6] if p.size() > 6 else Vector3.ZERO, p[5] if p.size() > 5 else -1.0)
 				"e":
 					m.esfera(p[1], p[2], cor, 7, 4)
 				"v":
-					m.viga(p[1], p[2], Vector2(p[3], p[3]), cor)
+					m.viga(p[1], p[2], Vector2(p[3], p[3]) + Vector2.ONE * 0.005 * folga, cor)
 
 
 ## Mobília: desenho fincado à mão, com colisão se `solido` for dado.
@@ -399,6 +433,7 @@ func movel(p: Vector3, rot: float, desenho: Callable, solido := Vector3.ZERO, va
 	miuda.base = antigo
 	if solido != Vector3.ZERO:
 		pista.colisao_caixa(p + Vector3(0, solido.y * 0.5, 0), solido, rot)
+	tema.anotar("mobília", p)
 
 
 ## Registra um lugar que já existia na planta.
@@ -447,8 +482,19 @@ func enfeite_em(nome: String, p: Vector3, rot: float, desenho: Callable, solido 
 	aderecos[nome] = int(aderecos.get(nome, 0)) + 1
 	if solido != Vector3.ZERO:
 		pista.colisao_caixa(p + Vector3(0, solido.y * 0.5, 0), solido, rot)
+	if _altura_do_desenho(nome, desenho) >= 0.5:
+		tema.anotar(nome, p)
 	if oc:
 		oc.ocupar(p, Vector2(0.6, 0.6), 0.0)
+
+
+## Chinelo e tomate não enchem lugar: a régua do cenário só conta enfeite de meio metro para cima.
+func _altura_do_desenho(nome: String, desenho: Callable) -> float:
+	if not _alturas.has(nome):
+		var m := MalhaLowPoly.new()
+		desenho.call(m, 0)
+		_alturas[nome] = m.construir(null).get_aabb().end.y
+	return _alturas[nome]
 
 
 ## Fileirinhas de 2 a 4 perto das manobras, onde o skate passa.
@@ -554,7 +600,7 @@ func _por_cartazes() -> void:
 			var meia := (caixa.size.z if face < 2 else caixa.size.x) * 0.5
 			var ao_lado := normal.cross(Vector3.UP)
 			var desvio := rng.randf_range(-0.5, 0.5) * (comprimento - 3.0)
-			var p := Vector3(forma.position.x, 0, forma.position.z) + normal * (meia + 0.06) + ao_lado * desvio
+			var p := Vector3(forma.position.x, 0, forma.position.z) + normal * (meia + 0.115) + ao_lado * desvio
 			var i := oc.indice(p + normal * 1.6)
 			var j := oc.indice(p + normal * 4.0)
 			if i < 0 or j < 0 or oc.casas[i] & 1 == 0 or oc.casas[j] != OcupacaoDoLugar.PISO:

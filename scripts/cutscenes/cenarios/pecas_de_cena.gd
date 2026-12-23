@@ -44,7 +44,7 @@ static func caminhao(com_motorista := true) -> Node3D:
 	for x: float in [-1.12, 1.12]:
 		for z: float in [2.95, 4.75]:
 			m.caixa(Vector3(x, 2.2, z), Vector3(0.14, 0.75, 0.14), VERDE.darkened(0.42))
-	m.caixa(Vector3(0, 0.75, 5.2), Vector3(2.5, 0.35, 0.25), Color(0.3, 0.31, 0.33))
+	m.caixa(Vector3(0, 0.75, 5.2), Vector3(2.56, 0.35, 0.25), Color(0.3, 0.31, 0.33))
 	for x: float in [-0.85, 0.85]:
 		m.caixa(Vector3(x, 1.15, 5.17), Vector3(0.42, 0.28, 0.06), Color(1.0, 0.95, 0.7))
 	for i in 4:
@@ -58,7 +58,7 @@ static func caminhao(com_motorista := true) -> Node3D:
 		m.viga(Vector3(x, 0.8, -4.82), Vector3(x, 3.2, -4.82), Vector2(0.06, 0.06), METAL)
 	m.caixa(Vector3(0, 0.55, -4.85), Vector3(2.4, 0.12, 0.35), Color(0.3, 0.31, 0.33))
 	for z: float in [-3.6, -2.4, 3.9]:
-		for x: float in [-1.12, 1.12]:
+		for x: float in [-1.15, 1.15]:
 			m.cilindro(Vector3(x - 0.18, 0.5, z), 0.5, 0.36, 9, Color(0.07, 0.07, 0.07), Vector3(0, 0, -90))
 			m.cilindro(Vector3(x - 0.2, 0.5, z), 0.2, 0.4, 6, METAL, Vector3(0, 0, -90))
 	var no := _no(m)
@@ -193,8 +193,8 @@ static func guitarra() -> Node3D:
 	var m := MalhaLowPoly.new()
 	var cor := Color(0.85, 0.15, 0.2)
 	m.caixa(Vector3(0, 0, 0), Vector3(0.36, 0.3, 0.07), cor)
-	m.caixa(Vector3(-0.2, 0.12, 0), Vector3(0.24, 0.14, 0.07), cor, Vector3(0, 0, 28))
-	m.caixa(Vector3(-0.2, -0.12, 0), Vector3(0.24, 0.14, 0.07), cor, Vector3(0, 0, -28))
+	m.caixa(Vector3(-0.2, 0.12, 0), Vector3(0.24, 0.14, 0.062), cor, Vector3(0, 0, 28))
+	m.caixa(Vector3(-0.2, -0.12, 0), Vector3(0.24, 0.14, 0.056), cor, Vector3(0, 0, -28))
 	m.caixa(Vector3(0, 0, 0.04), Vector3(0.2, 0.16, 0.012), Color(0.95, 0.93, 0.85))
 	m.caixa(Vector3(0.52, 0, 0.02), Vector3(0.72, 0.065, 0.04), Color(0.42, 0.26, 0.14))
 	m.caixa(Vector3(0.94, 0.015, 0.02), Vector3(0.16, 0.11, 0.04), Color(0.12, 0.1, 0.1), Vector3(0, 0, 10))

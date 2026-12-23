@@ -121,3 +121,68 @@ func coisas_que_acontecem() -> void:
 	acontece_em("som da festa voltando", Acontecimentos.Tipo.ALARME, Vector3(0, 1.5, -11), 0, Callable(), {"cor": Color(1.0, 0.45, 0.8), "som": "acorde", "chama": true})
 	acontece("mosquitos do ralo", Acontecimentos.Tipo.REVOADA, false, partes([["c", Vector3.ZERO, 0.5, 0.05, ESCURO]]), {"cor": Color(0.2, 0.25, 0.15), "som": "cuspe"})
 	acontece("guarda-sol caindo", Acontecimentos.Tipo.TOMBA, false, partes([["v", Vector3.ZERO, Vector3(0, 2.7, 0), 0.08, CREME], ["c", Vector3(0, 2.3, 0), 1.5, 0.55, CORAL, 0.05]]), {"dano": 4.0, "alcance": 3.2, "raio": 1.4, "som": "impacto"}, 1.6)
+
+
+# --- Objetos do parque (tema) ---------------------------------------------------------------------------------------
+func objetos_do_tema() -> void:
+	var madeira := Color(0.6, 0.44, 0.26)
+	var sol: Array = [["v", Vector3(0, 0, 0), Vector3(0.1, 2.3, 0), 0.07, CREME], ["c", Vector3(0.1, 2.0, 0), 1.35, 0.5, null, 0.06], ["c", Vector3(0.1, 1.95, 0), 1.37, 0.06, CREME], ["c", Vector3.ZERO, 0.28, 0.12, ESCURO]]
+	for lado: float in [-1.0, 1.0]:
+		sol.append_array([["x", Vector3(lado * 1.0, 0.32, 0.15), Vector3(0.6, 0.08, 1.2), CREME], ["x", Vector3(lado * 1.0, 0.6, -0.68), Vector3(0.6, 0.08, 0.7), CREME, Vector3(48, 0, 0)], ["x", Vector3(lado * 1.0, 0.37, 0.2), Vector3(0.5, 0.04, 1.0), null]])
+		for z: float in [-0.35, 0.65]:
+			sol.append(["x", Vector3(lado * 1.0, 0.15, z), Vector3(0.52, 0.3, 0.07), METAL])
+	tema.tipo("guarda-sol e espreguiçadeiras", sol, [CORAL, AZUL, AMARELO], {"folga": 1.9, "solido": Vector3(2.6, 0.4, 1.7)})
+	var boias: Array = [["v", Vector3(0, 0, 0), Vector3(0, 1.9, 0), 0.1, METAL], ["c", Vector3.ZERO, 0.4, 0.06, METAL]]
+	for i in 6:
+		var desvio := Vector3(0.05 * sin(i * 2.0), 0.1 + i * 0.27, 0.05 * cos(i * 2.0))
+		boias.append(["c", desvio, 0.62, 0.24, CORES[i % 4], 0.56])
+		boias.append(["c", desvio + Vector3(0, 0.2, 0), 0.3, 0.06, CREME])
+	tema.tipo("pilha de boias", boias, [Color.WHITE], {"folga": 1.2, "solido": Vector3(1.1, 1.7, 1.1)})
+	tema.tipo("placa de profundidade", [["v", Vector3(0, 0, 0), Vector3(0, 2.0, 0), 0.09, METAL], ["x", Vector3(0, 1.75, 0), Vector3(1.0, 0.9, 0.1), CREME], ["x", Vector3(0, 2.1, 0), Vector3(1.02, 0.2, 0.12), null], ["v", Vector3(-0.25, 1.4, 0.08), Vector3(-0.25, 1.92, 0.08), 0.05, ESCURO],
+		["v", Vector3(-0.36, 1.52, 0.08), Vector3(-0.25, 1.4, 0.08), 0.05, ESCURO], ["v", Vector3(-0.14, 1.52, 0.08), Vector3(-0.25, 1.4, 0.08), 0.05, ESCURO],
+		["x", Vector3(0.18, 1.8, 0.07), Vector3(0.36, 0.08, 0.04), null], ["x", Vector3(0.18, 1.6, 0.07), Vector3(0.36, 0.08, 0.04), null], ["x", Vector3(0.18, 1.43, 0.07), Vector3(0.24, 0.08, 0.04), null]], [AZUL, CORAL])
+	var toalhas: Array = [["x", Vector3(0, 0.95, 0), Vector3(1.3, 0.07, 0.7), CREME], ["x", Vector3(0, 0.45, 0), Vector3(1.26, 0.07, 0.66), CREME], ["v", Vector3(-0.6, 0.95, 0), Vector3(-0.6, 1.9, 0), 0.06, METAL], ["v", Vector3(0.6, 0.95, 0), Vector3(0.6, 1.9, 0), 0.06, METAL], ["v", Vector3(-0.6, 1.9, 0), Vector3(0.6, 1.9, 0), 0.06, METAL]]
+	for i in 3:
+		toalhas.append(["x", Vector3(-0.38 + i * 0.38, 1.55, 0), Vector3(0.32, 0.72, 0.09), CORES[(i + 1) % 4]])
+		toalhas.append(["x", Vector3(-0.4 + i * 0.4, 0.58, 0), Vector3(0.34, 0.2, 0.55), CORES[i]])
+		toalhas.append(["x", Vector3(-0.4 + i * 0.4, 1.06, 0.02), Vector3(0.34, 0.16, 0.5), CORES[(i + 2) % 4]])
+	for x: float in [-0.56, 0.56]:
+		for z: float in [-0.26, 0.26]:
+			toalhas.append(["v", Vector3(x, 0.05, z), Vector3(x, 0.92, z), 0.06, METAL])
+	tema.tipo("carrinho de toalhas", toalhas, [Color.WHITE], {"folga": 1.3, "encostado": true, "solido": Vector3(1.3, 1.1, 0.7)})
+	var quiosque: Array = [["x", Vector3(0, 0.55, 0), Vector3(1.9, 1.1, 1.0), null], ["x", Vector3(0, 1.14, 0.08), Vector3(2.1, 0.08, 1.2), CREME], ["c", Vector3(0, 2.25, 0), 1.6, 0.75, Color(0.82, 0.68, 0.38), 0.1], ["x", Vector3(0, 0.6, 0.51), Vector3(1.2, 0.5, 0.05), CREME]]
+	for x: float in [-0.88, 0.88]:
+		for z: float in [-0.42, 0.42]:
+			quiosque.append(["v", Vector3(x, 1.0, z), Vector3(x, 2.35, z), 0.08, madeira])
+	for i in 4:
+		quiosque.append(["c", Vector3(-0.6 + i * 0.4, 1.18, 0.2), 0.08, 0.24, CORES[i], 0.11])
+		quiosque.append(["v", Vector3(-0.6 + i * 0.4, 1.35, 0.2), Vector3(-0.52 + i * 0.4, 1.6, 0.2), 0.025, CREME])
+	tema.tipo("quiosque de suco", quiosque, [CORAL, VERDE], {"folga": 2.0, "solido": Vector3(2.0, 1.2, 1.1)})
+	tema.tipo("mascote quebrado", [["e", Vector3(0, 0.62, 0), Vector3(0.78, 0.7, 0.72), VERDE], ["e", Vector3(0.15, 1.55, 0.05), Vector3(0.6, 0.55, 0.55), VERDE], ["e", Vector3(-0.05, 1.75, 0.45), Vector3(0.18, 0.2, 0.12), CREME], ["e", Vector3(0.4, 1.72, 0.42), Vector3(0.18, 0.2, 0.12), CREME],
+		["e", Vector3(-0.05, 1.74, 0.55), Vector3(0.07, 0.09, 0.05), ESCURO], ["x", Vector3(0.18, 1.35, 0.5), Vector3(0.6, 0.14, 0.12), ESCURO, Vector3(0, 0, -6)], ["x", Vector3(0.05, 1.4, 0.55), Vector3(0.12, 0.1, 0.08), CREME],
+		["v", Vector3(-0.7, 0.8, 0), Vector3(-1.05, 1.5, 0.1), 0.22, VERDE], ["v", Vector3(0.72, 0.8, 0), Vector3(0.85, 1.15, 0.1), 0.06, METAL], ["v", Vector3(1.0, 0.14, 0.75), Vector3(1.5, 0.14, 0.35), 0.24, VERDE],
+		["x", Vector3(0.5, 0.08, 0.95), Vector3(0.34, 0.1, 0.26), VERDE.darkened(0.2), Vector3(0, 30, 8)], ["x", Vector3(-0.5, 0.06, 1.0), Vector3(0.24, 0.08, 0.3), VERDE.darkened(0.1), Vector3(0, -20, 0)]], [Color.WHITE], {"folga": 1.7, "solido": Vector3(1.5, 1.9, 1.3)})
+	var cadeirao: Array = [["x", Vector3(0, 1.75, 0), Vector3(0.95, 0.08, 0.8), null], ["x", Vector3(0, 2.2, -0.38), Vector3(0.95, 0.9, 0.07), null], ["c", Vector3(0.52, 1.95, -0.42), 0.3, 0.1, CREME, -1.0, Vector3(90, 0, 0)]]
+	for x: float in [-0.5, 0.5]:
+		cadeirao.append_array([["v", Vector3(x * 1.5, 0, 0.6), Vector3(x, 1.75, 0.3), 0.09, CREME], ["v", Vector3(x * 1.5, 0, -0.7), Vector3(x, 1.75, -0.3), 0.09, CREME]])
+	for i in 4:
+		cadeirao.append(["v", Vector3(-0.72 + 0.05 * i, 0.32 + i * 0.36, 0.55 - 0.06 * i), Vector3(0.72 - 0.05 * i, 0.32 + i * 0.36, 0.55 - 0.06 * i), 0.06, CREME])
+	tema.tipo("cadeira de salva-vidas", cadeirao, [CORAL, AMARELO], {"folga": 1.6, "solido": Vector3(1.4, 1.8, 1.3)})
+	var toalha: Array = [["x", Vector3(0, 0.03, 0), Vector3(1.1, 0.04, 2.0), null], ["x", Vector3(0, 0.05, 0.6), Vector3(1.1, 0.03, 0.24), CREME], ["x", Vector3(0, 0.05, -0.6), Vector3(1.1, 0.03, 0.24), CREME], ["x", Vector3(-0.75, 0.05, 0.7), Vector3(0.12, 0.05, 0.3), CORAL, Vector3(0, 14, 0)],
+		["x", Vector3(-0.95, 0.05, 0.62), Vector3(0.12, 0.05, 0.3), CORAL, Vector3(0, -10, 0)], ["c", Vector3(0.9, 0, 0.3), 0.32, 0.5, AZUL, 0.36], ["c", Vector3(0.9, 0.5, 0.3), 0.37, 0.07, CREME], ["e", Vector3(0.7, 0.3, -0.75), Vector3(0.3, 0.3, 0.3), AMARELO], ["x", Vector3(0.7, 0.3, -0.75), Vector3(0.12, 0.62, 0.12), CREME]]
+	tema.tipo("toalha, cooler e chinelo", toalha, [AMARELO, AZUL, VERDE], {"folga": 1.6})
+	# Paredes.
+	var de_frente := Vector3(90, 0, 0)
+	tema.na_parede("boia de parede", [["x", Vector3(0, 1.6, 0.07), Vector3(1.2, 1.4, 0.14), CREME], ["c", Vector3(0, 1.65, 0.14), 0.48, 0.12, CORAL, -1.0, de_frente], ["c", Vector3(0, 1.65, 0.2), 0.26, 0.075, CREME, -1.0, de_frente],
+		["x", Vector3(0, 2.06, 0.225), Vector3(0.18, 0.22, 0.09), CREME], ["x", Vector3(0, 1.24, 0.22), Vector3(0.18, 0.22, 0.09), CREME], ["x", Vector3(0, 1.0, 0.16), Vector3(0.9, 0.1, 0.05), ESCURO]])
+	var regras: Array = [["x", Vector3(0, 1.7, 0.07), Vector3(1.5, 1.8, 0.14), null], ["x", Vector3(0, 1.62, 0.12), Vector3(1.34, 1.4, 0.08), CREME]]
+	for i in 5:
+		regras.append(["c", Vector3(-0.48, 2.12 - i * 0.25, 0.16), 0.08, 0.04, CORAL, -1.0, de_frente])
+		regras.append(["x", Vector3(0.14, 2.12 - i * 0.25, 0.17), Vector3(0.85 - 0.1 * (i % 3), 0.07, 0.03), ESCURO])
+	tema.na_parede("regras da piscina", regras, [AZUL, VERDE])
+	tema.na_parede("chuveiros", [["x", Vector3(0, 1.4, 0.07), Vector3(2.0, 2.4, 0.14), AZUL.lightened(0.3)], ["v", Vector3(-0.5, 0.9, 0.18), Vector3(-0.5, 2.3, 0.18), 0.07, METAL], ["v", Vector3(0.5, 0.9, 0.18), Vector3(0.5, 2.3, 0.18), 0.07, METAL], ["v", Vector3(-0.5, 2.3, 0.18), Vector3(-0.5, 2.3, 0.5), 0.06, METAL],
+		["v", Vector3(0.5, 2.3, 0.18), Vector3(0.55, 2.15, 0.5), 0.06, METAL], ["c", Vector3(-0.5, 2.18, 0.5), 0.15, 0.1, METAL], ["c", Vector3(0.55, 2.02, 0.5), 0.15, 0.1, METAL], ["c", Vector3(-0.5, 1.1, 0.2), 0.09, 0.07, CORAL, -1.0, de_frente], ["c", Vector3(0.5, 1.1, 0.2), 0.09, 0.07, CORAL, -1.0, de_frente]])
+	# Largados na descida da piscina de ondas (a água verde fica no fundo).
+	for item: Array in [["pilha de boias", -19.0, -41.0], ["placa de profundidade", -7.0, -40.0], ["mascote quebrado", 4.0, -43.0], ["pilha de boias", 18.0, -42.0],
+			["placa de profundidade", 12.0, -49.0], ["pilha de boias", -13.0, -50.0]]:
+		tema.por(item[0], Vector3(item[1], -2.6 * (-36.0 - item[2]) / 30.0, item[2]), item[1] * 7.0)

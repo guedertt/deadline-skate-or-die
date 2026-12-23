@@ -27,7 +27,7 @@ func _ready() -> void:
 			m.caixa(Vector3(0, 0.4, 0), Vector3(1.0, 0.8, 0.8), Color(0.35, 0.4, 0.25))
 			m.caixa(Vector3(0, 0.4, 0.41), Vector3(0.5, 0.5, 0.02), Color(0.9, 0.9, 0.85))
 			m.caixa(Vector3(0, 0.4, 0.42), Vector3(0.12, 0.36, 0.02), Color(0.8, 0.1, 0.1))
-			m.caixa(Vector3(0, 0.4, 0.42), Vector3(0.36, 0.12, 0.02), Color(0.8, 0.1, 0.1))
+			m.caixa(Vector3(0, 0.4, 0.425), Vector3(0.36, 0.12, 0.02), Color(0.8, 0.1, 0.1))
 		Tipo.GRAFITE:
 			m.caixa(Vector3(0, 1.4, 0), Vector3(4.0, 2.8, 0.4), Color(0.5, 0.48, 0.46))
 			m.caixa(Vector3(0, 0.15, 0.3), Vector3(0.3, 0.3, 0.2), Color(0.85, 0.2, 0.5))  # lata de spray

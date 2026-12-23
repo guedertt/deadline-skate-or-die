@@ -13,10 +13,14 @@ func nomes_das_linhas() -> PackedStringArray:
 
 
 func fixos() -> void:
-	_caixa_dagua_de_bode(pista._p(-19.0, 20.0))
+	_caixa_dagua_de_bode(pista._p(-14.6, 15.0))
 	# De lado: a saída do skatista fica livre.
-	nome_em = [Vector3(6.1, 0, 20.0), 0.0]
-	vista_forte = [Vector3(-3, 6.5, 6), Vector3(-19, 10, 20)]
+	nome_em = [Vector3(6.1, 0, 16.4), 0.0]
+	vista_forte = [Vector3(1, 6.5, 1), Vector3(-14.6, 10, 15)]
+
+
+func palcos_das_cutscenes() -> Array:
+	return [[Vector3(0.2, 0, 12.8), Vector2(4.6, 3.8)], [Vector3(7.8, 0, 17.0), Vector2(1.8, 2.8)], [Vector3(3.8, 0, 19.0), Vector2(1.6, 1.6)], [Vector3(10.0, 0, 23.0), Vector2(8.0, 1.6)]]
 
 
 func _caixa_dagua_de_bode(p: Vector3) -> void:
@@ -29,7 +33,7 @@ func _caixa_dagua_de_bode(p: Vector3) -> void:
 	for y: float in [2.8, 5.4]:
 		for lado: float in [-1.0, 1.0]:
 			m.viga(p + Vector3(-1.8, y, lado * 1.8), p + Vector3(1.8, y, lado * 1.8), Vector2(0.14, 0.14), ConstrutorDeCenario.COR_METAL)
-			m.viga(p + Vector3(lado * 1.8, y, -1.8), p + Vector3(lado * 1.8, y, 1.8), Vector2(0.14, 0.14), ConstrutorDeCenario.COR_METAL)
+			m.viga(p + Vector3(lado * 1.8, y + 0.04, -1.8), p + Vector3(lado * 1.8, y + 0.04, 1.8), Vector2(0.14, 0.14), ConstrutorDeCenario.COR_METAL)
 	m.cilindro(p + Vector3(0, 8.0, 0), 2.9, 4.2, 12, claro)
 	m.cilindro(p + Vector3(0, 12.2, 0), 2.9, 1.1, 12, claro.darkened(0.15), Vector3.ZERO, 0.6)
 	# O bode olha para a pista (norte-nordeste).
@@ -206,15 +210,15 @@ func _amarelinha(m: MalhaLowPoly, v: int) -> void:
 		var o := Vector3(c.x * 0.75, 0.035, c.y * 0.7 - 1.75)
 		for lado: float in [-1.0, 1.0]:
 			m.caixa(o + Vector3(lado * 0.34, 0, 0), Vector3(0.05, 0.01, 0.68), giz)
-			m.caixa(o + Vector3(0, 0, lado * 0.33), Vector3(0.7, 0.01, 0.05), giz)
+			m.caixa(o + Vector3(0, 0, lado * 0.33), Vector3(0.7, 0.016, 0.032), giz)
 
 
 func _sofa(m: MalhaLowPoly, v: int) -> void:
 	var c: Color = [Color(0.55, 0.3, 0.26), Color(0.42, 0.45, 0.3), Color(0.35, 0.4, 0.5), Color(0.6, 0.5, 0.32)][v]
-	m.caixa(Vector3(0, 0.25, 0), Vector3(2.0, 0.42, 0.9), c)
-	m.caixa(Vector3(0, 0.7, -0.35), Vector3(2.0, 0.75, 0.24), c.darkened(0.12), Vector3(-8, 0, 0))
+	m.caixa(Vector3(0, 0.25, 0), Vector3(1.98, 0.42, 0.9), c)
+	m.caixa(Vector3(0, 0.7, -0.35), Vector3(1.96, 0.75, 0.24), c.darkened(0.12), Vector3(-8, 0, 0))
 	for x: float in [-0.95, 0.95]:
-		m.caixa(Vector3(x, 0.45, 0), Vector3(0.2, 0.55, 0.9), c.darkened(0.2))
+		m.caixa(Vector3(x, 0.45, 0), Vector3(0.22, 0.55, 0.96), c.darkened(0.2))
 	m.caixa(Vector3(-0.4, 0.49, 0.08), Vector3(0.75, 0.12, 0.6), c.lightened(0.1), Vector3(0, 0, 4))
 	m.caixa(Vector3(0.45, 0.5, 0.1), Vector3(0.3, 0.05, 0.25), Color(0.9, 0.85, 0.7), Vector3(0, 25, 0))
 
@@ -298,3 +302,103 @@ func _portao(m: MalhaLowPoly, _v: int) -> void:
 		m.viga(Vector3(0.25 + i * 0.26, 0.15, 0), Vector3(0.25 + i * 0.26, 1.8, 0), Vector2(0.04, 0.04), Color(0.3, 0.5, 0.35))
 	for y: float in [0.2, 1.0, 1.75]:
 		m.viga(Vector3(0.05, y, 0), Vector3(1.6, y, 0), Vector2(0.05, 0.05), Color(0.3, 0.5, 0.35))
+
+
+# --- Objetos do bairro (tema) ---------------------------------------------------------------------------------------
+func objetos_do_tema() -> void:
+	var plastico := Color(0.92, 0.9, 0.84)
+	var preto := Color(0.1, 0.1, 0.11)
+	var ferro := Color(0.42, 0.42, 0.45)
+	var tijolo := Color(0.72, 0.36, 0.24)
+	tema.tipo("orelhão", [["c", Vector3(0, 0, -0.1), 0.07, 2.0, ferro], ["e", Vector3(0, 1.75, 0.05), Vector3(0.52, 0.55, 0.5), null], ["e", Vector3(0, 1.62, 0.22), Vector3(0.42, 0.42, 0.42), preto],
+		["x", Vector3(0, 1.45, 0.42), Vector3(0.34, 0.5, 0.2), Color(0.3, 0.4, 0.6)], ["x", Vector3(-0.1, 1.5, 0.54), Vector3(0.08, 0.34, 0.08), preto], ["v", Vector3(-0.1, 1.34, 0.56), Vector3(0.12, 0.7, 0.6), 0.03, preto]],
+		[Color(0.95, 0.62, 0.12), Color(0.2, 0.5, 0.82)], {"solido": Vector3(0.7, 2.0, 0.7), "encostado": true})
+	var mesa: Array = [["x", Vector3(0, 0.72, 0), Vector3(0.95, 0.06, 0.95), null], ["x", Vector3(0, 0.76, 0), Vector3(0.5, 0.02, 0.5), plastico]]
+	for lado in 4:
+		var a := TAU * lado / 4.0
+		var d := Vector3(sin(a), 0, cos(a))
+		var canto := d.rotated(Vector3.UP, 0.78)
+		mesa.append(["v", canto * 0.6, canto * 0.5 + Vector3(0, 0.7, 0), 0.07, null])
+		if lado == 3:
+			# A quarta cadeira caiu.
+			mesa.append(["x", d * 1.35 + Vector3(0, 0.22, 0), Vector3(0.46, 0.44, 0.06), plastico, Vector3(78, 90, 0)])
+			mesa.append(["x", d * 1.2 + Vector3(0, 0.2, 0), Vector3(0.44, 0.06, 0.44), plastico, Vector3(0, 0, 84)])
+			continue
+		mesa.append(["x", d * 0.95 + Vector3(0, 0.42, 0), Vector3(0.46, 0.06, 0.46), plastico, Vector3(0, rad_to_deg(a), 0)])
+		mesa.append(["x", d * 1.19 + Vector3(0, 0.68, 0), Vector3(0.46, 0.5, 0.06), plastico, Vector3(8, rad_to_deg(a), 0)])
+		for l: float in [-0.19, 0.19]:
+			var pe := d.cross(Vector3.UP) * l
+			mesa.append(["v", d * 0.95 + pe, d * 1.0 + pe + Vector3(0, 0.4, 0), 0.06, plastico])
+	for g: Vector2 in [Vector2(-0.2, 0.15), Vector2(0.12, -0.22), Vector2(0.25, 0.1)]:
+		mesa.append(["c", Vector3(g.x, 0.78, g.y), 0.05, 0.24, Color(0.42, 0.24, 0.08), 0.03])
+	tema.tipo("mesa de bar", mesa, [Color(0.95, 0.76, 0.16), Color(0.86, 0.2, 0.16)], {"solido": Vector3(1.0, 0.8, 1.0), "folga": 1.7})
+	var varal: Array = [["v", Vector3(-1.9, 0, 0), Vector3(-1.9, 2.3, 0), 0.09, Color(0.5, 0.36, 0.22)], ["v", Vector3(1.9, 0, 0), Vector3(1.9, 2.3, 0), 0.09, Color(0.5, 0.36, 0.22)],
+		["v", Vector3(-1.9, 2.2, 0), Vector3(1.9, 2.2, 0), 0.025, plastico]]
+	for i in 6:
+		varal.append(["x", Vector3(-1.45 + i * 0.58, 1.82 - 0.1 * (i % 3), 0.02 * (i % 2)), Vector3(0.46, 0.7 + 0.2 * (i % 3), 0.04), (CORES[(i * 3 + 1) % 4] as Color).lightened(0.15 * (i % 2))])
+	tema.tipo("varal de quintal", varal, [Color.WHITE], {"folga": 2.0, "encostado": true})
+	var fusca: Array = [["x", Vector3(0, 0.72, 0), Vector3(1.6, 0.5, 3.7), null], ["x", Vector3(0, 1.2, -0.15), Vector3(1.4, 0.55, 1.8), null], ["x", Vector3(0, 1.2, 0.77), Vector3(1.2, 0.4, 0.06), preto],
+		["x", Vector3(0, 1.2, -1.07), Vector3(1.2, 0.4, 0.06), preto], ["x", Vector3(0.71, 1.2, -0.15), Vector3(0.05, 0.38, 1.5), preto], ["x", Vector3(-0.71, 1.2, -0.15), Vector3(0.05, 0.38, 1.5), preto],
+		["x", Vector3(0.1, 1.02, 1.42), Vector3(1.35, 0.06, 0.95), Color(0.5, 0.3, 0.18), Vector3(-24, 3, 0)], ["x", Vector3(0, 0.52, 1.92), Vector3(1.6, 0.14, 0.12), ferro], ["x", Vector3(0, 0.52, -1.9), Vector3(1.6, 0.14, 0.12), ferro]]
+	for x: float in [-0.62, 0.62]:
+		fusca.append(["c", Vector3(x, 0.78, 1.86), 0.14, 0.05, Color(0.95, 0.92, 0.7), -1.0, Vector3(90, 0, 0)])
+		for z: float in [-1.15, 1.15]:
+			for k in 2:
+				fusca.append(["x", Vector3(x, 0.12 + k * 0.22, z), Vector3(0.42, 0.2, 0.3), tijolo, Vector3(0, k * 14, 0)])
+	tema.tipo("carro no tijolo", fusca, [Color(0.36, 0.56, 0.62), Color(0.78, 0.66, 0.36), Color(0.62, 0.3, 0.24)], {"solido": Vector3(1.7, 1.4, 3.9), "folga": 2.3})
+	var madeira := Color(0.45, 0.33, 0.22)
+	var poste: Array = [["c", Vector3.ZERO, 0.16, 6.6, Color(0.56, 0.54, 0.5), 0.11], ["x", Vector3(0, 6.0, 0), Vector3(1.9, 0.12, 0.12), madeira], ["x", Vector3(0, 5.4, 0), Vector3(1.5, 0.12, 0.12), madeira],
+		["c", Vector3(0.36, 4.3, 0.1), 0.24, 0.7, ferro], ["x", Vector3(0, 1.5, 0.17), Vector3(0.26, 0.4, 0.06), Color(0.95, 0.9, 0.55), Vector3(0, 0, 6)], ["x", Vector3(0, 2.05, 0.16), Vector3(0.3, 0.42, 0.06), Color(0.9, 0.5, 0.5), Vector3(0, 0, -5)]]
+	for i in 7:
+		# O bolo de fio que ninguém sabe de quem é.
+		poste.append(["v", Vector3(0.5 * sin(i * 1.9), 4.9 + 0.12 * i, 0.32 * cos(i * 2.3)), Vector3(0.52 * sin(i * 1.9 + 2.2), 5.1 + 0.08 * i, 0.34 * cos(i * 2.3 + 2.0)), 0.04, preto])
+	for i in 4:
+		poste.append(["v", Vector3(-0.8 + i * 0.5, 6.1, 0), Vector3(-1.5 + i * 0.95, 3.2 + 0.5 * i, 0.5), 0.03, preto])
+	tema.tipo("poste com fio embolado", poste, [Color.WHITE], {"solido": Vector3(0.35, 5.0, 0.35), "encostado": true})
+	var lixo: Array = [["x", Vector3(0, 0.55, 0), Vector3(1.5, 0.9, 0.8), null], ["x", Vector3(0, 1.05, -0.2), Vector3(1.56, 0.08, 0.85), null, Vector3(-26, 0, 0)], ["x", Vector3(0, 0.7, 0.42), Vector3(0.5, 0.3, 0.04), plastico]]
+	for i in 5:
+		lixo.append(["e", Vector3(-1.1 + i * 0.52, 0.24, 0.72 - 0.2 * (i % 2)), Vector3(0.32, 0.28 + 0.06 * (i % 2), 0.3), [preto, Color(0.2, 0.32, 0.5)][i % 2]])
+	tema.tipo("lixeira com sacos", lixo, [Color(0.24, 0.42, 0.28), Color(0.55, 0.34, 0.2)], {"solido": Vector3(1.6, 1.1, 0.9), "folga": 1.4, "encostado": true})
+	var obra: Array = [["c", Vector3(-0.5, 0, 0), 1.15, 0.75, Color(0.82, 0.7, 0.48), 0.1], ["c", Vector3(0.75, 0, -0.35), 0.75, 0.5, Color(0.5, 0.48, 0.46), 0.08],
+		["v", Vector3(-0.6, 0.5, 0.1), Vector3(-0.1, 1.55, -0.35), 0.06, Color(0.6, 0.42, 0.24)], ["x", Vector3(-0.63, 0.5, 0.12), Vector3(0.26, 0.34, 0.05), ferro, Vector3(24, 24, 0)]]
+	for i in 9:
+		obra.append(["x", Vector3(0.75 + 0.26 * (i % 3), 0.1 + 0.18 * (i / 3), 0.75), Vector3(0.24, 0.16, 0.5), tijolo.darkened(0.12 * (i % 2)), Vector3(0, 6 * (i / 3), 0)])
+	tema.tipo("entulho de obra", obra, [Color.WHITE], {"folga": 1.7})
+	var feira: Array = [["x", Vector3(0, 0.8, 0), Vector3(2.44, 0.1, 1.13), Color(0.62, 0.44, 0.28)], ["x", Vector3(0, 0.45, 0.5), Vector3(2.3, 0.6, 0.05), null]]
+	for x: float in [-1.15, 1.15]:
+		for z: float in [-0.5, 0.5]:
+			feira.append(["v", Vector3(x, 0, z), Vector3(x, 2.15, z), 0.076, Color(0.6, 0.42, 0.26)])
+	for i in 6:
+		feira.append(["x", Vector3(-1.1 + i * 0.44, 2.22, 0), Vector3(0.44, 0.06, 1.7), null if i % 2 == 0 else plastico, Vector3(12, 0, 0)])
+	var frutas := [Color(0.95, 0.52, 0.12), Color(0.82, 0.18, 0.14), Color(0.4, 0.66, 0.24), Color(0.96, 0.82, 0.24)]
+	for i in 8:
+		feira.append(["e", Vector3(-0.95 + (i % 4) * 0.62, 0.95, -0.2 + 0.4 * (i / 4)), Vector3(0.2, 0.14, 0.17), frutas[i % 4]])
+	tema.tipo("barraca de feira", feira, [Color(0.86, 0.24, 0.18), Color(0.2, 0.52, 0.7)], {"solido": Vector3(2.4, 0.9, 1.1), "folga": 1.9})
+	# Miudezas que cabem em qualquer canto.
+	var esquina: Array = [["x", Vector3(-0.25, 0.16, 0), Vector3(0.5, 0.3, 0.38), null], ["x", Vector3(-0.22, 0.47, 0.02), Vector3(0.5, 0.3, 0.38), null, Vector3(0, 9, 0)], ["c", Vector3(0.42, 0, 0.1), 0.17, 0.5, ferro, 0.2], ["c", Vector3(0.42, 0.5, 0.1), 0.22, 0.06, Color(0.62, 0.44, 0.28)]]
+	for i in 6:
+		esquina.append(["c", Vector3(-0.38 + (i % 3) * 0.16, 0.62, -0.06 + (i / 3) * 0.16), 0.045, 0.24, Color(0.42, 0.24, 0.08), 0.03])
+	tema.tipo("engradado e banquinho", esquina, [Color(0.86, 0.2, 0.16), Color(0.95, 0.76, 0.16)], {"folga": 0.6})
+	var saco: Array = []
+	for i in 4:
+		saco.append(["e", Vector3(0.36 * sin(i * 1.8), 0.27 + 0.16 * (i / 3), 0.3 * cos(i * 1.8)), Vector3(0.32, 0.3, 0.3), [preto, Color(0.2, 0.32, 0.5), Color(0.75, 0.74, 0.7)][i % 3]])
+		saco.append(["x", Vector3(0.36 * sin(i * 1.8), 0.6 + 0.16 * (i / 3), 0.3 * cos(i * 1.8)), Vector3(0.12, 0.1, 0.12), preto])
+	saco.append(["x", Vector3(0.5, 0.35, -0.35), Vector3(0.06, 0.8, 0.5), Color(0.5, 0.36, 0.22), Vector3(0, 0, 18)])
+	tema.tipo("sacos de lixo", saco, [Color.WHITE], {"folga": 0.6})
+	# Paredes.
+	var portao: Array = [["x", Vector3(0, 1.3, 0.07), Vector3(2.5, 2.6, 0.14), ferro.darkened(0.3)], ["x", Vector3(0, 2.62, 0.14), Vector3(2.7, 0.34, 0.3), ferro]]
+	for i in 11:
+		portao.append(["x", Vector3(0, 0.2 + i * 0.22, 0.15), Vector3(2.3, 0.17, 0.05), null])
+	tema.na_parede("porta de aço", portao, [Color(0.5, 0.56, 0.58), Color(0.32, 0.46, 0.6), Color(0.62, 0.5, 0.34)])
+	var relogios: Array = [["x", Vector3(0, 1.5, 0.08), Vector3(1.3, 0.95, 0.16), ferro.lightened(0.2)], ["v", Vector3(0.5, 1.95, 0.1), Vector3(0.5, 3.0, 0.1), 0.08, ferro]]
+	for i in 6:
+		relogios.append(["x", Vector3(-0.42 + (i % 3) * 0.42, 1.28 + (i / 3) * 0.44, 0.17), Vector3(0.3, 0.34, 0.04), Color(0.2, 0.24, 0.26)])
+		relogios.append(["c", Vector3(-0.42 + (i % 3) * 0.42, 1.31 + (i / 3) * 0.44, 0.18), 0.1, 0.04, plastico, -1.0, Vector3(90, 0, 0)])
+	tema.na_parede("relógios de luz", relogios)
+	var janela: Array = [["x", Vector3(0, 1.75, 0.07), Vector3(1.6, 1.3, 0.14), plastico], ["x", Vector3(0, 1.75, 0.13), Vector3(1.4, 1.1, 0.06), Color(0.2, 0.26, 0.3)]]
+	for i in 7:
+		janela.append(["x", Vector3(-0.6 + i * 0.2, 1.75, 0.2), Vector3(0.04, 1.2, 0.04), null])
+	for i in 3:
+		janela.append(["c", Vector3(-0.5 + i * 0.5, 1.1, 0.26), 0.13, 0.2, tijolo, 0.17])
+		janela.append(["e", Vector3(-0.5 + i * 0.5, 1.42, 0.26), Vector3(0.17, 0.18, 0.16), Color(0.32, 0.58, 0.26)])
+	tema.na_parede("janela com grade", janela, [Color(0.25, 0.45, 0.4), Color(0.6, 0.26, 0.2)])

@@ -35,6 +35,7 @@ func _construir() -> void:
 	cercar(5.0, _cor("muro"), MAT_CONCRETO)
 	_ruas()
 	_vala()
+	_laje_quebrada()
 	_trilhos_e_trens()
 	_escadas_e_passarelas()
 	_praca_norte()
@@ -78,7 +79,9 @@ func _vala() -> void:
 		var trechos := [Vector2(-BORDA_DA_VALA, BORDA_DA_VALA)] if lado > 0.0 else [Vector2(-BORDA_DA_VALA, -28.0), Vector2(-24.0, 6.0), Vector2(10.0, BORDA_DA_VALA)]
 		for t: Vector2 in trechos:
 			var meio := (t.x + t.y) * 0.5
-			bloco(Vector3(meio, LEITO * 0.5, z), Vector3(t.y - t.x, -LEITO, 0.6), Color(0.45, 0.45, 0.48), 0.0, PISO_RUA, true, MAT_CONCRETO)
+			bloco(Vector3(meio, LEITO * 0.5 - 0.02, z), Vector3(t.y - t.x, -LEITO - 0.04, 0.6), Color(0.45, 0.45, 0.48), 0.0, PISO_RUA, true, MAT_CONCRETO)
+			# Guia de metal na beirada: fecha o encontro da calçada com a parede.
+			malha.caixa(Vector3(meio, -0.02, lado * 20.0), Vector3(t.y - t.x, 0.08, 0.1), COR_METAL)
 			var anterior := _mat(MAT_AZULEJO)
 			malha.caixa(Vector3(meio, -3.0, face), Vector3(t.y - t.x, 2.6, 0.02), AZULEJO)
 			malha.caixa(Vector3(meio, -1.55, face - lado * 0.005), Vector3(t.y - t.x, 0.3, 0.02), Color(0.15, 0.35, 0.75))
@@ -101,7 +104,7 @@ func _vala() -> void:
 			luz(Vector3(x, -1.5, lado * 14.0), Color(0.85, 0.92, 1.0), 18.0, 1.2)
 	# Bocas dos túneis nas pontas (escuras e fechadas lá dentro).
 	for ponta: float in [-1.0, 1.0]:
-		parede(Vector3(ponta * BORDA_DA_VALA, LEITO, -20), Vector3(ponta * BORDA_DA_VALA, LEITO, 20), -LEITO, Color(0.42, 0.42, 0.45),
+		parede(Vector3(ponta * BORDA_DA_VALA, LEITO, -20), Vector3(ponta * BORDA_DA_VALA, LEITO, 20), -LEITO - 0.04, Color(0.42, 0.42, 0.45),
 			[Vector2(12, 28)], 5.0, 0.8, MAT_CONCRETO)
 		bloco(Vector3(ponta * (BORDA_DA_VALA + 3.4), LEITO + 2.5, 0), Vector3(6.0, 5.0, 16.0), Color(0.01, 0.01, 0.012), 0.0,
 			Color(0, 0, 0, 0), true, MAT_LISO)
@@ -111,15 +114,52 @@ func _vala() -> void:
 				Vector3(ponta * (BORDA_DA_VALA - 0.45), -2.0, z), Vector3(0.2, 0.3, 0.3), Color.WHITE)
 
 
+## A laje que cobria a estação caiu: sobrou o beiço quebrado nas duas beiradas, com o vergalhão para fora, e viga partida.
+## O entulho das plataformas é objeto do tema (RecheioDoMetro).
+func _laje_quebrada() -> void:
+	var sorteio := RandomNumberGenerator.new()
+	sorteio.seed = 62
+	var concreto := Color(0.5, 0.5, 0.52)
+	var anterior := _mat(MAT_CONCRETO)
+	var pecas := 0
+	for lado: float in [-1.0, 1.0]:
+		var vaos := [Vector2(-4, 4), Vector2(56, 64), Vector2(-56, -32), Vector2(24, 48)] if lado < 0.0 else [Vector2(-4, 4), Vector2(56, 64), Vector2(-50, -24), Vector2(32, 56), Vector2(-76, -64)]
+		var x := -80.0
+		while x < 80.0:
+			var largo := sorteio.randf_range(1.8, 4.2)
+			var meio := x + largo * 0.5
+			x += largo + 0.08
+			if vaos.any(func(v: Vector2) -> bool: return meio + largo * 0.5 > v.x and meio - largo * 0.5 < v.y):
+				continue
+			var fora := sorteio.randf_range(0.5, 1.7)
+			malha.caixa(Vector3(meio, -0.36 - 0.012 * (pecas % 4), lado * (19.9 - fora * 0.5)), Vector3(largo, 0.4, fora), concreto.darkened(sorteio.randf_range(0.0, 0.25)), Vector3(lado * sorteio.randf_range(1.0, 7.0), sorteio.randf_range(-5, 5), 0))
+			for k in 3:
+				var p := Vector3(meio + (k - 1) * largo * 0.3, -0.4, lado * (19.9 - fora))
+				malha.viga(p, p + Vector3(sorteio.randf_range(-0.3, 0.3), sorteio.randf_range(-0.7, 0.1), -lado * sorteio.randf_range(0.5, 1.1)), Vector2(0.04, 0.04), Color(0.45, 0.24, 0.14))
+			pecas += 1
+		for xv: float in ([-14.0, 14.0, 52.0] if lado < 0.0 else [-58.0, -14.0, 14.0]):
+			# Viga mestra partida no meio.
+			malha.viga(Vector3(xv, -0.75, lado * 20.0), Vector3(xv + 0.4, -1.5, lado * 14.6), Vector2(0.6, 0.7), concreto.darkened(0.15))
+			for k in 4:
+				malha.viga(Vector3(xv + 0.2 + 0.13 * k, -1.35 - 0.1 * (k % 2), lado * 14.7), Vector3(xv - 0.3 + 0.4 * k, -2.0 - 0.25 * (k % 3), lado * 13.3), Vector2(0.05, 0.05), Color(0.45, 0.24, 0.14))
+			pecas += 1
+	malha.material = anterior
+	desabados.append(["ESTAÇÃO", Rect2(-84, -20, 168, 40), pecas])
+
+
 ## Corredor por trás da parede norte, na altura da plataforma, ligando as duas bocas.
 func _tunel_de_servico() -> void:
 	var cor := Color(0.36, 0.38, 0.4)
 	plataforma(Vector3(-9, LEITO, -23.4), Vector3(40, 1.2, 6.2), cor, 0.0, MAT_CONCRETO)
-	bloco(Vector3(-9, LEITO * 0.5, -26.6), Vector3(40.6, -LEITO, 0.4), cor, 0.0, cor, true, MAT_TIJOLO)
+	bloco(Vector3(-9, LEITO * 0.5 - 0.02, -26.6), Vector3(40.6, -LEITO - 0.04, 0.4), cor, 0.0, cor, true, MAT_TIJOLO)
 	for x: float in [-29.2, 11.2]:
-		bloco(Vector3(x, LEITO * 0.5, -23.4), Vector3(0.4, -LEITO, 6.6), cor, 0.0, cor, true, MAT_TIJOLO)
+		bloco(Vector3(x, LEITO * 0.5 - 0.02, -23.4), Vector3(0.38, -LEITO - 0.04, 6.5), cor, 0.0, cor, true, MAT_TIJOLO)
 	for k in 3:
 		malha.viga(Vector3(-29, -1.35 - k * 0.3, -26.2), Vector3(11, -1.35 - k * 0.3, -26.2), Vector2(0.16, 0.16), [Color(0.7, 0.3, 0.2), Color(0.3, 0.5, 0.6), COR_METAL][k])
+	# O teto do corredor (por cima dele passa a calçada).
+	malha.caixa(Vector3(-9, -0.56, -23.4), Vector3(39.9, 0.9, 6.0), cor.darkened(0.25))
+	for x in range(-26, 10, 6):
+		malha.caixa(Vector3(x, -1.08, -23.4), Vector3(0.4, 0.2, 5.96), cor.lightened(0.05))
 	for x: float in [-20.0, 2.0]:
 		luz(Vector3(x, -1.6, -23.4), Color(1.0, 0.6, 0.35), 11.0, 1.4)
 		_malha_brilho(Color(1.0, 0.7, 0.4), 2.2).caixa(Vector3(x, -1.12, -23.4), Vector3(1.4, 0.1, 0.2), Color.WHITE)
@@ -165,11 +205,11 @@ func _trem_parado(x_inicio: float, z: float, vagoes: int) -> void:
 	for i in vagoes:
 		var cx := x_inicio + i * 16.8 + 8.0
 		bloco(Vector3(cx, base_y + 1.7, z), Vector3(16, 3.4, 3.1), corpo, 0.0, corpo.lightened(0.1), true, MAT_CHAPA)
-		malha.caixa(Vector3(cx, base_y + 0.8, z), Vector3(16.02, 0.3, 3.12), Color(0.15, 0.35, 0.75))
+		malha.caixa(Vector3(cx, base_y + 0.8, z), Vector3(16.02, 0.3, 3.2), Color(0.15, 0.35, 0.75))
 		malha.caixa(Vector3(cx, base_y - 0.2, z), Vector3(13.0, 0.6, 2.6), Color(0.12, 0.12, 0.13))
 		for lado: float in [-1.0, 1.0]:
 			for k in 6:
-				malha.caixa(Vector3(cx - 6.5 + k * 2.6, base_y + 2.2, z + lado * 1.56), Vector3(1.7, 1.0, 0.02), Color(0.1, 0.12, 0.15))
+				malha.caixa(Vector3(cx - 6.5 + k * 2.6, base_y + 2.2, z + lado * 1.565), Vector3(1.7, 1.0, 0.02), Color(0.1, 0.12, 0.15))
 			trilho(Vector3(cx - 7.6, base_y + 3.45, z + lado * 1.2), Vector3(cx + 7.6, base_y + 3.45, z + lado * 1.2), "Teto do trem")
 		grafite(Vector3(cx, base_y + 1.3, z + 1.57), 0.0, "", 110)
 	gap(Vector3(-14, 0, -20.5), Vector3(26, 7, 15), 180.0, "SALTO PRO VAGÃO", 900)
@@ -286,7 +326,7 @@ func _praca_sul() -> void:
 	ledge(Vector3(-28, 0, 28), Vector3(-14, 0, 28), 0.45, 0.8, _cor("concreto"))
 	grafite(Vector3(-40, 2.0, 54.45), 180.0, "DESCE OU MORRE", 150)
 	grafite(Vector3(60, 2.0, 54.45), 180.0, "", 150)
-	for p: Vector3 in [Vector3(-20, 0, 36), Vector3(66, 0, 48), Vector3(30, PLATAFORMA, 12), Vector3(60, LEITO, 0)]:
+	for p: Vector3 in [Vector3(-20, 0, 36), Vector3(66, 0, 48), Vector3(30, PLATAFORMA, 12), Vector3(63, LEITO, 0)]:
 		_caixas.append(p)
 	_muros.append([Vector3(87.5, 0, 40), -90.0])
 	_muros.append([Vector3(-60, PLATAFORMA, 19.0), 180.0])

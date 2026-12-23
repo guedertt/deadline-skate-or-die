@@ -292,7 +292,7 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
 
 | # | Fase | Relógio (fim de tarde → madrugada) | Metas ★ / ★★ / ★★★ (pontos na fase) |
 |---|---|---|---|
-| 1 | A Pista Velha | 6:00 | 40.000 / 130.000 / 900.000 |
+| 1 | A Pista Velha | 6:00 | 30.000 / 120.000 / 900.000 |
 | 2 | Pizzaria 24h | 7:00 | 65.000 / 200.000 / 980.000 |
 | 3 | Metrô Linha Final | 8:00 | 110.000 / 265.000 / 1.300.000 |
 | 4 | Glub Park | 8:30 | 175.000 / 540.000 / 2.600.000 |
@@ -348,8 +348,10 @@ figurino do lugar misturados aos comuns (`AparenciaDeZumbis.FIGURINOS_DO_LUGAR`:
 seguranças do metrô, banhistas de boia de patinho, macacões com máscara de gás, bombeiros) e céu/luz próprios (`dados/fases/*.tres`).
 
 ### Bairro (Pista Velha e pistas bônus) — `construtor_de_bairro.gd`
-- **172 × 172 m** em **3 × 3 quarteirões** de 48 m ligados por ruas, cercados por uma **avenida de
-  perímetro** (área proibida, isolada com fita) e por prédios de fundo.
+- A **Pista Velha** é a menor das seis: **131 × 131 m** em **3 × 3 quarteirões** de 37 m, ruas de 6 m e carro parado de um lado só
+  (`construtor_de_bairro.gd`: `MEIO`, `CENTROS`, `RUAS`, `METADE_QUARTEIRAO`). As outras: Pizzaria 150 × 130, Metrô 180 × 110,
+  Glub Park 170 × 140, Usina 160 × 160 e Marco Zero 175 × 175. Depois da borda vem a área proibida (fita e viatura) e os prédios de
+  fundo. A montagem é sempre a mesma: caixas, muros e nomes de loja saem de semente fixa.
 - Cada fase (`scripts/fases/cenarios/*.gd`) escolhe a **paleta** e a **zona** de cada quarteirão, e o
   quarteirão central é a "assinatura" da fase (onde fica a arena dos chefes).
 - **13 zonas**: skatepark com **bowl**, half-pipe, praça com terraço, estacionamento com rampa para o
@@ -373,7 +375,24 @@ seguranças do metrô, banhistas de boia de patinho, macacões com máscara de g
   portão); **sobrevivente** encurralado em cima de um carro (derrube os zumbis antes do tempo); e o
   **Sucateiro**, que vende tralha em troca das latinhas da corrida e muda de canto de tempos em tempos. Todos aparecem como pinos no mini planeta (`Interativo.cor_no_mapa`).
 
+### Defeitos de cenário: as réguas da 6.2
+- **Parede piscando** (`testes/faces_sobrepostas.gd`, ferramenta `ferramentas/qa/faces_sobrepostas.gd`, `SO=ids` ou `SO=cutscenes`): duas faces
+  no mesmo plano (menos de 2 mm), viradas para o mesmo lado e que se cruzam. Vale zero nas 11 pistas e nos cenários das cutscenes. Conserta-se
+  na origem, separando de 2 a 5 cm. Gente e o shape do segredo (que gira) ficam fora da régua.
+- **Sala sem teto** (`testes/interiores.gd`): todo lugar de `pista.lugares` tem teto desenhado, ou o teto **desabou à vista**
+  (`pista.desabados`): o salão da Pizzaria (telhas só nas beiradas, chapas penduradas, terças partidas, entulho no chão), a estação do Metrô
+  (laje quebrada com vergalhão) e a telha da quadra coberta. A mesma régua confere que a câmera do jogo vê o skatista lá dentro,
+  olhando para oito lados.
+- **Vazio de cenário** (`testes/vazio_de_cenario.gd`, ferramenta de mesmo nome): grade de 6 × 6 m; casa vazia = nenhum objeto do lugar a menos
+  de 8 m. No máximo 5% por fase. Mapas antes e depois em `documentacao/mapas_de_vazios/cenario_*.png` e `cenario.json`.
+- Conferir no olho: `FASE=n ROTEIRO=defeitos ferramentas/qa/foto_jogo.sh` (ou `BONUS=id`), folhas `fotos_qa/defeitos_*`.
+
 ### Recheio das fases — `scripts/fases/recheio/`
+O **tema** (`CenarioDoTema`, funções `objetos_do_tema()` de cada recheio) diz onde a gente está: 9 a 11 objetos de chão e 3 de parede por
+fase (orelhão, mesa de bar e carro no tijolo na Pista Velha; moto com baú e caixas de pizza na Pizzaria; catraca e mapa da linha no Metrô;
+guarda-sol e mascote quebrado no Glub Park; barril tóxico e empilhadeira na Usina; barraca de sobrevivente e tambor com fogo no Marco Zero).
+Nascem só em chão livre, longe de peça de skate, linha e porta, uma malha por tipo repetida em `MultiMesh`.
+
 Depois que a planta da fase está pronta, `RecheioDaFase` (uma subclasse por fase) enche o lugar com semente fixa. A régua é
 `testes/mapa_de_vazios.gd`: menos de 3% do chão pode ficar a mais de 3 s de skate de alguma manobra
 (antes e depois em `documentacao/mapas_de_vazios/`).

@@ -675,7 +675,7 @@ FASES = [
     dict(id="pista_velha", indice=0, nome="A Pista Velha", subtitulo="Fase 1 — Onde tudo começou",
          descricao="A pista abandonada do bairro, do fim de tarde até a madrugada. Rampas, corrimãos e muito zumbi.",
          cena_pista="res://cenas/pistas/pista_velha.tscn", musica="exploracao",
-         duracao=360.0, fracao_minichefe=0.55, metas_de_pontos=PI([40000, 130000, 900000]),
+         duracao=360.0, fracao_minichefe=0.55, metas_de_pontos=PI([30000, 120000, 900000]),
          minichefes=["acougueiro"], chefe=SN("zelador"),
          composicao={"comum": 10.0, "corredor": 3.0, "tanque": 1.0, "explosivo": 1.0},
          tempo_liberacao={"comum": 0.0, "corredor": 40.0, "tanque": 110.0, "explosivo": 160.0},

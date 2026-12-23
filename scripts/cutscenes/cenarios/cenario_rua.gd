@@ -32,7 +32,7 @@ func _trecho(m: MalhaLowPoly, i: int, no: Node3D) -> void:
 				Color(0.86, 0.82, 0.66), Vector3.UP)
 	for lado: float in [-1.0, 1.0]:
 		m.material = ConstrutorDeCenario.MAT_CALCADA
-		m.caixa(Vector3(lado * (meia + 1.6), 0.08, 12.0), Vector3(3.2, 0.16, 24.0), Color(0.62, 0.6, 0.57))
+		m.caixa(Vector3(lado * (meia + 1.6), 0.08, 12.0), Vector3(3.2, 0.16, 23.99), Color(0.62, 0.6, 0.57))
 		m.material = -1
 		m.caixa(Vector3(lado * (meia + 0.06), 0.09, 12.0), Vector3(0.14, 0.2, 24.0), Color(0.78, 0.76, 0.7))
 		var z := 0.0

@@ -26,8 +26,8 @@ func _trecho(m: MalhaLowPoly, i: int, no: Node3D) -> void:
 	m.material = -1
 	for lado: float in [-1.0, 1.0]:
 		m.caixa(Vector3(lado * 6.35, 0.25, PREDIO * 0.5), Vector3(0.3, 0.5, PREDIO), cor.darkened(0.2))
-	for z: float in [0.12, PREDIO - 0.12]:
-		m.caixa(Vector3(0, 0.03, z), Vector3(13.0, 0.06, 0.24), Color(0.85, 0.8, 0.3) if i % 2 == 0 else cor.darkened(0.25))
+	for z: float in [0.126, PREDIO - 0.126]:
+		m.caixa(Vector3(0, 0.03, z), Vector3(12.98, 0.06, 0.24), Color(0.85, 0.8, 0.3) if i % 2 == 0 else cor.darkened(0.25))
 	# Caixa-d'água, antena, varal e chaminé: sempre fora do caminho.
 	var lado_a := -1.0 if i % 2 == 0 else 1.0
 	for dx: float in [-0.7, 0.7]:

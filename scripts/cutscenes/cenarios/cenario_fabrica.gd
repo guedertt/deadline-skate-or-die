@@ -24,9 +24,13 @@ func construir() -> void:
 	m.caixa(Vector3(0, -0.1, 0), Vector3(MEIA.x * 2, 0.2, MEIA.y * 2), concreto)
 	m.material = ConstrutorDeCenario.MAT_CHAPA
 	for x: float in [-1.0, 1.0]:
-		m.caixa(Vector3(x * MEIA.x, ALTURA * 0.5, 0), Vector3(0.3, ALTURA, MEIA.y * 2), Color(0.36, 0.44, 0.42))
+		m.caixa(Vector3(x * MEIA.x, ALTURA * 0.5, 0), Vector3(0.3, ALTURA, MEIA.y * 2 - 0.32), Color(0.36, 0.44, 0.42))
 	for z: float in [-1.0, 1.0]:
 		m.caixa(Vector3(0, ALTURA * 0.5, z * MEIA.y), Vector3(MEIA.x * 2, ALTURA, 0.3), Color(0.33, 0.4, 0.4))
+	# Telhado de zinco com claraboias por cima das vigas.
+	m.material = ConstrutorDeCenario.MAT_ONDULADO
+	for k in 11:
+		m.caixa(Vector3(0, ALTURA + 0.12 + 0.03 * (k % 2), -20.0 + k * 4.0), Vector3(MEIA.x * 2 + 0.5 + 0.02 * (k % 2), 0.12, 4.1), Color(0.3, 0.35, 0.36).darkened(0.1 * (k % 2)))
 	m.material = -1
 	for lado: float in [-1.0, 1.0]:
 		m.caixa(Vector3(lado * (MEIA.x - 0.18), 1.3, 0), Vector3(0.05, 0.5, MEIA.y * 2), Color(0.95, 0.76, 0.15))
@@ -64,11 +68,11 @@ func _esteira(m: MalhaLowPoly, x: float) -> void:
 	for lado: float in [-0.62, 0.62]:
 		m.caixa(Vector3(x + lado, 0.86, 0), Vector3(0.12, 0.24, 36.0), Color(0.72, 0.74, 0.76))
 	for z in range(-17, 18, 3):
-		m.caixa(Vector3(x, 0.4, z), Vector3(1.1, 0.8, 0.14), Color(0.3, 0.33, 0.35))
+		m.caixa(Vector3(x, 0.4, z), Vector3(1.04, 0.8, 0.14), Color(0.3, 0.33, 0.35))
 	# A máquina que enche: as latas passam por dentro.
 	m.caixa(Vector3(x, 2.3, -2.0), Vector3(1.9, 1.5, 2.6), Color(0.25, 0.55, 0.3), Vector3.ZERO, Color(0.32, 0.66, 0.36))
 	for lado: float in [-0.85, 0.85]:
-		m.caixa(Vector3(x + lado, 0.8, -2.0), Vector3(0.2, 1.6, 2.6), Color(0.22, 0.46, 0.28))
+		m.caixa(Vector3(x + lado, 0.8, -2.0), Vector3(0.17, 1.6, 2.56), Color(0.22, 0.46, 0.28))
 	m.cilindro(Vector3(x, 3.05, -2.0), 0.35, 5.6, 8, Color(0.62, 0.64, 0.66))
 
 
@@ -90,7 +94,7 @@ func _boca_do_cano(m: MalhaLowPoly) -> void:
 	for l in 12:
 		var a0 := TAU * l / 12.0
 		var a1 := TAU * (l + 1) / 12.0
-		m.viga(BOCA + Vector3(sin(a0) * 1.7, cos(a0) * 1.7, -0.3), BOCA + Vector3(sin(a1) * 1.7, cos(a1) * 1.7, -0.3), Vector2(0.4, 1.4), Color(0.4, 0.5, 0.4))
+		m.viga(BOCA + Vector3(sin(a0) * 1.7, cos(a0) * 1.7, -0.3), BOCA + Vector3(sin(a1) * 1.7, cos(a1) * 1.7, -0.3), Vector2(0.4 + 0.02 * (l % 2), 1.4), Color(0.4, 0.5, 0.4))
 	m.cilindro(BOCA + Vector3(0, 0, -0.75), 1.6, 0.05, 12, Color(0.02, 0.03, 0.02), Vector3(90, 0, 0))
 	# Montanha de papelão, onde eles caem.
 	var gerador := RandomNumberGenerator.new()
@@ -142,6 +146,8 @@ func _encher_as_esteiras() -> void:
 		no.mesh = malha_do_barril
 		add_child(no)
 		_barris.append(no)
+	# Já na calha: parada, a fábrica também mostra os barris.
+	atualizar(0.0)
 
 
 func atualizar(delta: float) -> void:

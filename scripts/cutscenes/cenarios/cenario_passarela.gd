@@ -59,7 +59,7 @@ func _trecho(m: MalhaLowPoly, i: int, no: Node3D) -> void:
 		m.viga(Vector3(lado * 2.4, -0.2, 5.8), Vector3(lado * 2.4, -2.2, 3.0), Vector2(0.14, 0.14), ferro.darkened(0.3))
 	if i % 4 == 0:
 		for lado: float in [-1.0, 1.0]:
-			m.cilindro(Vector3(lado * 3.4, -14, 3.0), 0.5, 19.0, 7, ferro.darkened(0.2))
+			m.cilindro(Vector3(lado * 3.4, -14, 3.0), 0.5, 18.95, 7, ferro.darkened(0.2))
 		m.viga(Vector3(-3.4, 4.8, 3.0), Vector3(3.4, 4.8, 3.0), Vector2(0.3, 0.4), ferro.darkened(0.15))
 		var sinal := MalhaLowPoly.new()
 		sinal.caixa(Vector3(0, 4.5, 2.8), Vector3(0.5, 0.24, 0.24), Color.WHITE)

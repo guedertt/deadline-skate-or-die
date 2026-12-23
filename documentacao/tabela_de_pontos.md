@@ -7,7 +7,7 @@ Medição de 22 e 23/12/2026 com três robôs que jogam a fase inteira, do come�
 
 | Fase | Antes (v5) | Agora (v6.1) |
 |---|---|---|
-| 1 · A Pista Velha | 15.000 / 40.000 / 80.000 | 40.000 / 130.000 / 900.000 |
+| 1 · A Pista Velha | 15.000 / 40.000 / 80.000 | 30.000 / 120.000 / 900.000 (6.2; era 40.000 / 130.000 / 900.000) |
 | 2 · Pizzaria 24h | 20.000 / 54.000 / 108.000 | 65.000 / 200.000 / 980.000 |
 | 3 · Metrô Linha Final | 27.500 / 73.000 / 146.000 | 110.000 / 265.000 / 1.300.000 |
 | 4 · Glub Park | 32.000 / 85.000 / 170.000 | 175.000 / 540.000 / 2.600.000 |
@@ -31,6 +31,11 @@ O iniciante continua vivendo de abate, porque quase não faz combo. Para o bom, 
 O robô não erra como gente, e quanto melhor ele joga, maior é a diferença. As taxas de estrela usam os pontos já descontados: ×0,85 no iniciante, ×0,70 no
 médio e ×0,47 no bom. O do bom vem de duas vitórias reais do dono, que fizeram 22% e 100% dos pontos dele nas mesmas fases. São só duas partidas: **é a
 parte mais frágil da conta** e a primeira a rever quando houver mais partidas de gente.
+
+## Pista Velha menor (6.2)
+
+O mapa da fase 1 encolheu de 172 para 131 m e foi medido de novo com 60 partidas na Quebrada. O iniciante passou a fazer menos pontos (menos abate, mais
+manobra), então a primeira e a segunda meta desceram; a terceira ficou. As linhas da fase 1 em Rolê e Deadline ainda são do mapa antigo.
 
 ## Limites da medição
 
@@ -70,9 +75,9 @@ As três últimas colunas são a parte das vitórias que chega a cada estrela, j
 
 | Fase | Robô | Partidas | Até o chefe | Com o Sufoco | Abate | Manobra | Corrimão | Extras | 1★ | 2★ | 3★ |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | iniciante | 20 | 45.078 | 56.314 | 74% | 18% | 4% | 1% | 90% | 0% | 0% |
-| 1 | medio | 20 | 142.641 | 212.704 | 32% | 55% | 6% | 5% | 100% | 55% | 0% |
-| 1 | bom | 20 | 1.132.612 | 1.888.377 | 5% | 84% | 3% | 6% | 100% | 100% | 45% |
+| 1 | iniciante | 20 | 37.883 | 42.943 | 49% | 38% | 8% | 3% | 85% | 0% | 0% |
+| 1 | medio | 20 | 143.585 | 178.928 | 17% | 67% | 8% | 6% | 100% | 55% | 0% |
+| 1 | bom | 20 | 1.171.203 | 1.904.015 | 2% | 84% | 3% | 8% | 100% | 100% | 45% |
 | 2 | iniciante | 20 | 75.567 | 88.387 | 78% | 16% | 3% | 1% | 90% | 0% | 0% |
 | 2 | medio | 20 | 223.093 | 291.344 | 42% | 44% | 8% | 4% | 100% | 55% | 0% |
 | 2 | bom | 20 | 1.255.851 | 1.995.160 | 10% | 76% | 5% | 8% | 100% | 100% | 35% |

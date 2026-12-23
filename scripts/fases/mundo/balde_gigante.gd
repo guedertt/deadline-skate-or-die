@@ -21,7 +21,7 @@ func _ready() -> void:
 	var amarelo := Color(0.93, 0.74, 0.3)
 	for x: float in [-3.4, 3.4]:
 		for lado: float in [-1.0, 1.0]:
-			m.viga(Vector3(x, 0, lado * 1.8), Vector3(x, ALTURA + 1.0, 0), Vector2(0.3, 0.3), amarelo)
+			m.viga(Vector3(x + lado * 0.02, 0, lado * 1.8), Vector3(x + lado * 0.02, ALTURA + 1.0, 0), Vector2(0.3, 0.3), amarelo)
 		m.viga(Vector3(x, 3.0, -1.2), Vector3(x, 3.0, 1.2), Vector2(0.18, 0.18), Color(0.92, 0.5, 0.4))
 		colisao(Vector3(x, 1.5, 0), Vector3(0.5, 3.0, 3.6))
 	m.viga(Vector3(-3.6, ALTURA + 1.0, 0), Vector3(3.6, ALTURA + 1.0, 0), Vector2(0.3, 0.3), Color(0.92, 0.5, 0.4))

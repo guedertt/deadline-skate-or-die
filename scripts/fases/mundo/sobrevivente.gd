@@ -26,7 +26,7 @@ func _ready() -> void:
 	m.caixa(Vector3(0, 0.55, 0), Vector3(1.9, 0.7, 4.2), Color(0.35, 0.36, 0.4))
 	m.caixa(Vector3(0, 1.15, -0.2), Vector3(1.7, 0.6, 2.3), Color(0.3, 0.31, 0.35))
 	m.caixa(Vector3(0, 1.16, 0.95), Vector3(1.55, 0.5, 0.04), Color(0.12, 0.14, 0.16))
-	for x: float in [-0.95, 0.95]:
+	for x: float in [-0.8, 1.02]:
 		for z: float in [-1.4, 1.4]:
 			m.cilindro(Vector3(x, 0.3, z), 0.32, 0.22, 8, Color(0.1, 0.1, 0.1), Vector3(0, 0, 90))
 	add_child(instancia_de(m))

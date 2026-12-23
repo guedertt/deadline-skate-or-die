@@ -281,14 +281,14 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
 
 | # | Lugar | Tamanho | Relógio | O que tem |
 |---|---|---|---|---|
-| 1 | **A Pista Velha** (rua e skatepark) | 172 × 172 m, 3 × 3 quarteirões | 6 min | bairro com skatepark, bowl, half-pipe, telhados ligados por pontes, praça, obras, posto; cercado por uma avenida proibida |
+| 1 | **A Pista Velha** (rua e skatepark) | 131 × 131 m, 3 × 3 quarteirões | 6 min | bairro com skatepark, bowl, half-pipe, telhados ligados por pontes, praça, obras, posto; cercado por uma avenida proibida |
 | 2 | **Pizzaria 24h** | 150 × 130 m | 7 min | estacionamento com motos de entrega, salão xadrez sem teto com balcão de inox, cozinha com **3 fornos que lançam** o skatista, estoque com telhado andável e pizza gigante, terraço com half-pipe, drive-thru |
 | 3 | **Metrô Linha Final** | 180 × 110 m | 8 min | estação a céu aberto em dois andares: vala com plataformas, trem parado com teto grindável, **trem que não para** (luz vermelha e buzina 3,2 s antes; atropela zumbis e empurra o skatista), terceiro trilho eletrificado, escadas rolantes com gap, praças em cima |
 | 4 | **Glub Park** (v6) | 170 × 140 m | 8,5 min | parque aquático abandonado: quatro piscinas secas ligadas, rio lento em anel, palco, torre com quatro tobogãs (a **Goela do Glubão** é o maior grind do jogo) e a **onda verde** que varre a praça a cada 40 a 55 s (3,5 s de aviso; no ar, dá para surfar) |
 | 5 | **Usina Nuclear** | 160 × 160 m | 9 min | vertical: passarelas, 3 tanques, esteiras, sala de controle no alto, cano inclinado comprido para grind, **torre de resfriamento que é um bowl**, cúpula do reator, piscinas verdes |
 | 6 | **Marco Zero** (a cidade destruída) | 175 × 175 m | 10 min | a **cratera** no meio é um bowl de 6 m (arena do Pro Morto), prédio tombado que vira rampa de 14 m, viaduto quebrado com vão, torre deitada (50 m de grind), acampamento de sobreviventes, fogo e carros amassados |
 
-- Metas de estrelas (pontos na fase): de 40.000 / 130.000 / 900.000 na Fase 1 até 430.000 / 1.150.000 /
+- Metas de estrelas (pontos na fase): de 30.000 / 120.000 / 900.000 na Fase 1 até 430.000 / 1.150.000 /
   4.800.000 na Fase 6, medidas com três robôs e iguais nas três dificuldades. Três dificuldades: **Rolê**, **Quebrada** (padrão) e **Deadline**. Zumbis em ondas: aperta, pico, respiro. A dificuldade cresce com o relógio e com o nível do jogador.
 - **Pontos do mundo**, diferentes em cada fase: lançadores (colchão, bueiro, carro capotado, forno),
   destrutíveis (hidrante, barril, vitrine, poste que tomba), **gaps** com nome e bônus, **fios** altos

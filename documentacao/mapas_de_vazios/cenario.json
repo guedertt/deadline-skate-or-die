@@ -1,0 +1,62 @@
+{
+	"glub_park_antes": {
+		"casas": 530,
+		"objetos": 58,
+		"vazias": 328
+	},
+	"glub_park_depois": {
+		"casas": 530,
+		"objetos": 295,
+		"vazias": 23
+	},
+	"marco_zero_antes": {
+		"casas": 679,
+		"objetos": 67,
+		"vazias": 434
+	},
+	"marco_zero_depois": {
+		"casas": 679,
+		"objetos": 375,
+		"vazias": 13
+	},
+	"metro_antes": {
+		"casas": 444,
+		"objetos": 75,
+		"vazias": 205
+	},
+	"metro_depois": {
+		"casas": 444,
+		"objetos": 262,
+		"vazias": 4
+	},
+	"pista_velha_antes": {
+		"casas": 431,
+		"objetos": 85,
+		"vazias": 186
+	},
+	"pista_velha_depois": {
+		"casas": 431,
+		"objetos": 259,
+		"vazias": 10
+	},
+	"pizzaria_antes": {
+		"casas": 502,
+		"objetos": 129,
+		"vazias": 176
+	},
+	"pizzaria_depois": {
+		"casas": 502,
+		"objetos": 314,
+		"vazias": 4
+	},
+	"usina_antes": {
+		"casas": 640,
+		"objetos": 59,
+		"vazias": 444
+	},
+	"usina_depois": {
+		"casas": 640,
+		"objetos": 349,
+		"vazias": 4
+	}
+}

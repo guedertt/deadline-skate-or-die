@@ -368,6 +368,10 @@ func _initialize() -> void:
 				for i_r in tipo_r[1]:
 					passos += [["olhar_recheio", tipo_r[0], i_r], ["esperar", 0.45 if tipo_r[0] != "acontece" else 2.2], ["foto", "r%d_%s%d" % [fase_r, tipo_r[0], i_r]]]
 			passos += [["sair"]]
+		"defeitos":  # ronda atrás de defeito (FASE=n ou BONUS=id): térreo, alto e dentro de cada lugar; folhas defeitos_<fase>_<n>
+			var bonus_d := OS.get_environment("BONUS")
+			passos = [["tutorial_visto"], ["bonus", bonus_d] if bonus_d != "" else ["fase", int(OS.get_environment("FASE"))], ["esperar", 4.0], ["sem_ondas"], ["sem_xp"],
+				["limpar_zumbis"], ["ronda_de_defeitos", bonus_d if bonus_d != "" else OS.get_environment("FASE")], ["sair"]]
 		"peso_das_telas":  # quadros por segundo na loja, no mapa, na mochila cheia, na filmadora, na pausa e em Configurações
 			passos = [["tutorial_visto"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0], ["medir", "loja"],
 				["mapa_estado"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 3.0], ["medir", "mapa"],
@@ -944,6 +948,8 @@ func _executar(p: Array) -> void:
 			_cam_recheio.global_position = de_r
 			_cam_recheio.look_at(alvo_r, Vector3.UP)
 			_cam_recheio.current = true
+		"ronda_de_defeitos":
+			await _ronda_de_defeitos(p[1])
 		"arena_de_cima":
 			var ar = get_first_node_in_group("arena_do_chefe")
 			print("ARENA para fora %.1f m, raio %.0f, trilhos inteiros %d, cortados %d, cerca em obstáculo %d, %.1f ms" % [ar.lugar.para_fora, ar.raio, ar.lugar.inteiros, ar.lugar.cortados, ar.lugar.ruins, ar.lugar.tempo_ms])
@@ -1849,6 +1855,76 @@ func _executar(p: Array) -> void:
 
 
 ## Fotografa a cutscene do começo ao fim em intervalos iguais do tempo dela.
+## Fotos fixas da fase: a vista do alto nos quatro cantos, o térreo numa grade e, em cada lugar para entrar, a
+## câmera do jogo com o skatista no meio e um olhar para o teto.
+func _ronda_de_defeitos(nome: String) -> void:
+	var jogo = get_first_node_in_group("gerenciador_de_fases")
+	var pista = jogo.pista
+	var hud = current_scene.find_child("HUD", true, false)
+	if hud:
+		hud.visible = false
+	var cam := Camera3D.new()
+	cam.far = 600.0
+	cam.fov = 75.0
+	current_scene.add_child(cam)
+	var r: Rect2 = pista.limites
+	var c := r.get_center()
+	var vistas: Array = []
+	for s in [Vector2(-1, 1), Vector2(1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+		var canto := Vector3(c.x + s.x * r.size.x * 0.42, 34.0, c.y + s.y * r.size.y * 0.42)
+		vistas.append([canto, Vector3(c.x, 0, c.y)])
+	for ix in 3:
+		for iz in 3:
+			var q := Vector3(r.position.x + r.size.x * (ix + 0.5) / 3.0, 0, r.position.y + r.size.y * (iz + 0.5) / 3.0)
+			vistas.append([q + Vector3(9, 6.5, 9), q])
+	for v in vistas:
+		cam.current = true
+		cam.global_position = v[0]
+		cam.look_at(v[1], Vector3.UP)
+		await create_timer(0.35).timeout
+		await _guardar_quadro()
+	for l in pista.lugares:
+		var centro: Vector3 = l["centro"]
+		cam.current = false
+		pista.get_viewport().get_camera_3d()
+		var j = jogo.jogador
+		var porta: Vector3 = l["portas"][0] if not (l["portas"] as Array).is_empty() else centro + Vector3(0, 0, 3)
+		var onde := centro.lerp(Vector3(porta.x, centro.y, porta.z), 0.25) + Vector3(0, 0.3, 0)
+		j.global_position = onde
+		j.velocity = Vector3.ZERO
+		var rumo := centro - porta
+		j.rumo = atan2(rumo.x, rumo.z)
+		var cam_jogo = j.find_children("*", "Camera3D", true, false)
+		if cam_jogo.is_empty():
+			cam_jogo = current_scene.find_children("*", "Camera3D", true, false)
+		for k in cam_jogo:
+			if k != cam:
+				k.current = true
+				break
+		await create_timer(1.0).timeout
+		await _guardar_quadro()
+		cam.current = true
+		cam.global_position = centro.lerp(Vector3(porta.x, centro.y, porta.z), 0.55) + Vector3(0, 1.4, 0)
+		cam.look_at(Vector3(centro.x, centro.y + 2.6, centro.z), Vector3.UP)
+		await create_timer(0.25).timeout
+		await _guardar_quadro()
+	var n := 0
+	while not _quadros.is_empty():
+		var parte := _quadros.slice(0, 12)
+		var resto := _quadros.slice(12)
+		_quadros = parte
+		await _executar(["folha", "defeitos_%s_%d" % [nome, n]])
+		_quadros = resto
+		n += 1
+
+
+func _guardar_quadro() -> void:
+	await RenderingServer.frame_post_draw
+	var img := root.get_viewport().get_texture().get_image()
+	img.resize(640, int(640.0 * img.get_height() / img.get_width()), Image.INTERPOLATE_BILINEAR)
+	_quadros.append(img)
+
+
 func _fotografar_cutscene() -> void:
 	var espera := 0
 	while current_scene == null or not "roteiro" in current_scene or current_scene.roteiro == null:

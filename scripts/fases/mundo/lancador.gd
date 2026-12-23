@@ -122,14 +122,14 @@ func _montar_forno() -> void:
 	var tijolo := Color(0.62, 0.3, 0.2)
 	m.caixa(Vector3(0, 0.6, -2.6), Vector3(4.2, 1.2, 3.4), Color(0.5, 0.48, 0.45))
 	m.esfera(Vector3(0, 1.2, -2.6), Vector3(1.9, 1.7, 1.6), tijolo, 10, 4)
-	m.caixa(Vector3(0, 1.6, -1.05), Vector3(1.6, 1.0, 0.3), tijolo.darkened(0.25))
+	m.caixa(Vector3(0, 1.6, -1.02), Vector3(1.6, 1.0, 0.3), tijolo.darkened(0.25))
 	m.cilindro(Vector3(0.6, 2.6, -3.2), 0.3, 2.2, 6, tijolo.darkened(0.1))
 	# Pá de metal no chão, na frente da boca.
 	m.caixa(Vector3(0, 0.03, 0), Vector3(1.6, 0.06, 1.6), Color(0.62, 0.64, 0.66))
 	m.caixa(Vector3(0, 0.05, 1.3), Vector3(0.12, 0.06, 1.2), Color(0.45, 0.3, 0.15))
 	_visual.add_child(instancia_de(m))
 	var boca := MalhaLowPoly.new()
-	boca.caixa(Vector3(0, 1.5, -1.18), Vector3(1.1, 0.65, 0.05), Color(1.0, 0.55, 0.15))
+	boca.caixa(Vector3(0, 1.5, -0.87), Vector3(1.1, 0.65, 0.05), Color(1.0, 0.55, 0.15))
 	var acesa := MeshInstance3D.new()
 	acesa.mesh = boca.construir(Materiais.brilhante(Color(1.0, 0.5, 0.12), 3.0))
 	_visual.add_child(acesa)
@@ -172,7 +172,7 @@ func _montar_carro() -> void:
 	m.caixa(Vector3(0, 0.05, 0), Vector3(1.9, 0.5, 4.6), cor.darkened(0.25))
 	m.caixa(Vector3(0, -0.45, -0.2), Vector3(1.7, 0.5, 2.3), cor.darkened(0.4))
 	m.caixa(Vector3(0, 0.31, 0), Vector3(1.6, 0.04, 4.2), Color(0.2, 0.2, 0.22))
-	for x: float in [-0.95, 0.95]:
+	for x: float in [-0.79, 1.04]:
 		for z: float in [-1.5, 1.5]:
 			m.cilindro(Vector3(x, 0.45, z), 0.34, 0.25, 8, Color(0.1, 0.1, 0.1), Vector3(0, 0, 90))
 	m.caixa(Vector3(0, 0.33, 2.1), Vector3(1.8, 0.03, 0.3), Constantes.COR_AMARELO)

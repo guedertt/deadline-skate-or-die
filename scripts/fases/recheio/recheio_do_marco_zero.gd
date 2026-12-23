@@ -149,3 +149,53 @@ func coisas_que_acontecem() -> void:
 		acontece("chão afundando", Acontecimentos.Tipo.AFUNDA, false, partes([["x", Vector3(0, 0.1, 0), Vector3(3.4, 0.16, 3.0), Color(0.26, 0.24, 0.24), Vector3(0, 8, 0)], ["x", Vector3(1.2, 0.12, 1.0), Vector3(1.4, 0.16, 1.2), Color(0.32, 0.29, 0.28), Vector3(0, 30, 0)]]), {"som": "impacto_grave"}, 2.0)
 	acontece("cinza levantando", Acontecimentos.Tipo.REVOADA, false, partes([["c", Vector3.ZERO, 1.0, 0.14, Color(0.3, 0.28, 0.27), 0.3]]), {"cor": Color(0.45, 0.42, 0.4), "som": "manobra", "vento": Vector3(3, 2, 1)})
 	acontece("gás pegando fogo", Acontecimentos.Tipo.JATO, false, partes([["v", Vector3(0, 0, 0), Vector3(0, 0.7, 0.2), 0.24, FERRUGEM], ["x", Vector3(0, 0.1, 0), Vector3(1.0, 0.2, 0.8), CINZA, Vector3(0, 20, 0)]]), {"dano": 8.0, "alcance": 1.6, "raio": 2.4, "cor": BRASA, "som": "explosao"}, 1.8)
+
+
+# --- Objetos do fim do mundo (tema) ---------------------------------------------------------------------------------
+func objetos_do_tema() -> void:
+	var entulho: Array = [["c", Vector3(0, 0, 0), 1.5, 0.6, CINZA.darkened(0.25), 0.3]]
+	for i in 9:
+		entulho.append(["x", Vector3(1.05 * sin(i * 2.2), 0.3 + 0.12 * (i % 4), 0.95 * cos(i * 1.6)), Vector3(0.75 - 0.05 * i, 0.3 + 0.05 * (i % 3), 0.6), CINZA.lightened(0.08 * (i % 3)), Vector3(25 * sin(i), 40 * i, 22 * cos(i * 1.3))])
+	for i in 6:
+		entulho.append(["v", Vector3(0.5 * sin(i * 1.9), 0.4, 0.5 * cos(i * 1.9)), Vector3(1.0 * sin(i * 1.9 + 0.4), 1.3 + 0.18 * (i % 3), 1.0 * cos(i * 1.9 + 0.4)), 0.05, FERRUGEM])
+	tema.tipo("entulho com vergalhão", entulho, [Color.WHITE], {"folga": 1.8, "solido": Vector3(2.2, 0.9, 1.9)})
+	var carro: Array = [["x", Vector3(0, 0.5, 0), Vector3(1.75, 0.55, 3.9), null, Vector3(0, 0, 5)], ["x", Vector3(0.1, 0.92, -0.2), Vector3(1.5, 0.4, 1.9), null, Vector3(6, 4, 9)], ["x", Vector3(0.1, 0.92, 0.72), Vector3(1.2, 0.3, 0.1), PRETO, Vector3(6, 4, 9)],
+		["x", Vector3(-0.1, 0.95, 1.45), Vector3(1.6, 0.07, 1.1), FERRUGEM, Vector3(-34, 8, 0)], ["x", Vector3(0.95, 0.36, 0.5), Vector3(0.07, 0.66, 1.1), null, Vector3(0, -28, 60)], ["x", Vector3(0, 0.02, 0), Vector3(2.4, 0.03, 4.4), PRETO]]
+	for p: Vector3 in [Vector3(-0.8, 0.26, -1.25), Vector3(0.8, 0.26, -1.25), Vector3(-0.8, 0.26, 1.2)]:
+		carro.append(["c", p - Vector3(0.1, 0, 0), 0.3, 0.2, PRETO, -1.0, Vector3(0, 0, -80)])
+	tema.tipo("carro amassado", carro, [Color(0.42, 0.24, 0.18), Color(0.32, 0.38, 0.4), Color(0.5, 0.42, 0.24)], {"folga": 2.4, "solido": Vector3(1.9, 1.1, 4.0)})
+	var barraca: Array = [["x", Vector3(-0.62, 0.72, 0), Vector3(0.06, 1.75, 2.3), null, Vector3(0, 0, -38)], ["x", Vector3(0.62, 0.72, 0), Vector3(0.06, 1.75, 2.3), null, Vector3(0, 0, 38)], ["v", Vector3(0, 1.42, -1.3), Vector3(0, 1.42, 1.3), 0.07, FERRUGEM], ["v", Vector3(0, 0, 1.2), Vector3(0, 1.42, 1.2), 0.07, FERRUGEM],
+		["v", Vector3(0, 0, -1.2), Vector3(0, 1.42, -1.2), 0.07, FERRUGEM], ["x", Vector3(0, 0.12, 0), Vector3(0.9, 0.16, 1.9), Color(0.35, 0.4, 0.5)], ["x", Vector3(0, 0.24, -0.7), Vector3(0.6, 0.14, 0.4), PAPEL],
+		["x", Vector3(0.62, 0.8, 0.4), Vector3(0.09, 0.4, 0.5), PAPEL, Vector3(0, 0, 38)], ["c", Vector3(1.45, 0, 1.2), 0.16, 0.36, CINZA], ["x", Vector3(-1.45, 0.16, 1.1), Vector3(0.45, 0.32, 0.4), Color(0.6, 0.46, 0.28)]]
+	tema.tipo("barraca de sobrevivente", barraca, [Color(0.3, 0.42, 0.3), Color(0.55, 0.32, 0.2), Color(0.28, 0.36, 0.5)], {"folga": 1.9, "solido": Vector3(1.9, 1.3, 2.3)})
+	var varal: Array = [["v", Vector3(-1.8, 0, 0), Vector3(-1.7, 2.1, 0), 0.09, FERRUGEM], ["v", Vector3(1.8, 0, 0), Vector3(1.9, 2.2, 0), 0.09, FERRUGEM], ["v", Vector3(-1.7, 2.05, 0), Vector3(1.9, 2.15, 0), 0.03, PAPEL]]
+	for i in 5:
+		varal.append(["x", Vector3(-1.25 + i * 0.66, 1.7 - 0.06 * (i % 3), 0.02 * (i % 2)), Vector3(0.5, 0.7 + 0.16 * (i % 3), 0.04), [PAPEL, Color(0.5, 0.24, 0.2), Color(0.3, 0.38, 0.45)][i % 3], Vector3(0, 0, -4 + 3 * (i % 3))])
+	tema.tipo("varal dos sobreviventes", varal, [Color.WHITE], {"folga": 1.9})
+	var tombo := Vector3(-38, 0, 7)
+	var outdoor: Array = [["x", Vector3(0, 0.75, 0), Vector3(3.6, 1.7, 0.14), null, tombo], ["x", Vector3(0.1, 0.85, 0.1), Vector3(3.2, 1.35, 0.1), PAPEL, tombo], ["v", Vector3(-1.4, 0.1, -0.9), Vector3(-1.2, 1.2, -0.1), 0.14, FERRUGEM], ["v", Vector3(1.3, 0.1, -1.2), Vector3(1.4, 1.5, -0.3), 0.14, FERRUGEM],
+		["x", Vector3(-0.8, 0.9, 0.18), Vector3(1.0, 0.8, 0.08), VERDE, tombo], ["x", Vector3(0.75, 1.1, 0.14), Vector3(1.4, 0.2, 0.08), PRETO, tombo], ["x", Vector3(0.7, 0.75, 0.36), Vector3(1.0, 0.14, 0.08), PRETO, tombo]]
+	tema.tipo("outdoor caído", outdoor, [CINZA, FERRUGEM], {"folga": 2.1, "solido": Vector3(3.4, 1.0, 1.6)})
+	tema.tipo("tambor com fogo", [["c", Vector3.ZERO, 0.34, 0.9, null], ["c", Vector3(0, 0.3, 0), 0.355, 0.06, PRETO], ["c", Vector3(0, 0.6, 0), 0.355, 0.06, PRETO], ["c", Vector3(0, 0.86, 0), 0.3, 0.05, BRASA], ["v", Vector3(-0.1, 0.8, 0), Vector3(-0.35, 1.25, 0.1), 0.08, FERRUGEM], ["v", Vector3(0.1, 0.8, 0.1), Vector3(0.3, 1.2, -0.1), 0.08, PRETO],
+		["x", Vector3(0.85, 0.2, 0.3), Vector3(0.45, 0.4, 0.45), FERRUGEM, Vector3(0, 20, 0)], ["x", Vector3(-0.7, 0.2, 0.65), Vector3(0.5, 0.38, 0.4), CINZA, Vector3(0, -30, 0)]], [FERRUGEM, Color(0.3, 0.36, 0.34)],
+		{"folga": 1.3, "solido": Vector3(0.7, 0.9, 0.7), "brilho": [[Vector3(0, 1.08, 0), Vector3(0.3, 0.44, 0.3), Color(1.0, 0.5, 0.12)], [Vector3(0.05, 1.36, 0.03), Vector3(0.16, 0.36, 0.16), Color(1.0, 0.75, 0.25)]]})
+	tema.tipo("placa de rua torta", [["v", Vector3.ZERO, Vector3(0.55, 2.5, 0.2), 0.09, CINZA], ["x", Vector3(0.5, 2.3, 0.24), Vector3(1.3, 0.32, 0.07), null, Vector3(0, 0, -14)], ["x", Vector3(0.5, 2.3, 0.26), Vector3(0.95, 0.1, 0.07), PAPEL, Vector3(0, 0, -14)], ["x", Vector3(0.42, 1.85, 0.2), Vector3(1.0, 0.3, 0.07), null, Vector3(0, 40, 9)],
+		["x", Vector3(0.2, 0.1, 0.3), Vector3(0.6, 0.2, 0.5), CINZA, Vector3(8, 20, 0)]], [Color(0.16, 0.3, 0.5), Color(0.2, 0.42, 0.28)])
+	var pneus: Array = []
+	for i in 7:
+		var c := Vector3(-0.55 + 0.66 * (i % 3) + 0.2 * (i / 3), 0.02 + 0.24 * (i / 3), 0.15 * (i % 2))
+		pneus.append_array([["c", c, 0.34, 0.22, PRETO.lightened(0.05 * (i % 2))], ["c", c + Vector3(0, 0.2, 0), 0.17, 0.03, CINZA.darkened(0.3)]])
+	pneus.append_array([["x", Vector3(0.1, 0.62, -0.75), Vector3(1.9, 1.1, 0.22), PAPEL.darkened(0.1), Vector3(-16, 4, 0)], ["x", Vector3(0.2, 0.7, -0.62), Vector3(0.5, 0.4, 0.2), FERRUGEM, Vector3(-16, 4, 10)]])
+	tema.tipo("pneus e colchão", pneus, [Color.WHITE], {"folga": 1.6, "encostado": true, "solido": Vector3(1.9, 1.0, 1.4)})
+	# Paredes.
+	var procurados: Array = [["x", Vector3(0, 1.6, 0.07), Vector3(2.0, 1.4, 0.14), FERRUGEM.darkened(0.2)]]
+	for i in 8:
+		var c := Vector3(-0.72 + (i % 4) * 0.48, 1.88 - (i / 4) * 0.6, 0.15)
+		procurados.append(["x", c, Vector3(0.36, 0.48, 0.03), PAPEL.darkened(0.08 * (i % 3)), Vector3(0, 0, -7 + 5 * (i % 4))])
+		procurados.append(["e", c + Vector3(0, 0.05, 0.02), Vector3(0.1, 0.12, 0.03), PRETO])
+	tema.na_parede("mural de desaparecidos", procurados)
+	var tapume: Array = [["x", Vector3(0, 1.5, 0.07), Vector3(1.5, 1.7, 0.14), PRETO]]
+	for i in 4:
+		tapume.append(["x", Vector3(0.05 * (i % 2), 0.95 + i * 0.38, 0.17), Vector3(1.8, 0.24, 0.06), Color(0.45, 0.32, 0.2).lightened(0.08 * (i % 2)), Vector3(0, 0, [-9, 6, -4, 11][i])])
+	tema.na_parede("janela com tábua", tapume)
+	tema.na_parede("cano estourado", [["v", Vector3(-0.3, 0.1, 0.14), Vector3(-0.3, 2.6, 0.14), 0.17, FERRUGEM], ["v", Vector3(-0.3, 1.5, 0.14), Vector3(0.7, 1.3, 0.3), 0.15, FERRUGEM], ["x", Vector3(-0.3, 2.2, 0.14), Vector3(0.36, 0.1, 0.28), PRETO], ["x", Vector3(-0.3, 0.7, 0.14), Vector3(0.36, 0.1, 0.28), PRETO], ["c", Vector3(0.7, 0.02, 0.4), 0.45, 0.03, PRETO]])

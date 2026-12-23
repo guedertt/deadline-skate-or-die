@@ -5,6 +5,7 @@
 #
 # Uso:  GODOT=/caminho/Godot_console.exe ferramentas/qa/testes.sh [processos simultâneos]
 #       (padrão: 12, ou o número de núcleos menos 2 se a máquina tiver menos)
+#       TEMPO=600 dá mais segundos a cada processo (padrão 300; máquina lenta precisa).
 # Sai com 0 só se todos os processos terminaram bem. As saídas ficam em $TMPDIR/testes_bode/.
 export PROJETO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 : "${GODOT:?defina GODOT com o caminho do Godot 4.8 (_console.exe)}"
@@ -14,10 +15,11 @@ LIMITE=$((NUCLEOS - 2 < 12 ? NUCLEOS - 2 : 12))
 SIMULTANEOS="${1:-$((LIMITE < 1 ? 1 : LIMITE))}"
 export SAIDA="${TMPDIR:-/tmp}/testes_bode"
 mkdir -p "$SAIDA" && rm -f "$SAIDA"/*.txt
+export TEMPO="${TEMPO:-300}"
 INICIO=$(date +%s)
 rodar() {
 	nome="${1#--}"; nome="${nome#cenario=_}"
-	timeout 170 "$GODOT" --headless --path "$PROJETO" res://testes/executar_testes.tscn -- "$1" > "$SAIDA/$nome.txt" 2>&1
+	timeout "$TEMPO" "$GODOT" --headless --path "$PROJETO" res://testes/executar_testes.tscn -- "$1" > "$SAIDA/$nome.txt" 2>&1
 	echo "codigo $?" >> "$SAIDA/$nome.txt"
 }
 export -f rodar

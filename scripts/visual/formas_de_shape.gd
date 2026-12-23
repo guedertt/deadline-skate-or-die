@@ -179,7 +179,7 @@ static func malhas(nome: String, cor_do_lado: Color, contornos: Array = []) -> D
 				for r: Rect2 in (LIXA_DOS_PES if f["lixa"] == "pes" else [Rect2(-0.5, -0.4, 1.0, 0.7)]):
 					areas.append_array(Geometry2D.intersect_polygons(interno, _do_retangulo(r)))
 			for area: PackedVector2Array in areas:
-				_face(lixa, area, f, 0.0018, Vector3.UP, Rect2(-0.25, -0.6, 0.5, 1.2), Color.WHITE)
+				_face(lixa, area, f, 0.003, Vector3.UP, Rect2(-0.25, -0.6, 0.5, 1.2), Color.WHITE)
 	_enfeites(nome, corpo, f, cor_do_lado)
 	return {"corpo": corpo.construir(), "estampa": estampa.construir(), "lixa": lixa.construir()}
 

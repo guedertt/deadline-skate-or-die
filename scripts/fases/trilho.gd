@@ -59,13 +59,13 @@ func _montar_marcas() -> void:
 	for i in passos:
 		var t0 := float(i) / passos
 		var t1 := float(i + 1) / passos
-		var de := ponto_a.lerp(ponto_b, t0) + Vector3(0, -0.04, 0)
-		var ate := ponto_a.lerp(ponto_b, t1) + Vector3(0, -0.04, 0)
+		var de := ponto_a.lerp(ponto_b, t0) + Vector3(0, -0.0425, 0)
+		var ate := ponto_a.lerp(ponto_b, t1) + Vector3(0, -0.0425, 0)
 		if tipo_trilho == TipoDeTrilho.ENFERRUJADO:
 			if rng.randf() < 0.7:
 				var cor := COR_FERRUGEM.lerp(Color(0.35, 0.16, 0.08), rng.randf())
 				var meio := de.lerp(ate, rng.randf_range(0.2, 0.6))
-				m.viga(de, meio, Vector2(0.095, 0.095) * rng.randf_range(0.95, 1.15), cor)
+				m.viga(de, meio, Vector2(0.095, 0.095) * rng.randf_range(1.1, 1.21), cor)
 		else:
 			# Torto: segmentos alternados levemente deslocados, listrados de amarelo e preto.
 			var lado := Vector3(0, 0, 0.035 * (1.0 if i % 2 == 0 else -1.0))

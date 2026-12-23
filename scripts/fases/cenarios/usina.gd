@@ -163,8 +163,10 @@ func _passarela(de: Vector3, ate: Vector3) -> void:
 	var direcao := ate - de
 	var comprimento := direcao.length()
 	var rotacao := rad_to_deg(atan2(direcao.x, direcao.z)) + 90.0
-	bloco((de + ate) * 0.5 - Vector3(0, 0.2, 0), Vector3(comprimento, 0.4, 3.0), Color(0.4, 0.42, 0.44), rotacao,
-		Color(0.5, 0.52, 0.5), true, MAT_CHAPA)
+	# A chapa fica 2 cm acima da laje em que se apoia; a colisão continua rente.
+	bloco((de + ate) * 0.5 - Vector3(0, 0.18, 0), Vector3(comprimento, 0.4, 3.0), Color(0.4, 0.42, 0.44), rotacao,
+		Color(0.5, 0.52, 0.5), false, MAT_CHAPA)
+	colisao_caixa((de + ate) * 0.5 - Vector3(0, 0.2, 0), Vector3(comprimento, 0.4, 3.0), rotacao)
 	var lateral := direcao.normalized().cross(Vector3.UP) * 1.4
 	for lado: float in [-1.0, 1.0]:
 		guarda_corpo(de + lateral * lado, ate + lateral * lado, 0.95)

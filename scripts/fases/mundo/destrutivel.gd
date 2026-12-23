@@ -63,8 +63,8 @@ func _ready() -> void:
 			m.caixa(Vector3(0, 5.3, 0.5), Vector3(0.12, 0.12, 1.1), Color(0.42, 0.42, 0.45))
 			m.caixa(Vector3(0, 5.18, 1.0), Vector3(0.36, 0.14, 0.5), Color(0.25, 0.25, 0.27))
 			# Fita de "risco elétrico" e o adesivo de aviso.
-			m.cilindro(Vector3(0, 1.4, 0), 0.105, 0.3, 6, Constantes.COR_AMARELO)
-			m.caixa(Vector3(0, 1.55, 0.11), Vector3(0.16, 0.16, 0.01), Constantes.COR_PRETO, Vector3(0, 0, 45))
+			m.cilindro(Vector3(0, 1.4, 0), 0.115, 0.3, 6, Constantes.COR_AMARELO)
+			m.caixa(Vector3(0, 1.55, 0.12), Vector3(0.16, 0.16, 0.01), Constantes.COR_PRETO, Vector3(0, 0, 45))
 		Tipo.GUARDA_SOL:
 			_montar_guarda_sol(m)
 		Tipo.QUIOSQUE:

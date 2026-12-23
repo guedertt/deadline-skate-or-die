@@ -182,6 +182,7 @@ func trilho_curvo(pontos: PackedVector3Array, nome: String) -> TrilhoCurvo:
 ## "ate": Vector2} (pontos da borda do retângulo, em x/z a partir do centro) e "h" (fundura da boca).
 func piscina(centro: Vector3, meia: Vector2, prof: float, forma: Callable, aberturas: Array, cor_parede: Color,
 		cor_fundo: Color, cor_borda: Color, angulo_max := 42.0) -> void:
+	areas_de_manobra.append(area_do_bowl(centro, meia))
 	manobraveis.append(["bowl", centro - Vector3(0, prof, 0)])
 	var th := deg_to_rad(angulo_max)
 	var r := prof / (1.0 - cos(th))
@@ -471,6 +472,7 @@ func _pode_fincar(_ponto: Vector3) -> bool:
 # --- Adereços dos lugares ---------------------------------------------------------------------
 ## Moto de entrega com o baú da pizzaria (sem colisão grande: dá para passar raspando).
 func moto(base: Vector3, rotacao_y: float, cor := Color(0.85, 0.12, 0.1)) -> void:
+	objetos_da_planta.append(["moto", base])
 	var t := _transformacao(base, rotacao_y)
 	var antigo := malha.base
 	malha.base = t
@@ -488,6 +490,7 @@ func moto(base: Vector3, rotacao_y: float, cor := Color(0.85, 0.12, 0.1)) -> voi
 
 ## Pilha de engradados de GLUB COLA (garrafinhas verdes aparecendo).
 func engradados(base: Vector3, rotacao_y: float, colunas := 2, altura := 3) -> void:
+	objetos_da_planta.append(["engradados", base])
 	var t := _transformacao(base, rotacao_y)
 	for c in colunas:
 		for h in altura - (c % 2):
@@ -499,6 +502,7 @@ func engradados(base: Vector3, rotacao_y: float, colunas := 2, altura := 3) -> v
 
 ## Caminhão-baú da GLUB COLA (a carga da história). O teto é grindável.
 func caminhao_glub(centro: Vector3, rotacao_y: float, tombado := false) -> void:
+	objetos_da_planta.append(["caminhão", centro])
 	var t := _transformacao(centro, rotacao_y)
 	var antigo := malha.base
 	malha.base = t * Transform3D(Basis(Vector3.BACK, deg_to_rad(80.0 if tombado else 0.0)), Vector3(0, 1.3 if tombado else 0.0, 0))
@@ -536,6 +540,7 @@ func caminhao_glub(centro: Vector3, rotacao_y: float, tombado := false) -> void:
 
 ## Mesa com dois bancos (salão, praça de alimentação).
 func mesa(centro: Vector3, rotacao_y: float, cor := Color(0.85, 0.15, 0.12)) -> void:
+	objetos_da_planta.append(["mesa", centro])
 	var t := _transformacao(centro, rotacao_y)
 	bloco(centro + Vector3(0, 0.75, 0), Vector3(1.6, 0.08, 0.9), cor, rotacao_y, Color(0, 0, 0, 0), true, MAT_LISO)
 	malha.viga(centro, centro + Vector3(0, 0.72, 0), Vector2(0.1, 0.1), COR_METAL)
