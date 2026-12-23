@@ -24,6 +24,13 @@ static func criar(comandos: Array) -> GuiaDeComandos:
 	var linha := TemaDaInterface.linha_de_comandos(comandos, 34.0, 21)
 	for t in linha.find_children("*", "TeclaDeSucata", true, false):
 		(t as TeclaDeSucata).com_som = true
+	# Pintado na tábua: sem contorno, só uma sombra curta.
+	for r in linha.find_children("*", "Label", true, false):
+		if not r.get_parent() is TeclaDeSucata:
+			(r as Label).add_theme_constant_override("outline_size", 0)
+			(r as Label).add_theme_color_override("font_shadow_color", Color(0.13, 0.07, 0.03))
+			(r as Label).add_theme_constant_override("shadow_offset_x", 1)
+			(r as Label).add_theme_constant_override("shadow_offset_y", 2)
 	g.add_child(linha)
 	return g
 

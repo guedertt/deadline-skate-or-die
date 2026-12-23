@@ -107,12 +107,10 @@ func _montar_madeira() -> void:
 	for i in n:  # tábuas em pé, cada uma de um tamanho
 		var l := LARGURA / n
 		var h := ALTURA + _rng.randf_range(-0.16, 0.2)
-		var cor := Color(0.8, 0.64, 0.43).darkened(_rng.randf() * 0.2)
-		_m.caixa(Vector3(-LARGURA * 0.5 + (i + 0.5) * l, 0.1 + h * 0.5, 0), Vector3(l - 0.035, h, 0.1), cor, Vector3(0, 0, _rng.randf_range(-0.9, 0.9)))
-		for y: float in [0.55, 2.9]:
-			_m.caixa(Vector3(-LARGURA * 0.5 + (i + 0.5) * l + _rng.randf_range(-0.1, 0.1), y, 0.06), Vector3(0.06, 0.06, 0.04), Color(0.5, 0.5, 0.54))
-		if i % 3 == 1:
-			_m.caixa(Vector3(-LARGURA * 0.5 + (i + 0.4) * l, _rng.randf_range(1.0, 2.0), 0.052), Vector3(0.09, 0.2, 0.01), cor.darkened(0.4))
+		# A madeira dos botões, mais clara: aqui se escreve por cima.
+		var cor := Madeira3D.PONTA_CRUA.darkened(_rng.randf() * 0.16)
+		var giro := Basis(Vector3.BACK, PI * 0.5 + deg_to_rad(_rng.randf_range(-0.9, 0.9)))
+		Madeira3D.prancha(_m, Transform3D(giro, Vector3(-LARGURA * 0.5 + (i + 0.5) * l, 0.1 + h * 0.5, -0.05)), Vector3(h, l - 0.02, 0.22), cor, _rng, true)
 
 
 ## Texto que se ajusta para caber no retângulo (metros; origem = canto de baixo à esquerda).

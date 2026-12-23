@@ -2,6 +2,12 @@
 
 ## Versão 6.1.0 — Pontes, arena, teclas e madeira de verdade (dezembro de 2026)
 
+### Madeira 3D de verdade (etapa 03)
+- Botões, plaquinhas, placas, moldura e teclas são **objetos grossos em perspectiva**, com chanfro, ponta quebrada, prego saltado e sombra.
+- A **letra é 3D**, pregada na tábua (texto pequeno ou comprido é pintado nela).
+- O botão escolhido **gira de frente, vem para perto e balança no prego**, com a luz correndo pelas faces; apertado, afunda.
+- O tapume do mapa, o da ficha e a mesa da pausa usam a mesma madeira.
+
 ### Teclas novas (etapa 02)
 - **Q** (RB) derrapa e rola; **R** (R3) sobe e desce do skate; **Ctrl** (LT) só freia. Sem direção, a derrapada sai para a frente.
 - Um toque dado um pouco antes da hora fica guardado. No controle, a Maldita é **segurar LB e apertar RB**.

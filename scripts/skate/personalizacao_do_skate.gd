@@ -189,7 +189,6 @@ func _selecionar_tipo(tipo: String) -> void:
 		var botao := aba as Button
 		var ativa := botao.name == tipo
 		TemaDaInterface.vestir_botao(botao, TemaDaInterface.TipoDeBotao.PRINCIPAL if ativa else TemaDaInterface.TipoDeBotao.COMUM, Vector4(12, 5, 12, 8))
-		botao.add_theme_color_override("icon_normal_color", Constantes.COR_TINTA if ativa else Constantes.COR_PAPEL)
 	_selecionada = Salvamento.peca_equipada(tipo)
 	_aviso.text = ""
 	_preencher_lista()

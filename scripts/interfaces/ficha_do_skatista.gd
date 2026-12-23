@@ -124,11 +124,10 @@ func _montar_tapume() -> void:
 	rng.seed = 5
 	for i in 5:
 		var alto := 5.7 + rng.randf_range(-0.16, 0.1)
-		var tom := Color(0.47, 0.33, 0.21).darkened(rng.randf_range(0.0, 0.26))
+		var tom := Madeira3D.MADEIRA.darkened(rng.randf_range(0.0, 0.2))
 		var x := -1.5 + i * 0.75
-		m.caixa(Vector3(x, rng.randf_range(-0.05, 0.05), -0.1 - 0.02 * (i % 2)), Vector3(0.72, alto, 0.12), tom, Vector3(0, 0, rng.randf_range(-0.5, 0.5)))
-		for k in 4:  # veios
-			m.caixa(Vector3(x + rng.randf_range(-0.28, 0.28), rng.randf_range(-2.4, 2.4), -0.036), Vector3(0.018, rng.randf_range(0.4, 1.4), 0.006), tom.darkened(0.32))
+		var giro := Basis(Vector3.BACK, PI * 0.5 + deg_to_rad(rng.randf_range(-0.5, 0.5)))
+		Madeira3D.prancha(m, Transform3D(giro, Vector3(x, rng.randf_range(-0.05, 0.05), -0.2 - 0.02 * (i % 2))), Vector3(alto, 0.74, 0.26), tom, rng)
 	for y: float in [2.35, -2.5]:
 		m.caixa(Vector3(0, y, -0.24), Vector3(3.9, 0.3, 0.1), Color(0.34, 0.24, 0.15))
 	# A folha, com a ponta de baixo levantada, e os pregos.

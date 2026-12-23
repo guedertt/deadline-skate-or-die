@@ -112,11 +112,10 @@ func _placa_de_perigo(item: Dictionary, duracao: float) -> void:
 	_limpar(lugar_do_perigo)
 	var placa := PanelContainer.new()
 	placa.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	placa.add_theme_stylebox_override("panel", Sucata3D.estilo(Sucata3D.Peca.PLACA, "normal",
-		Sucata3D.semente_do_texto(item["texto"]) + 1, Vector4(28, 5, 28, 8)))
 	var texto := TemaDaInterface.rotulo(item["texto"], 23 if String(item["texto"]).length() < 34 else 18, Constantes.COR_PAPEL, true, 7)
 	texto.name = "Texto"
 	placa.add_child(texto)
+	TemaDaInterface.pregar_letra(placa, texto, Sucata3D.Peca.PLACA, Sucata3D.semente_do_texto(item["texto"]) + 1, Vector4(28, 5, 28, 8))
 	lugar_do_perigo.add_child(placa)
 	var medida := placa.get_combined_minimum_size()
 	placa.position = Vector2((lugar_do_perigo.size.x - medida.x) * 0.5, 0)

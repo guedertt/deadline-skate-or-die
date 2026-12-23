@@ -118,3 +118,65 @@ func teste_opcoes_novas_sao_salvas() -> void:
 	Configuracoes.reduzir_efeitos = true
 	verificar(Configuracoes.forca_do_tremor() <= cheio * 0.5, "Reduzir efeitos não reduz o tremor")
 	Configuracoes.reduzir_efeitos = antes
+
+
+# --- Madeira com volume (6.1) --------------------------------------------------------------------------
+func _contraste(a: Color, b: Color) -> float:
+	var la := a.srgb_to_linear()
+	var lb := b.srgb_to_linear()
+	var ya := 0.2126 * la.r + 0.7152 * la.g + 0.0722 * la.b
+	var yb := 0.2126 * lb.r + 0.7152 * lb.g + 0.0722 * lb.b
+	return (maxf(ya, yb) + 0.05) / (minf(ya, yb) + 0.05)
+
+
+func teste_letra_contrasta_com_a_peca() -> void:
+	for par: Array in [[Sucata3D.Peca.TABUA, Constantes.COR_PAPEL], [Sucata3D.Peca.TABUA_PINTADA, TemaDaInterface.COR_DA_LETRA_PRINCIPAL], [Sucata3D.Peca.PLACA, Constantes.COR_PAPEL]]:
+		var c := _contraste(Madeira3D.cor_da_frente(par[0]), par[1])
+		verificar(c >= 4.5, "Peça %d: letra com contraste %.2f (mínimo 4,5)" % [par[0], c])
+
+
+func teste_letra_em_volume_ou_pintada() -> void:
+	verificar(Madeira3D.letra_em_volume("JOGAR", 26), "Palavra curta e grande devia ser em volume")
+	verificar(not Madeira3D.letra_em_volume("JOGAR", 21), "Letra pequena devia ser pintada")
+	verificar(Madeira3D.letra_em_volume("ABANDONAR CORRID", 22), "16 letras ainda são em volume")
+	verificar(not Madeira3D.letra_em_volume("ABANDONAR CORRIDA", 30), "Mais de 16 letras devia ser pintado")
+
+
+## Toda letra da peça cabe na área do texto, com acento, cedilha e as fontes que os botões usam.
+func teste_letra_cabe_na_tabua() -> void:
+	for fonte: Font in [TemaDaInterface.fonte_titulo(), TemaDaInterface.fonte_pixo(), TemaDaInterface.fonte_texto()]:
+		for texto in ["NÃO", "CONFIGURAÇÕES", "AÇÃO", "SALVAR E SAIR", "REINICIAR A CORRIDA DO COMEÇO", "8 0 Q R"]:
+			for corpo: int in [18, 24, 34]:
+				var largura := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x
+				for sobra: float in [40.0, -largura * 0.25]:  # com folga e apertado de propósito
+					var area := Rect2(30, 9, largura + sobra, corpo * 1.4)
+					var p := Madeira3D.criar(Sucata3D.Peca.TABUA, area.size + Vector2(60, 22), 7, {"texto": texto, "fonte": fonte, "corpo": corpo,
+						"cor": Constantes.COR_PAPEL, "alinhamento": HORIZONTAL_ALIGNMENT_CENTER, "area": area}, true)
+					var letras := p.find_children("*", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return (n as MeshInstance3D).mesh is TextMesh)
+					verificar(not letras.is_empty(), "%s sem letra na peça" % texto)
+					for l: MeshInstance3D in letras:
+						var medida := l.mesh.get_aabb().size.x * l.scale.x
+						verificar(medida > 1.0 and medida <= area.size.x + 2.0, "%s (%d): letra com %.0f numa área de %.0f" % [texto, corpo, medida, area.size.x])
+					p.free()
+
+
+func teste_pose_da_tabua_e_leve_e_repetivel() -> void:
+	for semente in 40:
+		var a := Madeira3D.criar(Sucata3D.Peca.TABUA, Vector2(280, 60), semente, {}, true)
+		var b := Madeira3D.criar(Sucata3D.Peca.TABUA, Vector2(280, 60), semente, {}, true)
+		var desvio := a.repouso - Madeira3D.CAMERA
+		verificar(absf(desvio.x) <= 4.01 and absf(desvio.y) <= 6.01, "Semente %d vira demais: %s" % [semente, desvio])
+		verificar_igual(a.repouso, b.repouso, "A mesma tábua mudou de pose")
+		verificar(a.espessura >= 8.0, "Tábua fina: %.1f" % a.espessura)
+		a.free()
+		b.free()
+
+
+## O texto continua no botão; sem tela, é ele mesmo quem o desenha.
+func teste_texto_continua_no_botao() -> void:
+	var b := TemaDaInterface.botao("JOGAR", func(): pass, 26)
+	verificar_igual(b.text, "JOGAR", "Texto do botão")
+	verificar(b.get_theme_color("font_color").a > 0.9, "Sem tela, o botão tem de desenhar o próprio texto")
+	TemaDaInterface.pintar_principal(b, false)
+	verificar_igual(b.text, "JOGAR", "Texto depois de repintar")
+	b.free()

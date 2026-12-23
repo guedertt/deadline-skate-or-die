@@ -2,7 +2,9 @@
 
 ## Onde parei
 
-Etapas 01 e 02 prontas. Etapa 03 em andamento.
+Etapas 01, 02 e 03 prontas. **Parado em 22/12/2026 a pedido do dono, para ele testar o jogo.** As etapas 04 a 07 estão pendentes e
+nenhum código delas foi começado: a seleção ainda tem as três pichações de dificuldade no rodapé, e as metas de estrelas são as antigas.
+Ao retomar: ler o que o dono achou do teste e começar por `04_dificuldade_na_entrada.md`.
 
 ## Tarefas
 
@@ -33,12 +35,12 @@ Etapas 01 e 02 prontas. Etapa 03 em andamento.
 - [x] 6. Textos e desenhos
 - [x] Testes e capturas
 
-### [ ] 03 — Madeira 3D
-- [ ] 1. Tábua com volume
-- [ ] 2. Letra 3D
-- [ ] 3. Movimento ao vivo
-- [ ] 4. Onde vale
-- [ ] Testes e capturas
+### [x] 03 — Madeira 3D
+- [x] 1. Tábua com volume
+- [x] 2. Letra 3D
+- [x] 3. Movimento ao vivo
+- [x] 4. Onde vale
+- [x] Testes e capturas
 
 ### [ ] 04 — Dificuldade na entrada e metas
 - [ ] 1. Tirar da seleção
@@ -107,6 +109,9 @@ Etapas 01 e 02 prontas. Etapa 03 em andamento.
 - **02** Se Q ou R já eram de outra ação do jogador, a dele fica e a nova vai para a primeira livre de C, V, X, Z, G, B; a tela de Controles avisa.
 - **02** O toque guardado (0,12 s) vale também para o rolamento a pé.
 - **02** A tela de Controles mostra teclado e controle lado a lado ("Q · RB").
+- **03** A foto sai na resolução da janela, com aresta limpa, em vez de pixel grande: lado a lado, foi o que mais leu como objeto.
+- **03** A câmera das peças olha de cima para baixo o bastante para a parte de baixo aparecer; a grossura fica entre 8 e 20 px.
+- **03** Tábua que leva papel ou etiqueta solta por cima (sem texto próprio) fica reta, para o conteúdo não descolar dela.
 
 ## Travado
 
@@ -116,3 +121,4 @@ Etapas 01 e 02 prontas. Etapa 03 em andamento.
 | base (6.0) | 196 | 36.246 | 0 | 192 s | 4,55 / 3,55 ms |
 | 01 | 227 | 39.615 | 0 | 362 s | 4,11 / 3,87 ms |
 | 02 | 232 | 40.655 | 0 | 391 s | 4,53 / 3,77 ms |
+| 03 | 237 | 41.129 | 0 | 398 s | 4,16 / 3,60 ms |

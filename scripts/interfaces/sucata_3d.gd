@@ -1,12 +1,14 @@
 class_name Sucata3D
 extends Node
-## Oficina das peças 3D da interface: tábua, tábua pintada, placa enferrujada, chapa e tecla,
-## montadas com MalhaLowPoly e fotografadas em baixa resolução num único SubViewport (ampliadas
-## sem filtro, cara de PS1). A foto fica em cache por (peça, tamanho, estado, semente): a mesma
-## tábua é sempre a mesma e nunca é fotografada duas vezes.
+## Oficina das peças 3D da interface, montadas com MalhaLowPoly e fotografadas num SubViewport só. A foto
+## fica em cache (peça, tamanho, estado, semente, letra): a mesma peça nunca é fotografada duas vezes.
 ##
-## A forma não estica: cada tamanho de botão ganha a sua própria peça. O texto fica fora daqui
-## (Label por cima). Sem tela (--headless), `estilo` devolve um StyleBoxFlat com as mesmas margens.
+## - **Com volume** (tábua, tábua pintada, placa, tecla, moldura): montadas pela Madeira3D, em perspectiva e
+##   na resolução da janela, com a letra pregada. O botão em foco é desenhado ao vivo (PecaViva).
+## - **De frente** (papelão, chapa, cartas): pixel grande, com sombra e contorno feitos na própria foto.
+##
+## A forma não estica: cada tamanho ganha a sua própria peça. Sem tela (--headless), `estilo` devolve um
+## StyleBoxFlat com as mesmas margens.
 
 enum Peca { TABUA, TABUA_PINTADA, PLACA, CHAPA, PAPELAO, TECLA, MOLDURA, CARTA_COMUM, CARTA_RARA, CARTA_EPICA, CARTA_FUSAO }
 
@@ -16,8 +18,10 @@ const ESTADOS := ["normal", "foco", "apertado", "desligado"]
 const PIXEL := 2
 ## Folga em volta da peça (pontas quebradas, sombra e contorno), em pixels da tela.
 const FOLGA := 10
+## Folga das tábuas e placas: elas se inclinam e vêm para a frente.
+const FOLGA_COM_VOLUME := 24
 const LADO_DA_FOTO := 1024
-const MADEIRA := Color("80552f")
+const MADEIRA := Madeira3D.MADEIRA
 const MADEIRA_SOMBRA := Color("4b3018")
 const TECLA_COR := Color("cfc4a3")
 
@@ -25,7 +29,36 @@ static var _oficina: Sucata3D
 static var _cache: Dictionary = {}
 static var fotos_tiradas := 0
 
+## Foto de uma peça com volume. Enquanto não fica pronta, é um retângulo cor de madeira.
+class Foto:
+	var textura: ImageTexture
+	var pronta := false
+	var _esperando: Array[int] = []
+
+	## Pede para o controle se redesenhar quando a foto sair.
+	func avisar(quem: CanvasItem) -> void:
+		if not _esperando.has(quem.get_instance_id()):
+			_esperando.append(quem.get_instance_id())
+
+	func revelar(imagem: Image, tamanho_na_tela: Vector2i) -> void:
+		textura.set_image(imagem)
+		textura.set_size_override(tamanho_na_tela)
+		pronta = true
+		for id in _esperando:
+			if is_instance_id_valid(id):
+				(instance_from_id(id) as CanvasItem).queue_redraw()
+		_esperando.clear()
+
+
+static var _fotos: Dictionary = {}
+static var _vivas: Array[PecaViva] = []
+
 var _vista: SubViewport
+var _vista_de_volume: SubViewport
+var _camera_de_volume: Camera3D
+var _palco_de_volume: Node3D
+var _fila_de_volume: Array[Dictionary] = []
+var _ocupada_com_volume := false
 var _palco: Node3D
 var _fila: Array[Dictionary] = []
 var _ocupada := false
@@ -59,6 +92,11 @@ static func _por_margens(e: StyleBox, margem: Vector4) -> void:
 ## Textura da peça no tamanho pedido (já com a FOLGA em volta). Vem lisa por um instante e é
 ## preenchida assim que a foto sai.
 static func textura(peca: Peca, tamanho: Vector2, estado := "normal", semente := 0) -> ImageTexture:
+	if Madeira3D.tem_volume(peca):
+		var solto := EstiloDeSucata.new()
+		solto.peca = peca
+		solto.semente = semente
+		return foto(solto, tamanho, estado).textura
 	var t := Vector2i(maxi(int(ceilf(tamanho.x / 4.0)) * 4, 8), maxi(int(ceilf(tamanho.y / 4.0)) * 4, 8))
 	var base := "%d|%d|%d|%d" % [peca, t.x, t.y, semente]
 	if not _cache.has(base):
@@ -66,7 +104,7 @@ static func textura(peca: Peca, tamanho: Vector2, estado := "normal", semente :=
 		var lado := (t + Vector2i.ONE * FOLGA * 2)
 		for e: String in ESTADOS:
 			var vazia := Image.create(lado.x, lado.y, false, Image.FORMAT_RGBA8)
-			vazia.fill_rect(Rect2i(Vector2i.ONE * FOLGA, t if peca != Peca.MOLDURA else Vector2i.ZERO), TECLA_COR if peca == Peca.TECLA else MADEIRA_SOMBRA)
+			vazia.fill_rect(Rect2i(Vector2i.ONE * FOLGA, t), MADEIRA_SOMBRA)
 			fotos[e] = ImageTexture.create_from_image(vazia)
 		_cache[base] = fotos
 		_pedir({"peca": peca, "tamanho": t, "semente": semente, "fotos": fotos})
@@ -76,12 +114,164 @@ static func textura(peca: Peca, tamanho: Vector2, estado := "normal", semente :=
 static func _pedir(pedido: Dictionary) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
+	_abrir_oficina()
+	(_oficina._fila_de_volume if pedido.has("foto") else _oficina._fila).append(pedido)
+
+
+static func _abrir_oficina() -> void:
 	if _oficina == null or not is_instance_valid(_oficina):
 		_oficina = Sucata3D.new()
 		_oficina.name = "OficinaDeSucata"
 		_oficina.process_mode = Node.PROCESS_MODE_ALWAYS
 		(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(_oficina)
-	_oficina._fila.append(pedido)
+
+
+# --- Peças com volume --------------------------------------------------------------------------------
+## Quantos pixels da janela cabem num pixel da interface: a foto sai na resolução em que será vista.
+static func escala_da_tela() -> float:
+	var arvore := Engine.get_main_loop() as SceneTree
+	if arvore == null or DisplayServer.get_name() == "headless":
+		return 1.0
+	return clampf(snappedf(arvore.root.get_final_transform().get_scale().x, 0.05), 1.0, 2.0)
+
+
+static func folga(peca: Peca) -> int:
+	return FOLGA_COM_VOLUME if peca in [Peca.TABUA, Peca.TABUA_PINTADA, Peca.PLACA] else FOLGA
+
+
+## Tamanho da foto, em pixels da janela (sempre par, para o centro cair entre dois pixels).
+static func lado_da_foto(peca: Peca, tamanho: Vector2, escala: float) -> Vector2i:
+	return Vector2i(((tamanho + Vector2.ONE * folga(peca) * 2.0) * escala * 0.5).ceil()) * 2
+
+
+## Onde a foto cai na tela: o centro dela é o centro do controle.
+static func lugar_da_foto(peca: Peca, area: Rect2) -> Rect2:
+	var lado := Vector2(lado_da_foto(peca, area.size, escala_da_tela())) / escala_da_tela()
+	return Rect2(area.get_center() - lado * 0.5, lado)
+
+
+## Foto da peça deste estilo, no tamanho pedido. Vem na hora; `pronta` diz se já é a imagem de verdade.
+static func foto(estilo_da_peca: EstiloDeSucata, tamanho: Vector2, estado := "normal") -> Foto:
+	var chave := estilo_da_peca.chave(tamanho) + "|" + estado
+	var f: Foto = _fotos.get(chave)
+	if f == null:
+		f = Foto.new()
+		var lado := Vector2i(tamanho) + Vector2i.ONE * folga(estilo_da_peca.peca) * 2
+		var vazia := Image.create(lado.x, lado.y, false, Image.FORMAT_RGBA8)
+		if estilo_da_peca.peca != Peca.MOLDURA:
+			vazia.fill_rect(Rect2i(Vector2i.ONE * folga(estilo_da_peca.peca), Vector2i(tamanho)), TECLA_COR if estilo_da_peca.peca == Peca.TECLA else Madeira3D.cor_da_frente(estilo_da_peca.peca))
+		f.textura = ImageTexture.create_from_image(vazia)
+		_fotos[chave] = f
+		if DisplayServer.get_name() != "headless":
+			var escala := escala_da_tela()
+			var peca := Madeira3D.criar(estilo_da_peca.peca, tamanho, estilo_da_peca._semente(tamanho), estilo_da_peca.letra(tamanho), estilo_da_peca._inclinada(), estado == "apertado")
+			if estado == "foco":
+				peca.posar(peca.repouso, 0.0, 0.0, 1.0)
+			elif estado == "apertado" and estilo_da_peca.peca != Peca.TECLA:
+				peca.posar(peca.repouso, -peca.espessura * 2.0)
+			elif estado == "desligado":
+				peca.desligar()
+			_pedir({"foto": f, "peca": peca, "lado": lado_da_foto(estilo_da_peca.peca, tamanho, escala), "escala": escala, "tamanho": lado})
+	return f
+
+
+## Desenho ao vivo deste botão (nulo = usar a foto).
+static func viva_de(b: Control) -> PecaViva:
+	for v in _vivas:
+		if is_instance_valid(v) and v.dono == b and v.pronta:
+			return v
+	return null
+
+
+## O botão ganhou o foco (ou a placa mudou de nome): a peça passa a ser desenhada ao vivo. Nunca há mais de duas; faltando vaga,
+## sai a que já estava indo embora.
+static func acordar(b: Control) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	_abrir_oficina()
+	_vivas = _vivas.filter(func(v: Variant) -> bool: return is_instance_valid(v))
+	var escolhida: PecaViva
+	for v in _vivas:
+		if v.dono == b:
+			escolhida = v
+	if escolhida == null:
+		for v in _vivas:
+			if v.dono == null or (v.saindo and escolhida == null):
+				escolhida = v
+	if escolhida == null and _vivas.size() < 2:
+		escolhida = PecaViva.new()
+		_vivas.append(escolhida)
+		_oficina.add_child(escolhida)
+	if escolhida == null:
+		escolhida = _vivas[0]
+	for v in _vivas:
+		if v != escolhida and v.dono != null:
+			v.saindo = not (v.dono.has_focus() or (v.dono is Button and (v.dono as Button).is_hovered()))
+	escolhida.assumir(b)
+
+
+static func sossegar(b: Control) -> void:
+	for v in _vivas:
+		if is_instance_valid(v) and v.dono == b:
+			v.saindo = true
+
+
+static func camera_de_foto() -> Camera3D:
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.near = 1.0
+	camera.far = 1600.0
+	return camera
+
+
+## Um pixel da foto = uma unidade do mundo; o canto de cima à esquerda é a origem.
+static func enquadrar(camera: Camera3D, lado: Vector2i) -> void:
+	camera.size = lado.y
+	camera.position = Vector3(lado.x * 0.5, -lado.y * 0.5, 800)
+
+
+func _fotografar_volumes() -> void:
+	_ocupada_com_volume = true
+	if _palco_de_volume:
+		_palco_de_volume.free()
+	_palco_de_volume = Node3D.new()
+	_vista_de_volume.add_child(_palco_de_volume)
+	var lote: Array[Dictionary] = []
+	var lugar := Vector2i.ZERO
+	var altura := 0
+	var folha := Vector2i(LADO_DA_FOTO, 0)
+	while not _fila_de_volume.is_empty():
+		var pedido := _fila_de_volume[0]
+		var lado: Vector2i = pedido["lado"]
+		if lugar.x > 0 and lugar.x + lado.x > folha.x:
+			lugar = Vector2i(0, lugar.y + altura)
+			altura = 0
+		if not lote.is_empty() and lugar.y + lado.y > LADO_DA_FOTO:
+			break
+		_fila_de_volume.pop_front()
+		pedido["recorte"] = Rect2i(lugar, lado)
+		lote.append(pedido)
+		lugar.x += lado.x
+		altura = maxi(altura, lado.y)
+		folha = Vector2i(maxi(folha.x, lugar.x), maxi(folha.y, lugar.y + altura))
+	_vista_de_volume.size = folha
+	enquadrar(_camera_de_volume, folha)
+	for pedido in lote:
+		var r: Rect2i = pedido["recorte"]
+		var peca: Madeira3D = pedido["peca"]
+		_palco_de_volume.add_child(peca)
+		peca.no_lugar(Vector3(r.position.x + r.size.x * 0.5, -(r.position.y + r.size.y * 0.5), 0), pedido["escala"])
+	_vista_de_volume.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	var imagem := _vista_de_volume.get_texture().get_image()
+	if imagem:
+		imagem.convert(Image.FORMAT_RGBA8)
+		for pedido in lote:
+			(pedido["foto"] as Foto).revelar(imagem.get_region(pedido["recorte"]), pedido["tamanho"])
+			fotos_tiradas += 1
+	_palco_de_volume.free()
+	_palco_de_volume = null
+	_ocupada_com_volume = false
 
 
 ## Semente a partir do texto do botão: tábuas vizinhas saem diferentes, a mesma sai sempre igual.
@@ -121,9 +311,19 @@ func _ready() -> void:
 	camera.position = Vector3(LADO_DA_FOTO * 0.5, -LADO_DA_FOTO * 0.5, 400)
 	_vista.add_child(camera)
 	camera.make_current()
+	_vista_de_volume = SubViewport.new()
+	_vista_de_volume.own_world_3d = true
+	_vista_de_volume.transparent_bg = true
+	_vista_de_volume.msaa_3d = Viewport.MSAA_4X
+	_vista_de_volume.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(_vista_de_volume)
+	_camera_de_volume = camera_de_foto()
+	_vista_de_volume.add_child(_camera_de_volume)
 
 
 func _process(_delta: float) -> void:
+	if not _ocupada_com_volume and not _fila_de_volume.is_empty():
+		_fotografar_volumes()
 	if _ocupada or _fila.is_empty():
 		return
 	_ocupada = true
@@ -173,7 +373,6 @@ func _process(_delta: float) -> void:
 func _revelar(crua: Image, pedido: Dictionary) -> void:
 	var w := crua.get_width()
 	var h := crua.get_height()
-	var tecla: bool = pedido["peca"] == Peca.TECLA
 	var sombra := _silhueta(crua, Color(0, 0, 0, 0.55))
 	var contorno := _silhueta(crua, Constantes.COR_VERDE_ACIDO)
 	var preto := _silhueta(crua, Color(0.05, 0.04, 0.04))
@@ -187,13 +386,13 @@ func _revelar(crua: Image, pedido: Dictionary) -> void:
 				tom.adjust_bcs(1.22, 1.04, 1.05)
 			"apertado":
 				tom.adjust_bcs(0.92, 1.0, 1.0)
-				desce = Vector2i(0, 1 if tecla else 2)
+				desce = Vector2i(0, 2)
 			"desligado":
 				tom.adjust_bcs(0.72, 0.8, 0.22)
 		var saida := Image.create(w, h, false, Image.FORMAT_RGBA8)
 		if estado != "apertado":
-			saida.blend_rect(sombra, tudo, Vector2i(2, 3) if not tecla else Vector2i(1, 2))
-		var borda := contorno if estado == "foco" and not tecla else preto
+			saida.blend_rect(sombra, tudo, Vector2i(2, 3))
+		var borda := contorno if estado == "foco" else preto
 		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			saida.blend_rect(borda, tudo, desce + d)
 		saida.blend_rect(tom, tudo, desce)
@@ -239,20 +438,10 @@ static func montar(peca: Peca, tamanho: Vector2, semente: int) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = semente * 7919 + int(peca) * 131 + 17
 	match peca:
-		Peca.TABUA:
-			_tabua(m, tamanho, rng, false)
-		Peca.TABUA_PINTADA:
-			_tabua(m, tamanho, rng, true)
-		Peca.PLACA:
-			_placa(m, tamanho, rng)
 		Peca.CHAPA:
 			_chapa(m, tamanho, rng)
 		Peca.PAPELAO:
 			_papelao(m, tamanho, rng)
-		Peca.TECLA:
-			_tecla(m, tamanho)
-		Peca.MOLDURA:
-			_moldura(m, tamanho, rng)
 		Peca.CARTA_COMUM:
 			_carta_comum(m, tamanho, rng)
 		Peca.CARTA_RARA:
@@ -262,142 +451,6 @@ static func montar(peca: Peca, tamanho: Vector2, semente: int) -> ArrayMesh:
 		Peca.CARTA_FUSAO:
 			_carta_fusao(m, tamanho, rng)
 	return m.construir(_material_da_oficina())
-
-
-## Uma ou duas ripas tortas com as pontas quebradas, veios, lascas e quatro pregos.
-static func _tabua(m: MalhaLowPoly, t: Vector2, rng: RandomNumberGenerator, pintada: bool) -> void:
-	var ripas := clampi(int(round(t.y / 34.0)), 1, 9) if t.y > 26.0 else 1
-	var altura := t.y / ripas
-	for r in ripas:
-		var cy := t.y * 0.5 - altura * (r + 0.5)
-		var torto := rng.randf_range(-1.0, 1.0) * minf(1.2, 90.0 / t.x)
-		var tom := MADEIRA.lightened(rng.randf_range(-0.02, 0.07)) if r % 2 == 0 else MADEIRA.darkened(rng.randf_range(0.03, 0.12))
-		m.base = Transform3D(Basis(Vector3.BACK, deg_to_rad(torto)), Vector3(rng.randf_range(-1.5, 1.5), cy, r * -0.6))
-		_ripa(m, Vector2(t.x, altura + 0.6), rng, tom, pintada)
-	m.base = Transform3D.IDENTITY
-	var recuo := Vector2(minf(8.0, t.x * 0.1), minf(6.0, t.y * 0.24))
-	for canto: Vector2 in [Vector2(-1, 1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, -1)]:
-		_prego(m, Vector3(canto.x * (t.x * 0.5 - recuo.x), canto.y * (t.y * 0.5 - recuo.y), 5.0), rng)
-	# Resto de rua em cerca de um terço das tábuas, sempre nas pontas (nunca atrás da letra).
-	if rng.randf() < 0.36 and t.x > 70.0:
-		var lado := -1.0 if rng.randf() < 0.5 else 1.0
-		var x := lado * (t.x * 0.5 - 6.0)
-		match rng.randi() % 3:
-			0:  # pedaço de cartaz
-				m.caixa(Vector3(x, t.y * 0.12, 5.3), Vector3(9, t.y * 0.5, 0.4), Constantes.COR_PAPEL.darkened(0.12), Vector3(0, 0, lado * 9.0))
-				m.caixa(Vector3(x, t.y * 0.2, 5.7), Vector3(6, 2, 0.3), Constantes.COR_VERMELHO.darkened(0.15), Vector3(0, 0, lado * 9.0))
-			1:  # risco de spray
-				m.caixa(Vector3(x, 0, 5.3), Vector3(3, t.y * 0.9, 0.3), Constantes.COR_VERMELHO.darkened(0.1) if pintada else Constantes.COR_VERDE_ACIDO.darkened(0.2), Vector3(0, 0, 24))
-			2:  # silver tape
-				m.caixa(Vector3(x, 0, 5.3), Vector3(7, t.y + 3.0, 0.5), Color(0.62, 0.64, 0.67), Vector3(0, 0, lado * 7.0))
-				m.caixa(Vector3(x - 1, 0, 5.7), Vector3(1, t.y + 2.0, 0.3), Color(0.78, 0.8, 0.83), Vector3(0, 0, lado * 7.0))
-
-
-static func _ripa(m: MalhaLowPoly, t: Vector2, rng: RandomNumberGenerator, cor: Color, pintada: bool) -> void:
-	var hx := t.x * 0.5
-	var hy := t.y * 0.5
-	var faixas := clampi(int(t.y / 4.0), 3, 7)
-	var quebra := minf(5.0, t.x * 0.06)
-	var esq := PackedFloat32Array()
-	var dir := PackedFloat32Array()
-	for i in faixas + 1:
-		esq.append(-hx + rng.randf_range(-1.0, quebra))
-		dir.append(hx - rng.randf_range(-1.0, quebra))
-	var fundo := MADEIRA_SOMBRA
-	var tinta := Constantes.COR_VERDE_ACIDO.darkened(0.06)
-	for i in faixas:
-		var y0 := hy - t.y * i / faixas
-		var y1 := hy - t.y * (i + 1) / faixas
-		var tom := cor.lightened(rng.randf_range(0.0, 0.08)) if i % 2 == 0 else cor.darkened(rng.randf_range(0.0, 0.1))
-		if i == 0:
-			tom = tom.lightened(0.16)
-		elif i == faixas - 1:
-			tom = tom.darkened(0.22)
-		m.quad(Vector3(esq[i], y0, 4), Vector3(dir[i], y0, 4), Vector3(dir[i + 1], y1, 4), Vector3(esq[i + 1], y1, 4), tom, Vector3.BACK)
-		# Demão de tinta falhada: cobre o miolo da ripa e deixa a madeira aparecer nas bordas.
-		if pintada:
-			var a := esq[i] + rng.randf_range(2.0, 6.0)
-			var b := dir[i] - rng.randf_range(2.0, 6.0)
-			var c := dir[i + 1] - rng.randf_range(2.0, 6.0)
-			var d := esq[i + 1] + rng.randf_range(2.0, 6.0)
-			var yy0 := y0 - (1.6 if i == 0 else 0.0)
-			var yy1 := y1 + (1.6 if i == faixas - 1 else 0.0)
-			m.quad(Vector3(a, yy0, 4.5), Vector3(b, yy0, 4.5), Vector3(c, yy1, 4.5), Vector3(d, yy1, 4.5),
-				tinta.darkened(rng.randf_range(0.0, 0.07)).lightened(0.12 if i == 0 else 0.0), Vector3.BACK)
-	# Espessura: quina de baixo escura.
-	m.quad(Vector3(esq[faixas], -hy, 4), Vector3(dir[faixas], -hy, 4), Vector3(dir[faixas], -hy - 1.6, 1), Vector3(esq[faixas], -hy - 1.6, 1), fundo, Vector3(0, -0.3, 1))
-	# Veios e lascas.
-	for k in int(t.x / 26.0) + 1:
-		var x := rng.randf_range(-hx * 0.9, hx * 0.9)
-		var y := rng.randf_range(-hy * 0.75, hy * 0.75)
-		var comprimento := rng.randf_range(6.0, 22.0)
-		if x + comprimento < hx - 3.0:
-			m.quad(Vector3(x, y, 4.7), Vector3(x + comprimento, y + 0.4, 4.7), Vector3(x + comprimento, y - 0.6, 4.7), Vector3(x, y - 0.8, 4.7),
-				(tinta.darkened(0.16) if pintada else fundo.lightened(0.08)), Vector3.BACK)
-	if pintada:
-		for k in 3:  # falhas da tinta, só perto das pontas
-			var lado := -1.0 if rng.randf() < 0.5 else 1.0
-			var c := Vector3(lado * rng.randf_range(hx * 0.78, hx * 0.92), rng.randf_range(-hy, hy) * 0.7, 4.8)
-			m.quad(c + Vector3(-3, 0.8, 0), c + Vector3(2.5, 1.2, 0), c + Vector3(3.4, -0.8, 0), c + Vector3(-2, -1.2, 0), cor, Vector3.BACK)
-
-
-## Moldura de quatro ripas pregadas nos cantos, com o meio vazado.
-static func _moldura(m: MalhaLowPoly, t: Vector2, rng: RandomNumberGenerator) -> void:
-	var g := 6.5
-	for lado: float in [-1.0, 1.0]:
-		m.base = Transform3D(Basis(Vector3.BACK, PI * 0.5 + deg_to_rad(rng.randf_range(-0.8, 0.8))), Vector3(lado * (t.x * 0.5 - g * 0.5), 0, 0))
-		_ripa(m, Vector2(t.y - 2.0, g), rng, MADEIRA.darkened(0.08), false)
-	for lado: float in [1.0, -1.0]:
-		m.base = Transform3D(Basis(Vector3.BACK, deg_to_rad(rng.randf_range(-1.2, 1.2))), Vector3(0, lado * (t.y * 0.5 - g * 0.5), 6.0))
-		_ripa(m, Vector2(t.x + 3.0, g), rng, MADEIRA.lightened(0.05), false)
-	m.base = Transform3D.IDENTITY
-	for canto: Vector2 in [Vector2(-1, 1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, -1)]:
-		_prego(m, Vector3(canto.x * (t.x * 0.5 - g * 0.6), canto.y * (t.y * 0.5 - g * 0.5), 12.0), rng)
-
-
-static func _prego(m: MalhaLowPoly, p: Vector3, rng: RandomNumberGenerator) -> void:
-	var torto := Vector3(90 + rng.randf_range(-22, 22), 0, rng.randf_range(-22, 22))
-	m.cilindro(p + Vector3(0.6, -0.8, -0.5), 2.0, 0.6, 6, Color(0.16, 0.1, 0.07), Vector3(90, 0, 0))
-	m.cilindro(p, 1.7, 1.4, 6, Color(0.7, 0.68, 0.66), torto)
-	m.caixa(p + Vector3(-0.4, 0.5, 1.7), Vector3(1.0, 0.8, 0.4), Color(0.95, 0.93, 0.88))
-
-
-## Placa de rua: octógono alongado de lata vermelha, amassado, com ferrugem e borda clara.
-static func _placa(m: MalhaLowPoly, t: Vector2, rng: RandomNumberGenerator) -> void:
-	var vermelho := Constantes.COR_VERMELHO.darkened(0.16)
-	_octogono(m, t, 0.0, 0.0, Color(0.36, 0.2, 0.13), rng, 0.0)
-	_octogono(m, t - Vector2(2, 2), 1.0, 0.0, Constantes.COR_PAPEL.darkened(0.2), rng, 0.0)
-	_octogono(m, t - Vector2(7, 7), 2.0, 2.6, vermelho, rng, 0.06)
-	for k in int(t.x / 30.0) + 2:
-		var lado := -1.0 if rng.randf() < 0.5 else 1.0
-		var c := Vector3(lado * rng.randf_range(t.x * 0.36, t.x * 0.47), rng.randf_range(-0.42, 0.42) * t.y, 5.2)
-		var r := rng.randf_range(1.5, 3.6)
-		var ferrugem := Color(0.45, 0.22, 0.1).lerp(Color(0.6, 0.32, 0.14), rng.randf())
-		m.quad(c + Vector3(-r, r * 0.4, 0), c + Vector3(r * 0.3, r, 0), c + Vector3(r, -r * 0.5, 0), c + Vector3(-r * 0.4, -r, 0), ferrugem, Vector3.BACK)
-		m.quad(c + Vector3(-0.6, -r, 0), c + Vector3(0.6, -r, 0), c + Vector3(0.3, -r - 4, 0), c + Vector3(-0.3, -r - 4, 0), ferrugem.darkened(0.15), Vector3.BACK)
-	for lado: float in [-1.0, 1.0]:
-		m.cilindro(Vector3(lado * (t.x * 0.5 - 8.0), 0, 5.0), 1.9, 1.0, 6, Color(0.62, 0.6, 0.58), Vector3(90, 0, 0))
-
-
-static func _octogono(m: MalhaLowPoly, t: Vector2, z: float, amasso: float, cor: Color, rng: RandomNumberGenerator, variacao: float) -> void:
-	var h := t * 0.5
-	var c := minf(h.y * 0.62, h.x * 0.3)
-	var colunas := clampi(int(t.x / 16.0), 2, 14)
-	var cima: Array[Vector3] = []
-	var meio: Array[Vector3] = []
-	var baixo: Array[Vector3] = []
-	for i in colunas + 1:
-		var x := lerpf(c - h.x, h.x - c, float(i) / colunas)
-		cima.append(Vector3(x, h.y, z))
-		baixo.append(Vector3(x, -h.y, z))
-		meio.append(Vector3(x, 0, z + rng.randf_range(-amasso, amasso) + amasso))
-	for i in colunas:
-		for par: Array in [[cima, meio], [meio, baixo]]:
-			m.quad(par[0][i], par[0][i + 1], par[1][i + 1], par[1][i], cor.lightened(rng.randf_range(-variacao, variacao)), Vector3.BACK)
-	# As duas pontas chanfradas.
-	for lx: float in [-1.0, 1.0]:
-		for ly: float in [-1.0, 1.0]:
-			m.quad(Vector3(lx * h.x, 0, z), Vector3(lx * h.x, ly * (h.y - c), z), Vector3(lx * (h.x - c), ly * h.y, z), Vector3(lx * (h.x - c), 0, z), cor, Vector3.BACK)
 
 
 ## Chapa de ferro-velho com rebites (cartas raras e molduras).
@@ -628,19 +681,3 @@ static func _carta_fusao(m: MalhaLowPoly, t: Vector2, rng: RandomNumberGenerator
 		m.cilindro(Vector3(x - 0.3, y + 0.5, 15.4), 2.6, 0.8, 6, Color(1.0, 0.74, 0.2) if i % 3 != 0 else Color(1.0, 0.92, 0.55), Vector3(90, 0, 0))
 	for canto: Vector2 in [Vector2(-1, 1), Vector2(1, 1), Vector2(-1, -0.86), Vector2(1, -0.86)]:
 		_rebite(m, Vector3(canto.x * (h.x - 7.0), canto.y * (h.y - 9.0), 14.0))
-
-
-## Tecla de teclado velho: caixa chanfrada bege encardida; as laterais aparecem escuras.
-static func _tecla(m: MalhaLowPoly, t: Vector2) -> void:
-	var h := t * 0.5
-	var b := minf(3.0, t.y * 0.16)
-	var desce := b * 0.8  # o tampo fica um pouco para cima: a frente da tecla aparece embaixo
-	var fora := [Vector3(-h.x, h.y, 0), Vector3(h.x, h.y, 0), Vector3(h.x, -h.y, 0), Vector3(-h.x, -h.y, 0)]
-	var tampo := [Vector3(-h.x + b, h.y - b * 0.6, 4), Vector3(h.x - b, h.y - b * 0.6, 4), Vector3(h.x - b, -h.y + b + desce, 4), Vector3(-h.x + b, -h.y + b + desce, 4)]
-	m.quad(tampo[0], tampo[1], tampo[2], tampo[3], TECLA_COR, Vector3.BACK)
-	m.quad(fora[0], fora[1], tampo[1], tampo[0], TECLA_COR.lightened(0.25), Vector3.BACK)
-	m.quad(fora[1], fora[2], tampo[2], tampo[1], TECLA_COR.darkened(0.38), Vector3.BACK)
-	m.quad(fora[2], fora[3], tampo[3], tampo[2], TECLA_COR.darkened(0.5), Vector3.BACK)
-	m.quad(fora[3], fora[0], tampo[0], tampo[3], TECLA_COR.darkened(0.2), Vector3.BACK)
-	# Encardido de dedo no meio e um risco.
-	m.quad(Vector3(-h.x * 0.45, h.y * 0.3, 4.2), Vector3(h.x * 0.4, h.y * 0.36, 4.2), Vector3(h.x * 0.45, -h.y * 0.3, 4.2), Vector3(-h.x * 0.4, -h.y * 0.24, 4.2), TECLA_COR.lightened(0.07), Vector3.BACK)

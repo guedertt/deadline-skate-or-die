@@ -70,11 +70,11 @@ func _montar() -> void:
 		_cenario.ativar_ponto("continuar", Salvamento.tem_corrida_salva())
 	_plaquinha = PanelContainer.new()
 	_plaquinha.name = "Plaquinha"
-	_plaquinha.add_theme_stylebox_override("panel", Sucata3D.estilo(Sucata3D.Peca.TABUA, "normal", 31, Vector4(26, 6, 26, 10)))
 	_plaquinha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_nome_na_plaquinha = TemaDaInterface.rotulo_pixo("", 26, Constantes.COR_PAPEL, 6)
 	_nome_na_plaquinha.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_plaquinha.add_child(_nome_na_plaquinha)
+	TemaDaInterface.pregar_letra(_plaquinha, _nome_na_plaquinha, Sucata3D.Peca.TABUA, 31)
 	_principal.add_child(_plaquinha)
 
 	_principal.add_child(_guia_de_comandos())
@@ -133,10 +133,7 @@ func _focar_ponto(ponto: String) -> void:
 	_nome_na_plaquinha.text = _nome_do_ponto(ponto)
 	if novo and is_inside_tree():
 		_plaquinha.reset_size()
-		_plaquinha.pivot_offset = Vector2(_plaquinha.size.x * 0.5, 0)
-		var t := _plaquinha.create_tween()
-		_plaquinha.rotation = deg_to_rad(7.0)
-		t.tween_property(_plaquinha, "rotation", deg_to_rad(-1.5), 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		Sucata3D.acordar(_plaquinha)
 
 
 ## CONTINUAR diz também em que parada a corrida está.

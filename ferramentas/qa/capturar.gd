@@ -304,6 +304,14 @@ func _initialize() -> void:
 		"vista_de_cima":  # a fase inteira vista de cima (FASE=n), sem interface nem zumbis
 			passos = [["tutorial_visto"], ["fase", int(OS.get_environment("FASE"))], ["esperar", 4.0], ["sem_ondas"], ["limpar_zumbis"],
 				["vista_de_cima"], ["esperar", 0.6], ["foto", "cima_%s" % OS.get_environment("FASE")], ["sair"]]
+		"madeira":  # os três tipos de peça nos quatro estados e o foco em seis quadros
+			passos = [["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.5], ["foto", "madeira_jogar"], ["bancada_de_madeira"], ["esperar", 0.6], ["foto", "madeira_folha"],
+				["foco_da_bancada", 0]]
+			for i in 6:
+				passos.append_array([["esperar", [0.05, 0.05, 0.08, 0.12, 0.2, 0.6][i]], ["foto", "madeira_foco_%d" % (i + 1)]])
+			passos.append_array([["foco_da_bancada", 1], ["esperar", 0.12], ["foto", "madeira_troca"], ["esperar", 0.6], ["foco_da_bancada", 2], ["esperar", 0.7], ["foto", "madeira_perigo"], ["sair"]])
+		"madeira_prova":  # foto = ao vivo, navegação rápida entre 20 botões e quanto custa
+			passos = [["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 1.5], ["prova_da_madeira"], ["sair"]]
 		"teclas":  # rodapé, tutorial, Maldita e tela de Controles, no teclado e no controle
 			passos = [["liberar_tudo"], ["fase", 0], ["esperar", 3.5], ["foto", "teclas_tutorial"], ["tutorial_visto"], ["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["sem_xp"],
 				["pressionar", "mover_frente"], ["esperar", 1.5], ["soltar", "mover_frente"], ["apertar", "derrapar"], ["esperar", 0.1], ["foto", "teclas_derrapada"], ["esperar", 0.6],
@@ -1014,6 +1022,63 @@ func _executar(p: Array) -> void:
 			current_scene.get_node(p[1]).call(p[2])
 		"no_arg":
 			current_scene.get_node(p[1]).call(p[2], p[3], func(): pass)
+		"bancada_de_madeira":
+			var tema = load("res://scripts/interfaces/tema_da_interface.gd")
+			var fundo := ColorRect.new()
+			fundo.name = "Bancada"
+			fundo.color = Color(0.2, 0.22, 0.27)
+			fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
+			fundo.theme = tema.tema()
+			var camada := CanvasLayer.new()
+			camada.layer = 90
+			root.add_child(camada)
+			camada.add_child(fundo)
+			for tipo in 3:
+				for estado in 4:
+					var b_m: Button = tema.botao(["CONFIGURAÇÕES", "DROPAR!", "ABANDONAR"][tipo] if estado > 0 else ["JOGAR", "CONTINUAR", "APAGAR"][tipo], func(): pass, 32, tipo)
+					b_m.position = Vector2(40 + estado * 305, 40 + tipo * 95)
+					b_m.size = Vector2(280, 66)
+					fundo.add_child(b_m)
+					if estado == 0:
+						b_m.add_to_group("bancada")
+					if estado == 1:
+						b_m.add_theme_stylebox_override("normal", b_m.get_theme_stylebox("disabled"))
+					elif estado == 2:
+						b_m.get_theme_stylebox("normal").dono = 0
+						b_m.get_theme_stylebox("normal").estado = "foco"
+					elif estado == 3:
+						b_m.get_theme_stylebox("normal").dono = 0
+						b_m.get_theme_stylebox("normal").estado = "apertado"
+			var y_m := 340.0
+			for par in [["VOLTAR", 22, 200], ["ABRIR LISTA DE GOLPES", 24, 420], ["REINICIAR A CORRIDA DO COMEÇO", 18, 420], ["NÃO", 24, 120]]:
+				var c_m: Button = tema.botao(par[0], func(): pass, par[1], 0)
+				c_m.position = Vector2(40, y_m)
+				c_m.size = Vector2(par[2], par[1] * 2)
+				fundo.add_child(c_m)
+				y_m += par[1] * 2 + 24
+			var preco: Button = tema.com_latinha(tema.botao_principal("1.500", func(): pass, 24))
+			preco.position = Vector2(540, 340)
+			preco.size = Vector2(200, 52)
+			fundo.add_child(preco)
+			var teclas_m := ["W", "Q", "SHIFT", "ESPAÇO"]
+			for i_m in 4:
+				var tecla_m = load("res://scripts/interfaces/tecla_de_sucata.gd").criar(["mover_frente", "derrapar", "acelerar", "pular"][i_m], 54.0)
+				tecla_m.position = Vector2(540 + i_m * 130, 430)
+				fundo.add_child(tecla_m)
+			var alta := PanelContainer.new()
+			alta.add_theme_stylebox_override("panel", load("res://scripts/interfaces/sucata_3d.gd").estilo(0, "normal", 31))
+			alta.position = Vector2(540, 520)
+			alta.size = Vector2(300, 170)
+			fundo.add_child(alta)
+			var quadro := Panel.new()
+			quadro.add_theme_stylebox_override("panel", load("res://scripts/interfaces/sucata_3d.gd").estilo(6, "normal", 5, Vector4.ZERO))
+			quadro.position = Vector2(900, 520)
+			quadro.size = Vector2(150, 150)
+			fundo.add_child(quadro)
+		"prova_da_madeira":
+			await _provar_madeira()
+		"foco_da_bancada":
+			(get_nodes_in_group("bancada")[p[1]] as Button).grab_focus()
 		"aparelho":
 			root.get_node("Configuracoes").usando_controle = p[1]
 			root.get_node("Eventos").dispositivo_alterado.emit(p[1])
@@ -1735,3 +1800,95 @@ func _salvar_folha_da_cutscene(quadros: Array[Image], qual: String, ultima: int)
 		folha.blit_rect(quadros[i], Rect2i(Vector2i.ZERO, QUADRO_DA_FOLHA), Vector2i(i % 4, i / 4) * QUADRO_DA_FOLHA)
 	folha.save_png(pasta.path_join("cs_%s_%02d.png" % [qual, int(ceil(ultima / 20.0))]))
 	print("foto: folha de %s até %d" % [qual, ultima])
+
+
+## Confere, com a placa de vídeo de verdade, o que os testes sem tela não veem.
+func _provar_madeira() -> void:
+	var tema = load("res://scripts/interfaces/tema_da_interface.gd")
+	var sucata = load("res://scripts/interfaces/sucata_3d.gd")
+	var camada := CanvasLayer.new()
+	camada.layer = 90
+	root.add_child(camada)
+	var fundo := ColorRect.new()
+	fundo.color = Color(0.2, 0.22, 0.27)
+	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	camada.add_child(fundo)
+	var sem_botoes := await _medir_tela(60)
+	var botoes: Array[Button] = []
+	for i in 20:
+		var b: Button = tema.botao(["JOGAR", "CONFIGURAÇÕES", "ABANDONAR A CORRIDA", "AÇÃO %d" % i][i % 4], func(): pass, [32, 24, 18, 28][i % 4], i % 3)
+		b.position = Vector2(30 + (i % 4) * 310, 30 + (i / 4) * 110)
+		b.size = Vector2(280, 62)
+		fundo.add_child(b)
+		botoes.append(b)
+	var quadros := 0
+	while botoes.any(func(b: Button) -> bool: return not b.get_theme_stylebox("normal").foto(b.size).pronta) and quadros < 120:
+		await process_frame
+		quadros += 1
+	print("medida: fotos dos 20 botões prontas em %d quadros" % quadros)
+	print("medida: custo parado: %.2f ms a mais" % ((await _medir_tela(60)) - sem_botoes))
+	# Foto e ao vivo na mesma pose.
+	for i in 4:
+		var estilo = botoes[i].get_theme_stylebox("normal")
+		var viva = load("res://scripts/interfaces/peca_viva.gd").new()
+		root.add_child(viva)
+		viva.assumir(botoes[i])
+		viva.set_process(false)
+		viva._peca.posar(viva._peca.repouso)
+		await RenderingServer.frame_post_draw
+		await process_frame
+		await RenderingServer.frame_post_draw
+		var ao_vivo: Image = viva.get_texture().get_image()
+		var foto: Image = estilo.foto(botoes[i].size).textura.get_image()
+		ao_vivo.convert(Image.FORMAT_RGBA8)
+		var soma := 0.0
+		var a := ao_vivo.get_data()
+		var b := foto.get_data()
+		if a.size() == b.size():
+			for k in range(0, a.size(), 7):
+				soma += absf(a[k] - b[k])
+			soma /= a.size() / 7.0
+		else:
+			soma = 999.0
+		print("medida: foto x ao vivo (%s): diferença média %.3f de 255" % [botoes[i].text, soma])
+		viva.soltar()
+		viva.queue_free()
+	# Foco pulando de botão em botão, um por quadro, três voltas.
+	var maximo := 0
+	var vazias := 0
+	var pior := 0.0
+	for volta in 60:
+		botoes[(volta * 7) % 20].grab_focus()
+		var t0 := Time.get_ticks_usec()
+		await process_frame
+		pior = maxf(pior, (Time.get_ticks_usec() - t0) / 1000.0)
+		maximo = maxi(maximo, _vistas_ligadas(sucata))
+		for b in botoes:
+			if sucata.viva_de(b) == null and not b.get_theme_stylebox("normal").foto(b.size).pronta:
+				vazias += 1
+	print("medida: navegação: %d ao vivo no máximo, %d peças vazias, pior quadro %.1f ms" % [maximo, vazias, pior])
+	print("medida: custo com foco: %.2f ms a mais" % ((await _medir_tela(60)) - sem_botoes))
+	await create_timer(1.5).timeout
+	print("medida: depois de assentar: %d ao vivo" % _vistas_ligadas(sucata))
+	fundo.visible = false
+	await create_timer(0.2).timeout
+	print("medida: com a tela fechada: %d ao vivo" % _vistas_ligadas(sucata))
+
+
+func _vistas_ligadas(sucata) -> int:
+	return sucata._vivas.filter(func(v) -> bool: return is_instance_valid(v) and v.dono != null and v.dono is Button).size()
+
+
+## Tempo de um quadro (processador e placa) sem esperar o monitor.
+func _medir_tela(n: int) -> float:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	for i in 10:
+		await process_frame
+	var tempos: Array[float] = []
+	for i in n:
+		var t0 := Time.get_ticks_usec()
+		await process_frame
+		tempos.append((Time.get_ticks_usec() - t0) / 1000.0)
+	tempos.sort()
+	return tempos[n / 2]

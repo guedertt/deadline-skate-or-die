@@ -639,10 +639,15 @@ aviso de área proibida, aviso de conquista e lista de golpes (TAB).
    liberados só depois que a tela entra. Os números são fechados (`Corrida.encerrar`) no instante da morte.
 
 ### Outras telas
-- **Botões** (v6): peças 3D de `Sucata3D` fotografadas em baixa resolução num único SubViewport, com cache por peça,
-  tamanho e semente. `TemaDaInterface.botao(texto, ação, tamanho, tipo)`: COMUM = tábua crua, PRINCIPAL = tábua com tinta
-  verde, PERIGO = placa enferrujada. Foco clareia, ganha contorno verde e balança no prego; apertado afunda; desligado é
-  madeira cinza. Em `--headless` a peça é um StyleBoxFlat marrom.
+- **Botões** (v6.1): objetos 3D com volume. `TemaDaInterface.botao(texto, ação, tamanho, tipo)`: COMUM = tábua crua, PRINCIPAL =
+  tábua com tinta verde que descasca, PERIGO = placa de metal dobrada. `Madeira3D` monta a peça (corpo chanfrado, pregos, letra) e o
+  shader `sucata.gdshader` faz a perspectiva e a luz por face. Em `--headless` a peça é um StyleBoxFlat marrom.
+  - **Letra**: `TextMesh` em volume com 22 px ou mais e até 16 letras; fora disso, pintada na tábua. O texto continua no `Button`, transparente.
+    Placa com Label: `TemaDaInterface.pregar_letra()`.
+  - **Foto e ao vivo**: `Sucata3D.foto()` fotografa a peça parada na resolução da janela (cache). O botão em foco é desenhado ao vivo por uma
+    `PecaViva`, com o mesmo shader e a mesma pose; no máximo duas ao mesmo tempo.
+  - **Objetos do mundo** (tapume do mapa, tapume da ficha, mesa da pausa): `Madeira3D.prancha()`.
+  - Prova com placa de vídeo: `ROTEIRO=madeira_prova ferramentas/qa/foto_jogo.sh`; folha dos tipos e estados: `ROTEIRO=madeira`.
 - **Teclas** (v6): `TeclaDeSucata` mostra a tecla configurada ou o botão do controle (sinal `Eventos.dispositivo_alterado`,
   emitido por `Configuracoes`) e afunda com a ação. `TemaDaInterface.linha_de_comandos()` monta "[tecla] AÇÃO";
   `GuiaDeComandos` é a tábua da loja que some com o uso e volta após 5 s.

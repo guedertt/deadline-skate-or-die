@@ -58,10 +58,13 @@ func _montar() -> void:
 	raiz.add_child(luminaria)
 	luminaria.look_at(Vector3(0.5, 0, 0.5), Vector3.UP)
 	var m := MalhaLowPoly.new()
+	var dado := RandomNumberGenerator.new()
+	dado.seed = 11
 	# Tampo de madeira com tábuas.
 	for i in 9:
 		var z := -9.0 + i * 2.25
-		m.caixa(Vector3(0, -0.5, z), Vector3(30, 1.0, 2.2), Color(0.36, 0.23, 0.14).lightened([0.0, 0.05, -0.03, 0.03, 0.0, 0.06, -0.02, 0.02, 0.04][i]))
+		var tom := Madeira3D.MADEIRA.darkened(0.3).lightened([0.0, 0.05, -0.03, 0.03, 0.0, 0.06, -0.02, 0.02, 0.04][i])
+		Madeira3D.prancha(m, Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0, -0.56, z)), Vector3(34, 2.24, 1.0), tom, dado)
 	# Esquerda: lata de spray deitada, Glub Cola em pé, lápis e rolo de fita crepe.
 	m.cilindro(Vector3(-7.6, 0.45, -1.8), 0.45, 2.6, 10, Constantes.COR_ROSA, Vector3(0, 0, 90))
 	m.cilindro(Vector3(-10.2, 0.45, -1.8), 0.45, 0.5, 10, Color(0.85, 0.85, 0.88), Vector3(0, 0, 90), 0.28)

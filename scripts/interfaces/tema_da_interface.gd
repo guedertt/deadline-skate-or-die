@@ -20,6 +20,8 @@ const PECA_DO_TIPO := {
 const ESTADOS_DO_BOTAO := {"normal": "normal", "hover": "foco", "focus": "foco", "pressed": "apertado",
 	"hover_pressed": "apertado", "disabled": "desligado"}
 const CORES_DA_LETRA := ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]
+const CORES_DO_ICONE := ["icon_normal_color", "icon_hover_color", "icon_focus_color", "icon_pressed_color", "icon_hover_pressed_color", "icon_disabled_color"]
+const COR_DA_LETRA_PRINCIPAL := Color("15180a")
 ## Inclinação dos adesivos (etiquetas e painéis).
 const INCLINACAO := 0.14
 
@@ -246,37 +248,71 @@ static func botao_principal(texto: String, acao: Callable, tamanho: int = 30) ->
 
 ## Veste todos os estados do botão com a mesma peça (foco, apertado e desligado não mudam de material).
 static func vestir_botao(b: Button, tipo := TipoDeBotao.COMUM, margem := Vector4(30, 9, 30, 13)) -> void:
-	var peca: Sucata3D.Peca = PECA_DO_TIPO[tipo]
+	var cor := COR_DA_LETRA_PRINCIPAL if tipo == TipoDeBotao.PRINCIPAL else Constantes.COR_PAPEL
+	_por_pecas(b, PECA_DO_TIPO[tipo], margem, cor, false)
+	b.set_meta("tipo_de_botao", tipo)
+
+
+## A letra e o ícone passam a ser da peça 3D: os do Button continuam lá, transparentes (sem tela, não há
+## peça, e o Button desenha o próprio texto).
+static func _por_pecas(b: Button, peca: Sucata3D.Peca, margem: Vector4, cor: Color, apagado: bool) -> void:
+	var com_tela := DisplayServer.get_name() != "headless"
 	var semente := Sucata3D.semente_do_texto(b.text) + 1
 	for estado: String in ESTADOS_DO_BOTAO:
-		b.add_theme_stylebox_override(estado, Sucata3D.estilo(peca, ESTADOS_DO_BOTAO[estado], semente, margem))
-	b.set_meta("tipo_de_botao", tipo)
-	for cor: String in CORES_DA_LETRA:
-		b.add_theme_color_override(cor, Constantes.COR_PRETO if tipo == TipoDeBotao.PRINCIPAL else Constantes.COR_PAPEL)
-	b.add_theme_constant_override("outline_size", 0 if tipo == TipoDeBotao.PRINCIPAL else 7)
-	b.add_theme_color_override("font_disabled_color", Color(0.12, 0.12, 0.11) if tipo == TipoDeBotao.PRINCIPAL else Color(0.68, 0.66, 0.62))
+		var estilo := Sucata3D.estilo(peca, "desligado" if apagado else ESTADOS_DO_BOTAO[estado], semente, margem)
+		if com_tela:
+			estilo.dono = b.get_instance_id()
+			estilo.cor_da_letra = cor if estilo.estado != "desligado" else (Color(0.8, 0.78, 0.72) if cor == Constantes.COR_PAPEL else cor)
+			estilo.so_foco = estado == "focus"
+		b.add_theme_stylebox_override(estado, estilo)
+	b.set_meta("cor_da_letra", cor)
+	for nome: String in CORES_DA_LETRA + ["font_disabled_color"]:
+		b.add_theme_color_override(nome, Color(cor, 0.0) if com_tela else cor)
+	for nome: String in CORES_DO_ICONE:
+		b.add_theme_color_override(nome, Color(1, 1, 1, 0.0 if com_tela else 1.0))
+	b.add_theme_constant_override("outline_size", 0)
+
+
+## Placa (PanelContainer) com o texto de um Label pregado nela em 3D. O Label continua lá, invisível.
+static func pregar_letra(painel: PanelContainer, r: Label, peca: Sucata3D.Peca, semente: int, margem := Vector4(26, 6, 26, 10)) -> void:
+	var estilo := Sucata3D.estilo(peca, "normal", semente, margem)
+	if DisplayServer.get_name() != "headless":
+		estilo.dono = painel.get_instance_id()
+		estilo.rotulo = r.get_instance_id()
+		estilo.cor_da_letra = r.get_theme_color("font_color")
+		r.self_modulate.a = 0.0
+		r.item_rect_changed.connect(painel.queue_redraw)
+	painel.add_theme_stylebox_override("panel", estilo)
 
 
 ## Pinta um botão como ação principal ou, com `ativo` false, como ação indisponível (madeira
 ## cinza e apagada). Usado por botões que mudam de estado (COMPRAR com ou sem latinhas).
 static func pintar_principal(b: Button, ativo := true) -> void:
 	vestir_botao(b, TipoDeBotao.PRINCIPAL if ativo else TipoDeBotao.COMUM)
-	if ativo:
-		return
-	var semente := Sucata3D.semente_do_texto(b.text) + 1
-	b.add_theme_stylebox_override("normal", Sucata3D.estilo(Sucata3D.Peca.TABUA, "desligado", semente))
-	b.add_theme_color_override("font_color", Color(0.68, 0.66, 0.62))
+	if not ativo:
+		_por_pecas(b, Sucata3D.Peca.TABUA, Vector4(30, 9, 30, 13), Constantes.COR_PAPEL, true)
 
 
-## Movimento e som do botão: em foco ele vem para a frente e balança no prego de cima.
+## Movimento e som do botão: em foco ele vem para a frente e balança no prego de cima (a tábua, em 3D:
+## ver PecaViva; papel e papelão, em 2D).
 static func dar_vida(b: Button) -> void:
 	b.focus_entered.connect(_acordar_botao.bind(b))
 	b.mouse_entered.connect(_acordar_botao.bind(b))
 	b.focus_exited.connect(_sossegar_botao.bind(b))
 	b.mouse_exited.connect(_sossegar_botao.bind(b))
-	# O estilo de foco é desenhado por cima do apertado: enquanto aperta, os dois são o mesmo.
-	b.button_down.connect(func(): b.add_theme_stylebox_override("focus", b.get_theme_stylebox("pressed")))
-	b.button_up.connect(func(): b.add_theme_stylebox_override("focus", b.get_theme_stylebox("hover")))
+	# Peça sem volume: o estilo de foco cobre o apertado, então enquanto aperta os dois são o mesmo.
+	b.button_down.connect(func():
+		if not _e_de_madeira(b):
+			b.add_theme_stylebox_override("focus", b.get_theme_stylebox("pressed")))
+	b.button_up.connect(func():
+		if not _e_de_madeira(b):
+			b.add_theme_stylebox_override("focus", b.get_theme_stylebox("hover")))
+
+
+## O botão é uma peça 3D com a letra pregada? (Etiquetas de papel e papelão se mexem em 2D.)
+static func _e_de_madeira(b: Button) -> bool:
+	var estilo := b.get_theme_stylebox("normal") as EstiloDeSucata
+	return estilo != null and estilo.dono != 0 and b.text != ""
 
 
 static func _acordar_botao(b: Button) -> void:
@@ -286,6 +322,9 @@ static func _acordar_botao(b: Button) -> void:
 	if not b.has_meta("giro"):
 		b.set_meta("giro", b.rotation)
 	Audio.tocar("madeira_foco" if b.get_meta("tipo_de_botao", 0) != TipoDeBotao.PERIGO else "placa_balanca", -13.0, 0.07)
+	if _e_de_madeira(b):
+		Sucata3D.acordar(b)
+		return
 	b.pivot_offset = Vector2(b.size.x * 0.5, 6.0)
 	var t := _movimento_do_botao(b)
 	t.tween_property(b, "scale", Vector2.ONE * 1.06, 0.07)
@@ -302,6 +341,9 @@ static func _sossegar_botao(b: Button) -> void:
 	if not b.is_inside_tree() or b.has_focus() or b.is_hovered() or not b.get_meta("acordado", false):
 		return
 	b.set_meta("acordado", false)
+	if _e_de_madeira(b):
+		Sucata3D.sossegar(b)
+		return
 	var t := _movimento_do_botao(b).set_parallel()
 	t.tween_property(b, "scale", Vector2.ONE, 0.1)
 	t.tween_property(b, "rotation", float(b.get_meta("giro", 0.0)), 0.1)
