@@ -24,7 +24,7 @@ parque aquático, a usina nuclear e, no fim, o que sobrou da cidade.
 
 ## Continuar o desenvolvimento (com outro Claude ou outra pessoa)
 
-1. Clone o repositório: `git clone <endereço do repositório> bode` e entre na pasta `bode/`.
+1. Clone o repositório: `git clone https://github.com/oudbreno/deadline-skate-or-die-publico bode` e entre na pasta `bode/`.
 2. Leia o **[CLAUDE.md](CLAUDE.md)**: regras do dono do projeto, comandos (testes, exportação, QA visual),
    estado atual, pendências e decisões de cada versão. O Claude Code lê esse arquivo sozinho ao abrir a pasta. Outra IA deve
    receber o [CONTEXTO_COMPLETO.md](documentacao/CONTEXTO_COMPLETO.md).
@@ -47,7 +47,7 @@ godot --path .
 ```
 
 - Jogo pronto para baixar: na página **Releases** do repositório no GitHub (`.zip` com o `.exe` e o `.pck`).
-- Pelo executável: `executavel/DEADLINE - SKATE OR DIE.exe` (precisa do `.pck` de mesmo nome
+- Pelo executável: `executavel/DEADLINE - SKATE OR DIE 6.1.exe` (precisa do `.pck` de mesmo nome
   ao lado). Como gerar de novo: [documentacao/instalacao.md](documentacao/instalacao.md#5-gerar-um-executável-para-windows-opcional).
 
 ## Como executar os testes

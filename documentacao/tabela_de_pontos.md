@@ -35,7 +35,8 @@ parte mais frágil da conta** e a primeira a rever quando houver mais partidas d
 ## Limites da medição
 
 - As partidas foram jogadas antes do último ajuste do abate e recontadas: a parcela do abate é guardada separada e foi cortada pela metade.
-- Jogaram com o shape de fábrica. Com os shapes de efeito o ganho medido de dano é de no máximo 4% (`tabela_de_forca.md`).
+- Jogaram com o shape de fábrica. O robô bom repetiu 8 partidas com o Caixão, o shape de efeito mais forte: média de 1,90 milhão na fase 1 e 2,42 milhões na
+  fase 3, contra 2,00 e 2,33 com o de fábrica. A diferença cabe na variação de uma partida para outra, então as metas valem para qualquer shape.
 - Rolê e Deadline têm menos partidas (três por robô e fase, e oito do bom no Rolê nas fases 1 e 6): servem para ver se dá, não para acertar a meta.
 
 ## Resultado

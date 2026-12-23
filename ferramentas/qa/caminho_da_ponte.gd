@@ -3,7 +3,7 @@ extends Node
 ## porta da fase → chefe → Sufoco → resultado → (loja) → cutscene de ligação → mapa → atravessar rolando.
 ## Roda no projeto (rodar_robo.gd) ou no executável exportado (autoload por override.cfg numa cópia). Só com
 ## APPDATA temporário (use caminho_da_ponte.sh).
-## Variáveis: FASE (0–5), FIM (amanheceu, saiu, caiu, fechou), BOTAO (mapa, sair), VOLTA (continuar, enter),
+## Variáveis: FASE (0–5), FIM (amanheceu, saiu, caiu, fechou, salvo), BOTAO (mapa, sair), VOLTA (continuar, enter),
 ## CUTSCENE (pular, assistir).
 
 var _fase := 0
@@ -48,6 +48,9 @@ func _percorrer() -> void:
 	var corrida := get_tree().root.get_node("Corrida")
 	var configuracoes := get_tree().root.get_node("Configuracoes")
 	configuracoes.mostrar_tutorial = false
+	if _fim == "salvo":
+		await _abrir_o_salvo()
+		return
 	if _fase == 0:
 		get_tree().change_scene_to_file("res://cenas/menus/menu_principal.tscn")
 		if not await _cena("menu_principal"):
@@ -119,6 +122,24 @@ func _percorrer() -> void:
 					break
 				await _tecla(KEY_ENTER)
 				await _esperar(1.0)
+	await _chegar_ao_mapa_e_atravessar(corrida)
+
+
+## Um salvamento que já existe (variável SALVAMENTO): loja, CONTINUAR, o que estiver pendente, mapa e travessia da FASE.
+func _abrir_o_salvo() -> void:
+	get_tree().change_scene_to_file("res://cenas/menus/menu_principal.tscn")
+	if await _cena("menu_principal"):
+		# Peça ganha ao abrir cai na tela, e o primeiro Enter só a pula.
+		var vezes := 0
+		while _nome_da_cena() == "menu_principal" and vezes < 8:
+			await _continuar()
+			await _esperar(1.0)
+			vezes += 1
+		print("  CONTINUAR respondeu no Enter número ", vezes)
+		await _chegar_ao_mapa_e_atravessar(get_tree().root.get_node("Corrida"))
+
+
+func _chegar_ao_mapa_e_atravessar(corrida: Node) -> void:
 	await _ate(func() -> bool: return _nome_da_cena() in ["cutscene", "mapa_mundi"], 20.0, "sair do resultado")
 	await _esperar(0.8)
 	if _nome_da_cena() == "cutscene":

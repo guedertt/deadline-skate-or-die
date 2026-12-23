@@ -53,9 +53,10 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 | Jornada do jogador novo, com teclas de verdade e salvamento temporário | `ferramentas/qa/jornada.sh` (fotos em `fotos_qa/jornada/`) |
 | Percorrer o caminho que abre cada ponte (fase até a travessia) | `ferramentas/qa/caminho_da_ponte.sh` (`JOGO="x.exe"` roda no exportado) |
 | Abrir cópias de salvamentos antigos e conferir que nada se perde | `ferramentas/qa/jogador_antigo.sh [a.json ...]` |
+| Jornada ou salvamento copiado, dentro do `.exe` exportado | `JOGO="x.exe" ferramentas/qa/no_executavel.sh jornada` (ou `jogador_antigo copia.json`) |
 | Refazer a tabela de força | `"$GODOT" --headless --path . -s ferramentas/qa/tabela_de_forca.gd` |
 | Pesar telas e fases, procurar vazamento | `ROTEIRO=peso_das_telas`, `peso_da_fase` (com `FASE=n`) ou `vazamento` no `foto_jogo.sh` |
-| Exportar o `.exe` (Windows) | `rm -rf .godot/exported && "$GODOT" --headless --path . --export-release "Windows Desktop" "executavel/DEADLINE - SKATE OR DIE.exe"` |
+| Exportar o `.exe` (Windows) | `rm -rf .godot/exported && "$GODOT" --headless --path . --export-release "Windows Desktop" "executavel/DEADLINE - SKATE OR DIE 6.1.exe"` |
 | Capturas de QA de um roteiro | `ROTEIRO=loja ferramentas/qa/foto_jogo.sh` (fotos em `fotos_qa/`) |
 | Juntar capturas numa folha | `python -I ferramentas/qa/folha.py fotos_qa/folha.png 3 2 fotos_qa/a.png fotos_qa/b.png` |
 | Folha com todas as manobras em 6 quadros | `PERSONAGEM=bode MANOBRAS=kickflip,heelflip "$GODOT" --path . -s ferramentas/qa/folha_de_manobras.gd --resolution 1920x1080` |

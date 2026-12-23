@@ -4,6 +4,7 @@
 # Uso: GODOT=... ferramentas/qa/caminho_da_ponte.sh                    (todas as combinações, no projeto)
 #      JOGO="executavel/X.exe" ferramentas/qa/caminho_da_ponte.sh      (no executável exportado)
 #      ferramentas/qa/caminho_da_ponte.sh "0 amanheceu sair enter pular"   (só esta)
+#      SALVAMENTO=copia.json ferramentas/qa/caminho_da_ponte.sh "1 salvo mapa continuar pular"   (um salvamento que já existe)
 export GRAVAR_NA_PASTA_TEMPORARIA=1  # o APPDATA aqui é temporário: pode gravar
 export AQUI="$(cd "$(dirname "$0")" && pwd)"
 export PROJETO="$(cd "$AQUI/../.." && pwd)"
@@ -21,6 +22,10 @@ um() {
 	read -r FASE FIM BOTAO VOLTA CUTSCENE <<< "$1"
 	export FASE FIM BOTAO VOLTA CUTSCENE
 	pasta="$(mktemp -d)/jornada_bode"; mkdir -p "$pasta"
+	if [ -n "$SALVAMENTO" ]; then
+		mkdir -p "$pasta/Godot/app_userdata/DEADLINE- SKATE OR DIE"
+		cp "$SALVAMENTO" "$pasta/Godot/app_userdata/DEADLINE- SKATE OR DIE/salvamento.json"
+	fi
 	export APPDATA="$(cygpath -w "$pasta")"
 	saida="$SAIDA/${1// /_}.txt"
 	if [ -n "$JOGO" ]; then

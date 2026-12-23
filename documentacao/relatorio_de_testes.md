@@ -32,10 +32,13 @@ Qualquer `SCRIPT ERROR` na saída também reprova a bateria, mesmo sem falha con
 | Conferência | Ferramenta | Resultado |
 |---|---|---|
 | Caminho até atravessar cada ponte: 6 fases, todos os fins e botões | `caminho_da_ponte.sh` | 30 de 30 no projeto |
-| O mesmo no executável exportado | `JOGO=... caminho_da_ponte.sh` | @@EXE@@ |
+| O mesmo no executável exportado | `JOGO=... caminho_da_ponte.sh` | 30 de 30 |
 | Jornada do jogador novo, da abertura à segunda corrida, com teclas de verdade e salvamento novo | `jornada.sh` | completa, 37 fotos olhadas |
 | Salvamentos da v2, v4, v5 e uma cópia do salvamento do dono | `jogador_antigo.sh` | nada se perdeu nos quatro |
 | Pontos por fase com três robôs | `medir_pontos.sh` | 360 partidas na Quebrada, mais 118 em Rolê e Deadline |
+| Pontos com o shape de efeito mais forte (Caixão) | `SHAPE=deck_caixao medir_pontos.sh` | 8 partidas, dentro da variação normal |
+| Cópia do salvamento do dono no executável: CONTINUAR, cutscene pendente e ponte do Metrô | `SALVAMENTO=... caminho_da_ponte.sh` | ponte aberta e atravessada, pulando e assistindo |
+| Jornada do jogador novo no executável | `no_executavel.sh jornada` | completa, 38 fotos olhadas |
 | Efeito de cada shape numa partida inteira | `tabela_de_forca.gd` | no máximo 4,0% do dano (limite: 8%) |
 
 ## Desempenho

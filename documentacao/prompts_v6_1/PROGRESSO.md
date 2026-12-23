@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapas 01 a 06 prontas e conferidas. Na 07 falta o caminho do dono no executável exportado, a versão final e a publicação.
+**Tudo pronto: 6.1.0 fechada em 23/12/2026.** Próximo passo: o dono jogar e dizer o que sentiu.
 
 ## Tarefas
 
@@ -72,16 +72,16 @@ Etapas 01 a 06 prontas e conferidas. Na 07 falta o caminho do dono no executáve
 - [x] 6. Cuidados
 - [x] Testes e capturas
 
-### [ ] 07 — Fechamento 6.1.0
+### [x] 07 — Fechamento 6.1.0
 - [x] 1. Travado
 - [x] 2. Conferir cada item
-- [ ] 3. Caminho do dono no executável
-- [ ] 4. Cópia do save do dono
+- [x] 3. Caminho do dono no executável
+- [x] 4. Cópia do save do dono
 - [x] 5. Restos
 - [x] 6. Folha de telas
-- [ ] 7. Pontos e desempenho de novo
+- [x] 7. Pontos e desempenho de novo
 - [x] 8. Documentação
-- [ ] 9. Versão, exportação e commit
+- [x] 9. Versão, exportação e commit
 
 ## Causa das pontes (etapa 01)
 
@@ -141,7 +141,7 @@ Etapas 01 a 06 prontas e conferidas. Na 07 falta o caminho do dono no executáve
   quadros no teste). Agora ele para antes de chão ou parede.
 - **06** Medidos de novo, já reforçados: Caixão 4,0% do dano, Asfalto Vivo 0,7%, Boca e O Prazo 0,5%, o resto quase zero (empurram, atrasam ou atordoam). Peixe e
   lava contam mais pelo que se vê do que pelo dano. Tabela em `documentacao/tabela_de_forca.md`.
-- **07** Pontes no projeto: 30 de 30 caminhos, em duas rodadas.
+- **07** Pontes: 30 de 30 caminhos no projeto, em duas rodadas, e 30 de 30 no executável 6.1. Na cópia do salvamento do dono, a ponte do Metrô abre e dá para atravessar.
 - **07** Pedido novo do dono em 23/12: ao terminar tudo, criar um repositório público, lançar a 6.1 e escrever um documento com tudo que o jogo tem e as ideias,
   para continuar em outro computador. Vale no lugar do "sem push nem Release".
 
