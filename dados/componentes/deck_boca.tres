@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_boca"
+nome = "Boca do Inferno"
+tipo = "deck"
+raridade = 4
+preco = 0
+atributos = {"mult_dano": 0.08, "vida_maxima": -10.0}
+formato = "boca"
+estampa = "boca"
+descricao = "Boceja parada, baba no combo 5 e ruge no 10."
+rastro = "fogo"
+vida = "boca"
+brilho = true
+marca = "racho"
+conjunto = "fogo"
+efeito = "mordida"
+efeito_valores = {"combo": 10.0, "dano": 1.6, "raio": 6.0}
+cor_primaria = Color(0.5, 0.06, 0.08, 1.0)
+cor_secundaria = Color(0.95, 0.9, 0.78, 1.0)
+dica = "ela só respeita quem não encosta no chão: trinta seguidas."

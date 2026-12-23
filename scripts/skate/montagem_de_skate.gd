@@ -8,7 +8,9 @@ extends Resource
 @export var trucks: StringName = &"trucks_basico"
 @export var rodas: StringName = &"rodas_basicas"
 @export var rolamentos: StringName = &"rol_basico"
+@export var lixa: StringName = &"lixa_preta"
 
 
 func como_dicionario() -> Dictionary:
-	return {"deck": String(deck), "trucks": String(trucks), "rodas": String(rodas), "rolamentos": String(rolamentos)}
+	return {"deck": String(deck), "trucks": String(trucks), "rodas": String(rodas), "rolamentos": String(rolamentos),
+		"lixa": String(lixa)}

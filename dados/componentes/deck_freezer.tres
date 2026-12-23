@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_freezer"
+nome = "Freezer"
+tipo = "deck"
+raridade = 2
+preco = 0
+atributos = {"vida_maxima": 20.0, "estabilidade": 0.04}
+formato = "freezer"
+estampa = "freezer"
+descricao = "Pinga, solta fumaça e deixa o chão uma pista de gelo."
+rastro = "gelo"
+vida = "freezer"
+brilho = true
+efeito = "gelo"
+efeito_valores = {"raio": 2.2, "lento": 0.5, "tempo": 3.0}
+obtencao = "segredo:pizzaria"
+dica = "esqueceram um no telhado da pizzaria. o corrimão passa do lado."
+cor_primaria = Color(0.86, 0.94, 0.98, 1.0)
+cor_secundaria = Color(0.4, 0.78, 1.0, 1.0)

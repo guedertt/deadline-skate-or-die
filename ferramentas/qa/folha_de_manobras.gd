@@ -2,7 +2,7 @@ extends SceneTree
 ## Folha de QA das animações: cada linha é uma manobra em 6 momentos (contínuas: 6 ângulos), SEM nome na
 ## imagem; a ordem sai no terminal. Uso (com gráficos):
 ##   PERSONAGEM=rata MANOBRAS=kickflip,heelflip godot --path . -s ferramentas/qa/folha_de_manobras.gd
-## MANOBRAS vazio = todas. Páginas de 5 linhas × 2 manobras em $PASTA_FOTOS/manobras_<personagem>_<n>.png
+## SHAPE=id troca o shape (para ver se o pé fica no lugar nas formas estranhas). MANOBRAS vazio = todas. Páginas de 5 linhas × 2 manobras em $PASTA_FOTOS/manobras_<personagem>_<n>.png
 
 const COLUNAS := 6
 const LINHAS := 5
@@ -29,7 +29,7 @@ func _process(_d: float) -> bool:
 			return true
 		_montar_pagina(_ids.slice(_pagina * POR_PAGINA, (_pagina + 1) * POR_PAGINA))
 	elif fase == 13:
-		var nome := "manobras_%s_%d.png" % [_personagem(), _pagina]
+		var nome := "manobras_%s%s_%d.png" % [_personagem(), OS.get_environment("SHAPE").trim_prefix("deck"), _pagina]
 		root.get_texture().get_image().save_png(OS.get_environment("PASTA_FOTOS").path_join(nome))
 		print("foto: ", nome, " = ", ", ".join(_ids.slice(_pagina * POR_PAGINA, (_pagina + 1) * POR_PAGINA)))
 		_pagina += 1
@@ -81,6 +81,9 @@ func _montar_pagina(ids: Array) -> void:
 	_bonecos.clear()
 	var banco = load("res://scripts/utilidades/banco_de_dados.gd")
 	var dados = banco.personagem(StringName(_personagem()))
+	var pecas: Dictionary = load("res://scripts/visual/construtor_de_skate.gd").pecas_equipadas().duplicate()
+	if OS.get_environment("SHAPE") != "":
+		pecas["deck"] = OS.get_environment("SHAPE")
 	for l in ids.size():
 		var m = banco.manobra(StringName(ids[l]))
 		for c in COLUNAS:
@@ -92,7 +95,7 @@ func _montar_pagina(ids: Array) -> void:
 			var boneco = load("res://scripts/visual/boneco_no_skate.gd").new()
 			suporte.add_child(boneco)
 			boneco.rotation.y = deg_to_rad(-62.0 if not m.eh_continua() else -62.0 + c * 40.0)
-			boneco.montar(dados.aparencia_completa(), dados.ajuste_postura, load("res://scripts/visual/construtor_de_skate.gd").pecas_equipadas())
+			boneco.montar(dados.aparencia_completa(), dados.ajuste_postura, pecas)
 			_bonecos.append([boneco, m, TEMPOS[c]])
 
 

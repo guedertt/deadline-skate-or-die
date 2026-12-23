@@ -1,13 +1,14 @@
 # Prompt de contexto para outra IA
 
 Texto pronto para colar numa outra IA (ChatGPT, Gemini, outro Claude...) que vá ajudar no jogo.
-Ele descreve a ideia, o estado atual (versão **6.0.0**) e as regras do projeto.
-**Copie tudo a partir da linha abaixo.** Atualize este arquivo a cada versão.
+Ele descreve a ideia, o estado atual (versão **6.1.0**) e as regras do projeto.
+**Copie tudo a partir da linha abaixo.** Atualize este arquivo a cada versão e rode `python -I ferramentas/gerar_contexto.py`: ele
+entra no `CONTEXTO_COMPLETO.md`, que traz também o catálogo inteiro e as decisões.
 
 ---
 
 Você vai me ajudar a desenvolver o meu jogo, **DEADLINE: SKATE OR DIE** (eu chamo de "BODE").
-Abaixo está tudo o que você precisa saber: a ideia, como o jogo está hoje (versão 6.0.0, dezembro
+Abaixo está tudo o que você precisa saber: a ideia, como o jogo está hoje (versão 6.1.0, dezembro
 de 2026), como o código é organizado e as regras que valem para qualquer ajuda. Leia tudo antes de
 responder. Se alguma coisa não estiver aqui, pergunte: não invente arquivos, funções, classes ou
 sistemas que não foram descritos.
@@ -119,17 +120,18 @@ com o Bode. Depois da primeira morte ou vitória, o JOGAR passa a abrir a seleç
    passo à frente dentro de um círculo de spray e faz uma graça curta só dele; ao confirmar, faz a
    completa antes de a cena trocar. Bloqueado é silhueta e "???". A ficha é uma folha pregada num tapume
    com um objeto do skatista (chifre, ratoeira, tijolo, bag, baqueta quebrada): apelido, uma frase, três
-   ícones com poucas palavras e cinco barras; segurar Shift mostra tudo. Três pichações embaixo escolhem
-   a dificuldade.
+   ícones com poucas palavras e cinco atributos em parafusos; segurar Shift mostra tudo. Trocar de skatista
+   arranca a folha.
 4. **Mapa da cidade**: um mundo de **ilhas de cidade quebrada** num mar de Glub Cola, por onde se anda livre de
-   skate (ollie, grind, vãos), sem nunca cair no mar. Cada fase tem uma porta de verdade.
+   skate (ollie, grind, vãos), sem nunca cair no mar. Cada fase tem uma porta de verdade; diante
+   dela descem três tábuas para escolher a dificuldade daquela fase (Rolê, Quebrada ou Deadline).
 5. **Fase**: começa no **fim de tarde** e escurece com o relógio (6 a 10 min, conforme a fase). Os
    zumbis aumentam; XP sobe o nível, que pausa o jogo e oferece 3 cartas de melhoria. A 55% do relógio
    é **noite** e chega um **minichefe**. No fim é **madrugada** e chega o **chefe**, com uma cutscene
    curta de apresentação e uma **arena de sucata** que sobe do chão e fecha a luta. Derrubou o chefe?
    Aguente o **Sufoco** (3 min de hordas sem trégua) até o amanhecer, com um
    baú melhor a cada 30 s; dá para sair antes pelo portão, com tudo, ou cair e perder metade das latinhas.
-6. **Fim de fase**: estrelas por metas de pontos e volta ao mapa. **Morte**: câmera lenta até o rosto
+6. **Fim de fase**: a vitória vale na queda do chefe (o Sufoco é lucro). Estrelas por metas de pontos e volta ao mapa. **Morte**: câmera lenta até o rosto
    do skatista (olhos em X), som abafado e a tela **"SE FERROU!"** com as estatísticas da partida.
 7. Depois da última parada, a corrida recomeça num **ciclo** mais difícil (Novo Jogo+).
 
@@ -259,12 +261,12 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
 
 | Fase | Minichefe (noite) | Chefe (madrugada) | Vida do chefe |
 |---|---|---|---|
-| A Pista Velha | O Açougueiro | **O Zelador** | 3.200 |
-| Pizzaria 24h | O Inchado | **Rei do Trânsito** | 5.200 |
-| Metrô Linha Final | Brutamontes | **Mãe do Metrô** (criatura montada por peças) | 10.500 |
-| Glub Park | O Salva-Vidas | **O Glubão** (mascote inflável que fura, voa e murcha) | 9.000 |
-| Usina Nuclear | O Vulto | **A Prensa** | 7.800 |
-| Marco Zero | Brutamontes | **O Pro Morto** | 15.000 |
+| A Pista Velha | O Açougueiro | **O Zelador** | 8.000 |
+| Pizzaria 24h | O Inchado | **Rei do Trânsito** | 11.400 |
+| Metrô Linha Final | Brutamontes | **Mãe do Metrô** (criatura montada por peças) | 16.800 |
+| Glub Park | O Salva-Vidas | **O Glubão** (mascote inflável que fura, voa e murcha) | 18.200 |
+| Usina Nuclear | O Vulto | **A Prensa** | 18.000 |
+| Marco Zero | Brutamontes | **O Pro Morto** | 22.900 |
 
 - 12 ataques reaproveitáveis (investida, pancada, pancada em linha, salto esmagador, giro de cutelo,
   vômito em leque, chuva de destroços, poça tóxica, onda circular, invocar, teleporte, emergir), todos
@@ -286,8 +288,8 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
 | 5 | **Usina Nuclear** | 160 × 160 m | 9 min | vertical: passarelas, 3 tanques, esteiras, sala de controle no alto, cano inclinado comprido para grind, **torre de resfriamento que é um bowl**, cúpula do reator, piscinas verdes |
 | 6 | **Marco Zero** (a cidade destruída) | 175 × 175 m | 10 min | a **cratera** no meio é um bowl de 6 m (arena do Pro Morto), prédio tombado que vira rampa de 14 m, viaduto quebrado com vão, torre deitada (50 m de grind), acampamento de sobreviventes, fogo e carros amassados |
 
-- Metas de estrelas (pontos na fase): de 15.000 / 40.000 / 80.000 na Fase 1 até 50.000 / 133.000 /
-  265.500 na Fase 6. Três dificuldades: **Rolê**, **Quebrada** (padrão) e **Deadline**. Zumbis em ondas: aperta, pico, respiro. A dificuldade cresce com o relógio e com o nível do jogador.
+- Metas de estrelas (pontos na fase): de 40.000 / 130.000 / 900.000 na Fase 1 até 430.000 / 1.150.000 /
+  4.800.000 na Fase 6, medidas com três robôs e iguais nas três dificuldades. Três dificuldades: **Rolê**, **Quebrada** (padrão) e **Deadline**. Zumbis em ondas: aperta, pico, respiro. A dificuldade cresce com o relógio e com o nível do jogador.
 - **Pontos do mundo**, diferentes em cada fase: lançadores (colchão, bueiro, carro capotado, forno),
   destrutíveis (hidrante, barril, vitrine, poste que tomba), **gaps** com nome e bônus, **fios** altos
   para grind (elétricos no Metrô e na Usina), **máquina de refri** (paga latinhas e cura, ou chute e
@@ -324,7 +326,7 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
   melhoria tem um **marco** no nível 3 e outro no máximo, com efeito novo. Subir de nível pausa e oferece 3 cartas (4 com baú),
   com raridade pelo material (papelão, chapa roxa, tampa de bueiro com Glub, fusão soldada em chamas), números e uma frase curta.
   Tudo o que foi pego fica na **mochila** (tecla I): objetos 3D na calçada, com ficha, próximo marco e dica de fusão.
-- **31 melhorias** em 5 categorias, todas com efeito real e uma **peça visual** no personagem ou no
+- **29 melhorias** em 5 categorias, todas com efeito real e uma **peça visual** no personagem ou no
   skate que cresce com o nível (capacete rachado, asinhas, serra circular no nariz do shape, fogo na
   rabeta, rodas elétricas...):
   - Movimento: Rolamentos Turbinados, Remada Forte, Trucks Soltos, Mola no Shape,
@@ -345,11 +347,13 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
 - **Latinhas** são a moeda. Na morte ou ao abandonar, as latinhas da corrida vão para a conta.
 - **Oficina**: 8 melhorias permanentes de atributo (Saúde de Ferro, Treino de Rua, Mente Afiada, Bolso
   Magnético, Sucateiro, Sorte Grande, Respiração de Combo, Segunda Chance).
-- **Garagem**: 19 peças compráveis (7 shapes, 4 trucks, 4 rodas, 4 rolamentos) com atributos reais
-  (velocidade, aceleração, curva, aderência, manuseio, estabilidade, durabilidade), mais 10 shapes de
-  personagem só por conquista. A vitrine mostra a peça isolada e detalhada (truck com kingpin e buchas,
-  rolamento 608 com esferas), girando, com vistas prontas e o skate montado.
-- **38 conquistas permanentes** por estatísticas (abates, golpes a pé, manobras, grinds, combos,
+- **Garagem**: 67 peças (43 shapes, 7 trucks, 7 rodas, 4 rolamentos, 6 lixas só visuais) em cinco raridades.
+  Comum tem forma própria (tábua de feira, porta de geladeira, tábua de passar...); Raro deixa rastro; Épico tem
+  estampa viva e um efeito pequeno (Aquário, Lava, TV de Tubo, Amplificador, Freezer); Lendário muda de forma no
+  ar (Asfalto Vivo, Glub Pura, Caixão); Maldito reage ao combo (Boca do Inferno, O Prazo). Compra-se com
+  latinhas, ganha-se de chefe (25%, garantido na 4ª vitória), acha-se escondido em fase ou vence-se um desafio.
+  Quatro conjuntos (Fogo, Glub, Lata Velha, Barulho). VER EM AÇÃO mostra a peça na filmadora antes de comprar.
+- **50 conquistas permanentes** por estatísticas (abates, golpes a pé, manobras, grinds, combos,
   chefes, fases, tempo de jogo...) liberam manobras, golpes, skatistas, shapes e latinhas. Ex.: 50 abates
   → Kickflip e Shove-it; 150 manobras → Rata e Impossible; 100 abates a pé → Marrom e Chute Giratório.
 - **Pontuação** separada de XP: abates e combos × **Multiplicador de Rua** (até ×8, cai sem ação ou ao
@@ -431,7 +435,7 @@ impactos, explosão, zumbis, viatura...), sons ambientes por lugar e 8 sons de i
 
 - Executor próprio (`testes/executar_testes.tscn`): carrega **todos** os scripts, cenas e recursos do
   projeto (pega referência quebrada e script que não compila), roda as suítes unitárias e, no fim,
-  partidas simuladas na cena real (integração). Hoje: **196 testes, 36.247 verificações, 0 falhas**
+  partidas simuladas na cena real (integração). Hoje: **255 testes, 42.784 verificações, 0 falhas**
   (~3 min em processos simultâneos; há um modo rápido sem a integração, ~10 s).
 - `Validacoes` confere a integridade de todos os dados (sequências duplicadas, referências que não
   existem, valores fora de faixa).
@@ -450,7 +454,7 @@ impactos, explosão, zumbis, viatura...), sons ambientes por lugar e 8 sons de i
 
 ## 20. Estado atual e onde a ajuda é útil
 
-Tudo descrito acima está **feito e testado** na versão 6.0.0. Histórico resumido:
+Tudo descrito acima está **feito e testado** na versão 6.1.0. Histórico resumido:
 - **v1**: base (skate com física, manobras como combate, inimigos, chefes, 5 fases, melhorias).
 - **v2**: modelos CC0 com visual PS1, conquistas permanentes, viatura, mapas 200 × 200 m, 5 skatistas,
   luta a pé, gosma no lugar de sangue.
@@ -463,9 +467,12 @@ Tudo descrito acima está **feito e testado** na versão 6.0.0. Histórico resum
 - **v6**: interface de sucata (madeira, teclas, papel), derrapada com desvio perfeito, corrimão que acelera, Lendárias e
   Malditas, filmadora, Glub Park, força e três dificuldades, cartas 3D e mochila, seleção na calçada, mapa de ilhas para
   andar livre, fases cheias, doze cutscenes novas e a loja que muda com a história.
+- **v6.1**: pontes que sempre abrem, vitória na queda do chefe, arena sem fuga, Q derrapa e R desce do skate, madeira 3D
+  com letra pregada, dificuldade escolhida na porta de cada fase, metas de estrelas medidas, ficha de papel pregado e 25
+  shapes novos com raridade, efeito e conjunto.
 
 O que ainda **não** foi feito ou está em aberto:
-- Não houve **playtest humano extenso** da versão 6. Espere ajustes de balanceamento e de sensação: derrapada,
+- Não houve **playtest humano extenso** da versão 6.1. Espere ajustes de balanceamento e de sensação: derrapada,
   pendidas do corrimão, dificuldade das Malditas, ritmo das ondas, metas de pontos e duração das cutscenes.
 
 Frentes em que você pode ajudar (quando eu pedir):

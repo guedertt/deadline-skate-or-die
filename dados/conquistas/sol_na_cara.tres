@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sol_na_cara"
+nome = "Sol na Cara"
+descricao = "Aguente até o amanhecer nas 6 fases. Libera a Glub Pura."
+estatistica = "fases_amanhecidas"
+meta = 6.0
+icone = "campfire"
+recompensas = PackedStringArray("peca:deck_glub_pura")
+ordem = 61

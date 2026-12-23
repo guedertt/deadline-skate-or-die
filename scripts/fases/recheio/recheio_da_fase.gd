@@ -507,6 +507,13 @@ func situacao(p: Vector3, rot: float, pose: String) -> void:
 	situacoes.append([p, rot, pose])
 
 
+## Shape escondido desta fase (nada se o jogador já tem).
+func segredo(p: Vector3) -> void:
+	var s := SegredoDeShape.da_fase(String(Corrida.dados_da_fase().id))
+	if s:
+		pista.ponto_do_mundo(s, p, 0.0)
+
+
 func achado(p: Vector3, rot: float, tipo: AchadoDoLugar.Tipo, bilhete: String) -> void:
 	var a := AchadoDoLugar.new()
 	a.tipo = tipo

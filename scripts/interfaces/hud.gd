@@ -507,6 +507,9 @@ static func texto_das_recompensas(conquista: DadosDaConquista) -> String:
 				partes.append(g.nome if g else String(id))
 			"personagem":
 				partes.append("personagem " + BancoDeDados.personagem(id).nome.to_upper())
+			"peca":
+				var peca := BancoDeDados.componente(id)
+				partes.append("%s %s" % [String(Constantes.NOMES_TIPO_COMPONENTE[peca.tipo]).to_lower(), peca.nome] if peca else String(id))
 			"latinhas":
 				partes.append("+%s latinhas" % String(id))
 	return ", ".join(partes)

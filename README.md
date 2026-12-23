@@ -13,13 +13,21 @@ parque aquático, a usina nuclear e, no fim, o que sobrou da cidade.
   assimétricos), filtro lo-fi opcional e interface zine punk / xerox com tipografia de **pixação**
 - **Idioma:** todo o jogo, a documentação e o código em português do Brasil
 
+**Tudo o que o jogo tem, as decisões e as ideias, num arquivo só:** [documentacao/CONTEXTO_COMPLETO.md](documentacao/CONTEXTO_COMPLETO.md)
+
+| | |
+|---|---|
+| ![Fase da pizzaria](documentacao/capturas/fase.png) | ![Mapa em ilhas](documentacao/capturas/mapa.png) |
+| ![Escolha da dificuldade](documentacao/capturas/dificuldade.png) | ![Garagem](documentacao/capturas/garagem.png) |
+
 ---
 
 ## Continuar o desenvolvimento (com outro Claude ou outra pessoa)
 
 1. Clone o repositório: `git clone <endereço do repositório> bode` e entre na pasta `bode/`.
 2. Leia o **[CLAUDE.md](CLAUDE.md)**: regras do dono do projeto, comandos (testes, exportação, QA visual),
-   estado atual, pendências e decisões de cada versão. O Claude Code lê esse arquivo sozinho ao abrir a pasta.
+   estado atual, pendências e decisões de cada versão. O Claude Code lê esse arquivo sozinho ao abrir a pasta. Outra IA deve
+   receber o [CONTEXTO_COMPLETO.md](documentacao/CONTEXTO_COMPLETO.md).
 3. Rode `godot --headless --path . --import` uma vez (cria o cache `.godot/`, que não vai para o git) e
    depois os testes (veja abaixo). O executável não fica no repositório: gere com o comando de exportação.
 
@@ -47,7 +55,7 @@ godot --path .
 ```bash
 godot --headless --path . res://testes/executar_testes.tscn            # todos num processo só (vários minutos)
 godot --headless --path . res://testes/executar_testes.tscn -- --rapido # sem a integração (≈10 s)
-GODOT=<Godot console> ferramentas/qa/testes.sh                          # todos, em processos simultâneos (≈3 min)
+GODOT=<Godot console> ferramentas/qa/testes.sh                          # todos, em processos simultâneos (≈7 min)
 ```
 
 O executor carrega **todos** os scripts, cenas e recursos do projeto (detecta referências quebradas
@@ -62,17 +70,17 @@ O código de saída é `0` quando tudo passa. Resultado mais recente:
 | | |
 |---|---|
 | **História** | Doze **cutscenes** com bonecos 3D nos lugares do jogo contam o rastro de uma latinha de Glub Cola, da pista até a cratera: uma antes de cada fase, uma ligação curta depois da primeira vitória e a final com os créditos. A fala espera você; todas podem ser revistas no Esc da loja. |
-| **Loop** | Escolha o skatista na calçada da loja e siga pelo **mapa da cidade** (maquete 3D com caminhos de spray, saídas secretas e **pistas bônus**). Cada fase começa no **fim de tarde** e escurece com o relógio (6 a 10 min). Sobreviva, ganhe XP, suba de nível e escolha melhorias e **poderes** (o jogo pausa). De **noite** chega um minichefe; de **madrugada**, o chefe — com cutscene e **arena fechada**. Derrubou o chefe? Aguente o **Sufoco** até o amanhecer. |
+| **Loop** | Escolha o skatista na calçada da loja e siga pelo **mapa da cidade** (ilhas de cidade quebrada para andar livre de skate, com saídas secretas e **pistas bônus**). Cada fase começa no **fim de tarde** e escurece com o relógio (6 a 10 min). Sobreviva, ganhe XP, suba de nível e escolha melhorias e **poderes** (o jogo pausa). De **noite** chega um minichefe; de **madrugada**, o chefe — com cutscene e **arena fechada**. Derrubou o chefe? Aguente o **Sufoco** até o amanhecer. |
 | **Visual** | Zine punk / xerox: mundo 3D lo-fi escuro com bolsões de luz, HUD nítido com mini planeta 3D, retrato do skatista com expressões e ícones em pixel art. Morreu? Câmera no rosto (olhos em X) e a tela **"SE FERROU!"**. |
 | **Skate** | 39 manobras em 6 classes, até as **Malditas** (só com combo de 10 ou mais), com famílias de papel diferente no combate (flip certeiro, giro vendaval, pegada que atordoa...), feitas com sequências de direções + botão (Flip/Giro/Grind). Você **começa só com o Ollie e o 50-50**; o resto vem das **conquistas** (ex.: abater 50 zumbis libera o Kickflip). |
 | **A pé** | Luta estilo jogo de luta: 14 golpes (três exclusivos; soco, chute, gancho, voadora, rasteira, golpe com o shape...) com sequências e encadeamentos. Começa só com o **Soco**. |
-| **Conquistas** | 45 conquistas permanentes liberam manobras, golpes, personagens, shapes e latinhas. |
+| **Conquistas** | 50 conquistas permanentes liberam manobras, golpes, personagens, shapes e latinhas. |
 | **Skatistas** | 5 personagens com atributos, porte e animações próprios: **Bode**, **Rata**, **Tijolo**, **Corre** e **Marrom**, cada um com **passiva**, **movimento exclusivo**, **poder exclusivo** e conquistas que liberam shapes próprios. Os bloqueados aparecem como silhueta de xerox e são liberados por conquista ou comprados com latinhas. |
 | **Lugares** | **Pista Velha** (bairro de 172 × 172 m com skatepark, bowl, half-pipe e telhados), **Pizzaria 24h** (fornos que lançam, balcão de inox, estoque com telhado andável), **Metrô Linha Final** (vala com trem que não para, escadas rolantes, terceiro trilho), **Glub Park** (piscinas secas, tobogãs grindáveis e uma onda verde que dá para surfar), **Usina Nuclear** (passarelas, tanques, torre de resfriamento que é um bowl) e **Marco Zero** (a cidade destruída, com a cratera como arena final). Cada um com zumbis vestidos do lugar e brinquedos diferentes: colchões e bueiros que lançam, fios de grind, vitrines e postes que quebram, cofres, esconderijos, sobreviventes e o Sucateiro. Cruzou a linha vermelha da avenida? A **viatura** avisa e, depois de 5 s, atropela. |
 | **Zumbis** | 6 tipos com várias aparências cada (civis, presidiário-bomba, tropa de choque...) + **Elite**. Parte deles vaga espalhada pelo bairro e só persegue quando percebe você. |
-| **Dificuldade** | Rolê, Quebrada (padrão) e Deadline, escolhidas na calçada ao lado de DROPAR. Depois do chefe vem o **Sufoco**: 3 minutos de horda com baús cada vez melhores e um portão para sair antes. |
+| **Dificuldade** | Rolê, Quebrada (padrão) e Deadline, escolhidas na porta de cada fase. Depois do chefe vem o **Sufoco**: 3 minutos de horda com baús cada vez melhores e um portão para sair antes. |
 | **Chefes** | 5 minichefes e 6 chefes com ataques telegrafados e segunda fase. |
-| **Progressão** | Latinhas para a **Oficina** (melhorias permanentes) e a **Garagem** (shape, trucks, rodas e rolamentos com atributos reais, vistos de todos os ângulos). |
+| **Progressão** | Latinhas para a **Oficina** (melhorias permanentes) e a **Garagem** (67 peças em cinco raridades: shapes que se mexem, trucks, rodas, rolamentos e lixas, com efeitos e conjuntos). |
 | **Visual das melhorias** | Cada melhoria aparece no personagem ou no skate: capacete, joelheiras, asinhas, corrente, serra no nariz do shape, rodas elétricas, fogo na rabeta... |
 
 Controles completos: [documentacao/controles.md](documentacao/controles.md). No jogo, **TAB** mostra a lista de manobras e golpes.
@@ -122,8 +130,8 @@ bode/
 ├── ferramentas/             geradores (dados, cenas, áudio, texturas, ícones, fonte, animações)
 │   └── qa/                  testes em paralelo, partidas com robô, jornada do jogador, capturas por roteiro,
 │                            tabela de força, mapa de vazios, vitrine dos bonecos
-└── documentacao/            arquitetura, sistemas, controles, instalação, histórico, testes e o
-                             prompt de contexto para outra IA
+└── documentacao/            arquitetura, sistemas, controles, instalação, histórico, testes, decisões,
+                             pedidos do dono e o CONTEXTO_COMPLETO.md
 ```
 
 Detalhes de cada pasta e da comunicação entre sistemas: [documentacao/arquitetura.md](documentacao/arquitetura.md).
@@ -152,15 +160,15 @@ Descrição completa: [documentacao/sistemas.md](documentacao/sistemas.md).
   - Animações: *Universal Animation Library* 1 e 2 — **Quaternius** (CC0).
   - Peças de cenário e carros: *Retro Urban Kit*, *Mini Skate*, *Car Kit*, *Survival Kit* — **Kenney** (CC0).
   - Ícones e teclas: *Board Game Icons*, *Input Prompts* — **Kenney** (CC0).
-  - Fontes: Bangers, Lilita One, Rubik Spray Paint, Sedgwick Ave Display (SIL OFL 1.1) e
+  - Fontes: Anton, Barlow Condensed, Rubik Dirt, Sedgwick Ave Display (SIL OFL 1.1) e
     Permanent Marker (Apache 2.0).
-- **Originais do projeto:** fonte **Pixo Bode** (`ferramentas/gerar_fonte_pixo.py`), atlas de texturas do
+- **Originais do projeto:** fontes **Rua Bode** e **Pixo Bode** (`ferramentas/gerar_fonte_rua.py` e `gerar_fonte_pixo.py`), atlas de texturas do
   cenário (`gerar_texturas.py`), ícones extras (`gerar_icones.py`), skates, acessórios, zumbis, músicas e sons.
 
 ## Informações importantes para desenvolvimento
 
 - **Dados separados da lógica:** para criar uma manobra, golpe, conquista, inimigo, chefe, melhoria, peça ou
-  fase, edite `ferramentas/gerar_dados.py` e rode `python ferramentas/gerar_dados.py` (ou edite o `.tres`
+  fase, edite `ferramentas/gerar_dados.py` e rode `python ferramentas/gerar_dados.py` **seguido de** `python ferramentas/gerar_dados_v4.py` (ou edite o `.tres`
   no editor e copie o valor para o gerador, que é a fonte). Os sistemas leem tudo via `BancoDeDados`.
 - **Balanceamento** global em `configuracoes/balanceamento/balanceamento.tres` (editável no inspetor).
 - **Cenas** são geradas por `ferramentas/gerar_cenas.py`; ao mudar a estrutura de nós de uma cena, atualize o gerador.

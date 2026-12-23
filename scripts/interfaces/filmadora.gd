@@ -30,9 +30,10 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 
-func ligar(nova: FichaDeMovimento) -> void:
+func ligar(nova: FichaDeMovimento, pecas := {}) -> void:
 	ficha = nova
 	estudio = EstudioDeManobra.new()
+	estudio.pecas = pecas
 	add_child(estudio)
 	estudio.filmar(ficha)
 	var r := PrateleiraDeFitas.retangulo_da_telinha()

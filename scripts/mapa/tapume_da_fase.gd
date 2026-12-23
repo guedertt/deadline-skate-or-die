@@ -150,7 +150,7 @@ func _tampinhas(conquistadas: int, metas: PackedInt32Array) -> void:
 		var feita := i < conquistadas
 		var x := -0.78 + i * 0.7
 		var c := Vector3(x, 1.98 + 0.05 * (i % 2), 0.1)
-		_texto(meta_curta(metas[i]), Rect2(x - 0.33, 1.4, 0.66, 0.27), TemaDaInterface.fonte_titulo(), Color(0.13, 0.36, 0.08) if feita else Color(0.22, 0.13, 0.07), 0.0, "Meta%d" % i)
+		_texto(meta_curta(metas[i]), Rect2(x - 0.19, 1.4, 0.48, 0.27), TemaDaInterface.fonte_titulo(), Color(0.13, 0.36, 0.08) if feita else Color(0.22, 0.13, 0.07), 0.0, "Meta%d" % i)
 		var cor := Color(0.36, 0.86, 0.26) if feita else Color(0.4, 0.38, 0.36)
 		var alvo := MalhaLowPoly.new()
 		var achata := Vector3(1, 1, 1) if feita else Vector3(1.0, 0.78 + 0.08 * i, 1)

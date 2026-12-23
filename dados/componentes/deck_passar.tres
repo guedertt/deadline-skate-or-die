@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_passar"
+nome = "Tábua de Passar"
+tipo = "deck"
+raridade = 0
+preco = 850
+atributos = {"controle_aereo": 0.12, "curva": -0.03}
+formato = "passar"
+estampa = "passar"
+descricao = "Comprida e pontuda. O paninho florido é da avó de alguém."
+cor_primaria = Color(0.86, 0.5, 0.56, 1.0)
+cor_secundaria = Color(0.98, 0.92, 0.72, 1.0)

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_glub_pura"
+nome = "Glub Pura"
+tipo = "deck"
+raridade = 3
+preco = 0
+atributos = {"manuseio": 0.12, "raio_coleta": 0.25}
+formato = "glub_pura"
+estampa = "glub_pura"
+descricao = "A fórmula sem gás. Derrete, estica e volta."
+rastro = "gosma"
+vida = "glub_pura"
+brilho = true
+marca = "gosma"
+conjunto = "glub"
+efeito = "gosma"
+efeito_valores = {"raio": 1.7, "tempo": 4.0, "tonto": 0.7, "recarga": 1.2}
+cor_primaria = Color(0.24, 0.66, 0.14, 1.0)
+cor_secundaria = Color(0.7, 1.0, 0.3, 1.0)
+dica = "ela só aparece pra quem vê o sol nascer em todo lugar."

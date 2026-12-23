@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"lixa_tabuleiro"
+nome = "Lixa Tabuleiro"
+tipo = "lixa"
+raridade = 1
+preco = 1200
+atributos = {}
+formato = ""
+estampa = "tabuleiro"
+descricao = "Preto e branco, dois tons, pé trocado."
+conjunto = "barulho"
+cor_primaria = Color(0.08, 0.08, 0.09, 1.0)
+cor_secundaria = Color(0.86, 0.84, 0.78, 1.0)

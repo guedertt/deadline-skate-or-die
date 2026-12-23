@@ -176,6 +176,41 @@ static func validar_componentes() -> PackedStringArray:
 		for chave in comp.atributos:
 			if not Constantes.NOMES_ATRIBUTOS.has(chave):
 				problemas.append("Peça %s com atributo desconhecido %s." % [comp.id, chave])
+		problemas.append_array(_validar_raridade(comp))
+	return problemas
+
+
+## O que cada raridade precisa ter e se a peça tem jeito de ser conseguida.
+static func _validar_raridade(comp: DadosDoComponente) -> PackedStringArray:
+	var problemas: PackedStringArray = []
+	var raridade := DadosDoComponente.Raridade
+	if comp.tipo == "deck":
+		if comp.raridade >= raridade.RARO and not RastroDoShape.RASTROS.has(comp.rastro):
+			problemas.append("Shape %s é %s e não tem rastro." % [comp.id, comp.nome_da_raridade()])
+		if comp.raridade >= raridade.EPICO and (not ShapeVivo.MODOS.has(comp.vida) or comp.efeito == ""):
+			problemas.append("Shape %s é %s e precisa de estampa viva e efeito." % [comp.id, comp.nome_da_raridade()])
+		if comp.raridade >= raridade.LENDARIO and not RastroDoShape.CORES_DAS_MARCAS.has(comp.marca):
+			problemas.append("Shape %s é %s e não deixa marca no chão." % [comp.id, comp.nome_da_raridade()])
+		if comp.formato not in ["popsicle", "neon"] and FormasDeShape.forma(comp.formato)["contornos"] == FormasDeShape.forma("popsicle")["contornos"]:
+			problemas.append("Shape %s com forma desconhecida (%s)." % [comp.id, comp.formato])
+	if comp.efeito != "" and not EfeitosDoShape.EFEITOS.has(comp.efeito):
+		problemas.append("Peça %s com efeito desconhecido (%s)." % [comp.id, comp.efeito])
+	if comp.conjunto != "" and not ConjuntosDePecas.CONJUNTOS.has(comp.conjunto):
+		problemas.append("Peça %s num conjunto que não existe (%s)." % [comp.id, comp.conjunto])
+	# Como se consegue: inicial, loja (com preço), conquista, chefe de fase que existe ou segredo de fase que existe.
+	var por_conquista := SistemaDeComponentes.conquista_da_peca(String(comp.id)) != null
+	if comp.eh_achado():
+		var de := comp.obtencao.get_slice(":", 0)
+		var qual := comp.obtencao.get_slice(":", 1)
+		var existe := false
+		for f: DadosDaFase in BancoDeDados.fases():
+			existe = existe or (de == "chefe" and String(f.chefe) == qual) or (de == "segredo" and String(f.id) == qual)
+		if not existe:
+			problemas.append("Peça %s impossível de conseguir (%s)." % [comp.id, comp.obtencao])
+		if comp.dica == "":
+			problemas.append("Peça %s sem dica de como achar." % comp.id)
+	elif not comp.inicial and not por_conquista and comp.preco <= 0:
+		problemas.append("Peça %s impossível de conseguir (sem preço, conquista nem lugar)." % comp.id)
 	return problemas
 
 

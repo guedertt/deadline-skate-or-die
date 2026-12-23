@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"lixa_tapete"
+nome = "Tapete de Banheiro"
+tipo = "lixa"
+raridade = 1
+preco = 1300
+atributos = {}
+formato = ""
+estampa = "tapete"
+descricao = "Felpudo e úmido. Melhor não perguntar."
+conjunto = "glub"
+cor_primaria = Color(0.34, 0.72, 0.5, 1.0)
+cor_secundaria = Color(0.8, 0.95, 0.82, 1.0)

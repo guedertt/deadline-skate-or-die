@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_raio_x"
+nome = "Raio-X"
+tipo = "deck"
+raridade = 1
+preco = 3200
+atributos = {"controle_aereo": 0.18}
+formato = "raio_x"
+estampa = "raio_x"
+descricao = "Chapa do pé quebrado de alguém. O skate saiu ileso."
+rastro = "fantasma"
+vida = "raio_x"
+cor_primaria = Color(0.08, 0.16, 0.26, 1.0)
+cor_secundaria = Color(0.66, 0.92, 1.0, 1.0)

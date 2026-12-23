@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_prazo"
+nome = "O Prazo"
+tipo = "deck"
+raridade = 4
+preco = 0
+atributos = {"janela_combo": 0.3, "vida_maxima": -8.0}
+formato = "prazo"
+estampa = "prazo"
+descricao = "O ponteiro anda com o combo. Todo mundo sabe que horas são."
+rastro = "tempo"
+vida = "prazo"
+brilho = true
+marca = "racho"
+efeito = "badalada"
+efeito_valores = {"combo": 12.0, "raio": 4.5, "dano": 1.6, "janela": 1.0}
+cor_primaria = Color(0.12, 0.11, 0.13, 1.0)
+cor_secundaria = Color(0.9, 0.86, 0.72, 1.0)
+dica = "o Marco Zero, no Deadline. sem choro."

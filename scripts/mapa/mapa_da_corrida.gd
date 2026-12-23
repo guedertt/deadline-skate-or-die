@@ -23,7 +23,7 @@ const NOS := {
 		"descricao": "Só grind. Corrimãos e fios de ponta a ponta com latinhas em cima. Pegue %s antes do tempo acabar."},
 	"pizzaria": {"tipo": "fase", "fase": "pizzaria", "pos": Vector2(56.0, -6.0)},
 	"show_de_manobras": {"tipo": "bonus", "regra": "manobras", "fase": "pizzaria", "pos": Vector2(87.0, -36.0),
-		"nome": "Show de Manobras", "duracao": 90.0, "meta": 25000,
+		"nome": "Show de Manobras", "duracao": 90.0, "meta": 60000,
 		"descricao": "Só manobras. A plateia é morta-viva e chega sem parar. Faça %s pontos antes do tempo acabar."},
 	"metro": {"tipo": "fase", "fase": "metro", "pos": Vector2(112.0, 4.0)},
 	"trilho_energizado": {"tipo": "bonus", "regra": "grind", "fase": "metro", "pos": Vector2(147.0, -27.0),

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_jornal"
+nome = "Jornal de Ontem"
+tipo = "deck"
+raridade = 1
+preco = 2600
+atributos = {"manuseio": 0.12, "vida_maxima": -5.0}
+formato = "jornal"
+estampa = "jornal"
+descricao = "Papel machê com a manchete do fim do mundo."
+rastro = "folhas"
+cor_primaria = Color(0.86, 0.83, 0.74, 1.0)
+cor_secundaria = Color(0.14, 0.13, 0.13, 1.0)

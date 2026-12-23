@@ -2,7 +2,8 @@ class_name FichaDoSkatista
 extends Control
 ## Ficha do skatista na seleção: um TAPUME 3D com a folha pregada e um objeto dele pendurado no prego.
 ## Uma cor só (a do skatista); o resto é madeira, preto e papel. De cima para baixo: apelido, uma frase,
-## três ícones com até cinco palavras (passiva, movimento, poder) e as cinco barras.
+## três ícones com até cinco palavras (sempre, golpe ou manobra, poder) e os cinco atributos em parafusos.
+## Trocar de skatista arranca a folha e a próxima cai no lugar.
 ## Segurar SHIFT (LT no controle) troca a folha pelos textos completos, números e sequência de teclas.
 ## Bloqueado: o que falta para liberar, com progresso, e o preço em latinhas.
 
@@ -13,13 +14,30 @@ const EIXOS := ["VELOCIDADE", "VIDA", "MANOBRAS", "NA MÃO", "SORTE"]
 const TINTA := Color("15110e")
 const LIMITE_DA_FRASE := 70
 const PALAVRAS_DO_RESUMO := 5
+const PARAFUSOS := 5
+## Distância da média para o atributo ser o forte ou o fraco do skatista.
+const DESTAQUE_MINIMO := 0.04
+const TROCA := 0.25
+## O desenho em 3D passa da folha para os lados e vai até embaixo da tela (é por onde a folha arrancada cai).
+const QUADRO := Rect2(-30, -20, 426, 740)
+const DISTANCIA_DA_CAMERA := 14.0
+const PREGO_DO_OBJETO := Vector3(1.53, 2.68, 0.0)
+const MEIO := Vector2(188, 290)
 
 var dados: DadosDoPersonagem
 ## Todo texto da folha (o teste confere se cabe).
 var textos: Array[Label] = []
 var botao_comprar: Button
 
+var _vista: SubViewport
+var _camera: Camera3D
 var _mundo: Node3D
+## A folha que está no prego: os textos e o papel em 3D andam juntos.
+var _textos: Control
+var _papel: Node3D
+var _parafusos: Node3D
+var _chegada: Tween
+var _papel_liso: ShaderMaterial
 var _objeto: Node3D
 var _simples: Control
 var _detalhes: Control
@@ -37,6 +55,9 @@ func _ready() -> void:
 	_montar_tapume()
 
 
+static var _liso: ShaderMaterial
+
+
 static func liberado(d: DadosDoPersonagem) -> bool:
 	return Salvamento.personagem_liberado(d.id)
 
@@ -46,9 +67,7 @@ func mostrar(novos: DadosDoPersonagem) -> void:
 	_certeza = false
 	botao_comprar = null
 	textos.clear()
-	for folha: Control in [_simples, _detalhes]:
-		if folha:
-			folha.queue_free()
+	_trocar_a_folha()
 	_simples = _folha()
 	_detalhes = _folha()
 	_detalhes.visible = false
@@ -69,6 +88,7 @@ func abrir_detalhes(abertos: bool) -> void:
 		return
 	_detalhes.visible = abertos
 	_simples.visible = not abertos
+	_parafusos.visible = not abertos
 	Audio.tocar("folha", -14.0)
 
 
@@ -76,33 +96,97 @@ func _folha() -> Control:
 	var f := Control.new()
 	f.size = TAMANHO
 	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	f.rotation = deg_to_rad(0.6)
-	add_child(f)
+	_textos.add_child(f)
 	return f
+
+
+## Arranca a folha de agora (ela cai girando) e põe outra em branco, que assenta no prego.
+func _trocar_a_folha() -> void:
+	var animar := _textos != null and is_visible_in_tree() and not Configuracoes.reduzir_efeitos and DisplayServer.get_name() != "headless"
+	if _textos:
+		if _chegada:
+			_chegada.kill()
+		var velhos := _textos
+		var velha := _papel
+		_por_folha(velhos, velha, Vector2.ZERO, 0.0, 1.0)
+		if animar:
+			velha.position.z = 0.7
+			var saida := create_tween().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+			saida.tween_method(func(q: float) -> void: _por_folha(velhos, velha, Vector2(-26.0 * q, 760.0 * q), -0.5 * q, 1.0), 0.0, 1.0, TROCA)
+			saida.tween_callback(velhos.queue_free)
+			saida.tween_callback(velha.queue_free)
+			Audio.tocar("folha", -9.0, 0.08, 1.15)
+		else:
+			velhos.queue_free()
+			velha.queue_free()
+	_textos = Control.new()
+	_textos.size = TAMANHO
+	_textos.pivot_offset = MEIO
+	_textos.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_textos)
+	_papel = Node3D.new()
+	_mundo.add_child(_papel)
+	_papel.add_child(_folha_de_papel())
+	_parafusos = Node3D.new()
+	_papel.add_child(_parafusos)
+	_por_folha(_textos, _papel, Vector2.ZERO, 0.0, 1.0)
+	if animar:
+		var nova := _textos
+		var folha := _papel
+		_por_folha(nova, folha, Vector2(0, -10), -0.07, 1.14)
+		# Em branco até a velha sair da frente: dois textos por cima um do outro não se leem.
+		nova.modulate.a = 0.0
+		_parafusos.visible = false
+		var parafusos_novos := _parafusos
+		_chegada = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		_chegada.set_parallel()
+		_chegada.tween_property(nova, "modulate:a", 1.0, TROCA * 0.3).set_delay(TROCA * 0.7)
+		_chegada.tween_callback(func() -> void: parafusos_novos.visible = not detalhes_abertos()).set_delay(TROCA * 0.75)
+		_chegada.tween_method(func(q: float) -> void: _por_folha(nova, folha, Vector2(0, -10.0 * (1.0 - q)), -0.07 * (1.0 - q), lerpf(1.14, 1.0, q)), 0.0, 1.0, TROCA)
+
+
+## Textos e papel no mesmo lugar: `desvio` em pixels da interface, `giro` em radianos.
+static func _por_folha(textos_da_folha: Control, papel: Node3D, desvio: Vector2, giro: float, escala: float) -> void:
+	if not is_instance_valid(textos_da_folha) or not is_instance_valid(papel):
+		return
+	var torta := deg_to_rad(0.6)
+	textos_da_folha.position = desvio
+	textos_da_folha.rotation = torta + giro
+	textos_da_folha.scale = Vector2.ONE * escala
+	papel.position = Vector3(desvio.x, -desvio.y, papel.position.z * 100.0) / 100.0
+	papel.rotation.z = -torta - giro
+	papel.scale = Vector3(escala, escala, 1.0)
+
+
+## Ponto da folha (pixels da interface) no mundo do tapume.
+static func _no_mundo(p: Vector2, z := 0.0) -> Vector3:
+	return Vector3((p.x - MEIO.x) / 100.0, (MEIO.y - p.y) / 100.0, z)
 
 
 # --- Tapume em 3D -------------------------------------------------------------------------------------------
 func _montar_tapume() -> void:
-	var quadro := SubViewportContainer.new()
-	quadro.stretch = true
-	quadro.stretch_shrink = 2
-	quadro.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	quadro.position = Vector2(-30, -20)
-	quadro.size = TAMANHO + Vector2(50, 40)
+	_vista = SubViewport.new()
+	_vista.own_world_3d = true
+	_vista.transparent_bg = true
+	_vista.msaa_3d = Viewport.MSAA_4X
+	add_child(_vista)
+	var quadro := TextureRect.new()
+	quadro.texture = _vista.get_texture()
+	quadro.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	quadro.position = QUADRO.position
+	quadro.size = QUADRO.size
 	quadro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(quadro)
-	var vista := SubViewport.new()
-	vista.own_world_3d = true
-	vista.transparent_bg = true
-	quadro.add_child(vista)
 	_mundo = Node3D.new()
-	vista.add_child(_mundo)
-	var camera := Camera3D.new()
-	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = quadro.size.y / 100.0
-	camera.position = Vector3(-0.05, 0, 10)
-	_mundo.add_child(camera)
-	camera.make_current()
+	_vista.add_child(_mundo)
+	# Perspectiva leve (as tábuas mostram a grossura), exata na altura do papel: os textos caem em cima.
+	_camera = Camera3D.new()
+	_camera.fov = rad_to_deg(2.0 * atan(QUADRO.size.y / 200.0 / DISTANCIA_DA_CAMERA))
+	_camera.position = _no_mundo(QUADRO.get_center(), DISTANCIA_DA_CAMERA)
+	_mundo.add_child(_camera)
+	_camera.make_current()
+	_na_resolucao_da_tela()
+	get_viewport().size_changed.connect(_na_resolucao_da_tela)
 	var ambiente := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
@@ -123,21 +207,47 @@ func _montar_tapume() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	for i in 5:
-		var alto := 5.7 + rng.randf_range(-0.16, 0.1)
+		var alto := 5.62 + rng.randf_range(-0.16, 0.1)
 		var tom := Madeira3D.MADEIRA.darkened(rng.randf_range(0.0, 0.2))
-		var x := -1.5 + i * 0.75
 		var giro := Basis(Vector3.BACK, PI * 0.5 + deg_to_rad(rng.randf_range(-0.5, 0.5)))
-		Madeira3D.prancha(m, Transform3D(giro, Vector3(x, rng.randf_range(-0.05, 0.05), -0.2 - 0.02 * (i % 2))), Vector3(alto, 0.74, 0.26), tom, rng)
+		Madeira3D.prancha(m, Transform3D(giro, Vector3(-1.5 + i * 0.75, rng.randf_range(-0.05, 0.05), -0.26 - 0.05 * (i % 2))), Vector3(alto, 0.74, 0.34), tom, rng)
 	for y: float in [2.35, -2.5]:
-		m.caixa(Vector3(0, y, -0.24), Vector3(3.9, 0.3, 0.1), Color(0.34, 0.24, 0.15))
-	# A folha, com a ponta de baixo levantada, e os pregos.
-	var papel := Constantes.COR_PAPEL
-	m.caixa(Vector3(0.0, 0.05, 0.0), Vector3(3.36, 5.3, 0.02), papel, Vector3(0, 0, -0.6))
-	m.triangulo(Vector3(1.2, -2.6, 0.02), Vector3(1.66, -2.6, 0.32), Vector3(1.66, -2.1, 0.02), papel.darkened(0.12))
-	for p: Vector2 in [Vector2(-1.52, 2.55), Vector2(-1.5, -2.45)]:
-		m.cilindro(Vector3(p.x, p.y, 0.0), 0.055, 0.1, 6, Color(0.5, 0.5, 0.54), Vector3(90, 0, 0))
-	m.cilindro(Vector3(1.4, 2.7, 0.0), 0.05, 0.34, 6, Color(0.5, 0.5, 0.54), Vector3(90, 0, 0))
-	_mundo.add_child(m.instancia(Materiais.cenario()))
+		Madeira3D.prancha(m, Transform3D(Basis.IDENTITY, Vector3(0, y, -0.52)), Vector3(3.95, 0.34, 0.2), Madeira3D.MADEIRA.darkened(0.3), rng)
+	for p: Vector2 in [Vector2(-1.52, 2.52), Vector2(-1.55, -2.5)]:
+		m.cilindro(Vector3(p.x, p.y, 0.04), 0.06, 0.09, 7, Color(0.62, 0.62, 0.66), Vector3(90, 0, 0))
+	m.cilindro(PREGO_DO_OBJETO, 0.045, 0.5, 6, Color(0.6, 0.6, 0.64), Vector3(90, 0, 0))
+	_mundo.add_child(m.instancia(_material_liso()))
+
+
+## O 3D é desenhado na resolução da janela, como o resto da madeira.
+func _na_resolucao_da_tela() -> void:
+	_vista.size = Vector2i(QUADRO.size * Sucata3D.escala_da_tela())
+
+
+## O material dos bonecos sem o granulado em quadrados, que de perto parece defeito de textura.
+static func _material_liso() -> ShaderMaterial:
+	if _liso == null:
+		_liso = Materiais.personagem().duplicate() as ShaderMaterial
+		_liso.set_shader_parameter("intensidade_grao", 0.0)
+	return _liso
+
+
+func _folha_de_papel() -> MeshInstance3D:
+	if _papel_liso == null:
+		_papel_liso = ShaderMaterial.new()
+		_papel_liso.shader = load("res://recursos/shaders/papel_pregado.gdshader")
+		_papel_liso.set_shader_parameter("papel", Constantes.COR_PAPEL)
+	_papel_liso.set_shader_parameter("vento", 0.0 if Configuracoes.reduzir_efeitos else 1.0)
+	var plano := PlaneMesh.new()
+	plano.orientation = PlaneMesh.FACE_Z
+	plano.size = Vector2(3.36, 5.3)
+	plano.subdivide_width = 14
+	plano.subdivide_depth = 22
+	plano.material = _papel_liso
+	var folha := MeshInstance3D.new()
+	folha.mesh = plano
+	folha.position = Vector3(0, 0.05, 0)
+	return folha
 
 
 func _pendurar_objeto() -> void:
@@ -146,8 +256,8 @@ func _pendurar_objeto() -> void:
 	var m := MalhaLowPoly.new()
 	m.viga(Vector3.ZERO, Vector3(0, -0.22, 0), Vector2(0.025, 0.025), Color(0.75, 0.7, 0.55))
 	_desenhar_objeto(m, String(dados.id))
-	_objeto = m.instancia(Materiais.personagem())
-	_objeto.position = Vector3(1.4, 2.7, 0.5)
+	_objeto = m.instancia(_material_liso())
+	_objeto.position = PREGO_DO_OBJETO + Vector3(0, 0, 0.42)
 	if not liberado(dados):
 		var preto := StandardMaterial3D.new()
 		preto.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -160,11 +270,12 @@ func _pendurar_objeto() -> void:
 static func _desenhar_objeto(m: MalhaLowPoly, id: String) -> void:
 	match id:
 		"bode":  # chifre
-			var p := Vector3(0, -0.24, 0)
+			var p := Vector3(-0.17, -0.27, 0)
+			m.viga(Vector3(0, -0.2, 0), p, Vector2(0.03, 0.03), Color(0.75, 0.7, 0.55))
 			var a := -90.0
 			for i in 8:
-				var q := p + Vector3(cos(deg_to_rad(a)), sin(deg_to_rad(a)), 0) * 0.13
-				var g := 0.17 - i * 0.019
+				var q := p + Vector3(cos(deg_to_rad(a)), sin(deg_to_rad(a)), 0) * 0.115
+				var g := 0.16 - i * 0.018
 				m.viga(p, q, Vector2(g, g), Color(0.86, 0.78, 0.6).darkened(0.09 * (i % 2)))
 				p = q
 				a += 25.0
@@ -230,27 +341,69 @@ func _icone(folha: Control, nome: String, lugar: Vector2, lado: float) -> void:
 
 func _escrever_simples() -> void:
 	_tarja(_simples, dados.estilo)
-	_texto(_simples, dados.frase, Rect2(34, 94, 262, 66), TemaDaInterface.fonte_marcador(), 19, 14, 3)
-	var resumos := [["passiva", dados.resumo_passiva], ["movimento", dados.resumo_exclusivo], ["poder", dados.resumo_poder]]
+	_texto(_simples, dados.frase, Rect2(34, 92, 256, 62), TemaDaInterface.fonte_marcador(), 19, 14, 3)
+	var golpe := dados.movimento_exclusivo() is DadosDoGolpe
+	var linhas := [["passiva", "SEMPRE", dados.resumo_passiva], ["movimento", "GOLPE" if golpe else "MANOBRA", dados.resumo_exclusivo], ["poder", "PODER", dados.resumo_poder]]
 	for i in 3:
-		var y := 164.0 + i * 86.0
-		_icone(_simples, "skatista_%s_%s" % [dados.id, resumos[i][0]], Vector2(34, y), 78)
-		_texto(_simples, resumos[i][1], Rect2(126, y + 6, 220, 66), TemaDaInterface.fonte_pixo(), 23, 16, 2).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	var valores := eixos(dados)
-	for i in EIXOS.size():
-		var y := 428.0 + i * 19.0
-		_texto(_simples, EIXOS[i], Rect2(36, y, 96, 19), TemaDaInterface.fonte_marcador(), 13, 10)
-		for par: Array in [[1.0, Color(TINTA, 0.16)], [valores[i], dados.cor_destaque.darkened(0.12)]]:
-			var barra := ColorRect.new()
-			barra.position = Vector2(138, y + 7)
-			barra.size = Vector2(200.0 * float(par[0]), 6)
-			barra.color = par[1]
-			barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_simples.add_child(barra)
+		var y := 156.0 + i * 82.0
+		_icone(_simples, "skatista_%s_%s" % [dados.id, linhas[i][0]], Vector2(34, y), 78)
+		_texto(_simples, linhas[i][1], Rect2(126, y + 1, 220, 20), TemaDaInterface.fonte_marcador(), 12, 11, 1, Color(TINTA, 0.62))
+		_texto(_simples, linhas[i][2], Rect2(126, y + 19, 220, 57), TemaDaInterface.fonte_pixo(), 23, 16, 2).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_escrever_atributos()
+	# A tecla e o texto dela na mesma linha, com a margem dos outros lados.
 	var tecla := TemaDaInterface.tecla("detalhes", 24)
-	tecla.position = Vector2(34, 527)
+	tecla.position = Vector2(34, 510)
 	_simples.add_child(tecla)
-	_texto(_simples, "segure para ver tudo", Rect2(100, 529, 200, 22), TemaDaInterface.fonte_marcador(), 13, 11)
+	_texto(_simples, "segure para ver tudo", Rect2(102, 510, 190, 24), TemaDaInterface.fonte_marcador(), 13, 11).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+
+
+## Cinco parafusos por atributo. O forte do skatista vai pintado com a cor dele; o fraco, apagado.
+func _escrever_atributos() -> void:
+	var cheios := parafusos(dados)
+	var marcados := destaques(dados)
+	var m := MalhaLowPoly.new()
+	for i in EIXOS.size():
+		var y := 408.0 + i * 19.6
+		if i == marcados.x:
+			var demao := Polygon2D.new()
+			demao.polygon = PackedVector2Array([Vector2(29, y + 1), Vector2(134, y), Vector2(138, y + 18), Vector2(31, y + 19)])
+			demao.color = dados.cor_destaque
+			_simples.add_child(demao)
+		_texto(_simples, EIXOS[i], Rect2(36, y, 96, 19), TemaDaInterface.fonte_marcador(), 13, 10, 1, Color(TINTA, 0.42) if i == marcados.y else TINTA).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var metal := Color(0.8, 0.79, 0.78)
+		if i == marcados.x:
+			metal = dados.cor_destaque
+		elif i == marcados.y:
+			metal = Color(0.5, 0.48, 0.47)
+		for k in PARAFUSOS:
+			_parafuso(m, _no_mundo(Vector2(160.0 + k * 25.0, y + 10.0), 0.05), clampf(cheios[i] - k, 0.0, 1.0), metal, i * 7 + k)
+	_parafusos.add_child(m.instancia(_material_liso()))
+
+
+## Um lugar de parafuso: furo escuro sempre; por cima a cabeça inteira, meia cabeça ou nada.
+static func _parafuso(m: MalhaLowPoly, lugar: Vector3, quanto: float, metal: Color, semente: int) -> void:
+	const R := 0.082
+	m.cilindro(lugar, R * 0.72, 0.012, 8, Color(0.1, 0.07, 0.05), Vector3(90, 0, 0))
+	if quanto < 0.25:
+		return
+	var inteiro := quanto > 0.75
+	var de := 0.0 if inteiro else PI * 0.5
+	var ate := TAU if inteiro else PI * 1.5
+	var gomos := 8 if inteiro else 4
+	var alto := 0.075
+	for g in gomos:
+		var a := lerpf(de, ate, float(g) / gomos)
+		var b := lerpf(de, ate, float(g + 1) / gomos)
+		var pa := Vector3(cos(a), sin(a), 0) * R
+		var pb := Vector3(cos(b), sin(b), 0) * R
+		var topo := Vector3(0, 0, alto)
+		var brilho := maxf(Vector2(cos((a + b) * 0.5), sin((a + b) * 0.5)).dot(Vector2(-0.6, 0.8)), 0.0)
+		m.quad(lugar + pa, lugar + pb, lugar + pb * 0.72 + topo, lugar + pa * 0.72 + topo, metal.darkened(0.25).lerp(Color.WHITE, brilho * 0.45), (pa + pb) * 4.0 + Vector3.BACK * 0.4)
+		m.triangulo(lugar + topo, lugar + pa * 0.72 + topo, lugar + pb * 0.72 + topo, metal.lerp(Color.WHITE, brilho * 0.35))
+	if inteiro:
+		m.caixa(lugar + Vector3(0, 0, alto), Vector3(R * 1.25, 0.022, 0.012), Color(0.14, 0.11, 0.1), Vector3(0, 0, (semente * 47) % 180))
+	else:
+		m.caixa(lugar + Vector3(-R * 0.02, 0, alto * 0.5), Vector3(0.012, R * 1.8, alto), metal.darkened(0.55))
 
 
 func _escrever_detalhes() -> void:
@@ -272,7 +425,7 @@ func _escrever_detalhes() -> void:
 	var numeros := PackedStringArray()
 	for chave: String in dados.atributos:
 		numeros.append("%s %s" % [FuncoesAuxiliares.formatar_atributo(chave, float(dados.atributos[chave])), String(Constantes.NOMES_ATRIBUTOS.get(chave, chave)).to_lower()])
-	_texto(_detalhes, " · ".join(numeros) if not numeros.is_empty() else "Tudo na média: nenhum bônus, nenhuma fraqueza.", Rect2(34, 452, 312, 78), marcador, 15, 11, 4)
+	_texto(_detalhes, " · ".join(numeros) if not numeros.is_empty() else "Tudo na média: nenhum bônus, nenhuma fraqueza.", Rect2(34, 450, 312, 76), marcador, 15, 11, 4)
 
 
 ## O que o movimento faz, sem repetir a sequência (que já está em teclas).
@@ -332,7 +485,23 @@ func pedir_compra() -> void:
 	comprar.emit(dados)
 
 
-## Cinco eixos (0–1) a partir dos atributos do personagem, para as barras de comparação.
+## Quantos parafusos cheios (de meio em meio, até 5) em cada atributo: a média do jogo é 3.
+static func parafusos(d: DadosDoPersonagem) -> Array[float]:
+	var saida: Array[float] = []
+	for valor: float in eixos(d):
+		saida.append(clampf(snappedf(3.0 + (valor - 0.5) * 4.0, 0.5), 0.5, PARAFUSOS))
+	return saida
+
+
+## (forte, fraco): o que mais passa da média e o que mais fica abaixo dela; -1 quando não tem.
+static func destaques(d: DadosDoPersonagem) -> Vector2i:
+	var valores := eixos(d)
+	var forte := valores.find(valores.max())
+	var fraco := valores.find(valores.min())
+	return Vector2i(forte if valores[forte] > 0.5 + DESTAQUE_MINIMO else -1, fraco if valores[fraco] < 0.5 - DESTAQUE_MINIMO else -1)
+
+
+## Cinco eixos (0–1, média 0,5) a partir dos atributos do personagem.
 static func eixos(d: DadosDoPersonagem) -> Array:
 	var a := d.atributos
 	var v := func(chave: String) -> float: return float(a.get(chave, 0.0))

@@ -11,14 +11,16 @@ const METAL_CLARO := Color(0.78, 0.79, 0.82)
 const COR_BORRACHA := Color(1.0, 0.78, 0.16)
 
 
-## Monta a peça `id` do `tipo` ("deck", "trucks", "rodas", "rolamentos"). `pecas` traz as outras
-## peças equipadas (a roda mostra o rolamento equipado no miolo).
+## Monta a peça `id` do `tipo`. `pecas` traz as outras peças equipadas: a roda mostra o rolamento no miolo, o
+## shape vem com a lixa e a lixa aparece colada no shape.
 static func construir(tipo: String, id: String, pecas: Dictionary = {}) -> Node3D:
 	var comp: DadosDoComponente = BancoDeDados.componente(StringName(id))
 	var raiz: Node3D
 	match tipo:
 		"deck":
-			raiz = _shape(id)
+			raiz = _shape(id, pecas.get("lixa", "lixa_preta"))
+		"lixa":
+			raiz = _shape(pecas.get("deck", "deck_basico"), id)
 		"trucks":
 			raiz = _truck(comp)
 		"rodas":
@@ -59,13 +61,10 @@ static func _transformacao_relativa(raiz: Node3D, no: Node3D) -> Transform3D:
 
 # --- Shape ----------------------------------------------------------------------------
 
-static func _shape(id: String) -> Node3D:
-	var montado := ConstrutorDeSkate.construir({"deck": id})
-	for filho in montado.get_children():
-		if filho.name != "Shape" and filho.name != "Estampa":
-			montado.remove_child(filho)
-			filho.free()
-	return montado
+static func _shape(id: String, lixa: String) -> Node3D:
+	var raiz := Node3D.new()
+	ConstrutorDeSkate.por_shape(raiz, BancoDeDados.componente(StringName(id)), lixa)
+	return raiz
 
 
 # --- Truck ----------------------------------------------------------------------------
@@ -95,6 +94,19 @@ static func _truck(comp: DadosDoComponente) -> Node3D:
 	# Hanger: miolo largo e braços afinando até o eixo.
 	m.caixa(Vector3(0, -0.06, -0.02), Vector3(0.07, 0.034, 0.044), cor)
 	m.caixa(Vector3(0, -0.042, -0.02), Vector3(0.05, 0.01, 0.034), cor.lightened(0.12))
+	match comp.formato if comp else "":
+		"corneta":
+			for x: float in [-0.055, 0.055]:
+				m.cilindro(Vector3(x, -0.058, -0.03), 0.012, 0.075, 10, cor.lightened(0.1), Vector3(-90, 0, 0), 0.036)
+				m.cilindro(Vector3(x, -0.058, -0.104), 0.03, 0.002, 10, cor_base, Vector3(-90, 0, 0))
+		"latinha":
+			for x: float in [-0.055, 0.055]:
+				m.cilindro(Vector3(x + 0.036, -0.066, -0.02), 0.031, 0.072, 12, cor, Vector3(0, 0, 90))
+				m.cilindro(Vector3(x + 0.038, -0.066, -0.02), 0.027, 0.076, 12, cor_base, Vector3(0, 0, 90))
+				m.caixa(Vector3(x, -0.034, -0.02), Vector3(0.03, 0.003, 0.03), Color(0.95, 0.95, 0.9))
+		"brasa":
+			for i in 5:
+				m.caixa(Vector3(-0.09 + i * 0.045, -0.05 - 0.012 * absf(i - 2.0) * 0.6, -0.02), Vector3(0.024, 0.03, 0.05), Color(1.0, 0.8, 0.3) if i % 2 == 0 else cor_base, Vector3(0, 18 * i, 28))
 	for lado: float in [-1.0, 1.0]:
 		m.viga(Vector3(lado * 0.03, -0.062, -0.02), Vector3(lado * 0.108, -0.076, -0.02), Vector2(0.028, 0.026), cor)
 		m.viga(Vector3(lado * 0.03, -0.049, -0.02), Vector3(lado * 0.1, -0.067, -0.02), Vector2(0.016, 0.01), cor.lightened(0.18))
@@ -135,6 +147,23 @@ static func _roda(comp: DadosDoComponente, rolamento: DadosDoComponente) -> Node
 		m.tubo(Vector3(x, 0, 0), raio - chanfro, 0.024, 0.0015, lados, cor.darkened(0.12), Vector3(0, 0, -90.0 * lado))
 		m.tubo(Vector3(x + lado * 0.0015, 0, 0), 0.031, 0.028, 0.0012, lados, cor.lightened(0.25), Vector3(0, 0, -90.0 * lado))
 		m.tubo(Vector3(x - lado * 0.004, 0, 0), 0.024, 0.0115, 0.004, lados, cor.darkened(0.3), Vector3(0, 0, -90.0 * lado))
+	match comp.formato if comp else "":
+		"vinil":
+			for i in 3:
+				m.tubo(Vector3(-0.018 + i * 0.012, 0, 0), raio + 0.002, raio - 0.004, 0.005, lados, cor.lightened(0.18), Vector3(0, 0, 90))
+			for lado: float in [-1.0, 1.0]:
+				m.tubo(Vector3(lado * (largura * 0.5 + 0.0016), 0, 0), 0.026, 0.0115, 0.0012, lados, comp.cor_secundaria, Vector3(0, 0, -90.0 * lado))
+		"tampinha":
+			for i in 16:
+				var a := TAU * i / 16.0
+				m.caixa(Vector3(0, cos(a), sin(a)) * raio, Vector3(largura * 0.94, 0.01, 0.01), cor.lightened(0.12), Vector3(rad_to_deg(a), 0, 0))
+			for lado: float in [-1.0, 1.0]:
+				m.tubo(Vector3(lado * (largura * 0.5 + 0.0012), 0, 0), 0.034, 0.0115, 0.0012, lados, comp.cor_secundaria, Vector3(0, 0, -90.0 * lado))
+		"fogo":
+			for lado: float in [-1.0, 1.0]:
+				for i in 6:
+					var a := TAU * i / 6.0
+					m.caixa(Vector3(lado * (largura * 0.5 + 0.001), cos(a) * 0.034, sin(a) * 0.034), Vector3(0.004, 0.02, 0.008), Color(1.0, 0.92, 0.5), Vector3(rad_to_deg(a) + 25.0, 0, 0))
 	var material: Material = Materiais.personagem()
 	if comp and comp.brilho:
 		material = Materiais.brilhante(cor, 2.0)

@@ -65,7 +65,7 @@ func valor_do_abate(dados: DadosDoInimigo, elite: bool) -> float:
 	var j := get_tree().get_first_node_in_group(Constantes.GRUPO_JOGADOR) as Jogador
 	var no_embalo := j != null and j.combos.esta_ativo()
 	var bal := BancoDeDados.balanceamento()
-	return dados.pontos * (4.0 if elite else 1.0) * (minf(multiplicador, bal.teto_da_rua_por_abate) if no_embalo else bal.abate_fora_de_combo)
+	return dados.pontos * bal.peso_do_abate * (4.0 if elite else 1.0) * (minf(multiplicador, bal.teto_da_rua_por_abate) if no_embalo else bal.abate_fora_de_combo)
 
 
 ## Golpes a pé pontuam por acerto, com bônus pela sequência de HITS.

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_bandeja"
+nome = "Bandeja de Pastel"
+tipo = "deck"
+raridade = 0
+preco = 800
+atributos = {"aceleracao": 0.05}
+formato = "bandeja"
+estampa = "bandeja"
+descricao = "Alumínio com gordura de verdade. Escorrega que é uma beleza."
+conjunto = "lata_velha"
+cor_primaria = Color(0.72, 0.74, 0.76, 1.0)
+cor_secundaria = Color(0.8, 0.56, 0.16, 1.0)

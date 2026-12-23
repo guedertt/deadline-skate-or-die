@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_aquario"
+nome = "Aquário"
+tipo = "deck"
+raridade = 2
+preco = 0
+atributos = {"estabilidade": 0.08, "vida_maxima": 12.0}
+formato = "aquario"
+estampa = "aquario"
+descricao = "Tem água, tem pedrinha e tem um peixe que não morreu direito."
+rastro = "agua"
+vida = "aquario"
+brilho = true
+conjunto = "glub"
+efeito = "peixe"
+efeito_valores = {"classe_minima": 3.0, "chance": 0.5, "recarga": 3.0, "dano": 1.8, "raio": 7.0}
+obtencao = "chefe:glubao"
+dica = "dizem que o Glubão engoliu um."
+cor_primaria = Color(0.2, 0.62, 0.7, 1.0)
+cor_secundaria = Color(0.98, 0.56, 0.2, 1.0)

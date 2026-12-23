@@ -452,7 +452,7 @@ static func icone_latinha(tamanho: float = 32.0) -> TextureRect:
 ## Põe a latinha como ícone de um botão de compra (o preço fica no texto).
 static func com_latinha(botao: Button, tamanho := 26) -> Button:
 	botao.icon = textura_latinha()
-	botao.expand_icon = true
+	# Sem expand_icon: com ele o botão não conta a latinha na largura e o preço sai espremido.
 	botao.add_theme_constant_override("icon_max_width", tamanho)
 	return botao
 

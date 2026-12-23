@@ -17,7 +17,7 @@ const VELOCIDADE_AUTOMATICA := 0.45
 ## Ângulo inicial (giro, inclinação) em graus de cada tipo de peça.
 const VISTA_INICIAL := {
 	"deck": Vector2(90, 38), "trucks": Vector2(28, 18), "rodas": Vector2(58, 12),
-	"rolamentos": Vector2(24, 14), "montado": Vector2(62, 22),
+	"rolamentos": Vector2(24, 14), "lixa": Vector2(90, 60), "montado": Vector2(62, 22),
 }
 const VISTAS := {
 	"cima": Vector2(90, 88), "baixo": Vector2(90, -92), "lado": Vector2(90, 0), "frente": Vector2(0, 8),
@@ -37,7 +37,7 @@ var _distancia := DISTANCIA_PADRAO
 var _distancia_alvo := DISTANCIA_PADRAO
 var _parado_ha := 0.0
 var girar_sozinho := true
-## Tipo mostrado agora ("deck", "trucks", "rodas", "rolamentos" ou "montado") — para testes e UI.
+## Tipo mostrado agora ("deck", "trucks", "rodas", "rolamentos", "lixa" ou "montado") — para testes e UI.
 var tipo_mostrado := ""
 
 

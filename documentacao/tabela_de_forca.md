@@ -249,6 +249,26 @@ O pior caso para o chefe: jogador impecável, montagem boa, só o que tem de mai
 | O Pro Morto | 31 s | 30 s | 31 s |
 <!-- fim depois -->
 
+<!-- shapes -->
+## Shapes com efeito
+
+Uma partida inteira do robô bom na Pista Velha com cada um. O efeito para em 8% do dano do skatista.
+
+| Shape | Raridade | Dano da peça | Vida | Vezes que o efeito agiu | Dano do efeito |
+|---|---|---|---|---|---|
+| Amplificador | ÉPICO | +4% | +0 | 82 | 0,0% |
+| Aquário | ÉPICO | +0% | +12 | 26 | 0,0% |
+| Asfalto Vivo | LENDÁRIO | +6% | +0 | 36 | 0,7% |
+| Boca do Inferno | MALDITO | +8% | -10 | 7 | 0,5% |
+| Caixão | LENDÁRIO | +3% | +30 | 78 | 4,0% |
+| Freezer | ÉPICO | +0% | +20 | 734 | 0,0% |
+| Shape Glub Premiado | LENDÁRIO | +5% | +0 | 31 | 0,0% |
+| Glub Pura | LENDÁRIO | +0% | +0 | 93 | 0,0% |
+| Lava | ÉPICO | +5% | +0 | 28 | 0,1% |
+| O Prazo | MALDITO | +0% | -8 | 3 | 0,5% |
+| TV de Tubo | ÉPICO | +0% | +0 | 32 | 0,0% |
+<!-- fim shapes -->
+
 <!-- antes -->
 ## Antes (v5, medida em 22/12/2026)
 

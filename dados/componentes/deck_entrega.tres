@@ -17,3 +17,6 @@ formato = "popsicle"
 brilho = false
 inicial = false
 descricao = "Shape do personagem: só sai por conquista."
+raridade = 1
+rastro = "brasa"
+dica = "o Corre guarda um na bag."

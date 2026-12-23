@@ -14,6 +14,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gerar_dados import POSES, RAIZ, SN, Cor, V3, PI, escrever_tres, frase, marcos  # noqa: E402
+from pecas_do_skate import DESAFIOS, NOVAS, extras  # noqa: E402
 
 SCRIPT_MELHORIA = "res://scripts/progressao/dados_da_melhoria.gd"
 SCRIPT_MANOBRA = "res://scripts/manobras/dados_da_manobra.gd"
@@ -200,7 +201,7 @@ def gerar_shapes():
             "estampa": estampa, "formato": "popsicle", "brilho": False, "inicial": False,
             "descricao": "Shape do personagem: só sai por conquista.",
         }
-        escrever_tres("dados/componentes/%s.tres" % did, "DadosDoComponente", SCRIPT_COMPONENTE, base)
+        escrever_tres("dados/componentes/%s.tres" % did, "DadosDoComponente", SCRIPT_COMPONENTE, dict(base, **extras(did)))
         ouro = dict(base)
         ouro.update({
             "id": SN(did + "_ouro"), "nome": nome + " Dourado", "cor_primaria": Cor((0.95, 0.75, 0.2, 1.0)),
@@ -208,7 +209,7 @@ def gerar_shapes():
             "atributos": {k: v * 1.5 for k, v in atributos.items()},
             "descricao": "Versão dourada do shape do personagem: só para quem fez por merecer.",
         })
-        escrever_tres("dados/componentes/%s_ouro.tres" % did, "DadosDoComponente", SCRIPT_COMPONENTE, ouro)
+        escrever_tres("dados/componentes/%s_ouro.tres" % did, "DadosDoComponente", SCRIPT_COMPONENTE, dict(ouro, **extras(did + "_ouro")))
 
 
     # O shape da promoção: vale para qualquer skatista e só sai com as 12 latinhas douradas do mapa.
@@ -217,8 +218,21 @@ def gerar_shapes():
         "atributos": {"velocidade_maxima": 0.05, "manuseio": 0.1, "raio_coleta": 0.25, "mult_dano": 0.05},
         "cor_primaria": Cor((0.96, 0.74, 0.16, 1.0)), "cor_secundaria": Cor((0.2, 0.62, 0.14, 1.0)),
         "estampa": "glub", "formato": "popsicle", "brilho": True, "inicial": False,
-        "descricao": "Prêmio da promoção que ninguém ganhou: doze latinhas douradas, um shape.",
+        "descricao": "Prêmio da promoção que ninguém ganhou: doze latinhas douradas, um shape.", **extras("deck_glub"),
     })
+
+
+def gerar_pecas_novas():
+    """Shapes, trucks, rodas e lixas da 6.1 (tabela em pecas_do_skate.py)."""
+    dicas = {d[6]: d[7] for d in DESAFIOS}
+    for nova in NOVAS:
+        campos = {k: v for k, v in nova.items() if k not in ("cor1", "cor2")}
+        campos["id"] = SN(nova["id"])
+        campos["cor_primaria"] = Cor(nova["cor1"] + (1.0,))
+        campos["cor_secundaria"] = Cor(nova["cor2"] + (1.0,))
+        if nova["id"] in dicas:
+            campos["dica"] = dicas[nova["id"]]
+        escrever_tres("dados/componentes/%s.tres" % nova["id"], "DadosDoComponente", SCRIPT_COMPONENTE, campos)
 
 
 def gerar_conquistas():
@@ -226,6 +240,11 @@ def gerar_conquistas():
         escrever_tres("dados/conquistas/%s.tres" % cid, "DadosDaConquista", SCRIPT_CONQUISTA, {
             "id": SN(cid), "nome": nome, "descricao": desc, "estatistica": estat, "meta": float(meta),
             "icone": icone, "recompensas": [recompensa], "ordem": 40 + i,
+        })
+    for i, (cid, nome, desc, estat, meta, icone, peca, _dica) in enumerate(DESAFIOS):
+        escrever_tres("dados/conquistas/%s.tres" % cid, "DadosDaConquista", SCRIPT_CONQUISTA, {
+            "id": SN(cid), "nome": nome, "descricao": desc, "estatistica": estat, "meta": float(meta),
+            "icone": icone, "recompensas": ["peca:" + peca], "ordem": 60 + i,
         })
 
 
@@ -263,6 +282,7 @@ if __name__ == "__main__":
     gerar_poderes()
     gerar_exclusivos()
     gerar_shapes()
+    gerar_pecas_novas()
     gerar_conquistas()
     atualizar_personagens()
     print("Dados da v4 gerados.")

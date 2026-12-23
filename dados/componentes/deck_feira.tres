@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_feira"
+nome = "Tábua de Feira"
+tipo = "deck"
+raridade = 0
+preco = 700
+atributos = {"estabilidade": 0.04}
+formato = "tabua"
+estampa = "tabua"
+descricao = "Saiu da barraca de tomate. Ainda tem preço por quilo."
+cor_primaria = Color(0.72, 0.54, 0.34, 1.0)
+cor_secundaria = Color(0.86, 0.24, 0.18, 1.0)

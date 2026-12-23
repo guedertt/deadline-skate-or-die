@@ -1068,6 +1068,27 @@ def sons_dos_skatistas():
     salvar("efeitos_sonoros", "acorde", fade(distorcer(acorde, 4.0), 0.004, 0.15), 0.55)
 
 
+def sons_dos_shapes():
+    """Shapes malditos e épicos: rugido, badalada de relógio velho, mordida e chiado de TV."""
+    rng = random.Random(610)
+    n = lambda d: int(d * TAXA)
+    d = 0.95
+    garganta = somar(escalar(serra(58.0, d), 0.7), escalar(serra(61.5, d), 0.6), escalar(passa_faixa(ruido(d, rng), 520.0, 0.5), 1.1))
+    salvar("efeitos_sonoros", "rugido_do_shape", fade(passa_baixa(distorcer(garganta, 3.4), 1500.0), 0.08, 0.5), 0.85)
+    d = 1.6
+    sino = somar(*[escalar(aplicar(seno(f, d), envelope_exp(n(d), t)), g) for f, t, g in
+                   ((220.0, 0.7, 1.0), (222.4, 0.7, 0.6), (439.0, 0.42, 0.5), (663.0, 0.26, 0.4), (1187.0, 0.1, 0.3))])
+    batida = aplicar(passa_baixa(ruido(d, rng), 1900.0), envelope_exp(n(d), 0.02))
+    salvar("efeitos_sonoros", "badalada_do_shape", fade(distorcer(somar(sino, batida), 1.4), 0.002, 0.3), 0.8)
+    mordida = array("f", bytes(4 * n(0.26)))
+    for quando, tom in ((0.0, 210.0), (0.09, 150.0)):
+        dente = somar(aplicar(seno(tom, 0.12, tom * 0.5), envelope_exp(n(0.12), 0.03)), aplicar(passa_faixa(ruido(0.12, rng), 2600.0, 0.5), envelope_exp(n(0.12), 0.012)))
+        misturar(mordida, dente, quando, 1.0)
+    salvar("efeitos_sonoros", "mordida_do_shape", mordida, 0.7)
+    chiado = somar(passa_faixa(ruido(0.5, rng), 4200.0, 0.3), escalar(seno(110.0, 0.5), 0.15))
+    salvar("efeitos_sonoros", "chiado_da_tv", fade(chiado, 0.01, 0.3), 0.5)
+
+
 def main():
     alvo = sys.argv[1] if len(sys.argv) > 1 else "tudo"
     if alvo in ("tudo", "efeitos", "v6"):
@@ -1076,6 +1097,9 @@ def main():
     if alvo in ("tudo", "efeitos", "cartas"):
         print("Cartas e mochila:")
         sons_das_cartas()
+    if alvo in ("tudo", "efeitos", "shapes"):
+        print("Sons dos shapes:")
+        sons_dos_shapes()
     if alvo in ("tudo", "efeitos", "skatistas"):
         print("Sons dos skatistas:")
         sons_dos_skatistas()

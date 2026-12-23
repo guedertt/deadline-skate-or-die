@@ -14,6 +14,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from poses_das_manobras import poses  # noqa: E402
+from pecas_do_skate import PRECOS, extras  # noqa: E402
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -602,48 +603,48 @@ def gerar_permanentes():
 # ---------------------------------------------------------------------------
 COMPONENTES = [
     # id, nome, tipo, preco, estrelas, atributos, cor1, cor2, estampa, formato, brilho, inicial, descricao
-    ("deck_basico", "Shape da Loja", "deck", 0, 0, {}, (0.55, 0.45, 0.35), (0.90, 0.45, 0.10), "listras", "popsicle",
+    ("deck_basico", "Shape da Loja", "deck", 0, {}, (0.55, 0.45, 0.35), (0.90, 0.45, 0.10), "listras", "popsicle",
      False, True, "Shape genérico comprado na última loja que ainda estava aberta."),
-    ("deck_caveira", "Caveira Punk", "deck", 120, 0, {"manuseio": 0.08}, (0.12, 0.12, 0.12), (0.92, 0.90, 0.85),
+    ("deck_caveira", "Caveira Punk", "deck", 0, {"manuseio": 0.08}, (0.12, 0.12, 0.12), (0.92, 0.90, 0.85),
      "caveira", "popsicle", False, False, "Leve e responsivo. Manobras saem mais rápido."),
-    ("deck_xadrez", "Xadrez Velho", "deck", 180, 1, {"estabilidade": 0.05, "controle_aereo": 0.15},
+    ("deck_xadrez", "Xadrez Velho", "deck", 1, {"estabilidade": 0.05, "controle_aereo": 0.15},
      (0.90, 0.88, 0.80), (0.10, 0.10, 0.10), "xadrez", "old_school", False, False,
      "Shape old school largo: estável no ar e na aterrissagem."),
-    ("deck_chamas", "Inferno na Rua", "deck", 220, 2, {"manuseio": 0.10, "vida_maxima": 10.0},
+    ("deck_chamas", "Inferno na Rua", "deck", 2, {"manuseio": 0.10, "vida_maxima": 10.0},
      (0.20, 0.05, 0.05), (1.00, 0.50, 0.05), "chamas", "popsicle", False, False,
      "Chamas pintadas à mão. Rápido e resistente."),
-    ("deck_biohazard", "Risco Biológico", "deck", 300, 3, {"estabilidade": 0.08, "vida_maxima": 25.0},
+    ("deck_biohazard", "Risco Biológico", "deck", 3, {"estabilidade": 0.08, "vida_maxima": 25.0},
      (0.85, 0.80, 0.10), (0.10, 0.10, 0.08), "biohazard", "cruiser", False, False,
      "Compensado reforçado com placas de contenção. Durável."),
-    ("deck_raio", "Descarga", "deck", 400, 5, {"manuseio": 0.18, "estabilidade": -0.03, "chance_critico": 0.03},
+    ("deck_raio", "Descarga", "deck", 5, {"manuseio": 0.18, "estabilidade": -0.03, "chance_critico": 0.03},
      (0.10, 0.12, 0.25), (0.35, 0.80, 1.00), "raio", "popsicle", True, False,
      "Shape agressivo: manobras muito rápidas e mais críticos, porém menos estável."),
-    ("deck_bode", "Shape do Bode", "deck", 650, 10, {"manuseio": 0.15, "vida_maxima": 20.0, "mult_dano": 0.08},
+    ("deck_bode", "Shape do Bode", "deck", 10, {"manuseio": 0.15, "vida_maxima": 20.0, "mult_dano": 0.08},
      (0.30, 0.10, 0.35), (0.95, 0.85, 0.30), "bode", "popsicle", True, False,
      "O shape assinatura. Para quem já provou o que vale."),
-    ("trucks_basico", "Trucks de Aço", "trucks", 0, 0, {}, (0.65, 0.65, 0.68), (0.30, 0.30, 0.32), "lisa", "",
+    ("trucks_basico", "Trucks de Aço", "trucks", 0, {}, (0.65, 0.65, 0.68), (0.30, 0.30, 0.32), "lisa", "",
      False, True, "Trucks padrão. Fazem o trabalho."),
-    ("trucks_leves", "Trucks Ocos", "trucks", 150, 0, {"curva": 0.15, "controle_aereo": 0.10},
+    ("trucks_leves", "Trucks Ocos", "trucks", 0, {"curva": 0.15, "controle_aereo": 0.10},
      (0.85, 0.85, 0.30), (0.30, 0.30, 0.32), "lisa", "", False, False, "Eixos ocos: leves e ágeis nas curvas."),
-    ("trucks_pesados", "Trucks Blindados", "trucks", 200, 2, {"estabilidade": 0.08, "curva": -0.05, "vida_maxima": 15.0},
+    ("trucks_pesados", "Trucks Blindados", "trucks", 2, {"estabilidade": 0.08, "curva": -0.05, "vida_maxima": 15.0},
      (0.25, 0.25, 0.28), (0.60, 0.15, 0.10), "lisa", "", False, False, "Pesados e firmes. Aterrissagens seguras."),
-    ("trucks_titanio", "Trucks de Titânio", "trucks", 420, 6, {"curva": 0.20, "estabilidade": 0.05},
+    ("trucks_titanio", "Trucks de Titânio", "trucks", 6, {"curva": 0.20, "estabilidade": 0.05},
      (0.55, 0.75, 0.85), (0.20, 0.25, 0.30), "lisa", "", True, False, "O melhor dos dois mundos."),
-    ("rodas_basicas", "Rodas 52mm", "rodas", 0, 0, {}, (0.92, 0.90, 0.82), (0.5, 0.5, 0.5), "lisa", "",
+    ("rodas_basicas", "Rodas 52mm", "rodas", 0, {}, (0.92, 0.90, 0.82), (0.5, 0.5, 0.5), "lisa", "",
      False, True, "Rodas de street comuns."),
-    ("rodas_macias", "Rodas Macias 60mm", "rodas", 140, 0, {"aderencia": 0.25, "aceleracao": 0.10, "velocidade_maxima": -0.03},
+    ("rodas_macias", "Rodas Macias 60mm", "rodas", 0, {"aderencia": 0.25, "aceleracao": 0.10, "velocidade_maxima": -0.03},
      (0.95, 0.45, 0.20), (0.5, 0.5, 0.5), "lisa", "", False, False, "Grudam no chão: curvas firmes e boa arrancada."),
-    ("rodas_duras", "Rodas Duras 99A", "rodas", 160, 1, {"velocidade_maxima": 0.10, "aderencia": -0.10},
+    ("rodas_duras", "Rodas Duras 99A", "rodas", 1, {"velocidade_maxima": 0.10, "aderencia": -0.10},
      (0.95, 0.95, 0.95), (0.5, 0.5, 0.5), "lisa", "", False, False, "Muito rápidas, mas escorregam nas curvas."),
-    ("rodas_neon", "Rodas Neon", "rodas", 380, 4, {"velocidade_maxima": 0.08, "aceleracao": 0.12, "aderencia": 0.10},
+    ("rodas_neon", "Rodas Neon", "rodas", 4, {"velocidade_maxima": 0.08, "aceleracao": 0.12, "aderencia": 0.10},
      (0.40, 1.00, 0.30), (0.5, 0.5, 0.5), "lisa", "", True, False, "Brilham no escuro. E são ótimas."),
-    ("rol_basico", "Rolamentos ABEC 3", "rolamentos", 0, 0, {}, (0.6, 0.6, 0.6), (0.3, 0.3, 0.3), "lisa", "",
+    ("rol_basico", "Rolamentos ABEC 3", "rolamentos", 0, {}, (0.6, 0.6, 0.6), (0.3, 0.3, 0.3), "lisa", "",
      False, True, "Rolamentos de entrada."),
-    ("rol_abec7", "Rolamentos ABEC 7", "rolamentos", 130, 0, {"aceleracao": 0.12, "eficiencia": 0.10},
+    ("rol_abec7", "Rolamentos ABEC 7", "rolamentos", 0, {"aceleracao": 0.12, "eficiencia": 0.10},
      (0.7, 0.7, 0.75), (0.3, 0.3, 0.3), "lisa", "", False, False, "Arrancada melhor e perdem menos velocidade."),
-    ("rol_ceramica", "Rolamentos de Cerâmica", "rolamentos", 300, 3, {"eficiencia": 0.25, "velocidade_maxima": 0.05},
+    ("rol_ceramica", "Rolamentos de Cerâmica", "rolamentos", 3, {"eficiencia": 0.25, "velocidade_maxima": 0.05},
      (0.95, 0.95, 0.95), (0.3, 0.3, 0.3), "lisa", "", False, False, "Quase não perdem velocidade ao deslizar."),
-    ("rol_suicida", "Rolamentos Suicidas", "rolamentos", 450, 6,
+    ("rol_suicida", "Rolamentos Suicidas", "rolamentos", 6,
      {"aceleracao": 0.25, "velocidade_maxima": 0.10, "estabilidade": -0.05}, (0.80, 0.10, 0.10), (0.3, 0.3, 0.3),
      "lisa", "", True, False, "Sem blindagem, sem freio, sem medo."),
 ]
@@ -651,20 +652,20 @@ COMPONENTES = [
 
 def gerar_componentes():
     limpar_pasta("dados/componentes")
-    for (cid, nome, tipo, preco, estrelas, attrs, c1, c2, estampa, formato, brilho, inicial, desc) in COMPONENTES:
+    for (cid, nome, tipo, estrelas, attrs, c1, c2, estampa, formato, brilho, inicial, desc) in COMPONENTES:
         escrever_tres(
             "dados/componentes/%s.tres" % cid, "DadosDoComponente", "res://scripts/skate/dados_do_componente.gd",
             {
-                "id": SN(cid), "nome": nome, "descricao": desc, "tipo": tipo, "preco": preco,
+                "id": SN(cid), "nome": nome, "descricao": desc, "tipo": tipo, "preco": PRECOS.get(cid, 0),
                 "estrelas_necessarias": estrelas, "atributos": {k: float(v) for k, v in attrs.items()},
                 "cor_primaria": Cor(c1), "cor_secundaria": Cor(c2), "estampa": estampa, "formato": formato,
-                "brilho": brilho, "inicial": inicial,
+                "brilho": brilho, "inicial": inicial, **extras(cid),
             },
         )
     limpar_pasta("dados/skates")
     escrever_tres("dados/skates/montagem_padrao.tres", "MontagemDeSkate", "res://scripts/skate/montagem_de_skate.gd",
                   {"nome": "Montagem de Rua", "deck": SN("deck_basico"), "trucks": SN("trucks_basico"),
-                   "rodas": SN("rodas_basicas"), "rolamentos": SN("rol_basico")})
+                   "rodas": SN("rodas_basicas"), "rolamentos": SN("rol_basico"), "lixa": SN("lixa_preta")})
 
 
 # ---------------------------------------------------------------------------
@@ -674,7 +675,7 @@ FASES = [
     dict(id="pista_velha", indice=0, nome="A Pista Velha", subtitulo="Fase 1 — Onde tudo começou",
          descricao="A pista abandonada do bairro, do fim de tarde até a madrugada. Rampas, corrimãos e muito zumbi.",
          cena_pista="res://cenas/pistas/pista_velha.tscn", musica="exploracao",
-         duracao=360.0, fracao_minichefe=0.55, metas_de_pontos=PI([15000, 40000, 80000]),
+         duracao=360.0, fracao_minichefe=0.55, metas_de_pontos=PI([40000, 130000, 900000]),
          minichefes=["acougueiro"], chefe=SN("zelador"),
          composicao={"comum": 10.0, "corredor": 3.0, "tanque": 1.0, "explosivo": 1.0},
          tempo_liberacao={"comum": 0.0, "corredor": 40.0, "tanque": 110.0, "explosivo": 160.0},
@@ -687,7 +688,7 @@ FASES = [
     dict(id="pizzaria", indice=1, nome="Pizzaria 24h", subtitulo="Fase 2 — Entrega atrasada",
          descricao="A maior pizzaria da cidade, aberta até o fim do mundo: cozinha gigante, fornos que lançam, balcões de inox, motos de entrega e a placa no telhado.",
          cena_pista="res://cenas/pistas/pizzaria.tscn", musica="exploracao",
-         duracao=420.0, fracao_minichefe=0.55, metas_de_pontos=PI([20000, 54000, 108000]),
+         duracao=420.0, fracao_minichefe=0.55, metas_de_pontos=PI([65000, 200000, 980000]),
          minichefes=["inchado"], chefe=SN("rei_do_transito"),
          primeira_onda={"comum": 3.0, "corredor": 2.0},
          composicao={"comum": 9.0, "corredor": 4.0, "tanque": 1.5, "explosivo": 2.0, "cuspidor": 2.0},
@@ -701,7 +702,7 @@ FASES = [
     dict(id="metro", indice=2, nome="Metrô Linha Final", subtitulo="Fase 3 — Última composição",
          descricao="Estação a céu aberto em dois andares: escadas rolantes para grind, trens parados, um trem que passa sem parar, túneis escuros e o trilho energizado.",
          cena_pista="res://cenas/pistas/metro.tscn", musica="tensao",
-         duracao=480.0, fracao_minichefe=0.55, metas_de_pontos=PI([27500, 73000, 146000]),
+         duracao=480.0, fracao_minichefe=0.55, metas_de_pontos=PI([110000, 265000, 1300000]),
          minichefes=["brutamontes"],
          chefe=SN("mae_do_metro"),
          primeira_onda={"comum": 2.0, "corredor": 3.0, "explosivo": 1.0},
@@ -716,7 +717,7 @@ FASES = [
     dict(id="glub_park", indice=3, nome="Glub Park", subtitulo="Fase 4 — Verão eterno",
          descricao="O parque aquático da Glub Cola, fechado desde o recall: piscinas secas que viraram bowl, rio sem água, quatro tobogãs para descer no grind e uma onda verde que ninguém desligou.",
          cena_pista="res://cenas/pistas/glub_park.tscn", musica="exploracao",
-         duracao=510.0, fracao_minichefe=0.55, metas_de_pontos=PI([32000, 85000, 170000]),
+         duracao=510.0, fracao_minichefe=0.55, metas_de_pontos=PI([175000, 540000, 2600000]),
          minichefes=["salva_vidas"],
          chefe=SN("glubao"),
          primeira_onda={"comum": 2.0, "corredor": 3.0, "explosivo": 1.5},
@@ -731,7 +732,7 @@ FASES = [
     dict(id="usina", indice=4, nome="Usina Nuclear", subtitulo="Fase 5 — Ingrediente secreto",
          descricao="A usina que fazia o ingrediente do refri: passarelas para ir pulando, tanques, esteiras, piscinas verdes e a torre de resfriamento que virou bowl.",
          cena_pista="res://cenas/pistas/usina.tscn", musica="tensao",
-         duracao=540.0, fracao_minichefe=0.55, metas_de_pontos=PI([37000, 98500, 197000]),
+         duracao=540.0, fracao_minichefe=0.55, metas_de_pontos=PI([260000, 730000, 3200000]),
          minichefes=["vulto"],
          chefe=SN("a_prensa"),
          primeira_onda={"comum": 2.0, "corredor": 3.0, "explosivo": 2.0},
@@ -746,7 +747,7 @@ FASES = [
     dict(id="marco_zero", indice=5, nome="Marco Zero", subtitulo="Fase 6 — O dia seguinte",
          descricao="O que sobrou da cidade depois que a usina explodiu: prédios caídos viraram rampas, fogo por todo lado e a cratera que virou o último bowl. O Pro Morto espera lá no fundo.",
          cena_pista="res://cenas/pistas/marco_zero.tscn", musica="exploracao",
-         duracao=600.0, fracao_minichefe=0.55, metas_de_pontos=PI([50000, 133000, 265500]),
+         duracao=600.0, fracao_minichefe=0.55, metas_de_pontos=PI([430000, 1150000, 4800000]),
          minichefes=["brutamontes"],
          chefe=SN("pro_morto"),
          primeira_onda={"comum": 2.0, "corredor": 3.0, "explosivo": 2.0},

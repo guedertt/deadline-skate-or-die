@@ -191,8 +191,12 @@ func _ready() -> void:
 	_fase = randf() * TAU
 
 
-## Na história, cada um anda sempre com o shape dele (o que o jogador equipou não muda a cena).
+## Na história, cada um anda com o shape dele; quem o jogador escolheu anda com o que está equipado (se já
+## trocou o de fábrica).
 static func _pecas_de(dados: DadosDoPersonagem) -> Dictionary:
+	var pecas := ConstrutorDeSkate.pecas_equipadas()
+	if String(dados.id) == Salvamento.personagem_selecionado() and pecas["deck"] != "deck_basico":
+		return pecas
 	return ConstrutorDeSkate.pecas_equipadas().merged({"deck": SHAPES.get(String(dados.id), "deck_basico")}, true)
 
 

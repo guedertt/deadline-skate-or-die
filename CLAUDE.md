@@ -2,7 +2,7 @@
 
 Guia para quem (humano ou Claude) for continuar o **DEADLINE: SKATE OR DIE** (o dono chama de
 "BODE"): roguelite 3D de sobrevivência zumbi em que as manobras de skate são a arma, feito em
-**Godot 4.8 + GDScript**. Versão atual: **6.0.0** (ramo `v6`, ainda sem merge na `main`). Leia também o `README.md` e a pasta `documentacao/`.
+**Godot 4.8 + GDScript**. Versão atual: **6.1.0**. Leia também o `README.md` e a pasta `documentacao/`.
 
 ## Regras do dono do projeto (obrigatórias)
 
@@ -59,6 +59,8 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 | Capturas de QA de um roteiro | `ROTEIRO=loja ferramentas/qa/foto_jogo.sh` (fotos em `fotos_qa/`) |
 | Juntar capturas numa folha | `python -I ferramentas/qa/folha.py fotos_qa/folha.png 3 2 fotos_qa/a.png fotos_qa/b.png` |
 | Folha com todas as manobras em 6 quadros | `PERSONAGEM=bode MANOBRAS=kickflip,heelflip "$GODOT" --path . -s ferramentas/qa/folha_de_manobras.gd --resolution 1920x1080` |
+| Os shapes em folha (`SO=ids`, `LADO=baixo/cima/montado/manobra/combo`, `TIPO=trucks/rodas`) | `SO=deck_lava LADO=manobra SAIDA=folha.png "$GODOT" --path . -s ferramentas/qa/folha_de_shapes.gd --resolution 1920x1080` |
+| Medir pontos por fase com três robôs (demora; `CONTINUAR=1` retoma) | `PARTIDAS=20 SAIDA=pontos.jsonl ferramentas/qa/medir_pontos.sh 11` e depois `python -I ferramentas/qa/tabela_de_pontos.py pontos.jsonl --sugerir` |
 | Vitrine dos bonecos | `VITRINE=humanos ferramentas/qa/vitrine.sh` (ou `zumbis`, `chefes`, `perto`) |
 | Liberar tudo no save para testar (jogo fechado!) | `python -I ferramentas/qa/liberar_tudo.py . "<salvamento.json>" "<copia.json>"` |
 
@@ -76,18 +78,22 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
   `intro_mini`, `hud`, `hud_v4`, `morte`, `luta`, `grind`, `queda`, `garagem`, `oficina`, `tutorial`,
   `policia`, `distribuicao`, `visual_melhorias`, `ceu` (com `FASE=n`), `panorama` (com `FASE=n`), `loja_sem_texto`,
   `loja_continuar`, `cutscene` (com `CUTSCENE=id` e `FOTOS="1.5,4,9"` em segundos), `rostos`, `fitas` (com `SO=id1,id2`), `telas`, `menus_da_loja`,
-  `cartas`, `mochila`, `recheio` (com `FASE=n`), `fins`, `vazamento`, `peso_das_telas` e outros. Para um caso novo,
+  `cartas`, `garagem_shapes`, `peca_nova` (com `SO=id`), `segredos` (com `FASE=1` ou `3`), `shape_nas_telas` e `shape_em_acao` (com `SO=id`), `fichas`, `mochila`, `recheio` (com `FASE=n`), `fins`, `vazamento`, `peso_das_telas` e outros. Para um caso novo,
   acrescente um roteiro com os passos que já existem (`cena`, `fase`, `esperar`, `foto`, `pressionar`,
   `apertar`, `metodo_menu`, `no`, `zumbis`, `melhorias_visuais`...).
 
 ## Repositório (git)
 
-- GitHub **privado**: `https://github.com/oudbreno/deadline-skate-or-die`, ramo `main`.
+- **Público (é aqui que o trabalho continua)**: `https://github.com/oudbreno/deadline-skate-or-die-publico`, ramo `main`, a partir da 6.1.0.
+- Privado e antigo: `https://github.com/oudbreno/deadline-skate-or-die` (até a 5.0.0). Os históricos têm os mesmos commits, mas com identificadores diferentes: no
+  público o e-mail do autor foi trocado pelo anônimo do GitHub. **Não misture os dois** e não faça push do repositório antigo no público.
+- O público é visível para qualquer pessoa: nunca comite e-mail, senha, salvamento do jogador nem caminho de pasta pessoal. Antes do primeiro commit numa máquina
+  nova: `git config user.email "oudbreno@users.noreply.github.com"`.
 - Commits com mensagem em PT-BR. Faça commit/push quando o dono pedir (ou ao fechar uma versão que ele aprovou).
 - Fora do git (`.gitignore`): `.godot/` (cache, recriado com `--import`), `executavel/`, `fotos_qa/`.
   O `.gitattributes` mantém LF (padrão do Godot) e marca os binários.
 - Ao clonar numa máquina nova: instale o Godot 4.8, rode `--import`, depois os testes.
-- **Releases**: o jogo pronto vai como `.zip` numa Release (já estão lá a 4.0.0, tag `v4.0.0`, e a 5.0.0, tag `v5.0.0`), porque o
+- **Releases**: o jogo pronto vai como `.zip` numa Release (6.1.0 no público; 4.0.0 e 5.0.0 no antigo), porque o
   `.exe` passa do limite de 100 MB por arquivo do git. Para uma versão nova: exportar, zipar o `.exe` e o
   `.pck` (mesmo nome, com um LEIA-ME), criar a Release pela API do GitHub e enviar o `.zip` como asset.
   Não há `gh` instalado na máquina do dono; o git usa o Git Credential Manager.
@@ -99,6 +105,10 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
   chefes com apresentação e arena, fases e pontos do mundo, mapa da cidade, pistas bônus, poderes,
   interface, áudio, visual): `documentacao/sistemas.md`.
 - **Controles**: `documentacao/controles.md`. **Instalação e exportação**: `documentacao/instalacao.md`.
+- **Tudo num arquivo só**: `documentacao/CONTEXTO_COMPLETO.md` (gerado por `python -I ferramentas/gerar_contexto.py`: o jogo explicado, o catálogo tirado de
+  `dados/` e as decisões). Rode de novo sempre que mudar dados, o prompt ou as decisões; a bateria reprova se ele estiver velho.
+- **Porquê, recusas e ideias do dono**: `documentacao/decisoes_e_ideias.md`. Leia antes de propor algo; decisão nova entra lá no mesmo commit. Os pedidos
+  originais estão em `documentacao/pedidos_do_dono/`.
 - **Prompt para outra IA**: `documentacao/prompt_para_outra_ia.md` (o jogo inteiro e as regras, para o dono
   colar em outra IA). Atualize junto com o `historico.md` a cada versão.
 - Conteúdo é dado (`dados/*.tres`); muitos são gerados por `ferramentas/gerar_dados*.py`. Ícones:
@@ -120,11 +130,11 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 - `grab_focus` adiado num controle que pode sair da árvore: use o `_focar(controle)` dos menus.
 - Escala da interface: base 1280×720 com `stretch canvas_items` (tamanhos de UI pensados nessa base).
 
-## Estado atual (v6.0.0, dezembro de 2026)
+## Estado atual (v6.1.0, dezembro de 2026)
 
-Feito e testado (196 testes, 36.247 verificações, 0 falhas). O andamento de cada etapa, com as decisões tomadas, está em
-`documentacao/prompts_v6/PROGRESSO.md`:
-- **Interface de sucata**: botões de tábua (`Sucata3D`), teclas 3D que seguem teclado/controle (`TeclaDeSucata`), papel colado
+Feito e testado (255 testes, 42.784 verificações, 0 falhas). O andamento de cada etapa, com as decisões tomadas, está em
+`documentacao/prompts_v6_1/PROGRESSO.md` (e o da 6.0 em `documentacao/prompts_v6/PROGRESSO.md`):
+- **Interface de sucata**: botões de tábua 3D com letra pregada (`Madeira3D` + `Sucata3D`), teclas 3D que seguem teclado/controle (`TeclaDeSucata`), papel colado
   (`TemaDaInterface.folha_colada`). Nada de painel preto liso. Em texto, tecla é `{acao}` + `TeclaDeSucata.com_teclas()`.
 - **HUD**: `Eventos.aviso(tipo, texto, dados)` com lugar por tipo (`CentralDeAvisos`); terço central livre; rostos novos.
 - **Movimento**: `Derrapada` (Q / RB no skate; freio no Ctrl; skate no R, 2 cargas, desvio perfeito); corrimão acelera, carrega e explode; equilíbrio por
@@ -132,19 +142,24 @@ Feito e testado (196 testes, 36.247 verificações, 0 falhas). O andamento de ca
 - **Manobras**: 39 em 6 classes; Lendárias transformam a manobra no ar; Malditas com H e combo de 10 ou mais.
 - **Filmadora** e estante de fitas VHS; **cartas 3D** por raridade; **mochila** (I / L3).
 - **6 fases** (Glub Park é a de índice 3) cheias de linhas, atalhos e lugares; **5 pistas bônus**.
-- **Força**: +4% por nível, marcos no 3 e no máximo, explosão de nível, 3 dificuldades (`dados/dificuldades/`), ondas com respiro,
+- **Força**: +4% por nível, marcos no 3 e no máximo, explosão de nível, 3 dificuldades (`dados/dificuldades/`) escolhidas **na porta de cada fase**, ondas com respiro,
   Sufoco de 3 min com baús e portão. Chefe final tem casca grossa (`TetoDeDanoDoChefe`); golpe único tira no máximo 70% da vida.
 - **Mapa** de ilhas para andar livre (`scripts/mapa/`); **seleção na calçada**; **12 cutscenes** por passos
   (`scripts/cutscenes/roteiros/`); **loja em 7 estados** conforme `fases_vencidas`.
+- **Vitória na queda do chefe**: fase, estrelas e latinhas são gravadas na hora; o Sufoco paga só o que render a mais. Pontes saem de `nos_concluidos`.
+- **Metas de estrelas** medidas com robôs (`documentacao/tabela_de_pontos.md`, `testes/medidas_de_pontos.json`); iguais nas três dificuldades.
+- **67 peças** em 5 raridades (`ferramentas/pecas_do_skate.py`): forma (`FormasDeShape`), estampa (`DesenhosDosShapes`), vida (`ShapeVivo`), rastro
+  (`RastroDoShape`), efeito com orçamento de 8% (`EfeitosDoShape`), conjuntos, segredos (`SegredoDeShape`) e queda de chefe.
+- **Dados**: rode `python ferramentas/gerar_dados.py` SEMPRE seguido de `python ferramentas/gerar_dados_v4.py` (o primeiro limpa as pastas).
+- Ferramentas e testes nascem **sem gravar** (`FuncoesAuxiliares.aberto_por_ferramenta`).
 - Modo de teste: `"mapa_liberado": true` no salvamento abre o mapa todo (`MapaDaCorrida.liberado()`).
 
 Pendências conhecidas:
-- `executavel/`: o nome canônico (`DEADLINE - SKATE OR DIE.exe`) ainda é a **5.0.0**; a nova é `DEADLINE - SKATE OR DIE 6.0.exe`.
-  O dono decide depois de jogar: trocar a canônica, juntar o ramo `v6` na `main`, push e Release.
-- O save do dono foi zerado a pedido dele em 22/12/2026 (cópia em `salvamento_antes_da_v6_2026-12-22.json`, na
-  pasta do salvamento). **Não zerar de novo.**
-- Sem playtest humano da v6: espere ajustes na derrapada, nas pendidas do corrimão, nas Malditas, no ritmo das ondas e na duração
-  das cutscenes. As metas de pontos podem estar fáceis (o robô fez 510 mil na Fase 1; a maior meta é 80 mil).
+- O executável canônico é o `DEADLINE - SKATE OR DIE 6.1.exe`; os
+  antigos ficam em `executavel/antigas/`.
+- O save do dono foi zerado a pedido dele em 22/12/2026, duas vezes. **Não zerar de novo sem ele pedir.**
+- Sem playtest humano da v6.1: espere ajustes nas metas de pontos, nos preços da Garagem, na força dos efeitos dos shapes, na derrapada,
+  nas Malditas e no ritmo das ondas.
 
 ## Decisões do dono ao longo das versões (resumo)
 
@@ -178,3 +193,6 @@ Pendências conhecidas:
   sentir que ficou mais forte; três dificuldades; derrapada para desviar de tudo; corrimão que vale a pena; Malditas difíceis de
   propósito; Glub Park entre o Metrô e a Usina; mapa em ilhas "trash", andar livre; fases sem vazio; história mostrada com skate, a
   latinha fechada até o fim; a loja muda para sempre conforme as fases vencidas.
+- **v6.1**: ponte que sempre abre; vitória vale na queda do chefe; arena sem fuga; Q derrapa, R sobe e desce do skate, Ctrl só freia; madeira
+  com volume de verdade e letra pregada; dificuldade na porta da fase; metas de estrelas que dão orgulho; ficha entendida sem ler; shapes
+  absurdos com raridade, que se mexem e têm efeito pequeno (tempero, não obrigação).

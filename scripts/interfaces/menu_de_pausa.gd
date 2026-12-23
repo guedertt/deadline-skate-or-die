@@ -162,8 +162,16 @@ func _preencher_relatorio() -> void:
 		_relatorio.add_child(linha)
 
 
-## "15 / 40 / 80 MIL": as três metas numa linha que cabe na folha.
+## "15 / 40 / 80 MIL" ou "260 / 730 MIL / 3,2 MI": as três metas numa linha que cabe na folha.
 static func _metas_curtas(metas: Array) -> String:
+	if metas.max() >= 1000000:
+		# A unidade só aparece na última meta de cada tamanho.
+		var curtas: Array = metas.map(TapumeDaFase.meta_curta)
+		for i in curtas.size() - 1:
+			var unidade: String = " " + String(curtas[i]).get_slice(" ", 1)
+			if String(curtas[i + 1]).ends_with(unidade):
+				curtas[i] = String(curtas[i]).trim_suffix(unidade)
+		return " / ".join(curtas)
 	var redondas := metas.all(func(m: int) -> bool: return m % 1000 == 0)
 	return " / ".join(metas.map(func(m: int) -> String: return str(m / 1000) if redondas else FuncoesAuxiliares.formatar_numero(m))) + (" MIL" if redondas else "")
 

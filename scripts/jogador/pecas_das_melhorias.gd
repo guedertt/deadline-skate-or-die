@@ -631,11 +631,11 @@ func _medidas_do_skate() -> Dictionary:
 		var caixa := rodas.mesh.get_aabb()
 		medidas["roda_x"] = caixa.end.x
 		medidas["eixo_z"] = caixa.end.z - ConstrutorDeSkate.RAIO_RODA
-	var shape := modelo.get_node_or_null("Shape") as MeshInstance3D
-	if shape and shape.mesh:
-		var caixa_shape := shape.mesh.get_aabb()
-		medidas["nariz_z"] = caixa_shape.end.z
-		medidas["rabeta_z"] = caixa_shape.position.z
+	var deck := BancoDeDados.componente(StringName(modelo.get_meta("deck", "")))
+	if deck:
+		var forma := FormasDeShape.medida(deck.formato)
+		medidas["nariz_z"] = forma.end.y
+		medidas["rabeta_z"] = forma.position.y
 	return medidas
 
 

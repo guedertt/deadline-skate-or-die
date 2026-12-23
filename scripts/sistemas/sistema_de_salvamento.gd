@@ -28,7 +28,7 @@ const ESTATISTICAS_POR_PERSONAGEM := ["fases_concluidas", "chefes", "latinhas", 
 func _dados_padrao() -> Dictionary:
 	var montagem := load("res://dados/skates/montagem_padrao.tres") as MontagemDeSkate
 	var equipados := montagem.como_dicionario() if montagem else {
-		"deck": "deck_basico", "trucks": "trucks_basico", "rodas": "rodas_basicas", "rolamentos": "rol_basico"}
+		"deck": "deck_basico", "trucks": "trucks_basico", "rodas": "rodas_basicas", "rolamentos": "rol_basico", "lixa": "lixa_preta"}
 	var pecas: Array = []
 	for c in BancoDeDados.componentes():
 		if c.inicial:
@@ -39,7 +39,8 @@ func _dados_padrao() -> Dictionary:
 		"manobras": 0, "melhor_combo": 0, "maior_pontuacao": 0, "latinhas_totais": 0,
 		"tempo_jogado": 0.0, "fases_concluidas": 0, "maior_fase": 0, "combos_especiais": 0,
 		"golpes_a_pe": 0, "abates_a_pe": 0, "grinds": 0, "elites": 0, "melhor_sequencia_a_pe": 0,
-		"bonus_concluidos": 0, "combos_15": 0, "latinhas_douradas": 0,
+		"bonus_concluidos": 0, "combos_15": 0, "latinhas_douradas": 0, "fases_numa_corrida": 0,
+		"fases_amanhecidas": 0, "marco_zero_no_deadline": 0,
 	}
 	for p in BancoDeDados.personagens():
 		if p.inicial:
@@ -75,6 +76,11 @@ func _dados_padrao() -> Dictionary:
 		"latinhas_douradas": [],
 		"corrida_salva": {},
 		"conquistas": [],
+		## Peças de achado: vitórias contra cada chefe sem a peça dele cair ({chefe: vezes}), o que foi ganho e ainda não
+		## apareceu na tela ([{"id", "agora"}]) e as fases em que já amanheceu.
+		"quedas_de_chefe": {},
+		"pecas_a_mostrar": [],
+		"fases_amanhecidas": [],
 		"estatisticas": estatisticas,
 	}
 
@@ -241,7 +247,7 @@ static func _renomear_fases(valor: Variant) -> Variant:
 func _mesclar(destino: Dictionary, origem: Dictionary) -> void:
 	for chave in origem:
 		if destino.has(chave) and typeof(destino[chave]) == TYPE_DICTIONARY and typeof(origem[chave]) == TYPE_DICTIONARY \
-				and chave not in ["melhorias_permanentes", "estrelas", "corrida_salva", "equipados", "recordes_por_fase"]:
+				and chave not in ["quedas_de_chefe", "melhorias_permanentes", "estrelas", "corrida_salva", "equipados", "recordes_por_fase"]:
 			_mesclar(destino[chave], origem[chave])
 		else:
 			destino[chave] = origem[chave]
@@ -257,12 +263,16 @@ func _normalizar() -> void:
 	for chave in dados["estatisticas"]:
 		if chave != "tempo_jogado":
 			dados["estatisticas"][chave] = int(dados["estatisticas"][chave])
+	# Peça inicial é de todo mundo, também de quem salvou antes de ela existir (a lixa preta, na 6.1).
+	for c in BancoDeDados.componentes():
+		if c.inicial and not possui_peca(c.id):
+			dados["pecas"].append(String(c.id))
 	# Garante que peças equipadas existam e estejam compradas.
 	var padrao := _dados_padrao()["equipados"] as Dictionary
 	for tipo in padrao:
 		var id = dados["equipados"].get(tipo, padrao[tipo])
-		if BancoDeDados.componente(StringName(id)) == null or not possui_peca(id):
-			dados["equipados"][tipo] = padrao[tipo]
+		var vale: bool = BancoDeDados.componente(StringName(id)) != null and possui_peca(id)
+		dados["equipados"][tipo] = id if vale else padrao[tipo]
 
 
 func salvar() -> void:
@@ -365,6 +375,38 @@ func adicionar_peca(id) -> void:
 	if not possui_peca(id):
 		dados["pecas"].append(String(id))
 		salvar()
+
+
+## Peça ganha (chefe, segredo ou desafio): entra na Garagem e na fila da tela PecaNova. `agora` = pode aparecer
+## no meio da fase. Devolve false se já tinha.
+func ganhar_peca(id: String, agora: bool) -> bool:
+	if possui_peca(id):
+		return false
+	dados["pecas"].append(id)
+	(dados["pecas_a_mostrar"] as Array).append({"id": id, "agora": agora})
+	salvar()
+	return true
+
+
+## Primeira peça da fila que pode aparecer ("" = nenhuma). `so_agora`: só o que não espera a fase acabar.
+func proxima_peca_a_mostrar(so_agora := false) -> String:
+	for item in dados.get("pecas_a_mostrar", []):
+		if not so_agora or bool(item["agora"]):
+			return String(item["id"])
+	return ""
+
+
+func peca_mostrada(id: String) -> void:
+	dados["pecas_a_mostrar"] = (dados["pecas_a_mostrar"] as Array).filter(func(item) -> bool: return String(item["id"]) != id)
+	salvar()
+
+
+## Amanheceu na fase: conta cada fase uma vez, somando corridas.
+func registrar_amanhecer(id_fase: String) -> void:
+	var lista: Array = dados["fases_amanhecidas"]
+	if not id_fase in lista:
+		lista.append(id_fase)
+		registrar_maximo("fases_amanhecidas", lista.size())
 
 
 func peca_equipada(tipo: String) -> String:
@@ -474,7 +516,7 @@ func verificar_conquistas(chave: String = "", silencioso := false) -> void:
 			elif tipo == "latinhas":
 				dados["latinhas"] = int(dados["latinhas"]) + int(valor)
 			elif tipo == "peca":
-				adicionar_peca(valor)
+				ganhar_peca(valor, false)
 		novas += 1
 		if not silencioso:
 			Eventos.conquista_obtida.emit(conquista)

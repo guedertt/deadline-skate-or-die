@@ -30,6 +30,9 @@ var rig: ModeloHumanoide
 var pivo_skate: Node3D
 var skate_modelo: Node3D
 var fita: FitaDeRastro
+## Rastro da raridade do shape e a parte que se mexe (nulos no shape comum).
+var rastro: RastroDoShape
+var vida: ShapeVivo
 ## Giro do boneco em relação ao shape: PI/2 = de lado (base de skate), 0 = de frente.
 var rot_raiz := PI * 0.5
 ## Suavidade pedida pela última pose montada.
@@ -62,6 +65,10 @@ func montar(aparencia: Dictionary, postura: Dictionary, pecas: Dictionary) -> vo
 	fita = FitaDeRastro.new()
 	fita.name = "FitaDeRastro"
 	pivo_skate.add_child(fita)
+	rastro = RastroDoShape.criar(pivo_skate, fita, pecas)
+	vida = skate_modelo.get_node_or_null("Vida") as ShapeVivo
+	if vida:
+		vida.fonte = fita
 	rig.aplicar_imediato(pose_base())
 
 

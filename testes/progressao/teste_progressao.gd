@@ -41,6 +41,9 @@ func teste_pecas_alteram_atributos() -> void:
 		if comp.inicial:
 			continue
 		var diferenca := AtributosDoSkate.diferenca_ao_trocar(pecas, comp.tipo, String(comp.id))
+		if comp.tipo == "lixa":
+			verificar(diferenca.is_empty(), "A lixa %s é só visual" % comp.nome)
+			continue
 		verificar(not diferenca.is_empty(), "A peça %s não muda nenhum atributo" % comp.nome)
 		if not diferenca.is_empty():
 			alguma_diferente += 1
@@ -69,7 +72,7 @@ func teste_compra_de_peca() -> void:
 	var latinhas_antes := Salvamento.latinhas()
 	var alvo: DadosDoComponente = null
 	for c in BancoDeDados.componentes():
-		if not c.inicial and c.estrelas_necessarias == 0 and not Salvamento.possui_peca(c.id) \
+		if not c.inicial and not c.eh_achado() and c.estrelas_necessarias == 0 and not Salvamento.possui_peca(c.id) \
 				and SistemaDeComponentes.conquista_da_peca(String(c.id)) == null:
 			alvo = c
 			break
@@ -231,3 +234,37 @@ func teste_estatisticas_da_tela_de_morte() -> void:
 	verificar_proximo(Corrida.maior_multiplicador, 3.5, 0.001, "Maior multiplicador vai no checkpoint")
 	Corrida.ativa = false
 	Salvamento.apagar_corrida_salva()
+
+
+## Ferramenta de QA e teste nunca gravam no salvamento de quem joga, nem na abertura.
+func teste_ferramenta_nasce_sem_gravar() -> void:
+	verificar(FuncoesAuxiliares.aberto_por_ferramenta(), "Os testes contam como ferramenta")
+	verificar(not Salvamento.gravacao_ativa, "Gravação desligada desde a abertura")
+	OS.set_environment("GRAVAR_NA_PASTA_TEMPORARIA", "1")
+	verificar(not FuncoesAuxiliares.aberto_por_ferramenta(), "Só a jornada, em pasta temporária, liga a gravação")
+	OS.unset_environment("GRAVAR_NA_PASTA_TEMPORARIA")
+
+
+## As metas crescem e ficam perto das taxas pedidas: 85% das vitórias do iniciante ganham uma estrela, 55% das do
+## médio ganham duas e 35% das do bom ganham três (margem de 15 pontos). Os pontos vêm de partidas inteiras dos
+## robôs (ferramentas/qa/medir_pontos.sh), já com o desconto de quem não erra como gente.
+func teste_metas_de_estrelas_medidas() -> void:
+	var medidas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://testes/medidas_de_pontos.json"))
+	var antes := 0
+	for i in BancoDeDados.total_de_fases():
+		var fase: DadosDaFase = BancoDeDados.fase(i)
+		var metas := fase.metas_de_pontos
+		verificar(metas[0] < metas[1] and metas[1] < metas[2], "%s: metas crescem" % fase.nome)
+		verificar(metas[2] > antes, "%s: três estrelas pedem mais que na fase anterior" % fase.nome)
+		antes = metas[2]
+		var da_fase: Dictionary = medidas["quebrada"][str(i)]
+		for alvo: Array in [["iniciante", 0, 0.85], ["medio", 1, 0.55], ["bom", 2, 0.35]]:
+			var pontos: Array = da_fase[alvo[0]]
+			verificar(pontos.size() >= 20, "%s: 20 partidas do %s (%d)" % [fase.nome, alvo[0], pontos.size()])
+			verificar_proximo(_taxa(pontos, metas[alvo[1]]), alvo[2], 0.15, "%s: taxa do %s" % [fase.nome, alvo[0]])
+		verificar(_taxa(da_fase["iniciante"], metas[2]) <= 0.05, "%s: três estrelas não são de iniciante" % fase.nome)
+		verificar(_taxa(medidas["role"][str(i)]["bom"], metas[2]) > 0.0, "%s: três estrelas são possíveis no Rolê" % fase.nome)
+
+
+func _taxa(pontos: Array, meta: int) -> float:
+	return float(pontos.filter(func(p: float) -> bool: return p >= meta).size()) / maxf(pontos.size(), 1.0)

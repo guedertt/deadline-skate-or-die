@@ -2,6 +2,27 @@
 
 ## Versão 6.1.0 — Pontes, arena, teclas, madeira de verdade e metas novas (dezembro de 2026)
 
+### Documentação para continuar em outro computador
+- `documentacao/CONTEXTO_COMPLETO.md`, um arquivo com tudo o que o jogo tem, gerado dos dados; `decisoes_e_ideias.md`; e os pedidos originais do dono.
+- A bateria de testes avisa quando o documento ficou velho.
+
+### Câmera (etapa 07)
+- A câmera não atravessa mais o chão quando o skatista sobe de repente (saindo da piscina, de rampa ou para um telhado).
+
+### Shapes novos, raridades e efeitos (etapa 06)
+- **25 shapes novos** que se reconhecem pela silhueta: porta de geladeira, tábua de passar, caixa de pizza, disco, aquário, TV, caixão, boca...
+- **Cinco raridades**: Raro deixa rastro, Épico tem estampa que se mexe e um efeito, Lendário muda de forma no ar, Maldito reage ao combo.
+- Épicos caem de chefe ou estão **escondidos** em duas fases; Lendários e Malditos vêm de **desafios**. A peça ganha cai girando na tela.
+- **Lixa** é peça nova, só visual. Mais 3 trucks e 3 rodas, e **quatro conjuntos** (Fogo, Glub, Lata Velha e Barulho).
+- **Garagem** com foto 3D de cada peça, filtros, dica do que falta e **VER EM AÇÃO** antes de comprar.
+- O shape equipado aparece também nas cutscenes, com o skatista escolhido.
+
+### Ficha do skatista (etapa 05)
+- Folha de papel velho **pregada no tapume**, com a ponta de baixo balançando no vento. Trocar de skatista **arranca a folha** e a próxima assenta.
+- Atributos em **parafusos** (cinco por linha, com meio parafuso). O forte de cada um vai na cor dele e o fraco, apagado.
+- 13 dos 15 ícones redesenhados para se entender sem ler, com etiquetas SEMPRE, GOLPE ou MANOBRA e PODER.
+- O objeto pendurado aparece inteiro e a tecla SHIFT ganhou margem.
+
 ### Dificuldade na porta e metas novas (etapa 04)
 - A dificuldade saiu da seleção: agora são **três tábuas 3D que descem na porta da fase**, com objeto, o que muda e quanto paga. Dá para
   mudar a cada fase.

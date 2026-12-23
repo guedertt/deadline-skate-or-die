@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"lixa_brasa"
+nome = "Lixa Brasa"
+tipo = "lixa"
+raridade = 2
+preco = 3000
+atributos = {}
+formato = ""
+estampa = "brasa"
+descricao = "Grão de carvão aceso. A sola agradece."
+brilho = true
+conjunto = "fogo"
+cor_primaria = Color(0.12, 0.05, 0.04, 1.0)
+cor_secundaria = Color(1.0, 0.44, 0.08, 1.0)

@@ -300,6 +300,12 @@ func registrar_fase_concluida(resultado: Dictionary) -> void:
 	Salvamento.incrementar_do_personagem("fases_concluidas")
 	Salvamento.registrar_maximo("maior_fase", indice_fase + 1 + ciclo * BancoDeDados.total_de_fases())
 	Salvamento.registrar_fase_vencida(String(resultado.get("id_fase", "")))
+	var diferentes := {}
+	for item in historico_fases:
+		diferentes[String(item.get("id_fase", ""))] = true
+	Salvamento.registrar_maximo("fases_numa_corrida", diferentes.size())
+	if String(resultado.get("id_fase", "")) == "marco_zero" and dificuldade_id == "deadline":
+		Salvamento.registrar_maximo("marco_zero_no_deadline", 1)
 	_guardar_melhores(resultado)
 
 

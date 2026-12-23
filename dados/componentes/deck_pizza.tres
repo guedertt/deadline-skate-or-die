@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_pizza"
+nome = "Caixa de Pizza"
+tipo = "deck"
+raridade = 1
+preco = 2800
+atributos = {"vida_maxima": 14.0, "aceleracao": 0.05}
+formato = "pizza"
+estampa = "pizza"
+descricao = "Quadrada. A tampa bate e a borda ainda tá recheada."
+rastro = "queijo"
+vida = "pizza"
+cor_primaria = Color(0.78, 0.6, 0.4, 1.0)
+cor_secundaria = Color(0.82, 0.16, 0.12, 1.0)

@@ -50,7 +50,7 @@ tecla livre e a tela de Controles avisa.
 | Pausar | Start |
 | Pular o tutorial | Back / View |
 
-Na **Garagem**, arraste com o mouse (ou use o analógico direito) para girar a peça e use a roda do
+Na **Garagem**, as setas andam pelo mural, pelos tipos e pelos filtros; **VER EM AÇÃO** abre a filmadora com a peça olhada (Esc fecha). Arraste com o mouse (ou use o analógico direito) para girar a peça e use a roda do
 mouse (ou os gatilhos) para aproximar.
 
 ## Menus e mapa da cidade

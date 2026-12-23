@@ -107,6 +107,8 @@ func _ready() -> void:
 	_configurar_sistemas()
 	Audio.tocar_musica(fase.musica, 2.0)
 	Eventos.fase_iniciada.emit(fase)
+	PecaNova.criar(self, func() -> bool: return tela_fase_concluida.visible,
+		func() -> bool: return pode_abrir_mochila() and entrada == null and Engine.time_scale > 0.99)
 	var nome := _por_nome_da_fase()
 	if EntradaDaFase.ativa and pista:
 		entrada = EntradaDaFase.new()
@@ -491,6 +493,7 @@ func _encerrar_sufoco(como: String) -> void:
 		Eventos.latinhas_alterados.emit(Corrida.latinhas_coletadas)
 		Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "AMANHECEU! +%d LATINHAS" % bonus, {"fixo": true})
 		Audio.tocar_musica("vitoria", 1.0)
+		Salvamento.registrar_amanhecer(String(fase.id))
 		Eventos.amanheceu.emit()
 		melhorias.solicitar_escolha("sufoco_%d" % baus_sufoco)
 	elif como == "saiu":

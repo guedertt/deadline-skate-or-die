@@ -292,12 +292,12 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
 
 | # | Fase | Relógio (fim de tarde → madrugada) | Metas ★ / ★★ / ★★★ (pontos na fase) |
 |---|---|---|---|
-| 1 | A Pista Velha | 6:00 | 15.000 / 40.000 / 80.000 |
-| 2 | Pizzaria 24h | 7:00 | 20.000 / 54.000 / 108.000 |
-| 3 | Metrô Linha Final | 8:00 | 27.500 / 73.000 / 146.000 |
-| 4 | Glub Park | 8:30 | 32.000 / 85.000 / 170.000 |
-| 5 | Usina Nuclear | 9:00 | 37.000 / 98.500 / 197.000 |
-| 6 | Marco Zero | 10:00 | 50.000 / 133.000 / 265.500 |
+| 1 | A Pista Velha | 6:00 | 40.000 / 130.000 / 900.000 |
+| 2 | Pizzaria 24h | 7:00 | 65.000 / 200.000 / 980.000 |
+| 3 | Metrô Linha Final | 8:00 | 110.000 / 265.000 / 1.300.000 |
+| 4 | Glub Park | 8:30 | 175.000 / 540.000 / 2.600.000 |
+| 5 | Usina Nuclear | 9:00 | 260.000 / 730.000 / 3.200.000 |
+| 6 | Marco Zero | 10:00 | 430.000 / 1.150.000 / 4.800.000 |
 
 A história (v5) segue uma latinha de **Glub Cola**, um refrigerante verde: a Pista Velha (rua e
 skatepark) é o bairro do Bode; as outras cinco são lugares de verdade, cada um com o seu construtor
@@ -580,12 +580,32 @@ níveis somados aparece um **anel de aura** sob o skate (cor da categoria domina
 - **Oficina** (`scripts/interfaces/tela_de_desbloqueios.gd`): 8 melhorias permanentes de atributo
   (Saúde de Ferro, Treino de Rua, Mente Afiada, Bolso Magnético, Sucateiro, Sorte Grande, Respiração de
   Combo, Segunda Chance). Manobras e golpes vêm das **conquistas**; personagens, de conquista ou compra.
-- **Garagem** (`scripts/skate/`) — 19 peças: 7 shapes, 4 trucks, 4 rodas, 4 rolamentos. Cada peça altera
-  atributos reais. A **vitrine** (`vitrine_do_skate.gd`) mostra **só a peça escolhida**, isolada e
-  detalhada (`scripts/visual/pecas_do_skate.gd`: truck com baseplate, kingpin, buchas e eixo; roda com
-  dois rolamentos; rolamento 608 com esferas e blindagem), girando sozinha ou com o mouse/analógico,
-  zoom, vistas prontas (cima, baixo, lado, frente) e o botão **MONTADO** para ver o skate inteiro. A tela
-  compara com a peça equipada (o que muda e barras de atributo), compra e equipa.
+- **Garagem** (`scripts/skate/personalizacao_do_skate.gd`) — 67 peças: 43 shapes, 7 trucks, 7 rodas, 4 rolamentos e 6 lixas (contando a de
+  fábrica de cada tipo). Mural em duas colunas com a **foto 3D** de cada peça (`FotoDaPeca`) na cor da raridade, filtro por
+  raridade e por TENHO / FALTA, **VER EM AÇÃO** (a filmadora com a peça que está sendo olhada), o que muda, o conjunto e o que falta dele.
+  Bloqueada é silhueta com dica. A **vitrine** (`vitrine_do_skate.gd`) mostra só a peça escolhida, girando ou na mão do jogador.
+
+### Shapes, raridades e efeitos (v6.1)
+
+- **Raridade** (`DadosDoComponente.raridade`): Comum (forma e estampa), Raro (+ rastro), Épico (+ estampa viva e efeito), Lendário (+ muda de
+  forma e deixa marca no chão), Maldito (+ som próprio e reação ao combo). `Validacoes` cobra o que cada uma precisa ter e que toda peça
+  tenha um jeito de ser conseguida.
+- **Dados**: `ferramentas/pecas_do_skate.py` (lido por `gerar_dados.py` e `gerar_dados_v4.py`). **Forma**: `FormasDeShape` (contorno,
+  curvas, letreiros e enfeites por `formato`); é só visual: física e colisão não mudam e o tampo fica na altura dos pés. **Estampa e lixa**:
+  `DesenhosDosShapes` (48 × 160). **Montagem**: `ConstrutorDeSkate` (malhas e materiais em cache).
+- **Vida** (`ShapeVivo` + `shape_vivo.gdshader`): água, crosta de lava, chiado com o rosto do skatista, cone que pulsa, ponteiros, boca...
+  Reage a `atividade` (manobra), `combo` e `pulso`.
+- **Rastro** (`RastroDoShape`): vem por baixo da fita da família da manobra, mais fraco; Lendário e Maldito marcam o chão na aterrissagem.
+  "Reduzir efeitos" diminui partículas e rastro.
+- **Efeito** (`EfeitosDoShape`, nó `jogador.shape`): tabela evento → função, com os números no `.tres`. Tudo que o shape causa sai de um
+  orçamento de **8% do dano que o skatista já causou na fase** e não mexe no teto de dano dos chefes. Poças com pool de 10.
+- **Conjuntos** (`ConjuntosDePecas`): Fogo, Glub, Lata Velha e Barulho. Shape, trucks, rodas e lixa do mesmo tema acendem faíscas nas rodas
+  e dão um bônus de até 3%.
+- **Como se consegue**: comum e raro na loja; **queda de chefe** (Aquário no Glubão, Lava no Pro Morto, TV no Rei do Trânsito): 25% por
+  vitória e garantida na quarta; **segredo no mapa** (`SegredoDeShape`: Freezer no telhado da Pizzaria, Amplificador em cima do palco do
+  Glub Park), só de skate, com pulo ou corrimão; lendários e malditos por **desafio** (conquistas). Nunca repete.
+- **Peça nova** (`PecaNova`): o shape cai girando por até 2 s, pulável. Chefe e segredo mostram na hora, com a fase parada; desafio espera
+  o resultado, a loja ou o mapa.
 
 ## 11. Pontuação — `scripts/progressao/sistema_de_pontuacao.gd`
 
@@ -700,10 +720,11 @@ aviso de área proibida, aviso de conquista e lista de golpes (TAB).
   "???". As animações são dado (`animacoes_de_skatista.gd`: curta, completa e exclusivo de cada um) e quem toca é
   `AtuacaoDoSkatista`: curta ao passar, movimento exclusivo a cada 6 s parado, completa ao confirmar (a cena só troca no fim;
   confirmar de novo pula). Vizinhos reagem. Não há foco de botão: cada tecla tem um papel (`MenuPrincipal._input`).
-- **Ficha do skatista** (`ficha_do_skatista.gd`): tapume 3D com a folha pregada e um objeto dele pendurado; uma cor só. Apelido,
-  frase (até 70 letras), três ícones com até 5 palavras (`frase`, `resumo_*` nos dados; ícones `skatista_<id>_<qual>`
-  impressos em duas cores por `duas_cores.gdshader`) e cinco barras. Segurar `detalhes` (Shift / LT) mostra os textos
-  completos, os números e a sequência. Bloqueado: conquista com progresso e compra em dois toques.
+- **Ficha do skatista** (`ficha_do_skatista.gd`): tapume 3D com uma folha de papel velho pregada (`papel_pregado.gdshader`: a ponta de baixo
+  balança) e um objeto dele pendurado; uma cor só. Trocar de skatista arranca a folha e a próxima assenta. Apelido, frase (até 70 letras),
+  três ícones (`skatista_<id>_<qual>`) com etiqueta (SEMPRE, GOLPE ou MANOBRA, PODER) e até 5 palavras, e cinco atributos em **parafusos**
+  (cinco por linha, com meio), o forte na cor dele e o fraco apagado. Segurar `detalhes` (Shift / LT) mostra os textos completos, os
+  números e a sequência. Bloqueado: conquista com progresso e compra em dois toques.
 - **Pausa** (`menu_de_pausa.gd`): uma **página de zine xerocada** (`papel_xerox.gdshader`) em cima de uma
   **mesa 3D low-poly** (`MesaDePausa`, renderizada em 1/3 da resolução e ampliada sem filtro, cara de PS1:
   lata de spray, Glub Cola, fita VHS, caneca, lápis, rolamentos, fita crepe e luminária), com fitas nos cantos, título de letras recortadas, opções escritas à mão (a escolhida ganha

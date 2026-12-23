@@ -19,6 +19,8 @@ func _jogar() -> void:
 	salvamento.dados = salvamento._dados_padrao()
 	salvamento.dados["tutorial_concluido"] = true
 	salvamento.dados["dificuldade"] = OS.get_environment("DIFICULDADE")
+	if OS.get_environment("SHAPE") != "":
+		salvamento.dados["equipados"]["deck"] = OS.get_environment("SHAPE")
 	load("res://scripts/chefes/apresentacao_de_chefe.gd").ativa = false
 	var robo = load("res://testes/robo_de_pontos.gd").new()
 	root.add_child(robo)
@@ -33,6 +35,7 @@ func _jogar() -> void:
 	process_frame.connect(func() -> void: Engine.time_scale = RELOGIO if Engine.time_scale >= 1.0 else Engine.time_scale)
 	var m: Dictionary = await robo.terminou
 	m.merge({"perfil": OS.get_environment("PERFIL"), "fase": int(OS.get_environment("FASE")), "dificuldade": OS.get_environment("DIFICULDADE"), "semente": int(OS.get_environment("SEMENTE")),
+		"shape": OS.get_environment("SHAPE"),
 		"segundos_reais": (Time.get_ticks_msec() - inicio) / 1000})
 	print("PONTOS ", JSON.stringify(m))
 	quit()

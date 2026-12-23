@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_fliperama"
+nome = "Fliperama"
+tipo = "deck"
+raridade = 1
+preco = 3400
+atributos = {"janela_combo": 0.15, "manuseio": 0.06}
+formato = "fliperama"
+estampa = "fliperama"
+descricao = "Ainda aceita ficha. A tela da ponta roda sozinha."
+rastro = "pixels"
+vida = "fliperama"
+cor_primaria = Color(0.16, 0.1, 0.3, 1.0)
+cor_secundaria = Color(1.0, 0.78, 0.16, 1.0)

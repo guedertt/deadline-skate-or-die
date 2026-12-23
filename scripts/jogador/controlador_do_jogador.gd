@@ -25,6 +25,8 @@ var poderes: SistemaDePoderes
 var passiva: PassivaDoPersonagem
 ## Efeitos dos marcos (nível 3 e máximo) das melhorias.
 var marcos: MarcosDeMelhoria
+## O que o shape equipado faz na fase.
+var shape: EfeitosDoShape
 ## O dash do skate e o que acontece em cima do trilho (criados em _ready).
 var derrapada: Derrapada
 var efeitos_de_manobra: EfeitosDeManobra
@@ -80,6 +82,9 @@ func _ready() -> void:
 	marcos = MarcosDeMelhoria.new()
 	marcos.name = "MarcosDeMelhoria"
 	add_child(marcos)
+	shape = EfeitosDoShape.new()
+	shape.name = "EfeitosDoShape"
+	add_child(shape)
 	vida = Corrida.vida if Corrida.vida > 0.0 else atributos.vida_maxima
 	vida = min(vida, atributos.vida_maxima)
 	animacoes.configurar(self)

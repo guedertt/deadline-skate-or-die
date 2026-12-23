@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_amplificador"
+nome = "Amplificador"
+tipo = "deck"
+raridade = 2
+preco = 0
+atributos = {"janela_combo": 0.1, "mult_dano": 0.04}
+formato = "amplificador"
+estampa = "amplificador"
+descricao = "Liga no onze. O cone empurra quem tá na frente."
+rastro = "som"
+vida = "amplificador"
+brilho = true
+conjunto = "barulho"
+efeito = "empurrao"
+efeito_valores = {"raio": 3.4, "forca": 5.0, "recarga": 0.6}
+obtencao = "segredo:glub_park"
+dica = "ainda tem som no palco do Glub Park. só alcança quem pula."
+cor_primaria = Color(0.13, 0.12, 0.13, 1.0)
+cor_secundaria = Color(0.86, 0.72, 0.4, 1.0)

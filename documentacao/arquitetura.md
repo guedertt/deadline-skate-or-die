@@ -183,7 +183,7 @@ Input ─► SistemaDeManobras ──reconhece──► RegistroDeManobras (dado
 - **Qualidade** (Baixa/Média/Alta) muda limite de zumbis (70/110/150), sombras, partículas de clima e luzes.
 
 Medição da 6.0.0 (teste de integração, sem gráficos): 120 zumbis ativos ≈ 4,2 ms de física e 3,6 ms de processamento por
-quadro (na 5.0.0, 96 zumbis custavam 8,0 / 7,4). Com gráficos, lado a lado com a 5.0.0 na mesma máquina, a diferença fica entre
+quadro (na 5.0.0, 96 zumbis custavam 8,0 / 7,4). A 6.1.0 fica no mesmo patamar: ver `relatorio_de_testes.md`. Com gráficos, lado a lado com a 5.0.0 na mesma máquina, a diferença fica entre
 2 e 5%, sempre acima de 140 quadros por segundo. Menu → fase → menu dez vezes: a memória para de crescer assim que as seis
 fases foram visitadas (`ROTEIRO=vazamento`).
 

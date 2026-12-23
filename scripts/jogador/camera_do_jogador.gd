@@ -95,7 +95,7 @@ func _process(delta: float) -> void:
 	posicao.x = lerpf(posicao.x, alvo.x, 1.0 - exp(-16.0 * delta))
 	posicao.z = lerpf(posicao.z, alvo.z, 1.0 - exp(-16.0 * delta))
 	posicao.y = lerpf(posicao.y, alvo.y, 1.0 - exp(-lerpf(9.0, 40.0, tomada) * delta))
-	global_position = posicao
+	global_position = _do_lado_de_ca(posicao)
 	rotation = Vector3(0, _yaw, 0)
 	_pivo_inclinacao.rotation = Vector3(lerp_angle(_inclinacao, deg_to_rad(7.0), tomada), 0, 0)
 	_distancia_atual = lerpf(_distancia_atual, _distancia_alvo, 1.0 - exp(-2.0 * delta))
@@ -108,6 +108,20 @@ func _process(delta: float) -> void:
 	camera.h_offset = forca * 0.55 * _ruido.get_noise_2d(_tempo * 40.0, 0.0)
 	camera.v_offset = forca * 0.45 * _ruido.get_noise_2d(0.0, _tempo * 40.0)
 	camera.rotation.z = forca * 0.07 * _ruido.get_noise_2d(_tempo * 30.0, 50.0)
+
+
+## O pivô anda atrasado em relação ao skatista: numa subida brusca (rampa, piscina, telhado) ele podia ficar do outro
+## lado do chão, e o braço, que só colide dali para trás, mostrava a cidade por baixo. Se há parede ou chão entre os
+## dois, o pivô para antes dela.
+func _do_lado_de_ca(posicao: Vector3) -> Vector3:
+	var peito := jogador.global_position + Vector3(0, 0.75, 0)
+	if posicao.distance_squared_to(peito) < 0.01:
+		return posicao
+	var raio := PhysicsRayQueryParameters3D.create(peito, posicao, Constantes.CAMADA_MUNDO, [jogador.get_rid()])
+	var batida := get_world_3d().direct_space_state.intersect_ray(raio)
+	if batida.is_empty():
+		return posicao
+	return (batida["position"] as Vector3).move_toward(peito, 0.35)
 
 
 func adicionar_trauma(valor: float) -> void:

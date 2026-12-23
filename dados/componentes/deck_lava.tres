@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_lava"
+nome = "Lava"
+tipo = "deck"
+raridade = 2
+preco = 0
+atributos = {"mult_dano": 0.05, "velocidade_maxima": 0.03}
+formato = "lava"
+estampa = "lava"
+descricao = "A crosta racha e brilha. Não encosta a mão."
+rastro = "brasa"
+vida = "lava"
+brilho = true
+conjunto = "fogo"
+efeito = "brasa"
+efeito_valores = {"intervalo": 0.5, "raio": 3.2, "dps": 0.9, "tempo": 1.5}
+obtencao = "chefe:pro_morto"
+dica = "o Pro Morto anda em cima de um, lá na cratera."
+cor_primaria = Color(0.1, 0.06, 0.06, 1.0)
+cor_secundaria = Color(1.0, 0.42, 0.06, 1.0)

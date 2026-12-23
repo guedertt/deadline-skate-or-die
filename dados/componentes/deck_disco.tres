@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_disco"
+nome = "Disco Riscado"
+tipo = "deck"
+raridade = 1
+preco = 3300
+atributos = {"curva": 0.12, "janela_combo": 0.08}
+formato = "disco"
+estampa = "disco"
+descricao = "Redondo. Toca sempre a mesma faixa."
+rastro = "ondas"
+vida = "disco"
+conjunto = "barulho"
+cor_primaria = Color(0.07, 0.07, 0.08, 1.0)
+cor_secundaria = Color(0.88, 0.3, 0.2, 1.0)

@@ -233,6 +233,10 @@ static func _arredondar(d: Dictionary) -> Dictionary:
 
 func _encerrar() -> void:
 	medidas["total"] = jogo.pontos_da_fase()
+	medidas["latinhas"] = Corrida.latinhas_coletadas
+	medidas["dano_do_shape"] = int(jogo.jogador.shape.dano_do_shape)
+	medidas["dano_do_skatista"] = int(jogo.jogador.shape.dano_do_skatista)
+	medidas["usos_do_shape"] = jogo.jogador.shape.usos
 	medidas["fontes"] = _arredondar(_fontes)
 	medidas["melhor_combo"] = Corrida.melhor_combo
 	for sobra in ["escolhas", "vivos", "dano_por_minuto", "nivel_em"]:

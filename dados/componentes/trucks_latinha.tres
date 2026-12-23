@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"trucks_latinha"
+nome = "Trucks de Latinha"
+tipo = "trucks"
+raridade = 1
+preco = 2600
+atributos = {"raio_coleta": 0.2, "estabilidade": 0.04}
+formato = "latinha"
+estampa = "lisa"
+descricao = "Alumínio reciclado na marra: seis latas por eixo."
+conjunto = "glub"
+cor_primaria = Color(0.36, 0.8, 0.26, 1.0)
+cor_secundaria = Color(0.8, 0.82, 0.84, 1.0)

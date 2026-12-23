@@ -87,14 +87,6 @@ static func ponto_em_anel(centro: Vector3, raio_min: float, raio_max: float) -> 
 	return centro + Vector3(cos(angulo) * raio, 0.0, sin(angulo) * raio)
 
 
-## Converte uma sequência de tokens de manobra em texto legível ("↓ ← FLIP").
-static func sequencia_para_texto(sequencia: PackedStringArray) -> String:
-	var partes: PackedStringArray = []
-	for token in sequencia:
-		partes.append(Constantes.SIMBOLOS_TOKENS.get(token, token))
-	return " ".join(partes)
-
-
 ## Nome de uma classe de manobra.
 static func nome_da_classe(classe: int) -> String:
 	return Constantes.NOMES_CLASSES[clampi(classe, 0, 6)]

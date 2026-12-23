@@ -3,7 +3,7 @@ class_name AtributosDoSkate
 ## tela de personalização (comparação lado a lado antes de comprar/equipar).
 
 
-## Soma dos atributos de todas as peças informadas ({tipo: id}).
+## Soma dos atributos de todas as peças informadas ({tipo: id}), com o bônus do conjunto completo.
 static func somar_pecas(pecas: Dictionary) -> Dictionary:
 	var total := {}
 	for tipo in pecas:
@@ -12,6 +12,11 @@ static func somar_pecas(pecas: Dictionary) -> Dictionary:
 			continue
 		for chave in componente.atributos:
 			total[chave] = float(total.get(chave, 0.0)) + float(componente.atributos[chave])
+	var conjunto := ConjuntosDePecas.completo(pecas)
+	if conjunto != "":
+		var bonus: Dictionary = ConjuntosDePecas.CONJUNTOS[conjunto]["bonus"]
+		for chave: String in bonus:
+			total[chave] = float(total.get(chave, 0.0)) + float(bonus[chave])
 	return total
 
 

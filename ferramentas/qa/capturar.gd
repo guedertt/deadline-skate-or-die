@@ -179,6 +179,36 @@ func _initialize() -> void:
 			passos = [["fase", 0], ["esperar", 3.0], ["zumbis", 3], ["esperar", 0.3], ["matar_zumbis"], ["esperar", 0.5],
 				["pressionar", "mover_frente"], ["esperar", 1.2], ["apertar", "pular"], ["esperar", 0.12], ["apertar", "manobra_flip"], ["esperar", 0.2], ["foto", "hud_v4_seq"],
 				["soltar", "mover_frente"], ["esperar", 1.0], ["foto", "hud_v4_caveira"], ["sair"]]
+		"garagem_shapes":  # lista cheia, bloqueados, filtros, conjunto e VER EM AÇÃO
+			passos = [["garagem_cheia"], ["cena", "res://cenas/menus/garagem.tscn"], ["esperar", 6.0], ["foto", "gs_lista"],
+				["garagem", "peca", "deck_boca"], ["esperar", 1.5], ["foto", "gs_boca"],
+				["garagem", "peca", "deck_aquario"], ["garagem", "rolar", 99999], ["esperar", 1.5], ["foto", "gs_bloqueado"],
+				["garagem", "raridade", 2], ["esperar", 1.0], ["foto", "gs_filtro"], ["garagem", "raridade", 2],
+				["garagem", "peca", "deck_asfalto"], ["esperar", 1.0], ["foto", "gs_conjunto"], ["garagem", "acao"], ["esperar", 1.4], ["foto", "gs_acao_1"], ["esperar", 0.3], ["foto", "gs_acao_2"],
+				["garagem", "fechar"], ["garagem", "tipo", "lixa"], ["esperar", 2.0], ["foto", "gs_lixa"],
+				["garagem", "tipo", "trucks"], ["garagem", "peca", "trucks_corneta"], ["esperar", 2.0], ["foto", "gs_trucks"],
+				["garagem", "tipo", "rodas"], ["garagem", "peca", "rodas_tampinha"], ["esperar", 2.0], ["foto", "gs_rodas"], ["sair"]]
+		"segredos":  # o shape escondido da FASE (1 ou 3), de perto e de longe
+			passos = [["tutorial_visto"], ["fase", int(OS.get_environment("FASE"))], ["esperar", 3.0], ["sem_ondas"],
+				["olhar_segredo", 4.0], ["esperar", 0.4], ["foto", "seg%s_perto" % OS.get_environment("FASE")],
+				["olhar_segredo", 14.0], ["esperar", 0.4], ["foto", "seg%s_longe" % OS.get_environment("FASE")], ["sair"]]
+		"shape_em_acao":  # SO=id do shape, CONJUNTO=tema (peças iguais): kickflip de verdade em 9 quadros
+			passos = [["tutorial_visto"], ["liberar_manobras"], ["montar_skate", OS.get_environment("SO"), OS.get_environment("CONJUNTO")], ["fase", 0], ["esperar", 2.5], ["sem_ondas"], ["sem_xp"],
+				["pressionar", "mover_frente"], ["esperar", 1.3], ["seguir_lado", 3.2], ["esperar", 0.1], ["apertar", "pular"], ["esperar", 0.05], ["apertar", "manobra_esquerda"], ["apertar", "manobra_flip"]]
+			for i in 9:
+				passos.append(["quadro"]); passos.append(["esperar", 0.09])
+			passos += [["folha", "acao_%s" % OS.get_environment("SO")], ["soltar", "mover_frente"], ["sair"]]
+		"shape_nas_telas":  # SO=id: o mesmo shape na loja, na seleção, no mapa, na fase, no golpe e com melhorias
+			var sh := OS.get_environment("SO")
+			passos = [["tutorial_visto"], ["montar_skate", sh, ""], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.5], ["foto", "tela_loja"],
+				["metodo_menu", "_abrir_selecao"], ["esperar", 2.6], ["foto", "tela_selecao"],
+				["mapa_estado", "meio"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 3.0], ["foto", "tela_mapa"],
+				["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["orbita", 60, 0.9, 2.6], ["esperar", 0.2], ["foto", "tela_fase"],
+				["todas_melhorias", 5], ["esperar", 1.2], ["orbita", 60, 0.5, 1.8, 0.15], ["foto", "tela_melhorias"],
+				["apertar", "alternar_skate"], ["esperar", 0.9], ["zumbis", 3], ["esperar", 0.3], ["orbita", 60, 1.4, 3.6], ["apertar", "manobra_grind"], ["esperar", 0.2], ["foto", "tela_golpe"], ["sair"]]
+		"peca_nova":  # SO=id da peça
+			passos = [["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0], ["ganhar_peca", OS.get_environment("SO")],
+				["esperar", 0.2], ["foto", "nova_1"], ["esperar", 0.3], ["foto", "nova_2"], ["esperar", 0.8], ["foto", "nova_3"], ["esperar", 1.4], ["foto", "nova_4"], ["sair"]]
 		"garagem_v5":
 			passos = [["pecas_poucas"], ["cena", "res://cenas/menus/garagem.tscn"], ["esperar", 2.0], ["foto", "g5_shape"],
 				["garagem", "tipo", "rodas"], ["esperar", 1.2], ["foto", "g5_rodas"],
@@ -338,12 +368,15 @@ func _initialize() -> void:
 				for i_r in tipo_r[1]:
 					passos += [["olhar_recheio", tipo_r[0], i_r], ["esperar", 0.45 if tipo_r[0] != "acontece" else 2.2], ["foto", "r%d_%s%d" % [fase_r, tipo_r[0], i_r]]]
 			passos += [["sair"]]
-		"peso_das_telas":  # quadros por segundo na loja, no mapa, na mochila cheia, na filmadora e na pausa
+		"peso_das_telas":  # quadros por segundo na loja, no mapa, na mochila cheia, na filmadora, na pausa e em Configurações
 			passos = [["tutorial_visto"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0], ["medir", "loja"],
 				["mapa_estado"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 3.0], ["medir", "mapa"],
 				["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["medir", "fase vazia"], ["tab"], ["esperar", 1.0], ["medir", "filmadora"], ["tab"], ["esperar", 0.5],
-				["no", "Interface/MenuDePausa", "abrir"], ["esperar", 0.8], ["medir", "pausa"], ["no", "Interface/MenuDePausa", "fechar"], ["esperar", 0.5],
-				["encher_mochila", 46], ["esperar", 0.4], ["abrir_mochila"], ["esperar", 0.8], ["medir", "mochila cheia"], ["sair"]]
+				["no", "Interface/MenuDePausa", "abrir"], ["esperar", 0.8], ["medir", "pausa"], ["no", "Interface/MenuDePausa", "_abrir_configuracoes"], ["esperar", 0.8], ["medir", "configuracoes"],
+				["no", "Interface/MenuDePausa", "fechar"], ["esperar", 0.5], ["encher_mochila", 46], ["esperar", 0.4], ["abrir_mochila"], ["esperar", 0.8], ["medir", "mochila cheia"], ["sair"]]
+		"peso_do_shape":  # a fase lotada com o shape SO andando, e a Garagem
+			passos = [["tutorial_visto"], ["qualidade", 1], ["montar_skate", OS.get_environment("SO"), ""], ["fase", 0], ["esperar", 4.0], ["sem_ondas"], ["lotar"], ["esperar", 2.5],
+				["medir", "parado"], ["pressionar", "mover_frente"], ["medir", "andando"], ["soltar", "mover_frente"], ["garagem_cheia"], ["cena", "res://cenas/menus/garagem.tscn"], ["esperar", 6.0], ["medir", "garagem"], ["sair"]]
 		"peso_da_fase":  # quadros por segundo na qualidade média, lotação cheia, em quatro lugares (FASE=n)
 			passos = [["tutorial_visto"], ["qualidade", 1], ["fase", int(OS.get_environment("FASE"))], ["esperar", 4.0], ["sem_ondas"], ["lotar"], ["esperar", 2.5],
 				["medir", "inicio"], ["passear", 0], ["esperar", 1.0], ["medir", "arena"], ["passear", 1], ["esperar", 1.0], ["medir", "canto a"],
@@ -499,6 +532,17 @@ func _initialize() -> void:
 			for quem in ["bode", "corre", "marrom", "rata", "tijolo"]:
 				passos.append_array([["focar_perso", quem], ["pressionar", "detalhes"], ["esperar", 0.3], ["foto", "sel_%s_detalhes" % quem], ["soltar", "detalhes"]])
 			passos.append_array([["liberar_alguns"], ["metodo_menu", "_abrir_selecao"], ["focar_perso", "tijolo"], ["esperar", 1.0], ["foto", "sel_bloqueado"], ["sair"]])
+		"fichas":  # as cinco fichas, simples e detalhadas, a troca em quatro quadros e uma bloqueada
+			passos = [["liberar_tudo"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.0], ["metodo_menu", "_abrir_selecao"], ["esperar", 1.0]]
+			for quem in ["bode", "corre", "marrom", "rata", "tijolo"]:
+				passos.append_array([["focar_perso", quem], ["esperar", 0.7], ["foto", "ficha_" + quem], ["pressionar", "detalhes"], ["esperar", 0.3], ["foto", "ficha_%s_detalhes" % quem], ["soltar", "detalhes"], ["esperar", 0.1]])
+			for q in 4:
+				passos.append_array([["focar_perso", "bode"], ["esperar", 0.6], ["focar_perso", "marrom"], ["esperar", 0.04 + q * 0.06], ["foto", "ficha_troca_%d" % q]])
+			passos.append_array([["medir", "seleção"], ["liberar_alguns"], ["metodo_menu", "_abrir_selecao"], ["focar_perso", "tijolo"], ["esperar", 1.0], ["foto", "ficha_bloqueada"], ["sair"]])
+		"ficha_e_conquistas":  # ficha bloqueada (botão do preço) e o fim da tela de conquistas
+			passos = [["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.0], ["liberar_alguns"], ["metodo_menu", "_abrir_selecao"], ["focar_perso", "tijolo"], ["esperar", 1.4], ["foto", "fc_bloqueada"],
+				["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.0], ["abrir_menu", "res://scripts/interfaces/tela_de_conquistas.gd"], ["esperar", 1.0], ["foto", "fc_conquistas"],
+				["rolar_ate_o_fim"], ["esperar", 0.5], ["foto", "fc_conquistas_fim"], ["sair"]]
 		"atuacoes":
 			# Quadros das animações (QUAL=completa, exclusivo ou curta) dos cinco.
 			var qual := OS.get_environment("QUAL") if OS.has_environment("QUAL") else "completa"
@@ -1298,6 +1342,10 @@ func _executar(p: Array) -> void:
 				"tipo": pers._selecionar_tipo(String(p[2]))
 				"peca": pers._selecionar_peca(String(p[2]))
 				"vista": pers._vista(String(p[2]))
+				"raridade": pers._filtrar_raridade(int(p[2]))
+				"rolar": pers._rolagem.scroll_vertical = int(p[2])
+				"acao": pers._ver_em_acao()
+				"fechar": pers._fechar_filmadora()
 				"girar": pers._vitrine.girar(float(p[2]), float(p[3]))
 		"derrubar":
 			var jq = current_scene.jogador
@@ -1692,7 +1740,7 @@ func _executar(p: Array) -> void:
 		"fim_fase":
 			var jogo = get_first_node_in_group("gerenciador_de_fases")
 			jogo.tela_fase_concluida.abrir({"nome": "A Pista Velha", "estrelas": 2, "estrelas_antes": 1, "tempo": 412.0,
-				"metas": "★ 15.000   ★★ 40.000   ★★★ 80.000 pontos", "tempo_sufoco": 180.0, "saiu": false, "amanheceu": false,
+				"metas": "★ 490.000   ★★ 1.210.000   ★★★ 3.000.000 pontos", "tempo_sufoco": 180.0, "saiu": false, "amanheceu": false,
 				"latinhas_sufoco": 1599, "baus_sufoco": 6, "latinhas_perdidas": 320, "secreta": true,
 				"pontos_bonus": 142500, "latinhas_bonus": 1120, "pontuacao": 1048210, "abates": 1233, "nivel": 44,
 				"melhor_combo": 12, "ultima_fase": false, "indice": 0, "ciclo": 0})
@@ -1732,6 +1780,34 @@ func _executar(p: Array) -> void:
 			salv_l.dados["corrida_salva"] = {"no_do_mapa": "pizzaria", "indice_fase": 1, "ciclo": 0}
 			salv_l.dados["loja_vista"] = 0 if OS.has_environment("NOVO") else 6
 			salv_l.dados["fases_vencidas"] = ["pista_velha", "pizzaria", "metro", "glub_park", "usina", "marco_zero"].slice(0, int(p[1]))
+		"garagem_cheia":
+			# Peças de loja compradas, o conjunto Fogo quase montado e os achados ainda bloqueados.
+			var sg = root.get_node("Salvamento")
+			sg.dados = sg._dados_padrao()
+			for c in load("res://scripts/utilidades/banco_de_dados.gd").componentes():
+				if c.raridade < 2 or c.conjunto == "fogo" or String(c.id) in ["deck_boca", "deck_glub_pura"]:
+					sg.dados["pecas"].append(String(c.id))
+			sg.dados["latinhas"] = 3120
+			sg.dados["equipados"].merge({"deck": "deck_asfalto", "trucks": "trucks_brasa", "rodas": "rodas_fogo"}, true)
+		"montar_skate":
+			var sm = root.get_node("Salvamento")
+			sm.dados["equipados"]["deck"] = p[1]
+			for c in load("res://scripts/utilidades/banco_de_dados.gd").componentes():
+				if p[2] != "" and c.conjunto == p[2] and (c.tipo != "deck" or p[1] == ""):
+					sm.dados["equipados"][c.tipo] = String(c.id)
+		"olhar_segredo":
+			var seg = current_scene.find_child("SegredoDeShape", true, false)
+			var cs2 := Camera3D.new()
+			current_scene.add_child(cs2)
+			cs2.global_position = seg.global_position + Vector3(0.75, 0.3, 0.6).normalized() * float(p[1])
+			cs2.look_at(seg.global_position, Vector3.UP)
+			cs2.current = true
+			current_scene.find_child("HUD", true, false).visible = false
+		"rolar_ate_o_fim":
+			for r in root.find_children("*", "ScrollContainer", true, false):
+				r.scroll_vertical = 999999
+		"ganhar_peca":
+			root.get_node("Salvamento").ganhar_peca(String(p[1]), true)
 		"liberar_tudo":
 			var salv = root.get_node("Salvamento")
 			salv.dados = salv._dados_padrao()

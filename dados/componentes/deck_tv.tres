@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_tv"
+nome = "TV de Tubo"
+tipo = "deck"
+raridade = 2
+preco = 0
+atributos = {"janela_combo": 0.2, "manuseio": 0.05}
+formato = "tv"
+estampa = "tv"
+descricao = "Só pega um canal: o teu."
+rastro = "chiado"
+vida = "tv"
+brilho = true
+conjunto = "barulho"
+efeito = "chiado"
+efeito_valores = {"combo": 6.0, "raio": 4.5, "tonto": 1.1, "recarga": 5.0}
+obtencao = "chefe:rei_do_transito"
+dica = "o Rei do Trânsito assiste o jogo nela."
+cor_primaria = Color(0.42, 0.26, 0.16, 1.0)
+cor_secundaria = Color(0.7, 0.9, 1.0, 1.0)

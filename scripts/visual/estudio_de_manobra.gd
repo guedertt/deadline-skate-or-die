@@ -17,6 +17,8 @@ const TEMPO_APERTADA := 0.16
 const FILA_LIVRE := ["kickflip", "pop_shove_it", "heelflip", "ollie_180"]
 
 var ficha: FichaDeMovimento
+## Skate filmado (vazio = o equipado). A Garagem põe aqui a peça que está sendo olhada.
+var pecas: Dictionary = {}
 ## Cada passo: {"tipo", "recurso", "ini", "fim", "sai", "pousa", "altura", "teclas": [[token, tempo]...]}.
 var passos: Array[Dictionary] = []
 var relogio := 0.0
@@ -58,7 +60,7 @@ func filmar(nova: FichaDeMovimento) -> void:
 	var dados := BancoDeDados.personagem(StringName(Salvamento._personagem_em_jogo()))
 	_boneco = BonecoNoSkate.new()
 	_mundo.add_child(_boneco)
-	_boneco.montar(dados.aparencia_completa(), dados.ajuste_postura, ConstrutorDeSkate.pecas_equipadas())
+	_boneco.montar(dados.aparencia_completa(), dados.ajuste_postura, ConstrutorDeSkate.pecas_equipadas() if pecas.is_empty() else pecas)
 	if ficha.tipo == "golpe":
 		_boneco.shape_nas_costas()
 	if ficha.bloqueado:
@@ -80,6 +82,9 @@ func _virar_silhueta(no: Node) -> void:
 		(filho as GeometryInstance3D).material_override = material
 	_boneco.fita.visible = false
 	_boneco.fita.set_process(false)
+	if _boneco.rastro:
+		_boneco.rastro.visible = false
+		_boneco.rastro.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 # --- Roteiro do ciclo ------------------------------------------------------------------------------
@@ -331,6 +336,8 @@ func _recomecar() -> void:
 		_proximo_evento += 1
 	_golpe_tocado = false
 	_boneco.fita.limpar()
+	if _boneco.rastro:
+		_boneco.rastro.limpar()
 	if ficha.tipo == "golpe":
 		_influencia = 0.0
 		_boneco.rig.definir_influencia_pose(0.0)

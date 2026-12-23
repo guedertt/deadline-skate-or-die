@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_asfalto"
+nome = "Asfalto Vivo"
+tipo = "deck"
+raridade = 3
+preco = 0
+atributos = {"mult_dano": 0.06, "velocidade_maxima": 0.06}
+formato = "asfalto"
+estampa = "asfalto"
+descricao = "Um pedaço da rua que se quebra e se remonta no ar."
+rastro = "fogo"
+vida = "asfalto"
+brilho = true
+marca = "racho"
+conjunto = "fogo"
+efeito = "fenda"
+efeito_valores = {"classe_minima": 4.0, "comprimento": 5.0, "raio": 1.5, "dano": 1.1, "recarga": 2.0}
+cor_primaria = Color(0.16, 0.16, 0.17, 1.0)
+cor_secundaria = Color(0.96, 0.8, 0.2, 1.0)
+dica = "a rua inteira, de uma vez só."

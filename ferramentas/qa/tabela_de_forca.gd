@@ -4,7 +4,8 @@ extends SceneTree
 ##   MODO=depois   "$GODOT" --headless --path . -s ferramentas/qa/tabela_de_forca.gd
 ## DIFICULDADE=role,quebrada,deadline escolhe as tabelas (ou a da partida); SO_MOSTRAR=1 não grava.
 ##   MODO=partida FASE=0 "$GODOT" --headless --path . -s ferramentas/qa/tabela_de_forca.gd
-## "antes" e "depois" trocam só a própria parte do arquivo. "partida" põe um robô para jogar a
+##   MODO=shapes MEDIDAS=arquivo.jsonl ...   compara os shapes (partidas de medir_pontos.sh com SHAPE=id)
+## "antes", "depois" e "shapes" trocam só a própria parte do arquivo. "partida" põe um robô para jogar a
 ## fase de verdade e imprime nível por minuto, abates, dano e segundos de chefe (CHEFE=1).
 
 const ARQUIVO := "res://documentacao/tabela_de_forca.md"
@@ -29,7 +30,9 @@ func _comecar() -> void:
 		return
 	var regua = load("res://testes/regua_de_forca.gd")
 	var parte := ""
-	if modo == "antes":
+	if modo == "shapes":
+		parte = _shapes(OS.get_environment("MEDIDAS"))
+	elif modo == "antes":
 		parte = regua.em_markdown(regua.calcular(), "Antes (v5, medida em 22/12/2026)")
 	else:
 		for d: String in (OS.get_environment("DIFICULDADE") if OS.get_environment("DIFICULDADE") != "" else "quebrada,role,deadline").split(","):
@@ -46,7 +49,7 @@ func _comecar() -> void:
 
 func _gravar(modo: String, parte: String) -> void:
 	var texto := FileAccess.get_file_as_string(ARQUIVO) if FileAccess.file_exists(ARQUIVO) else ""
-	var partes := {"antes": "", "depois": ""}
+	var partes := {"antes": "", "depois": "", "shapes": ""}
 	for chave: String in partes:
 		var a := texto.find("<!-- %s -->" % chave)
 		var b := texto.find("<!-- fim %s -->" % chave)
@@ -59,12 +62,27 @@ Gerada por `ferramentas/qa/tabela_de_forca.gd` com o código real do jogo (não 
 de 9 corridas sorteadas. Montagem **fraca** = cartas ao acaso; **média** = metade das cartas pensando em dano;
 **boa** = sempre a melhor carta de dano. Golpes contados sem combo, sem crítico e sem poderes.
 """
-	for chave: String in ["depois", "antes"]:
+	for chave: String in ["depois", "shapes", "antes"]:
 		if partes[chave] != "":
 			saida += "\n<!-- %s -->\n%s\n<!-- fim %s -->\n" % [chave, partes[chave], chave]
 	var f := FileAccess.open(ARQUIVO, FileAccess.WRITE)
 	f.store_string(saida)
 	f.close()
+
+
+## Quanto cada shape com efeito pesa: o bônus de dano da peça e a parte do dano que o efeito causou de verdade.
+func _shapes(arquivo: String) -> String:
+	var banco = load("res://scripts/utilidades/banco_de_dados.gd")
+	var saida := "## Shapes com efeito\n\nUma partida inteira do robô bom na Pista Velha com cada um. O efeito para em 8% do dano do skatista.\n\n"
+	saida += "| Shape | Raridade | Dano da peça | Vida | Vezes que o efeito agiu | Dano do efeito |\n|---|---|---|---|---|---|\n"
+	for linha in FileAccess.get_file_as_string(arquivo).split("\n", false):
+		var m: Dictionary = JSON.parse_string(linha)
+		var c = banco.componente(StringName(m["shape"]))
+		if c == null or c.efeito == "":
+			continue
+		saida += "| %s | %s | %+d%% | %+d | %d | %s%% |\n" % [c.nome, c.nome_da_raridade(), roundi(float(c.atributos.get("mult_dano", 0.0)) * 100.0), int(c.atributos.get("vida_maxima", 0.0)),
+			int(m["usos_do_shape"]), ("%.1f" % (100.0 * float(m["dano_do_shape"]) / maxf(float(m["dano_do_skatista"]), 1.0))).replace(".", ",")]
+	return saida
 
 
 func salvar_dificuldade(id: String) -> void:

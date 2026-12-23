@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_boia"
+nome = "Boia Furada"
+tipo = "deck"
+raridade = 0
+preco = 900
+atributos = {"estabilidade": 0.06, "velocidade_maxima": -0.02}
+formato = "boia"
+estampa = "boia"
+descricao = "Murchou no verão do recall. Com remendo, ainda anda."
+cor_primaria = Color(0.94, 0.42, 0.34, 1.0)
+cor_secundaria = Color(0.96, 0.94, 0.86, 1.0)

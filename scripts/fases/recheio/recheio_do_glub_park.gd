@@ -32,6 +32,8 @@ func fixos() -> void:
 	for i in 7:
 		movel(Vector3(-74.0 + i * 1.05, 0, 66.2), 180, partes([["x", Vector3(0, 1.0, 0), Vector3(0.98, 2.0, 0.55), null], ["x", Vector3(0.3, 1.0, 0.29), Vector3(0.06, 0.16, 0.04), METAL], ["x", Vector3(0, 1.7, 0.29), Vector3(0.5, 0.05, 0.02), ESCURO]], CORES), Vector3(1.0, 2.0, 0.55), i)
 	pista.ledge(Vector3(-73, 0, 62), Vector3(-66, 0, 62), 0.45, 0.7, AMARELO)
+	# Acima do palco, na altura de quem pula de um lado ao outro.
+	segredo(Vector3(0, 3.9, -12.6))
 	achado(Vector3(-74.0, 0, 59.4), 90, AchadoDoLugar.Tipo.ARMARIO, "ESSA SUNGA TEM DONO")
 	situacao(Vector3(-69, 0, 62.9), 0, "sentado")
 	situacao(Vector3(-63.4, 0, 65.8), 0, "parede")

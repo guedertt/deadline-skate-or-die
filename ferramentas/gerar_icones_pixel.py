@@ -1295,7 +1295,48 @@ OFICINA = {
     "saude_de_ferro": o_saude_de_ferro, "segunda_chance": o_segunda_chance, "sorte_grande": o_sorte_grande,
     "sucateiro": o_sucateiro, "treino_de_rua": o_treino_de_rua,
 }
+# --- v6.1: desafios que liberam os shapes lendários e malditos ---
+def c_rua_inteira(a):
+    a.poli([(8, 1), (18, 1), (25, 25), (1, 25)], PRETO)
+    for y0, y1, l in ((3, 7, 1.0), (10, 15, 1.5), (18, 24, 2.2)):
+        a.poli([(13 - l * 0.7, y0), (13 + l * 0.7, y0), (13 + l, y1), (13 - l, y1)], OURO, liso=True)
+    chama(a, 5, 13, 3.5, 7)
+    chama(a, 21, 13, 3.5, 7)
+
+
+def c_sol_na_cara(a):
+    estrela(a, 13, 12, 12.0, OURO, 12, 0.66)
+    a.elipse(13, 12, 6.6, 6.6, LARANJA)
+    a.ret(7, 10, 12, 12, PRETO, liso=True)
+    a.ret(14, 10, 19, 12, PRETO, liso=True)
+    a.ret(2, 19, 24, 24, VERDE)
+
+
+def c_coveiro(a):
+    a.poli([(8, 1), (18, 1), (23, 9), (19, 25), (7, 25), (3, 9)], [(0.2, 0.1, 0.05), (0.36, 0.2, 0.1), (0.52, 0.32, 0.17), (0.66, 0.44, 0.25)])
+    a.ret(12, 4, 14, 20, OURO, liso=True)
+    a.ret(8, 8, 18, 10, OURO, liso=True)
+
+
+def c_lingua_de_fogo(a):
+    a.elipse(13, 10, 11.5, 9, VERMELHO)
+    a.elipse(13, 11, 8.5, 6, PRETO)
+    for x in (6, 10, 14, 18):
+        a.poli([(x, 5), (x + 3, 5), (x + 1.5, 9)], OSSO, liso=True)
+    chama(a, 13, 18, 5.5, 13)
+
+
+def c_dentro_do_prazo(a):
+    a.ret(9, 1, 17, 25, PRETO)
+    a.elipse(13, 13, 10, 10, OURO)
+    a.elipse(13, 13, 7.6, 7.6, OSSO)
+    a.traco([(13, 13), (13, 7)], 1.8, VERMELHO, liso=True)
+    a.traco([(13, 13), (9.5, 15)], 1.8, PRETO, liso=True)
+
+
 CONQUISTAS = {
+    "rua_inteira": (c_rua_inteira, "abates"), "sol_na_cara": (c_sol_na_cara, "abates"), "coveiro": (c_coveiro, "abates"),
+    "lingua_de_fogo": (c_lingua_de_fogo, "abates"), "dentro_do_prazo": (c_dentro_do_prazo, "abates"),
     "primeiro_sangue": (c_primeiro_sangue, "abates"), "abatedor": (c_abatedor, "abates"),
     "acougue": (c_acougue, "abates"), "exterminador": (c_exterminador, "abates"),
     "elite_da_quebrada": (c_elite_da_quebrada, "abates"),
@@ -1633,11 +1674,51 @@ DIFICULDADES = {"role": dif_role, "quebrada": dif_quebrada, "deadline": dif_dead
 
 
 # --- Skatistas (ficha da seleção): passiva e movimento de cada um, soltos, sem moldura -----------
-def s_bode_passiva(a):  # tombou e levantou: queda riscada
-    tenis(a, 4, 12, 1.0, VERMELHO)
-    a.arco(13, 13, 10, 200, 400, 2.4, OSSO)
-    a.poli([(22, 16), (26, 20), (19, 22)], OSSO, liso=True)
-    estrela(a, 18, 7, 4, OURO)
+# A ficha imprime em três tintas (preto, a cor do skatista e claro): as rampas já saem nelas.
+FICHA_COR = [(0.42, 0.42, 0.42), (0.5, 0.5, 0.5), (0.55, 0.55, 0.55), (0.8, 0.8, 0.8)]
+FICHA_CLARO = [(0.6, 0.6, 0.6), (0.9, 0.9, 0.9), (0.95, 0.95, 0.95), (1.0, 1.0, 1.0)]
+FICHA_TINTA = [(0.05, 0.05, 0.05)] * 4
+
+
+def boneco(a, cabeca, tracos, rampa, raio=3.2, esp=2.6):
+    """Gente de palito gordo: cabeça e membros."""
+    for pts in tracos:
+        a.traco(pts, esp, rampa, liso=True)
+    a.elipse(cabeca[0], cabeca[1], raio, raio, rampa)
+
+
+def shape_solto(a, x0, y0, x1, y1, rampa, esp=3.6):
+    """Shape de lado com as duas rodas, em qualquer ângulo."""
+    a.traco([(x0, y0), (x1, y1)], esp, rampa, liso=True)
+    d = math.hypot(x1 - x0, y1 - y0)
+    nx, ny = -(y1 - y0) / d, (x1 - x0) / d
+    for q in (0.24, 0.76):
+        a.elipse(x0 + (x1 - x0) * q + nx * 2.6, y0 + (y1 - y0) * q + ny * 2.6, 1.5, 1.5, FICHA_CLARO if rampa is not FICHA_CLARO else FICHA_COR, liso=True)
+
+
+def punho_fechado(a, x, y, s, rampa=FICHA_COR):
+    """Punho de frente: quatro dedos, polegar cruzado e pulso."""
+    a.ret(round(x + 2 * s), round(y + 7 * s), round(x + 8 * s), round(y + 11 * s), FICHA_CLARO)
+    a.ret(round(x), round(y + 1 * s), round(x + 10 * s), round(y + 7 * s), rampa)
+    for d in range(4):
+        x0 = x + d * 2.6 * s
+        a.ret(round(x0), round(y), round(x0 + 1.7 * s), round(y + 4 * s), rampa, liso=True)
+    a.ret(round(x + 1 * s), round(y + 5 * s), round(x + 7 * s), round(y + 6.4 * s), FICHA_CLARO, liso=True)
+
+
+def tijolo_da_ficha(a, x, y, w=9, h=5):
+    a.ret(x, y, x + w, y + h, FICHA_COR)
+    a.ret(x, y, x + w, y + 1, FICHA_CLARO, liso=True)
+    for k in (0.22, 0.5, 0.78):
+        a.ponto(round(x + w * k), y + 4, FICHA_TINTA[0])
+
+
+def s_bode_passiva(a):  # tombo de cabeça riscado com um X
+    a.ret(0, 24, 26, 25, FICHA_COR, liso=True)
+    boneco(a, (7, 19), [[(8, 16), (11, 8)], [(11, 8), (17, 6), (20, 9)], [(11, 8), (13, 1)], [(9, 14), (2, 12)], [(9, 14), (14, 17)]], FICHA_CLARO)
+    shape_solto(a, 18, 2, 25, 5, FICHA_COR, 2.8)
+    for pts in ([(16, 13), (25, 22)], [(25, 13), (16, 22)]):
+        a.traco(pts, 3.8, FICHA_COR, liso=True)
 
 
 def s_bode_movimento(a):  # chifres em carga
@@ -1648,65 +1729,142 @@ def s_bode_movimento(a):  # chifres em carga
     a.ret(16, 13, 17, 15, PRETO, liso=True)
 
 
-def s_rata_passiva(a):  # três manobras diferentes
-    for i, (x, y) in enumerate(((3, 4), (10, 11), (17, 4))):
-        a.elipse(x + 4, y + 5, 5, 5, [VERDE, OURO, VERMELHO][i])
-    a.traco([(13, 25), (13, 19)], 2.6, OSSO)
-    a.poli([(8, 21), (18, 21), (13, 16)], OSSO, liso=True)
+def s_rata_passiva(a):  # três manobras diferentes, cada uma mais alta: soma
+    shape_solto(a, 1, 21, 9, 21, FICHA_COR, 3.0)
+    shape_solto(a, 9, 16, 15, 10, FICHA_COR, 3.0)
+    shape_solto(a, 20, 9, 20, 1, FICHA_COR, 3.0)
+    a.traco([(5, 3), (5, 11)], 2.8, FICHA_CLARO, liso=True)
+    a.traco([(1, 7), (9, 7)], 2.8, FICHA_CLARO, liso=True)
+    a.traco([(23, 24), (23, 17)], 2.6, FICHA_CLARO, liso=True)
+    a.poli([(18, 18), (28, 18), (23, 12)], FICHA_CLARO, liso=True)
 
 
-def s_rata_movimento(a):  # shape girando
-    shape(a, 4, 20, 20, 5)
-    a.arco(13, 13, 11, 20, 110, 2.0, OSSO)
-    a.arco(13, 13, 11, 200, 290, 2.0, OSSO)
+def s_rata_movimento(a):  # shape girando no ar, duas voltas
+    shape_solto(a, 5, 17, 19, 9, FICHA_COR, 4.6)
+    a.arco(12, 12, 10.5, 185, 300, 2.4, FICHA_CLARO, liso=True)
+    a.poli([(15, 0), (22, 4), (15, 7)], FICHA_CLARO, liso=True)
+    a.traco([(12, 21), (15, 24)], 1.8, FICHA_CLARO, liso=True)
+    a.traco([(15, 21), (12, 24)], 1.8, FICHA_CLARO, liso=True)
+    a.traco([(18, 18), (22, 18), (22, 21), (18, 21), (18, 25), (23, 25)], 1.9, FICHA_CLARO, liso=True)
 
 
-def s_tijolo_passiva(a):  # muro e seta voltando
-    for y in range(3):
-        for x in range(2):
-            a.ret(2 + x * 7 + (y % 2) * 2, 5 + y * 6, 7 + x * 7 + (y % 2) * 2, 9 + y * 6, VERMELHO)
-    a.traco([(17, 13), (23, 13)], 3.0, OSSO)
-    a.poli([(21, 7), (26, 13), (21, 19)], OSSO, liso=True)
+def s_rata_poder(a):  # ratazana de perfil, dente à mostra
+    a.traco([(19, 19), (24, 18), (25, 12), (21, 8), (23, 3)], 1.9, FICHA_CLARO, liso=True)
+    a.elipse(14, 16.5, 8, 6, FICHA_COR)
+    a.poli([(1, 17), (9, 9), (14, 12), (13, 21), (6, 21)], FICHA_COR)
+    a.elipse(12, 8, 4, 4, FICHA_COR)
+    a.elipse(12, 8, 2, 2, FICHA_CLARO, liso=True)
+    a.ret(6, 14, 7, 15, FICHA_TINTA, liso=True)
+    a.elipse(1.5, 17, 1.5, 1.5, FICHA_CLARO, liso=True)
+    a.ret(4, 21, 5, 24, FICHA_CLARO, liso=True)
+    a.ret(7, 21, 8, 24, FICHA_CLARO, liso=True)
+    for x in (11, 17):
+        a.ret(x, 22, x + 3, 24, FICHA_CLARO, liso=True)
 
 
-def s_tijolo_movimento(a):  # punho no chão
-    punho(a, 6, 2, 1.0, PELE)
-    a.ret(2, 19, 24, 21, CONCRETO)
-    for x0, x1 in ((13, 6), (13, 13), (13, 20)):
-        a.traco([(x0, 19), (x1, 25)], 1.6, PRETO, liso=True)
+def s_tijolo_passiva(a):  # zumbi bate no muro e sai voando
+    for y, desvio in ((3, 0), (9, -4), (15, 0), (21, -4)):
+        for x in (desvio, desvio + 7):
+            a.ret(max(x, 0), y, min(x + 5, 9), y + 4, FICHA_COR)
+    for pts in ([(11, 13), (14, 9)], [(11, 15), (15, 15)], [(11, 17), (14, 21)]):
+        a.traco(pts, 1.8, FICHA_CLARO, liso=True)
+    boneco(a, (23, 6), [[(21, 9), (17, 14)], [(17, 14), (18, 20), (15, 24)], [(17, 14), (23, 17), (25, 22)], [(20, 10), (15, 5)], [(20, 10), (26, 12)]], FICHA_CLARO, 3.0, 2.3)
 
 
-def s_corre_passiva(a):  # latinha com asas de velocidade
-    lata(a, 13, 5, 16, 10, VERDE)
-    for y, x in ((8, 3), (13, 1), (18, 4)):
-        a.traco([(x, y), (10, y)], 1.8, OSSO, liso=True)
+def s_tijolo_movimento(a):  # punho gigante batendo no chão
+    a.ret(9, 0, 17, 6, FICHA_CLARO)
+    a.ret(6, 6, 20, 15, FICHA_COR)
+    for x in (6, 10, 14, 18):
+        a.ret(x, 12, x + 2, 17, FICHA_COR, liso=True)
+    a.ret(8, 9, 16, 10, FICHA_CLARO, liso=True)
+    a.ret(0, 19, 26, 20, FICHA_CLARO, liso=True)
+    for pts in ([(13, 20), (10, 23), (12, 26)], [(6, 20), (3, 25)], [(20, 20), (23, 25)]):
+        a.traco(pts, 1.8, FICHA_COR, liso=True)
+    for pts in ([(3, 16), (0, 11)], [(23, 16), (26, 11)]):
+        a.traco(pts, 2.0, FICHA_CLARO, liso=True)
 
 
-def s_corre_movimento(a):  # bag girando
-    a.ret(8, 9, 18, 19, VERMELHO)
-    a.ret(8, 9, 18, 10, PRETO, liso=True)
-    a.ret(10, 13, 16, 15, OSSO, liso=True)
-    a.arco(13, 14, 11.5, 150, 330, 2.0, OSSO)
-    a.poli([(20, 5), (26, 7), (21, 12)], OSSO, liso=True)
+def s_tijolo_poder(a):  # tijolos caindo do céu
+    for x, y in ((0, 7), (15, 4), (8, 19)):
+        for k in (1, 5, 8):
+            a.traco([(x + k, y - 6), (x + k, y - 3)], 1.4, FICHA_CLARO, liso=True)
+    tijolo_da_ficha(a, 0, 7, 10, 6)
+    tijolo_da_ficha(a, 15, 4, 10, 6)
+    tijolo_da_ficha(a, 8, 19, 10, 6)
 
 
-def s_marrom_passiva(a):  # punhos em sequência, cada vez maiores
-    punho(a, 0, 14, 0.5, PELE)
-    punho(a, 6, 8, 0.7, PELE)
-    punho(a, 13, 0, 0.95, PELE)
+def s_corre_passiva(a):  # latinha disparada
+    for y, x in ((6, 6), (12, 0), (18, 4)):
+        a.traco([(x, y), (11, y)], 2.2, FICHA_CLARO, liso=True)
+    a.poli([(14, 3), (25, 3), (22, 22), (11, 22)], FICHA_COR)
+    a.poli([(13, 9), (24, 9), (23, 15), (12, 15)], FICHA_CLARO)
+    a.poli([(14, 1), (25, 1), (25, 4), (14, 4)], FICHA_CLARO, liso=True)
+    a.poli([(11, 21), (22, 21), (22, 24), (11, 24)], FICHA_CLARO, liso=True)
+    a.traco([(19, 10), (16, 13), (20, 13), (17, 16)], 1.4, FICHA_TINTA, liso=True)
 
 
-def s_marrom_movimento(a):  # bota caindo em cima
-    a.ret(9, 1, 16, 13, PRETO)
-    a.poli([(9, 11), (16, 11), (23, 15), (23, 18), (9, 18)], PRETO)
-    a.ret(8, 18, 23, 20, OSSO)
-    ondas(a, 15, 17, (8, 11), OSSO, 20, 160)
+def s_corre_movimento(a):  # bag girando em volta de quem segura
+    a.arco(13, 13, 11.5, 15, 160, 2.4, FICHA_CLARO, liso=True)
+    a.arco(13, 13, 11.5, 195, 330, 2.4, FICHA_CLARO, liso=True)
+    a.poli([(-1, 17), (6, 15), (1, 10)], FICHA_CLARO, liso=True)
+    a.poli([(27, 9), (20, 10), (25, 16)], FICHA_CLARO, liso=True)
+    a.arco(13, 9, 4, 180, 360, 1.8, FICHA_CLARO, liso=True)
+    a.ret(7, 8, 19, 20, FICHA_COR)
+    a.ret(7, 11, 19, 11, FICHA_TINTA, liso=True)
+    a.ret(10, 14, 16, 17, FICHA_CLARO, liso=True)
+
+
+def s_corre_poder(a):  # marmita com pavio, no meio da explosão
+    pts = []
+    for i in range(20):
+        r = 13.5 if i % 2 == 0 else 9.0
+        ang = math.radians(i * 18 - 90)
+        pts.append((13 + r * math.cos(ang), 13 + r * math.sin(ang)))
+    a.poli(pts, FICHA_COR, liso=True)
+    a.poli([(5, 13), (21, 13), (19, 21), (7, 21)], FICHA_CLARO)
+    a.ret(3, 10, 23, 12, FICHA_CLARO, liso=True)
+    a.ret(5, 13, 21, 13, FICHA_TINTA, liso=True)
+    a.traco([(13, 10), (13, 6), (17, 4)], 1.6, FICHA_TINTA, liso=True)
+    a.elipse(18, 3, 2, 2, FICHA_CLARO, liso=True)
+    a.ret(9, 16, 10, 18, FICHA_TINTA, liso=True)
+    a.ret(15, 16, 16, 18, FICHA_TINTA, liso=True)
+
+
+def s_marrom_passiva(a):  # um, dois, três: cada soco maior
+    punho_fechado(a, 0, 17, 0.55)
+    punho_fechado(a, 7, 11, 0.75)
+    punho_fechado(a, 16, 2, 1.0)
+    for x, y, r in ((3, 13, 2), (11, 6, 3)):
+        a.traco([(x - r, y), (x + r, y)], 1.4, FICHA_CLARO, liso=True)
+        a.traco([(x, y - r), (x, y + r)], 1.4, FICHA_CLARO, liso=True)
+
+
+def s_marrom_movimento(a):  # bota caindo, estrelinhas de tontura
+    a.poli([(8, 0), (16, 0), (16, 8), (24, 11), (24, 15), (8, 15)], FICHA_COR)
+    a.ret(7, 14, 24, 16, FICHA_CLARO, liso=True)
+    for y in (4, 7, 10):
+        a.ret(12, y, 16, y, FICHA_CLARO, liso=True)
+    for x, y, r in ((4, 21, 4.4), (14, 23, 4.0), (23, 21, 4.4)):
+        estrela(a, x, y, r, FICHA_CLARO)
+    for pts in ([(4, 2), (4, 9)], [(20, 1), (20, 6)]):
+        a.traco(pts, 1.6, FICHA_CLARO, liso=True)
+
+
+def s_marrom_poder(a):  # microfone apitando
+    a.traco([(11, 14), (3, 24)], 4.6, FICHA_COR)
+    a.elipse(13, 10, 6, 6, FICHA_CLARO)
+    for d in (-3, 0, 3):
+        a.linha(13 + d, 5, 13 + d, 15, FICHA_COR[1])
+        a.linha(8, 10 + d, 18, 10 + d, FICHA_COR[1])
+    a.traco([(8, 13), (13, 17)], 2.0, FICHA_TINTA, liso=True)
+    for d in (0, 4):
+        a.traco([(19 + d, 2), (22 + d, 7), (19 + d, 10), (22 + d, 15), (19 + d, 19)], 1.9, FICHA_COR, liso=True)
 
 
 SKATISTAS = {
-    "bode": (s_bode_passiva, s_bode_movimento, "poder_berro_do_bode"), "rata": (s_rata_passiva, s_rata_movimento, "poder_ratazanas"),
-    "tijolo": (s_tijolo_passiva, s_tijolo_movimento, "poder_chuva_de_tijolos"), "corre": (s_corre_passiva, s_corre_movimento, "poder_marmitas_bomba"),
-    "marrom": (s_marrom_passiva, s_marrom_movimento, "poder_microfonia"),
+    "bode": (s_bode_passiva, s_bode_movimento, p_berro_do_bode), "rata": (s_rata_passiva, s_rata_movimento, s_rata_poder),
+    "tijolo": (s_tijolo_passiva, s_tijolo_movimento, s_tijolo_poder), "corre": (s_corre_passiva, s_corre_movimento, s_corre_poder),
+    "marrom": (s_marrom_passiva, s_marrom_movimento, s_marrom_poder),
 }
 
 
@@ -1755,7 +1913,7 @@ def gerar():
     for ident, desenho in DIFICULDADES.items():
         gravar_png(os.path.join(PASTA, "dificuldade_%s.png" % ident), montar_solto(desenho()))
     for ident, (passiva, movimento, poder) in SKATISTAS.items():
-        for qual, desenho in (("passiva", passiva), ("movimento", movimento), ("poder", MELHORIAS[poder][0])):
+        for qual, desenho in (("passiva", passiva), ("movimento", movimento), ("poder", poder)):
             arte = Arte()
             desenho(arte)
             gravar_png(os.path.join(PASTA, "skatista_%s_%s.png" % (ident, qual)), montar_solto(arte))

@@ -44,6 +44,8 @@ func fixos() -> void:
 		movel(Vector3(-44.4, 0, -33.5 + i * 2.4), 90, partes([["x", Vector3(0, 1.3, 0), Vector3(2.2, 0.08, 0.6), INOX], ["x", Vector3(0, 0.4, 0), Vector3(2.2, 0.08, 0.6), INOX], ["x", Vector3(-1.05, 1.0, 0), Vector3(0.08, 2.0, 0.6), INOX],
 			["c", Vector3(-0.5, 1.34, 0), 0.22, 0.4, null], ["c", Vector3(0.2, 1.34, 0), 0.22, 0.4, null], ["x", Vector3(0.3, 0.65, 0), Vector3(1.0, 0.45, 0.5), PAPELAO]], CORES), Vector3(2.2, 2.0, 0.6), i)
 	achado(Vector3(-12.0, 0, -34.4), 0, AchadoDoLugar.Tipo.CAIXA_REGISTRADORA, "TROCO EM TAMPINHA")
+	# Flutua em cima da mureta do telhado, virada para a rua: só quem vem no corrimão encosta.
+	segredo(Vector3(-20.0, 7.1, -35.6))
 	achado(Vector3(-3.4, 5, -31.8), -90, AchadoDoLugar.Tipo.MOCHILA, "ALGUÉM MORAVA AQUI")
 	movel(Vector3(-5, 5.04, -34.2), 90, partes([["x", Vector3(0, 0.1, 0), Vector3(0.9, 0.18, 2.0), Color(0.4, 0.45, 0.55)], ["x", Vector3(0, 0.24, -0.8), Vector3(0.6, 0.12, 0.35), CREME]]))
 	situacao(Vector3(-24, 0, 0.1), 180, "preso")

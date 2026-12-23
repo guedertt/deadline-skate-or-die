@@ -125,7 +125,12 @@ static var _cache: Dictionary = {}
 
 static func gerar(estampa: String, cor1: Color, cor2: Color) -> ImageTexture:
 	var chave := "%s_%s_%s" % [estampa, cor1.to_html(), cor2.to_html()]
+	if estampa == "tv":
+		chave += Salvamento.personagem_selecionado()
 	if _cache.has(chave):
+		return _cache[chave]
+	if DesenhosDosShapes.existe(estampa):
+		_cache[chave] = ImageTexture.create_from_image(DesenhosDosShapes.desenhar(estampa, cor1, cor2))
 		return _cache[chave]
 	var imagem := Image.create(LARGURA, ALTURA, false, Image.FORMAT_RGBA8)
 	imagem.fill(cor1)
@@ -220,6 +225,14 @@ static func gerar(estampa: String, cor1: Color, cor2: Color) -> ImageTexture:
 	var textura := ImageTexture.create_from_image(imagem)
 	_cache[chave] = textura
 	return textura
+
+
+## Textura da lixa (parte de cima do shape): "lixa", "furada", "tabuleiro", "tapete" ou "brasa".
+static func gerar_lixa(nome: String, cor1: Color, cor2: Color) -> ImageTexture:
+	var chave := "lixa_%s_%s" % [nome, cor1.to_html()]
+	if not _cache.has(chave):
+		_cache[chave] = ImageTexture.create_from_image(DesenhosDosShapes.lixa(nome, cor1, cor2))
+	return _cache[chave]
 
 
 static func _desenhar_pixel_art(imagem: Image, arte: Array, cor: Color, escala: int) -> void:

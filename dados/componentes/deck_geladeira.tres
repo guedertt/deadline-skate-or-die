@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_geladeira"
+nome = "Porta de Geladeira"
+tipo = "deck"
+raridade = 0
+preco = 1000
+atributos = {"vida_maxima": 14.0, "manuseio": -0.02}
+formato = "geladeira"
+estampa = "geladeira"
+descricao = "Pesada, larga e com o bilhete da mãe grudado."
+conjunto = "lata_velha"
+cor_primaria = Color(0.9, 0.9, 0.84, 1.0)
+cor_secundaria = Color(0.36, 0.66, 0.72, 1.0)

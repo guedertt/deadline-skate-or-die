@@ -86,11 +86,6 @@ const TOKEN_GRIND := "R"
 const TOKEN_PULO := "P"
 const TOKEN_MALDITA := "M"
 const COR_BRILHO_MALDITO := Color(0.45, 1.0, 0.25)
-const SIMBOLOS_TOKENS := {
-	"C": "↑", "B": "↓", "E": "←", "D": "→",
-	"F": "FLIP", "G": "GIRO", "R": "GRIND", "P": "PULO", "M": "MALDITA",
-}
-
 # --- Paleta zine punk (v3) ------------------------------------------------------
 # Xerox de fanzine: preto, concreto, verde ácido, vermelho e branco envelhecido (papel).
 const COR_PRETO := Color(0.05, 0.05, 0.05)
@@ -127,8 +122,9 @@ const NOMES_TIPO_COMPONENTE := {
 	"trucks": "Trucks",
 	"rodas": "Rodas",
 	"rolamentos": "Rolamentos",
+	"lixa": "Lixa",
 }
-const ORDEM_TIPOS_COMPONENTE := ["deck", "trucks", "rodas", "rolamentos"]
+const ORDEM_TIPOS_COMPONENTE := ["deck", "trucks", "rodas", "rolamentos", "lixa"]
 
 const NOMES_ATRIBUTOS := {
 	"vida_maxima": "Vida máxima",

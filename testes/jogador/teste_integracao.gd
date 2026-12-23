@@ -18,7 +18,7 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_historia_na_hora_certa", "_cutscenes_1", "_cutscenes_2", "_cutscenes_3", "_cutscenes_4", "_pular_cutscenes_1", "_pular_cutscenes_2",
 	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga", "_marcos_no_tres", "_marcos_no_maximo",
 	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_entrada", "_dificuldade_por_fase", "_portas_enquadradas", "_cartas_de_verdade", "_mochila",
-	"_loja_sete_pontos", "_loja_que_muda_1", "_loja_que_muda_2", "_loja_no_estado_certo", "_selecao_na_calcada", "_atuacoes_dos_skatistas",
+	"_loja_sete_pontos", "_loja_que_muda_1", "_loja_que_muda_2", "_loja_no_estado_certo", "_selecao_na_calcada", "_ficha_do_skatista", "_efeitos_dos_shapes", "_pecas_ganhas_na_fase", "_garagem_cheia", "_camera_do_lado_de_ca", "_atuacoes_dos_skatistas",
 	"_fase_cheia_pista_velha", "_fase_cheia_pizzaria", "_fase_cheia_metro", "_fase_cheia_glub_park", "_fase_cheia_usina", "_fase_cheia_marco_zero",
 	"_acontecimentos_da_fase", "_entrada_da_fase", "_metas_na_pausa", "_partida_robo_1", "_partida_robo_2", "_partida_robo_3", "_partida_robo_4", "_partida_robo_5", "_partida_robo_6", "_portao_em_qualquer_arena_1", "_portao_em_qualquer_arena_2",
 	"_vitoria_na_queda_1", "_vitoria_na_queda_2", "_vitoria_na_queda_3", "_vitoria_na_queda_4", "_vitoria_na_queda_5", "_vitoria_na_queda_6", "_jogar_com_corrida_salva",
@@ -2306,7 +2306,7 @@ func _menus_fora_da_partida() -> void:
 			var nomes := {}
 			for m: Node in malhas:
 				nomes[String(m.name)] = true
-			var esperado: Dictionary = {"deck": ["Shape", "Estampa"], "trucks": ["Trucks"], "rodas": ["Rodas", "Rolamentos"], "rolamentos": ["Rolamentos"]}
+			var esperado: Dictionary = {"deck": ["Shape", "Estampa", "Lixa"], "trucks": ["Trucks"], "rodas": ["Rodas", "Rolamentos"], "rolamentos": ["Rolamentos"], "lixa": ["Shape", "Estampa", "Lixa"]}
 			var permitidos: Array = esperado[tipo]
 			var so_a_peca := not nomes.is_empty()
 			for nome: String in nomes:
@@ -3333,6 +3333,14 @@ func _parque_partida() -> void:
 		chefe.receber_dano(chefe.vida_maxima * 3.0, {"tipo": "manobra", "classe": 5})
 		await _esperar_sufoco(jogo)
 		verificar_igual(jogo.etapa, GerenciadorDeFases.Etapa.SUFOCO, "Glubão estourado abre o sufoco")
+		# Ele estufa por 1,3 s antes de estourar, e o Sufoco pode abrir um pouco antes disso.
+		var ate_a_casca := 0.0
+		while jogo.find_children("*", "CascaDoGlubao", true, false).is_empty() and ate_a_casca < 4.0:
+			if jogo.tela_melhorias.visible:
+				jogo.tela_melhorias._escolher(0)
+			await _esperar(0.2)
+			ate_a_casca += 0.2
+		print("  casca apareceu %.1f s depois do Sufoco" % ate_a_casca)
 		verificar(jogo.find_children("*", "CascaDoGlubao", true, false).size() == 1, "Fica a casca com o cano da Usina")
 		jogo.tempo_sufoco = GerenciadorDeFases.DURACAO_SUFOCO - 0.2
 		espera = 0.0
@@ -3761,6 +3769,67 @@ func _conferir_ficha(menu: MenuPrincipal, quem: String) -> void:
 		verificar(Rect2(Vector2.ZERO, FichaDoSkatista.TAMANHO).encloses(r.get_meta("lugar")), "Ficha de %s: \"%s\" dentro da folha" % [quem, r.text])
 
 
+func _ficha_do_skatista() -> void:
+	_teste_atual = "integracao_ficha"
+	var guardados := Salvamento.dados.duplicate(true)
+	var todos := ["bode", "rata", "tijolo", "corre", "marrom"]
+	# (forte, fraco) de cada um; o Bode é igual em tudo.
+	var esperado := {"bode": Vector2i(-1, -1), "rata": Vector2i(2, 1), "tijolo": Vector2i(1, 0), "corre": Vector2i(4, 1), "marrom": Vector2i(3, -1)}
+	var folha := Rect2(20, 20, 336, 530)
+	for lado: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		var tela := SubViewport.new()
+		tela.size = lado
+		tela.size_2d_override = Vector2i(1280, 720)
+		tela.size_2d_override_stretch = true
+		raiz.add_child(tela)
+		var ficha := FichaDoSkatista.new()
+		tela.add_child(ficha)
+		ficha.position = Vector2(1280 - 376 - 16, 20)
+		for livre: bool in [true, false]:
+			Salvamento.dados["personagens"] = todos if livre else []
+			var desenhos := {}
+			for id: String in todos:
+				var d := BancoDeDados.personagem(StringName(id))
+				ficha.mostrar(d)
+				ficha.abrir_detalhes(false)
+				await _esperar(0.02)
+				var qual := "%s %s %s" % [lado, id, "liberado" if livre else "bloqueado"]
+				for r in ficha.textos:
+					var lugar: Rect2 = r.get_meta("lugar")
+					verificar(r.get_meta("coube") and folha.encloses(lugar), "%s: \"%s\" cabe na folha" % [qual, r.text])
+				for tecla: Node in ficha._simples.find_children("*", "TeclaDeSucata", true, false):
+					var caixa := Rect2((tecla as Control).position, (tecla as Control).size)
+					verificar(folha.grow(-12.0).encloses(caixa), "%s: a tecla tem margem dos quatro lados (%s)" % [qual, caixa])
+				# O objeto inteiro dentro da tela, pendurado e balançando.
+				var malha := ficha._objeto as MeshInstance3D
+				for giro: float in [-0.35, 0.0, 0.35]:
+					malha.rotation = Vector3(0, giro, signf(giro) * 0.07)
+					var tudo := true
+					for v: Vector3 in malha.mesh.get_faces():
+						var p := ficha._camera.unproject_position(malha.global_transform * v) / Vector2(ficha._vista.size) * FichaDoSkatista.QUADRO.size + FichaDoSkatista.QUADRO.position + ficha.position
+						tudo = tudo and Rect2(0, 0, 1280, 720).grow(-1.0).has_point(p)
+					verificar(tudo, "%s: o objeto pendurado aparece inteiro" % qual)
+				if not livre:
+					continue
+				verificar_igual(FichaDoSkatista.destaques(d), esperado[id], "%s: forte e fraco" % qual)
+				var cheios := FichaDoSkatista.parafusos(d)
+				desenhos[str(cheios)] = true
+				var valores := FichaDoSkatista.eixos(d)
+				for i in 5:
+					verificar(absf(cheios[i] - clampf(3.0 + (valores[i] - 0.5) * 4.0, 0.5, 5.0)) <= 0.25, "%s: parafusos de %s batem com o atributo" % [qual, FichaDoSkatista.EIXOS[i]])
+				var etiqueta := "GOLPE" if d.movimento_exclusivo() is DadosDoGolpe else "MANOBRA"
+				var escritos := ficha.textos.map(func(r: Label) -> String: return r.text)
+				for nome in ["SEMPRE", etiqueta, "PODER"]:
+					verificar(nome in escritos, "%s: etiqueta %s" % [qual, nome])
+				ficha.abrir_detalhes(true)
+				verificar(not ficha._parafusos.visible and ficha._detalhes.visible and not ficha._simples.visible, "%s: os detalhes trocam a folha inteira" % qual)
+			if livre:
+				verificar_igual(desenhos.size(), 5, "Os cinco têm conjuntos de parafusos diferentes")
+		verificar_igual(ficha._mundo.get_children().filter(func(n: Node) -> bool: return n == ficha._papel).size(), 1, "Só uma folha no prego")
+		tela.queue_free()
+	Salvamento.dados = guardados
+
+
 func _selecao_na_calcada() -> void:
 	_teste_atual = "integracao_selecao"
 	var guardados: Array = Salvamento.dados["personagens"]
@@ -4166,13 +4235,20 @@ func _metas_na_pausa() -> void:
 	for rotulo: Label in jogo.menu_pausa.find_children("*", "Label", true, false):
 		achou = achou or rotulo.text.contains(meta)
 	verificar(achou, "A pausa mostra as metas (%s)" % meta)
+	for i in BancoDeDados.total_de_fases():
+		var rotulo_da_meta := jogo.menu_pausa.find_children("*", "Label", true, false).filter(func(r: Label) -> bool: return r.text.contains(meta))[0] as Label
+		var texto := MenuDePausa._metas_curtas(BancoDeDados.fase(i).metas_de_pontos)
+		var largura := rotulo_da_meta.get_theme_font("font").get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, rotulo_da_meta.get_theme_font_size("font_size")).x
+		verificar(largura <= 300.0, "Metas da fase %d cabem na linha da pausa (%.0f)" % [i + 1, largura])
+	verificar_igual(MenuDePausa._metas_curtas([15000, 40000, 80000]), "15 / 40 / 80 MIL", "Metas abaixo do milhão")
+	verificar_igual(MenuDePausa._metas_curtas([490000, 1210000, 3000000]), "490 MIL / 1,21 / 3 MI", "Metas que passam do milhão")
 	var relatorio := jogo.menu_pausa._relatorio
 	verificar(relatorio.position.y + relatorio.get_parent().position.y + relatorio.size.y < MenuDePausa.TAMANHO_FOLHA.y, "O relatório cabe na folha")
 	verificar(relatorio.size.x <= 440.0, "O relatório não passa da margem (%.0f)" % relatorio.size.x)
 	jogo.menu_pausa.fechar()
 	await _esperar(0.3)
 	# Fase concluída no pior caso: todos os prêmios e avisos, e os botões continuam na tela.
-	jogo.tela_fase_concluida.abrir({"nome": "Metrô Linha Final", "estrelas": 3, "estrelas_antes": 0, "tempo": 612.0, "metas": "★ 15.000   ★★ 40.000   ★★★ 80.000 pontos",
+	jogo.tela_fase_concluida.abrir({"nome": "Metrô Linha Final", "estrelas": 3, "estrelas_antes": 0, "tempo": 612.0, "metas": "★ 490.000   ★★ 1.210.000   ★★★ 3.000.000 pontos",
 		"tempo_sufoco": 171.0, "saiu": false, "amanheceu": false, "latinhas_sufoco": 11599, "baus_sufoco": 6, "latinhas_perdidas": 3320, "secreta": true,
 		"pontos_bonus": 1142500, "latinhas_bonus": 11120, "pontuacao": 11048210, "abates": 11233, "nivel": 144, "melhor_combo": 112, "ultima_fase": false, "indice": 2, "ciclo": 0})
 	await _esperar(0.5)
@@ -4709,3 +4785,203 @@ func _arena_de_verdade(fases: Array) -> void:
 		raiz.get_tree().paused = false
 		jogo.free()
 		await _esperar(0.1)
+
+
+# --- Shapes da 6.1 -------------------------------------------------------------------------------------------
+## Cada efeito de shape provocado na fase de verdade: age, não passa do orçamento e some ao trocar de shape.
+func _efeitos_dos_shapes() -> void:
+	_teste_atual = "integracao_efeitos_dos_shapes"
+	Salvamento.dados = Salvamento._dados_padrao()
+	var jogo := _novo_jogo(0)
+	await _esperar(1.2)
+	var j := jogo.jogador
+	jogo.ondas.ativo = false
+	jogo.recompensas.process_mode = Node.PROCESS_MODE_DISABLED
+	jogo.inimigos.limpar_todos(true)
+	var e := j.shape
+	var tanque := BancoDeDados.inimigo(&"tanque")
+	var forte := BancoDeDados.manobras().filter(func(m: DadosDaManobra) -> bool: return m.classe == 5 and m.tipo == DadosDaManobra.Tipo.AEREA)[0] as DadosDaManobra
+	var vistos := {}
+	for c: DadosDoComponente in BancoDeDados.componentes_do_tipo("deck"):
+		if c.efeito == "" or vistos.has(c.efeito):
+			continue
+		vistos[c.efeito] = true
+		e.equipar(c)
+		e.usos = 0
+		e.dano_do_shape = 0.0
+		e.dano_do_skatista = 100000.0
+		j.vida = j.atributos.vida_maxima
+		var alvo := jogo.inimigos.gerar(tanque, j.global_position + j.direcao_frente() * 1.6, false, 50.0, 0.0)
+		await _esperar(0.1)
+		var vida := alvo.vida
+		seed(3)
+		for vez in 30:
+			e._recarga = 0.0
+			e._combo_antes = 0
+			Eventos.combo_atualizado.emit(int(c.efeito_valores.get("combo", 6.0)), 1.0, PackedStringArray(), 0)
+			e._recarga = 0.0
+			Eventos.manobra_executada.emit(forte, 40.0, 0, false)
+			e._recarga = 0.0
+			e._ao_aterrissar(0.5, 3.0)
+			e._abates = 24
+			Eventos.inimigo_morto.emit(j.global_position, tanque, false)
+			e._recarga = 0.0
+			e._chamar("corrimao")
+			e._chamar("derrapada")
+			if e.usos > 0 and vez > 3:
+				break
+		verificar(e.usos > 0, "%s (%s) agiu" % [c.nome, c.efeito])
+		if c.efeito in ["peixe", "fenda", "fantasma", "mordida", "badalada"]:
+			await _ate_que(func() -> bool: return alvo.vida < vida, 2.0)
+			verificar(alvo.vida < vida, "%s feriu o zumbi do lado" % c.nome)
+		if c.efeito in ["gelo", "gosma"]:
+			verificar(e._pocas.any(func(p: Dictionary) -> bool: return p["resta"] > 0.0), "%s deixou poça" % c.nome)
+			await _esperar(0.6)
+			verificar(alvo._pressa_tempo > 0.0 or alvo.atordoado > 0.0 or alvo.repulsao.length() > 0.1 or FuncoesAuxiliares.distancia_horizontal(alvo.global_position, j.global_position) > c.efeito_valores["raio"], "%s: a poça pega o zumbi" % c.nome)
+		if c.efeito == "brasa":
+			verificar(alvo._queimadura_tempo > 0.0, "Lava queima quem está perto do corrimão")
+		# Sem orçamento: nada de dano além do limite.
+		e.dano_do_skatista = 1000.0
+		e.dano_do_shape = 80.0
+		for vez in 6:
+			e._ferir(alvo, 500.0)
+		verificar(e.dano_do_shape <= 84.0, "%s não passa de 8%% do dano do skatista (%.0f)" % [c.nome, e.dano_do_shape])
+		jogo.inimigos.limpar_todos(true)
+		# Trocou de shape: para de agir e as poças somem.
+		e.equipar(BancoDeDados.componente(&"deck_basico"))
+		var antes := e.usos
+		Eventos.manobra_executada.emit(forte, 40.0, 0, false)
+		e._ao_aterrissar(0.5, 3.0)
+		verificar(e.usos == antes and not e._pocas.any(func(p: Dictionary) -> bool: return p["resta"] > 0.0), "%s some ao trocar" % c.nome)
+	verificar(vistos.size() == EfeitosDoShape.EFEITOS.size(), "Todos os efeitos têm shape (%d)" % vistos.size())
+	randomize()
+	jogo.free()
+	await _esperar(0.1)
+
+
+## Peça de chefe aparece na hora e para o jogo; a de desafio espera; o segredo só se pega em cima do skate.
+func _pecas_ganhas_na_fase() -> void:
+	_teste_atual = "integracao_pecas_ganhas"
+	Salvamento.dados = Salvamento._dados_padrao()
+	for caso: Array in [[1, "deck_freezer"], [3, "deck_amplificador"]]:
+		var jogo := _novo_jogo(caso[0])
+		await _esperar(1.2)
+		var j := jogo.jogador
+		jogo.ondas.ativo = false
+		var segredo := jogo.find_child("SegredoDeShape", true, false) as SegredoDeShape
+		verificar(segredo != null and String(segredo.peca.id) == caso[1], "Fase %d esconde o %s" % [caso[0], caso[1]])
+		if segredo == null:
+			jogo.free()
+			continue
+		# No chão de baixo, parado, não alcança.
+		var espaco := j.get_world_3d().direct_space_state
+		var raio := PhysicsRayQueryParameters3D.create(segredo.global_position, segredo.global_position + Vector3.DOWN * 20.0, Constantes.CAMADA_MUNDO)
+		var chao := espaco.intersect_ray(raio)
+		verificar(not chao.is_empty() and segredo.global_position.y - float(chao["position"].y) - 0.6 > SegredoDeShape.ALCANCE, "%s: do chão não se alcança" % caso[1])
+		Salvamento.ganhar_peca("deck_boca", false)
+		await _esperar(0.3)
+		var tela := jogo.get_node("PecaNova") as PecaNova
+		verificar(tela.mostrando == null, "Peça de desafio não corta a fase")
+		Salvamento.peca_mostrada("deck_boca")
+		j.global_position = segredo.global_position - Vector3(0, 0.6, 0)
+		await _ate_que(func() -> bool: return tela.mostrando != null, 3.0)
+		verificar(Salvamento.possui_peca(caso[1]) and tela.mostrando != null, "%s: encostou, ganhou e apareceu" % caso[1])
+		verificar(raiz.get_tree().paused, "O jogo para enquanto a peça aparece")
+		var inicio := Time.get_ticks_msec()
+		await _ate_que(func() -> bool: return tela.mostrando == null, 4.0)
+		verificar(Time.get_ticks_msec() - inicio < 2600 and not raiz.get_tree().paused, "A peça some em até 2 s e o jogo volta")
+		jogo.free()
+		await _esperar(0.1)
+		var outro := _novo_jogo(caso[0])
+		await _esperar(0.3)
+		verificar(outro.find_child("SegredoDeShape", true, false) == null, "%s: achado uma vez, não volta" % caso[1])
+		outro.free()
+		await _esperar(0.1)
+	Salvamento.dados = Salvamento._dados_padrao()
+
+
+## Garagem com mais de quarenta shapes: filtros, dica do que falta, VER EM AÇÃO e o conjunto.
+func _garagem_cheia() -> void:
+	_teste_atual = "integracao_garagem_cheia"
+	Salvamento.dados = Salvamento._dados_padrao()
+	var garagem := (load(Constantes.CENA_GARAGEM) as PackedScene).instantiate()
+	raiz.add_child(garagem)
+	await _esperar(0.3)
+	var g := garagem.get_node("Interface/Personalizacao") as PersonalizacaoDoSkate
+	verificar(g._lista.get_child_count() >= 38, "Garagem cheia de shapes (%d)" % g._lista.get_child_count())
+	var soma := 0
+	for r in 5:
+		g._filtrar_raridade(r)
+		soma += g._lista.get_child_count()
+		for item in g._lista.get_children():
+			verificar(BancoDeDados.componente(StringName(item.name)).raridade == r, "Filtro de raridade %d" % r)
+		g._filtrar_raridade(r)
+	verificar_igual(soma, BancoDeDados.componentes_do_tipo("deck").size(), "Todo shape está numa raridade")
+	g._trocar_posse()
+	verificar_igual(g._lista.get_child_count(), 1, "TENHO: só o shape inicial")
+	g._trocar_posse()
+	verificar_igual(g._lista.get_child_count(), BancoDeDados.componentes_do_tipo("deck").size() - 1, "FALTA: todos os outros")
+	g._trocar_posse()
+	g._selecionar_peca("deck_aquario")
+	verificar(g._descricao.text.contains("Glubão"), "Bloqueado mostra a dica")
+	verificar(g._botao_acao.text == "TEM QUE ACHAR", "Bloqueado não tem preço")
+	g._acao()
+	verificar(not Salvamento.possui_peca("deck_aquario"), "Não dá para comprar o Aquário")
+	verificar(g._conjunto.visible and g._conjunto.get_child_count() == 4, "Conjunto diz as três peças que faltam (%d)" % g._conjunto.get_child_count())
+	g._ver_em_acao()
+	await _esperar(0.3)
+	verificar(g._filmadora != null and g._filmadora.estudio._boneco.vida != null and g._filmadora.estudio._boneco.rastro.tipo == "agua", "VER EM AÇÃO filma o shape que está sendo olhado")
+	g._fechar_filmadora()
+	await _esperar(0.1)
+	# Teclado: anda pela lista inteira sem se perder.
+	var primeiro := g._lista.get_child(0) as Button
+	primeiro.grab_focus()
+	for i in 30:
+		var foco := raiz.get_viewport().gui_get_focus_owner()
+		var abaixo := foco.find_valid_focus_neighbor(SIDE_BOTTOM) if foco else null
+		if abaixo == null or not g._lista.is_ancestor_of(abaixo):
+			break
+		abaixo.grab_focus()
+	var ultimo := raiz.get_viewport().gui_get_focus_owner()
+	verificar(ultimo != null and ultimo.get_index() >= g._lista.get_child_count() - 3, "Seta para baixo chega ao fim da lista")
+	garagem.queue_free()
+	await _esperar(0.2)
+	# Cutscene: quem o jogador escolheu anda com o shape equipado; os outros, com o deles.
+	Salvamento.dados["pecas"].append("deck_lava")
+	Salvamento.dados["equipados"]["deck"] = "deck_lava"
+	Salvamento.dados["personagem"] = "bode"
+	verificar_igual(AtorDeCena._pecas_de(BancoDeDados.personagem(&"bode"))["deck"], "deck_lava", "Cutscene mostra o shape equipado")
+	verificar_igual(AtorDeCena._pecas_de(BancoDeDados.personagem(&"rata"))["deck"], "deck_rataria", "Cutscene: a Rata com o dela")
+	Salvamento.dados = Salvamento._dados_padrao()
+
+
+## A câmera nunca vai para o outro lado do chão ou da parede, nem quando o skatista muda de altura de repente.
+func _camera_do_lado_de_ca() -> void:
+	_teste_atual = "integracao_camera_do_lado_de_ca"
+	var jogo := _novo_jogo(0)
+	await _esperar(1.0)
+	jogo.ondas.ativo = false
+	var j := jogo.jogador
+	var camera := raiz.get_viewport().get_camera_3d()
+	var espaco := j.get_world_3d().direct_space_state
+	var atras := 0
+	var quadros := 0
+	seed(16)
+	for salto in 40:
+		# Do fundo para o alto e de volta, em qualquer lugar da pista.
+		var p := jogo.inimigos.ponto_navegavel(Vector3(randf_range(-70, 70), 0, randf_range(-70, 70)))
+		j.global_position = p + Vector3(0, 0.2, 0)
+		j.velocity = Vector3(randf_range(-9, 9), 14.0 if salto % 2 == 0 else 0.0, randf_range(-9, 9))
+		for i in 8:
+			await raiz.get_tree().physics_frame
+			await raiz.get_tree().process_frame
+			if i == 0:
+				continue  # o quadro do salto: a câmera ainda não andou
+			var raio := PhysicsRayQueryParameters3D.create(j.global_position + Vector3(0, 0.75, 0), camera.get_parent().get_parent().global_position, Constantes.CAMADA_MUNDO, [j.get_rid()])
+			quadros += 1
+			atras += 0 if espaco.intersect_ray(raio).is_empty() else 1
+	randomize()
+	# A conta é feita antes de a câmera andar no quadro: sobra um ou outro (sem a correção eram 69).
+	verificar(quadros == 280 and atras <= 4, "Pivô da câmera do mesmo lado que o skatista (%d de %d quadros do outro lado)" % [atras, quadros])
+	jogo.free()
+	await _esperar(0.1)

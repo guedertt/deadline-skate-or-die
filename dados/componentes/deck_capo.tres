@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_capo"
+nome = "Capô Velho"
+tipo = "deck"
+raridade = 0
+preco = 1200
+atributos = {"velocidade_maxima": 0.05, "vida_maxima": 6.0}
+formato = "capo"
+estampa = "capo"
+descricao = "Era de um Chevette. A faixa de corrida deixa mais rápido, juram."
+conjunto = "lata_velha"
+cor_primaria = Color(0.7, 0.2, 0.14, 1.0)
+cor_secundaria = Color(0.95, 0.92, 0.84, 1.0)

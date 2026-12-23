@@ -2,7 +2,7 @@
 
 ## Onde parei
 
-Etapas 01, 02 e 03 prontas (o dono pediu uma pausa para testar em 22/12 e depois mandou continuar). Etapa 04 em andamento.
+Etapas 01 a 06 prontas e conferidas. Na 07 falta o caminho do dono no executável exportado, a versão final e a publicação.
 
 ## Tarefas
 
@@ -40,47 +40,47 @@ Etapas 01, 02 e 03 prontas (o dono pediu uma pausa para testar em 22/12 e depois
 - [x] 4. Onde vale
 - [x] Testes e capturas
 
-### [ ] 04 — Dificuldade na entrada e metas
+### [x] 04 — Dificuldade na entrada e metas
 - [x] 1. Tirar da seleção
 - [x] 2. Três tábuas na entrada
 - [x] 3. Dificuldade de cada fase
 - [x] 4. Recordes com dificuldade
 - [x] 5. Primeira vez
 - [x] 6. Tapume e nome inteiros
-- [ ] 7. Metas de estrelas medidas
-- [ ] Testes e capturas
+- [x] 7. Metas de estrelas medidas
+- [x] Testes e capturas
 
-### [ ] 05 — Ficha do skatista
-- [ ] 1. Tecla SHIFT
-- [ ] 2. Papel
-- [ ] 3. 15 ícones
-- [ ] 4. Objeto inteiro
-- [ ] 5. Etiquetas
-- [ ] 6. Parafusos
-- [ ] 7. Forte e fraco
-- [ ] 8. Tapume e folha
-- [ ] 9. Troca
-- [ ] 10. Detalhes
-- [ ] Testes e capturas
+### [x] 05 — Ficha do skatista
+- [x] 1. Tecla SHIFT
+- [x] 2. Papel
+- [x] 3. 15 ícones
+- [x] 4. Objeto inteiro
+- [x] 5. Etiquetas
+- [x] 6. Parafusos
+- [x] 7. Forte e fraco
+- [x] 8. Tapume e folha
+- [x] 9. Troca
+- [x] 10. Detalhes
+- [x] Testes e capturas
 
-### [ ] 06 — Shapes
-- [ ] 1. Raridades
-- [ ] 2. 25 shapes
-- [ ] 3. Como consegue
-- [ ] 4. Trucks, rodas, lixa e conjuntos
-- [ ] 5. Garagem
-- [ ] 6. Cuidados
-- [ ] Testes e capturas
+### [x] 06 — Shapes
+- [x] 1. Raridades
+- [x] 2. 25 shapes
+- [x] 3. Como consegue
+- [x] 4. Trucks, rodas, lixa e conjuntos
+- [x] 5. Garagem
+- [x] 6. Cuidados
+- [x] Testes e capturas
 
 ### [ ] 07 — Fechamento 6.1.0
-- [ ] 1. Travado
-- [ ] 2. Conferir cada item
+- [x] 1. Travado
+- [x] 2. Conferir cada item
 - [ ] 3. Caminho do dono no executável
 - [ ] 4. Cópia do save do dono
-- [ ] 5. Restos
-- [ ] 6. Folha de telas
+- [x] 5. Restos
+- [x] 6. Folha de telas
 - [ ] 7. Pontos e desempenho de novo
-- [ ] 8. Documentação
+- [x] 8. Documentação
 - [ ] 9. Versão, exportação e commit
 
 ## Causa das pontes (etapa 01)
@@ -120,8 +120,37 @@ Etapas 01, 02 e 03 prontas (o dono pediu uma pausa para testar em 22/12 e depois
 - **04** As ferramentas de QA desligavam a gravação só depois de o jogo abrir, e a abertura podia tentar gravar no save do dono (o arquivo dele não
   foi trocado: conferido). Agora qualquer abertura por ferramenta ou teste nasce sem gravar (`FuncoesAuxiliares.aberto_por_ferramenta`).
 - **04** De quebra, um erro do jogo: o que se ganhava ao abrir (conquista nova em save antigo) não ia para o disco, porque o arquivo ainda estava aberto.
+- **05** Só a chifrada e o berro do Bode ficaram como eram; os outros 13 ícones foram refeitos, em três tintas (preto, cor e claro).
+- **05** A média do jogo são 3 parafusos: assim sobra lugar para cima e para baixo e os cinco skatistas ficam diferentes.
+- **05** Na troca, a folha nova chega em branco e só escreve quando a velha sai da frente.
+- **05** O preço nos botões com latinha saía espremido (o ícone não entrava na largura): corrigido em todos.
+
+- **06** A peça de chefe ou de segredo para a fase por até 2 s (pulável); a de desafio não corta nada e aparece no resultado, na loja ou no mapa.
+- **06** Desafio já cumprido no save libera a peça ao abrir (quem já fez combo de 30 ganha a Boca do Inferno).
+- **06** Nas cutscenes, o skatista escolhido usa o shape equipado; os outros continuam com o deles. Com o shape de fábrica, cada um usa o seu.
+- **06** Limite de 8%: o efeito tira o dano de um orçamento feito do dano do próprio skatista. Passou, aparece mas não machuca.
+- **06** A Lixa Neon usa a silhueta clássica de propósito ("clássico, linhas neon nas bordas"); os outros 24 têm contorno próprio.
+
+- **06** Preços pela renda medida nas duas primeiras fases (570 a 1.780 latinhas por partida): comum 350 a 1.200, raro 1.200 a 3.800, épico à venda 3.000 a
+  7.000. As peças antigas (120 a 650) entraram na mesma régua; o que já foi comprado continua do jogador.
+- **06** Efeitos medidos em partidas inteiras do robô bom: nenhum passou de 1,3% do dano, então peixe, lava, mordida e fantasma ficaram mais fortes. O teto de 8% segura.
+- **04** Mesmo com o teto da rua, o abate ainda dava 66 a 70% dos pontos do médio nas fases 3 a 6. Agora ele paga metade dos pontos do zumbi, e as partidas já medidas
+  foram recontadas (a parcela do abate é separada na conta).
+- **04** Show de Manobras: meta de 25 mil para 60 mil pontos em 90 s. Só entra quem fez três estrelas na Pizzaria, e o robô médio já faz 50 mil nesse tempo na fase.
+- **07** A jornada mostrou a câmera embaixo do chão no Sufoco: o ponto que ela segue anda atrasado e ficava do outro lado do piso numa subida brusca (69 de 320
+  quadros no teste). Agora ele para antes de chão ou parede.
+- **06** Medidos de novo, já reforçados: Caixão 4,0% do dano, Asfalto Vivo 0,7%, Boca e O Prazo 0,5%, o resto quase zero (empurram, atrasam ou atordoam). Peixe e
+  lava contam mais pelo que se vê do que pelo dano. Tabela em `documentacao/tabela_de_forca.md`.
+- **07** Pontes no projeto: 30 de 30 caminhos, em duas rodadas.
+- **07** Pedido novo do dono em 23/12: ao terminar tudo, criar um repositório público, lançar a 6.1 e escrever um documento com tudo que o jogo tem e as ideias,
+  para continuar em outro computador. Vale no lugar do "sem push nem Release".
+
+- **07** O teste do fim do Glub Park falhava às vezes: a casca do Glubão aparece até 0,4 s depois de o Sufoco abrir e ele conferia na hora. O jogo estava certo; o teste agora espera.
+- **07** Três estrelas no Rolê: possíveis nas seis fases (o robô bom conseguiu em todas, em ao menos uma partida).
 
 ## Travado
+
+Nada ficou travado.
 
 ## Resultado dos testes por etapa
 | Etapa | Testes | Verificações | Falhas | Tempo | Desempenho com horda (física / processo) |
@@ -130,3 +159,4 @@ Etapas 01, 02 e 03 prontas (o dono pediu uma pausa para testar em 22/12 e depois
 | 01 | 227 | 39.615 | 0 | 362 s | 4,11 / 3,87 ms |
 | 02 | 232 | 40.655 | 0 | 391 s | 4,53 / 3,77 ms |
 | 03 | 237 | 41.129 | 0 | 398 s | 4,16 / 3,60 ms |
+| 04 a 07 | 255 | 42.784 | 0 | 410 s | 6,70 / 4,48 ms com 10 processos juntos; 4,42 / 3,87 ms com a máquina mais livre |

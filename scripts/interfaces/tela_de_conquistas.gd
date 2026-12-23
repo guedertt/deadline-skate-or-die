@@ -117,6 +117,9 @@ func _cartao(c: DadosDaConquista) -> Control:
 				texto = g.nome if g else texto
 			"personagem":
 				texto = BancoDeDados.personagem(id).nome
+			"peca":
+				var peca := BancoDeDados.componente(id)
+				texto = peca.nome if peca else texto
 			"latinhas":
 				texto = "+" + String(id)
 		var ficha := PanelContainer.new()

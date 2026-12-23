@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"lingua_de_fogo"
+nome = "Língua de Fogo"
+descricao = "Faça um combo de 30 manobras. Libera a Boca do Inferno."
+estatistica = "melhor_combo"
+meta = 30.0
+icone = "fire"
+recompensas = PackedStringArray("peca:deck_boca")
+ordem = 63
