@@ -13,6 +13,7 @@ atributos = {"aceleracao": 0.12, "aderencia": 0.08}
 formato = "tampinha"
 estampa = "lisa"
 descricao = "Dentadas como tampa de garrafa. Mordem o chão."
+rastro = "faisca"
 conjunto = "glub"
 cor_primaria = Color(0.82, 0.84, 0.86, 1.0)
 cor_secundaria = Color(0.3, 0.74, 0.22, 1.0)

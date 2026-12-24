@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rodas_efervescente"
+nome = "Glub Efervescente"
+tipo = "rodas"
+raridade = 3
+preco = 0
+atributos = {"aceleracao": 0.14, "raio_coleta": 0.2}
+formato = "efervescente"
+estampa = "lisa"
+descricao = "Uma pastilha por roda. Solte na rua e saia de perto."
+rastro = "bolhas"
+brilho = true
+marca = "bolhas"
+conjunto = "glub"
+efeito = "efervescer"
+efeito_valores = {"raio": 2.4, "dano": 0.8, "espera": 0.7, "recarga": 1.8}
+cor_primaria = Color(0.4, 0.86, 0.24, 1.0)
+cor_secundaria = Color(0.76, 1.0, 0.5, 1.0)
+dica = "uma pastilha em cada pista bônus. são cinco."

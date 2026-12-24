@@ -2,7 +2,8 @@ extends SceneTree
 ## Folha com os shapes lado a lado, em pé, na mesma cena. Uso (na raiz):
 ##   LADO=baixo SO=deck_lava,deck_tv SAIDA=fotos_qa/shapes.png "$GODOT" --path . -s ferramentas/qa/folha_de_shapes.gd --resolution 1920x1080
 ## LADO: baixo, cima, montado, manobra (as partes no auge) ou combo (como se o combo estivesse em 12).
-## Sem SO, mostra os 25 shapes da 6.1. COLUNAS muda a grade. TIPO=trucks|rodas mostra essas peças.
+## Sem SO, mostra os shapes com forma própria. COLUNAS muda a grade. TIPO=trucks|rodas mostra essas peças sozinhas; com
+## MONTADO=1, cada uma num skate (LADO=baixo/montado, SHAPE=id do shape).
 
 var _quadros := 0
 var _vidas: Array = []
@@ -52,15 +53,16 @@ func _montar() -> void:
 	mundo.add_child(luz)
 	var linhas := ceili(ids.size() / float(colunas))
 	var passo := Vector2(0.78, 1.42) if lado != "montado" else Vector2(1.15, 1.0)
-	if tipo in ["trucks", "rodas"]:
+	var solta: bool = tipo in ["trucks", "rodas"] and not OS.has_environment("MONTADO")
+	if solta:
 		passo = Vector2(0.36, 0.3) if tipo == "trucks" else Vector2(0.16, 0.16)
 	for i in ids.size():
 		var no := Node3D.new()
 		mundo.add_child(no)
-		var peca: Node3D = load("res://scripts/visual/pecas_do_skate.gd").construir(tipo, ids[i], {}) if tipo != "deck" else load("res://scripts/visual/construtor_de_skate.gd").construir({"deck": ids[i]})
+		var peca: Node3D = load("res://scripts/visual/pecas_do_skate.gd").construir(tipo, ids[i], {}) if solta else load("res://scripts/visual/construtor_de_skate.gd").construir({"deck": OS.get_environment("SHAPE") if OS.has_environment("SHAPE") else "deck_basico"}.merged({tipo: ids[i]}, true))
 		no.add_child(peca)
 		no.position = Vector3((i % colunas - (colunas - 1) * 0.5) * passo.x, -(i / colunas - (linhas - 1) * 0.5) * passo.y, 0)
-		if tipo in ["trucks", "rodas"]:
+		if solta:
 			no.rotation_degrees = Vector3(25, 40, 0)
 		else:
 			peca.position.y = -0.15
@@ -68,6 +70,9 @@ func _montar() -> void:
 		var vida = peca.get_node_or_null("Vida")
 		if vida:
 			_vidas.append(vida)
+		var vivas = peca.get_node_or_null("PecasVivas")
+		if vivas:
+			_vidas.append(vivas)
 		var nome := Label3D.new()
 		nome.text = String(ids[i]).trim_prefix("deck_").replace("_", " ")
 		nome.font = load("res://scripts/interfaces/tema_da_interface.gd").fonte_titulo()

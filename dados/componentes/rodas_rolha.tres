@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rodas_rolha"
+nome = "Rolha"
+tipo = "rodas"
+raridade = 0
+preco = 450
+atributos = {"aderencia": 0.14, "velocidade_maxima": -0.01}
+formato = "rolha"
+estampa = "lisa"
+descricao = "Quatro garrafas depois. Não faz barulho nenhum."
+cor_primaria = Color(0.8, 0.62, 0.42, 1.0)
+cor_secundaria = Color(0.5, 0.1, 0.22, 1.0)

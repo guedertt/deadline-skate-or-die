@@ -4,7 +4,7 @@ O pedido inteiro está em `PEDIDO.md`, nesta pasta. Tarefa sem `x` não está pr
 
 ## Onde parei
 
-Etapas 01 a 09 com código pronto; baterias e medição do Sufoco rodando. Próxima: etapa 10.
+Etapas 01 a 10 com código pronto; baterias e medição do Sufoco rodando. Próxima: etapa 11.
 
 ## Tarefas
 
@@ -63,9 +63,9 @@ Etapas 01 a 09 com código pronto; baterias e medição do Sufoco rodando. Próx
 - [x] Nada mais supõe cinco skatistas
 
 ### [ ] 10 — Trucks, rodas e partículas
-- [ ] Dez trucks e dez rodas
-- [ ] Forma das 14 atuais
-- [ ] Partículas por raridade
+- [x] Dez trucks e dez rodas
+- [x] Forma das 14 atuais
+- [x] Partículas por raridade
 
 ### [ ] 11 — Cutscenes
 - [ ] Sete principais
@@ -158,6 +158,13 @@ Etapas 01 a 09 com código pronto; baterias e medição do Sufoco rodando. Próx
 - **Conquistas novas**: Não Larga a Pista, No Compasso, Dono do Recreio e A Mãe Já Chamou. A cortiça só tem 15 casas por quadro, então os skatistas viraram dois quadros.
 - **Mapa**: liberado, ele muda de conversa; escolhido, some da ilha (é ele que está andando).
 - **Cor da fala, tom da voz e shape de cutscene** foram para os dados do personagem.
+
+### Etapa 10
+- **Queda de chefe**: Mandíbula com a Mãe do Metrô e Hélice de Ventilador com a Prensa. Mola de Colchão e Globo de Festa ficaram na loja.
+- **As peças antigas não ganharam efeito de luta**, mesmo as épicas de fogo: quem já usa não vê o skate mudar de força.
+- **Efeito com recarga própria e orçamento único**: três peças épicas agem mais vezes, mas não causam mais que uma.
+- **Pistas bônus vencidas antes da 6.3 contam** para o Glub Efervescente: dá para saber pelas fitas que elas deram.
+- **O Olho na Garagem encara quem está olhando para ele**; na partida, o zumbi mais perto.
 
 ## Travado
 

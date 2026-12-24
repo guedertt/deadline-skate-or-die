@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"olho_vivo"
+nome = "Olho Vivo"
+descricao = "Faça 10 desvios perfeitos numa fase. Libera as rodas Olho."
+estatistica = "desvios_numa_fase"
+meta = 10.0
+icone = "shield"
+recompensas = PackedStringArray("peca:rodas_olho")
+ordem = 70

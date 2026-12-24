@@ -19,6 +19,8 @@ var tempo_restante := 0.0
 var janela_total := 0.0
 var classe_anterior := 0
 var _ultimo_tempo_emitido := -1.0
+## Segundos no ar dentro do combo (desafio das rodas Planeta).
+var tempo_no_ar := 0.0
 
 
 func esta_ativo() -> bool:
@@ -114,6 +116,8 @@ func _physics_process(delta: float) -> void:
 		return
 	var skate := jogador.skate
 	var continua := skate.estado == ControladorDoSkate.EstadoSkate.GRIND or skate.estado == ControladorDoSkate.EstadoSkate.MANUAL
+	if skate.estado == ControladorDoSkate.EstadoSkate.NO_AR:
+		tempo_no_ar += delta
 	var pausado := continua or jogador.manobras.manobra_atual != null
 	if continua:
 		var bal := BancoDeDados.balanceamento()
@@ -138,6 +142,8 @@ func finalizar(interrompido: bool) -> void:
 	var contagem_final := contagem
 	if not interrompido:
 		jogador.marcos.ao_fechar_combo(multiplicador)
+	Salvamento.registrar_maximo("ar_num_combo", int(tempo_no_ar))
+	tempo_no_ar = 0.0
 	contagem = 0
 	ids = PackedStringArray()
 	nomes_no_combo.clear()

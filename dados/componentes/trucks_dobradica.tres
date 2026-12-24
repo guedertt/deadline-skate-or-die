@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"trucks_dobradica"
+nome = "Dobradiça"
+tipo = "trucks"
+raridade = 0
+preco = 600
+atributos = {"curva": 0.1, "estabilidade": 0.03}
+formato = "dobradica"
+estampa = "lisa"
+descricao = "Range em toda curva. Óleo é pra quem tem dinheiro."
+cor_primaria = Color(0.66, 0.5, 0.36, 1.0)
+cor_secundaria = Color(0.42, 0.24, 0.14, 1.0)

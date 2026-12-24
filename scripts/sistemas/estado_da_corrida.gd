@@ -27,6 +27,7 @@ var maior_multiplicador: float = 1.0
 var manobras_executadas: int = 0
 var fases_concluidas: int = 0
 var estrelas_total: int = 0
+var segundos_de_grind := 0.0
 var tempo_total: float = 0.0
 var melhorias: Dictionary = {}
 var segunda_chance_usada: int = 0
@@ -88,6 +89,7 @@ func nova_corrida(personagem: String, dificuldade := "") -> void:
 	fases_concluidas = 0
 	estrelas_total = 0
 	tempo_total = 0.0
+	segundos_de_grind = 0.0
 	melhorias = {}
 	segunda_chance_usada = 0
 	historico_fases = []
@@ -268,7 +270,7 @@ func serializar() -> Dictionary:
 		"latinhas_transferidas": latinhas_transferidas, "chefes_derrotados": chefes_derrotados,
 		"minichefes_derrotados": minichefes_derrotados, "melhor_combo": melhor_combo, "maior_multiplicador": maior_multiplicador,
 		"manobras_executadas": manobras_executadas, "fases_concluidas": fases_concluidas,
-		"estrelas_total": estrelas_total, "tempo_total": tempo_total, "melhorias": melhorias.duplicate(),
+		"estrelas_total": estrelas_total, "tempo_total": tempo_total, "segundos_de_grind": segundos_de_grind, "melhorias": melhorias.duplicate(),
 		"segunda_chance_usada": segunda_chance_usada, "historico_fases": historico_fases.duplicate(true),
 		"bonus_da_corrida": bonus_da_corrida.duplicate(),
 		"no_do_mapa": no_do_mapa, "nos_concluidos": nos_concluidos.duplicate(), "saidas_secretas": saidas_secretas.duplicate(),
@@ -303,6 +305,7 @@ func restaurar(estado: Dictionary) -> bool:
 	fases_concluidas = int(estado.get("fases_concluidas", 0))
 	estrelas_total = int(estado.get("estrelas_total", 0))
 	tempo_total = float(estado.get("tempo_total", 0.0))
+	segundos_de_grind = float(estado.get("segundos_de_grind", 0.0))
 	melhorias = {}
 	var lidas: Dictionary = estado.get("melhorias", {})
 	for chave in lidas:

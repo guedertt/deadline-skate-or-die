@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rodas_olho"
+nome = "Olho"
+tipo = "rodas"
+raridade = 4
+preco = 0
+atributos = {"mult_dano": 0.06, "janela_combo": 0.18, "vida_maxima": -8.0}
+formato = "olho"
+estampa = "lisa"
+descricao = "Olha pro zumbi mais perto. Do combo 5 em diante, ele olha de volta e trava."
+rastro = "olhar"
+marca = "olho"
+efeito = "encarada"
+efeito_valores = {"combo": 5.0, "raio": 7.0, "dano": 1.1, "tonto": 0.8, "recarga": 0.8}
+cor_primaria = Color(0.62, 0.86, 0.2, 1.0)
+cor_secundaria = Color(0.7, 0.08, 0.1, 1.0)
+dica = "dez desvios perfeitos na mesma fase. ele tá contando."

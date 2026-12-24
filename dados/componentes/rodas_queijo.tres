@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rodas_queijo"
+nome = "Queijo"
+tipo = "rodas"
+raridade = 1
+preco = 2700
+atributos = {"aderencia": 0.2, "aceleracao": 0.06}
+formato = "queijo"
+estampa = "lisa"
+descricao = "Falta uma fatia. A Rata jura que não viu nada."
+rastro = "queijo"
+cor_primaria = Color(0.98, 0.82, 0.32, 1.0)
+cor_secundaria = Color(0.84, 0.6, 0.16, 1.0)

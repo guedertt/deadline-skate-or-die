@@ -1,10 +1,11 @@
 class_name EfeitosDoShape
 extends Node
-## O tempero dos shapes épicos, lendários e malditos dentro da fase. Os números vêm do .tres da peça
-## (`efeito` e `efeito_valores`); aqui fica como cada efeito age, ligado aos eventos do jogador pela tabela EFEITOS.
+## O tempero das peças épicas, lendárias e malditas (shape, trucks e rodas) dentro da fase. Os números vêm do .tres
+## da peça (`efeito` e `efeito_valores`); aqui fica como cada efeito age, ligado aos eventos do jogador pela tabela
+## EFEITOS. Cada peça tem a sua recarga; enquanto um efeito roda, `deck`, `_valores`, `_recarga` e `_abates` são dela.
 ##
-## Limite de poder: tudo que o shape causa sai de um orçamento de LIMITE do dano que o próprio skatista já
-## causou na fase. Passou disso, o efeito aparece mas não machuca. Nada aqui mexe no teto de dano dos chefes.
+## Limite de poder: tudo que o skate INTEIRO causa sai de um orçamento só, de LIMITE do dano que o próprio skatista
+## já causou na fase. Três peças com efeito dividem os mesmos 8%. Passou disso, o efeito aparece mas não machuca. Nada aqui mexe no teto de dano dos chefes.
 
 const LIMITE := 0.08
 const MAXIMO_POCAS := 10
@@ -24,7 +25,18 @@ const EFEITOS := {
 	"fantasma": {"abate": "_fantasma"},
 	"mordida": {"manobra": "_mordida"},
 	"badalada": {"combo": "_badalada"},
+	"quique": {"aterrissagem": "_quique"},
+	"dentada": {"corrimao": "_dentada"},
+	"descarga": {"corrimao": "_descarga"},
+	"agarrao": {"aterrissagem": "_agarrao"},
+	"corrente": {"combo": "_corrente"},
+	"reflexo": {"manobra": "_reflexo"},
+	"vento": {"derrapada": "_vento"},
+	"orbita": {"aterrissagem": "_orbita"},
+	"efervescer": {"aterrissagem": "_efervescer", "derrapada": "_efervescer"},
+	"encarada": {"manobra": "_encarada"},
 }
+const TIPOS_COM_EFEITO := ["deck", "trucks", "rodas"]
 
 @onready var jogador: Jogador = get_parent()
 
@@ -46,10 +58,15 @@ var _pocas: Array[Dictionary] = []
 var _proxima_poca := 0
 var _tempo_das_pocas := 0.0
 var _ultima_poca := Vector3.INF
+## As peças com efeito: {"peca", "recarga", "abates"}. `_vez` é a que está agindo.
+var _pecas: Array[Dictionary] = []
+var _vez := {}
+var _tempo_no_ar := 0.0
+var _tempo_do_olhar := 0.0
 
 
 func _ready() -> void:
-	equipar(BancoDeDados.componente(StringName(Salvamento.peca_equipada("deck"))))
+	equipar_tudo(TIPOS_COM_EFEITO.map(func(tipo: String) -> DadosDoComponente: return BancoDeDados.componente(StringName(Salvamento.peca_equipada(tipo)))))
 	jogador.skate.aterrissou.connect(_ao_aterrissar)
 	Eventos.manobra_executada.connect(_ao_manobrar)
 	Eventos.inimigo_morto.connect(_ao_matar)
@@ -58,25 +75,54 @@ func _ready() -> void:
 	Eventos.dano_causado.connect(_ao_causar_dano)
 
 
-## Passa a valer o efeito deste shape (nulo ou sem efeito: nada acontece).
-func equipar(novo: DadosDoComponente) -> void:
-	deck = novo
-	_valores = novo.efeito_valores if novo else {}
-	_eventos = EFEITOS.get(novo.efeito, {}) if novo else {}
-	_recarga = 0.0
-	_abates = 0
+## Passa a valer só o efeito desta peça (nula ou sem efeito: nada acontece).
+func equipar(nova: DadosDoComponente) -> void:
+	equipar_tudo([nova])
+
+
+func equipar_tudo(novas: Array) -> void:
+	_pecas.clear()
+	for c: DadosDoComponente in novas:
+		if c != null and EFEITOS.has(c.efeito):
+			_pecas.append({"peca": c, "recarga": 0.0, "abates": 0})
+	_pegar_a_vez(_pecas[0] if not _pecas.is_empty() else {"peca": null, "recarga": 0.0, "abates": 0})
 	for p in _pocas:
 		p["resta"] = 0.0
 		(p["no"] as Node3D).visible = false
+
+
+func _pegar_a_vez(qual: Dictionary) -> void:
+	_vez = qual
+	deck = qual["peca"]
+	_valores = deck.efeito_valores if deck else {}
+	_eventos = EFEITOS.get(deck.efeito, {}) if deck else {}
+	_recarga = qual["recarga"]
+	_abates = qual["abates"]
+
+
+func _largar_a_vez() -> void:
+	_vez["recarga"] = _recarga
+	_vez["abates"] = _abates
 
 
 func _valor(chave: String, padrao := 0.0) -> float:
 	return float(_valores.get(chave, padrao))
 
 
+## Cada peça que liga para este evento age, uma de cada vez.
 func _chamar(evento: String) -> void:
-	if _eventos.has(evento) and jogador.pode_agir():
-		call(_eventos[evento])
+	if not jogador.pode_agir():
+		return
+	if _pecas.size() <= 1:
+		if _eventos.has(evento):
+			call(_eventos[evento])
+		return
+	for p in _pecas:
+		if (EFEITOS[(p["peca"] as DadosDoComponente).efeito] as Dictionary).has(evento):
+			_largar_a_vez()
+			_pegar_a_vez(p)
+			call(_eventos[evento])
+			_largar_a_vez()
 
 
 func _pronto() -> bool:
@@ -94,7 +140,10 @@ func _ao_manobrar(manobra: DadosDaManobra, dano: float, _pontos: int, _critico: 
 	_chamar("manobra")
 
 
-func _ao_aterrissar(_tempo_no_ar: float, _velocidade: float) -> void:
+func _ao_aterrissar(tempo: float, _velocidade: float) -> void:
+	_tempo_no_ar = tempo
+	if _manobra != null and _vivas():
+		_vivas().pulso = 1.0
 	_chamar("aterrissagem")
 	# Lendário e maldito deixam a marca de onde caíram depois de uma manobra.
 	var rastro := _rastro()
@@ -105,6 +154,10 @@ func _ao_aterrissar(_tempo_no_ar: float, _velocidade: float) -> void:
 
 func _ao_matar(_posicao: Vector3, _dados: DadosDoInimigo, _elite: bool) -> void:
 	_abates += 1
+	_largar_a_vez()
+	for p in _pecas:
+		if not is_same(p, _vez):
+			p["abates"] = int(p["abates"]) + 1
 	_chamar("abate")
 
 
@@ -112,6 +165,10 @@ func _ao_combo(contagem: int, _mult: float, _nomes: PackedStringArray, _pontos: 
 	var vida := _vida()
 	if vida:
 		vida.combo = contagem
+	if _vivas():
+		_vivas().combo = contagem
+	if _rastro():
+		_rastro().combo = contagem
 	if contagem > _combo_antes:
 		_combo_antes = contagem
 		_chamar("combo")
@@ -127,6 +184,10 @@ func _ao_causar_dano(_posicao: Vector3, valor: float, _critico: bool, _cor: Colo
 
 func _physics_process(delta: float) -> void:
 	_recarga = maxf(_recarga - delta, 0.0)
+	for p in _pecas:
+		if not is_same(p, _vez):
+			p["recarga"] = maxf(float(p["recarga"]) - delta, 0.0)
+	_cuidar_do_olho(delta)
 	if jogador.skate.estado == ControladorDoSkate.EstadoSkate.GRIND:
 		_chamar("corrimao")
 	if jogador.esquivando() and jogador.no_skate:
@@ -141,6 +202,23 @@ func _physics_process(delta: float) -> void:
 
 func _vida() -> ShapeVivo:
 	return jogador.animacoes.visual.vida if jogador.animacoes.visual else null
+
+
+func _vivas() -> PecasVivas:
+	return jogador.animacoes.visual.pecas_vivas if jogador.animacoes.visual else null
+
+
+## O Olho procura o zumbi mais perto cinco vezes por segundo.
+func _cuidar_do_olho(delta: float) -> void:
+	var vivas := _vivas()
+	if vivas == null or not vivas.tem("olho"):
+		return
+	_tempo_do_olhar -= delta
+	if _tempo_do_olhar > 0.0:
+		return
+	_tempo_do_olhar = 0.2
+	var alvo := _mais_perto(18.0)
+	vivas.olhar_para = alvo.global_position + Vector3(0, 1.2, 0) if alvo else Vector3.INF
 
 
 func _rastro() -> RastroDoShape:
@@ -338,7 +416,161 @@ func _badalada() -> void:
 	Audio.tocar("badalada_do_shape", -4.0, 0.0)
 
 
+## Os `quantos` alvos mais perto do skatista.
+func _mais_pertos(raio: float, quantos: int) -> Array:
+	var lista := _alvos(jogador.global_position, raio)
+	lista.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+		return a.global_position.distance_squared_to(jogador.global_position) < b.global_position.distance_squared_to(jogador.global_position))
+	return lista.slice(0, quantos)
+
+
+func _empurrar(alvo: Node3D, forca: float) -> void:
+	if not _eh_zumbi(alvo):
+		return
+	var para := FuncoesAuxiliares.achatar(alvo.global_position - jogador.global_position)
+	alvo.aplicar_repulsao((para.normalized() if para.length() > 0.1 else Vector3.RIGHT) * forca)
+
+
+## Mola de Colchão: cair de um pulo alto quica todo mundo em volta.
+func _quique() -> void:
+	if _manobra == null or _tempo_no_ar < _valor("ar") or not _pronto():
+		return
+	for alvo in _alvos(jogador.global_position, _valor("raio")):
+		_ferir(alvo, 0.5, {"atordoamento": _valor("tonto")})
+		_empurrar(alvo, _valor("forca"))
+	_pulsar()
+	EfeitosVisuais.onda_de_impacto(jogador.global_position, _valor("raio"), deck.cor_secundaria, 0.3, 0.5)
+	Audio.tocar("impacto_grave", -14.0, 0.05, 1.5)
+
+
+## Mandíbula: no corrimão, abocanha quem está mais perto.
+func _dentada() -> void:
+	if _recarga > 0.0:
+		return
+	_recarga = _valor("intervalo")
+	var alvo := _mais_perto(_valor("raio"))
+	if alvo == null:
+		return
+	usos += 1
+	_pulsar()
+	_ferir(alvo, _dano_da_manobra * _valor("dano"), {"atordoamento": 0.3})
+	Audio.tocar_em("mordida_do_shape", alvo.global_position, -9.0)
+
+
+## Trilho de Trem: corrimão vira linha viva e solta descarga.
+func _descarga() -> void:
+	if _recarga > 0.0:
+		return
+	_recarga = _valor("intervalo")
+	var lista := _alvos(jogador.global_position, _valor("raio"))
+	if lista.is_empty():
+		return
+	usos += 1
+	for alvo in lista:
+		_ferir(alvo, _dano_da_manobra * _valor("dano"), {"atordoamento": _valor("tonto")})
+		EfeitosVisuais.particulas(alvo.global_position + Vector3(0, 1.0, 0), Color(0.75, 0.92, 1.0), 5, 2.6, 0.07, 0.3, 0.0, true)
+	_pulsar()
+	Audio.tocar("raio", -14.0)
+
+
+## Mãos de Zumbi: ao cair, mãos seguram os pés dos mais próximos.
+func _agarrao() -> void:
+	if _manobra == null or _recarga > 0.0:
+		return
+	var lista := _mais_pertos(_valor("raio"), int(_valor("quantos")))
+	if lista.is_empty() or not _pronto():
+		return
+	for alvo in lista:
+		_ferir(alvo, _dano_da_manobra * _valor("dano"), {"atordoamento": _valor("tonto")})
+		EfeitosVisuais.particulas(alvo.global_position + Vector3(0, 0.2, 0), Color(0.42, 0.32, 0.22), 7, 2.2, 0.1, 0.5, -6.0, false)
+	_pulsar()
+
+
+## Algema: a corrente arrebenta no combo 10 e chicoteia; depois, a cada quatro manobras.
+func _corrente() -> void:
+	var quebra := int(_valor("combo"))
+	if _combo_antes < quebra or (_combo_antes - quebra) % int(_valor("cada")) != 0:
+		return
+	usos += 1
+	for alvo in _mais_pertos(_valor("raio"), int(_valor("quantos"))):
+		_ferir(alvo, _dano_da_manobra * _valor("dano"), {"repulsao": 4.0, "atordoamento": 0.3})
+		EfeitosVisuais.faiscas(alvo.global_position + Vector3(0, 1.0, 0), Color(0.86, 0.88, 0.96), 6)
+	_pulsar()
+	EfeitosVisuais.onda_de_impacto(jogador.global_position, _valor("raio"), deck.cor_primaria, 0.3, 0.5)
+	Audio.tocar("impacto_grave", -10.0, 0.0, 1.9 if _combo_antes == quebra else 1.5)
+
+
+## Globo de Festa: o reflexo pega três zumbis, que param para olhar.
+func _reflexo() -> void:
+	if _manobra.classe < _valor("classe_minima") or _recarga > 0.0:
+		return
+	var lista := _mais_pertos(_valor("raio"), int(_valor("quantos")))
+	if lista.is_empty() or not _pronto():
+		return
+	var cores := [Color(1.0, 0.5, 0.75), Color(0.45, 0.85, 1.0), Color(1.0, 0.9, 0.45)]
+	for i in lista.size():
+		_ferir(lista[i], 0.5, {"atordoamento": _valor("tonto")})
+		EfeitosVisuais.particulas(lista[i].global_position + Vector3(0, 1.6, 0), cores[i % 3], 6, 1.4, 0.09, 0.5, 0.0, true)
+
+
+## Hélice de Ventilador: a derrapada sopra quem está perto.
+func _vento() -> void:
+	if _recarga > 0.0:
+		return
+	var lista := _alvos(jogador.global_position, _valor("raio"))
+	if lista.is_empty() or not _pronto():
+		return
+	for alvo in lista:
+		_empurrar(alvo, _valor("forca"))
+	EfeitosVisuais.poeira(jogador.global_position, 8)
+
+
+## Planeta: quem fica tempo no ar cai com peso e puxa os zumbis para perto.
+func _orbita() -> void:
+	if _manobra == null or _tempo_no_ar < _valor("ar") or _recarga > 0.0:
+		return
+	var lista := _alvos(jogador.global_position, _valor("raio"))
+	if lista.is_empty() or not _pronto():
+		return
+	for alvo in lista:
+		_ferir(alvo, _dano_da_manobra * _valor("dano"), {"atordoamento": 0.5})
+		if FuncoesAuxiliares.distancia_horizontal(alvo.global_position, jogador.global_position) > 2.0:
+			_empurrar(alvo, -_valor("forca"))
+	EfeitosVisuais.onda_de_impacto(jogador.global_position, _valor("raio"), deck.cor_primaria, 0.4, 0.5)
+
+
+## Glub Efervescente: larga uma pastilha que estoura pouco depois.
+func _efervescer() -> void:
+	if (_manobra == null and not jogador.esquivando()) or not _pronto():
+		return
+	var onde := jogador.global_position
+	var raio := _valor("raio")
+	var dano := _dano_da_manobra * _valor("dano")
+	var cor := deck.cor_primaria
+	EfeitosVisuais.particulas(onde + Vector3(0, 0.1, 0), cor.lightened(0.3), 6, 1.2, 0.08, _valor("espera"), 1.5, false)
+	await get_tree().create_timer(_valor("espera"), false).timeout
+	if not is_instance_valid(jogador) or not is_inside_tree() or _pecas.is_empty():
+		return
+	_ferir_area(onde, raio, dano, {"atordoamento": 0.3, "cor": cor})
+	EfeitosVisuais.onda_de_impacto(onde, raio, cor, 0.25, 0.5)
+	EfeitosVisuais.particulas(onde + Vector3(0, 0.3, 0), cor, 10, 3.2, 0.1, 0.5, -5.0, false)
+
+
+## Olho: do combo 5 em diante, encara o zumbi mais perto, que trava.
+func _encarada() -> void:
+	if _combo_antes + 1 < int(_valor("combo")) or _recarga > 0.0:
+		return
+	var alvo := _mais_perto(_valor("raio"))
+	if alvo == null or not _pronto():
+		return
+	_pulsar()
+	_ferir(alvo, _dano_da_manobra * _valor("dano"), {"atordoamento": _valor("tonto")})
+	EfeitosVisuais.particulas(alvo.global_position + Vector3(0, 1.5, 0), deck.cor_primaria, 7, 1.6, 0.08, 0.4, 0.0, true)
+
+
 func _pulsar() -> void:
+	if _vivas():
+		_vivas().pulso = 1.0
 	var vida := _vida()
 	if vida:
 		vida.pulso = 1.0
@@ -427,7 +659,7 @@ func _por_poca(tipo: String, onde: Vector3) -> void:
 	no.rotation.y = randf() * TAU
 	no.scale = Vector3(_valor("raio"), 1.0, _valor("raio"))
 	no.visible = true
-	poca.merge({"tipo": tipo, "resta": _valor("tempo"), "raio": _valor("raio"), "centro": onde, "pegos": {}}, true)
+	poca.merge({"tipo": tipo, "resta": _valor("tempo"), "raio": _valor("raio"), "centro": onde, "pegos": {}, "lento": _valor("lento", 0.5), "tonto": _valor("tonto")}, true)
 
 
 static func _malha_da_poca() -> Mesh:
@@ -467,10 +699,10 @@ func _cuidar_das_pocas(delta: float) -> void:
 			if not _eh_zumbi(alvo):
 				continue
 			if p["tipo"] == "gelo":
-				alvo.apressar(_valor("lento", 0.5), INTERVALO_DAS_POCAS * 1.6)
+				alvo.apressar(p["lento"], INTERVALO_DAS_POCAS * 1.6)
 			elif not (p["pegos"] as Dictionary).has(alvo.get_instance_id()):
 				# Escorrega uma vez por poça: perde o pé e desliza para o lado em que ia.
 				p["pegos"][alvo.get_instance_id()] = true
-				_ferir(alvo, 0.5, {"atordoamento": _valor("tonto")})
+				_ferir(alvo, 0.5, {"atordoamento": p["tonto"]})
 				var ia := FuncoesAuxiliares.achatar(alvo.velocity)
 				alvo.aplicar_repulsao((ia.normalized() if ia.length() > 0.2 else Vector3(randf() - 0.5, 0, randf() - 0.5).normalized()) * 5.0)

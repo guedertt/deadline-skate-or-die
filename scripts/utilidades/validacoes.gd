@@ -218,6 +218,13 @@ static func _validar_raridade(comp: DadosDoComponente) -> PackedStringArray:
 			problemas.append("Shape %s é %s e não deixa marca no chão." % [comp.id, comp.nome_da_raridade()])
 		if comp.formato not in ["popsicle", "neon"] and FormasDeShape.forma(comp.formato)["contornos"] == FormasDeShape.forma("popsicle")["contornos"]:
 			problemas.append("Shape %s com forma desconhecida (%s)." % [comp.id, comp.formato])
+	elif comp.tipo in ["trucks", "rodas", "lixa"] and comp.raridade >= raridade.RARO:
+		if not RastroDoShape.RASTROS.has(comp.rastro):
+			problemas.append("Peça %s é %s e não tem rastro." % [comp.id, comp.nome_da_raridade()])
+		if comp.raridade >= raridade.LENDARIO and (comp.efeito == "" or not RastroDoShape.CORES_DAS_MARCAS.has(comp.marca)):
+			problemas.append("Peça %s é %s e precisa de efeito e marca." % [comp.id, comp.nome_da_raridade()])
+	if comp.efeito != "" and comp.raridade < raridade.EPICO:
+		problemas.append("Peça %s tem efeito e não é épica." % comp.id)
 	if comp.efeito != "" and not EfeitosDoShape.EFEITOS.has(comp.efeito):
 		problemas.append("Peça %s com efeito desconhecido (%s)." % [comp.id, comp.efeito])
 	if comp.conjunto != "" and not ConjuntosDePecas.CONJUNTOS.has(comp.conjunto):

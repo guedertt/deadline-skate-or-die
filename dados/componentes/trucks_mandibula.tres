@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"trucks_mandibula"
+nome = "Mandíbula"
+tipo = "trucks"
+raridade = 2
+preco = 0
+atributos = {"curva": 0.12, "mult_dano": 0.05}
+formato = "mandibula"
+estampa = "lisa"
+descricao = "Range os dentes sozinha. No corrimão, abocanha quem chega perto."
+rastro = "dentes"
+efeito = "dentada"
+efeito_valores = {"intervalo": 0.8, "raio": 3.0, "dano": 0.7}
+obtencao = "chefe:mae_do_metro"
+dica = "caiu da boca de alguém nos trilhos do metrô."
+cor_primaria = Color(0.96, 0.92, 0.8, 1.0)
+cor_secundaria = Color(0.78, 0.24, 0.3, 1.0)

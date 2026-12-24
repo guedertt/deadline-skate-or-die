@@ -13,6 +13,7 @@ atributos = {"velocidade_maxima": 0.06, "janela_combo": 0.08}
 formato = "vinil"
 estampa = "lisa"
 descricao = "Dois compactos por roda. Lado B não gruda."
+rastro = "ondas"
 conjunto = "barulho"
 cor_primaria = Color(0.1, 0.1, 0.11, 1.0)
 cor_secundaria = Color(0.88, 0.3, 0.2, 1.0)

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"trucks_trilho"
+nome = "Trilho de Trem"
+tipo = "trucks"
+raridade = 3
+preco = 0
+atributos = {"velocidade_maxima": 0.08, "estabilidade": 0.08}
+formato = "trilho"
+estampa = "lisa"
+descricao = "Arrancado da Linha Final, com dormente e tudo. Corrimão vira linha viva."
+rastro = "trem"
+brilho = true
+marca = "trilho"
+efeito = "descarga"
+efeito_valores = {"intervalo": 1.4, "raio": 4.0, "dano": 0.9, "tonto": 0.4}
+cor_primaria = Color(0.56, 0.52, 0.52, 1.0)
+cor_secundaria = Color(0.4, 0.26, 0.16, 1.0)
+dica = "cinco minutos de corrimão na mesma corrida. o trem agradece."

@@ -41,6 +41,7 @@ func _dados_padrao() -> Dictionary:
 		"golpes_a_pe": 0, "abates_a_pe": 0, "grinds": 0, "elites": 0, "melhor_sequencia_a_pe": 0,
 		"bonus_concluidos": 0, "combos_15": 0, "latinhas_douradas": 0, "fases_numa_corrida": 0,
 		"fases_amanhecidas": 0, "marco_zero_no_deadline": 0,
+		"grind_numa_corrida": 0, "chefe_sem_cair_no_deadline": 0, "ar_num_combo": 0, "bonus_diferentes": 0, "desvios_numa_fase": 0,
 	}
 	for p in BancoDeDados.personagens():
 		if p.inicial:
@@ -93,6 +94,8 @@ func _dados_padrao() -> Dictionary:
 		"desafios": {},
 		"usos": {},
 		"fases_amanhecidas": [],
+		## Pistas bônus já vencidas (6.3).
+		"bonus_vencidos": [],
 		"estatisticas": estatisticas,
 	}
 
@@ -328,6 +331,13 @@ func _normalizar() -> void:
 	for c in BancoDeDados.componentes():
 		if c.inicial and not possui_peca(c.id):
 			dados["pecas"].append(String(c.id))
+	# Pista bônus vencida antes da 6.3: a fita que ela dá prova a vitória.
+	for m: DadosDeMovimento in CaminhoDasFitas.todas():
+		if m.forma.begins_with("bonus:") and tem_fita(CaminhoDasFitas.alvo(m)):
+			var pista := m.forma.get_slice(":", 1)
+			if not pista in (dados["bonus_vencidos"] as Array):
+				dados["bonus_vencidos"].append(pista)
+	dados["estatisticas"]["bonus_diferentes"] = maxi(int(dados["estatisticas"].get("bonus_diferentes", 0)), (dados["bonus_vencidos"] as Array).size())
 	# Garante que peças equipadas existam e estejam compradas.
 	var padrao := _dados_padrao()["equipados"] as Dictionary
 	for tipo in padrao:
@@ -468,6 +478,13 @@ func registrar_amanhecer(id_fase: String) -> void:
 	if not id_fase in lista:
 		lista.append(id_fase)
 		registrar_maximo("fases_amanhecidas", lista.size())
+
+
+func registrar_bonus_vencido(id: String) -> void:
+	var lista: Array = dados["bonus_vencidos"]
+	if not id in lista:
+		lista.append(id)
+	registrar_maximo("bonus_diferentes", lista.size())
 
 
 func peca_equipada(tipo: String) -> String:

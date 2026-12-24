@@ -13,6 +13,7 @@ atributos = {}
 formato = ""
 estampa = "tapete"
 descricao = "Felpudo e úmido. Melhor não perguntar."
+rastro = "agua"
 conjunto = "glub"
 cor_primaria = Color(0.34, 0.72, 0.5, 1.0)
 cor_secundaria = Color(0.8, 0.95, 0.82, 1.0)

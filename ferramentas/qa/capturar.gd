@@ -235,6 +235,11 @@ func _initialize() -> void:
 				["garagem", "fechar"], ["garagem", "tipo", "lixa"], ["esperar", 2.0], ["foto", "gs_lixa"],
 				["garagem", "tipo", "trucks"], ["garagem", "peca", "trucks_corneta"], ["esperar", 2.0], ["foto", "gs_trucks"],
 				["garagem", "tipo", "rodas"], ["garagem", "peca", "rodas_tampinha"], ["esperar", 2.0], ["foto", "gs_rodas"], ["sair"]]
+		"garagem_pecas":  # SO=ids de qualquer tipo: cada peça sozinha na bancada, com o clima da raridade dela
+			passos = [["garagem_cheia"], ["cena", "res://cenas/menus/garagem.tscn"], ["esperar", 4.0]]
+			for id in OS.get_environment("SO").split(","):
+				passos += [["garagem", "tipo", id.get_slice("_", 0)], ["garagem", "peca", id], ["esperar", 2.4], ["foto", "gp_" + id]]
+			passos.append(["sair"])
 		"segredos":  # o shape escondido da FASE (1 ou 3), de perto e de longe
 			passos = [["tutorial_visto"], ["fase", int(OS.get_environment("FASE"))], ["esperar", 3.0], ["sem_ondas"],
 				["olhar_segredo", 4.0], ["esperar", 0.4], ["foto", "seg%s_perto" % OS.get_environment("FASE")],
@@ -259,7 +264,7 @@ func _initialize() -> void:
 				["pressionar", "mover_frente"], ["esperar", 1.3], ["seguir_lado", 3.2], ["esperar", 0.1], ["apertar", "pular"], ["esperar", 0.05], ["apertar", "manobra_esquerda"], ["apertar", "manobra_flip"]]
 			for i in 9:
 				passos.append(["quadro"]); passos.append(["esperar", 0.09])
-			passos += [["folha", "acao_%s" % OS.get_environment("SO")], ["soltar", "mover_frente"], ["sair"]]
+			passos += [["folha", "acao_%s" % OS.get_environment("SO").replace(",", "_")], ["soltar", "mover_frente"], ["sair"]]
 		"shape_nas_telas":  # SO=id: o mesmo shape na loja, na seleção, no mapa, na fase, no golpe e com melhorias
 			var sh := OS.get_environment("SO")
 			passos = [["tutorial_visto"], ["montar_skate", sh, ""], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.5], ["foto", "tela_loja"],
@@ -1985,7 +1990,8 @@ func _executar(p: Array) -> void:
 			sg.dados["equipados"].merge({"deck": "deck_asfalto", "trucks": "trucks_brasa", "rodas": "rodas_fogo"}, true)
 		"montar_skate":
 			var sm = root.get_node("Salvamento")
-			sm.dados["equipados"]["deck"] = p[1]
+			for id_peca in String(p[1]).split(",", false):
+				sm.dados["equipados"][id_peca.get_slice("_", 0) if not id_peca.begins_with("rol_") else "rolamentos"] = id_peca
 			for c in load("res://scripts/utilidades/banco_de_dados.gd").componentes():
 				if p[2] != "" and c.conjunto == p[2] and (c.tipo != "deck" or p[1] == ""):
 					sm.dados["equipados"][c.tipo] = String(c.id)

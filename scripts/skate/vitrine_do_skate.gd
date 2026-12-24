@@ -26,6 +26,7 @@ const VISTAS := {
 var _prato: Node3D
 var _suporte: Node3D
 var _peca: Node3D
+var presenca: PresencaDaPeca
 var _camera: Camera3D
 var _anel: MeshInstance3D
 var _giro := 0.0
@@ -145,11 +146,26 @@ func _criar_ambiente() -> void:
 ## mostra o rolamento equipado no miolo).
 func mostrar_peca(tipo: String, id: String, pecas: Dictionary) -> void:
 	_trocar_peca(PecasDoSkate.construir(tipo, id, pecas), tipo)
+	_por_presenca(BancoDeDados.componente(StringName(id)))
 
 
 ## Mostra o skate montado com as peças dadas.
 func mostrar(pecas: Dictionary) -> void:
 	_trocar_peca(ConstrutorDeSkate.construir(pecas), "montado")
+	var raras := RastroDoShape.por_ordem(pecas)
+	_por_presenca(raras[0] if not raras.is_empty() else BancoDeDados.componente(StringName(pecas.get("deck", "deck_basico"))))
+
+
+## O clima da raridade em volta da peça (PresencaDaPeca). A mesma peça não recomeça.
+func _por_presenca(comp: DadosDoComponente) -> void:
+	if presenca and comp and presenca.peca == comp:
+		return
+	if presenca:
+		presenca.queue_free()
+		presenca = null
+	if comp:
+		presenca = PresencaDaPeca.criar(self, comp, 0.115 - CENTRO.y)
+		presenca.position = CENTRO
 
 
 func _trocar_peca(nova: Node3D, tipo: String) -> void:
@@ -248,3 +264,7 @@ func _process(delta: float) -> void:
 	if _camera:
 		_camera.position = CENTRO + Vector3(0.0, 0.18, _distancia)
 		_camera.look_at(CENTRO + Vector3(0, -0.04, 0), Vector3.UP)
+		# O Olho encara quem está olhando para ele.
+		if _peca and is_instance_valid(_peca) and _camera.is_inside_tree():
+			for vivas: PecasVivas in _peca.find_children("PecasVivas", "PecasVivas", true, false):
+				vivas.olhar_para = _camera.global_position

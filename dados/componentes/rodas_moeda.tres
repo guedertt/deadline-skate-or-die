@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rodas_moeda"
+nome = "Moeda"
+tipo = "rodas"
+raridade = 1
+preco = 3000
+atributos = {"velocidade_maxima": 0.07, "raio_coleta": 0.08}
+formato = "moeda"
+estampa = "lisa"
+descricao = "Cara: anda. Coroa: anda também."
+rastro = "moedas"
+cor_primaria = Color(0.95, 0.76, 0.26, 1.0)
+cor_secundaria = Color(0.7, 0.48, 0.12, 1.0)

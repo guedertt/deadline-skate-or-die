@@ -13,6 +13,7 @@ atributos = {}
 formato = ""
 estampa = "tabuleiro"
 descricao = "Preto e branco, dois tons, pé trocado."
+rastro = "pixels"
 conjunto = "barulho"
 cor_primaria = Color(0.08, 0.08, 0.09, 1.0)
 cor_secundaria = Color(0.86, 0.84, 0.78, 1.0)

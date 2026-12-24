@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mao_na_roda"
+nome = "Mão na Roda"
+descricao = "Abata 100 zumbis de elite. Libera as Mãos de Zumbi."
+estatistica = "elites"
+meta = 100.0
+icone = "skull"
+recompensas = PackedStringArray("peca:trucks_maos")
+ordem = 66

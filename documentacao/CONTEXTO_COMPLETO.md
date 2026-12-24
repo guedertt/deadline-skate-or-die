@@ -382,13 +382,15 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
 - **Latinhas** são a moeda. Na morte ou ao abandonar, as latinhas da corrida vão para a conta.
 - **Oficina**: 8 melhorias permanentes de atributo (Saúde de Ferro, Treino de Rua, Mente Afiada, Bolso
   Magnético, Sucateiro, Sorte Grande, Respiração de Combo, Segunda Chance).
-- **Garagem**: 69 peças (45 shapes, 7 trucks, 7 rodas, 4 rolamentos, 6 lixas só visuais) em cinco raridades.
+- **Garagem**: 89 peças (45 shapes, 17 trucks, 17 rodas, 4 rolamentos, 6 lixas só visuais) em cinco raridades.
   Comum tem forma própria (tábua de feira, porta de geladeira, tábua de passar...); Raro deixa rastro; Épico tem
   estampa viva e um efeito pequeno (Aquário, Lava, TV de Tubo, Amplificador, Freezer); Lendário muda de forma no
   ar (Asfalto Vivo, Glub Pura, Caixão); Maldito reage ao combo (Boca do Inferno, O Prazo). Compra-se com
   latinhas, ganha-se de chefe (25%, garantido na 4ª vitória), acha-se escondido em fase ou vence-se um desafio.
+  Trucks e rodas também têm forma própria (Garfo e Faca, Mandíbula, Trilho de Trem, Algema que arrebenta no combo 10; Pizza, Planeta, Olho que encara
+  o zumbi mais perto) e, de Épico para cima, efeito. O skate inteiro divide um orçamento de 8% do dano, e a peça mais rara manda no rastro.
   Quatro conjuntos (Fogo, Glub, Lata Velha, Barulho). VER EM AÇÃO mostra a peça na filmadora antes de comprar.
-- **54 conquistas permanentes** por estatísticas (abates, golpes a pé, manobras, grinds, combos,
+- **60 conquistas permanentes** por estatísticas (abates, golpes a pé, manobras, grinds, combos,
   chefes, fases, tempo de jogo...) dão skatistas, peças do skate, latinhas e no máximo uma manobra cada. Ex.:
   10 grinds → Boardslide; 150 manobras → Rata e Impossible; 100 abates a pé → Marrom; combo de 15 → Fominha.
 - **Pontuação** separada de XP: abates e combos × **Multiplicador de Rua** (até ×8, cai sem ação ou ao
@@ -734,7 +736,7 @@ Vida antes dos multiplicadores de fase, dificuldade e ciclo.
 | Quebrada | A rua como ela é. | ×0,85 | ×1 | ×0,85 | ×1 |
 | Deadline | Eles combinam ataque. Paga melhor. | ×1 | ×1,05 | ×1 | ×1,5 |
 
-### Garagem (69 peças)
+### Garagem (89 peças)
 
 #### Shapes (45)
 
@@ -786,29 +788,49 @@ Vida antes dos multiplicadores de fase, dificuldade e ciclo.
 | Boca do Inferno | Maldito | ela só respeita quem não encosta no chão: trinta seguidas. | dano +0,08, vida máxima −10 | mordida | fogo | Boceja parada, baba no combo 5 e ruge no 10. |
 | O Prazo | Maldito | o Marco Zero, no Deadline. sem choro. | janela de combo +0,3, vida máxima −8 | badalada | — | O ponteiro anda com o combo. Todo mundo sabe que horas são. |
 
-#### Trucks (7)
+#### Trucks (17)
 
 | Peça | Raridade | Como consegue | Atributos | Efeito | Conjunto | Como é |
 |---|---|---|---|---|---|---|
 | Trucks de Aço | Comum | desde o começo | — | — | — | Trucks padrão. Fazem o trabalho. |
 | Trucks Ocos | Comum | 450 latinhas | curva +0,15, controle aéreo +0,1 | — | — | Eixos ocos: leves e ágeis nas curvas. |
+| Cabide | Comum | 500 latinhas | controle aéreo +0,12 | — | — | Do armário da avó. Ainda segura uma calça. |
+| Dobradiça | Comum | 600 latinhas | curva +0,1, estabilidade +0,03 | — | — | Range em toda curva. Óleo é pra quem tem dinheiro. |
 | Trucks Blindados | Comum | 650 latinhas | estabilidade +0,08, curva −0,05, vida máxima +15 | — | lata velha | Pesados e firmes. Aterrissagens seguras. |
+| Garfo e Faca | Raro | 2.500 latinhas | curva +0,12, manuseio +0,05 | — | — | Um pra cada roda. A mesa já não existe. |
 | Trucks de Corneta | Raro | 2.600 latinhas | curva +0,12, janela de combo +0,1 | — | barulho | Dois bocais de corneta. Apitam na curva. |
 | Trucks de Latinha | Raro | 2.600 latinhas | raio de coleta +0,2, estabilidade +0,04 | — | glub | Alumínio reciclado na marra: seis latas por eixo. |
+| Guidão | Raro | 2.800 latinhas | curva +0,16, aceleração +0,04 | — | — | Da bicicleta de alguém que não volta pra buscar. Com fitinha. |
 | Trucks de Titânio | Raro | 3.000 latinhas | curva +0,2, estabilidade +0,05 | — | — | O melhor dos dois mundos. |
+| Torneira | Raro | 3.000 latinhas | estabilidade +0,06, aderência +0,08 | — | — | Pinga. Sempre pingou. Ninguém nunca consertou. |
+| Mandíbula | Épico | cai do chefe Mãe do Metrô | curva +0,12, dano +0,05 | dentada | — | Range os dentes sozinha. No corrimão, abocanha quem chega perto. |
+| Mola de Colchão | Épico | 6.500 latinhas | controle aéreo +0,16, estabilidade +0,05 | quique | — | Colchão de casal, uso severo. Quem cai do lado, quica. |
 | Trucks de Brasa | Épico | 7.000 latinhas | curva +0,14, dano +0,04 | — | fogo | Forjados no forno a lenha. Nunca esfriaram. |
+| Mãos de Zumbi | Lendário | cem elites abatidos. alguma mão vai sobrar. | curva +0,2, vida máxima +14 | agarrao | — | Agarraram o eixo e não soltaram mais. Tamborilam quando você para. |
+| Trilho de Trem | Lendário | cinco minutos de corrimão na mesma corrida. o trem agradece. | velocidade máxima +0,08, estabilidade +0,08 | descarga | — | Arrancado da Linha Final, com dormente e tudo. Corrimão vira linha viva. |
+| Algema | Maldito | um chefe, no Deadline, sem cair nenhuma vez. só assim ela abre. | dano +0,08, curva −0,06 | corrente | — | A corrente segura até o combo 10. Depois, ninguém segura. |
 
-#### Rodas (7)
+#### Rodas (17)
 
 | Peça | Raridade | Como consegue | Atributos | Efeito | Conjunto | Como é |
 |---|---|---|---|---|---|---|
 | Rodas 52mm | Comum | desde o começo | — | — | — | Rodas de street comuns. |
 | Rodas Macias 60mm | Comum | 400 latinhas | aderência +0,25, aceleração +0,1, velocidade máxima −0,03 | — | — | Grudam no chão: curvas firmes e boa arrancada. |
+| Rolha | Comum | 450 latinhas | aderência +0,14, velocidade máxima −0,01 | — | — | Quatro garrafas depois. Não faz barulho nenhum. |
 | Rodas Duras 99A | Comum | 500 latinhas | velocidade máxima +0,1, aderência −0,1 | — | lata velha | Muito rápidas, mas escorregam nas curvas. |
+| Carrinho de Mercado | Comum | 650 latinhas | aceleração +0,1, aderência −0,04 | — | — | Uma delas sempre puxa pra esquerda. É de lei. |
 | Rodas de Tampinha | Raro | 2.500 latinhas | aceleração +0,12, aderência +0,08 | — | glub | Dentadas como tampa de garrafa. Mordem o chão. |
 | Rodas de Vinil | Raro | 2.500 latinhas | velocidade máxima +0,06, janela de combo +0,08 | — | barulho | Dois compactos por roda. Lado B não gruda. |
+| Pizza | Raro | 2.600 latinhas | aceleração +0,1, vida máxima +8 | — | — | Calabresa. Se cair no chão, ainda vale. |
+| Queijo | Raro | 2.700 latinhas | aderência +0,2, aceleração +0,06 | — | — | Falta uma fatia. A Rata jura que não viu nada. |
 | Rodas Neon | Raro | 2.800 latinhas | velocidade máxima +0,08, aceleração +0,12, aderência +0,1 | — | — | Brilham no escuro. E são ótimas. |
+| Moeda | Raro | 3.000 latinhas | velocidade máxima +0,07, raio de coleta +0,08 | — | — | Cara: anda. Coroa: anda também. |
+| Hélice de Ventilador | Épico | cai do chefe A Prensa | velocidade máxima +0,08, controle aéreo +0,12 | vento | — | Três velocidades e um barulho no meio. A derrapada espalha quem tá perto. |
 | Rodas de Fogo | Épico | 6.800 latinhas | velocidade máxima +0,09, aceleração +0,08 | — | fogo | Uretano que não apaga. |
+| Globo de Festa | Épico | 6.900 latinhas | janela de combo +0,16, velocidade máxima +0,05 | reflexo | — | A festa acabou, a luz ficou. Deixa zumbi olhando pro teto. |
+| Glub Efervescente | Lendário | uma pastilha em cada pista bônus. são cinco. | aceleração +0,14, raio de coleta +0,2 | efervescer | glub | Uma pastilha por roda. Solte na rua e saia de perto. |
+| Planeta | Lendário | oito segundos no ar no mesmo combo. pode ser em pedaços. | controle aéreo +0,2, velocidade máxima +0,06 | orbita | — | Quatro mundos, um anel em cada. A gravidade é por conta deles. |
+| Olho | Maldito | dez desvios perfeitos na mesma fase. ele tá contando. | dano +0,06, janela de combo +0,18, vida máxima −8 | encarada | — | Olha pro zumbi mais perto. Do combo 5 em diante, ele olha de volta e trava. |
 
 #### Rolamentos (4)
 
@@ -843,7 +865,7 @@ Vida antes dos multiplicadores de fase, dificuldade e ciclo.
 | Sucateiro | 5 | 90 | 60 | 0 | Ganha mais latinhas em todas as corridas. |
 | Treino de Rua | 5 | 80 | 60 | 0 | Anos de treino: todas as manobras causam mais dano. |
 
-### Conquistas (54)
+### Conquistas (60)
 
 | Conquista | Como se faz | O que libera |
 |---|---|---|
@@ -901,6 +923,12 @@ Vida antes dos multiplicadores de fase, dificuldade e ciclo.
 | Coveiro | Abata 5.000 zumbis. Libera o Caixão. | Caixão |
 | Língua de Fogo | Faça um combo de 30 manobras. Libera a Boca do Inferno. | Boca do Inferno |
 | Dentro do Prazo | Vença o Marco Zero no Deadline. Libera O Prazo. | O Prazo |
+| Linha Final | Some 5 minutos de corrimão numa corrida só. Libera o Trilho de Trem. | Trilho de Trem |
+| Mão na Roda | Abata 100 zumbis de elite. Libera as Mãos de Zumbi. | Mãos de Zumbi |
+| Fugitivo | Vença um chefe no Deadline sem cair do skate nenhuma vez. Libera a Algema. | Algema |
+| Fora de Órbita | Fique 8 segundos no ar num combo só. Libera as rodas Planeta. | Planeta |
+| Todos os Sabores | Vença as 5 pistas bônus. Libera a Glub Efervescente. | Glub Efervescente |
+| Olho Vivo | Faça 10 desvios perfeitos numa fase. Libera as rodas Olho. | Olho |
 
 # Parte 3 — Decisões e ideias
 

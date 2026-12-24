@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"trucks_torneira"
+nome = "Torneira"
+tipo = "trucks"
+raridade = 1
+preco = 3000
+atributos = {"estabilidade": 0.06, "aderencia": 0.08}
+formato = "torneira"
+estampa = "lisa"
+descricao = "Pinga. Sempre pingou. Ninguém nunca consertou."
+rastro = "agua"
+cor_primaria = Color(0.86, 0.7, 0.34, 1.0)
+cor_secundaria = Color(0.86, 0.16, 0.14, 1.0)

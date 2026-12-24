@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rodas_planeta"
+nome = "Planeta"
+tipo = "rodas"
+raridade = 3
+preco = 0
+atributos = {"controle_aereo": 0.2, "velocidade_maxima": 0.06}
+formato = "planeta"
+estampa = "lisa"
+descricao = "Quatro mundos, um anel em cada. A gravidade é por conta deles."
+rastro = "estrelas"
+brilho = true
+marca = "orbita"
+efeito = "orbita"
+efeito_valores = {"ar": 0.9, "raio": 5.0, "forca": 6.0, "dano": 0.8, "recarga": 2.5}
+cor_primaria = Color(0.9, 0.82, 0.62, 1.0)
+cor_secundaria = Color(0.55, 0.42, 0.3, 1.0)
+dica = "oito segundos no ar no mesmo combo. pode ser em pedaços."

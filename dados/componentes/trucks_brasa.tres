@@ -13,6 +13,7 @@ atributos = {"curva": 0.14, "mult_dano": 0.04}
 formato = "brasa"
 estampa = "lisa"
 descricao = "Forjados no forno a lenha. Nunca esfriaram."
+rastro = "brasa"
 brilho = true
 conjunto = "fogo"
 cor_primaria = Color(0.95, 0.36, 0.08, 1.0)

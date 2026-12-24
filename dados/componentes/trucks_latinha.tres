@@ -13,6 +13,7 @@ atributos = {"raio_coleta": 0.2, "estabilidade": 0.04}
 formato = "latinha"
 estampa = "lisa"
 descricao = "Alumínio reciclado na marra: seis latas por eixo."
+rastro = "gosma"
 conjunto = "glub"
 cor_primaria = Color(0.36, 0.8, 0.26, 1.0)
 cor_secundaria = Color(0.8, 0.82, 0.84, 1.0)

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"trucks_garfo_e_faca"
+nome = "Garfo e Faca"
+tipo = "trucks"
+raridade = 1
+preco = 2500
+atributos = {"curva": 0.12, "manuseio": 0.05}
+formato = "garfo_e_faca"
+estampa = "lisa"
+descricao = "Um pra cada roda. A mesa já não existe."
+rastro = "faisca"
+cor_primaria = Color(0.78, 0.8, 0.84, 1.0)
+cor_secundaria = Color(0.16, 0.14, 0.16, 1.0)

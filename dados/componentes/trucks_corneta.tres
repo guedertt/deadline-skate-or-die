@@ -13,6 +13,7 @@ atributos = {"curva": 0.12, "janela_combo": 0.1}
 formato = "corneta"
 estampa = "lisa"
 descricao = "Dois bocais de corneta. Apitam na curva."
+rastro = "som"
 conjunto = "barulho"
 cor_primaria = Color(0.92, 0.7, 0.24, 1.0)
 cor_secundaria = Color(0.2, 0.18, 0.2, 1.0)

@@ -2,7 +2,8 @@ class_name ConstrutorDeSkate
 ## Monta o modelo 3D do skate a partir das peças equipadas (shape, lixa, trucks, rodas, rolamentos).
 ## A aparência muda de verdade ao trocar de peça: silhueta e estampa do shape (FormasDeShape,
 ## EstampasDeSkate), lixa, desenho dos trucks e das rodas e cor dos rolamentos. Shape vivo ganha o nó
-## "Vida" (ShapeVivo), que mexe a estampa e as partes soltas.
+## "Vida" (ShapeVivo), que mexe a estampa e as partes soltas; truck e roda vivos ganham "PecasVivas". O desenho
+## dos trucks e das rodas está em TrucksERodas.
 ##
 ## Origem do modelo: centro do skate, no nível do chão (base das rodas). Eixo longo = Z.
 
@@ -99,14 +100,29 @@ static func _por_trucks_e_rodas(raiz: Node3D, pecas: Dictionary, formato: String
 	var m: Dictionary = _malhas[chave]
 	var instancia_trucks := _adicionar_instancia(raiz, m["trucks"], Materiais.personagem(), "Trucks")
 	if trucks and trucks.brilho:
-		instancia_trucks.set_instance_shader_parameter("brilho_extra", 0.6)
-	var material_rodas: Material = Materiais.personagem()
+		instancia_trucks.set_instance_shader_parameter("brilho_extra", 0.5)
+	var instancia_rodas := _adicionar_instancia(raiz, m["rodas"], Materiais.personagem(), "Rodas")
 	if rodas and rodas.brilho:
-		material_rodas = Materiais.brilhante(rodas.cor_primaria, 2.0)
-	_adicionar_instancia(raiz, m["rodas"], material_rodas, "Rodas")
+		instancia_rodas.set_instance_shader_parameter("brilho_extra", 0.7)
 	var instancia_rol := _adicionar_instancia(raiz, m["rolamentos"], Materiais.personagem(), "Rolamentos")
 	if rolamentos and rolamentos.brilho:
 		instancia_rol.set_instance_shader_parameter("brilho_extra", 1.0)
+	if PecasVivas.precisa(trucks, rodas):
+		PecasVivas.criar(raiz, trucks, rodas, _eixos(largura, FormasDeShape.TOPO - float(f["grossura"])), _lugares_das_rodas(largura))
+
+
+## Onde vai cada truck: [ponto da base, altura do eixo, largura, lado de fora].
+static func _eixos(largura: float, baixo: float) -> Array:
+	return [[Vector3(0, baixo, -EIXO_DOS_TRUCKS), RAIO_RODA, largura, -1.0], [Vector3(0, baixo, EIXO_DOS_TRUCKS), RAIO_RODA, largura, 1.0]]
+
+
+## Onde vai cada roda: [centro, lado de fora].
+static func _lugares_das_rodas(largura: float) -> Array:
+	var lista: Array = []
+	for z: float in [-EIXO_DOS_TRUCKS, EIXO_DOS_TRUCKS]:
+		for lado: float in [-1.0, 1.0]:
+			lista.append([Vector3(lado * largura * 0.46, RAIO_RODA, z), lado])
+	return lista
 
 
 static func _malhas_dos_eixos(trucks: DadosDoComponente, rodas: DadosDoComponente, rolamentos: DadosDoComponente, largura: float, baixo: float) -> Dictionary:
@@ -116,56 +132,16 @@ static func _malhas_dos_eixos(trucks: DadosDoComponente, rodas: DadosDoComponent
 	var mt := MalhaLowPoly.new()
 	var mr := MalhaLowPoly.new()
 	var ml := MalhaLowPoly.new()
-	for z: float in [-EIXO_DOS_TRUCKS, EIXO_DOS_TRUCKS]:
-		mt.caixa(Vector3(0, baixo - 0.0125, z), Vector3(0.09, 0.025, 0.11), cor_base)
-		mt.viga(Vector3(0, baixo - 0.02, z), Vector3(0, RAIO_RODA, z), Vector2(0.05, 0.05), cor_truck)
-		mt.caixa(Vector3(0, RAIO_RODA + 0.005, z), Vector3(largura * 0.95, 0.035, 0.04), cor_truck)
-		_desenho_do_truck(mt, trucks.formato if trucks else "", z, largura, cor_truck, cor_base)
-		for lado: float in [-1.0, 1.0]:
-			var x := lado * largura * 0.46
-			# Cilindro girado 90° em Z cresce para -X a partir da base: roda centrada em x e
-			# rolamento aparecendo na face de fora (dos dois lados).
-			_desenho_da_roda(mr, rodas, Vector3(x, RAIO_RODA, z))
-			ml.cilindro(Vector3(x + lado * 0.022 + 0.006, RAIO_RODA, z), RAIO_RODA * 0.45, 0.012, 6, cor_rolamento, Vector3(0, 0, 90))
+	for e: Array in _eixos(largura, baixo):
+		TrucksERodas.truck(mt, trucks.formato if trucks else "", e[0], e[1], largura, e[3], cor_truck, cor_base)
+	for r: Array in _lugares_das_rodas(largura):
+		var formato := rodas.formato if rodas else ""
+		var lado: float = r[1]
+		TrucksERodas.roda(mr, formato, r[0], lado, rodas.cor_primaria if rodas else Color(0.9, 0.9, 0.85), rodas.cor_secundaria if rodas else Color(0.5, 0.5, 0.5), 10)
+		# O rolamento aparece na face de fora; nas rodas redondas, na de dentro.
+		var x := lado * (-0.028 if formato in TrucksERodas.ESFERICAS else 0.026)
+		ml.cilindro((r[0] as Vector3) + Vector3(x + 0.004, 0, 0), RAIO_RODA * 0.26, 0.008, 6, cor_rolamento, Vector3(0, 0, 90))
 	return {"trucks": mt.construir(), "rodas": mr.construir(), "rolamentos": ml.construir()}
-
-
-static func _desenho_do_truck(m: MalhaLowPoly, formato: String, z: float, largura: float, cor: Color, cor_base: Color) -> void:
-	var fora := signf(z)
-	match formato:
-		"corneta":
-			for x: float in [-0.055, 0.055]:
-				m.cilindro(Vector3(x, RAIO_RODA + 0.02, z + fora * 0.02), 0.012, 0.07, 8, cor, Vector3(90.0 * fora, 0, 0), 0.034)
-		"latinha":
-			for x: float in [-0.055, 0.055]:
-				m.cilindro(Vector3(x + 0.035, RAIO_RODA + 0.006, z), 0.03, 0.07, 9, cor, Vector3(0, 0, 90))
-				m.cilindro(Vector3(x + 0.037, RAIO_RODA + 0.006, z), 0.026, 0.074, 9, cor_base, Vector3(0, 0, 90))
-		"brasa":
-			for i in 4:
-				var x := lerpf(-largura * 0.36, largura * 0.36, i / 3.0)
-				m.caixa(Vector3(x, RAIO_RODA + 0.02, z), Vector3(0.026, 0.026, 0.05), cor.lightened(0.25) if i % 2 == 0 else cor_base, Vector3(0, 20 * i, 25))
-
-
-## Roda da montagem; vinil e tampinha têm desenho próprio. Eixo = X.
-static func _desenho_da_roda(m: MalhaLowPoly, comp: DadosDoComponente, p: Vector3) -> void:
-	var cor := comp.cor_primaria if comp else Color(0.9, 0.9, 0.85)
-	match comp.formato if comp else "":
-		"vinil":
-			for d: float in [-0.012, 0.022]:
-				m.cilindro(p + Vector3(d, 0, 0), RAIO_RODA, 0.012, 14, cor, Vector3(0, 0, 90))
-			m.cilindro(p + Vector3(0.024, 0, 0), RAIO_RODA * 0.55, 0.05, 10, comp.cor_secundaria, Vector3(0, 0, 90))
-		"tampinha":
-			for i in 10:
-				var a := TAU * i / 10.0
-				m.caixa(p + Vector3(0, cos(a), sin(a)) * RAIO_RODA * 0.88, Vector3(0.046, 0.016, 0.016), cor, Vector3(rad_to_deg(a), 0, 0))
-			m.cilindro(p + Vector3(0.024, 0, 0), RAIO_RODA * 0.84, 0.048, 10, comp.cor_secundaria, Vector3(0, 0, 90))
-		"fogo":
-			m.cilindro(p + Vector3(0.025, 0, 0), RAIO_RODA, 0.05, 8, cor, Vector3(0, 0, 90))
-			for i in 4:
-				var a := TAU * i / 4.0
-				m.caixa(p + Vector3(0, cos(a), sin(a)) * RAIO_RODA * 0.72, Vector3(0.054, 0.014, 0.02), Color(1.0, 0.9, 0.4), Vector3(rad_to_deg(a), 0, 0))
-		_:
-			m.cilindro(p + Vector3(0.025, 0, 0), RAIO_RODA, 0.05, 8, cor, Vector3(0, 0, 90))
 
 
 static func _adicionar_instancia(pai: Node3D, malha: Mesh, material: Material, nome: String) -> MeshInstance3D:

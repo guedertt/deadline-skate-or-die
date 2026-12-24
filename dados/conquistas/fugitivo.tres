@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fugitivo"
+nome = "Fugitivo"
+descricao = "Vença um chefe no Deadline sem cair do skate nenhuma vez. Libera a Algema."
+estatistica = "chefe_sem_cair_no_deadline"
+meta = 1.0
+icone = "hourglass"
+recompensas = PackedStringArray("peca:trucks_algema")
+ordem = 67

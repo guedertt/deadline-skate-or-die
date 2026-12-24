@@ -245,7 +245,7 @@ Manobra e golpe são **fitas** (`DadosDeMovimento`, base de `DadosDaManobra` e `
 
 ## 4. Conquistas — `dados/conquistas/`, `Salvamento.verificar_conquistas`
 
-**54 conquistas permanentes** baseadas nas estatísticas gravadas (abates, abates a pé, golpes a pé,
+**60 conquistas permanentes** baseadas nas estatísticas gravadas (abates, abates a pé, golpes a pé,
 sequência de golpes, manobras, grinds, combos, combos especiais, chefes, minichefes, elites, fases,
 tempo de jogo, latinhas juntadas, vitória na última fase). Cada uma libera recompensas
 (`latinhas:<n>`, `personagem:<id>`, `peca:<id>` e, em algumas, uma fita `manobra:<id>`). Ao conquistar, o HUD mostra um
@@ -815,7 +815,7 @@ níveis somados aparece um **anel de aura** sob o skate (cor da categoria domina
   A tela é a **bancada 3D** do Sucateiro (`BancadaDaOficina`, v6.2): uma peça por melhoria (Saúde de Ferro = coração de motor; Treino de Rua = halter de cano; Mente Afiada = rádio velho; Bolso Magnético = ímã com latinhas; Sucateiro = carrinho de sucata; Sorte Grande = dado de porca; Respiração de Combo = fole; Segunda Chance = coração remendado).
   Nível = parafuso apertado na chapa, preço a giz na madeira (vermelho = não dá). Comprar aperta o parafuso com faísca; sem latinhas a chave
   escorrega e o preço treme; sem estrelas a peça fica no escuro. `Palco3D` é a base das telas 3D (cortiça, bancada e fliperama).
-- **Garagem** (`scripts/skate/personalizacao_do_skate.gd`) — 69 peças: 45 shapes, 7 trucks, 7 rodas, 4 rolamentos e 6 lixas (contando a de
+- **Garagem** (`scripts/skate/personalizacao_do_skate.gd`) — 89 peças: 45 shapes, 17 trucks, 17 rodas, 4 rolamentos e 6 lixas (contando a de
   fábrica de cada tipo). Mural em duas colunas com a **foto 3D** de cada peça (`FotoDaPeca`) na cor da raridade, filtro por
   raridade e por TENHO / FALTA, **VER EM AÇÃO** (a filmadora com a peça que está sendo olhada), o que muda, o conjunto e o que falta dele.
   Bloqueada é silhueta com dica. A **vitrine** (`vitrine_do_skate.gd`) mostra só a peça escolhida, girando ou na mão do jogador.
@@ -839,6 +839,16 @@ níveis somados aparece um **anel de aura** sob o skate (cor da categoria domina
 - **Como se consegue**: comum e raro na loja; **queda de chefe** (Aquário no Glubão, Lava no Pro Morto, TV no Rei do Trânsito): 25% por
   vitória e garantida na quarta; **segredo no mapa** (`SegredoDeShape`: Freezer no telhado da Pizzaria, Amplificador em cima do palco do
   Glub Park), só de skate, com pulo ou corrimão; lendários e malditos por **desafio** (conquistas). Nunca repete.
+- **Trucks e rodas** (v6.3): `TrucksERodas` desenha os 34 formatos (a Garagem e o skate montado usam o mesmo desenho) e `PecasVivas` cuida do que se
+  mexe: mola, mandíbula, trilho, mãos, algema (a corrente arrebenta no combo 10), globo, hélice, planeta, efervescente e olho (encara o zumbi mais perto).
+  `teste_shapes.gd` confere que nenhum atravessa os 45 shapes nem o chão, parado e em movimento.
+- **Várias peças com efeito**: cada uma tem a sua recarga, mas o orçamento de 8% é **um só para o skate inteiro**.
+- **Partícula por raridade**: na partida, só durante a manobra. Comum nada, Raro rastro fino, Épico partículas, Lendário rastro forte e marca no pouso, Maldito
+  cresce com o combo. A peça mais rara aparece inteira (`RastroDoShape.por_ordem`) e as outras dão um toque de até 3 partículas. Na Garagem, `PresencaDaPeca`
+  faz o clima: poeira, brilho leve, partículas do tema, luz com o chão reagindo e, no Maldito, algo vivo saindo.
+- **Desafios da 6.3**: `grind_numa_corrida` (300 s, Trilho de Trem), `elites` (100, Mãos de Zumbi), `chefe_sem_cair_no_deadline` (Algema), `ar_num_combo` (8 s,
+  Planeta), `bonus_diferentes` (5, Glub Efervescente; pista repetida conta uma vez) e `desvios_numa_fase` (10 perfeitos, Olho). Mandíbula cai da Mãe do Metrô e
+  Hélice de Ventilador cai da Prensa.
 - **Peça nova** (`PecaNova`): o shape cai girando por até 2 s, pulável. Chefe e segredo mostram na hora, com a fase parada; desafio espera
   o resultado, a loja ou o mapa.
 

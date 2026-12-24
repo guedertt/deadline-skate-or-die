@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rodas_helice"
+nome = "Hélice de Ventilador"
+tipo = "rodas"
+raridade = 2
+preco = 0
+atributos = {"velocidade_maxima": 0.08, "controle_aereo": 0.12}
+formato = "helice"
+estampa = "lisa"
+descricao = "Três velocidades e um barulho no meio. A derrapada espalha quem tá perto."
+rastro = "vento"
+efeito = "vento"
+efeito_valores = {"raio": 3.4, "forca": 7.0, "recarga": 1.0}
+obtencao = "chefe:a_prensa"
+dica = "a Prensa puxa o ar por alguma coisa. escuta o barulho na Usina."
+cor_primaria = Color(0.42, 0.74, 0.86, 1.0)
+cor_secundaria = Color(0.84, 0.84, 0.8, 1.0)

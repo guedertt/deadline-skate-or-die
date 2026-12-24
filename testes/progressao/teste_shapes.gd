@@ -184,3 +184,147 @@ func teste_corrida_conta_os_desafios() -> void:
 	verificar(not Salvamento.possui_peca("deck_prazo"), "Marco Zero na Quebrada não libera O Prazo")
 	Corrida.dificuldade_id = antes
 	_zerar()
+
+
+# --- Trucks e rodas da 6.3 -----------------------------------------------------------------------------------------
+const NOVOS_TRUCKS := ["trucks_cabide", "trucks_dobradica", "trucks_garfo_e_faca", "trucks_guidao", "trucks_torneira", "trucks_mola", "trucks_mandibula", "trucks_trilho", "trucks_maos", "trucks_algema"]
+const NOVAS_RODAS := ["rodas_rolha", "rodas_carrinho", "rodas_pizza", "rodas_moeda", "rodas_queijo", "rodas_globo", "rodas_helice", "rodas_planeta", "rodas_efervescente", "rodas_olho"]
+
+
+func teste_dez_trucks_e_dez_rodas_novos() -> void:
+	for lista: Array in [NOVOS_TRUCKS, NOVAS_RODAS]:
+		var por_raridade := [0, 0, 0, 0, 0]
+		for id: String in lista:
+			var c := BancoDeDados.componente(StringName(id))
+			verificar(c != null, "%s existe" % id)
+			if c:
+				por_raridade[c.raridade] += 1
+		verificar_igual(str(por_raridade), str([2, 3, 2, 2, 1]), "Raridades de %s" % lista[0])
+	# Cada desenho é um só: nenhuma peça de fábrica disfarçada.
+	for tipo: String in ["trucks", "rodas"]:
+		var formatos := {}
+		for c: DadosDoComponente in BancoDeDados.componentes_do_tipo(tipo):
+			verificar(not formatos.has(c.formato), "%s tem o desenho de %s" % [c.nome, formatos.get(c.formato, "")])
+			formatos[c.formato] = c.nome
+
+
+## Vértices de um nó de malha, no espaço do skate.
+func _pontos(skate: Node3D, no: MeshInstance3D) -> PackedVector3Array:
+	var t := PecasDoSkate._transformacao_relativa(skate, no)
+	var lista := PackedVector3Array()
+	for v: Vector3 in no.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		lista.append(t * v)
+	return lista
+
+
+## Truck e roda ficam entre o chão e a barriga do shape, em todos os shapes, parados e no auge da manobra.
+func teste_nada_atravessa_o_shape() -> void:
+	var formatos := {}
+	for c: DadosDoComponente in _shapes():
+		formatos[c.formato] = String(c.id)
+	for formato: String in formatos:
+		var barriga := FormasDeShape.TOPO - float(FormasDeShape.forma(formato)["grossura"])
+		for tipo: String in ["trucks", "rodas"]:
+			for c: DadosDoComponente in BancoDeDados.componentes_do_tipo(tipo):
+				var skate := ConstrutorDeSkate.construir({"deck": formatos[formato], tipo: String(c.id)})
+				var baixo := INF
+				var alto := -INF
+				var nos: Array = [skate.get_node({"trucks": "Trucks", "rodas": "Rodas"}[tipo])]
+				var vivas := skate.get_node_or_null("PecasVivas") as PecasVivas
+				if vivas:
+					nos.append_array(vivas.get_children())
+				for passo in (6 if vivas else 1):
+					if vivas:
+						vivas._tempo = passo * 0.37
+						vivas.atividade = 1.0 if passo > 1 else 0.0
+						vivas.combo = passo * 3
+						vivas.pulso = 1.0 if passo == 4 else 0.0
+						vivas._mexer(0.05)
+					for no: MeshInstance3D in nos if passo == 0 else nos.slice(1):
+						if not no.visible:
+							continue
+						for v in _pontos(skate, no):
+							baixo = minf(baixo, v.y)
+							alto = maxf(alto, v.y)
+				verificar(alto <= barriga + 0.002, "%s atravessa o shape %s (%.3f > %.3f)" % [c.nome, formato, alto, barriga])
+				verificar(baixo >= -0.003, "%s entra no chão com o shape %s (%.3f)" % [c.nome, formato, baixo])
+				skate.free()
+
+
+func teste_a_corrente_arrebenta_no_dez() -> void:
+	var skate := ConstrutorDeSkate.construir({"trucks": "trucks_algema"})
+	var vivas := skate.get_node("PecasVivas") as PecasVivas
+	for combo: int in [0, 9, 10, 30]:
+		vivas.combo = combo
+		vivas._mexer(0.1)
+		var inteira := (vivas.get_child(0) as Node3D).visible
+		verificar_igual(inteira, combo < 10, "Corrente inteira no combo %d" % combo)
+		verificar_igual((vivas.get_child(1) as Node3D).visible, combo >= 10, "Pontas soltas no combo %d" % combo)
+	skate.free()
+
+
+func teste_o_olho_vira_para_o_zumbi() -> void:
+	var skate := ConstrutorDeSkate.construir({"rodas": "rodas_olho"})
+	Engine.get_main_loop().root.get_node("Configuracoes").add_child(skate)
+	var vivas := skate.get_node("PecasVivas") as PecasVivas
+	for alvo: Vector3 in [Vector3(4, 1, 0), Vector3(-3, 1, 5), Vector3(0, 1, -6)]:
+		vivas.olhar_para = alvo
+		for i in 30:
+			vivas._mexer(0.1)
+		for olho: Node3D in vivas.get_children():
+			var mira := (alvo - olho.global_position).normalized()
+			verificar(olho.global_basis.z.normalized().dot(mira) > 0.99, "Olho mira em %s" % alvo)
+	skate.free()
+
+
+func teste_a_mais_rara_manda_no_rastro() -> void:
+	var lista := RastroDoShape.por_ordem({"deck": "deck_jornal", "trucks": "trucks_algema", "rodas": "rodas_planeta", "lixa": "lixa_brasa"})
+	verificar_igual(lista.map(func(c: DadosDoComponente) -> String: return String(c.id)), ["trucks_algema", "rodas_planeta", "lixa_brasa", "deck_jornal"], "Da mais rara para a mais comum")
+	verificar(RastroDoShape.por_ordem({"deck": "deck_basico", "trucks": "trucks_cabide", "rodas": "rodas_rolha", "lixa": "lixa_preta"}).is_empty(), "Comum não solta nada na partida")
+	var pivo := Node3D.new()
+	Engine.get_main_loop().root.get_node("Configuracoes").add_child(pivo)
+	var forcas: Array[float] = []
+	for id: String in ["rodas_moeda", "rodas_globo", "rodas_planeta", "rodas_olho"]:
+		var r := RastroDoShape.criar(pivo, null, {"rodas": id})
+		verificar_igual(r._emissor != null, id != "rodas_moeda", "%s: só de épica para cima tem partícula" % id)
+		verificar_igual(r.marca != "", id in ["rodas_planeta", "rodas_olho"], "%s: marca no pouso só de lendária para cima" % id)
+		forcas.append(r.forca_e_largura().x)
+		r.combo = 12
+		if id == "rodas_olho":
+			verificar(r.forca_e_largura().x > forcas[-1] + 0.2 and r.forca_e_largura().y > 1.2, "Maldito cresce com o combo")
+		else:
+			verificar_proximo(r.forca_e_largura().x, forcas[-1], 0.001, "%s não muda com o combo" % id)
+		r.free()
+	verificar(forcas[0] < forcas[1] and forcas[1] < forcas[2], "Raro < épico < lendário")
+	var muitas := RastroDoShape.criar(pivo, null, {"deck": "deck_lava", "trucks": "trucks_maos", "rodas": "rodas_planeta", "lixa": "lixa_tapete"})
+	verificar_igual(muitas._toques.size(), 2, "As outras peças só dão um toque")
+	for t in muitas._toques:
+		verificar(t.amount <= 3, "Toque é pouco (%d)" % t.amount)
+	pivo.free()
+
+
+func teste_desafios_da_6_3() -> void:
+	var desafios := {"trucks_trilho": ["grind_numa_corrida", 300], "trucks_maos": ["elites", 100], "trucks_algema": ["chefe_sem_cair_no_deadline", 1],
+		"rodas_planeta": ["ar_num_combo", 8], "rodas_efervescente": ["bonus_diferentes", 5], "rodas_olho": ["desvios_numa_fase", 10]}
+	for id: String in desafios:
+		_zerar()
+		verificar_igual(SistemaDeComponentes.pode_comprar(id), SistemaDeComponentes.Resultado.SO_POR_CONQUISTA, "%s não se compra" % id)
+		verificar(SistemaDeComponentes.como_conseguir(BancoDeDados.componente(StringName(id))) != "", "%s tem dica" % id)
+		Salvamento.registrar_maximo(desafios[id][0], int(desafios[id][1]) - 1)
+		verificar(not Salvamento.possui_peca(id), "%s: um a menos não libera" % id)
+		Salvamento.registrar_maximo(desafios[id][0], desafios[id][1])
+		verificar(Salvamento.possui_peca(id), "%s: desafio cumprido libera" % id)
+	# A mesma pista bônus não conta duas vezes.
+	_zerar()
+	for i in 5:
+		Salvamento.registrar_bonus_vencido("show_de_manobras")
+	verificar_igual(Salvamento.estatistica("bonus_diferentes"), 1, "Pista bônus repetida conta uma vez")
+	# Quem venceu as pistas antes da 6.3 tem as fitas delas: vale.
+	_zerar()
+	for m in CaminhoDasFitas.todas():
+		if m.forma.begins_with("bonus:"):
+			Salvamento.dados["fitas"].append(CaminhoDasFitas.alvo(m))
+	Salvamento._normalizar()
+	Salvamento.verificar_conquistas("", true)
+	verificar(Salvamento.possui_peca("rodas_efervescente"), "Pistas vencidas antes da 6.3 contam")
+	_zerar()

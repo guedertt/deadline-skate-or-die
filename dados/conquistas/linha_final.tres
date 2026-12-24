@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"linha_final"
+nome = "Linha Final"
+descricao = "Some 5 minutos de corrimão numa corrida só. Libera o Trilho de Trem."
+estatistica = "grind_numa_corrida"
+meta = 300.0
+icone = "structure_wall"
+recompensas = PackedStringArray("peca:trucks_trilho")
+ordem = 65

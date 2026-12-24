@@ -5885,7 +5885,7 @@ func _efeitos_dos_shapes() -> void:
 	var tanque := BancoDeDados.inimigo(&"tanque")
 	var forte := BancoDeDados.manobras().filter(func(m: DadosDaManobra) -> bool: return m.classe == 5 and m.tipo == DadosDaManobra.Tipo.AEREA)[0] as DadosDaManobra
 	var vistos := {}
-	for c: DadosDoComponente in BancoDeDados.componentes_do_tipo("deck"):
+	for c: DadosDoComponente in BancoDeDados.componentes():
 		if c.efeito == "" or vistos.has(c.efeito):
 			continue
 		vistos[c.efeito] = true
@@ -5905,7 +5905,7 @@ func _efeitos_dos_shapes() -> void:
 			e._recarga = 0.0
 			Eventos.manobra_executada.emit(forte, 40.0, 0, false)
 			e._recarga = 0.0
-			e._ao_aterrissar(0.5, 3.0)
+			e._ao_aterrissar(1.2, 3.0)
 			e._abates = 24
 			Eventos.inimigo_morto.emit(j.global_position, tanque, false)
 			e._recarga = 0.0
@@ -5914,7 +5914,7 @@ func _efeitos_dos_shapes() -> void:
 			if e.usos > 0 and vez > 3:
 				break
 		verificar(e.usos > 0, "%s (%s) agiu" % [c.nome, c.efeito])
-		if c.efeito in ["peixe", "fenda", "fantasma", "mordida", "badalada"]:
+		if c.efeito in ["peixe", "fenda", "fantasma", "mordida", "badalada", "dentada", "descarga", "agarrao", "corrente", "orbita", "efervescer", "encarada"]:
 			await _ate_que(func() -> bool: return alvo.vida < vida, 2.0)
 			verificar(alvo.vida < vida, "%s feriu o zumbi do lado" % c.nome)
 		if c.efeito in ["gelo", "gosma"]:
@@ -5936,7 +5936,24 @@ func _efeitos_dos_shapes() -> void:
 		Eventos.manobra_executada.emit(forte, 40.0, 0, false)
 		e._ao_aterrissar(0.5, 3.0)
 		verificar(e.usos == antes and not e._pocas.any(func(p: Dictionary) -> bool: return p["resta"] > 0.0), "%s some ao trocar" % c.nome)
-	verificar(vistos.size() == EfeitosDoShape.EFEITOS.size(), "Todos os efeitos têm shape (%d)" % vistos.size())
+	verificar(vistos.size() == EfeitosDoShape.EFEITOS.size(), "Todos os efeitos têm peça (%d)" % vistos.size())
+	# Três peças com efeito: cada uma com a sua recarga, todas no mesmo orçamento de 8%.
+	e.equipar_tudo(["deck_boca", "trucks_algema", "rodas_olho"].map(func(id: String) -> DadosDoComponente: return BancoDeDados.componente(StringName(id))))
+	e.usos = 0
+	e.dano_do_shape = 0.0
+	e.dano_do_skatista = 1000.0
+	var saco := jogo.inimigos.gerar(tanque, j.global_position + j.direcao_frente() * 1.6, false, 500.0, 0.0)
+	await _esperar(0.1)
+	for vez in 40:
+		e._recarga = 0.0
+		for p in e._pecas:
+			p["recarga"] = 0.0
+		e._combo_antes = 9
+		Eventos.combo_atualizado.emit(10, 1.0, PackedStringArray(), 0)
+		Eventos.manobra_executada.emit(forte, 400.0, 0, false)
+	verificar(e.usos >= 100, "As três peças agem no mesmo combo (%d vezes)" % e.usos)
+	verificar(is_instance_valid(saco) and e.dano_do_shape > 40.0, "O skate inteiro chega a usar o orçamento (%.0f)" % e.dano_do_shape)
+	verificar(e.dano_do_shape <= 1000.0 * EfeitosDoShape.LIMITE + 0.5 * e.usos, "Um orçamento só para o skate inteiro (%.0f)" % e.dano_do_shape)
 	randomize()
 	jogo.free()
 	await _esperar(0.1)

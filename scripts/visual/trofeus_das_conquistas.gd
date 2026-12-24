@@ -26,6 +26,8 @@ const TABELA := {
 	"ultima_musica": [4, "guitarra rachada"], "roda_punk": [4, "pulseira de espinhos"], "sem_chefe_sem_patrao": [4, "crachá rasgado"],
 	"nao_larga_a_pista": [1, "boné de aba para cima"], "no_compasso": [4, "fone de duas latinhas"], "dono_do_recreio": [4, "sino da escola"],
 	"mae_ja_chamou": [4, "janta fria com bilhete"],
+	"mao_na_roda": [0, "mão agarrada numa roda"], "linha_final": [1, "placa da Linha Final"], "fora_de_orbita": [1, "skate em volta de um planeta"],
+	"olho_vivo": [1, "olho mágico de porta"], "fugitivo": [2, "algema aberta com grampo"], "todos_os_sabores": [2, "cinco pastilhas no palito"],
 }
 
 
@@ -293,6 +295,84 @@ func _nao_larga_a_pista() -> void:
 	caixa(Vector3(0, -2, 44), Vector3(48, 38, 3), verde.lightened(0.35), Vector3(-14, 0, 0))
 	for x: float in [-14.0, 14.0]:
 		caixa(Vector3(x, -1, 46), Vector3(5, 26, 2), OURO, Vector3(-14, 0, 0))
+
+
+func _mao_na_roda() -> void:
+	var pele := Color("7f9a63")
+	m.tubo(Vector3(0, -8, 10), 38, 18, 20, 14, PAPEL, Vector3(-90, 0, 0))
+	m.tubo(Vector3(0, -8, 12), 18, 8, 16, 10, FERRO, Vector3(-90, 0, 0))
+	cano(Vector3(30, 52, -8), Vector3(12, 22, -4), 11, pele)
+	caixa(Vector3(32, 48, -8), Vector3(26, 14, 26), Color("56446a"), Vector3(0, 0, -32))
+	caixa(Vector3(4, 22, -2), Vector3(34, 18, 24), pele)
+	for i in 4:
+		caixa(Vector3(-11 + i * 9.5, 13, 17), Vector3(8, 24, 8), pele.lightened(0.06), Vector3(-8, 0, 0))
+		caixa(Vector3(-11 + i * 9.5, 1, 20), Vector3(6, 6, 4), COURO)
+
+
+func _linha_final() -> void:
+	for x: float in [-22.0, 22.0]:
+		cano(Vector3(x, -50, 0), Vector3(x, 8, 0), 3, FERRO)
+	caixa(Vector3(0, 22, 0), Vector3(92, 42, 8), Color("b3261e"))
+	caixa(Vector3(0, 22, 4.6), Vector3(84, 34, 2), PAPEL)
+	caixa(Vector3(0, 12, 6), Vector3(70, 5, 2), Color("b3261e"))
+	for i in 4:  # as estações; a última é um X
+		if i < 3:
+			disco(Vector3(-32 + i * 20, 12, 7), 5.5, 3, TINTA, 8)
+		else:
+			for g: float in [45.0, -45.0]:
+				caixa(Vector3(31, 12, 7.5), Vector3(17, 5, 3), TINTA, Vector3(0, 0, g))
+	caixa(Vector3(-4, 28, 6), Vector3(56, 7, 2), TINTA)
+	for i in 5:
+		caixa(Vector3(-36 + i * 18, -40, 0), Vector3(8, 6, 34), MADEIRA)
+	for z: float in [-9.0, 9.0]:
+		caixa(Vector3(0, -35, z), Vector3(92, 5, 4), FERRO)
+
+
+func _fora_de_orbita() -> void:
+	bola(Vector3.ZERO, Vector3.ONE * 27, Color("6b52c8"), 10, 7)
+	bola(Vector3(10, 10, 18), Vector3(9, 7, 8), Color("8d78e0"), 6, 4)
+	m.tubo(Vector3(0, -1, 0), 48, 37, 3, 20, OURO, Vector3(24, 0, 16))
+	caixa(Vector3(40, 34, 6), Vector3(34, 4, 10), Color("e8542f"), Vector3(0, 0, -38))
+	for p: Vector3 in [Vector3(29, 38, 6), Vector3(45, 25, 6)]:
+		bola(p, Vector3.ONE * 4.5, PAPEL, 6, 4)
+	for p: Vector3 in [Vector3(-40, 34, 0), Vector3(-34, -38, 0), Vector3(38, -36, 0)]:
+		placa(estrela(Vector2(p.x, p.y), 6), -1, 2, Color("fff3b0"))
+
+
+func _olho_vivo() -> void:
+	caixa(Vector3(0, 0, -6), Vector3(78, 96, 10), MADEIRA)
+	for x: float in [-26.0, 0.0, 26.0]:
+		caixa(Vector3(x, 0, -0.6), Vector3(1.6, 92, 2), MADEIRA.darkened(0.35))
+	m.tubo(Vector3(0, 8, -1), 27, 20, 9, 14, OURO, Vector3(90, 0, 0))
+	bola(Vector3(0, 8, 0), Vector3(20, 20, 13), Color("f6f0dc"), 10, 7)
+	disco(Vector3(5, 10, 12), 9, 4, GOSMA, 10)
+	caixa(Vector3(5, 10, 15), Vector3(3.6, 12, 3), TINTA)
+	caixa(Vector3(0, -30, 1), Vector3(24, 13, 4), FERRO)
+	caixa(Vector3(0, -30, 3.6), Vector3(17, 3, 2), TINTA)
+
+
+func _fugitivo() -> void:
+	aro(Vector3(-22, -10, 0), 24, 5, FERRO, 14)
+	aro(Vector3(26, 6, 0), 24, 5, FERRO, 14, 0.12, 0.86)
+	caixa(Vector3(-22, 17, 0), Vector3(17, 14, 12), FERRO.darkened(0.2))
+	caixa(Vector3(-22, 17, 6.6), Vector3(3, 7, 1), TINTA)
+	for i in 3:
+		aro(Vector3(-5 + i * 6, 25 + i * 2.5, 0), 5.5, 1.8, FERRO.lightened(0.15), 8)
+	cano(Vector3(-22, 17, 7), Vector3(-2, 48, 16), 1.6, OURO)  # o grampo de cabelo
+	cano(Vector3(-22, 17, 10), Vector3(2, 45, 18), 1.6, OURO)
+	for i in 3:
+		bola(Vector3(38 + i * 5, 34 + i * 6, 3), Vector3.ONE * 2.4, FOGO[1], 5, 3)
+
+
+func _todos_os_sabores() -> void:
+	cano(Vector3(0, -54, 0), Vector3(0, 48, 0), 2.6, MADEIRA.lightened(0.25))
+	var sabores := [Color("6fd13c"), Color("f2a52b"), Color("e8465a"), Color("58a8ea"), Color("b46be0")]
+	for i in 5:
+		var y := -32.0 + i * 18.0
+		m.cilindro(Vector3(0, y - 7, 0), 25, 14, 12, sabores[i], Vector3(0, 0, -6 + 4 * (i % 3)))
+		m.cilindro(Vector3(0, y + 6, 0), 21, 3, 12, sabores[i].lightened(0.3), Vector3(0, 0, -6 + 4 * (i % 3)))
+	for p: Vector3 in [Vector3(-34, 30, 6), Vector3(33, 8, 4), Vector3(-31, -14, 8), Vector3(30, 46, 0)]:
+		bola(p, Vector3.ONE * 4.5, Color("d8ffb0"), 6, 4)
 
 
 func _no_compasso() -> void:

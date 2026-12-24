@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rodas_pizza"
+nome = "Pizza"
+tipo = "rodas"
+raridade = 1
+preco = 2600
+atributos = {"aceleracao": 0.1, "vida_maxima": 8.0}
+formato = "pizza"
+estampa = "lisa"
+descricao = "Calabresa. Se cair no chão, ainda vale."
+rastro = "queijo"
+cor_primaria = Color(0.82, 0.56, 0.28, 1.0)
+cor_secundaria = Color(0.78, 0.16, 0.12, 1.0)

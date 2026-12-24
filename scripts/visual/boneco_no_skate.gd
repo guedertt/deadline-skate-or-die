@@ -33,6 +33,8 @@ var fita: FitaDeRastro
 ## Rastro da raridade do shape e a parte que se mexe (nulos no shape comum).
 var rastro: RastroDoShape
 var vida: ShapeVivo
+## O que se mexe nos trucks e nas rodas (nulo nas peças paradas).
+var pecas_vivas: PecasVivas
 ## Giro do boneco em relação ao shape: PI/2 = de lado (base de skate), 0 = de frente.
 var rot_raiz := PI * 0.5
 ## Suavidade pedida pela última pose montada.
@@ -69,6 +71,9 @@ func montar(aparencia: Dictionary, postura: Dictionary, pecas: Dictionary) -> vo
 	vida = skate_modelo.get_node_or_null("Vida") as ShapeVivo
 	if vida:
 		vida.fonte = fita
+	pecas_vivas = skate_modelo.get_node_or_null("PecasVivas") as PecasVivas
+	if pecas_vivas:
+		pecas_vivas.fonte = fita
 	rig.aplicar_imediato(pose_base())
 
 

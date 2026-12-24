@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"trucks_algema"
+nome = "Algema"
+tipo = "trucks"
+raridade = 4
+preco = 0
+atributos = {"mult_dano": 0.08, "curva": -0.06}
+formato = "algema"
+estampa = "lisa"
+descricao = "A corrente segura até o combo 10. Depois, ninguém segura."
+rastro = "elos"
+marca = "corrente"
+efeito = "corrente"
+efeito_valores = {"combo": 10.0, "cada": 4.0, "raio": 5.5, "quantos": 4.0, "dano": 1.4}
+cor_primaria = Color(0.72, 0.74, 0.8, 1.0)
+cor_secundaria = Color(0.2, 0.16, 0.2, 1.0)
+dica = "um chefe, no Deadline, sem cair nenhuma vez. só assim ela abre."

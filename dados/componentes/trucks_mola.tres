@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"trucks_mola"
+nome = "Mola de Colchão"
+tipo = "trucks"
+raridade = 2
+preco = 6500
+atributos = {"controle_aereo": 0.16, "estabilidade": 0.05}
+formato = "mola"
+estampa = "lisa"
+descricao = "Colchão de casal, uso severo. Quem cai do lado, quica."
+rastro = "penas"
+efeito = "quique"
+efeito_valores = {"ar": 0.7, "raio": 3.2, "forca": 6.0, "tonto": 0.5, "recarga": 1.5}
+cor_primaria = Color(0.74, 0.76, 0.82, 1.0)
+cor_secundaria = Color(0.9, 0.5, 0.6, 1.0)

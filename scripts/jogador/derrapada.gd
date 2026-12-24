@@ -37,6 +37,8 @@ var _velocidade_antes := 0.0
 var _recarga := 0.0
 var _usou_no_ar := false
 var _recarga_perfeito := 0.0
+## Desvios perfeitos nesta fase (o jogador nasce de novo a cada uma).
+var perfeitos := 0
 var _tempo_lento := 0.0
 var _tique_de_fogo := 0.0
 ## Por onde o rastro de fogo passou (marco Rastro que explode).
@@ -284,6 +286,8 @@ func ao_evitar_golpe(origem: Vector3) -> void:
 		return
 	_recarga_perfeito = bal.derrapada_intervalo_perfeito
 	bonus_pronto = true
+	perfeitos += 1
+	Salvamento.registrar_maximo("desvios_numa_fase", perfeitos)
 	jogador.combos.acrescentar("Desvio Perfeito")
 	EfeitosVisuais.onda_de_impacto(jogador.global_position, 2.6, Constantes.COR_VERDE_ACIDO, 0.35, 1.6)
 	Audio.tocar("critico", -2.0, 0.0, 1.4)

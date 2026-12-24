@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"trucks_guidao"
+nome = "Guidão"
+tipo = "trucks"
+raridade = 1
+preco = 2800
+atributos = {"curva": 0.16, "aceleracao": 0.04}
+formato = "guidao"
+estampa = "lisa"
+descricao = "Da bicicleta de alguém que não volta pra buscar. Com fitinha."
+rastro = "cores"
+cor_primaria = Color(0.82, 0.84, 0.88, 1.0)
+cor_secundaria = Color(0.2, 0.5, 0.9, 1.0)

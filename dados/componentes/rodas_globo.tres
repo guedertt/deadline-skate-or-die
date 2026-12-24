@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rodas_globo"
+nome = "Globo de Festa"
+tipo = "rodas"
+raridade = 2
+preco = 6900
+atributos = {"janela_combo": 0.16, "velocidade_maxima": 0.05}
+formato = "globo"
+estampa = "lisa"
+descricao = "A festa acabou, a luz ficou. Deixa zumbi olhando pro teto."
+rastro = "espelho"
+brilho = true
+efeito = "reflexo"
+efeito_valores = {"classe_minima": 3.0, "raio": 6.0, "quantos": 3.0, "tonto": 0.9, "recarga": 3.0}
+cor_primaria = Color(0.82, 0.86, 0.94, 1.0)
+cor_secundaria = Color(0.3, 0.28, 0.34, 1.0)

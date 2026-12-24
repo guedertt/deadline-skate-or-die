@@ -53,6 +53,12 @@
 - Aparece atrás da grade na abertura, mora na ilha da Pista Velha no mapa e fura a fila no final: "Minha vez."
 - Seleção, loja, legendas, cutscenes e testes leem o banco de dados: nada mais supõe cinco skatistas.
 
+### Trucks, rodas e partículas (etapa 10)
+- **Dez trucks e dez rodas novos**, com forma que se reconhece no meio do flip: Garfo e Faca, Mandíbula, Trilho de Trem, Algema, Pizza, Planeta, Olho...
+  As 14 que já existiam também ganharam forma; as de fábrica continuam simples.
+- De Épico para cima, efeito na luta, tudo dentro de **um orçamento de 8%** para o skate inteiro. Seis desafios novos e duas quedas de chefe.
+- **Partículas por raridade** em shape, trucks, rodas e lixa: a mais rara manda e as outras só dão um toque.
+
 ## Versão 6.2.0 — Fases cheias, pixo na parede, fitas e telas de objeto (dezembro de 2026)
 
 ### Fases e cutscenes (etapa 01)

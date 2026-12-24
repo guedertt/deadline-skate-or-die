@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"trucks_maos"
+nome = "Mãos de Zumbi"
+tipo = "trucks"
+raridade = 3
+preco = 0
+atributos = {"curva": 0.2, "vida_maxima": 14.0}
+formato = "maos"
+estampa = "lisa"
+descricao = "Agarraram o eixo e não soltaram mais. Tamborilam quando você para."
+rastro = "terra"
+marca = "mao"
+efeito = "agarrao"
+efeito_valores = {"raio": 3.6, "tonto": 1.3, "quantos": 3.0, "dano": 0.4, "recarga": 2.5}
+cor_primaria = Color(0.52, 0.66, 0.42, 1.0)
+cor_secundaria = Color(0.34, 0.26, 0.4, 1.0)
+dica = "cem elites abatidos. alguma mão vai sobrar."

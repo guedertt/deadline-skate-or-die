@@ -90,6 +90,8 @@ var melhor_combo_da_fase := 0
 var feitos: Dictionary = {}
 ## Regras da pista bônus (null numa fase normal).
 var bonus: ModoBonus
+## Caiu do skate desde que o chefe da fase apareceu? (desafio da Algema)
+var caiu_no_chefe := false
 ## Entre uma onda e outra (Eventos.respiro_iniciado).
 var em_respiro := false
 
@@ -218,6 +220,7 @@ func _configurar_sistemas() -> void:
 		itens.process_mode = Node.PROCESS_MODE_PAUSABLE
 		add_child(itens)
 	Eventos.chefe_surgiu.connect(_ao_surgir_chefe)
+	jogador.skate.caiu.connect(func(_motivo: String) -> void: caiu_no_chefe = true)
 	Eventos.horda_iniciada.connect(_ao_iniciar_horda)
 	Eventos.respiro_iniciado.connect(_ao_iniciar_respiro)
 	Eventos.respiro_terminado.connect(_ao_terminar_respiro)
@@ -234,6 +237,7 @@ func _ao_surgir_chefe(chefe: Node, dados: DadosDoChefe) -> void:
 	if etapa == Etapa.SUFOCO:
 		return  # o minichefe de volta: sem parar o jogo
 	if not dados.eh_mini:
+		caiu_no_chefe = false
 		dificuldade.chefe_em_combate = true
 	if not ApresentacaoDeChefe.ativa or encerrada or not (chefe is Node3D):
 		if not dados.eh_mini:
@@ -579,6 +583,8 @@ func _ao_derrotar_chefe_final(_dados: DadosDoChefe, _posicao: Vector3) -> void:
 	if encerrada or etapa == Etapa.SUFOCO or bonus:
 		return
 	_registrar_vitoria()
+	if Corrida.dificuldade_id == "deadline" and not caiu_no_chefe:
+		Salvamento.registrar_maximo("chefe_sem_cair_no_deadline", 1)
 	Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "FASE VENCIDA! O RESTO É LUCRO.", {"fixo": true})
 	await get_tree().create_timer(2.5).timeout
 	if not encerrada:
@@ -721,6 +727,7 @@ func _concluir_bonus(sucesso: bool, tempo_final: float) -> void:
 	if sucesso:
 		Salvamento.incrementar("bonus_concluidos")
 		CaminhoDasFitas.entregar("bonus:" + bonus.id)
+		Salvamento.registrar_bonus_vencido(bonus.id)
 	Salvamento.salvar()
 	Salvamento.marcar_primeira_corrida_feita()
 	tela_fase_concluida.abrir(_resultado)

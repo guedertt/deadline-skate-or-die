@@ -432,6 +432,7 @@ func _grind(delta: float) -> void:
 	if not is_instance_valid(trilho):
 		sair_do_grind(false)
 		return
+	Corrida.segundos_de_grind += delta
 	var direcao := trilho.direcao_em(_parametro_grind) * _sentido_grind
 	var bal := BancoDeDados.balanceamento()
 	# O corrimão é uma turbina: acelera no plano, mais ainda na descida; subindo perde, mas não para.
@@ -481,6 +482,7 @@ func _voltar_para_a_arena() -> void:
 func sair_do_grind(pulando: bool) -> void:
 	if estado != EstadoSkate.GRIND:
 		return
+	Salvamento.registrar_maximo("grind_numa_corrida", int(Corrida.segundos_de_grind))
 	var j := jogador
 	var direcao := trilho_atual.direcao_em(_parametro_grind) * _sentido_grind if is_instance_valid(trilho_atual) else j.direcao_frente()
 	j.velocity = FuncoesAuxiliares.achatar(direcao).normalized() * _velocidade_grind

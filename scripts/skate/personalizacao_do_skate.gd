@@ -477,6 +477,12 @@ func _mostrar_detalhes() -> void:
 	else:
 		_definir_selo(_estado_da_peca, "À VENDA", Constantes.COR_AMARELO)
 	_nome.text = comp.nome.to_upper()
+	# A palavra mais comprida cabe inteira na linha (EFERVESCENTE).
+	var tamanho := 34
+	for palavra in _nome.text.split(" "):
+		while tamanho > 20 and _nome.get_theme_font("font").get_string_size(palavra, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x > 296.0:
+			tamanho -= 1
+	_nome.add_theme_font_size_override("font_size", tamanho)
 	_raridade_da_peca.text = comp.nome_da_raridade().to_upper()
 	_raridade_da_peca.add_theme_color_override("font_color", comp.cor_da_raridade().darkened(0.35))
 	var dica := SistemaDeComponentes.como_conseguir(comp) if _travada(comp) else ""
