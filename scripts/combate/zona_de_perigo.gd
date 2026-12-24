@@ -60,10 +60,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_tempo += delta
 	if duracao > 0.0 and _tempo >= duracao:
-		set_physics_process(false)
-		var tween := create_tween()
-		tween.tween_property(self, "scale", Vector3(0.05, 1.0, 0.05), 0.4)
-		tween.tween_callback(queue_free)
+		sumir()
 		return
 	_tique -= delta
 	if _tique > 0.0:
@@ -83,6 +80,13 @@ func _physics_process(delta: float) -> void:
 	jogador.receber_dano(dano_por_segundo * 0.55, Vector3.INF)
 	if tipo == "eletrico" and randf() < 0.5:
 		EfeitosVisuais.raio_eletrico(global_position + Vector3(0, 0.1, 0), jogador.global_position + Vector3(0, 1, 0))
+
+
+func sumir() -> void:
+	set_physics_process(false)
+	var tween := create_tween()
+	tween.tween_property(self, "scale", Vector3(0.05, 1.0, 0.05), 0.4)
+	tween.tween_callback(queue_free)
 
 
 ## Cria uma zona temporária na árvore de efeitos.

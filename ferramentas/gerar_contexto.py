@@ -68,7 +68,7 @@ def teclas(sequencia, chute="K"):
 
 
 ACENTOS = {"maxima": "máxima", "maximo": "máximo", "aceleracao": "aceleração", "eficiencia": "eficiência", "critico": "crítico", "aereo": "aéreo", "reducao": "redução",
-           "vomito": "vômito", "poca": "poça", "toxica": "tóxica", "destrocos": "destroços", "aderencia": "aderência", "raio impacto mult": "raio do impacto",
+           "vomito": "vômito", "esfregoes_vivos": "esfregões vivos", "sequencia": "sequência", "bote_da_grade": "bote da grade", "vagao_sem_fim": "vagão sem fim", "geiser": "gêiser de Glub", "puxao": "puxão", "copia": "cópia da manobra", "divisao": "divisão", "poca": "poça", "toxica": "tóxica", "destrocos": "destroços", "aderencia": "aderência", "raio impacto mult": "raio do impacto",
            "mult dano": "dano", "dano a pe": "dano a pé", "raio coleta": "raio de coleta", "janela combo": "janela de combo", "chance drop extra": "chance de item extra"}
 
 
@@ -136,9 +136,12 @@ def catalogo():
         (d["nome"], numero(d.get("vida", 0)), numero(d.get("velocidade", 0)), numero(d.get("dano", 0)), d.get("xp", 1), numero(d.get("pontos", 0)), d.get("descricao", "")) for d in sorted(inimigos, key=lambda d: d.get("vida", 0))]))
     s.append("### Chefes e minichefes (%d)\n" % len(chefes))
     s.append("Vida antes dos multiplicadores de fase, dificuldade e ciclo.\n")
-    s.append(tabela(["Nome", "Papel", "Vida", "Ataques", "Na segunda fase", "Como é"], [
-        (d["nome"], "minichefe" if d.get("eh_mini") else "chefe", numero(d.get("vida", 0)), ", ".join(bonito(a) for a in d.get("ataques") or []),
-         ", ".join(bonito(a) for a in d.get("ataques_fase2") or []) or "—", d.get("descricao", "")) for d in sorted(chefes, key=lambda d: (not d.get("eh_mini"), d.get("vida", 0)))]))
+    def formas(d):
+        achadas = re.findall(r'"nome": "([^"]*)".*?"ataques": PackedStringArray\(([^)]*)\)', str(d.get("formas", "")))
+        return "<br>".join("**%s**: %s" % (n, ", ".join(bonito(a.strip(' "')) for a in lista.split(","))) for n, lista in achadas)
+    s.append(tabela(["Nome", "Papel", "Vida", "Formas e golpes", "Como é"], [
+        (d["nome"], "minichefe" if d.get("eh_mini") else "chefe", numero(d.get("vida", 0)), formas(d), d.get("descricao", ""))
+        for d in sorted(chefes, key=lambda d: (not d.get("eh_mini"), d.get("vida", 0)))]))
     s.append("### Fases (%d)\n" % len(fases))
     s.append(tabela(["#", "Fase", "Relógio", "Minichefe", "Chefe", "Metas de estrelas", "Como é"], [
         (i + 1, d["nome"], "%d:%02d" % divmod(int(d.get("duracao", 0)), 60), ", ".join(nome.get(m, m) for m in d.get("minichefes") or []), nome.get(d.get("chefe", ""), "—"),

@@ -5,6 +5,8 @@ class_name EfeitosVisuais
 
 const MAXIMO_NUMEROS := 48
 const MAXIMO_ANEIS := 28
+## Avisos de golpe no chão (somem de uma vez quando o chefe troca de forma ou cai).
+const GRUPO_TELEGRAFOS := "telegrafos"
 
 static var _pool_numeros: Array[Label3D] = []
 static var _indice_numero := 0
@@ -301,6 +303,7 @@ static func telegrafo_circulo(posicao: Vector3, raio: float, duracao: float, cor
 	disco.material_override = Materiais.telegrafo(false)
 	disco.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pai.add_child(disco)
+	disco.add_to_group(GRUPO_TELEGRAFOS)
 	disco.global_position = posicao + Vector3(0, 0.06, 0)
 	disco.scale = Vector3(raio, 1.0, raio)
 	disco.set_instance_shader_parameter("cor", cor)
@@ -322,6 +325,7 @@ static func telegrafo_retangulo(origem: Vector3, direcao: Vector3, comprimento: 
 	faixa.material_override = Materiais.telegrafo(true)
 	faixa.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pai.add_child(faixa)
+	faixa.add_to_group(GRUPO_TELEGRAFOS)
 	var dir := FuncoesAuxiliares.achatar(direcao).normalized()
 	if dir == Vector3.ZERO:
 		dir = Vector3.FORWARD

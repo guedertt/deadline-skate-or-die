@@ -408,68 +408,98 @@ def gerar_inimigos():
 CHEFES = [
     # ataque_extra: golpe a mais que o chefe só usa na dificuldade Deadline.
     dict(id="acougueiro", ataque_extra="onda_circular", nome="O Açougueiro", titulo="Minichefe", eh_mini=True, vida=1800.0, velocidade=3.4,
-         dano_contato=12.0, dano_ataques=22.0, escala=1.9, raio_colisao=0.9, ataques=["investida", "giro_cutelo"],
-         ataques_fase2=[], intervalo_entre_ataques=2.4, invocacao=SN("comum"), xp=25, latinhas=15, pontos=1500,
+         dano_contato=12.0, dano_ataques=22.0, escala=1.9, raio_colisao=0.9, invocacao=SN("comum"), xp=25, latinhas=15, pontos=1500,
          cor_principal=(0.60, 0.52, 0.45), cor_secundaria=(0.78, 0.74, 0.66), cor_detalhe=(0.60, 0.05, 0.05),
          descricao="Ainda usa o avental do mercadinho. E o cutelo."),
     dict(id="inchado", ataque_extra="salto_esmagador", nome="O Inchado", titulo="Minichefe", eh_mini=True, vida=2300.0, velocidade=2.2,
-         dano_contato=10.0, dano_ataques=18.0, escala=2.1, raio_colisao=1.1, ataques=["vomito_em_leque", "poca_toxica"],
-         ataques_fase2=[], intervalo_entre_ataques=2.6, invocacao=SN("explosivo"), xp=28, latinhas=18, pontos=1500,
+         dano_contato=10.0, dano_ataques=18.0, escala=2.1, raio_colisao=1.1, invocacao=SN("explosivo"), xp=28, latinhas=18, pontos=1500,
          cor_principal=(0.50, 0.62, 0.30), cor_secundaria=(0.35, 0.30, 0.25), cor_detalhe=(0.80, 1.00, 0.20),
          descricao="Uma bolha ambulante de bile tóxica."),
-    dict(id="brutamontes", ataque_extra="onda_circular", nome="Brutamontes", titulo="Minichefe", eh_mini=True, vida=3000.0, velocidade=2.8,
-         dano_contato=14.0, dano_ataques=28.0, escala=2.3, raio_colisao=1.1, ataques=["salto_esmagador", "pancada"],
-         ataques_fase2=[], intervalo_entre_ataques=2.5, invocacao=SN("comum"), xp=32, latinhas=22, pontos=1800,
+    dict(id="brutamontes", ataque_extra="investida", segunda_forma_em="marco_zero", nome="Brutamontes", titulo="Minichefe", eh_mini=True, vida=3000.0, velocidade=2.8,
+         dano_contato=14.0, dano_ataques=28.0, escala=2.3, raio_colisao=1.1, invocacao=SN("comum"), xp=32, latinhas=22, pontos=1800,
          cor_principal=(0.45, 0.40, 0.38), cor_secundaria=(0.25, 0.22, 0.20), cor_detalhe=(0.90, 0.40, 0.10),
          descricao="Ex-segurança de balada. Salta e esmaga."),
     dict(id="vulto", ataque_extra="onda_circular", nome="O Vulto", titulo="Minichefe", eh_mini=True, vida=2800.0, velocidade=5.0,
          dano_contato=12.0, dano_ataques=24.0, escala=1.8, raio_colisao=0.8,
-         ataques=["teleporte", "investida", "giro_cutelo"], ataques_fase2=[], intervalo_entre_ataques=2.0,
          invocacao=SN("corredor"), xp=32, latinhas=22, pontos=1800,
          cor_principal=(0.22, 0.16, 0.28), cor_secundaria=(0.10, 0.08, 0.12), cor_detalhe=(0.80, 0.30, 1.00),
          descricao="Uma sombra com garras. Some e reaparece onde você menos espera."),
-    dict(id="zelador", ataque_extra="giro_cutelo", nome="O Zelador", titulo="Chefe da Pista Velha", eh_mini=False, vida=8000.0, velocidade=2.8,
-         dano_contato=15.0, dano_ataques=26.0, escala=3.0, raio_colisao=1.4, ataques=["pancada", "investida", "invocar"],
-         ataques_fase2=["onda_circular"], intervalo_entre_ataques=2.3, invocacao=SN("comum"), xp=60, latinhas=40,
+    dict(id="zelador", ataque_extra="pancada_em_linha", nome="O Zelador", titulo="Chefe da Pista Velha", eh_mini=False, vida=8000.0, velocidade=2.8,
+         dano_contato=15.0, dano_ataques=26.0, escala=3.0, raio_colisao=1.4, invocacao=SN("comum"), xp=60, latinhas=40,
          pontos=5000, cor_principal=(0.40, 0.50, 0.34), cor_secundaria=(0.25, 0.32, 0.45), cor_detalhe=(0.85, 0.75, 0.20),
          descricao="Cuidou da pista por 30 anos. Agora cuida dela para sempre. Varre tudo com sua vassoura gigante."),
-    dict(id="rei_do_transito", ataque_extra="salto_esmagador", nome="Rei do Trânsito", titulo="Chefe da Pizzaria 24h", eh_mini=False, vida=11400.0,
-         velocidade=3.2, dano_contato=16.0, dano_ataques=28.0, escala=3.2, raio_colisao=1.5,
-         ataques=["investida", "chuva_de_destrocos", "pancada"], ataques_fase2=["invocar", "onda_circular"],
-         intervalo_entre_ataques=2.2, invocacao=SN("corredor"), xp=80, latinhas=55, pontos=7000,
+    dict(id="rei_do_transito", ataque_extra="pancada", nome="Rei do Trânsito", titulo="Chefe da Pizzaria 24h", eh_mini=False, vida=11400.0,
+         velocidade=3.2, dano_contato=16.0, dano_ataques=28.0, escala=3.2, raio_colisao=1.5, invocacao=SN("corredor"), xp=80, latinhas=55, pontos=7000,
          cor_principal=(0.45, 0.42, 0.38), cor_secundaria=(0.80, 0.55, 0.10), cor_detalhe=(0.90, 0.10, 0.10),
          descricao="Fundiu-se com as ferragens de um engavetamento. Usa portas de carro como armadura."),
     dict(id="salva_vidas", ataque_extra="onda_circular", nome="O Salva-Vidas", titulo="Minichefe", eh_mini=True, vida=4200.0, velocidade=3.6,
-         dano_contato=13.0, dano_ataques=26.0, escala=2.1, raio_colisao=1.0, ataques=["apito", "boia", "barrigada"],
-         ataques_fase2=[], intervalo_entre_ataques=2.3, invocacao=SN("corredor"), xp=34, latinhas=24, pontos=2000,
+         dano_contato=13.0, dano_ataques=26.0, escala=2.1, raio_colisao=1.0, invocacao=SN("corredor"), xp=34, latinhas=24, pontos=2000,
          cor_principal=(0.78, 0.46, 0.26), cor_secundaria=(0.90, 0.20, 0.14), cor_detalhe=(1.00, 0.85, 0.20),
          descricao="Nunca salvou ninguém. Continua de plantão, bronzeado e apitando."),
     dict(id="glubao", ataque_extra="salto_esmagador", nome="O Glubão", titulo="Chefe do Glub Park", eh_mini=False, vida=18200.0,
-         velocidade=2.9, dano_contato=17.0, dano_ataques=30.0, escala=3.0, raio_colisao=1.7,
-         ataques=["quicada", "rolo", "jato_de_glub", "encher"], ataques_fase2=["furo"],
-         intervalo_entre_ataques=2.1, invocacao=SN("comum"), xp=110, latinhas=80, pontos=10500,
+         velocidade=2.9, dano_contato=17.0, dano_ataques=30.0, escala=3.0, raio_colisao=1.7, invocacao=SN("comum"), xp=110, latinhas=80, pontos=10500,
          cor_principal=(0.36, 0.92, 0.26), cor_secundaria=(0.94, 0.92, 0.80), cor_detalhe=(0.70, 1.00, 0.30),
          descricao="O mascote inflável do parque. Remendado, sorridente e cheio de Glub até a tampa."),
     dict(id="a_prensa", ataque_extra="investida", nome="A Prensa", titulo="Chefe da Usina Nuclear", eh_mini=False, vida=18000.0,
-         velocidade=2.5, dano_contato=18.0, dano_ataques=32.0, escala=3.4, raio_colisao=1.6,
-         ataques=["pancada_em_linha", "poca_toxica", "giro_cutelo"], ataques_fase2=["onda_circular", "invocar"],
-         intervalo_entre_ataques=2.2, invocacao=SN("explosivo"), xp=100, latinhas=70, pontos=9000,
+         velocidade=2.5, dano_contato=18.0, dano_ataques=32.0, escala=3.4, raio_colisao=1.6, invocacao=SN("explosivo"), xp=100, latinhas=70, pontos=9000,
          cor_principal=(0.50, 0.45, 0.30), cor_secundaria=(0.35, 0.35, 0.38), cor_detalhe=(0.95, 0.60, 0.05),
          descricao="Um operário mutado com um braço hidráulico. Esmaga tudo em linha reta."),
-    dict(id="mae_do_metro", ataque_extra="onda_circular", nome="Mãe do Metrô", titulo="Chefe do Metrô Linha Final", eh_mini=False, vida=16800.0,
-         velocidade=3.0, dano_contato=18.0, dano_ataques=30.0, escala=3.3, raio_colisao=1.7,
-         ataques=["vomito_em_leque", "emergir", "invocar"], ataques_fase2=["chuva_de_destrocos", "poca_toxica"],
-         intervalo_entre_ataques=2.0, invocacao=SN("corredor"), xp=130, latinhas=90, pontos=12000,
+    dict(id="mae_do_metro", ataque_extra="chuva_de_destrocos", nome="Mãe do Metrô", titulo="Chefe do Metrô Linha Final", eh_mini=False, vida=16800.0,
+         velocidade=3.0, dano_contato=18.0, dano_ataques=30.0, escala=3.3, raio_colisao=1.7, invocacao=SN("corredor"), xp=130, latinhas=90, pontos=12000,
          cor_principal=(0.35, 0.25, 0.30), cor_secundaria=(0.20, 0.18, 0.20), cor_detalhe=(0.95, 0.25, 0.20),
          descricao="Uma coisa de muitas pernas que vive nos túneis. Ela pariu metade da horda."),
     dict(id="pro_morto", ataque_extra="teleporte", nome="O Pro Morto", titulo="Chefe Final — Marco Zero", eh_mini=False, vida=22900.0,
          velocidade=4.2, dano_contato=20.0, dano_ataques=36.0, escala=3.0, raio_colisao=1.4,
-         ataques=["investida", "salto_esmagador", "onda_circular", "invocar"],
-         ataques_fase2=["chuva_de_destrocos", "vomito_em_leque", "giro_cutelo"], intervalo_entre_ataques=1.8,
          invocacao=SN("mutante"), xp=200, latinhas=150, pontos=20000,
          cor_principal=(0.45, 0.50, 0.40), cor_secundaria=(0.15, 0.12, 0.18), cor_detalhe=(1.00, 0.45, 0.05),
          descricao="A lenda do skate local. Morreu fazendo o que amava. Voltou fazendo o que amava: destruindo."),
 ]
+
+
+
+# As formas de cada chefe, na ordem. `limite`: parte da vida em que ela começa. Velocidade e escala multiplicam as do chefe.
+# Cada uma troca ao menos metade dos golpes da anterior e tem um golpe que se responde do ar ou do corrimão (AtaquesDeChefes.PELO_AR).
+FORMAS = {
+    "zelador": [
+        dict(nome="O turno da noite", ataques=["varrida", "pancada", "invocar"], intervalo=2.3, velocidade=0.9),
+        dict(nome="De quatro pelo corredor", limite=0.66, fala="MINHA VASSOURA!", ataques=["investida", "salto_esmagador", "onda_circular"], intervalo=1.8, velocidade=1.45),
+        dict(nome="Os esfregões acordaram", limite=0.33, fala="TUDO LIMPO. TUDO.", ataques=["esfregoes_vivos", "giro_cutelo", "onda_circular"], intervalo=1.6, velocidade=1.2, escala=1.1, perigo="sabao")],
+    "rei_do_transito": [
+        dict(nome="Blindado de porta", ataques=["investida", "chuva_de_destrocos", "varrida"], intervalo=2.3, velocidade=0.9),
+        dict(nome="Farol alto", limite=0.66, fala="SAI DA FRENTE!", ataques=["sequencia", "onda_circular", "investida"], intervalo=1.8, velocidade=1.4),
+        dict(nome="Perda total", limite=0.33, fala="BI-BIIIII!", ataques=["capotagem", "salto_esmagador", "onda_circular"], intervalo=1.6, velocidade=1.35, escala=1.08, perigo="oleo")],
+    "mae_do_metro": [
+        dict(nome="Atrás das pernas", ataques=["invocar", "emergir", "poca_toxica"], intervalo=2.2, velocidade=0.9),
+        dict(nome="Leve demais", limite=0.66, fala="NASCERAM TODOS...", ataques=["bote_da_grade", "vomito_em_leque", "onda_circular"], intervalo=1.6, velocidade=1.5, escala=0.92),
+        dict(nome="Linha final", limite=0.33, fala="PRÓXIMA ESTAÇÃO: VOCÊ", ataques=["vagao_sem_fim", "emergir", "vomito_em_leque"], intervalo=1.6, velocidade=1.25, perigo="eletrico")],
+    "glubao": [
+        dict(nome="Mascote cheio", ataques=["quicada", "rolo", "encher"], intervalo=2.1),
+        dict(nome="Furado", limite=0.66, fala="PSSSSSSS!", ataques=["jato_de_glub", "quicada", "poca_toxica"], intervalo=1.7, velocidade=1.25),
+        dict(nome="Só a casca", limite=0.33, fala="GLUB. GLUB. GLUB.", ataques=["geiser", "onda_circular", "jato_de_glub"], intervalo=1.6, velocidade=1.3, perigo="mare")],
+    "a_prensa": [
+        dict(nome="Operário padrão", ataques=["pancada_em_linha", "onda_circular", "invocar"], intervalo=2.2),
+        dict(nome="O braço manda", limite=0.66, fala="ELE NÃO PARA!", ataques=["puxao", "giro_cutelo", "pancada_em_linha"], intervalo=1.8, velocidade=1.25, escala=1.05),
+        dict(nome="Linha de montagem", limite=0.33, fala="PRODUÇÃO: 100%", ataques=["linha_de_montagem", "poca_toxica", "onda_circular"], intervalo=1.6, velocidade=1.1, escala=1.05, perigo="pistoes")],
+    "pro_morto": [
+        dict(nome="Volta de aquecimento", ataques=["copia", "investida", "onda_circular", "invocar"], intervalo=1.9),
+        dict(nome="Um só com o skate", limite=0.66, fala="AGORA É MANOBRA MINHA!", ataques=["salto_esmagador", "varrida", "investida"], intervalo=1.5, velocidade=1.3),
+        dict(nome="O sorriso do cartaz", limite=0.33, fala="SORRIA!", ataques=["sorriso", "chuva_de_destrocos", "vomito_em_leque", "onda_circular"], intervalo=1.5, velocidade=1.2, escala=1.2, perigo="jatos")],
+    "acougueiro": [
+        dict(nome="Balcão aberto", ataques=["investida", "giro_cutelo", "varrida"], intervalo=2.4),
+        dict(nome="Ganchos", limite=0.5, fala="VEM CÁ, PEÇA!", ataques=["puxao", "giro_cutelo"], intervalo=1.8, velocidade=1.2)],
+    "inchado": [
+        dict(nome="Cheio", ataques=["vomito_em_leque", "poca_toxica"], intervalo=2.6),
+        dict(nome="A metade rápida", limite=0.5, fala="POP!", ataques=["investida", "onda_circular"], intervalo=1.5, velocidade=2.1, escala=0.85)],
+    "brutamontes": [
+        dict(nome="Na porta", ataques=["salto_esmagador", "pancada", "onda_circular"], intervalo=2.5),
+        dict(nome="Taco de poste", limite=0.5, fala="LISTA VIP!", ataques=["varrida", "salto_esmagador"], intervalo=1.8, velocidade=1.2)],
+    "salva_vidas": [
+        dict(nome="De plantão", ataques=["apito", "boia", "barrigada"], intervalo=2.3),
+        dict(nome="Nado no seco", limite=0.5, fala="ÁGUA!", ataques=["nado", "barrigada"], intervalo=1.7, velocidade=1.25)],
+    "vulto": [
+        dict(nome="Um", ataques=["teleporte", "investida", "varrida"], intervalo=2.0),
+        dict(nome="Três", limite=0.5, fala="...  ...  ...", ataques=["divisao", "varrida"], intervalo=1.7, velocidade=1.1)],
+}
 
 
 def gerar_chefes():
@@ -480,6 +510,7 @@ def gerar_chefes():
             if chave == "id":
                 continue
             campos[chave] = Cor(valor) if chave.startswith("cor_") else valor
+        campos["formas"] = [dict(dict(limite=1.0, fala="", velocidade=1.0, escala=1.0, perigo=""), **forma) for forma in FORMAS[d["id"]]]
         escrever_tres("dados/chefes/%s.tres" % d["id"], "DadosDoChefe", "res://scripts/chefes/dados_do_chefe.gd", campos)
 
 

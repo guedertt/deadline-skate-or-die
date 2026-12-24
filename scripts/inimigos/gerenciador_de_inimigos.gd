@@ -335,6 +335,11 @@ func disparar_projetil(origem: Vector3, direcao: Vector3, velocidade: float, dan
 	return projetil
 
 
+func limpar_projeteis() -> void:
+	for projetil in _projeteis_ativos.duplicate():
+		devolver_projetil(projetil)
+
+
 func devolver_projetil(projetil: ProjetilInimigo) -> void:
 	projetil.desativar()
 	_projeteis_ativos.erase(projetil)

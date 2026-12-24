@@ -4,9 +4,6 @@ class_name Validacoes
 ## português; lista vazia = tudo certo.
 
 const TOKENS_VALIDOS := ["C", "B", "E", "D", "F", "G", "R", "P", "M"]
-const TIPOS_DE_ATAQUE_CONHECIDOS := ["pancada", "investida", "giro_cutelo", "vomito_em_leque", "poca_toxica",
-	"salto_esmagador", "teleporte", "onda_circular", "invocar", "chuva_de_destrocos", "pancada_em_linha", "emergir",
-	"apito", "boia", "barrigada", "quicada", "rolo", "jato_de_glub", "encher", "furo", "onda_da_piscina"]
 
 
 static func validar_tudo() -> PackedStringArray:
@@ -144,10 +141,10 @@ static func validar_chefes() -> PackedStringArray:
 	var problemas: PackedStringArray = []
 	for c in BancoDeDados.chefes():
 		var chefe := c as DadosDoChefe
-		if chefe.ataques.is_empty():
-			problemas.append("Chefe %s sem ataques." % chefe.id)
-		for ataque in chefe.ataques + chefe.ataques_fase2:
-			if not ataque in TIPOS_DE_ATAQUE_CONHECIDOS:
+		if chefe.formas.size() != (2 if chefe.eh_mini else 3):
+			problemas.append("Chefe %s com %d formas." % [chefe.id, chefe.formas.size()])
+		for ataque in chefe.golpes() + PackedStringArray([chefe.ataque_extra]):
+			if not AtaquesDeChefes.NOMES.has(ataque):
 				problemas.append("Chefe %s com ataque desconhecido '%s'." % [chefe.id, ataque])
 		if BancoDeDados.inimigo(chefe.invocacao) == null:
 			problemas.append("Chefe %s invoca inimigo inexistente %s." % [chefe.id, chefe.invocacao])

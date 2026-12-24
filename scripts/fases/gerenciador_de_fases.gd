@@ -352,7 +352,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 
 
 func pode_pausar() -> bool:
-	return not encerrada and not tela_melhorias.visible and jogador != null and jogador.pode_agir()
+	return not encerrada and not TrocaDeForma.em_curso and not tela_melhorias.visible and jogador != null and jogador.pode_agir()
 
 
 ## A mochila não abre durante cartas, cutscene, morte nem apresentação de chefe.
@@ -361,7 +361,7 @@ func pode_abrir_mochila() -> bool:
 
 
 func _atualizar_mouse() -> void:
-	var livre := (get_tree().paused and not PichacaoDoMuro.em_curso) or encerrada or (jogador != null and not jogador.pode_agir())
+	var livre := (get_tree().paused and not PichacaoDoMuro.em_curso and not TrocaDeForma.em_curso) or encerrada or (jogador != null and not jogador.pode_agir())
 	var desejado := Input.MOUSE_MODE_VISIBLE if livre else Input.MOUSE_MODE_CAPTURED
 	if Input.mouse_mode != desejado and (desejado == Input.MOUSE_MODE_VISIBLE or get_window().has_focus()):
 		Input.mouse_mode = desejado

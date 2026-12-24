@@ -24,7 +24,7 @@ func _init(nova_pista: PistaDeEnsaio) -> void:
 static func maior_chefe_com(ataque: String) -> DadosDoChefe:
 	var melhor: DadosDoChefe = null
 	for c: DadosDoChefe in BancoDeDados.chefes():
-		if (ataque in c.ataques or ataque in c.ataques_fase2 or ataque in AtaquesDeChefes.ATAQUE_DO_LUGAR.values()) \
+		if (ataque in c.golpes() or ataque in AtaquesDeChefes.ATAQUE_DO_LUGAR.values()) \
 				and (melhor == null or c.raio_colisao > melhor.raio_colisao):
 			melhor = c
 	return melhor
@@ -33,7 +33,7 @@ static func maior_chefe_com(ataque: String) -> DadosDoChefe:
 static func _distancia(ataque: String, d: DadosDoChefe) -> float:
 	match ataque:
 		"pancada": return d.raio_colisao + (2.2 + d.escala * 0.55) * 0.6
-		"giro_cutelo": return d.raio_colisao + 1.2
+		"giro_cutelo", "varrida": return d.raio_colisao + 1.2
 		"investida", "vomito_em_leque": return d.raio_colisao + 4.0
 		"onda_circular", "pancada_em_linha", "pizza_giratoria", "poca_toxica", "invocar": return d.raio_colisao + 5.0
 	return d.raio_colisao + 7.0
@@ -41,8 +41,8 @@ static func _distancia(ataque: String, d: DadosDoChefe) -> float:
 
 ## Roda o ataque uma vez. `derrapadas`: [[momento, ação de direção], ...]. Devolve o instante em que
 ## o skatista apanhou, ou −1 se saiu ileso.
-func rodar(ataque: String, dados: DadosDoChefe, fase2: bool, derrapadas: Array) -> float:
-	pista.colocar(Vector3.ZERO)
+func rodar(ataque: String, dados: DadosDoChefe, fase2: bool, derrapadas: Array, pular_em := -1.0, andar := "", embalo := INF) -> float:
+	pista.colocar(Vector3.ZERO, 0.0 if embalo == INF else embalo, 0.0 if embalo == INF else 8.0)
 	pista.gerenciador.pode = false
 	pista.gerenciador.pontos_no_jogador = 1 if ataque == "desabamento" else 0
 	var chefe := Chefe.new()
@@ -61,7 +61,17 @@ func rodar(ataque: String, dados: DadosDoChefe, fase2: bool, derrapadas: Array) 
 	_relogio = 0.0
 	var proxima := 0
 	var folga := 0.0
+	var no_ollie := 0
 	while _relogio < 9.0 and _apanhou < 0.0 and folga < 0.3:
+		if andar != "" and _relogio >= REACAO:
+			Input.action_press(andar)
+		# Quem escapa pulando pula de novo sempre que pousa.
+		if pular_em >= 0.0 and _relogio >= pular_em and not pista.jogador.esta_no_ar():
+			no_ollie += 1
+			if no_ollie % 8 < 4:
+				Input.action_press("pular")
+			else:
+				Input.action_release("pular")
 		if proxima < derrapadas.size() and _relogio >= float(derrapadas[proxima][0]):
 			PistaDeEnsaio.soltar_teclas()
 			Input.action_press(derrapadas[proxima][1])
@@ -88,6 +98,26 @@ func rodar(ataque: String, dados: DadosDoChefe, fase2: bool, derrapadas: Array) 
 
 ## Procura até `maximo` derrapadas (uma por carga) que evitem tudo. Devolve
 ## {acerta: apanhou parado?, saida: [] ou a lista de derrapadas, tentativas}.
+## Sem gastar carga: sai andando para um lado, ou dá um ollie quando o golpe chega. Devolve o plano que deu certo ("" = nenhum).
+func sem_derrapar(ataque: String, dados: DadosDoChefe, fase2: bool, momento: float) -> String:
+	for antes: float in [0.12, 0.25, 0.4]:
+		if momento - antes >= REACAO and await rodar(ataque, dados, fase2, [], momento - antes) < 0.0:
+			return "ollie"
+	for direcao: String in DIRECOES:
+		if await rodar(ataque, dados, fase2, [], -1.0, direcao) < 0.0:
+			return "andar"
+	# De skate, em cruzeiro (8 m/s), passando pelo pior ponto na hora em que o golpe começa.
+	for k in 8:
+		if await rodar(ataque, dados, fase2, [], -1.0, "mover_frente", TAU * k / 8.0) < 0.0:
+			return "passar andando de skate"
+	# Rajada comprida: anda e pula na hora do primeiro golpe.
+	for direcao: String in DIRECOES:
+		for antes: float in [0.12, 0.3]:
+			if await rodar(ataque, dados, fase2, [], momento - antes, direcao) < 0.0:
+				return "andar e ollie"
+	return ""
+
+
 func procurar(ataque: String, fase2: bool, maximo: int) -> Dictionary:
 	var dados := maior_chefe_com(ataque)
 	var parado: float = await rodar(ataque, dados, fase2, [])

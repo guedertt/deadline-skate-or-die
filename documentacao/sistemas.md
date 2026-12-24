@@ -412,9 +412,20 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
 - **O Salva-Vidas** (v6): Apito (chama reforço e acelera por 5 s os zumbis no círculo, `Inimigo.apressar`), Boia no Laço
   (arco com a marca no chão; prende por 1 s, `Jogador.prender`) e Barrigada no Molhado (faixa azul).
 - **O Glubão** (v6): Quicada (três saltos com sombra), Rolo (atravessa a arena; em fúria vai e volta), Jato de Glub (leque),
-  Encher (puxa o ar e solta uma onda que se pula). Aos 50% ele **fura** (`Furo`): voa pelo caminho marcado e murcha por 4 s,
+  Encher (puxa o ar e solta uma onda que se pula). Aos 66% ele **fura** (`Furo`): voa pelo caminho marcado e murcha por 4 s,
   levando **dano em dobro** (`Chefe.mult_dano_recebido`). Derrotado, estoura e deixa a casca com o cano da Usina (`CascaDoGlubao`).
-- **Segunda fase** com 50% de vida: ataques extras, mais dano e velocidade, aviso na tela.
+- **Formas** (v6.3, `DadosDoChefe.formas`): chefe tem 3 (100, 66 e 33% da vida) e minichefe 2 (100 e 50%). Cada forma é uma linha de dados com nome, limite,
+  golpes, intervalo, velocidade, escala, fala e perigo da arena; o corpo sai do `ConstrutorDeFormas` e o passo de `clipe_andar`. A vida **para no limite**: nenhum
+  golpe pula forma. Dano 1 / 1,15 / 1,22. A cápsula de colisão não muda com o corpo.
+- **Troca** (`TrocaDeForma`): o jogo inteiro pausa (combo, corrimão, carga e pulo voltam intactos), projéteis, poças e avisos somem, o corpo velho encolhe enquanto o
+  novo cresce de dentro. 2 s na primeira vez, 1 s depois (`formas_vistas` no salvamento), PULAR encerra, e o skatista volta 0,7 s protegido. Sem skatista de pé troca sem cena.
+- **Golpes das formas** (`ataques_de_formas.gd`): varrida, esfregões vivos, sequência, capotagem, bote da grade, vagão sem fim, gêiser, puxão, linha de montagem,
+  cópia da manobra, o sorriso, nado e divisão. Todo golpe tem saída com derrapada (`_chefes_desviaveis`) e também sem ela, pulando, andando ou passando de skate
+  (`_chefes_sem_derrapar`); os da lista `PELO_AR` não pegam quem está no ar nem no corrimão.
+- **Perigo da arena** (`PerigoDaArena`, só na forma 3): sabão (escorrega, não fere), óleo em chamas, trilho elétrico, maré de Glub, pistões e jatos. Avisa 1,5 s antes,
+  pega no máximo metade do chão, não alcança quem está no ar ou no trilho e some em 0,6 s na queda.
+- O furo do Glubão é a passagem da primeira para a segunda forma. No Marco Zero o Brutamontes já chega na segunda (`segunda_forma_em`), coberto de cinza. Revanche:
+  as três formas com 60% da vida (`VIDA_NA_REVANCHE`). A barra tem um risco em cada limite e o `RostoDoChefe` muda junto.
 - Barra de vida própria no topo do HUD, cartão de apresentação com nome e título, uma música por chefe.
 - **Recompensas**: muitos pontos (5.000 chefe / 1.500 minichefe), XP, latinhas; minichefes deixam um **baú**
   (escolha extra de melhoria). Derrubar o chefe final abre o **Sufoco** (seção 8), que vai até o amanhecer.

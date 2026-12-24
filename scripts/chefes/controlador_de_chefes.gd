@@ -1,15 +1,17 @@
 class_name Chefe
 extends CharacterBody3D
 ## Chefe ou minichefe. Máquina de estados: SURGINDO → PERSEGUINDO ⇄ ATACANDO → MORRENDO.
-## Abaixo de 50% de vida entra na fase 2 (enfurecido): mais rápido, ataques mais frequentes
-## e ataques extras. Os ataques em si ficam em AtaquesDeChefes.
+## Luta em formas (DadosDoChefe.formas): ao chegar no limite de vida de uma, a vida para ali, ele fica invencível e troca de
+## corpo (TROCANDO, com a cena de TrocaDeForma). Nenhum golpe pula forma. Os ataques ficam em AtaquesDeChefes e AtaquesDeFormas.
 
 signal derrotado(chefe: Chefe)
 signal vida_alterada(atual: float, maxima: float)
+signal forma_alterada(numero: int)
 
-enum Estado { SURGINDO, PERSEGUINDO, ATACANDO, MORRENDO }
+enum Estado { SURGINDO, PERSEGUINDO, ATACANDO, MORRENDO, TROCANDO }
 
 const GRAVIDADE := 24.0
+const DANO_DA_FORMA := [1.0, 1.15, 1.22]
 
 var dados: DadosDoChefe
 ## ModeloHumanoide (chefes humanoides) ou RigProcedural (Mãe do Metrô).
@@ -19,13 +21,25 @@ var vida := 1000.0
 var vida_maxima := 1000.0
 var mult_dano := 1.0
 var velocidade := 3.0
-var fase2 := false
+## Forma de agora (0, 1, 2).
+var forma := 0
+## Da segunda forma em diante os golpes comuns vêm maiores.
+var fase2: bool:
+	get:
+		return forma > 0
+	set(valor):
+		forma = maxi(forma, 1) if valor else 0
+var perigo: PerigoDaArena = null
+## Classe e nome da última manobra que o skatista acertou (o Pro Morto copia).
+var manobra_vista: DadosDaManobra = null
 var rumo := 0.0
 var invulneravel := true
 var jogador: Jogador
 var ataque_atual: AtaquesDeChefes.Ataque = null
 ## Pose sobrescrita pelo ataque atual (dicionário de pose do rig).
 var pose_ataque: Dictionary = {}
+## Rente ao chão (barrigada, nado): quem está no ar passa por cima sem encostar.
+var deitado := false
 var velocidade_ataque := Vector3.ZERO
 ## Dobra enquanto o Glubão está murcho (ver AtaquesDeChefes.Furo).
 var mult_dano_recebido := 1.0
@@ -36,7 +50,7 @@ var _tempo_estado := 0.0
 var _recarga_ataque := 2.0
 var _recarga_contato := 0.0
 var _ultimo_ataque := ""
-## Ataque que sai antes de qualquer sorteio (o furo do Glubão ao entrar na fase 2).
+## Ataque que sai antes de qualquer sorteio (o furo do Glubão ao entrar na segunda forma).
 var _ataque_marcado := ""
 var _flash := 0.0
 var _ciclo := 0.0
@@ -47,6 +61,8 @@ var _queimadura_dps := 0.0
 var _tique := 0.0
 var _caminho := PackedVector3Array()
 var _tempo_caminho := 0.0
+var _id_do_lugar := ""
+var _troca: TrocaDeForma = null
 
 
 func configurar(novos_dados: DadosDoChefe, alvo: Jogador, multiplicador_vida: float, multiplicador_dano: float) -> void:
@@ -56,7 +72,7 @@ func configurar(novos_dados: DadosDoChefe, alvo: Jogador, multiplicador_vida: fl
 	vida = vida_maxima
 	_casca = null if dados.eh_mini else TetoDeDanoDoChefe.new(vida_maxima)
 	mult_dano = multiplicador_dano
-	velocidade = dados.velocidade
+	velocidade = dados.velocidade * float(dados.forma(forma)["velocidade"])
 
 
 func _ready() -> void:
@@ -73,8 +89,13 @@ func _ready() -> void:
 	_forma.position = Vector3(0, capsula.height * 0.5, 0)
 	add_child(_forma)
 	var fase_atual := Corrida.dados_da_fase()
-	rig = ConstrutorDeChefes.construir(dados, String(fase_atual.id) if fase_atual else "")
+	_id_do_lugar = String(fase_atual.id) if fase_atual else ""
+	if _id_do_lugar != "" and _id_do_lugar == dados.segunda_forma_em:
+		forma = 1
+		velocidade = dados.velocidade * float(dados.forma(1)["velocidade"])
+	rig = ConstrutorDeChefes.construir(dados, _id_do_lugar, forma)
 	add_child(rig.raiz)
+	Eventos.manobra_executada.connect(func(m: DadosDaManobra, _d: float, _p: int, _c: bool) -> void: manobra_vista = m)
 	if jogador:
 		rumo = FuncoesAuxiliares.rumo_da_direcao(jogador.global_position - global_position)
 	rig.raiz.rotation.y = rumo
@@ -101,7 +122,7 @@ func raio_de_acerto() -> float:
 
 
 func dano_de_ataque(fator: float = 1.0) -> float:
-	return dados.dano_ataques * mult_dano * fator * (1.15 if fase2 else 1.0)
+	return dados.dano_ataques * mult_dano * fator * float(DANO_DA_FORMA[mini(forma, 2)])
 
 
 # --- Ciclo principal -----------------------------------------------------------------------
@@ -125,6 +146,8 @@ func _physics_process(delta: float) -> void:
 		Estado.ATACANDO:
 			if ataque_atual == null or ataque_atual.atualizar(delta):
 				_terminar_ataque()
+		Estado.TROCANDO:
+			_trocando()
 		Estado.MORRENDO:
 			_morrendo(delta)
 			return
@@ -139,9 +162,8 @@ func _perseguir(delta: float) -> void:
 		return
 	var distancia := FuncoesAuxiliares.distancia_horizontal(jogador.global_position, global_position)
 	var direcao := _direcao_ate(jogador.global_position, distancia, delta)
-	var fator := 1.25 if fase2 else 1.0
 	if distancia > dados.raio_colisao + 1.2:
-		velocidade_ataque = direcao * velocidade * fator
+		velocidade_ataque = direcao * velocidade
 	else:
 		velocidade_ataque = Vector3.ZERO
 	girar_para(jogador.global_position, delta, 4.0)
@@ -188,7 +210,7 @@ func _mover(delta: float) -> void:
 
 func _dano_de_contato(delta: float) -> void:
 	_recarga_contato = max(_recarga_contato - delta, 0.0)
-	if jogador == null or invulneravel or _recarga_contato > 0.0:
+	if jogador == null or invulneravel or _recarga_contato > 0.0 or (deitado and jogador.esta_no_ar()):
 		return
 	var distancia := FuncoesAuxiliares.distancia_horizontal(jogador.global_position, global_position)
 	if distancia < dados.raio_colisao + 0.5 and absf(jogador.global_position.y - global_position.y) < dados.escala * 1.6:
@@ -198,9 +220,7 @@ func _dano_de_contato(delta: float) -> void:
 
 # --- Ataques -------------------------------------------------------------------------------
 func _iniciar_ataque(distancia: float) -> void:
-	var lista: Array = Array(dados.ataques)
-	if fase2:
-		lista.append_array(Array(dados.ataques_fase2))
+	var lista: Array = Array(dados.forma(forma)["ataques"])
 	# Todo chefe usa também o ataque do lugar onde luta (pizzas na pizzaria, trem no metrô...).
 	var do_lugar := AtaquesDeChefes.ataque_do_lugar(String(Corrida.dados_da_fase().id) if Corrida.dados_da_fase() else "")
 	if do_lugar != "":
@@ -229,6 +249,7 @@ func _iniciar_ataque(distancia: float) -> void:
 
 
 func _terminar_ataque() -> void:
+	deitado = false
 	if ataque_atual:
 		ataque_atual.encerrar()
 	ataque_atual = null
@@ -238,7 +259,7 @@ func _terminar_ataque() -> void:
 	rig.raiz.visible = true
 	estado = Estado.PERSEGUINDO
 	_tempo_estado = 0.0
-	_recarga_ataque = dados.intervalo_entre_ataques * (0.72 if fase2 else 1.0) * randf_range(0.85, 1.15) * Corrida.dificuldade().mult_intervalo
+	_recarga_ataque = float(dados.forma(forma)["intervalo"]) * randf_range(0.85, 1.15) * Corrida.dificuldade().mult_intervalo
 
 
 # --- Dano ----------------------------------------------------------------------------------
@@ -248,6 +269,9 @@ func receber_dano(quantidade: float, info: Dictionary) -> float:
 	if _casca:
 		quantidade = _casca.limitar(quantidade)
 	quantidade *= mult_dano_recebido  # depois da casca: o Glubão murcho leva mesmo o dobro
+	# O que passar do limite da forma se perde: ninguém pula forma.
+	var limite := vida_da_proxima_forma()
+	quantidade = minf(quantidade, vida - limite) if limite > 0.0 else quantidade
 	vida -= quantidade
 	_flash = 1.0
 	if quantidade > vida_maxima * 0.025:
@@ -256,9 +280,9 @@ func receber_dano(quantidade: float, info: Dictionary) -> float:
 	if tipo == "manobra" or tipo == "especial":
 		EfeitosVisuais.sangue(global_position + Vector3(0, dados.escala * 1.2, 0), 1.0)
 	vida_alterada.emit(vida, vida_maxima)
-	if not fase2 and vida <= vida_maxima * 0.5 and vida > 0.0:
-		_entrar_fase2()
-	if vida <= 0.0:
+	if limite > 0.0 and vida <= limite + 0.01:
+		_sair_da_forma()
+	elif vida <= 0.0:
 		_morrer()
 	return quantidade
 
@@ -288,21 +312,99 @@ func _atualizar_status(delta: float) -> void:
 func voltar_no_sufoco(parte_da_vida: float) -> void:
 	vida_maxima *= parte_da_vida
 	vida = vida_maxima
-	fase2 = true
-	rig.definir_tinta(Color(0.9, 0.1, 0.05, 0.35))
+	vestir_forma(1)
 	vida_alterada.emit(vida, vida_maxima)
 
 
-func _entrar_fase2() -> void:
-	fase2 = true
-	if "furo" in dados.ataques_fase2:
+# --- Formas --------------------------------------------------------------------------------------
+## Vida em que a próxima forma começa (0 = esta é a última).
+func vida_da_proxima_forma() -> float:
+	return vida_maxima * float(dados.formas[forma + 1]["limite"]) if forma + 1 < dados.formas.size() else 0.0
+
+
+## Chegou no limite: para tudo o que estava no ar e troca de corpo assim que o jogo deixar (carta aberta espera).
+func _sair_da_forma() -> void:
+	estado = Estado.TROCANDO
+	_tempo_estado = 0.0
+	invulneravel = true
+	deitado = false
+	mult_dano_recebido = 1.0
+	if ataque_atual:
+		ataque_atual.encerrar()
+		ataque_atual = null
+	invulneravel = true  # alguns golpes devolvem a vulnerabilidade ao encerrar
+	pose_ataque = {}
+	velocidade_ataque = Vector3.ZERO
+	rig.raiz.visible = true
+	rig.raiz.position.y = 0.0
+	_queimadura = 0.0
+	limpar_a_arena()
+
+
+## Some o que ele tinha posto no jogo: golpes agendados, projéteis, poças e avisos no chão.
+func limpar_a_arena() -> void:
+	for filho in get_children():
+		if filho is Timer:
+			filho.queue_free()
+	if perigo:
+		perigo.sumir()
+		perigo = null
+	var gerenciador := get_tree().get_first_node_in_group(Constantes.GRUPO_GERENCIADOR_INIMIGOS) as GerenciadorDeInimigos
+	if gerenciador:
+		gerenciador.limpar_projeteis()
+	for no in get_tree().get_nodes_in_group(Constantes.GRUPO_PERIGOS):
+		if no is ZonaDePerigo and (no as ZonaDePerigo).duracao > 0.0:
+			(no as ZonaDePerigo).sumir()
+	for aviso in get_tree().get_nodes_in_group(EfeitosVisuais.GRUPO_TELEGRAFOS):
+		aviso.queue_free()
+
+
+func _trocando() -> void:
+	velocidade_ataque = Vector3.ZERO
+	if _troca != null:
+		return
+	var em_cena := TrocaDeForma.ativa and jogador != null and jogador.pode_agir() and is_inside_tree()
+	if not em_cena:
+		vestir_forma(forma + 1)
+		terminar_troca()
+		return
+	_troca = TrocaDeForma.new()
+	_troca.name = "TrocaDeForma"
+	get_parent().add_child(_troca)
+	_troca.iniciar(self)
+
+
+## Põe o corpo, a velocidade e a cara da forma `numero`. O corpo antigo sai na hora, a não ser que a cena o segure.
+func vestir_forma(numero: int, segurar_o_antigo := false) -> Object:
+	var antigo = rig
+	forma = clampi(numero, 0, dados.formas.size() - 1)
+	velocidade = dados.velocidade * float(dados.forma(forma)["velocidade"])
+	rig = ConstrutorDeChefes.construir(dados, _id_do_lugar, forma)
+	add_child(rig.raiz)
+	rig.raiz.rotation.y = rumo
+	if not segurar_o_antigo and antigo:
+		antigo.raiz.queue_free()
+	forma_alterada.emit(forma)
+	return antigo
+
+
+## Fim da troca: o corpo novo já luta, e o perigo da arena começa se a forma tiver um.
+func terminar_troca() -> void:
+	_troca = null
+	if estado != Estado.TROCANDO:
+		return
+	estado = Estado.PERSEGUINDO
+	_tempo_estado = 0.0
+	invulneravel = false
+	_recarga_ataque = 0.8
+	if dados.modelo == "glubao" and forma == 1:
 		_ataque_marcado = "furo"
-		_recarga_ataque = minf(_recarga_ataque, 0.4)
-	rig.definir_tinta(Color(0.9, 0.1, 0.05, 0.35))
-	Audio.tocar("chefe_rugido", 2.0, 0.0, 0.85)
-	Eventos.tremer_camera.emit(0.45)
-	Eventos.aviso.emit(CentralDeAvisos.Tipo.PERIGO, "%s ESTÁ FURIOSO!" % dados.nome.to_upper(), {})
-	EfeitosVisuais.onda_de_impacto(global_position, 7.0, Color(1.0, 0.2, 0.1), 0.6, 2.5)
+		_recarga_ataque = 0.4
+	if jogador:
+		jogador.proteger(TrocaDeForma.PROTECAO_NA_VOLTA)
+	var tipo := String(dados.forma(forma)["perigo"])
+	if tipo != "":
+		perigo = PerigoDaArena.criar(self, tipo)
 
 
 func _morrer() -> void:
@@ -314,6 +416,7 @@ func _morrer() -> void:
 		ataque_atual = null
 	_forma.disabled = true
 	velocidade_ataque = Vector3.ZERO
+	limpar_a_arena()
 	Audio.tocar("chefe_rugido", 0.0, 0.0, 0.6)
 	Eventos.tremer_camera.emit(0.8)
 	Engine.time_scale = 0.35
@@ -378,6 +481,8 @@ func _animar(delta: float) -> void:
 		pose = {"quadril_pos": Vector3(0, absf(s) * 0.09 * andando, 0), "tronco": Vector3(4.0, 0, s * 7.0 * andando),
 			"braco_e": Vector3(0, 0, 20.0 + s * 18.0), "braco_d": Vector3(0, 0, -20.0 + s * 18.0),
 			"pe_e": Vector3(s * 34.0 * andando, 0, 0), "pe_d": Vector3(-s * 34.0 * andando, 0, 0)}
+	elif rig is RigDeForma:
+		pose = (rig as RigDeForma).passo(_ciclo, andando)
 	elif dados.modelo == "mae_do_metro":
 		pose = {"quadril_pos": Vector3(0, absf(s) * 0.05, 0), "tronco": Vector3(-10 + s * 4.0, 0, 0),
 			"braco_e": Vector3(-60 + s * 20.0, 0, 20), "braco_d": Vector3(-60 - s * 20.0, 0, -20)}
@@ -405,7 +510,7 @@ func _animar(delta: float) -> void:
 ## Chefes humanoides: clipe de locomoção por baixo e a pose do ataque (procedural) por cima.
 func _animar_humanoide(modelo: ModeloHumanoide, delta: float) -> void:
 	var vel := FuncoesAuxiliares.achatar(velocity).length()
-	var no_skate := dados.modelo == "pro_morto"
+	var no_skate := dados.modelo == "pro_morto" and forma == 0
 	_cambaleio = maxf(_cambaleio - delta * 4.0, 0.0)
 	var pose: Dictionary = {}
 	if no_skate:
@@ -415,9 +520,9 @@ func _animar_humanoide(modelo: ModeloHumanoide, delta: float) -> void:
 		modelo.tocar(&"parado", 0.3)
 	elif vel > 0.4 and pose_ataque.is_empty():
 		var ritmo := clampf(vel / (1.4 * dados.escala), 0.45, 2.2)
-		modelo.tocar(ConstrutorDeChefes.clipe_andar(dados), 0.25, ritmo)
+		modelo.tocar(ConstrutorDeChefes.clipe_andar(dados, forma), 0.25, ritmo)
 	else:
-		modelo.tocar(&"zumbi_parado", 0.3)
+		modelo.tocar(&"bz_quatro_parado" if modelo.animacao_atual in [&"bz_quatro", &"bz_quatro_parado"] and pose_ataque.is_empty() else &"zumbi_parado", 0.3)
 	for chave in pose_ataque:
 		pose[chave] = pose_ataque[chave]
 	if _cambaleio > 0.0:

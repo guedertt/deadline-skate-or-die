@@ -15,7 +15,7 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_grind_e_queda", "_distribuicao_de_zumbis", "_visual_das_melhorias", "_queda_no_sufoco", "_morte_e_fim_de_jogo",
 	"_rolamento_e_interacao", "_todas_as_fases_carregam", "_mapa_da_corrida", "_mapa_entradas", "_mapa_bordas", "_mapa_achados", "_mapa_tapumes_e_moradores", "_bonus_grind", "_bonus_manobras", "_bonus_revanche", "_menus_da_partida",
 	"_menus_fora_da_partida", "_guia_de_comandos", "_telas_so_com_direcoes", "_hud_cheio", "_derrapada", "_golpe_maximo", "_corrimao", "_chefes_desviaveis",
-	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_manobra_na_hora", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_historia_na_hora_certa", "_cutscenes_1", "_cutscenes_2", "_cutscenes_3", "_cutscenes_4", "_cutscenes_5", "_cutscenes_6", "_cutscenes_7", "_cutscenes_8", "_bracos_fora_do_corpo", "_pular_cutscenes_1", "_pular_cutscenes_2",
+	"_chefes_desviaveis_enfurecidos", "_chefes_sem_derrapar", "_formas_e_limites", "_troca_de_forma", "_perigos_da_arena", "_transformar_no_ar", "_manobra_na_hora", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_historia_na_hora_certa", "_cutscenes_1", "_cutscenes_2", "_cutscenes_3", "_cutscenes_4", "_cutscenes_5", "_cutscenes_6", "_cutscenes_7", "_cutscenes_8", "_bracos_fora_do_corpo", "_pular_cutscenes_1", "_pular_cutscenes_2",
 	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga", "_marcos_no_tres", "_marcos_no_maximo",
 	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_sufoco_em_atos", "_zumbis_bizarros", "_dificuldade_na_entrada", "_dificuldade_por_fase", "_portas_enquadradas", "_cartas_de_verdade", "_chuva_de_cartas", "_mochila", "_o_que_vai_na_mochila", "_mochila_no_mapa", "_manobra_nova_no_respiro", "_trilha_acelera", "_relogio_de_batida", "_video_nao_muda_a_luta", "_trocar_de_estilo", "_aba_de_video",
 	"_loja_sete_pontos", "_loja_que_muda_1", "_loja_que_muda_2", "_loja_no_estado_certo", "_selecao_na_calcada", "_ficha_do_skatista", "_efeitos_dos_shapes", "_pecas_ganhas_na_fase", "_fitas_na_fase", "_fitas_na_filmadora", "_fitas_escondidas", "_cortica_e_bancada", "_fliperama", "_garagem_cheia", "_camera_do_lado_de_ca", "_atuacoes_dos_skatistas",
@@ -142,6 +142,7 @@ func _partida_completa() -> void:
 		verificar(chefe_final.esta_vivo(), "Chefe final começa vivo")
 		var taxa_antes := jogo.dificuldade.taxa_de_surgimento()
 		chefe_final.vida = 1.0  # só o golpe final: o chefe tem casca grossa
+		chefe_final.vestir_forma(9)  # a última: um golpe não pula forma
 		chefe_final.receber_dano(chefe_final.vida_maxima * 3.0, {"tipo": "manobra", "classe": 5})
 		await _esperar_sufoco(jogo)
 		verificar(not jogo.tela_fase_concluida.visible, "Derrotar o chefe NÃO conclui a fase: começa o sufoco")
@@ -224,6 +225,7 @@ func _queda_no_sufoco() -> void:
 		jogo.queue_free()
 		return
 	chefe.vida = 1.0  # só o golpe final: o chefe tem casca grossa
+	chefe.vestir_forma(9)  # a última: um golpe não pula forma
 	chefe.receber_dano(chefe.vida_maxima * 3.0, {"tipo": "manobra", "classe": 5})
 	await _esperar_sufoco(jogo)
 	verificar(jogo.etapa == GerenciadorDeFases.Etapa.SUFOCO, "Depois do chefe vem o sufoco")
@@ -1152,6 +1154,242 @@ func _ensaiar_ataques(fase2: bool, cargas: int) -> void:
 	pista.velocidade_normal()
 	Configuracoes.reduzir_efeitos = reduzir
 	Configuracoes.camera_automatica = automatica
+	await _desmontar_ensaio(pista)
+
+
+## Sem derrapar também tem saída: andar para longe, pular, ou os dois.
+func _chefes_sem_derrapar() -> void:
+	_teste_atual = "integracao_chefes_sem_derrapar"
+	seed(4)
+	Configuracoes.reduzir_efeitos = true
+	var automatica := Configuracoes.camera_automatica
+	Configuracoes.camera_automatica = false
+	var pista: PistaDeEnsaio = await _montar_ensaio()
+	pista.acelerar(EnsaioDeChefe.VEZES)
+	var ensaio := EnsaioDeChefe.new(pista)
+	for ataque: String in AtaquesDeChefes.NOMES:
+		if ataque in ["invocar", "apito"]:
+			continue
+		var dados := EnsaioDeChefe.maior_chefe_com(ataque)
+		var momento: float = await ensaio.rodar(ataque, dados, false, [])
+		var saida: String = await ensaio.sem_derrapar(ataque, dados, false, momento)
+		verificar(saida != "", "%s: dá para sair sem derrapar" % ataque)
+		if ataque in AtaquesDeChefes.PELO_AR:
+			var pelo_ar := false
+			for antes: float in [0.12, 0.2, 0.3, 0.4]:
+				var apanhou: float = await ensaio.rodar(ataque, dados, false, [], maxf(momento - antes, 0.1))
+				pelo_ar = pelo_ar or apanhou < 0.0 or apanhou > momento + 0.8
+				# O encher puxa: pula e vira para o lado, senão rola até encostar nele.
+				if not pelo_ar and ataque == "encher":
+					pelo_ar = await ensaio.rodar(ataque, dados, false, [], maxf(momento - antes, 0.1), "mover_direita") < 0.0
+			verificar(pelo_ar, "%s: um ollie na hora certa resolve" % ataque)
+		print("    %-20s sem derrapar: %s" % [ataque, saida])
+	pista.velocidade_normal()
+	Configuracoes.camera_automatica = automatica
+	await _desmontar_ensaio(pista)
+
+
+func _chefe_na_pista(pista: PistaDeEnsaio, dados: DadosDoChefe, forma := 0, onde := Vector3(0, 0.05, 9)) -> Chefe:
+	var chefe := Chefe.new()
+	chefe.configurar(dados, pista.jogador, 1.0, 0.1)
+	chefe.position = onde
+	pista.add_child(chefe)
+	if forma > 0:
+		chefe.vestir_forma(forma)
+		chefe.vida = chefe.vida_maxima * float(dados.forma(forma)["limite"])
+	chefe.rig.raiz.position.y = 0.0
+	chefe.invulneravel = false
+	chefe.estado = Chefe.Estado.PERSEGUINDO
+	chefe._recarga_ataque = 99.0
+	return chefe
+
+
+## Cada chefe passa por todas as formas, na ordem, por mais forte que seja o golpe; tudo o que ele tinha no jogo some.
+func _formas_e_limites() -> void:
+	_teste_atual = "integracao_formas_e_limites"
+	var pista: PistaDeEnsaio = await _montar_ensaio()
+	for dados: DadosDoChefe in BancoDeDados.chefes():
+		pista.colocar(Vector3.ZERO)
+		var chefe := _chefe_na_pista(pista, dados)
+		await pista.passos(2)
+		var vistas := [0]
+		var corpos := [chefe.rig]
+		chefe.forma_alterada.connect(func(n: int) -> void: vistas.append(n))
+		for n in range(1, dados.formas.size()):
+			chefe._iniciar_ataque(9.0)
+			await pista.passos(3)
+			pista.gerenciador.disparar_projetil(chefe.global_position + Vector3(0, 2, 0), Vector3(1, 0, 0), 1.0, 5.0, 20.0, Color.WHITE)
+			var limite := chefe.vida_maxima * float(dados.formas[n]["limite"])
+			chefe.invulneravel = false
+			chefe._casca = null
+			chefe.receber_dano(chefe.vida_maxima * 5.0, {"tipo": "manobra", "classe": 6})
+			verificar_proximo(chefe.vida, limite, 1.0, "%s: a vida para no começo da forma %d" % [dados.id, n + 1])
+			verificar_igual(chefe.receber_dano(500.0, {"tipo": "manobra"}), 0.0, "%s: invencível na troca" % dados.id)
+			verificar(pista.gerenciador._projeteis_ativos.is_empty(), "%s: os projéteis somem" % dados.id)
+			await pista.passos(3)
+			verificar(chefe.estado == Chefe.Estado.PERSEGUINDO and not chefe.invulneravel and chefe.ataque_atual == null, "%s: volta a lutar" % dados.id)
+			verificar(not chefe.rig in corpos, "%s: o corpo da forma %d é outro" % [dados.id, n + 1])
+			corpos.append(chefe.rig)
+			verificar_proximo((chefe._forma.shape as CapsuleShape3D).radius, dados.raio_colisao, 0.001, "%s: a colisão não muda com o corpo" % dados.id)
+			verificar(chefe.perigo != null if String(dados.formas[n]["perigo"]) != "" else chefe.perigo == null, "%s: perigo da arena só na forma que tem" % dados.id)
+			await pista.passos(8)
+		verificar_igual(vistas, range(dados.formas.size()), "%s: passa por todas, na ordem" % dados.id)
+		var perigo := chefe.perigo
+		chefe.invulneravel = false
+		chefe.receber_dano(chefe.vida_maxima, {"tipo": "manobra", "classe": 6})
+		verificar(not chefe.esta_vivo(), "%s: a última forma cai" % dados.id)
+		Engine.time_scale = 1.0
+		if perigo:
+			await pista.passos(60)
+			verificar(not is_instance_valid(perigo), "%s: o perigo da arena some em até 1 s" % dados.id)
+		chefe.queue_free()
+		await pista.passos(2)
+	await _esperar_real(0.7)
+	await _desmontar_ensaio(pista)
+
+
+## A cena da troca com o skatista em cada situação: nada se perde, ninguém se machuca e o jogo sempre volta.
+func _troca_de_forma() -> void:
+	_teste_atual = "integracao_troca_de_forma"
+	TrocaDeForma.ativa = true
+	Salvamento.dados["formas_vistas"] = []
+	var pista: PistaDeEnsaio = await _montar_ensaio()
+	pista.process_mode = Node.PROCESS_MODE_PAUSABLE  # como na partida: o executor dos testes roda até pausado
+	var j := pista.jogador
+	var trilho := pista.trilho(Vector3(-20, 0.6, -6), Vector3(20, 0.6, -6))
+	var zelador := BancoDeDados.chefe(&"zelador")
+	var duracoes := []
+	for caso: String in ["no chão", "no ar", "no trilho", "caído", "a pé", "preso", "morrendo", "pausando", "pulando a cena"]:
+		pista.colocar(Vector3.ZERO, 0.0, 6.0)
+		var chefe := _chefe_na_pista(pista, zelador)
+		await pista.passos(3)
+		j.combos.contagem = 7
+		j.combos.multiplicador = 3.0
+		j.combos.tempo_restante = 2.0
+		match caso:
+			"no ar": j.velocity.y = 7.0
+			"no trilho":
+				pista.colocar(trilho.ponto_em(0.3), FuncoesAuxiliares.rumo_da_direcao(trilho.direcao()), 8.0)
+				j.skate.iniciar_grind(BancoDeDados.manobra(&"fifty_fifty"), trilho)
+				j.combos.contagem = 7
+				j.combos.tempo_restante = 2.0
+			"caído": j.skate.cair("teste")
+			"a pé": j.alternar_modo()
+			"preso": j.prender(3.0)
+			"morrendo": j.estado = Jogador.Estado.MORTO
+		await pista.passos(2)
+		var antes := {"pos": j.global_position, "vel": j.velocity, "estado": j.skate.estado, "vida": j.vida, "combo": j.combos.contagem, "carga": j.corrimao.carga, "a_pe": j.no_skate}
+		if caso == "pausando":
+			raiz.get_tree().paused = true
+		var comeco := Time.get_ticks_msec()
+		chefe._sair_da_forma()
+		if caso == "pausando":
+			await _esperar_real(0.3)
+			verificar(not TrocaDeForma.em_curso and chefe.forma == 0, "Com o jogo pausado, a troca espera")
+			raiz.get_tree().paused = false
+		await raiz.get_tree().physics_frame
+		await raiz.get_tree().process_frame
+		if caso == "morrendo":
+			await pista.passos(3)
+			verificar(not TrocaDeForma.em_curso and chefe.forma == 1 and not raiz.get_tree().paused, "Sem skatista de pé, troca sem cena")
+			j.estado = Jogador.Estado.NORMAL
+		else:
+			verificar(TrocaDeForma.em_curso and raiz.get_tree().paused, "%s: a cena para o jogo" % caso)
+			var parado := {"pos": j.global_position, "vel": j.velocity}
+			await _esperar_real(0.35)
+			verificar(j.global_position.distance_to(antes["pos"]) < 0.8 and j.vida == antes["vida"], "%s: o skatista não sai do lugar nem se machuca" % caso)
+			if caso == "pulando a cena":
+				var tecla := InputEventAction.new()
+				tecla.action = "pular"
+				tecla.pressed = true
+				Input.parse_input_event(tecla)
+				await raiz.get_tree().process_frame
+				Input.action_release("pular")
+			await _ate_que(func() -> bool: return not TrocaDeForma.em_curso, 4.0)
+			duracoes.append((Time.get_ticks_msec() - comeco) / 1000.0)
+			verificar(j.global_position.distance_to(parado["pos"]) < 0.6 and j.velocity.distance_to(parado["vel"]) < 1.2, "%s: volta com o mesmo embalo (%s e %s)" % [caso, parado["vel"], j.velocity])
+			verificar(j.skate.estado == antes["estado"] or caso == "no chão", "%s: volta na mesma situação" % caso)
+			verificar_igual(j.combos.contagem, antes["combo"], "%s: o combo volta inteiro" % caso)
+			verificar_proximo(j.corrimao.carga, antes["carga"], 0.02, "%s: a carga do corrimão volta inteira" % caso)
+			verificar(not raiz.get_tree().paused and raiz.get_viewport().get_camera_3d() == j.camera.get_viewport().get_camera_3d(), "%s: jogo e câmera de volta" % caso)
+			verificar(j.receber_dano(10.0, Vector3.INF) == false, "%s: um instante protegido na volta" % caso)
+		verificar(chefe.forma == 1 and not chefe.invulneravel, "%s: o chefe volta na forma nova" % caso)
+		verificar_igual(raiz.get_tree().get_nodes_in_group(Constantes.GRUPO_CHEFES).filter(func(c: Node) -> bool: return not c.is_queued_for_deletion()).size(), 1, "%s: um chefe só" % caso)
+		chefe.queue_free()
+		await pista.passos(3)
+	verificar(duracoes[0] > 1.8 and duracoes[0] < 2.8, "Dois segundos na primeira vez (%.2f)" % duracoes[0])
+	verificar(duracoes[1] < 1.6, "Um segundo daí em diante (%.2f)" % duracoes[1])
+	verificar(duracoes[-1] < 1.0, "Pulando, acaba logo (%.2f)" % duracoes[-1])
+	verificar("zelador:1" in Salvamento.dados["formas_vistas"], "A forma vista fica guardada")
+	TrocaDeForma.ativa = false
+	Salvamento.dados["formas_vistas"] = []
+	await _desmontar_ensaio(pista)
+
+
+## O perigo da última forma: avisa 1,5 s, deixa metade do chão livre, não pega quem está no ar nem no trilho e fere quem fica.
+func _perigos_da_arena() -> void:
+	_teste_atual = "integracao_perigos_da_arena"
+	seed(9)
+	var pista: PistaDeEnsaio = await _montar_ensaio()
+	pista.gerenciador.pode = false
+	var j := pista.jogador
+	for dados: DadosDoChefe in BancoDeDados.chefes():
+		if dados.eh_mini:
+			continue
+		pista.colocar(Vector3.ZERO)
+		var chefe := _chefe_na_pista(pista, dados, 0, Vector3(0, 0.05, 60))
+		chefe.set_physics_process(false)
+		var p := PerigoDaArena.criar(chefe, String(dados.formas[2]["perigo"]))
+		p.centro = Vector3.ZERO
+		await pista.passos(1)
+		var pior := 0.0
+		for vez in 30:
+			p.sortear()
+			var dentro := 0
+			var pegos := 0
+			for x in range(-20, 21):
+				for z in range(-20, 21):
+					var q := Vector3(x, 0, z) * p.raio / 20.0
+					if q.length() <= p.raio:
+						dentro += 1
+						pegos += int(p.pega(q))
+			pior = maxf(pior, pegos / float(dentro))
+		verificar(pior <= 0.5 and pior > 0.05, "%s: metade do chão livre (pega %d%%)" % [p.tipo, roundi(pior * 100.0)])
+		# Um ciclo: o skatista parado bem na marca.
+		p.marcas.clear()
+		p._relogio = 0.0
+		await pista.passos(2)
+		verificar(not p.marcas.is_empty() and not p.valendo, "%s: primeiro avisa" % p.tipo)
+		var onde := Vector3.ZERO
+		for i in 400:
+			var q := Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU) * randf() * p.raio * 0.9
+			if p.pega(q):
+				onde = q
+				break
+		pista.colocar(onde)
+		var vida := j.vida
+		await pista.passos(80)
+		verificar(not p.valendo and j.vida == vida, "%s: 1,3 s depois ainda é só aviso" % p.tipo)
+		# No ar, passa.
+		await pista.passos(8)
+		j.global_position = onde + Vector3(0, 2.6, 0)
+		j.velocity = Vector3(0, 3.0, 0)
+		await pista.passos(14)
+		verificar(p.valendo and j.vida == vida, "%s: no ar não pega" % p.tipo)
+		if p.tipo == "sabao":
+			pista.colocar(onde, 0.0, 9.0)
+			var de := j.global_position
+			await pista.passos(10)
+			verificar(j.vida == vida and de.distance_to(j.global_position) > 0.8, "sabao: escorrega e não fere")
+		else:
+			pista.colocar(onde)
+			await pista.passos(12)
+			verificar(j.vida < vida, "%s: quem fica apanha" % p.tipo)
+		p.sumir()
+		await pista.passos(50)
+		verificar(not is_instance_valid(p), "%s: some em menos de 1 s" % dados.id)
+		chefe.queue_free()
+		await pista.passos(2)
 	await _desmontar_ensaio(pista)
 
 
@@ -2242,6 +2480,7 @@ func _bonus_revanche() -> void:
 	verificar(chefe != null and chefe.dados.id == &"rei_do_transito", "A revanche chama o Rei do Trânsito")
 	if chefe:
 		chefe.vida = 1.0  # só o golpe final: o chefe tem casca grossa
+		chefe.vestir_forma(9)  # a última: um golpe não pula forma
 		chefe.receber_dano(chefe.vida_maxima * 3.0, {"tipo": "manobra", "classe": 5})
 	await _esperar(3.5)
 	while jogo.tela_melhorias.visible:
@@ -3180,6 +3419,7 @@ func _relogio_e_portao(finais: Array) -> void:
 		if como == "saiu":
 			verificar(barra != null and barra.escondida, "Com o chefe em campo o relógio some")
 		chefe.vida = 1.0  # só o golpe final: o chefe tem casca grossa
+		chefe.vestir_forma(9)  # a última: um golpe não pula forma
 		chefe.receber_dano(chefe.vida_maxima * 3.0, {"tipo": "manobra", "classe": 5})
 		await _esperar_sufoco(jogo)
 		if como == "saiu":
@@ -3620,6 +3860,7 @@ func _parque_partida() -> void:
 	verificar(chefe != null and chefe.dados.id == &"glubao", "O chefe é o Glubão")
 	if chefe:
 		chefe.vida = 1.0  # só o golpe final: o chefe tem casca grossa
+		chefe.vestir_forma(9)  # a última: um golpe não pula forma
 		chefe.receber_dano(chefe.vida_maxima * 3.0, {"tipo": "manobra", "classe": 5})
 		await _esperar_sufoco(jogo)
 		verificar_igual(jogo.etapa, GerenciadorDeFases.Etapa.SUFOCO, "Glubão estourado abre o sufoco")
@@ -3660,21 +3901,21 @@ func _parque_glubao() -> void:
 	if chefe == null:
 		jogo.queue_free()
 		return
-	verificar(not chefe.fase2, "Começa na fase 1")
+	verificar_igual(chefe.forma, 0, "Começa na primeira forma")
 	var vida := chefe.vida
 	chefe.receber_dano(100.0, {"tipo": "manobra", "classe": 1})
 	var normal := vida - chefe.vida
-	chefe.vida = chefe.vida_maxima * 0.5 + 1.0
+	chefe.vida = chefe.vida_maxima * 0.66 + 1.0
 	chefe.receber_dano(chefe.vida_maxima * 0.01, {"tipo": "manobra", "classe": 1})
 	await _esperar(0.2)
-	verificar(chefe.fase2, "Aos 50% entra na fase 2")
+	verificar_igual(chefe.forma, 1, "Aos 66% entra na segunda forma")
 	var espera := 0.0
 	while chefe.mult_dano_recebido < 2.0 and espera < 25.0:
 		if jogo.tela_melhorias.visible:
 			jogo.tela_melhorias._escolher(0)
 		await _esperar(0.1)
 		espera += 0.1
-	verificar_igual(chefe._ultimo_ataque, "furo", "A fase 2 abre com o furo")
+	verificar_igual(chefe._ultimo_ataque, "furo", "A segunda forma abre com o furo")
 	verificar_igual(chefe.mult_dano_recebido, 2.0, "Murcho leva dano em dobro")
 	verificar(not chefe.invulneravel, "Murcho está vulnerável")
 	vida = chefe.vida
@@ -4249,9 +4490,10 @@ func _trilha_acelera() -> void:
 	jogo.chefes.invocar_chefe(&"glubao")
 	await _ate_que(func() -> bool: return trilha.nome == "chefe_glubao_1", 6.0)
 	verificar_igual(trilha.nome, "chefe_glubao_1", "O chefe tem a faixa dele")
-	jogo.chefes.chefes_vivos[0].fase2 = true
-	await _ate_que(func() -> bool: return trilha.nome == "chefe_glubao_2", 6.0)
-	verificar_igual(trilha.nome, "chefe_glubao_2", "Na outra forma, a faixa acelera")
+	for n in [1, 2]:
+		jogo.chefes.chefes_vivos[0].vestir_forma(n)
+		await _ate_que(func() -> bool: return trilha.nome == "chefe_glubao_%d" % (n + 1), 6.0)
+		verificar_igual(trilha.nome, "chefe_glubao_%d" % (n + 1), "Na forma %d, a faixa acelera" % (n + 1))
 	jogo.etapa = GerenciadorDeFases.Etapa.SUFOCO
 	jogo.tempo_sufoco = 61.0
 	await _ate_que(func() -> bool: return trilha.nome == "sufoco_2", 6.0)
@@ -5240,6 +5482,7 @@ func _vitoria_na_queda(indice: int) -> void:
 		return
 	verificar(not Corrida.nos_concluidos.has(id), "Antes do chefe cair a fase não está vencida")
 	chefe.vida = 1.0
+	chefe.vestir_forma(9)  # a última: um golpe não pula forma
 	chefe.receber_dano(chefe.vida_maxima * 3.0, {"tipo": "manobra", "classe": 5})
 	await _ate_que(func() -> bool: return jogo.vencida, 3.0)
 	verificar(jogo.vencida and Corrida.nos_concluidos.has(id), "A fase é vencida na queda do chefe")
@@ -6331,6 +6574,7 @@ func _pixo_no_muro() -> void:
 	outro.interagir(j)
 	verificar(not outro.usado and outro._faixa_do_chefe != null and outro._faixa_do_chefe.visible, "Fechado com tábuas, sem gastar o muro")
 	chefe.vida = 1.0
+	chefe.vestir_forma(9)  # a última: um golpe não pula forma
 	chefe.receber_dano(chefe.vida_maxima * 3.0, {"tipo": "manobra", "classe": 5})
 	await _esperar_sufoco(jogo)
 	verificar(not outro.bloqueado_pelo_chefe(), "No Sufoco o muro volta a funcionar")

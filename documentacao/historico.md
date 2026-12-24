@@ -34,6 +34,12 @@
 - Movimento aos trancos, meio segundo de espanto, cabeça que segue o skatista, uma morte por tipo, vozes por tipo e gosma que fica no chão.
 - O tom do jogo passa a ser **bizarro, sem susto**. Vida, dano, velocidade e tempo de aviso não mudaram.
 
+### Chefes com formas (etapa 07)
+- Os seis chefes lutam em três formas (100, 66 e 33% da vida) e os cinco minichefes em duas: 17 corpos novos, 13 golpes novos e nenhum golpe pula forma.
+- Troca à vista em 2 s (1 s a partir da segunda vez, dá para pular): o jogo pausa e combo, corrimão, carga e pulo voltam como estavam.
+- Na última forma a arena vira perigo: sabão, óleo em chamas, trilho elétrico, maré de Glub, pistões ou jatos, sempre com metade do chão livre.
+- A barra ganhou riscos e o rosto do chefe, que muda junto; a música sobe a cada forma. Revanche com as três formas e 60% da vida.
+
 ## Versão 6.2.0 — Fases cheias, pixo na parede, fitas e telas de objeto (dezembro de 2026)
 
 ### Fases e cutscenes (etapa 01)

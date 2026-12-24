@@ -17,7 +17,13 @@ const NOMES := {
 	"apito": "Apito", "boia": "Boia no Laço", "barrigada": "Barrigada no Molhado",
 	"quicada": "Quicada", "rolo": "Rolo", "jato_de_glub": "Jato de Glub", "encher": "Encher", "furo": "Furo",
 	"onda_da_piscina": "Onda da Piscina",
+	# 6.3, golpes das formas (AtaquesDeFormas)
+	"varrida": "Varrida", "esfregoes_vivos": "Esfregões Vivos", "sequencia": "Sequência", "capotagem": "Capotagem", "bote_da_grade": "Bote da Grade",
+	"vagao_sem_fim": "Vagão Sem Fim", "geiser": "Gêiser de Glub", "puxao": "Puxão", "linha_de_montagem": "Linha de Montagem", "copia": "Cópia da Manobra",
+	"sorriso": "O Sorriso", "nado": "Nado no Seco", "divisao": "Divisão",
 }
+## Golpes que não pegam quem está no ar em cima do skate (ou no corrimão): cada forma de cada chefe tem ao menos um.
+const PELO_AR := ["varrida", "onda_circular", "encher", "poca_toxica", "jato_de_glub", "barrigada", "boia", "esfregoes_vivos", "puxao", "nado", "onda_da_piscina"]
 ## O ataque que o lugar empresta a qualquer chefe que lute nele (id da fase → ataque).
 const ATAQUE_DO_LUGAR := {
 	"pizzaria": "pizza_giratoria", "metro": "trem_fantasma", "glub_park": "onda_da_piscina", "usina": "barris_radioativos", "marco_zero": "desabamento",
@@ -56,6 +62,9 @@ static func criar(id: String, chefe: Chefe) -> Ataque:
 		"encher": return Encher.new(chefe)
 		"furo": return Furo.new(chefe)
 		"onda_da_piscina": return OndaDaPiscina.new(chefe)
+	var da_forma := AtaquesDeFormas.criar(id, chefe)
+	if da_forma:
+		return da_forma
 	push_warning("Ataque de chefe desconhecido: %s" % id)
 	return Pancada.new(chefe)
 
@@ -93,6 +102,14 @@ static func peso_por_distancia(id: String, distancia: float) -> float:
 			return 1.5
 		"furo":
 			return 0.8
+		"varrida":
+			return 3.0 if distancia < 7.5 else 0.5
+		"sequencia", "capotagem", "bote_da_grade", "vagao_sem_fim", "nado", "copia":
+			return 2.3 if distancia > 6.0 else 1.1
+		"esfregoes_vivos", "puxao":
+			return 2.2 if distancia < 15.0 else 0.6
+		"geiser", "linha_de_montagem", "sorriso", "divisao":
+			return 2.0
 	return 1.0
 
 
@@ -216,7 +233,7 @@ class Investida:
 			chefe.velocidade_ataque = Vector3.ZERO
 			return false
 		if not terminou_corrida:
-			var rapidez := chefe.velocidade * (6.5 if chefe.fase2 else 5.5)
+			var rapidez := chefe.dados.velocidade * (6.5 if chefe.fase2 else 5.5)
 			chefe.velocidade_ataque = direcao * rapidez
 			percorrido += rapidez * delta
 			chefe.pose_ataque = {"tronco": Vector3(30, 0, 0), "braco_e": Vector3(-60, 0, 20), "braco_d": Vector3(-60, 0, -20),
@@ -265,7 +282,7 @@ class GiroCutelo:
 			chefe.rumo += delta * 11.0
 			chefe.pose_ataque = {"braco_e": Vector3(0, 0, 85), "braco_d": Vector3(0, 0, -85), "arma": Vector3(0, 0, -60)}
 			var para_jogador := FuncoesAuxiliares.achatar(pos_jogador() - chefe.global_position)
-			chefe.velocidade_ataque = para_jogador.normalized() * chefe.velocidade * 0.75 if para_jogador.length() > 1.0 else Vector3.ZERO
+			chefe.velocidade_ataque = para_jogador.normalized() * chefe.dados.velocidade * 0.75 if para_jogador.length() > 1.0 else Vector3.ZERO
 			proximo_dano -= delta
 			if proximo_dano <= 0.0:
 				proximo_dano = 0.3
@@ -626,7 +643,7 @@ class Emergir:
 		if tempo < 2.4:
 			chefe.rig.raiz.position.y = altura_oculta
 			var para_jogador := FuncoesAuxiliares.achatar(pos_jogador() - chefe.global_position)
-			chefe.velocidade_ataque = para_jogador.normalized() * chefe.velocidade * 2.6 if para_jogador.length() > 0.8 else Vector3.ZERO
+			chefe.velocidade_ataque = para_jogador.normalized() * chefe.dados.velocidade * 2.6 if para_jogador.length() > 0.8 else Vector3.ZERO
 			proxima_poeira -= delta
 			if proxima_poeira <= 0.0:
 				proxima_poeira = 0.08
@@ -926,11 +943,12 @@ class Barrigada:
 			chefe.pose_ataque = {"quadril_pos": Vector3(0, -0.55, 0), "tronco": Vector3(78, 0, 0), "cabeca": Vector3(-60, 0, 0), "braco_e": Vector3(-170, 0, 35),
 				"braco_d": Vector3(-170, 0, -35), "perna_e": Vector3(70, 0, 8), "perna_d": Vector3(70, 0, -8)}
 			chefe.velocidade_ataque = direcao * RAPIDEZ
+			chefe.deitado = true
 			percorrido += RAPIDEZ * delta
 			EfeitosVisuais.particulas(chefe.global_position + Vector3(0, 0.3, 0), Color(0.6, 0.95, 1.0), 4, 5.0, 0.18, 0.5)
 			if not acertou and jogador():
 				var perto := FuncoesAuxiliares.distancia_horizontal(pos_jogador(), chefe.global_position) < LARGURA * 0.5 + 0.4
-				if perto and pos_jogador().y - chefe.global_position.y < 1.3:
+				if perto and not jogador().esta_no_ar() and pos_jogador().y - chefe.global_position.y < 1.3:
 					acertou = jogador().receber_dano(chefe.dano_de_ataque(1.05), chefe.global_position - direcao)
 			if percorrido >= COMPRIMENTO or (tempo - PREPARO > 0.2 and chefe.is_on_wall()):
 				fim = tempo
@@ -1084,7 +1102,7 @@ class JatoDeGlub:
 				var p := chefe.global_position + d * (2.0 + k * 2.0)
 				EfeitosVisuais.particulas(p + Vector3(0, 0.6, 0), Color(0.5, 1.0, 0.25), 5, 4.0, 0.3, 0.5, 12.0)
 				if not acertou:
-					acertou = SistemaDeDano.ferir_jogador_em_area(arvore(), p, 1.1, chefe.dano_de_ataque(0.8), 1.3)
+					acertou = SistemaDeDano.ferir_jogador_em_area(arvore(), p, 1.1, chefe.dano_de_ataque(0.8), 0.6)
 			Audio.tocar_em("cuspe", chefe.global_position, -3.0, 0.1)
 		return tempo > PREPARO + VARRIDA + 0.7
 
@@ -1110,8 +1128,10 @@ class Encher:
 			chefe.pose_ataque = {"inflar": Vector3(0.55 * tempo / PREPARO, 0, 0)}
 			if j and j.pode_agir() and not j.esquivando():
 				var puxa := FuncoesAuxiliares.achatar(chefe.global_position - j.global_position)
-				if puxa.length() < 18.0 and puxa.length() > 3.0 and not (j.no_skate and j.skate.estado == ControladorDoSkate.EstadoSkate.GRIND):
+				if puxa.length() < 18.0 and puxa.length() > chefe.dados.raio_colisao + 2.5 and j.velocity.dot(puxa.normalized()) < 3.5 and not (j.no_skate and j.skate.estado == ControladorDoSkate.EstadoSkate.GRIND):
 					j.velocity += puxa.normalized() * 5.0 * delta
+				elif puxa.length() <= chefe.dados.raio_colisao + 2.5:
+					j.velocity -= puxa.normalized() * maxf(j.velocity.dot(puxa.normalized()), 0.0) * minf(9.0 * delta, 1.0)  # não encosta nele
 			if randf() < 0.6:
 				var a := randf() * TAU
 				EfeitosVisuais.particulas(chefe.global_position + Vector3(cos(a) * 6.0, 1.0, sin(a) * 6.0), Color(0.85, 1.0, 0.8), 1, 1.5, 0.12, 0.5, 0.0)

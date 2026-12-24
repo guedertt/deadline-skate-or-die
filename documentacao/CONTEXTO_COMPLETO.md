@@ -696,19 +696,19 @@ Direções e botões na ordem em que se aperta.
 
 Vida antes dos multiplicadores de fase, dificuldade e ciclo.
 
-| Nome | Papel | Vida | Ataques | Na segunda fase | Como é |
-|---|---|---|---|---|---|
-| O Açougueiro | minichefe | 1.800 | investida, giro cutelo | — | Ainda usa o avental do mercadinho. E o cutelo. |
-| O Inchado | minichefe | 2.300 | vômito em leque, poça tóxica | — | Uma bolha ambulante de bile tóxica. |
-| O Vulto | minichefe | 2.800 | teleporte, investida, giro cutelo | — | Uma sombra com garras. Some e reaparece onde você menos espera. |
-| Brutamontes | minichefe | 3.000 | salto esmagador, pancada | — | Ex-segurança de balada. Salta e esmaga. |
-| O Salva-Vidas | minichefe | 4.200 | apito, boia, barrigada | — | Nunca salvou ninguém. Continua de plantão, bronzeado e apitando. |
-| O Zelador | chefe | 8.000 | pancada, investida, invocar | onda circular | Cuidou da pista por 30 anos. Agora cuida dela para sempre. Varre tudo com sua vassoura gigante. |
-| Rei do Trânsito | chefe | 11.400 | investida, chuva de destroços, pancada | invocar, onda circular | Fundiu-se com as ferragens de um engavetamento. Usa portas de carro como armadura. |
-| Mãe do Metrô | chefe | 16.800 | vômito em leque, emergir, invocar | chuva de destroços, poça tóxica | Uma coisa de muitas pernas que vive nos túneis. Ela pariu metade da horda. |
-| A Prensa | chefe | 18.000 | pancada em linha, poça tóxica, giro cutelo | onda circular, invocar | Um operário mutado com um braço hidráulico. Esmaga tudo em linha reta. |
-| O Glubão | chefe | 18.200 | quicada, rolo, jato de glub, encher | furo | O mascote inflável do parque. Remendado, sorridente e cheio de Glub até a tampa. |
-| O Pro Morto | chefe | 22.900 | investida, salto esmagador, onda circular, invocar | chuva de destroços, vômito em leque, giro cutelo | A lenda do skate local. Morreu fazendo o que amava. Voltou fazendo o que amava: destruindo. |
+| Nome | Papel | Vida | Formas e golpes | Como é |
+|---|---|---|---|---|
+| O Açougueiro | minichefe | 1.800 | **Balcão aberto**: investida, giro cutelo, varrida<br>**Ganchos**: puxão, giro cutelo | Ainda usa o avental do mercadinho. E o cutelo. |
+| O Inchado | minichefe | 2.300 | **Cheio**: vômito em leque, poça tóxica<br>**A metade rápida**: investida, onda circular | Uma bolha ambulante de bile tóxica. |
+| O Vulto | minichefe | 2.800 | **Um**: teleporte, investida, varrida<br>**Três**: divisão, varrida | Uma sombra com garras. Some e reaparece onde você menos espera. |
+| Brutamontes | minichefe | 3.000 | **Na porta**: salto esmagador, pancada, onda circular<br>**Taco de poste**: varrida, salto esmagador | Ex-segurança de balada. Salta e esmaga. |
+| O Salva-Vidas | minichefe | 4.200 | **De plantão**: apito, boia, barrigada<br>**Nado no seco**: nado, barrigada | Nunca salvou ninguém. Continua de plantão, bronzeado e apitando. |
+| O Zelador | chefe | 8.000 | **O turno da noite**: varrida, pancada, invocar<br>**De quatro pelo corredor**: investida, salto esmagador, onda circular<br>**Os esfregões acordaram**: esfregoes vivos, giro cutelo, onda circular | Cuidou da pista por 30 anos. Agora cuida dela para sempre. Varre tudo com sua vassoura gigante. |
+| Rei do Trânsito | chefe | 11.400 | **Blindado de porta**: investida, chuva de destroços, varrida<br>**Farol alto**: sequência, onda circular, investida<br>**Perda total**: capotagem, salto esmagador, onda circular | Fundiu-se com as ferragens de um engavetamento. Usa portas de carro como armadura. |
+| Mãe do Metrô | chefe | 16.800 | **Atrás das pernas**: invocar, emergir, poça tóxica<br>**Leve demais**: bote da grade, vômito em leque, onda circular<br>**Linha final**: vagao sem fim, emergir, vômito em leque | Uma coisa de muitas pernas que vive nos túneis. Ela pariu metade da horda. |
+| A Prensa | chefe | 18.000 | **Operário padrão**: pancada em linha, onda circular, invocar<br>**O braço manda**: puxão, giro cutelo, pancada em linha<br>**Linha de montagem**: linha de montagem, poça tóxica, onda circular | Um operário mutado com um braço hidráulico. Esmaga tudo em linha reta. |
+| O Glubão | chefe | 18.200 | **Mascote cheio**: quicada, rolo, encher<br>**Furado**: jato de glub, quicada, poça tóxica<br>**Só a casca**: gêiser de Glub, onda circular, jato de glub | O mascote inflável do parque. Remendado, sorridente e cheio de Glub até a tampa. |
+| O Pro Morto | chefe | 22.900 | **Volta de aquecimento**: cópia da manobra, investida, onda circular, invocar<br>**Um só com o skate**: salto esmagador, varrida, investida<br>**O sorriso do cartaz**: sorriso, chuva de destroços, vômito em leque, onda circular | A lenda do skate local. Morreu fazendo o que amava. Voltou fazendo o que amava: destruindo. |
 
 ### Fases (6)
 

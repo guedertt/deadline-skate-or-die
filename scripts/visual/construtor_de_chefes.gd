@@ -12,7 +12,10 @@ class_name ConstrutorDeChefes
 ## brasas e entulho do Marco Zero.
 
 
-static func construir(dados: DadosDoChefe, id_fase := "") -> Object:
+## `forma` 0 é o corpo de sempre; da segunda em diante quem monta é o ConstrutorDeFormas.
+static func construir(dados: DadosDoChefe, id_fase := "", forma := 0) -> Object:
+	if forma > 0:
+		return ConstrutorDeFormas.construir(dados, id_fase, forma)
 	if dados.modelo == "mae_do_metro":
 		var rig := RigProcedural.new("ModeloChefe")
 		_aranha(rig, dados.cor_principal, dados.cor_secundaria, dados.cor_detalhe)
@@ -101,7 +104,9 @@ static func acessorios_do_lugar(modelo: ModeloHumanoide, dados: DadosDoChefe, id
 
 
 ## Clipe de locomoção de cada chefe humanoide.
-static func clipe_andar(dados: DadosDoChefe) -> StringName:
+static func clipe_andar(dados: DadosDoChefe, forma := 0) -> StringName:
+	if forma > 0:
+		return ConstrutorDeFormas.clipe_andar(dados, forma)
 	match dados.modelo:
 		"vulto":
 			return &"agachado_andar"

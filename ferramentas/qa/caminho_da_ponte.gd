@@ -212,6 +212,7 @@ func _jogar() -> void:
 	if _chefe() == null:
 		return
 	_chefe().vida = 1.0
+	_chefe().vestir_forma(9)
 	_chefe().receber_dano(999999.0, {"tipo": "manobra", "classe": 5})
 	await _cartas_ate(func() -> bool: return jogo.etapa == 2, 40.0, "Sufoco")
 	jogo.jogador.atributos.reducao_dano = 1.0

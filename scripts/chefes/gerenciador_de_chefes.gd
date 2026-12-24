@@ -7,6 +7,8 @@ extends Node
 signal chefe_final_derrotado(dados: DadosDoChefe, posicao: Vector3)
 
 const VIDA_NA_VOLTA := 0.6
+## Revanche das pistas bônus: as três formas, com menos vida.
+const VIDA_NA_REVANCHE := 0.6
 
 var fase: DadosDaFase
 var jogador: Jogador
@@ -104,16 +106,16 @@ func invocar_chefe(id: StringName) -> void:
 	var posicao := ponto_arena
 	if jogador and FuncoesAuxiliares.distancia_horizontal(jogador.global_position, ponto_arena) < 10.0:
 		posicao = _ponto_perto_do_jogador(14.0, 18.0)
-	var chefe := _criar(dados, posicao)
+	var chefe := _criar(dados, posicao, VIDA_NA_REVANCHE)
 	Eventos.chefe_surgiu.emit(chefe, dados)
 
 
-func _criar(dados: DadosDoChefe, posicao: Vector3) -> Chefe:
+func _criar(dados: DadosDoChefe, posicao: Vector3, parte_da_vida := 1.0) -> Chefe:
 	var chefe := (load(Constantes.CENA_CHEFE) as PackedScene).instantiate() as Chefe
 	chefe.name = "Chefe_%s" % dados.id
 	var mult := Corrida.multiplicador_do_ciclo()
 	var d := Corrida.dificuldade()
-	chefe.configurar(dados, jogador, fase.mult_vida * mult * d.mult_vida, fase.mult_dano * sqrt(mult) * d.mult_dano)
+	chefe.configurar(dados, jogador, fase.mult_vida * mult * d.mult_vida * parte_da_vida, fase.mult_dano * sqrt(mult) * d.mult_dano)
 	add_child(chefe)
 	chefe.global_position = posicao + Vector3(0, 0.3, 0)
 	chefe.derrotado.connect(_ao_derrotar)
@@ -157,7 +159,7 @@ func musica_da_luta() -> String:
 		if not is_instance_valid(chefe) or not chefe.esta_vivo():
 			continue
 		if not chefe.dados.eh_mini:
-			return TrilhaSonora.nome_do_chefe(String(chefe.dados.id), 2 if chefe.fase2 else 1)
+			return TrilhaSonora.nome_do_chefe(String(chefe.dados.id), chefe.forma + 1)
 		faixa = "minichefe"
 	return faixa
 

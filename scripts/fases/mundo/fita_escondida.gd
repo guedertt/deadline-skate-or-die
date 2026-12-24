@@ -57,10 +57,10 @@ static func modelo(cor: Color) -> ArrayMesh:
 	for lado: float in [1.0, -1.0]:
 		var z := lado * (TAMANHO.z * 0.5 + 0.006)
 		m.caixa(Vector3(0, 0.12, z), Vector3(0.78, 0.2, 0.012), Color("e9e3cf"))
-		m.caixa(Vector3(0, 0.055, z * 1.06), Vector3(0.78, 0.05, 0.012), cor)
+		m.caixa(Vector3(0, 0.055, z * 1.12), Vector3(0.78, 0.05, 0.012), cor)
 		m.caixa(Vector3(0, -0.11, z), Vector3(0.62, 0.17, 0.012), Color(0.05, 0.05, 0.07))
 		for x: float in [-0.17, 0.17]:
-			m.cilindro(Vector3(x, -0.11, z * 1.1), 0.062, 0.02, 8, Color(0.82, 0.8, 0.74), Vector3(90, 0, 0))
+			m.cilindro(Vector3(x, -0.11, z * 1.14), 0.062, 0.02, 8, Color(0.82, 0.8, 0.74), Vector3(90, 0, 0))
 	return m.construir(Materiais.cenario())
 
 

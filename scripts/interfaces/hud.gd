@@ -432,9 +432,13 @@ func _ao_surgir_chefe(chefe: Node, dados: DadosDoChefe) -> void:
 	linha.alignment = BoxContainer.ALIGNMENT_CENTER
 	linha.add_theme_constant_override("separation", 6)
 	caixa.add_child(linha)
-	linha.add_child(IconesDoHUD.caveira(24 if dados.eh_mini else 30))
+	var forma_de_agora: int = chefe.forma if chefe is Chefe else 0
+	var rosto := RostoDoChefe.criar(dados, 26 if dados.eh_mini else 34, forma_de_agora)
+	linha.add_child(rosto)
 	var barra := BarraSpray.criar(Constantes.COR_CONCRETO_CLARO if dados.eh_mini else Constantes.COR_VERMELHO,
-		Vector2(340 if dados.eh_mini else 420, 12 if dados.eh_mini else 22), 0 if dados.eh_mini else 8, 10.0)
+		Vector2(340 if dados.eh_mini else 420, 12 if dados.eh_mini else 22), 0, 10.0)
+	for k in range(forma_de_agora + 1, dados.formas.size()):
+		barra.riscos.append(float(dados.formas[k]["limite"]))
 	barra.escorridos = false
 	barra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	linha.add_child(barra)
@@ -444,6 +448,10 @@ func _ao_surgir_chefe(chefe: Node, dados: DadosDoChefe) -> void:
 	_linha_meta.visible = false
 	if chefe.has_signal("vida_alterada"):
 		chefe.vida_alterada.connect(func(atual, maxima): barra.definir(atual, maxima))
+	if chefe is Chefe:
+		(chefe as Chefe).forma_alterada.connect(func(n: int) -> void:
+			rosto.mudar(n)
+			titulo.text = "%s — %s" % [dados.nome, dados.forma(n)["nome"]])
 	chefe.tree_exiting.connect(func():
 		_barras_chefes.erase(chefe)
 		_linha_meta.visible = _barras_chefes.is_empty()

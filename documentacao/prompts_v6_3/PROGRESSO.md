@@ -4,7 +4,7 @@ O pedido inteiro está em `PEDIDO.md`, nesta pasta. Tarefa sem `x` não está pr
 
 ## Onde parei
 
-Etapas 01 a 06 com código pronto; baterias e medição do Sufoco rodando. Próxima: etapa 07.
+Etapas 01 a 07 com código pronto; baterias e medição do Sufoco rodando. Próxima: etapa 08.
 
 ## Tarefas
 
@@ -46,10 +46,10 @@ Etapas 01 a 06 com código pronto; baterias e medição do Sufoco rodando. Próx
 - [x] Loja, mapa, cutscenes, estúdio e trilho
 
 ### [ ] 07 — Chefes com formas
-- [ ] Lista de formas e troca
-- [ ] Seis chefes
-- [ ] Minichefes
-- [ ] Perigo da arena e luta justa
+- [x] Lista de formas e troca
+- [x] Seis chefes
+- [x] Minichefes
+- [x] Perigo da arena e luta justa
 
 ### [ ] 08 — Rata, Tijolo, Corre e Marrom
 - [ ] Proporções por dado
@@ -128,6 +128,18 @@ Etapas 01 a 06 com código pronto; baterias e medição do Sufoco rodando. Próx
 - **Poses assadas em clipes**: o movimento novo é calculado uma vez e vira animação comum, para a horda de 120 custar o mesmo.
 - **Ataque e morte sem grito**: os dois sons antigos saíram da luta; tudo passa pelas quatro caixas de voz.
 - **Meio segundo de espanto** só vale quando o zumbi percebe; quem já nasce perseguindo não para.
+
+### Etapa 07
+- **Troca pausa a árvore inteira**, como o muro de pichar: é o jeito de combo, corrimão, carga e pulo voltarem intactos sem congelar cada sistema. Com o skatista
+  caído pelo chão ou preso a cena acontece igual; morto, troca sem cena.
+- **O que passa do limite se perde** em vez de sobrar para a forma seguinte: assim nenhum golpe pula forma, e a casca grossa continua valendo.
+- **A colisão fica igual em todas as formas** (regra 5): só o desenho cresce ou encolhe.
+- **Minichefe sem perigo da arena**: ele luta no meio da fase, sem cerca. Cada forma dele tem ao menos um golpe que se responde pelo ar.
+- **Encher do Glubão** parava de puxar perto demais e o skatista encostava nele: agora o puxão freia antes. **Barrigada, jato e nado** passam por baixo de quem está no ar.
+- **"Desviar sem derrapada"** foi medido assim: parado no pior ponto e andando ou pulando; se não der, passando ali de skate a 8 m/s. Os 32 golpes que ferem têm saída.
+- **Dano por forma** 1 / 1,15 / 1,22: a dificuldade vem dos golpes novos, não do número.
+- **Robô das partidas** aprendeu a dispensar a tela da manobra nova; era o que travava as seis partidas na bateria da etapa 02. E subir de nível duas vezes em 3 s agora
+  protege até as cartas mesmo sem a segunda explosão.
 
 ## Travado
 

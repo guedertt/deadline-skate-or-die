@@ -13,10 +13,17 @@ var _corpo: Node3D
 var _topete: Node3D
 var _estado := {"inflar": 0.0, "esticar": 0.0, "bola": 0.0, "murcho": 0.0, "tonto": 0.0}
 var _respiro := 0.0
+## 0 = cheio; 1 = furado, torto e jorrando; 2 = casca vazia, vestida pelo Glub.
+var forma := 0
+var _liquido: Node3D
 
 
-func _init(cor: Color, cor_clara: Color, cor_brilho: Color) -> void:
+func _init(cor: Color, cor_clara: Color, cor_brilho: Color, nova_forma := 0) -> void:
 	super("ModeloChefe")
+	forma = nova_forma
+	if forma > 0:
+		cor = cor.lerp(Color(0.42, 0.5, 0.36), 0.3 * forma)
+		cor_clara = cor_clara.darkened(0.12 * forma)
 	_corpo = adicionar_junta("tronco", "", Vector3(0, CENTRO, 0))
 	var m := MalhaLowPoly.new()
 	# Gota: gomos largos embaixo que afinam para cima, com as emendas mais escuras.
@@ -71,9 +78,62 @@ func _init(cor: Color, cor_clara: Color, cor_brilho: Color) -> void:
 		b.viga(Vector3.ZERO, Vector3(lado * 0.36, -0.2, 0.05), Vector2(0.2, 0.2), cor)
 		b.esfera(Vector3(lado * 0.44, -0.24, 0.07), Vector3(0.17, 0.15, 0.17), Color(0.95, 0.94, 0.88), 7, 4)
 		adicionar_junta("braco_e" if lado > 0.0 else "braco_d", "tronco", Vector3(lado * 0.7, 0.05, 0.05), b.construir(), Materiais.personagem())
+		if forma == 2:
+			_braco_liquido(lado)
 		var p := MalhaLowPoly.new()
 		p.esfera(Vector3(0, -0.06, 0.12), Vector3(0.24, 0.13, 0.32), Color(0.92, 0.45, 0.36), 7, 4)
 		adicionar_junta("pe_e" if lado > 0.0 else "pe_d", "", Vector3(lado * 0.34, 0.14, 0.05), p.construir(), Materiais.personagem())
+	if forma == 1:
+		_jorro()
+	elif forma == 2:
+		_vestido_pelo_glub()
+
+
+## O jorro do furo (forma 2): sai de lado, sem parar.
+func _jorro() -> void:
+	var furo := MalhaLowPoly.new()
+	furo.tubo(Vector3(0.74, 0.12, 0.2), 0.17, 0.1, 0.06, 8, Color(0.12, 0.2, 0.08), Vector3(0, 0, -82))
+	for k in 5:
+		furo.viga(Vector3(0.76, 0.12, 0.2), Vector3(0.8, 0.12 + cos(k * 1.26) * 0.3, 0.2 + sin(k * 1.26) * 0.3), Vector2(0.03, 0.03), Color(0.12, 0.2, 0.08))
+	anexar_malha("tronco", furo.construir(), Materiais.personagem())
+	var jato := CPUParticles3D.new()
+	jato.amount = 14 if Configuracoes.reduzir_efeitos else 34
+	jato.lifetime = 0.8
+	jato.position = Vector3(0.8, 0.14, 0.2)
+	jato.direction = Vector3(1, 0.5, 0.1)
+	jato.spread = 9.0
+	jato.initial_velocity_min = 5.0
+	jato.initial_velocity_max = 7.5
+	jato.gravity = Vector3(0, -12, 0)
+	jato.color = Color(0.5, 1.0, 0.25)
+	jato.mesh = Materiais.malha_particula(0.24, true)
+	jato.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_corpo.add_child(jato)
+
+
+## O Glub vestindo a casca (forma 3): sai pela gola, com dois buracos no lugar dos olhos e a boca escorrendo.
+func _vestido_pelo_glub() -> void:
+	var g := MalhaLowPoly.new()
+	g.esfera(Vector3(0, 0.98, 0.05), Vector3(0.46, 0.52, 0.44), Color.WHITE, 9, 6)
+	g.cilindro(Vector3(0, 0.5, 0.02), 0.36, 0.3, 9, Color.WHITE, Vector3.ZERO, 0.3)
+	for k in 6:
+		var a := TAU * k / 6.0
+		g.viga(Vector3(cos(a) * 0.38, 0.85, sin(a) * 0.36), Vector3(cos(a) * 0.62, 0.18 - 0.2 * (k % 2), sin(a) * 0.6), Vector2(0.13, 0.1), Color(0.85, 0.95, 0.8))
+	_liquido = anexar_malha("tronco", g.construir(), Materiais.brilhante(Color(0.36, 0.86, 0.2), 0.5))
+	var cara := MalhaLowPoly.new()
+	for lado: float in [-1.0, 1.0]:
+		cara.esfera(Vector3(lado * 0.17, 1.12, 0.42), Vector3(0.1, 0.15, 0.07), Color(0.02, 0.1, 0.03), 7, 4)
+	cara.caixa(Vector3(0, 0.84, 0.46), Vector3(0.36, 0.2, 0.06), Color(0.02, 0.1, 0.03))
+	for k in 4:
+		cara.viga(Vector3(-0.13 + k * 0.09, 0.93, 0.48), Vector3(-0.13 + k * 0.09, 0.78 + 0.05 * (k % 2), 0.49), Vector2(0.03, 0.02), Color(0.5, 0.95, 0.3))
+	anexar_malha("tronco", cara.construir(), Materiais.personagem())
+
+
+func _braco_liquido(lado: float) -> void:
+	var m := MalhaLowPoly.new()
+	m.viga(Vector3(lado * 0.36, -0.2, 0.05), Vector3(lado * 0.8, -0.55, 0.3), Vector2(0.17, 0.17), Color.WHITE)
+	m.esfera(Vector3(lado * 0.84, -0.6, 0.34), Vector3(0.2, 0.17, 0.2), Color.WHITE, 7, 4)
+	anexar_malha("braco_e" if lado > 0.0 else "braco_d", m.construir(), Materiais.brilhante(Color(0.36, 0.86, 0.2), 0.5))
 
 
 func aplicar(pose: Dictionary, suavidade: float, delta: float) -> void:
@@ -81,7 +141,14 @@ func aplicar(pose: Dictionary, suavidade: float, delta: float) -> void:
 	var fator := 1.0 - exp(-suavidade * delta)
 	for chave: String in _estado:
 		var alvo: Vector3 = pose.get(chave, Vector3.ZERO)
-		_estado[chave] = lerpf(_estado[chave], alvo.y if chave == "esticar" else alvo.x, fator)
+		var meta := alvo.y if chave == "esticar" else alvo.x
+		if forma == 1 and chave == "tonto":
+			meta += 20.0 + sin(_respiro * 5.0) * 5.0
+		elif forma > 0 and chave == "inflar":
+			meta -= 0.08
+		elif forma > 0 and chave == "esticar":
+			meta -= 0.14 if forma == 1 else 0.3
+		_estado[chave] = lerpf(_estado[chave], meta, fator)
 	_respiro += delta
 	var bola: float = _estado["bola"]
 	var murcho: float = _estado["murcho"]
@@ -96,4 +163,6 @@ func aplicar(pose: Dictionary, suavidade: float, delta: float) -> void:
 	var recolhe := Vector3.ONE * lerpf(1.0, 0.12, maxf(bola, murcho * 0.4))
 	for junta_nome: String in ["braco_e", "braco_d", "pe_e", "pe_d"]:
 		(juntas[junta_nome] as Node3D).scale = recolhe
-	_topete.scale = Vector3(1, lerpf(1.0, 0.25, bola), 1)
+	_topete.scale = Vector3(1, lerpf(1.0, 0.25, bola), 1) if forma < 2 else Vector3.ONE * 0.01
+	if _liquido:
+		_liquido.scale = Vector3(1.0 + sin(_respiro * 4.0) * 0.05, 1.0 + cos(_respiro * 4.0) * 0.07, 1.0 + sin(_respiro * 4.0) * 0.05)

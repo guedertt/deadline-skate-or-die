@@ -11,6 +11,8 @@ var cor_fundo := Color(0.06, 0.06, 0.06, 0.92)
 var inclinacao := 10.0
 var contorno := 3.0
 var gomos := 0
+## Marcas grossas em partes da barra (0 a 1): onde o chefe troca de forma.
+var riscos: Array = []
 var escorridos := true
 var piscar := false
 var _fantasma := 1.0
@@ -96,6 +98,9 @@ func _draw() -> void:
 			var x := largura * float(i) / gomos
 			var p := _forma(x - 1.5, x + 1.5, 0, altura)
 			draw_colored_polygon(p, Color(tinta, 0.75))
+	for r: float in riscos:
+		draw_colored_polygon(_forma(largura * r - 5.0, largura * r + 5.0, -contorno - 3.0, altura + contorno + 3.0), tinta)
+		draw_colored_polygon(_forma(largura * r - 2.0, largura * r + 2.0, -contorno - 1.0, altura + contorno + 1.0), Constantes.COR_PAPEL)
 	# Escorridos de tinta saindo da parte pintada.
 	if escorridos and valor > 0.0:
 		for g in _gotas:

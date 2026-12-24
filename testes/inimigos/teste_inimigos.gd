@@ -56,6 +56,38 @@ func teste_modelos_constroem() -> void:
 			rig.raiz.free()
 
 
+## As formas: limites, metade dos golpes trocada, o golpe só da forma 3 e uma resposta pelo ar em cada uma.
+func teste_formas_dos_chefes() -> void:
+	for c: DadosDoChefe in BancoDeDados.chefes():
+		verificar_igual(c.formas.size(), 2 if c.eh_mini else 3, "%s: quantas formas" % c.id)
+		var limites := c.formas.map(func(f: Dictionary) -> float: return f["limite"])
+		verificar_igual(limites, [1.0, 0.5] if c.eh_mini else [1.0, 0.66, 0.33], "%s: onde troca" % c.id)
+		for n in c.formas.size():
+			var golpes: Array = Array(c.forma(n)["ataques"])
+			for g: String in golpes:
+				verificar(AtaquesDeChefes.NOMES.has(g), "%s: o golpe %s existe" % [c.id, g])
+			verificar(golpes.any(func(g: String) -> bool: return g in AtaquesDeChefes.PELO_AR) or String(c.forma(n)["perigo"]) != "",
+				"%s, forma %d: corrimão ou pulo é boa resposta em algum golpe" % [c.id, n + 1])
+			if n == 0:
+				continue
+			var de_antes: Array = Array(c.forma(n - 1)["ataques"])
+			var novos := golpes.filter(func(g: String) -> bool: return not g in de_antes)
+			verificar(novos.size() * 2 >= golpes.size(), "%s, forma %d: ao menos metade dos golpes muda" % [c.id, n + 1])
+			verificar(String(c.forma(n)["nome"]) != "" and (n == 0 or String(c.forma(n)["fala"]) != ""), "%s, forma %d: tem nome e fala" % [c.id, n + 1])
+			var rig = ConstrutorDeChefes.construir(c, "", n)
+			verificar(rig != null and rig.raiz != null, "%s, forma %d: tem corpo" % [c.id, n + 1])
+			if rig is ModeloHumanoide:
+				verificar(rig.tem_animacao(ConstrutorDeChefes.clipe_andar(c, n)), "%s, forma %d: tem passo" % [c.id, n + 1])
+			rig.raiz.free()
+	for c: DadosDoChefe in BancoDeDados.chefes():
+		if c.eh_mini:
+			continue
+		var so_dele := Array(c.forma(2)["ataques"]).filter(func(g: String) -> bool:
+			return BancoDeDados.chefes().all(func(o: DadosDoChefe) -> bool: return o == c or not g in o.golpes()) and not g in c.forma(0)["ataques"] and not g in c.forma(1)["ataques"])
+		verificar(not so_dele.is_empty(), "%s: a última forma tem um golpe só dela" % c.id)
+		verificar(PerigoDaArena.TIPOS.has(c.forma(2)["perigo"]), "%s: a última forma muda a arena" % c.id)
+
+
 func teste_pool_reaproveita() -> void:
 	var gerenciador := (load("res://scripts/inimigos/gerenciador_de_inimigos.gd") as GDScript).new() as GerenciadorDeInimigos
 	raiz.add_child(gerenciador)

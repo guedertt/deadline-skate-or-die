@@ -518,6 +518,12 @@ func _initialize() -> void:
 			passos = [["fase", fase_i], ["esperar", 3.0], ["chefe"], ["esperar", 0.35], ["foto", "intro_1"], ["esperar", 0.8], ["foto", "intro_2"],
 				["esperar", 0.9], ["foto", "intro_3"], ["esperar", 0.9], ["foto", "intro_4"], ["esperar", 1.2], ["foto", "intro_mini_fila"], ["esperar", 3.5], ["foto", "intro_arena"],
 				["camera", Vector3(0, 30, 40), Vector3(0, 0, 0)], ["esperar", 0.3], ["foto", "intro_arena_alto"], ["sair"]]
+		"formas":  # FASE=n: as duas trocas do chefe, o perigo da arena e um golpe (GOLPE=id) da última forma
+			var f_i := int(OS.get_environment("FASE"))
+			var n_f := "forma_%d_" % f_i
+			passos = [["fase", f_i], ["esperar", 3.0], ["sem_ondas"], ["imortal"], ["chefe"], ["esperar", 7.0], ["foto", n_f + "1"], ["trocar_forma"], ["esperar", 0.55], ["foto", n_f + "troca_a"],
+				["esperar", 0.45], ["foto", n_f + "troca_b"], ["esperar", 0.55], ["foto", n_f + "troca_c"], ["esperar", 1.6], ["foto", n_f + "2"], ["esperar", 7.0], ["trocar_forma"], ["esperar", 1.5], ["foto", n_f + "troca_d"],
+				["esperar", 2.6], ["foto", n_f + "3_aviso"], ["esperar", 1.7], ["foto", n_f + "3_perigo"], ["esperar", 0.6], ["foto", n_f + "3_perigo_b"], ["sair"]]
 		"intro_mini":
 			passos = [["fase", 0], ["esperar", 3.0], ["minichefe"], ["esperar", 0.4], ["foto", "mini_1"], ["esperar", 1.4], ["foto", "mini_2"],
 				["esperar", 0.6], ["foto", "mini_3"], ["sair"]]
@@ -1264,6 +1270,7 @@ func _executar(p: Array) -> void:
 		"matar_chefes":
 			for c in current_scene.get_tree().get_nodes_in_group("chefes"):
 				c.vida = 1.0  # o chefe final tem casca grossa
+				c.vestir_forma(9)
 				c.receber_dano(999999.0, {})
 		"matar_zumbis":
 			for inim in current_scene.inimigos.ativos.duplicate():
@@ -1404,6 +1411,13 @@ func _executar(p: Array) -> void:
 		"sem_xp":
 			# Nada de subir de nível no meio das fotos.
 			current_scene.recompensas.process_mode = Node.PROCESS_MODE_DISABLED
+		"imortal":
+			current_scene.jogador.atributos.reducao_dano = 1.0
+		"trocar_forma":
+			var cf = current_scene.chefes.chefes_vivos[0]
+			cf.invulneravel = false
+			cf._casca = null
+			cf.receber_dano(cf.vida_maxima * 9.0, {"tipo": "manobra", "classe": 3})
 		"seguir_chefe":
 			var cs = current_scene.chefes.chefes_vivos
 			if has_meta("cam_chefe") and not cs.is_empty():
@@ -1416,7 +1430,7 @@ func _executar(p: Array) -> void:
 			var ch = current_scene.chefes.chefes_vivos[0]
 			if ch.ataque_atual:
 				ch._terminar_ataque()
-			ch.fase2 = OS.get_environment("FURIA") != ""
+			ch.vestir_forma(int(OS.get_environment("FORMA")) if OS.has_environment("FORMA") else int(OS.get_environment("FURIA") != ""))
 			ch.global_position = current_scene.jogador.global_position + Vector3(0, 0.1, -9)
 			ch._ataque_marcado = p[1]
 			ch._iniciar_ataque(9.0)
