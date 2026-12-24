@@ -36,6 +36,8 @@ const ABERTURA_BRACOS := 7.0
 var suavidade := 14.0
 ## Descida extra do quadril (compensa o deslocamento vertical do modelo).
 var correcao_altura := 0.0
+## "quadril_pos" é escrito para o corpo-padrão; pernas curtas descem menos e compridas, mais.
+var escala_do_quadril := 1.0
 ## Só da cintura para cima: quadril e pernas continuam no clipe (falar ou apontar andando).
 var so_em_cima := false
 
@@ -176,7 +178,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		var local := (base_pai.inverse() * desejada).orthonormalized()
 		esqueleto.set_bone_pose_rotation(osso, local.get_rotation_quaternion())
 		if osso == _pelvis:
-			var alvo_modelo := _ref_pelvis_modelo + _quadril_atual + Vector3(0, -correcao_altura, 0)
+			var alvo_modelo := _ref_pelvis_modelo + _quadril_atual * escala_do_quadril + Vector3(0, -correcao_altura, 0)
 			esqueleto.set_bone_pose_position(osso, _raiz_global.affine_inverse() * alvo_modelo)
 		else:
 			esqueleto.set_bone_pose_position(osso, _ref_local_pos[k])

@@ -101,6 +101,8 @@ func pose_de_voo(pose: Dictionary) -> void:
 ## corpo em `giro_do_corpo` (graus). Escreve a pose por cima de `pose` e posiciona shape e corpo.
 func posar_aerea(pose: Dictionary, m: DadosDaManobra, p: float, giro: Vector3, giro_do_corpo: float) -> void:
 	var q := misturar_quadros(m.quadros, p)
+	if rig.tampa_da_bag and m.personagem != &"":
+		rig.tampa_da_bag.abrir(0.2)  # a manobra só dele é com a bag aberta
 	pose["braco_e"] = Vector3(-30, 0, 70)
 	pose["braco_d"] = Vector3(-30, 0, -70)
 	pose["tronco"] = Vector3(15, 0, 0)
@@ -234,10 +236,10 @@ func topo_local() -> float:
 
 
 # --- A pé ------------------------------------------------------------------------------------------
-## Shape em pé nas costas (atrás da bag, se houver), em coordenadas do corpo em repouso.
+## Shape em pé nas costas (atrás do que a pessoa carrega: `fundo_das_costas` na aparência), em coordenadas do corpo em repouso.
 func shape_nas_costas() -> void:
 	skate_modelo.reparent(rig.junta("tronco"), false)
-	var atras := -0.5 if "bag_entrega" in rig.aparencia["acessorios"] else -0.24
+	var atras := float(rig.aparencia.get("fundo_das_costas", -0.24))
 	skate_modelo.transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(90.0), 0, deg_to_rad(12.0))), Vector3(0, 1.28, atras))
 	skate_modelo.scale = Vector3.ONE / maxf(rig.scale.x, 0.01)
 
@@ -273,7 +275,7 @@ func alcancar(pose: Dictionary, lado: String, alvo_local: Vector3, referencia: N
 	var esqueleto := rig.esqueleto
 	var base := referencia if referencia else self as Node3D
 	var alvo := esqueleto.global_transform.affine_inverse() * (base.global_transform * alvo_local)
-	var deslocamento: Vector3 = pose.get("quadril_pos", Vector3.ZERO) - Vector3(0, rig.pose.correcao_altura, 0)
+	var deslocamento: Vector3 = (pose.get("quadril_pos", Vector3.ZERO) as Vector3) * rig.escala_do_quadril() - Vector3(0, rig.pose.correcao_altura, 0)
 	var origem: Vector3 = (p["quadril"] as Vector3) + deslocamento
 	var l1: float = p["l1"]
 	var l2: float = p["l2"]
@@ -301,9 +303,9 @@ static func _angulos_da_direcao(d: Vector3) -> Vector2:
 func _dados_perna(lado: String) -> Dictionary:
 	if _pernas.has(lado):
 		return _pernas[lado]
-	var quadril := rig.posicao_repouso("thigh_" + lado)
-	var joelho := rig.posicao_repouso("calf_" + lado)
-	var tornozelo := rig.posicao_repouso("foot_" + lado)
+	var quadril := rig.posicao_real("thigh_" + lado)
+	var joelho := rig.posicao_real("calf_" + lado)
+	var tornozelo := rig.posicao_real("foot_" + lado)
 	if quadril == Vector3.ZERO or joelho == Vector3.ZERO:
 		_pernas[lado] = {}
 		return {}
@@ -329,4 +331,4 @@ func comprimento_perna() -> float:
 func quadril_na_altura(altura: float, referencia: Node3D = null) -> Vector3:
 	var base := referencia if referencia else self as Node3D
 	var alvo := rig.esqueleto.global_transform.affine_inverse() * (base.global_transform * Vector3(0, altura, 0))
-	return Vector3(0, alvo.y - rig.posicao_repouso("pelvis").y + rig.pose.correcao_altura, 0)
+	return Vector3(0, (alvo.y - rig.posicao_real("pelvis").y + rig.pose.correcao_altura) / rig.escala_do_quadril(), 0)

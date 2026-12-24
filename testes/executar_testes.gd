@@ -38,9 +38,13 @@ func _ready() -> void:
 	var inicio := Time.get_ticks_msec()
 	var cenarios := _cenarios_pedidos()
 	if cenarios.is_empty() or cenarios.size() > CASOS.CENARIOS.size():
-		_carregar_tudo()
+		# --pasta=interface (ou "carregar") e --suite=corpos rodam só um pedaço do teste rápido, para dividir em processos.
+		var so_pasta := _opcao("--pasta=")
+		if so_pasta in ["", "carregar"] and _opcao("--suite=") == "":
+			_carregar_tudo()
 		for pasta in PASTAS_DE_SUITES:
-			_rodar_pasta(pasta)
+			if so_pasta == "" or pasta.ends_with("/" + so_pasta):
+				_rodar_pasta(pasta)
 	if not cenarios.is_empty():
 		print("\n[Integração] partida simulada na cena real do jogo...")
 		var integracao := CASOS.new()
@@ -52,6 +56,8 @@ func _ready() -> void:
 		var tempos: Dictionary = integracao.get("tempos_medidos")
 		if not tempos.is_empty():
 			print("  desempenho com %d zumbis: física %.2f ms/quadro, processo %.2f ms/quadro" % [tempos["zumbis"], tempos["fisica_ms"], tempos["processo_ms"]])
+	if _testes == 0:
+		_falhas.append("executor: nenhum teste rodou (confira o nome da pasta, da suíte ou do cenário)")
 	print("\n===== RESULTADO =====")
 	print("Testes: %d | verificações: %d | falhas: %d | tempo: %.1f s" % [_testes, _verificacoes, _falhas.size(), (Time.get_ticks_msec() - inicio) / 1000.0])
 	for falha in _falhas:
@@ -73,13 +79,20 @@ func _ready() -> void:
 ## Cenários de integração escolhidos pela linha de comando (vazio = nenhum).
 func _cenarios_pedidos() -> Array:
 	for argumento in OS.get_cmdline_user_args():
-		if argumento == "--rapido":
+		if argumento == "--rapido" or argumento.begins_with("--pasta=") or argumento.begins_with("--suite="):
 			return []
 		if argumento == "--desempenho":
 			return ["_desempenho_com_horda"]
 		if argumento.begins_with("--cenario="):
 			return [argumento.trim_prefix("--cenario=")]
 	return CASOS.CENARIOS + ["_desempenho_com_horda"]
+
+
+func _opcao(nome: String) -> String:
+	for argumento in OS.get_cmdline_user_args():
+		if argumento.begins_with(nome):
+			return argumento.trim_prefix(nome)
+	return ""
 
 
 ## Carrega todos os scripts e cenas: qualquer erro de compilação ou caminho quebrado vira falha.
@@ -121,7 +134,7 @@ func _rodar_pasta(pasta: String) -> void:
 	if dir == null:
 		return
 	for arquivo in dir.get_files():
-		if arquivo.begins_with("teste_") and arquivo.ends_with(".gd") and arquivo != "teste_integracao.gd":
+		if arquivo.begins_with("teste_") and arquivo.ends_with(".gd") and arquivo != "teste_integracao.gd" and (_opcao("--suite=") == "" or arquivo.contains(_opcao("--suite="))):
 			_rodar_suite(pasta.path_join(arquivo))
 
 

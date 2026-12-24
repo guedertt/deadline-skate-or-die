@@ -149,7 +149,7 @@ func _initialize() -> void:
 			passos += [["medir_pernas", "derrapando"], ["folha", "freio"], ["soltar", "frear"], ["soltar", "mover_frente"], ["sair"]]
 		"retratos":
 			# Folha dos 5 skatistas × todas as expressões e folha dos 4 estágios de estrago.
-			passos = [["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 1.0], ["folha_de_retratos", false], ["esperar", 1.0], ["enquadrar_retratos"], ["esperar", 0.2], ["foto", "retratos_expressoes"],
+			passos = [["sem_fitas"], ["liberar_tudo"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 1.0], ["folha_de_retratos", false], ["esperar", 1.0], ["enquadrar_retratos"], ["esperar", 0.2], ["foto", "retratos_expressoes"],
 				["folha_de_retratos", true], ["esperar", 1.2], ["foto", "retratos_estrago"], ["sair"]]
 		"hud_cheio":
 			passos = [["liberar_tudo"], ["fase", 0], ["esperar", 3.6], ["sem_ondas"], ["hud_cheio"], ["esperar", 0.45], ["foto", "hud_cheio"], ["esperar", 0.6], ["foto", "hud_cheio_2"], ["sair"]]

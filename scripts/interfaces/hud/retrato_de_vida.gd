@@ -191,9 +191,7 @@ func _montar_vista(personagem: DadosDoPersonagem) -> void:
 func _posicao_cabeca() -> Vector3:
 	if _osso_cabeca < 0:
 		return Vector3(0, _modelo.altura_topo * _modelo.scale.y - 0.12, 0)
-	var esqueleto := _modelo.esqueleto
-	var pose := esqueleto.get_bone_global_pose(_osso_cabeca) * esqueleto.get_bone_global_rest(_osso_cabeca).affine_inverse()
-	return esqueleto.global_transform * (pose * _modelo.cabeca.get_center())
+	return _modelo.no_mundo(_modelo.cabeca.get_center(), "Head")
 
 
 ## Para onde o rosto aponta, no plano: a câmera fica de frente para ele mesmo se a pose for torta.
@@ -210,7 +208,7 @@ func _posicionar_camera(peso: float) -> void:
 	_alvo_camera = _alvo_camera.lerp(_posicao_cabeca(), peso)
 	var tremor := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _tremor * (0.008 if Configuracoes.reduzir_efeitos else 0.03)
 	# Cabeça inteira e ombros, com respiro em cima; o golpe vira a cabeça para o lado de onde veio.
-	var altura := _modelo.cabeca.size.y * _modelo.scale.y
+	var altura := _modelo.altura_da_cabeca()
 	var alvo := _alvo_camera + Vector3(0, -altura * 0.12, 0)
 	_frente = _frente.lerp(_frente_da_cabeca(), peso).normalized()
 	var olho := alvo + _frente.rotated(Vector3.UP, 0.36 - _virada * 0.75) * altura * 3.45 + tremor

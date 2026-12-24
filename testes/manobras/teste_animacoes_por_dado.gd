@@ -86,7 +86,7 @@ func _pe(b: BonecoNoSkate, pose: Dictionary, lado: String) -> Vector3:
 	var ax := deg_to_rad(coxa.x + ref.x)
 	var az := deg_to_rad(coxa.z + ref.y)
 	var d1 := Vector3(sin(az), -cos(ax) * cos(az), -sin(ax) * cos(az)).normalized()
-	var origem: Vector3 = p["quadril"] + (pose["quadril_pos"] as Vector3) - Vector3(0, b.rig.pose.correcao_altura, 0)
+	var origem: Vector3 = p["quadril"] + (pose["quadril_pos"] as Vector3) * b.rig.escala_do_quadril() - Vector3(0, b.rig.pose.correcao_altura, 0)
 	var joelho := origem + d1 * float(p["l1"])
 	# A canela dobra para trás, no plano da coxa com a frente do boneco.
 	var frente := (Vector3(0, 0, 1) - d1 * d1.z).normalized()

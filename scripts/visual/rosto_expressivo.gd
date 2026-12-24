@@ -300,6 +300,8 @@ var _estragos: Array[Node3D] = []
 var _gotas: Array[MeshInstance3D] = []
 var _centro := Vector3.ZERO
 var _pele := Color(0.78, 0.56, 0.42)
+## Colunas da boca sem dente mesmo sem apanhar (dentes separados, janelinha).
+var _falhas: Array = []
 var _iris := Color(0.36, 0.2, 0.08)
 var _piscar := 3.0
 var _piscando := 0.0
@@ -330,6 +332,7 @@ static func prender(modelo: ModeloHumanoide) -> RostoExpressivo:
 func _montar(modelo: ModeloHumanoide) -> void:
 	var f := CorpoGeometrico.feitio_do_rosto(modelo.aparencia)
 	_iris = f["iris"]
+	_falhas = f["dentes"]
 	_centro = modelo.olhos
 	var olho: float = f["olho"]
 	_olho_e = _placa(Vector2(0.094, 0.086) * olho, _centro + Vector3(-0.052, 0.0, 0.013))
@@ -555,7 +558,8 @@ func _textura_do_olho(e: Expressao, fechado: bool, espelhado: bool) -> Texture2D
 
 
 func _textura_da_boca(e: Expressao, sem_dente: bool) -> Texture2D:
-	return _da_grade("boca|%d|%s" % [e, sem_dente], BOCAS[e], false, [6, 7, 8] if sem_dente else [])
+	var falta := _falhas + ([6, 7, 8] if sem_dente else [])
+	return _da_grade("boca|%d|%s" % [e, falta], BOCAS[e], false, falta)
 
 
 ## Pinta uma grade de caracteres. `falta` = colunas em que os dentes viram buraco.

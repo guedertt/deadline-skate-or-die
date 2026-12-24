@@ -320,10 +320,19 @@ a pé) → Marrom; **Exterminador** (1.500 abates) → shape Raio-X; **Maratonis
 | **Rata** | a técnica | +12% velocidade, +10% manuseio, −20 de vida | Manobreira ou 900 latinhas |
 | **Tijolo** | o parede | +40 de vida, +10% defesa, ondas 15% maiores, +15% dano a pé, −8% velocidade | Caçador de Chefes ou 1.500 |
 | **Corre** | o entregador | +15% velocidade e remada, ímã maior, mais drops, −10 de vida; bag térmica nas costas | Maratonista ou 1.200 |
-| **Marrom** | a punk | +35% dano a pé, +8% crítico, +5% dano, +10 de vida; toda tatuada | Brigona ou 2.000 |
+| **Marrom** | a punk | +35% dano a pé, +8% crítico, +5% dano, +10 de vida; amplificador marrom nas costas | Brigona ou 2.000 |
 
 Cada um tem corpo, cabelo, roupa, acessórios e **animações próprias** (parado, andar, comemorar) e um
 ajuste de postura. Na seleção, os bloqueados aparecem como silhueta de xerox e podem ser comprados.
+
+**Corpos (6.3)**: cada um é reconhecido só pela sombra. Bode, o corpo-padrão; **Rata**, a menor dos adultos, moletom enorme com capuz de orelhas
+remendadas, pernas finas, meias diferentes, sempre agachada; **Tijolo**, um bloco de ombros enormes e mãos gigantes, regata de obra, cinto de
+ferramentas e botina; **Corre**, magro e comprido, bag térmica "JÁ VAI" maior que o tronco (abre no poder e na Entrega 540), capacete de moto, celular
+no braço, nunca para quieto; **Marrom**, indígena, punk e guitarrista, cabelo comprido raspado de um lado com mecha verde, jaqueta jeans com remendos,
+coturno e o primeiro amplificador nas costas.
+Tudo por dado, em `aparencia`: `proporcoes` (`scripts/visual/proporcoes_do_corpo.gd`: ombro, quadril, corpo, tronco, pernas, braços, grossuras, mãos,
+pés, cabeça), `jeito` (`jeito_do_corpo.gd`: pose e balanço somados ao clipe, só a pé), `acessorios` e `cabelo` (`tralha_dos_skatistas.gd`). Adereço se
+desenha sempre no corpo-padrão; `ModeloHumanoide.anexo()` converte. `posicao_repouso()` é do padrão, `posicao_real()` é do corpo.
 
 **Motivo para jogar com cada um** (v4): uma **passiva** (`scripts/jogador/passiva_do_personagem.gd`),
 um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conquistas próprias que liberam

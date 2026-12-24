@@ -54,6 +54,13 @@ var _zumbi := false
 var _fem := false
 ## O que há de errado no zumbi (null nos vivos e nos chefes).
 var _bizarro: CorpoBizarro
+## Proporções do corpo de verdade (null = corpo-padrão). Tudo aqui é desenhado no corpo-padrão e convertido no vértice.
+var _prop: ProporcoesDoCorpo
+## A peça que está sendo desenhada é dura: acompanha o osso sem engordar nem esticar com ele.
+var _rigido := false
+## Falso enquanto desenha o que não conta no tamanho da cabeça (orelhas do capuz, cabelo nas costas).
+var _mede := true
+var _topo_real := 0.0
 ## Medidas do resultado (coordenadas do modelo em repouso).
 var _cabeca_min := Vector3.INF
 var _cabeca_max := -Vector3.INF
@@ -66,11 +73,12 @@ var P: Dictionary = {}
 
 
 ## Malha (com cache) e medidas para uma aparência: {"malha", "cabeca" (AABB), "olhos", "topo"}.
-static func construir(aparencia: Dictionary, esqueleto: Skeleton3D, skin: Skin) -> Dictionary:
+static func construir(aparencia: Dictionary, esqueleto: Skeleton3D, skin: Skin, proporcoes: ProporcoesDoCorpo = null) -> Dictionary:
 	var chave := var_to_str(aparencia).hash()
 	if _cache.has(chave):
 		return _cache[chave]
 	var c := CorpoGeometrico.new()
+	c._prop = proporcoes
 	var resultado := c._gerar(aparencia, esqueleto, skin)
 	_cache[chave] = resultado
 	return resultado
@@ -139,7 +147,19 @@ func _gerar(aparencia: Dictionary, esqueleto: Skeleton3D, skin: Skin) -> Diction
 		malha.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	_s = 0
 	malha.resource_name = "Boneco"
-	return {"malha": malha, "cabeca": AABB(_cabeca_min, _cabeca_max - _cabeca_min), "olhos": _olhos, "topo": _topo, "tronco": _perfil_do_tronco}
+	return {"malha": malha, "cabeca": AABB(_cabeca_min, _cabeca_max - _cabeca_min), "olhos": _olhos, "topo": _topo_real if _prop else _topo, "tronco": _perfil_real()}
+
+
+## Seções do tronco no corpo de verdade (quem usa é o GuardaDosBracos, com o esqueleto já nas proporções).
+func _perfil_real() -> Array:
+	if _prop == null:
+		return _perfil_do_tronco
+	var real := []
+	for secao: Array in _perfil_do_tronco:
+		var o := _ossos_do_tronco(secao[0])
+		var c := _prop.misturado(Vector3(0, secao[0], 0), o[0], o[1], o[2])
+		real.append([c.y, (_prop.misturado(Vector3(secao[1], secao[0], 0), o[0], o[1], o[2]) - c).x, (_prop.misturado(Vector3(0, secao[0], secao[2]), o[0], o[1], o[2]) - c).z])
+	return real
 
 
 ## Listas comuns (referência): Packed*Array dentro de dicionário seria copiado a cada append.
@@ -321,8 +341,17 @@ func _tri_bruto(p0: Vector3, p1: Vector3, p2: Vector3, normal: Vector3, cor: Col
 func _vertice(p: Vector3, normal: Vector3, cor: Color, uv: Vector2, tipo: int, suj: float, o: String, o2: String, p_2: float) -> void:
 	var sup: Dictionary = _sup[_s]
 	var pos := _xf * p
-	(sup["v"] as Array).append(pos)
-	(sup["n"] as Array).append((_xf.basis * normal).normalized())
+	var real := pos
+	normal = _xf.basis * normal
+	if _prop:
+		if _rigido:
+			real = _prop.ponto_rigido(pos, o)
+		else:
+			real = _prop.misturado(pos, o, o2, p_2)
+			normal = (_prop.escala[o] as Basis).inverse() * normal
+		_topo_real = maxf(_topo_real, real.y)
+	(sup["v"] as Array).append(real)
+	(sup["n"] as Array).append(normal.normalized())
 	(sup["c"] as Array).append(cor)
 	(sup["uv"] as Array).append(uv)
 	(sup["uv2"] as Array).append(Vector2(tipo, suj))
@@ -331,7 +360,7 @@ func _vertice(p: Vector3, normal: Vector3, cor: Color, uv: Vector2, tipo: int, s
 	var w2 := clampf(p_2, 0.0, 1.0) if o2 != "" else 0.0
 	(sup["b"] as Array).append_array([b1, b2, 0, 0])
 	(sup["w"] as Array).append_array([1.0 - w2, w2, 0.0, 0.0])
-	if o == "Head" and _s == 0:
+	if o == "Head" and _s == 0 and _mede:
 		_cabeca_min = _cabeca_min.min(pos)
 		_cabeca_max = _cabeca_max.max(pos)
 	_topo = maxf(_topo, pos.y)
@@ -458,13 +487,13 @@ func _tronco() -> void:
 	var pele := _pele()
 	var sem_camisa := tipo_manga == 0
 	var cor_tronco := pele if sem_camisa else camisa
-	var tipo_tronco := PELE if sem_camisa else (XADREZ if estampa == 5 else TECIDO)
+	var tipo_tronco := PELE if sem_camisa else (XADREZ if estampa == 5 else (JEANS if bool(a.get("jaqueta_jeans", false)) else TECIDO))
 	var corcunda := _rng.randf_range(0.03, 0.07) if _zumbi else 0.0
 	var inclina_x := _rng.randf_range(-0.03, 0.03) if _zumbi else 0.0
 	var elite := float(a.get("brilho_olhos", 0.0)) >= 2.9 and _zumbi
 	var porte := 1.12 if elite else 1.0
 	# Perfil (altura → raios): camiseta larga que passa da cintura.
-	var barra := pelvis.y - (0.06 if tipo_manga == 1 else 0.12)
+	var barra := pelvis.y - (0.06 if tipo_manga == 1 else 0.12) - float(a.get("barra_da_camisa", 0.0))
 	var perfil := [
 		[barra, 0.205 * porte if not _fem else 0.2, 0.148],
 		[pelvis.y + 0.02, 0.198 * porte if not _fem else 0.19, 0.142],
@@ -479,6 +508,12 @@ func _tronco() -> void:
 		for secao: Array in perfil:
 			secao[1] *= magreza
 			secao[2] *= lerpf(1.0, magreza, 0.6)
+	# Roupa maior que a pessoa: mais larga embaixo que no ombro.
+	var folga := float(a.get("folga_da_camisa", 1.0))
+	if folga != 1.0:
+		for i in 5:
+			perfil[i][1] *= lerpf(folga, 1.0, i * 0.14)
+			perfil[i][2] *= lerpf(folga, 1.0, i * 0.14)
 	_perfil_do_tronco = perfil
 	var aneis: Array = []
 	var alturas: Array[float] = []
@@ -510,7 +545,7 @@ func _tronco() -> void:
 		op["faixa_dir"] = Vector3.RIGHT
 		op["faixa_cor"] = detalhe
 	solido(aneis, 8, Vector3.BACK, op)
-	var frente_z := 0.142 + 0.008
+	var frente_z := 0.142 * folga + 0.008
 	# Regata: alças e cava (pele nos ombros feita pelos braços).
 	if not sem_camisa:
 		match estampa:
@@ -592,6 +627,8 @@ func _bracos() -> void:
 	var pele := _pele()
 	var luvas := bool(a.get("luvas", false))
 	var cor_mao := _roupa(_cor("detalhe2")) if luvas else pele
+	var folga := float(a.get("folga_da_camisa", 1.0))
+	var tecido_da_manga := JEANS if bool(a.get("jaqueta_jeans", false)) else TECIDO
 	var longo := 1.0 if _rng.randf() < 0.5 else -1.0
 	var sem_mao := 0.0 if not _zumbi or _rng.randf() > 0.18 else (1.0 if _rng.randf() < 0.5 else -1.0)
 	for s in [1.0, -1.0]:
@@ -616,15 +653,15 @@ func _bracos() -> void:
 		var dentro := ombro - eixo * 0.06
 		match tipo_manga:
 			3, 4:
-				var fim_manga := fim_braco - eixo * 0.035 if tipo_manga == 3 else cotovelo + eixo * 0.12
+				var fim_manga := fim_braco - eixo * 0.035 + eixo * (folga - 1.0) * 0.22 if tipo_manga == 3 else cotovelo + eixo * 0.12
 				var aneis := [
 					anel(dentro, 0.088, 0.088, manga_cor, up),
 					anel(ombro + eixo * 0.03, 0.09, 0.09, manga_cor, up),
 					anel(cotovelo, 0.08 * grossura, 0.08 * grossura, manga_cor, low, up, 0.5),
-					anel(fim_manga - eixo * 0.04, 0.077 * grossura, 0.077 * grossura, manga_cor, low),
-					anel(fim_manga, 0.07 * grossura, 0.07 * grossura, manga_cor.darkened(0.15), low),
+					anel(fim_manga - eixo * 0.04, 0.077 * grossura * folga, 0.077 * grossura * folga, manga_cor, low),
+					anel(fim_manga, 0.07 * grossura * folga, 0.07 * grossura * folga, manga_cor.darkened(0.15), low),
 				]
-				solido(aneis, 6, Vector3.BACK, {"rasgo": float(a.get("rasgos", 0.0)) * 0.3 if _zumbi else 0.0,
+				solido(aneis, 6, Vector3.BACK, {"tipo": tecido_da_manga, "rasgo": float(a.get("rasgos", 0.0)) * 0.3 if _zumbi else 0.0,
 					"bainha": 0.04 if _zumbi else 0.0, "ponta_fim": -0.02})
 				if tipo_manga == 4:
 					_antebraco_de_pele(fim_manga - eixo * 0.02, fim_braco, pele, low, grossura)
@@ -707,7 +744,7 @@ func _pernas() -> void:
 			bainha_y = maxf(bainha_y, joelho.y + 0.06)
 		var aneis: Array = [anel(Vector3(x, coxa.y - 0.05, z), 0.1, 0.106, calca, th, "pelvis", 0.25)]
 		var pontos_y := [joelho.y + 0.14, joelho.y, joelho.y - 0.2, tornozelo.y + 0.08, tornozelo.y + 0.03]
-		var raios := [0.097, 0.094, 0.095, 0.103, 0.108]
+		var raios := [0.097, 0.094, 0.095, 0.103, 0.108] if not bool(a.get("calca_justa", false)) else [0.088, 0.078, 0.072, 0.066, 0.068]
 		for i in pontos_y.size():
 			var py: float = pontos_y[i]
 			if py <= bainha_y + 0.001:
@@ -715,7 +752,7 @@ func _pernas() -> void:
 			var ossos := [th, "", 0.0] if py > joelho.y + 0.01 else ([cf, th, 0.5] if py > joelho.y - 0.01 else [cf, "", 0.0])
 			aneis.append(anel(Vector3(x, py, z), raios[i], raios[i] + 0.006, calca, ossos[0], ossos[1], ossos[2]))
 		var ossos_b := [th, "", 0.0] if bainha_y > joelho.y + 0.01 else [cf, "", 0.0]
-		var r_bainha := 0.108 if tipo_calca == 2 else 0.1
+		var r_bainha: float = raios[4] if tipo_calca == 2 else 0.1
 		aneis.append(anel(Vector3(x, bainha_y, z), r_bainha, r_bainha + 0.006, calca.darkened(0.08), ossos_b[0], ossos_b[1], ossos_b[2]))
 		var op := {"tipo": tipo_tecido, "tampa_ini": false, "ponta_fim": -0.03,
 			"rasgo": (float(a.get("rasgos", 0.0)) * 0.3 if _zumbi else 0.0) + (0.1 if estampa_calca == 1 else 0.0),
@@ -743,8 +780,15 @@ func _pernas() -> void:
 			solido(pele_aneis, 6, Vector3.BACK, {"tipo": PELE, "tampa_ini": false})
 			if meias:
 				var meia := Color(0.93, 0.92, 0.88)
-				solido([anel(Vector3(x, joelho.y - 0.12, z), 0.052, 0.055, detalhe, cf), anel(Vector3(x, joelho.y - 0.16, z), 0.05, 0.053, meia, cf),
-					anel(Vector3(x, tornozelo.y + 0.05, z), 0.047, 0.05, meia, cf)], 6, Vector3.BACK, {"tampa_ini": false})
+				var pares := a.has("meia_e")
+				var listra := detalhe
+				if pares:
+					# Uma de cada par.
+					meia = _cor("meia_e" if s > 0 else "meia_d")
+					listra = meia.darkened(0.3) if s > 0 else Color(0.95, 0.94, 0.9)
+				var cano := joelho.y - (0.12 if not pares else (0.03 if s > 0 else 0.14))
+				solido([anel(Vector3(x, cano, z), 0.06, 0.064, listra, cf), anel(Vector3(x, cano - 0.045, z), 0.058, 0.062, meia, cf),
+					anel(Vector3(x, tornozelo.y + 0.05, z), 0.052, 0.055, meia, cf)], 6, Vector3.BACK, {"tampa_ini": false})
 		_tenis(s, tornozelo, _p("ball" + sufixo), "foot" + sufixo, "ball" + sufixo, detalhe, detalhe2)
 
 
@@ -769,7 +813,18 @@ func _tenis(s: float, tornozelo: Vector3, dedos: Vector3, pe: String, ponta: Str
 	solido(solado, 4, Vector3.UP, {"tipo": BORRACHA, "giro": PI * 0.25})
 	# Lingueta/cadarço.
 	caixa(Vector3(x, 0.115, -0.02), Vector3(0.06, 0.02, 0.1), detalhe2, pe, Basis(Vector3.RIGHT, -0.35))
-	if alto:
+	if a.has("biqueira"):
+		# Botina: bico de aço por cima dos dedos.
+		solido([anel(Vector3(x, 0.066, dedos.z + 0.03), 0.074, 0.056, _cor("biqueira"), ponta), anel(Vector3(x, 0.057, dedos.z + 0.125), 0.066, 0.044, _cor("biqueira"), ponta)],
+			6, Vector3.UP, {"tipo": METAL, "ponta_fim": 0.024})
+	if alto and bool(a.get("calca_justa", false)):
+		# Coturno por fora da calça, com o cadarço subindo.
+		var canela := "calf" + pe.right(2)
+		solido([anel(Vector3(x, 0.1, -0.07), 0.068, 0.072, tenis, pe), anel(Vector3(x, 0.2, -0.072), 0.08, 0.084, tenis, pe, canela, 0.6),
+			anel(Vector3(x, 0.31, -0.06), 0.09, 0.094, tenis, canela), anel(Vector3(x, 0.335, -0.06), 0.094, 0.098, tenis.lightened(0.12), canela)], 6, Vector3.BACK, {"tampa_ini": false})
+		for i in 4:
+			caixa(Vector3(x, 0.14 + i * 0.045, 0.004 + i * 0.012), Vector3(0.07, 0.012, 0.014), detalhe, canela if i > 1 else pe)
+	elif alto:
 		solido([anel(Vector3(x, 0.1, -0.07), 0.064, 0.066, tenis, pe), anel(Vector3(x, 0.2, -0.075), 0.06, 0.062, tenis, pe),
 			anel(Vector3(x, 0.225, -0.075), 0.058, 0.06, detalhe2, pe)], 6, Vector3.BACK, {"tampa_ini": false})
 
@@ -840,7 +895,7 @@ const QUEDA_DA_BOCA := 0.098
 static func feitio_do_rosto(aparencia: Dictionary) -> Dictionary:
 	var f := {"largura": 0.93 if String(aparencia.get("corpo", "")) == "feminino" else 1.0, "pescoco": 1.0, "olho": 1.0, "boca": 1.0,
 		"sobrancelha": 1.0, "queixo": 0.0, "queixo_largo": 1.0, "nariz": Vector2.ONE, "maca": 1.0, "cavanhaque": false,
-		"pescoco_tatuado": false, "iris": Color(0.36, 0.2, 0.08)}
+		"pescoco_tatuado": false, "piercing": false, "dentes": [], "iris": Color(0.36, 0.2, 0.08)}
 	f.merge(aparencia.get("rosto", {}), true)
 	return f
 
@@ -909,9 +964,15 @@ func _cabeca_humana(base: float, rx: float, rz: float) -> void:
 	if bool(f["pescoco_tatuado"]):
 		var tinta := Color(0.1, 0.16, 0.2)
 		var y := _p("neck_01").y + 0.035
-		for item: Array in [[-0.03, 0.0, 0.02, 0.5], [-0.012, 0.014, 0.024, -0.5], [0.012, -0.004, 0.024, 0.6], [0.032, 0.012, 0.02, -0.4], [0.0, -0.014, 0.05, 0.0]]:
-			placa(Vector3(item[0], y + item[1], 0.05 * float(f["pescoco"]) - absf(item[0]) * 0.3), item[2], 0.007, Vector3(item[0] * 9.0, 0, 1), Vector3.UP, tinta, "neck_01",
-				TECIDO, Rect2(), item[3])
+		# Três X de hardcore, um do lado do outro.
+		for i in 3:
+			for g: float in [-0.75, 0.75]:
+				var px := (i - 1) * 0.027
+				placa(Vector3(px, y, 0.051 * float(f["pescoco"]) - absf(px) * 0.3), 0.024, 0.006, Vector3(px * 9.0, 0, 1), Vector3.UP, tinta, "neck_01", TECIDO, Rect2(), g)
+	if bool(f["piercing"]):
+		# Argola no nariz e um pino na sobrancelha.
+		caixa(Vector3(nl * 0.9, base + 0.106, z + 0.022), Vector3(0.012, 0.014, 0.014), COR_METAL, "Head", Basis(Vector3.BACK, 0.6), METAL)
+		caixa(Vector3(-0.085, base + 0.215, z + 0.002), Vector3(0.012, 0.022, 0.014), COR_METAL, "Head", Basis(Vector3.BACK, 0.3), METAL)
 	_rosto(base + 0.166, z, base, Vector3.ZERO)
 	_cabelo(base, rx, rz)
 	_cabeca_acessorios(base, rx, rz, z)
@@ -969,10 +1030,12 @@ func _cabelo(base: float, rx: float, rz: float) -> void:
 		cor = _roupa(cor)
 	var tem_gorro := false
 	for item in a.get("acessorios", []):
-		if String(item) in ["gorro", "bone", "capacete_obra", "chapeu_chef", "quepe", "capacete_bombeiro", "touca", "cabeca_mascote"]:
+		if String(item) in ["gorro", "bone", "capacete_obra", "chapeu_chef", "quepe", "capacete_bombeiro", "touca", "cabeca_mascote"] or String(item) in TralhaDosSkatistas.COBRE_O_CABELO:
 			tem_gorro = true
 	var topo := base + 0.345
-	if nome != "" and not tem_gorro:
+	if nome == "Hair_Punk" and not tem_gorro:
+		TralhaDosSkatistas.cabelo_punk(self, base, rx, rz)
+	elif nome != "" and not tem_gorro:
 		# Casco de cabelo: entrada na testa, desce mais atrás e dos lados.
 		var grosso := 0.012 if nome in ["Hair_Buzzed", "Hair_BuzzedFemale"] else 0.024
 		var aneis := [
@@ -1020,6 +1083,8 @@ func _cabeca_acessorios(base: float, rx: float, rz: float, z_frente: float) -> v
 	var testa := base + 0.235
 	for item_v in a.get("acessorios", []):
 		var item := String(item_v)
+		if TralhaDosSkatistas.na_cabeca(self, item, base, rx, rz):
+			continue
 		match item:
 			"gorro":
 				var aneis := [
@@ -1151,6 +1216,8 @@ func _acessorios() -> void:
 	var ombro_y := _p("upperarm_l").y
 	for item_v in a.get("acessorios", []):
 		var item := String(item_v)
+		if TralhaDosSkatistas.no_corpo(self, item):
+			continue
 		match item:
 			"corrente":
 				# Corrente no pescoço com pingente.
@@ -1178,14 +1245,6 @@ func _acessorios() -> void:
 				var eixo := (pulso - _p("lowerarm" + sufixo)).normalized()
 				solido([anel(pulso - eixo * 0.07, 0.056, 0.058, detalhe, "lowerarm" + sufixo),
 					anel(pulso - eixo * 0.015, 0.054, 0.056, detalhe, "lowerarm" + sufixo)], 6, Vector3.BACK)
-			"bag_entrega":
-				var z := -0.31
-				caixa(Vector3(0, y3 - 0.05, z), Vector3(0.44, 0.44, 0.3), detalhe, "spine_03")
-				caixa(Vector3(0, y3 + 0.18, z), Vector3(0.46, 0.035, 0.32), detalhe.darkened(0.25), "spine_03")
-				caixa(Vector3(0, y3 - 0.04, z - 0.152), Vector3(0.3, 0.13, 0.01), Color(0.96, 0.96, 0.92), "spine_03")
-				caixa(Vector3(0, y3 - 0.04, z - 0.158), Vector3(0.1, 0.06, 0.01), detalhe2, "spine_03")
-				for lado in [-1.0, 1.0]:
-					caixa(Vector3(0.12 * lado, ombro_y - 0.02, 0.0), Vector3(0.045, 0.02, 0.32), detalhe2, "spine_03", Basis(Vector3.RIGHT, 0.2))
 			"boia_patinho":
 				# Boia de patinho na cintura, com a cabeça na frente.
 				var yb := _p("pelvis").y + 0.1

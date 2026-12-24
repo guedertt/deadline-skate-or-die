@@ -40,6 +40,12 @@
 - Na última forma a arena vira perigo: sabão, óleo em chamas, trilho elétrico, maré de Glub, pistões ou jatos, sempre com metade do chão livre.
 - A barra ganhou riscos e o rosto do chefe, que muda junto; a música sobe a cada forma. Revanche com as três formas e 60% da vida.
 
+### Rata, Tijolo, Corre e Marrom (etapa 08)
+- **Quatro corpos novos**, cada um reconhecido só pela sombra, com proporções, roupa, rosto e jeito próprios. O Bode não mudou.
+- A **bag do Corre** abre de verdade no poder e na Entrega 540. A **Marrom** leva nas costas o amplificador que deu o apelido dela.
+- Retratos, 10 expressões, seleção, loja, cutscenes e as melhorias presas ao corpo acompanham cada corpo.
+- Teste rápido dividido em pedaços: `--pasta=interface`, `--suite=corpos`. O executor reprova se nada rodar.
+
 ## Versão 6.2.0 — Fases cheias, pixo na parede, fitas e telas de objeto (dezembro de 2026)
 
 ### Fases e cutscenes (etapa 01)

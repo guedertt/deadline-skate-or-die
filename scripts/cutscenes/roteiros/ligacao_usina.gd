@@ -16,7 +16,7 @@ func escrever() -> void:
 	acao(3.0, [em(0.7, vira("prensa", a)), em(1.1, pose("prensa", "caido", 5.0)), em(1.1, vai("prensa", [a + Vector3(-0.6, 0, 0.6)], 0.5)), em(1.5, juntos([som("chefe_pancada", 0.0), som("explosao", -6.0), treme(1.6), efeito("faiscas", a + Vector3(0, 1.0, 0), 3.0), efeito("fumaca", a + Vector3(0, 1.2, 0), 1.2), clarao(Color(1.0, 0.5, 0.2), 0.4), tira_obj("alavanca")])), em(2.1, som("sirene", -3.0))])
 	fala("alto_falante", "ATENÇÃO, COLABORADOR. EXPLOSÃO EM DEZ. NOVE. BOM DESCANSO.", [cam_de(Vector3(0, 1.4, 14.6), Vector3(0, 5.2, 21.6), Vector3(0, 1.6, 15.0), Vector3(0, 5.4, 21.6), 4.0, 60), musica("perseguicao", 0.6), volume_da_musica(-10.0)])
 	fala("tijolo", "Era só puxar a alavanca.", [cam(Vector3(-0.6, 1.6, 11.6), Vector3(0.6, 1.6, 9.4), 0.0, 40), cara("tijolo", "NORMAL"), vira("tijolo", Vector3(-1.0, 0, 12.6))])
-	fala("corre", "OITO! ELE PULOU O OITO!", [cam(Vector3(-0.35, 1.55, 8.9), Vector3(0.2, 1.35, 7.4), 0.0, 48), cara("corre", "GRITO"), pose("corre", "susto")])
+	fala("corre", "OITO! ELE PULOU O OITO!", [cam(Vector3(-0.35, 1.65, 9.0), Vector3(0.2, 1.52, 7.4), 0.0, 50), cara("corre", "GRITO"), pose("corre", "susto")])
 	var correm := []
 	for quem: String in ["bode", "rata", "marrom", "corre", "tijolo"]:
 		correm.append(sobe_no_skate(quem))

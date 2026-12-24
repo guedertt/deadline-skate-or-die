@@ -27,6 +27,8 @@ var _t := 0.0
 var _anim: Dictionary = {}
 var _proximo_evento := 0
 var _adereco: Node3D
+## As mãos deste corpo chegam mais alto ou mais baixo do que chegavam quando a atuação foi escrita.
+var _alcance := 1.0
 
 
 static func criar(novos: DadosDoPersonagem, novo_palco: Node3D, novo_rig: ModeloHumanoide, novo_shape: Node3D, novo_rosto: RostoExpressivo) -> AtuacaoDoSkatista:
@@ -36,6 +38,7 @@ static func criar(novos: DadosDoPersonagem, novo_palco: Node3D, novo_rig: Modelo
 	a.rig = novo_rig
 	a.shape = novo_shape
 	a.rosto = novo_rosto
+	a._alcance = AnimacoesDeSkatista.alcance(String(novos.id), novo_rig)
 	a._por_shape(AnimacoesDeSkatista.EM_PE)
 	return a
 
@@ -75,7 +78,7 @@ func _repouso() -> void:
 
 
 func _por_shape(s: Array) -> void:
-	shape.position = s[0]
+	shape.position = (s[0] as Vector3) * _alcance
 	shape.rotation_degrees = s[1]
 
 

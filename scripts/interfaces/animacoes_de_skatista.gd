@@ -231,6 +231,19 @@ const NEGAR := {"quadros": [
 	[0.8, {}]], "eventos": []}
 
 
+## Escala do corpo-padrão com que as poses de cada um foram escritas.
+const ESCALA_DO_ENSAIO := {"rata": 0.95, "tijolo": 1.1, "marrom": 0.97}
+
+
+## Até onde as mãos levantadas chegam, em relação ao corpo do ensaio (as posições do shape são multiplicadas por isto).
+static func alcance(id: String, rig: ModeloHumanoide) -> float:
+	if rig.proporcoes == null:
+		return 1.0
+	var agora := rig.posicao_real("upperarm_l").y + rig.posicao_real("upperarm_l").distance_to(rig.posicao_real("hand_l"))
+	var antes := rig.posicao_repouso("upperarm_l").y + rig.posicao_repouso("upperarm_l").distance_to(rig.posicao_repouso("hand_l"))
+	return agora * rig.scale.y / (antes * float(ESCALA_DO_ENSAIO.get(id, 1.0)))
+
+
 static func de(id: String, qual: String) -> Dictionary:
 	return NEGAR if qual == "negar" else (TODAS.get(id, {}) as Dictionary).get(qual, {})
 

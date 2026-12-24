@@ -295,13 +295,14 @@ static func _desenhar_objeto(m: MalhaLowPoly, id: String) -> void:
 			m.caixa(Vector3(0, -0.56, 0), Vector3(0.56, 0.56, 0.36), Color(0.92, 0.3, 0.12), Vector3(0, 20, 0))
 			m.caixa(Vector3(0, -0.29, 0), Vector3(0.6, 0.05, 0.4), Color(0.16, 0.14, 0.15), Vector3(0, 20, 0))
 			m.caixa(Vector3(0.06, -0.58, 0.18), Vector3(0.34, 0.16, 0.02), Constantes.COR_PAPEL, Vector3(0, 20, 0))
-		"marrom":  # baqueta quebrada
-			var pau := Color(0.85, 0.64, 0.38)
-			m.viga(Vector3(-0.02, -0.18, 0), Vector3(0.05, -0.56, 0), Vector2(0.075, 0.075), pau)
-			m.viga(Vector3(0.05, -0.56, 0), Vector3(-0.14, -0.92, 0.06), Vector2(0.07, 0.07), pau.darkened(0.1))
-			m.viga(Vector3(0.03, -0.5, 0.02), Vector3(0.1, -0.64, 0.05), Vector2(0.025, 0.025), pau.lightened(0.3))
-			m.esfera(Vector3(-0.15, -0.95, 0.06), Vector3(0.055, 0.08, 0.055), pau.lightened(0.1))
-			m.caixa(Vector3(0.02, -0.34, 0), Vector3(0.09, 0.1, 0.09), Color(0.1, 0.1, 0.1), Vector3(0, 0, 10))
+		"marrom":  # palheta de guitarra gasta, no cordão
+			var verde := Color(0.35, 0.85, 0.25)
+			m.viga(Vector3(0, -0.02, 0), Vector3(0.02, -0.3, 0), Vector2(0.022, 0.022), Color(0.12, 0.11, 0.12))
+			for i in 6:  # triângulo de cantos cheios, em faixas que afinam até a ponta
+				var y := -0.36 - i * 0.075
+				m.caixa(Vector3(0, y, 0), Vector3([0.46, 0.5, 0.44, 0.34, 0.22, 0.1][i], 0.077, 0.05), verde.darkened(0.05 * (i % 2)))
+			for g: float in [-42.0, 42.0]:
+				m.caixa(Vector3(0, -0.5, 0.03), Vector3(0.26, 0.045, 0.014), Color(0.08, 0.08, 0.09), Vector3(0, 0, g))
 
 
 func _process(delta: float) -> void:

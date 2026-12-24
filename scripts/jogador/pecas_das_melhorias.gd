@@ -692,7 +692,7 @@ func _soltar(lista: Array, p: CPUParticles3D, osso := "") -> void:
 	if _solto:
 		p.free()
 		return
-	(_rig.anexo(osso) if osso != "" else _no_skate).add_child(p)
+	(_rig.anexo(osso, true) if osso != "" else _no_skate).add_child(p)
 	lista.append(p)
 
 

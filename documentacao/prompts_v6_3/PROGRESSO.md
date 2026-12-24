@@ -52,9 +52,9 @@ Etapas 01 a 07 com código pronto; baterias e medição do Sufoco rodando. Próx
 - [x] Perigo da arena e luta justa
 
 ### [ ] 08 — Rata, Tijolo, Corre e Marrom
-- [ ] Proporções por dado
-- [ ] Quatro corpos
-- [ ] Tudo que muda junto
+- [x] Proporções por dado (`aparencia.proporcoes` → `ProporcoesDoCorpo`; `aparencia.jeito` → `JeitoDoCorpo`)
+- [x] Quatro corpos (`TralhaDosSkatistas`, `TampaDaBag`)
+- [x] Tudo que muda junto: seleção, silhueta, ficha, retratos e 10 expressões, loja, morte, filmadora, cutscenes, Malditas e melhorias presas ao corpo
 
 ### [ ] 09 — Fominha
 - [ ] Corpo, atributos e passiva No Ritmo
@@ -140,6 +140,14 @@ Etapas 01 a 07 com código pronto; baterias e medição do Sufoco rodando. Próx
 - **Dano por forma** 1 / 1,15 / 1,22: a dificuldade vem dos golpes novos, não do número.
 - **Robô das partidas** aprendeu a dispensar a tela da manobra nova; era o que travava as seis partidas na bateria da etapa 02. E subir de nível duas vezes em 3 s agora
   protege até as cartas mesmo sem a segunda explosão.
+
+### Etapa 08
+- **Proporção é um mapa por osso**, não um corpo novo: o boneco continua desenhado nas medidas-padrão e `ProporcoesDoCorpo` leva cada vértice, o repouso do esqueleto e a pele para o corpo de verdade. A altura geral continua sendo `escala`. Nenhum `if` por personagem.
+- **Vestido × carregado**: joelheira, colete e pulseira engrossam com o corpo (`anexo(osso, true)`); shape nas costas e coisa na mão, não.
+- **Bag do Corre**: marca inventada "JÁ VAI". A tampa abre para trás, longe das costas dele, no poder, na Entrega 540 e na Entrega Final.
+- **Marrom**: as tatuagens são três X, um raio de traço simples e um shape com rodinhas; nada que lembre grafismo de povo. O objeto da ficha virou uma palheta (era baqueta, e ela é guitarrista). A descrição conta o apelido.
+- **Rata** ficou com `parado` (estava em `parado_conversando`), porque o jeito agachado é que dá a cara dela.
+- Colisão, alcance e câmera não mudaram.
 
 ## Travado
 

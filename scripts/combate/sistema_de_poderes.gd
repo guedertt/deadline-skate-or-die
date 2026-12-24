@@ -679,6 +679,9 @@ func _marmitas_bomba() -> void:
 	if not _pronto("marmitas_bomba", maxf(2.8 - 0.2 * n, 1.4)):
 		return
 	var tras := jogador.global_position - jogador.direcao_frente() * 0.8
+	var rig := jogador.animacoes.rig
+	if rig and rig.tampa_da_bag:
+		rig.tampa_da_bag.abrir(0.55)
 	_largar_marmita(tras, n)
 	if _marco("combo_da_casa"):
 		var lado := jogador.direcao_frente().cross(Vector3.UP) * 1.8

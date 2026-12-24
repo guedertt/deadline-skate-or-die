@@ -71,7 +71,8 @@ func _montar() -> void:
 	var lista: Array = []
 	match _modo:
 		"humanos":
-			for id in ["bode", "corre", "marrom", "rata", "tijolo"]:
+			var so := OS.get_environment("SO")  # RETRATO: SO=marrom,rata
+			for id: String in so.split(",") if so != "" else ["bode", "corre", "marrom", "rata", "tijolo"]:
 				lista.append(BancoDeDados.personagem(StringName(id)).aparencia_completa())
 		"zumbis":
 			for id in ["comum", "comum", "comum", "corredor", "tanque", "explosivo", "cuspidor", "mutante"]:

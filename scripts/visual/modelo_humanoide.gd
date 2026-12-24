@@ -39,6 +39,11 @@ var olhos := Vector3(0, 1.7, 0.09)
 ## Seções do tronco (ver CorpoGeometrico) e quem mantém os braços fora dele.
 var tronco: Array = []
 var guarda: GuardaDosBracos
+## Proporções deste corpo (null = corpo-padrão). `cabeca`, `olhos` e `posicao_repouso` são sempre do corpo-padrão: é
+## nessas coordenadas que se desenha adereço, e `anexo()` converte.
+var proporcoes: ProporcoesDoCorpo
+## Só em quem leva a bag térmica (nula nos outros).
+var tampa_da_bag: TampaDaBag
 var _corpo: Node3D
 var _anexos: Dictionary = {}
 var _deslocamento := 0.0
@@ -86,7 +91,12 @@ func _montar(dados_aparencia: Dictionary, animado: bool, leve: bool = false) -> 
 	for m: MeshInstance3D in instancias:
 		if m != corpo_malha:
 			m.free()
-	var boneco := CorpoGeometrico.construir(aparencia, esqueleto, corpo_malha.skin)
+	proporcoes = ProporcoesDoCorpo.de(aparencia, esqueleto, corpo_malha.skin)
+	var boneco := CorpoGeometrico.construir(aparencia, esqueleto, corpo_malha.skin, proporcoes)
+	var quadril := esqueleto.get_bone_global_rest(esqueleto.find_bone("pelvis")).origin.y
+	if proporcoes:
+		proporcoes.vestir(esqueleto)
+		corpo_malha.skin = proporcoes.pele
 	corpo_malha.mesh = boneco["malha"]
 	corpo_malha.name = "Boneco"
 	var material := CorpoGeometrico.material(aparencia)
@@ -98,8 +108,11 @@ func _montar(dados_aparencia: Dictionary, animado: bool, leve: bool = false) -> 
 	tronco = boneco["tronco"]
 	malhas.append(corpo_malha)
 	# Pés no chão: as animações usam o quadril do manequim.
-	var pelvis := esqueleto.find_bone("pelvis")
-	_deslocamento = esqueleto.get_bone_global_rest(pelvis).origin.y - ALTURA_QUADRIL_ANIMACOES
+	_deslocamento = quadril - ALTURA_QUADRIL_ANIMACOES
+	if proporcoes:
+		# Perna mais curta ou mais comprida: o quadril dos clipes sobe e desce na mesma medida.
+		esqueleto.motion_scale = proporcoes.quadril
+		_deslocamento *= proporcoes.quadril
 	_corpo.position.y = _deslocamento
 	scale = Vector3.ONE * float(aparencia["escala"])
 	if animado:
@@ -114,10 +127,15 @@ func _montar(dados_aparencia: Dictionary, animado: bool, leve: bool = false) -> 
 		tocador.deterministic = false
 		# A pose procedural só fica pendurada no esqueleto enquanto tem influência: com qualquer
 		# modificador presente, o Skeleton3D recalcula todos os ossos em todo quadro (caro em hordas).
+		if aparencia.has("jeito"):
+			esqueleto.add_child(JeitoDoCorpo.criar(aparencia["jeito"]))
 		pose = PoseProcedural.new()
 		pose.name = "PoseProcedural"
 		pose.correcao_altura = _deslocamento
+		pose.escala_do_quadril = escala_do_quadril()
 		pose.influence = 0.0
+	if "bag_entrega" in aparencia["acessorios"]:
+		tampa_da_bag = TampaDaBag.prender(self)
 	for m in malhas:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
@@ -242,33 +260,63 @@ func junta(nome: String) -> Node3D:
 	return anexo(osso)
 
 
-func anexo(osso: String) -> Node3D:
-	if _anexos.has(osso):
-		return _anexos[osso]
+## `vestido` = peça que abraça o corpo (joelheira, colete, pulseira): engrossa e estica junto com ele. Sem isso, a peça
+## vai junto sem mudar de tamanho (shape nas costas, coisa na mão).
+func anexo(osso: String, vestido := false) -> Node3D:
+	vestido = vestido and proporcoes != null and osso != "Head"
+	var chave := osso + ("|v" if vestido else "")
+	if _anexos.has(chave):
+		return _anexos[chave]
 	var indice := esqueleto.find_bone(osso)
 	if indice < 0:
 		return self
 	var preso := BoneAttachment3D.new()
-	preso.name = "Anexo_" + osso
+	preso.name = "Anexo_" + osso + ("_vestido" if vestido else "")
 	preso.bone_name = osso
 	esqueleto.add_child(preso)
 	var alinhado := Node3D.new()
 	alinhado.name = "Alinhado"
 	alinhado.transform = esqueleto.get_bone_global_rest(indice).affine_inverse()
+	if proporcoes:
+		alinhado.transform *= proporcoes.do_anexo(osso, vestido)
 	preso.add_child(alinhado)
-	_anexos[osso] = alinhado
+	_anexos[chave] = alinhado
 	return alinhado
 
 
-## Posição de repouso de um osso no espaço do modelo (para posicionar acessórios).
+## Quanto o quadril deste corpo fica mais alto ou mais baixo que o do corpo-padrão ("quadril_pos" das poses vale para o padrão).
+func escala_do_quadril() -> float:
+	return proporcoes.quadril if proporcoes else 1.0
+
+
+## Posição de repouso de um osso no corpo-padrão (para posicionar acessórios dentro de um `anexo`).
 func posicao_repouso(osso: String) -> Vector3:
+	return proporcoes.antes.get(osso, Vector3.ZERO) if proporcoes else posicao_real(osso)
+
+
+## Posição de repouso de um osso neste corpo, com as proporções dele (IK das pernas).
+func posicao_real(osso: String) -> Vector3:
 	var indice := esqueleto.find_bone(osso)
 	return esqueleto.get_bone_global_rest(indice).origin if indice >= 0 else Vector3.ZERO
 
 
+## Um ponto do corpo-padrão preso ao osso, no mundo e na pose de agora.
+func no_mundo(ponto: Vector3, osso: String) -> Vector3:
+	var i := esqueleto.find_bone(osso)
+	var t := esqueleto.get_bone_global_pose(i) * esqueleto.get_bone_global_rest(i).affine_inverse()
+	if proporcoes:
+		t *= proporcoes.do_anexo(osso)
+	return esqueleto.global_transform * (t * ponto)
+
+
+## Altura da cabeça (com cabelo e chapéu) no tamanho em que ela aparece.
+func altura_da_cabeca() -> float:
+	return cabeca.size.y * scale.y * (proporcoes.cabeca if proporcoes else 1.0)
+
+
 ## Prende uma malha desenhada em coordenadas do modelo em repouso a um osso.
 func adicionar_malha_no_osso(osso: String, malha: Mesh, material: Material = null) -> MeshInstance3D:
-	var alvo := anexo(osso)
+	var alvo := anexo(osso, true)
 	var instancia := MeshInstance3D.new()
 	instancia.mesh = malha
 	instancia.material_override = material if material else Materiais.personagem()
