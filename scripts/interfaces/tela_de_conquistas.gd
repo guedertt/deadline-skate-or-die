@@ -84,9 +84,10 @@ func _montar_topo() -> void:
 		var feitas := 0
 		for i in range(_primeiras[g], _ultima[g] + 1):
 			feitas += 1 if Salvamento.conquista_obtida(conquistas[i].id) else 0
-		var aba := TemaDaInterface.botao("%s %d/%d" % [TrofeusDasConquistas.GRUPOS[g], feitas, _ultima[g] - _primeiras[g] + 1], ir_para_o_grupo.bind(g), 17)
-		aba.position = Vector2(334 + g * 172, 18)
-		aba.custom_minimum_size = Vector2(164, 48)
+		var aba := TemaDaInterface.botao("%s %d/%d" % [TrofeusDasConquistas.GRUPOS[g], feitas, _ultima[g] - _primeiras[g] + 1], ir_para_o_grupo.bind(g), 14)
+		var passo := 684.0 / TrofeusDasConquistas.GRUPOS.size()
+		aba.position = Vector2(334 + g * passo, 18)
+		aba.custom_minimum_size = Vector2(passo - 8.0, 48)
 		add_child(aba)
 		_abas.append(aba)
 	var total := TemaDaInterface.rotulo_pixo("%d / %d" % [Salvamento.total_de_conquistas(), conquistas.size()], 24, Constantes.COR_VERDE_SPRAY, 6)

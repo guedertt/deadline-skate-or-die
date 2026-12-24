@@ -938,7 +938,7 @@ func zona_comercio() -> void:
 				anterior = _mat(MAT_ONDULADO)
 				malha.caixa(_p(x, frente - lado * 0.1, 1.3), Vector3(7.4, 2.4, 0.05), Color(0.62, 0.64, 0.66), Vector3(0, _r(0), 0))
 				malha.material = anterior
-				for peca: Array in [["pixo", "a_rua_e_nossa", -1.9], ["tag", ["bode", "tijolo", "corre"][k % 3], 2.3]]:
+				for peca: Array in [["pixo", "a_rua_e_nossa", -1.9], ["tag", ["fominha", "bode", "tijolo", "corre"][k % 4], 2.3]]:
 					var d := Pixo.criar(peca[0], peca[1], Pixo.letra_que_cabe(peca[0], peca[1], 1.1, Vector2(3.4, 2.0)), Pixo.PRETO)
 					_objetos.add_child(d)
 					d.global_transform = Transform3D(Pixo.base_da_parede(_r(virada), 1.5), _p(x + float(peca[2]) * -lado, frente - lado * 0.12, 1.35))

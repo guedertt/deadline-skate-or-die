@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dono_do_recreio"
+nome = "Dono do Recreio"
+descricao = "Conclua 10 fases com o Fominha. Libera o Shape Recreio Dourado."
+estatistica = "fases_concluidas_fominha"
+meta = 10.0
+icone = "crown_b"
+recompensas = PackedStringArray("peca:deck_recreio_ouro")
+ordem = 45

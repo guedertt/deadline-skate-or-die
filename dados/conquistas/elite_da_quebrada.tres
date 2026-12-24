@@ -11,4 +11,4 @@ estatistica = "elites"
 meta = 10.0
 icone = "award"
 recompensas = PackedStringArray("latinhas:400")
-ordem = 25
+ordem = 26

@@ -12,12 +12,13 @@ func escrever() -> void:
 	lugar("pista", "pista_velha", 0.06, {"clima": "por_do_sol", "luz": 0.4})
 	lugar("rua", "pista_velha", 0.16, {"clima": "por_do_sol", "cenario": CenarioRua.do_tipo("bairro"), "luz": 0.9})
 	lugar("telhados", "pista_velha", 0.32, {"clima": "por_do_sol", "cenario": CenarioTelhados, "luz": 1.0})
-	turma(["bode", "rata", "tijolo", "corre", "marrom"])
+	turma(["bode", "rata", "tijolo", "corre", "marrom", "fominha"])
 	figurante("ze", ZE)
 	chefe("zelador", "zelador", "pista_velha", 0.62)
 	zumbis("z", 9, "pista_velha", ["comum", "comum", "corredor"])
 	lata()
 	lata("lata_do_ze")
+	objeto("alambrado", PecasDeCena.alambrado)
 	objeto("maquina", PecasDeCena.maquina_de_glub)
 	objeto("caixote", PecasDeCena.caixote)
 	objeto("caixote2", PecasDeCena.caixote)
@@ -42,6 +43,9 @@ func _sessao() -> void:
 	acao(2.4, [tira("rata"), tira("tijolo"), tira("marrom"), poe("corre", Vector3(-14, 0, 11), Vector3(6, 0, 11), {"skate": true}), poe("bode", Vector3(-17.5, 0, 12.6), Vector3(6, 0, 12), {"skate": true}),
 		rola("corre", [Vector3(3, 0, 10.4)], 2.6), rola("bode", [Vector3(0, 0, 12.4)], 2.6), cam_segue("corre", Vector3(-3.2, 0.7, 1.4), Vector3(0.4, 0.9, 0), 66),
 		em(0.5, manobra("corre", "pop_shove_it", 0.8, 0.72)), em(0.95, manobra("bode", "tre_flip", 1.25, 0.95))])
+	# Atrás da grade, um moleque de capa amarela copia o Bode e cai sentado.
+	acao(1.9, [tira("bode"), tira("corre"), poe_obj("alambrado", Vector3(-3.0, 0, 15.2)), poe("fominha", Vector3(-4.8, 0, 16.8), Vector3(0, 0, 16.8), {"skate": true, "cara": "CONCENTRADO"}), cam(Vector3(-3.4, 1.0, 13.2), Vector3(-3.0, 0.8, 16.8), 0.0, 48),
+		rola("fominha", [Vector3(-2.8, 0, 16.8)], 1.2), em(0.25, manobra("fominha", "tre_flip", 0.55, 0.75)), em(1.05, juntos([poe("fominha", Vector3(-2.8, 0, 16.8), Vector3(-3.2, 0, 13), {"pose": "sentado", "cara": "RAIVA", "shape": "sem"}), som("aterrissagem", -6.0), efeito("poeira", Vector3(-2.8, 0.1, 16.7), 1.2)]))])
 	quadro("A LATINHA", "sexta-feira, seis da tarde. último rolê do dia.", 2.4)
 
 

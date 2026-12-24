@@ -287,6 +287,35 @@ const SOBRANCELHAS := {
 	Expressao.GRITO: [22.0, 0.008, 0.0],
 }
 
+## Criança tonta: espirais no lugar dos olhos e a boca mole, com a língua de fora.
+const OLHO_TONTO := [
+	"....########....",
+	"..##wwwwwwww##..",
+	".#wwww####wwww#.",
+	".#www#wwww#www#.",
+	"#www#wwwwww#www#",
+	"#ww#www##www#ww#",
+	"#ww#ww#ww#ww#ww#",
+	"#ww#ww#wwww#www#",
+	"#ww#www####wwww#",
+	".#ww#wwwwwwww#..",
+	".#www######ww#..",
+	"..##wwwwwwww##..",
+	"....########...."]
+const BOCA_TONTA := [
+	"......................",
+	"......................",
+	"......................",
+	"...###......###.......",
+	"..#...##..##...##..##.",
+	".#......##.......##...",
+	"........##............",
+	".......#ll#...........",
+	".......#lvl#..........",
+	"........#ll#..........",
+	".........##...........",
+	"......................"]
+
 static var _texturas: Dictionary = {}
 
 var expressao := Expressao.NORMAL
@@ -302,7 +331,10 @@ var _centro := Vector3.ZERO
 var _pele := Color(0.78, 0.56, 0.42)
 ## Colunas da boca sem dente mesmo sem apanhar (dentes separados, janelinha).
 var _falhas: Array = []
+var _cabelo := Color(0.12, 0.08, 0.06)
 var _iris := Color(0.36, 0.2, 0.08)
+## Criança (`aparencia.crianca`): em vez de machucado fica suja e descabelada, e tonta no lugar dos olhos em X.
+var _crianca := false
 var _piscar := 3.0
 var _piscando := 0.0
 var _tempo := 0.0
@@ -333,6 +365,7 @@ func _montar(modelo: ModeloHumanoide) -> void:
 	var f := CorpoGeometrico.feitio_do_rosto(modelo.aparencia)
 	_iris = f["iris"]
 	_falhas = f["dentes"]
+	_crianca = bool(modelo.aparencia.get("crianca", false))
 	_centro = modelo.olhos
 	var olho: float = f["olho"]
 	_olho_e = _placa(Vector2(0.094, 0.086) * olho, _centro + Vector3(-0.052, 0.0, 0.013))
@@ -341,6 +374,7 @@ func _montar(modelo: ModeloHumanoide) -> void:
 	_olho_d.rotation.y = deg_to_rad(13.0)
 	_boca = _placa(Vector2(0.128, 0.078) * float(f["boca"]), _centro + Vector3(0, -CorpoGeometrico.QUEDA_DA_BOCA, 0.02))
 	var cabelo: Color = modelo.aparencia.get("cor_cabelo", Color(0.12, 0.08, 0.06))
+	_cabelo = cabelo
 	for lado: float in [-1.0, 1.0]:
 		var malha := MalhaLowPoly.new()
 		# Mais grossa perto do nariz.
@@ -476,6 +510,10 @@ func definir_estrago(novo: int) -> void:
 	for peca in _estragos:
 		peca.queue_free()
 	_estragos.clear()
+	if _crianca:
+		_sujar()
+		_aplicar(false)
+		return
 	if estrago >= 1:
 		_arranhao(Vector3(-0.07, -0.056, 0.016), 14.0)
 		_curativo(Vector3(0.082, -0.054, 0.009), 24.0, 28.0)
@@ -488,6 +526,38 @@ func definir_estrago(novo: int) -> void:
 		_gosma(Vector3(-0.05, -0.135, 0.016), 0.022, 0.03)
 		_gosma(Vector3(-0.1, 0.0, -0.022), 0.02, 0.06)
 	_aplicar(false)
+
+
+## Manchas de terra nas bochechas e na testa, mecha solta e gosma: nada de arranhão nem olho roxo.
+func _sujar() -> void:
+	if estrago >= 1:
+		_mancha(Vector3(-0.078, -0.05, 0.004), 0.024, -26.0)
+	if estrago >= 2:
+		_mancha(Vector3(0.084, -0.062, 0.0), 0.03, 28.0)
+		_mecha(Vector3(-0.03, 0.085, 0.03), 32.0)
+		_gosma(Vector3(-0.072, 0.075, 0.014), 0.021, 0.04)
+	if estrago >= 3:
+		_mancha(Vector3(0.02, 0.07, 0.012), 0.026, 4.0)
+		_mecha(Vector3(0.05, 0.088, 0.026), -38.0)
+		_gosma(Vector3(0.09, 0.05, -0.012), 0.024, 0.06)
+
+
+func _mancha(lugar: Vector3, raio: float, vira: float) -> void:
+	var m := MalhaLowPoly.new()
+	var terra := _pele.lerp(Color(0.26, 0.19, 0.13), 0.62)
+	for i in 8:
+		var a0 := TAU * i / 8.0
+		var a1 := TAU * (i + 1) / 8.0
+		var r0 := raio * (1.0 if i % 2 else 0.72)
+		var r1 := raio * (0.72 if i % 2 else 1.0)
+		m.triangulo(Vector3(0, 0, 0.004), Vector3(cos(a0) * r0, sin(a0) * r0 * 0.7, 0), Vector3(cos(a1) * r1, sin(a1) * r1 * 0.7, 0), terra)
+	_por(m, lugar, Vector3(0, vira, 12))
+
+
+func _mecha(lugar: Vector3, giro: float) -> void:
+	var m := MalhaLowPoly.new()
+	m.caixa(Vector3.ZERO, Vector3(0.02, 0.085, 0.016), _cabelo)
+	_por(m, lugar, Vector3(0, 0, giro))
 
 
 func _por(malha: MalhaLowPoly, lugar: Vector3, giro: Vector3) -> void:
@@ -554,11 +624,15 @@ func _textura_do_olho(e: Expressao, fechado: bool, espelhado: bool) -> Texture2D
 	var grade: Array = OLHOS[e]
 	if fechado:
 		grade = FECHADO
+	if _crianca and e == Expressao.MORTO:
+		return _da_grade("olho|tonto|%s" % espelhado, OLHO_TONTO, espelhado, [])
 	return _da_grade("olho|%d|%s|%s" % [e, fechado, espelhado], grade, espelhado, [])
 
 
 func _textura_da_boca(e: Expressao, sem_dente: bool) -> Texture2D:
-	var falta := _falhas + ([6, 7, 8] if sem_dente else [])
+	var falta := _falhas + ([6, 7, 8] if sem_dente and not _crianca else [])
+	if _crianca and e == Expressao.MORTO:
+		return _da_grade("boca|tonta", BOCA_TONTA, false, [])
 	return _da_grade("boca|%d|%s" % [e, falta], BOCAS[e], false, falta)
 
 

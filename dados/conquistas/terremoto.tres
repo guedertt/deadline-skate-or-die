@@ -11,4 +11,4 @@ estatistica = "abates_a_pe"
 meta = 250.0
 icone = "campfire"
 recompensas = PackedStringArray("latinhas:400")
-ordem = 22
+ordem = 23

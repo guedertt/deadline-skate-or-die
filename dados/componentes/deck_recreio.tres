@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosDoComponente" format=3]
+
+[ext_resource type="Script" path="res://scripts/skate/dados_do_componente.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deck_recreio"
+nome = "Shape Recreio"
+tipo = "deck"
+preco = 0
+estrelas_necessarias = 0
+atributos = {"manuseio": 0.1, "controle_aereo": 0.06}
+cor_primaria = Color(0.3, 0.34, 0.4, 1.0)
+cor_secundaria = Color(0.98, 0.95, 0.86, 1.0)
+estampa = "amarelinha"
+formato = "popsicle"
+brilho = false
+inicial = false
+descricao = "Shape do personagem: só sai por conquista."
+raridade = 1
+rastro = "faisca"
+dica = "o Fominha riscou com giz. não pisa na linha."

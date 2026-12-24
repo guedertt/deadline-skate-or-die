@@ -11,4 +11,4 @@ estatistica = "latinhas_douradas"
 meta = 12.0
 icone = "crown_b"
 recompensas = PackedStringArray("peca:deck_glub")
-ordem = 50
+ordem = 52

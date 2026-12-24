@@ -11,4 +11,4 @@ estatistica = "variedade_rata"
 meta = 12.0
 icone = "crown_a"
 recompensas = PackedStringArray("manobra:rei_dos_ratos")
-ordem = 29
+ordem = 30

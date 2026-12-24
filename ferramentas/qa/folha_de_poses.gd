@@ -34,7 +34,7 @@ func _fotografar() -> void:
 	camera.look_at_from_position(Vector3(0, 1.25, 9.0), Vector3(0, 1.05, 0))
 	var giro: float = {"tras": 180.0, "perfil": 90.0}.get(OS.get_environment("LADO"), 0.0)
 	var elenco := []
-	for id in ["bode", "rata", "tijolo", "corre", "marrom"]:
+	for id in ["bode", "rata", "tijolo", "corre", "marrom", "fominha"]:
 		var a: Node3D = Ator.skatista(id)
 		palco.add_child(a)
 		a.a_pe("nenhum")

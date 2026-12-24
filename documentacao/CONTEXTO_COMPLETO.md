@@ -199,7 +199,7 @@ dentro de uma janela de tempo. No chão, as aéreas saem com ollie automático. 
 **terminar antes de tocar o chão**; aterrissar no meio dela = queda (o skatista rola, o shape voa) e o
 combo se perde.
 
-**39 manobras em 6 classes** (7 delas exclusivas de skatista). O jogador começa só com o **Ollie** e o
+**41 manobras em 6 classes** (9 delas exclusivas de skatista). O jogador começa só com o **Ollie** e o
 **50-50**; cada uma das outras é uma **fita VHS** ganha uma por vez: desafio da própria manobra (Fáceis e Médias), fita escondida
 ou desafio (Difíceis), fita escondida ou pista bônus (Especialistas), queda de chefe (Lendárias); umas 1 em cada 4 vêm de conquista.
 Cada manobra e golpe tem um **efeito próprio** pequeno (até 8% do dano dela), um desenho próprio no chão e **domínio** bronze, prata e ouro, só visual.
@@ -253,7 +253,7 @@ Gancho (↓ ↑ J, lança para cima), Chute Giratório (← → K), Ombrada (↑
 da Quebrada (J J K), Terremoto de Shape (↓ ↓ L) e três exclusivos: Chifrada do Bode (→ → J), Mosh da
 Marrom (↑ ↓ K) e Tijolada do Tijolo (↓ ↓ J).
 
-### 9. Os 5 skatistas
+### 9. Os 6 skatistas
 
 | Skatista | Estilo | Atributos | Passiva | Exclusivos | Como liberar |
 |---|---|---|---|---|---|
@@ -262,6 +262,7 @@ Marrom (↑ ↓ K) e Tijolada do Tijolo (↓ ↓ J).
 | **Tijolo** | o parede; grandão e teimoso | +40 de vida, +10% defesa, ondas 15% maiores, +15% dano a pé, −8% velocidade | **Muralha**: a pé leva 30% menos dano e empurra quem bate nele | Tijolada (golpe), Chuva de Tijolos (poder) | Caçador de Chefes ou 1.500 |
 | **Corre** | o entregador de app no apocalipse, com bag térmica | +15% velocidade e remada, ímã maior, mais drops, −10 de vida | **Entrega Expressa**: cada latinha dá +4% de velocidade por 4 s (até 6×) | Entrega 540 (manobra), Marmitas-Bomba (poder) | Maratonista ou 1.200 |
 | **Marrom** | a punk, toda tatuada, criada no hardcore | +35% dano a pé, +8% crítico, +5% dano, +10 de vida | **Pogo**: golpes a pé seguidos batem +10% por acerto (até +60%) | Mosh (golpe), Microfonia (poder) | Brigona ou 2.000 |
+| **Fominha** | moleque de 10 anos que não larga a pista; capa de chuva amarela e fone de duas latinhas | +12% manuseio, +10% controle no ar, −15 de vida, −15% dano a pé | **No Ritmo**: manobra que termina na batida da música vale +12% (até +60%) | Pião 540 (manobra), Piões (poder) | Não Larga a Pista ou 1.600 |
 
 Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemorar) e **shapes próprios**
 (comum e dourado) liberados por conquistas do personagem. O retrato do HUD tem um **rosto expressivo**
@@ -329,7 +330,7 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
   torça), **cofre** (desafio de combo com tempo), **esconderijo** trancado (pague ou estoure o cadeado
   com um flip), **sobrevivente** encurralado num carro e o **Sucateiro**, que vende tralha. Também caixas
   de suprimentos e **muros de taguear** (tecla E): o jogo para 2 s e o skatista pixa a tag dele.
-- **Pixo** nas paredes é tinta projetada (Decal): letra de pixação paulistana, camadas, tags dos cinco skatistas e quatro turmas rivais.
+- **Pixo** nas paredes é tinta projetada (Decal): letra de pixação paulistana, camadas, tags dos seis skatistas e quatro turmas rivais.
 - **Viatura**: patrulha a avenida da Pista Velha (e das pistas bônus de bairro). Cruzou a linha
   vermelha, o HUD avisa "VOLTA PRA ÁREA!" com contagem de 5 s; se zerar, a viatura atropela. Os lugares
   das fases 2 a 6 são cercados e não têm viatura.
@@ -381,15 +382,15 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
 - **Latinhas** são a moeda. Na morte ou ao abandonar, as latinhas da corrida vão para a conta.
 - **Oficina**: 8 melhorias permanentes de atributo (Saúde de Ferro, Treino de Rua, Mente Afiada, Bolso
   Magnético, Sucateiro, Sorte Grande, Respiração de Combo, Segunda Chance).
-- **Garagem**: 67 peças (43 shapes, 7 trucks, 7 rodas, 4 rolamentos, 6 lixas só visuais) em cinco raridades.
+- **Garagem**: 69 peças (45 shapes, 7 trucks, 7 rodas, 4 rolamentos, 6 lixas só visuais) em cinco raridades.
   Comum tem forma própria (tábua de feira, porta de geladeira, tábua de passar...); Raro deixa rastro; Épico tem
   estampa viva e um efeito pequeno (Aquário, Lava, TV de Tubo, Amplificador, Freezer); Lendário muda de forma no
   ar (Asfalto Vivo, Glub Pura, Caixão); Maldito reage ao combo (Boca do Inferno, O Prazo). Compra-se com
   latinhas, ganha-se de chefe (25%, garantido na 4ª vitória), acha-se escondido em fase ou vence-se um desafio.
   Quatro conjuntos (Fogo, Glub, Lata Velha, Barulho). VER EM AÇÃO mostra a peça na filmadora antes de comprar.
-- **50 conquistas permanentes** por estatísticas (abates, golpes a pé, manobras, grinds, combos,
+- **54 conquistas permanentes** por estatísticas (abates, golpes a pé, manobras, grinds, combos,
   chefes, fases, tempo de jogo...) dão skatistas, peças do skate, latinhas e no máximo uma manobra cada. Ex.:
-  10 grinds → Boardslide; 150 manobras → Rata e Impossible; 100 abates a pé → Marrom.
+  10 grinds → Boardslide; 150 manobras → Rata e Impossible; 100 abates a pé → Marrom; combo de 15 → Fominha.
 - **Pontuação** separada de XP: abates e combos × **Multiplicador de Rua** (até ×8, cai sem ação ou ao
   levar dano). Ranking local com os 10 melhores; tampinhas (estrelas) guardadas nas três dificuldades.
 
@@ -530,7 +531,7 @@ Responda sempre em português do Brasil, direto ao ponto, respeitando as regras 
 
 Tirado dos arquivos de `dados/`: é o que o jogo usa. Se um número de outra seção for diferente, vale o daqui.
 
-### Manobras (39)
+### Manobras (41)
 
 Direções e botões na ordem em que se aperta.
 
@@ -563,6 +564,7 @@ Direções e botões na ordem em que se aperta.
 | Especialista | Laser Flip | ↓ ↓ → Flip | 850 | — | Heelflip com 360 frontside shove-it. Pouquíssimos acertam. |
 | Especialista | Bigspin Flip | ← ↓ ← Flip | 900 | — | Flip com 360 shove-it enquanto o corpo gira 180°. |
 | Especialista | Entrega 540 | → → Giro | 900 | Corre | Exclusiva do Corre: 540 com a bag térmica girando junto. Família GIRO, empurra muito. |
+| Especialista | Pião 540 | ↓ ↑ Giro | 900 | Fominha | Exclusiva do Fominha: volta e meia fechado que nem pião, braço colado e um pé só no shape. Família GIRO. |
 | Especialista | Rata Flip | → ← Flip | 1.000 | Rata | Exclusiva da Rata: duplo flip com meio giro do shape, limpo e certeiro. Família FLIP. |
 | Lendária | Kickflip Triplo | ← Flip ← ← Flip | 1.600 | — | Três voltas de kickflip. Precisa de MUITO tempo no ar. |
 | Lendária | Darkslide | ↑ ↓ Flip ↑ Grind | 1.800 | — | Grind com o shape de cabeça para baixo. Lendário e destruidor de lixa. |
@@ -575,6 +577,7 @@ Direções e botões na ordem em que se aperta.
 | Maldita | Rei dos Ratos | → ← Giro ↓ Flip Maldita | 6.000 | Rata | Exclusiva da Rata. Gira o shape na ponta do dedo e chama a maré: os ratos jogam todo mundo pro alto. |
 | Maldita | Roda Infernal | ↑ ↑ Giro ↓ Flip Maldita | 6.000 | Marrom | Exclusiva da Marrom. Deita no ar, vira hélice e abre a roda: sombras giram e o amplificador estoura. |
 | Maldita | Skate or Die | ↑ ↓ Flip Giro Maldita | 6.000 | — | Ergue o shape acima da cabeça e crava no chão. Uma caveira de shapes quebrados sobe e fecha a boca. |
+| Maldita | Só Mais Uma | ↓ ↑ Flip ← Giro Maldita | 6.000 | Fominha | Exclusiva do Fominha. Enrola o corpo, puxa a corda e solta: um pião gigante varre a rua inteira. |
 
 ### Combos especiais (8)
 
@@ -608,10 +611,11 @@ Direções e botões na ordem em que se aperta.
 | Terremoto de Shape | 3,2 | 600 | — | ↓ ↓ SHAPE: bate o skate no chão e abre uma cratera. |
 | Sequência da Quebrada | 3,6 | 500 | — | SOCO SOCO CHUTE: jab, direto e um giratório de finalização. |
 
-### Skatistas (5)
+### Skatistas (6)
 
 - **Bode**, o equilibrado: "Cresceu nessa rua. Faz de tudo um pouco e não cai fácil." Skatista do bairro desde moleque. Equilibrado em tudo: anda, briga e manobra na média. Atributos: —. Passiva **Teimosia**: A cada 25 s, a primeira queda vira um "se segurou": não cai e o combo continua. Exclusivo: Chifrada. Poder: Berro do Bode. Como libera: liberado desde o começo.
 - **Corre**, o entregador: "O mundo acabou, mas o pedido ainda está no prazo." Faz entrega de app no meio do apocalipse. Muito rápido, e a bag térmica carrega mais coisa: pega itens de mais longe e acha mais caçambas. Atributos: velocidade máxima +0,15, aceleração +0,15, raio de coleta +0,5, chance de item extra +0,15, vida máxima −10. Passiva **Entrega Expressa**: Cada latinha pega dá +4% de velocidade por 4 s (acumula até 6 vezes). Exclusivo: Entrega 540. Poder: Marmitas-Bomba. Como libera: conquista Maratonista ou 1.200 latinhas.
+- **Fominha**, o moleque: "Só mais uma. Depois eu vou. Mentira." Tem uns 10 anos e não larga a pista pra ninguém. Leve e solto no ar; quem joga no ritmo da música vai longe com ele. Atributos: manuseio +0,12, controle aéreo +0,1, vida máxima −15, dano a pé −0,15. Passiva **No Ritmo**: Manobra que termina na batida vale +12% de dano e pontos, até +60%. Fora dela perde um degrau. O círculo no chão marca a hora. Exclusivo: Pião 540. Poder: Piões. Como libera: conquista Não Larga a Pista ou 1.600 latinhas.
 - **Marrom**, a punk: "Indígena, punk e barulhenta. Resolve no braço e pede bis." Guitarrista da cidade, debochada e brava. O apelido vem do primeiro amplificador, uma caixa marrom de feira. No braço ela é a melhor: socos e chutes doem muito mais. Atributos: dano a pé +0,35, chance crítico +0,08, dano +0,05, vida máxima +10. Passiva **Pogo**: Golpes a pé em sequência batem cada vez mais forte: +10% por acerto, até +60%. Exclusivo: Mosh. Poder: Microfonia. Como libera: conquista Brigona ou 2.000 latinhas.
 - **Rata**, a técnica: "Pequena, rápida e técnica. Ninguém pega, ninguém repete." Pequena, rápida e técnica. Aguenta pouco, mas ninguém a alcança e as manobras saem limpas. Atributos: velocidade máxima +0,12, manuseio +0,1, vida máxima −20. Passiva **Variedade**: Cada manobra DIFERENTE no combo vale +6% de pontos e dano (até +60%). Repetir não soma. Exclusivo: Rata Flip. Poder: Ratazanas. Como libera: conquista Manobreira ou 900 latinhas.
 - **Tijolo**, o parede: "Anda devagar porque o chão é que sai da frente." Grandão e teimoso. Mais lento, mas aguenta tudo, bate com força e abre espaço no braço. Atributos: vida máxima +40, redução dano +0,1, velocidade máxima −0,08, raio do impacto +0,15, dano a pé +0,15. Passiva **Muralha**: A pé leva 30% menos dano, e quem bate nele é empurrado para trás. Exclusivo: Tijolada. Poder: Chuva de Tijolos. Como libera: conquista Caçador de Chefes ou 1.500 latinhas.
@@ -650,7 +654,7 @@ Direções e botões na ordem em que se aperta.
 | Trevo Podre | 4 | Zumbis deixam cair itens de cura e ímãs com mais frequência. | nível 3, **Trevo-bomba**: 10% dos abates explodem em 2,6 m.; nível 4, **Quarta folha**: Toda escolha de nível vem com uma carta a mais. |
 | Trucks Soltos | 5 | Afrouxe os parafusos: curva como cobra e para quase na hora. | nível 3, **Curva cortante**: Curva fechada em velocidade corta em volta do skate.; nível 5, **Freada seca**: Frear forte solta uma onda que derruba a frente. |
 
-### Poderes (16)
+### Poderes (17)
 
 | Nome | Nível máximo | O que faz | Marcos |
 |---|---|---|---|
@@ -665,6 +669,7 @@ Direções e botões na ordem em que se aperta.
 | Latas-Bomba | 5 | Latas de spray viram granadas caseiras: você arremessa no zumbi mais perto. | nível 3, **Lata dupla**: Duas latas por arremesso.; nível 5, **Lata de fragmento**: Cada lata solta 3 explosões menores. |
 | Marmitas-Bomba | 5 | Exclusivo do Corre: em alta velocidade, larga marmitas para trás que explodem na cara da horda. | nível 3, **Marmita quente**: A explosão deixa fogo no chão.; nível 5, **Combo da casa**: Larga 3 marmitas por vez. |
 | Microfonia | 5 | Exclusivo da Marrom: o amplificador nas costas solta anéis de microfonia (dobra a pé). | nível 3, **Quarto anel**: Mais um anel, o maior de todos.; nível 5, **Zumbido**: Os anéis deixam tonto por 0,6 s. |
+| Piões | 5 | Exclusivo do Fominha: a cada 4 batidas da música sai um pião que ricocheteia de zumbi em zumbi. | nível 3, **Fieira dupla**: Mais um pião por vez.; nível 5, **Pião-bomba**: Quando para, o pião explode em 2,8 m. |
 | Ratazanas | 5 | Exclusivo da Rata: as ratazanas do esgoto saem correndo e mordem os zumbis. | nível 3, **Ninhada**: Mais duas ratazanas por vez.; nível 5, **Rato-bomba**: A mordida explode em 2,2 m. |
 | Rojão no Ollie | 5 | Todo ollie solta um rojão teleguiado no zumbi mais perto. | nível 3, **Rojão duplo**: Mais um rojão por ollie.; nível 5, **Rojão de vara**: A explosão solta 3 faíscas que caçam outros zumbis. |
 | Shape-Bumerangue | 5 | A pé, você arremessa o shape como bumerangue: acerta na ida e na volta. | nível 3, **Também no skate**: O bumerangue sai também em cima do skate.; nível 5, **Bumerangue duplo**: Dois shapes, um para cada lado. |
@@ -729,9 +734,9 @@ Vida antes dos multiplicadores de fase, dificuldade e ciclo.
 | Quebrada | A rua como ela é. | ×0,85 | ×1 | ×0,85 | ×1 |
 | Deadline | Eles combinam ataque. Paga melhor. | ×1 | ×1,05 | ×1 | ×1,5 |
 
-### Garagem (67 peças)
+### Garagem (69 peças)
 
-#### Shapes (43)
+#### Shapes (45)
 
 | Peça | Raridade | Como consegue | Atributos | Efeito | Conjunto | Como é |
 |---|---|---|---|---|---|---|
@@ -751,6 +756,7 @@ Vida antes dos multiplicadores de fase, dificuldade e ciclo.
 | Shape da Entrega | Raro | o Corre guarda um na bag. | velocidade máxima +0,06, raio de coleta +0,2 | — | — | Shape do personagem: só sai por conquista. |
 | Shape Hardcore | Raro | a Marrom só dá pra quem bate de frente. | dano a pé +0,12, dano +0,04 | — | — | Shape do personagem: só sai por conquista. |
 | Shape da Rataria | Raro | a Rata achou no esgoto. e escondeu. | manuseio +0,15, janela de combo +0,15 | — | — | Shape do personagem: só sai por conquista. |
+| Shape Recreio | Raro | o Fominha riscou com giz. não pisa na linha. | manuseio +0,1, controle aéreo +0,06 | — | — | Shape do personagem: só sai por conquista. |
 | Inferno na Rua | Raro | 2.400 latinhas | manuseio +0,1, vida máxima +10 | — | fogo | Chamas pintadas à mão. Rápido e resistente. |
 | Risco Biológico | Raro | 2.600 latinhas | estabilidade +0,08, vida máxima +25 | — | — | Compensado reforçado com placas de contenção. Durável. |
 | Jornal de Ontem | Raro | 2.600 latinhas | manuseio +0,12, vida máxima −5 | — | — | Papel machê com a manchete do fim do mundo. |
@@ -771,6 +777,7 @@ Vida antes dos multiplicadores de fase, dificuldade e ciclo.
 | Shape Hardcore Dourado | Épico | arrancado da mão de cinco chefes. | dano a pé +0,18, dano +0,06 | latinha | — | Versão dourada do shape do personagem: só para quem fez por merecer. |
 | Lava | Épico | cai do chefe O Pro Morto | dano +0,05, velocidade máxima +0,03 | brasa | fogo | A crosta racha e brilha. Não encosta a mão. |
 | Shape da Rataria Dourado | Épico | a coroa do esgoto virou shape. | manuseio +0,23, janela de combo +0,23 | latinha | — | Versão dourada do shape do personagem: só para quem fez por merecer. |
+| Shape Recreio Dourado | Épico | tocou o sinal e ninguém foi embora. | manuseio +0,15, controle aéreo +0,09 | latinha | — | Versão dourada do shape do personagem: só para quem fez por merecer. |
 | TV de Tubo | Épico | cai do chefe Rei do Trânsito | janela de combo +0,2, manuseio +0,05 | chiado | barulho | Só pega um canal: o teu. |
 | Asfalto Vivo | Lendário | a rua inteira, de uma vez só. | dano +0,06, velocidade máxima +0,06 | fenda | fogo | Um pedaço da rua que se quebra e se remonta no ar. |
 | Caixão | Lendário | cinco mil enterros e ele é teu. | vida máxima +30, dano +0,03 | fantasma | — | A tampa abre no flip. Quem mora dentro não reclama. |
@@ -836,7 +843,7 @@ Vida antes dos multiplicadores de fase, dificuldade e ciclo.
 | Sucateiro | 5 | 90 | 60 | 0 | Ganha mais latinhas em todas as corridas. |
 | Treino de Rua | 5 | 80 | 60 | 0 | Anos de treino: todas as manobras causam mais dano. |
 
-### Conquistas (50)
+### Conquistas (54)
 
 | Conquista | Como se faz | O que libera |
 |---|---|---|
@@ -852,6 +859,7 @@ Vida antes dos multiplicadores de fase, dificuldade e ciclo.
 | Açougue Ambulante | Abata 400 zumbis. Libera o shape Risco Biológico. | Risco Biológico |
 | Voadora | Abata 50 zumbis lutando a pé. | 150 latinhas |
 | Combo de Dez | Faça um combo de 10 manobras. Libera o shape Descarga. | Descarga |
+| Não Larga a Pista | Faça um combo de 15 manobras. Libera o Fominha. | Fominha |
 | Rei do Corrimão | Faça 50 grinds. Libera os Trucks de Titânio. | Trucks de Titânio |
 | Rasteira | Acerte 150 golpes a pé. | 200 latinhas |
 | Girador | Acerte 400 manobras. Libera os Rolamentos de Cerâmica. | Rolamentos de Cerâmica |
@@ -873,11 +881,14 @@ Vida antes dos multiplicadores de fase, dificuldade e ciclo.
 | Alvará Vencido | Com o Tijolo, abata 1.000 zumbis. Libera o Embargo Total. | Embargo Total |
 | Cinco Estrelas | Com o Corre, pegue 6.000 latinhas. Libera a Entrega Final. | Entrega Final |
 | Última Música | Com a Marrom, derrote um chefe terminando a pé. Libera a Roda Infernal. | Roda Infernal |
+| A Mãe Já Chamou | Com o Fominha, feche 10 combos de 15 ou mais. Libera a Maldita Só Mais Uma. | Só Mais Uma |
 | Lenda do Apocalipse | Vença o Marco Zero. | 1.000 latinhas |
 | Cabra da Peste | Conclua 5 fases com o Bode. Libera o Shape Chifrudo. | Shape Chifrudo |
 | Teimoso que Nem Bode | Se segure 40 vezes com a Teimosia do Bode. Libera o Shape Chifrudo Dourado. | Shape Chifrudo Dourado |
 | Entrega no Prazo | Pegue 1.500 latinhas com o Corre. Libera o Shape da Entrega. | Shape da Entrega |
 | Motoboy do Apocalipse | Conclua 10 fases com o Corre. Libera o Shape da Entrega Dourado. | Shape da Entrega Dourado |
+| No Compasso | Acerte 8 manobras seguidas na batida com o Fominha. Libera o Shape Recreio. | Shape Recreio |
+| Dono do Recreio | Conclua 10 fases com o Fominha. Libera o Shape Recreio Dourado. | Shape Recreio Dourado |
 | Roda Punk | Derrube 300 zumbis a pé com a Marrom. Libera o Shape Hardcore. | Shape Hardcore |
 | Sem Chefe, Sem Patrão | Derrote 5 chefes com a Marrom. Libera o Shape Hardcore Dourado. | Shape Hardcore Dourado |
 | Rata de Pista | Faça um combo de 12 manobras com a Rata. Libera o Shape da Rataria. | Shape da Rataria |

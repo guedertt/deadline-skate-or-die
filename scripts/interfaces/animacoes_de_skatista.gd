@@ -219,6 +219,44 @@ const TODAS := {
 			[1.4, {}, {"p": Vector3.ZERO}]],
 			"eventos": [[0.1, "cara:RAIVA"], [0.3, "vento"], [0.74, "soco"], [1.2, "cara:NORMAL"]]},
 	},
+	"fominha": {
+		"curta": {"quadros": [
+			[0.0, {}],
+			[0.14, {"quadril_pos": Vector3(0, -0.07, 0), "tronco": Vector3(16, 0, 8), "cabeca": Vector3(18, 0, 10), "braco_e": Vector3(-30, 0, 20), "antebraco_e": Vector3(-90, 0, 0), "braco_d": Vector3(-30, 0, -20), "antebraco_d": Vector3(-90, 0, 0),
+				"perna_e": Vector3(-16, 0, 8), "canela_e": Vector3(30, 0, 0), "perna_d": Vector3(-16, 0, -8), "canela_d": Vector3(30, 0, 0)}],
+			[0.28, {"tronco": Vector3(-6, 0, -8), "cabeca": Vector3(-12, 0, -8), "braco_e": Vector3(-40, 0, 30), "antebraco_e": Vector3(-70, 0, 0), "braco_d": Vector3(-40, 0, -30), "antebraco_d": Vector3(-70, 0, 0)}, {"y": 0.08}],
+			[0.42, {"quadril_pos": Vector3(0, -0.07, 0), "tronco": Vector3(16, 0, -8), "cabeca": Vector3(18, 0, -10), "braco_e": Vector3(-30, 0, 20), "antebraco_e": Vector3(-90, 0, 0), "braco_d": Vector3(-30, 0, -20), "antebraco_d": Vector3(-90, 0, 0),
+				"perna_e": Vector3(-16, 0, 8), "canela_e": Vector3(30, 0, 0), "perna_d": Vector3(-16, 0, -8), "canela_d": Vector3(30, 0, 0)}, {"y": 0.0}],
+			[0.58, {"tronco": Vector3(-4, 0, 6), "cabeca": Vector3(-10, 0, 8), "braco_e": Vector3(-40, 0, 30), "antebraco_e": Vector3(-70, 0, 0), "braco_d": Vector3(-40, 0, -30), "antebraco_d": Vector3(-70, 0, 0)}, {"y": 0.05}],
+			[0.8, {}, {"y": 0.0}]],
+			"eventos": [[0.0, "cara:PROVOCANDO"], [0.14, "estalo"], [0.42, "estalo"]]},
+		"completa": {"quadros": [
+			[0.0, {}],
+			# "Já vou": diz que não com a cabeça e bate o pé, um de cada vez.
+			[0.16, {"cabeca": Vector3(4, 40, 0), "braco_e": Vector3(20, 0, 12), "antebraco_e": Vector3(-20, 0, 0), "braco_d": Vector3(20, 0, -12), "antebraco_d": Vector3(-20, 0, 0), "perna_d": Vector3(-60, 0, -6), "canela_d": Vector3(80, 0, 0)}],
+			[0.28, {"tronco": Vector3(10, 0, 0), "cabeca": Vector3(4, -40, 0), "braco_e": Vector3(24, 0, 12), "antebraco_e": Vector3(-20, 0, 0), "braco_d": Vector3(24, 0, -12), "antebraco_d": Vector3(-20, 0, 0)}],
+			[0.42, {"cabeca": Vector3(4, 40, 0), "braco_e": Vector3(20, 0, 12), "antebraco_e": Vector3(-20, 0, 0), "braco_d": Vector3(20, 0, -12), "antebraco_d": Vector3(-20, 0, 0), "perna_e": Vector3(-60, 0, 6), "canela_e": Vector3(80, 0, 0)}],
+			[0.54, {"tronco": Vector3(10, 0, 0), "cabeca": Vector3(6, 0, 0), "braco_e": Vector3(24, 0, 12), "antebraco_e": Vector3(-20, 0, 0), "braco_d": Vector3(24, 0, -12), "antebraco_d": Vector3(-20, 0, 0)}, {"s": EM_PE}],
+			# Um dedo para cima: só mais uma.
+			[0.76, {"tronco": Vector3(-6, 0, 0), "cabeca": Vector3(-10, 0, 10), "braco_d": Vector3(-150, 0, -10), "antebraco_d": Vector3(-20, 0, 0), "braco_e": Vector3(10, 0, 30), "antebraco_e": Vector3(-86, -40, 0)}],
+			[1.1, {"tronco": Vector3(-6, 0, 0), "cabeca": Vector3(-10, 0, -10), "braco_d": Vector3(-156, 0, -10), "antebraco_d": Vector3(-10, 0, 0), "braco_e": Vector3(10, 0, 30), "antebraco_e": Vector3(-86, -40, 0)}, {"s": EM_PE, "y": 0.0, "g": 0.0}],
+			[1.28, {"quadril_pos": Vector3(0, -0.14, 0), "tronco": Vector3(26, 0, 0), "braco_e": Vector3(30, 0, 14), "braco_d": Vector3(30, 0, -14), "perna_e": Vector3(-34, 0, 6), "canela_e": Vector3(60, 0, 0), "perna_d": Vector3(-34, 0, -6), "canela_d": Vector3(60, 0, 0)}, {"s": MONTADO}],
+			[1.5, {"braco_e": Vector3(0, 0, 168), "braco_d": Vector3(0, 0, -168), "cabeca": Vector3(-12, 0, 0), "perna_e": Vector3(-50, 0, 8), "canela_e": Vector3(80, 0, 0)}, {"y": 0.4, "g": 220.0}],
+			[1.7, EM_CIMA, {"y": 0.1, "g": 360.0}],
+			[2.1, EM_CIMA, {"y": 0.1, "g": 360.0}]],
+			"eventos": [[0.0, "cara:RAIVA"], [0.28, "shape"], [0.54, "shape"], [0.6, "cara:PROVOCANDO"], [1.2, "shape"], [1.32, "ollie"], [1.38, "giro"], [1.7, "shape"], [1.72, "cara:FELIZ"]]},
+		"exclusivo": {"quadros": [
+			[0.0, {}],
+			[0.22, EM_CIMA, {"s": MONTADO, "y": 0.1, "g": 0.0}],
+			[0.36, {"quadril": Vector3(0, 78, 0), "quadril_pos": Vector3(0, -0.24, 0), "tronco": Vector3(26, -60, 0), "braco_e": Vector3(20, 0, 60), "braco_d": Vector3(-20, 0, -60),
+				"perna_e": Vector3(-60, 0, 14), "canela_e": Vector3(92, 0, 0), "perna_d": Vector3(-56, 0, -14), "canela_d": Vector3(92, 0, 0)}, {"g": 30.0}],
+			[0.66, {"quadril": Vector3(0, 78, 0), "tronco": Vector3(-4, 0, 0), "cabeca": Vector3(-14, 0, 0), "braco_e": Vector3(0, 0, 170), "braco_d": Vector3(0, 0, -170), "antebraco_e": Vector3.ZERO, "antebraco_d": Vector3.ZERO,
+				"perna_e": Vector3(-76, 0, 6), "canela_e": Vector3(110, 0, 0), "perna_d": Vector3(-8, 0, -4), "canela_d": Vector3(14, 0, 0)}, {"g": -330.0, "p": Vector3(0, 0.7, 0)}],
+			[0.96, EM_CIMA, {"g": -540.0, "p": Vector3.ZERO}],
+			[1.2, EM_CIMA],
+			[1.55, {}, {"y": 0.0, "g": -720.0, "s": EM_PE}]],
+			"eventos": [[0.0, "cara:CONCENTRADO"], [0.38, "ollie"], [0.44, "giro"], [0.96, "shape"], [1.0, "cara:FELIZ"], [1.5, "cara:NORMAL"]]},
+	},
 }
 
 ## Bloqueado: a silhueta só balança a cabeça.
@@ -232,7 +270,7 @@ const NEGAR := {"quadros": [
 
 
 ## Escala do corpo-padrão com que as poses de cada um foram escritas.
-const ESCALA_DO_ENSAIO := {"rata": 0.95, "tijolo": 1.1, "marrom": 0.97}
+const ESCALA_DO_ENSAIO := {"rata": 0.95, "tijolo": 1.1, "marrom": 0.97, "fominha": 0.8}
 
 
 ## Até onde as mãos levantadas chegam, em relação ao corpo do ensaio (as posições do shape são multiplicadas por isto).

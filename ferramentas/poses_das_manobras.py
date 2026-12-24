@@ -162,6 +162,13 @@ def poses(V3, V2L):
             q(0.42, tronco=(-6, 0, 16), cabeca=(-10, -30, 0), bt=(-20, 0, 24), at=(-150, 0, 0), bf=(-96, 0, -70), af=(0, 0, 0), cola=1, agacha=0.42, corpo=(-24, 0, 14)),
             q(0.58, tronco=(-6, 0, 16), cabeca=(-10, -30, 0), bt=(-20, 0, 24), at=(-150, 0, 0), bf=(-96, 0, -70), af=(0, 0, 0), cola=1, agacha=0.42, corpo=(-24, 0, 14)),
             fim(cola=1)]),
+        "piao_540": dict(altura_shape=0.52, rotacao_prancha=V3((0.0, 0.0, 0.0)), curva_do_corpo=V2L([(0.05, 0.0), (0.3, 0.3), (0.72, 0.8), (0.95, 1.0)]), quadros=[
+            inicio(cola=1),
+            q(0.16, tronco=(16, -50, 0), bt=(20, 0, 80), bf=(-30, 0, -90), cola=1, agacha=0.5),
+            # Pose: pião. Braços esticados e juntos no alto, corpo fininho e um joelho recolhido.
+            q(0.36, tronco=(-4, 0, 0), cabeca=(-14, 0, 0), bt=(0, 0, 170), bf=(0, 0, -170), at=(0, 0, 0), af=(0, 0, 0), pe_f=(0, 0.26, -0.1), cf=0, ct=1, agacha=0.82),
+            q(0.7, tronco=(-4, 0, 0), cabeca=(-14, 0, 0), bt=(0, 0, 170), bf=(0, 0, -170), at=(0, 0, 0), af=(0, 0, 0), pe_f=(0, 0.26, -0.1), cf=0, ct=1, agacha=0.82),
+            fim(cola=1)]),
         "rata_flip": dict(altura_shape=0.56, curva_da_prancha=duas, quadros=[
             inicio(),
             q(0.2, tronco=(24, 20, 0), bt=(-30, 0, 118), bf=(20, 0, -40), pe_f=(-0.34, 0.16, 0.24), agacha=0.44),

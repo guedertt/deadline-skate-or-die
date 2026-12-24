@@ -11,4 +11,4 @@ estatistica = "golpes_a_pe"
 meta = 150.0
 icone = "shield"
 recompensas = PackedStringArray("latinhas:200")
-ordem = 13
+ordem = 14

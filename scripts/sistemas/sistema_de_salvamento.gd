@@ -22,7 +22,7 @@ func _ready() -> void:
 
 ## Estatísticas contadas também por personagem ("<chave>_<id do personagem>").
 const ESTATISTICAS_POR_PERSONAGEM := ["fases_concluidas", "chefes", "latinhas", "abates_a_pe", "melhor_combo", "teimosias",
-	"abates", "manobras_fortes", "variedade", "chefes_a_pe"]
+	"abates", "manobras_fortes", "variedade", "chefes_a_pe", "combos_15", "ritmo"]
 
 
 func _dados_padrao() -> Dictionary:

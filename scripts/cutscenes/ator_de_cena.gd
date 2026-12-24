@@ -50,7 +50,6 @@ const POSES := {
 	"bandeja": {"braco_d": Vector3(0, 0, -56), "antebraco_d": Vector3(0, 0, -104), "braco_e": Vector3(-30, 0, 20), "antebraco_e": Vector3(-60, 0, 0)},
 	"arremessa": {"braco_d": Vector3(-120, 0, -20), "antebraco_d": Vector3(-20, 0, 0), "tronco": Vector3(18, -26, 0), "braco_e": Vector3(20, 0, 30), "perna_e": Vector3(-26, 0, 8), "canela_e": Vector3(20, 0, 0), "perna_d": Vector3(20, 0, -8)},
 }
-const SHAPES := {"bode": "deck_bode", "rata": "deck_rataria", "tijolo": "deck_alvenaria", "corre": "deck_entrega", "marrom": "deck_hardcore"}
 const SUBIDA_DO_GRIND := 0.3
 const DESCIDA_DO_GRIND := 0.36
 
@@ -199,7 +198,7 @@ static func _pecas_de(dados: DadosDoPersonagem) -> Dictionary:
 	var pecas := ConstrutorDeSkate.pecas_equipadas()
 	if String(dados.id) == Salvamento.personagem_selecionado() and pecas["deck"] != "deck_basico":
 		return pecas
-	return ConstrutorDeSkate.pecas_equipadas().merged({"deck": SHAPES.get(String(dados.id), "deck_basico")}, true)
+	return ConstrutorDeSkate.pecas_equipadas().merged({"deck": dados.shape_proprio}, true)
 
 
 # --- Ordens do roteiro ----------------------------------------------------------------------------------

@@ -308,6 +308,8 @@ func _iniciar_aerea(manobra: DadosDaManobra) -> void:
 	manobra_atual = manobra
 	progresso = 0.0
 	_duracao = max(manobra.duracao / jogador.atributos.manuseio, 0.12)
+	if jogador.passiva:
+		_duracao = jogador.passiva.duracao_no_ritmo(_duracao)
 	manobra_iniciada.emit(manobra)
 	Eventos.manobra_iniciada.emit(manobra)
 	Audio.tocar("manobra", -3.0, 0.05, (0.85 + manobra.classe * 0.08) * DadosDaManobra.TOM_DA_FAMILIA[manobra.familia()])

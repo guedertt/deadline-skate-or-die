@@ -45,7 +45,7 @@ func registrar(manobra: DadosDaManobra) -> Dictionary:
 	nomes_no_combo.append(manobra.nome)
 	var bonus_da_vez := ManobraDaVez.bonus_de_pontos(get_tree(), manobra)
 	var variedade := _variedade()
-	var bonus_passiva := jogador.passiva.mult_variedade(variedade) if jogador.passiva else 1.0
+	var bonus_passiva := jogador.passiva.mult_manobra(variedade) if jogador.passiva else 1.0
 	var pontos := int(manobra.pontos * fator_repeticao * bonus_da_vez * bonus_passiva)
 	pontos_acumulados += pontos
 	janela_total = bal.janela_combo_base + a.janela_combo
@@ -149,6 +149,7 @@ func finalizar(interrompido: bool) -> void:
 		Salvamento.registrar_maximo("melhor_combo", contagem_final)
 		if contagem_final >= 15:
 			Salvamento.incrementar("combos_15")
+			Salvamento.incrementar_do_personagem("combos_15")
 	Eventos.combo_finalizado.emit(contagem_final, total, interrompido)
 	Eventos.combo_tempo.emit(0.0, 1.0, false)
 

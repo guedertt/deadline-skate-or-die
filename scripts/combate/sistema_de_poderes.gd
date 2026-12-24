@@ -8,7 +8,7 @@ extends Node
 ##            corrimao_eletrico, cachorro_punk, rojao, shape_bumerangue, camera_lenta,
 ##            clone_fantasma.
 ##  Exclusivos: berro_do_bode (Bode), marmitas_bomba (Corre), microfonia (Marrom),
-##            ratazanas (Rata), chuva_de_tijolos (Tijolo).
+##            ratazanas (Rata), chuva_de_tijolos (Tijolo), pioes (Fominha).
 ##  Fusões:   inferno_de_rojao (gasolina + rojão), show_de_alta_tensao (boombox + corrimão
 ##            elétrico), matilha_fantasma (cachorro + clone), shape_acorrentado (corrente +
 ##            bumerangue), nuvem_quimica (spray + latas-bomba).
@@ -25,12 +25,17 @@ const MAX_POCAS := 30
 @onready var jogador: Jogador = get_parent()
 
 var _relogio := 0.0
+## Piões girando ao mesmo tempo.
+const MAX_PIOES := 6
+
 var _recargas: Dictionary = {}
 var _projeteis: Array = []
 var _pocas: Array = []
 var _boomboxes: Array = []
 var _caes: Array = []
 var _marmitas: Array = []
+var _pioes: Array = []
+var _batidas := 0
 var _bumerangues: Array = []
 var _fantasmas: Array = []
 var _orbita: Node3D
@@ -47,12 +52,13 @@ func _ready() -> void:
 		skate.grind_terminado.connect(_ao_sair_do_grind)
 	Eventos.manobra_executada.connect(_ao_manobrar)
 	Eventos.combo_atualizado.connect(_ao_combo)
+	Eventos.batida.connect(_ao_bater)
 
 
 func _exit_tree() -> void:
 	if _camera_lenta > 0.0:
 		Engine.time_scale = 1.0
-	for lista in [_pocas, _boomboxes, _caes, _marmitas, _bumerangues, _fantasmas, _projeteis]:
+	for lista in [_pocas, _boomboxes, _caes, _marmitas, _pioes, _bumerangues, _fantasmas, _projeteis]:
 		for item in lista:
 			var visual = item.get("visual") if item is Dictionary else null
 			if visual is Node and is_instance_valid(visual):
@@ -130,6 +136,7 @@ func _physics_process(delta: float) -> void:
 	_atualizar_pocas(delta)
 	_atualizar_boomboxes(delta)
 	_atualizar_marmitas(delta)
+	_atualizar_pioes(delta)
 	_atualizar_bumerangues(delta)
 	_atualizar_fantasmas(delta)
 	_atualizar_caes(delta)
@@ -741,6 +748,72 @@ func _anel_de_microfonia(raio: float, dano: float) -> void:
 	EfeitosVisuais.onda_de_impacto(centro + Vector3(0, 1.0, 0), raio, Color(COR_SOM, 0.6), 0.28, 0.45)
 
 
+## Fominha: a cada 4 batidas da música sai um pião que ricocheteia de zumbi em zumbi.
+func _ao_bater(_numero: int) -> void:
+	var n := nivel("pioes")
+	if n == 0 or not is_instance_valid(jogador) or not jogador.pode_agir():
+		return
+	_batidas += 1
+	if _batidas < 4 or _mais_proximo(jogador.global_position, 12.0) == null:
+		return
+	_batidas = 0
+	for i in (2 if _marco("piao_a_mais") else 1):
+		if _pioes.size() < MAX_PIOES:
+			_soltar_piao(n, i)
+	Audio.tocar("manobra", -10.0, 0.05, 1.5)
+
+
+func _soltar_piao(n: int, i: int) -> void:
+	var malha := MalhaLowPoly.new()
+	malha.cilindro(Vector3(0, 0.02, 0), 0.02, 0.1, 5, Color(0.75, 0.77, 0.8))
+	malha.cilindro(Vector3(0, 0.1, 0), 0.05, 0.2, 8, Color(0.9, 0.25, 0.2), Vector3.ZERO, 0.24)
+	malha.cilindro(Vector3(0, 0.3, 0), 0.24, 0.07, 8, Color(1.0, 0.8, 0.12))
+	malha.cilindro(Vector3(0, 0.37, 0), 0.24, 0.1, 8, Color(0.16, 0.42, 0.82), Vector3.ZERO, 0.08)
+	malha.caixa(Vector3(0.14, 0.335, 0), Vector3(0.22, 0.075, 0.1), Constantes.COR_PAPEL)
+	var visual := _visual_de(malha)
+	visual.global_position = jogador.global_position + Vector3(0.5 * (i * 2 - 1), 0.05, 0)
+	_pioes.append({"visual": visual, "saltos": 3 + n, "ultimo": null, "t": 0.0, "n": n})
+
+
+func _atualizar_pioes(delta: float) -> void:
+	for i in range(_pioes.size() - 1, -1, -1):
+		var p: Dictionary = _pioes[i]
+		var visual := p["visual"] as Node3D
+		if not is_instance_valid(visual):
+			_pioes.remove_at(i)
+			continue
+		p["t"] += delta
+		visual.rotation = Vector3(sin(float(p["t"]) * 9.0) * 0.18, float(p["t"]) * 26.0, 0)
+		var ultimo: Variant = p["ultimo"]
+		var alvo := _mais_proximo(visual.global_position, 9.0, [ultimo] if is_instance_valid(ultimo) else [])
+		if alvo == null or int(p["saltos"]) <= 0 or float(p["t"]) > 7.0:
+			_parar_piao(visual, int(p["n"]))
+			_pioes.remove_at(i)
+			continue
+		var ate := alvo.global_position + Vector3(0, 0.05, 0) - visual.global_position
+		if ate.length() > 0.7:
+			visual.global_position += ate.normalized() * minf(12.0 * delta, ate.length())
+			continue
+		p["saltos"] = int(p["saltos"]) - 1
+		p["ultimo"] = alvo
+		SistemaDeDano.aplicar_em_area(get_tree(), visual.global_position, 1.0, (7.0 + 4.0 * int(p["n"])) * _mult(),
+			{"tipo": "piao", "repulsao": 4.0, "atordoamento": 0.3, "origem": visual.global_position, "cor": Constantes.COR_AMARELO})
+		EfeitosVisuais.faiscas(visual.global_position + Vector3(0, 0.3, 0), Constantes.COR_AMARELO, 6)
+		Audio.tocar("impacto", -16.0, 0.1, 1.6)
+
+
+## Acabou o embalo: tomba e some; no máximo, explode.
+func _parar_piao(visual: Node3D, n: int) -> void:
+	if _marco("piao_bomba"):
+		_explodir(visual.global_position, 2.8, (14.0 + 6.0 * n) * _mult(), Constantes.COR_AMARELO)
+		visual.queue_free()
+		return
+	var t := visual.create_tween()
+	t.tween_property(visual, "rotation:z", 1.4, 0.35)
+	t.tween_property(visual, "scale", Vector3.ONE * 0.05, 0.2)
+	t.tween_callback(visual.queue_free)
+
+
 ## Rata: ratazanas que correm até os zumbis e mordem.
 func _ratazanas() -> void:
 	var n := nivel("ratazanas")
@@ -925,6 +998,8 @@ static func descrever(habilidade: String, n: int) -> String:
 			return "Acima de 6 m/s larga marmitas-bomba para trás a cada %s s (%d de dano)." % [FuncoesAuxiliares.numero_com_virgula(maxf(2.8 - 0.2 * n, 1.4)), 16 + 8 * n]
 		"microfonia":
 			return "A cada %s s o amplificador solta 3 anéis de microfonia (%d de dano cada; dobra a pé)." % [FuncoesAuxiliares.numero_com_virgula(maxf(7.5 - 0.6 * n, 4.0)), 6 + 4 * n]
+		"pioes":
+			return "A cada 4 batidas da música solta %s que ricocheteia até %d vezes (%d de dano por batida)." % ["1 pião" if n < 3 else "2 piões, cada um", 3 + n, 7 + 4 * n]
 		"ratazanas":
 			return "A cada %s s solta %s que mordem zumbis (%d de dano, deixa tonto)." % [FuncoesAuxiliares.numero_com_virgula(maxf(5.0 - 0.4 * n, 2.5)), "1 ratazana" if n < 2 else "%d ratazanas" % (1 + int(n / 2.0)), 8 + 5 * n]
 		"chuva_de_tijolos":

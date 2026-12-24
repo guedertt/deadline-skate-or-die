@@ -11,4 +11,4 @@ estatistica = "abates_a_pe"
 meta = 100.0
 icone = "fire"
 recompensas = PackedStringArray("personagem:marrom")
-ordem = 15
+ordem = 16

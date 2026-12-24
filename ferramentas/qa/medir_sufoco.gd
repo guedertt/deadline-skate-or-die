@@ -25,7 +25,7 @@ func _jogar() -> void:
 		var pesos: Array = []
 		for p in OS.get_environment("PESOS").split(","):
 			pesos.append(float(p))
-		load("res://scripts/fases/sistema_de_dificuldade.gd").pesos_do_sufoco = pesos
+		load("res://scripts/fases/sistema_de_dificuldade.gd").pesos_do_sufoco[OS.get_environment("DIFICULDADE")] = pesos
 	load("res://scripts/chefes/apresentacao_de_chefe.gd").ativa = false
 	var robo = load("res://testes/robo_do_sufoco.gd").new()
 	root.add_child(robo)

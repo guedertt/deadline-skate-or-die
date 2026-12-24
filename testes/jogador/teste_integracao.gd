@@ -805,7 +805,7 @@ func _ate_o_chao(j: Jogador) -> void:
 func _malditas() -> void:
 	_teste_atual = "integracao_malditas"
 	var antes := _liberar_manobras()
-	for quem in ["bode", "rata", "tijolo", "corre", "marrom"]:
+	for quem in ["bode", "rata", "tijolo", "corre", "marrom", "fominha"]:
 		Corrimao.sortear_zumbis = false
 		var pista := PistaDeEnsaio.new()
 		raiz.add_child(pista)
@@ -2392,7 +2392,7 @@ func _mapa_tapumes_e_moradores() -> void:
 	Salvamento.registrar_fase_vencida("pizzaria")
 	pizza.refazer()
 	verificar(pizza._corpo.get_node("Chefe").get_meta("vencido"), "Chefe vencido ganha o rosto pintado")
-	verificar_igual(mapa.moradores.size(), 5, "Cinco moradores no mapa")
+	verificar_igual(mapa.moradores.size(), 6, "Seis moradores no mapa")
 	for m in mapa.moradores:
 		verificar(m.position.distance_to((mapa.ilhas[MoradorDoMapa.GENTE[m.id]["ilha"]] as IlhaDoMapa).position) < 20.0, "%s fora da ilha" % m.id)
 		for grupo: Array in MoradorDoMapa.GENTE[m.id]["falas"]:
@@ -2794,7 +2794,7 @@ func _bracos_fora_do_corpo() -> void:
 	var palco := Node3D.new()
 	raiz.add_child(palco)
 	var elenco: Array[AtorDeCena] = []
-	for id in ["bode", "rata", "tijolo", "corre", "marrom"]:
+	for id in ["bode", "rata", "tijolo", "corre", "marrom", "fominha"]:
 		var a := AtorDeCena.skatista(id)
 		palco.add_child(a)
 		a.a_pe()
@@ -4747,7 +4747,7 @@ func _loja_que_muda_1() -> void:
 
 func _loja_que_muda_2() -> void:
 	# Com um escolhido diferente em cada estado, todo mundo passa pelo seu canto.
-	await _loja_em_todos_os_estados(["bode", "rata", "tijolo", "corre", "marrom"], "")
+	await _loja_em_todos_os_estados(["bode", "rata", "tijolo", "corre", "marrom", "fominha"], "")
 
 
 ## A loja monta nos sete estados; os sete pontos continuam no lugar, separados e à vista.
@@ -4851,9 +4851,9 @@ func _conferir_ficha(menu: MenuPrincipal, quem: String) -> void:
 func _ficha_do_skatista() -> void:
 	_teste_atual = "integracao_ficha"
 	var guardados := Salvamento.dados.duplicate(true)
-	var todos := ["bode", "rata", "tijolo", "corre", "marrom"]
+	var todos := ["bode", "rata", "tijolo", "corre", "marrom", "fominha"]
 	# (forte, fraco) de cada um; o Bode é igual em tudo.
-	var esperado := {"bode": Vector2i(-1, -1), "rata": Vector2i(2, 1), "tijolo": Vector2i(1, 0), "corre": Vector2i(4, 1), "marrom": Vector2i(3, -1)}
+	var esperado := {"bode": Vector2i(-1, -1), "rata": Vector2i(2, 1), "tijolo": Vector2i(1, 0), "corre": Vector2i(4, 1), "marrom": Vector2i(3, -1), "fominha": Vector2i(2, 1)}
 	var folha := Rect2(20, 20, 336, 530)
 	for lado: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
 		var tela := SubViewport.new()
@@ -4903,7 +4903,7 @@ func _ficha_do_skatista() -> void:
 				ficha.abrir_detalhes(true)
 				verificar(not ficha._parafusos.visible and ficha._detalhes.visible and not ficha._simples.visible, "%s: os detalhes trocam a folha inteira" % qual)
 			if livre:
-				verificar_igual(desenhos.size(), 5, "Os cinco têm conjuntos de parafusos diferentes")
+				verificar_igual(desenhos.size(), todos.size(), "Todos têm conjuntos de parafusos diferentes")
 		verificar_igual(ficha._mundo.get_children().filter(func(n: Node) -> bool: return n == ficha._papel).size(), 1, "Só uma folha no prego")
 		tela.queue_free()
 	Salvamento.dados = guardados
@@ -4912,7 +4912,7 @@ func _ficha_do_skatista() -> void:
 func _selecao_na_calcada() -> void:
 	_teste_atual = "integracao_selecao"
 	var guardados: Array = Salvamento.dados["personagens"]
-	Salvamento.dados["personagens"] = ["bode", "rata", "tijolo", "corre", "marrom"]
+	Salvamento.dados["personagens"] = ["bode", "rata", "tijolo", "corre", "marrom", "fominha"]
 	var cena := _abrir_loja()
 	await _esperar(0.3)
 	var menu := cena.get_node("Interface/Menu") as MenuPrincipal
@@ -4976,7 +4976,7 @@ func _selecao_na_calcada() -> void:
 	Salvamento.dados["personagens"] = ["bode"]
 	Salvamento.dados["latinhas"] = 5000
 	menu._abrir_selecao()
-	for id in ["corre", "marrom", "rata", "tijolo"]:
+	for id in ["corre", "fominha", "marrom", "rata", "tijolo"]:
 		verificar_igual((fila.skatistas[id]["nome"] as Label3D).text, "???", "%s bloqueado não diz o nome no chão" % id)
 		menu._focar_personagem(BancoDeDados.personagem(StringName(id)))
 		_conferir_ficha(menu, id + " bloqueado")
@@ -4996,7 +4996,7 @@ func _atuacoes_dos_skatistas() -> void:
 	_teste_atual = "integracao_atuacoes"
 	var guardados: Array = Salvamento.dados["personagens"]
 	for liberados: bool in [true, false]:
-		Salvamento.dados["personagens"] = ["bode", "rata", "tijolo", "corre", "marrom"] if liberados else []
+		Salvamento.dados["personagens"] = ["bode", "rata", "tijolo", "corre", "marrom", "fominha"] if liberados else []
 		var fila := FilaDeSkatistas.new()
 		raiz.add_child(fila)
 		fila.montar()
@@ -6503,7 +6503,7 @@ func _pixo_no_muro() -> void:
 		verificar(Pixo.existe("vez", Pixo.apelido(m.nome)), "Pintura da vez: %s" % m.nome)
 	for t: String in ConstrutorDeCenario.FRASES_GRAFITE:
 		verificar(Pixo.existe("pixo", Pixo.apelido(t)), "Pintura da frase: %s" % t)
-	for id: String in ["bode", "rata", "tijolo", "corre", "marrom"]:
+	for id: String in ["bode", "rata", "tijolo", "corre", "marrom", "fominha"]:
 		verificar(Pixo.existe("tag", id) and TracosDasTags.TRACOS.has(id), "Tag de %s" % id)
 	for id: String in MapaDaCorrida.NOS:
 		verificar(Pixo.existe("nome", Pixo.apelido(MapaDaCorrida.nome(id).to_upper().replace("REVANCHE: ", ""))), "Nome no tapume: %s" % id)

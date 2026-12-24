@@ -11,4 +11,4 @@ estatistica = "latinhas_corre"
 meta = 6000.0
 icone = "award"
 recompensas = PackedStringArray("manobra:entrega_final")
-ordem = 31
+ordem = 32

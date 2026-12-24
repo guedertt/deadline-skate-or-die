@@ -133,6 +133,7 @@ escondida nas fases, pista bônus, chefe ou conquista. A pausa e a estante (TAB)
 | 4 · Especialista | Entrega 540 | → → G | aérea | **só de quem é: Corre** |
 | 4 · Especialista | Inward Heelflip | ↑ ↓ → F | aérea | conquista **Especialista** (Dispare 5 combos especiais) |
 | 4 · Especialista | Laser Flip | ↓ ↓ → F | aérea | pista bônus: Vença a pista bônus Trilho Energizado |
+| 4 · Especialista | Pião 540 | ↓ ↑ G | aérea | **só de quem é: Fominha** |
 | 4 · Especialista | Rata Flip | → ← F | aérea | **só de quem é: Rata** |
 | 4 · Especialista | Smith Grind | ↓ ← R | grind | pista bônus: Vença a pista bônus Corrimão Sem Fim |
 | 5 · Lendária | 900 do Apocalipse | ← → G ← → G F | aérea | chefe: Derrube o Pro Morto, no Marco Zero |
@@ -146,6 +147,7 @@ escondida nas fases, pista bônus, chefe ou conquista. A pausa e a estante (TAB)
 | 6 · Maldita | Rei dos Ratos | → ← G ↓ F H | aérea | Rata · conquista **Coroa de Esgoto** (Com a Rata, faça um combo com 12 manobras diferentes) |
 | 6 · Maldita | Roda Infernal | ↑ ↑ G ↓ F H | aérea | Marrom · conquista **Última Música** (Com a Marrom, derrote um chefe terminando a pé) |
 | 6 · Maldita | Skate or Die | ↑ ↓ F G H | aérea | conquista **Pacto com o Asfalto** (Feche 25 combos de 15 ou mais) |
+| 6 · Maldita | Só Mais Uma | ↓ ↑ F ← G H | aérea | Fominha · conquista **A Mãe Já Chamou** (Com o Fominha, feche 10 combos de 15 ou mais) |
 <!-- fim fitas:manobras -->
 
 ## Luta a pé

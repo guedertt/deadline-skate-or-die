@@ -3,7 +3,7 @@ extends Node3D
 ## Quem mora na loja: os skatistas liberados que não são o escolhido, cada um na sua, e o Seu Zé.
 ##   BODE lixa um shape ou dorme no sofá de pneu · RATA desmonta um rolamento no chão · TIJOLO leva a mesma
 ##   caixa de um lado para o outro · CORRE lê o celular e reclama da nota · MARROM cola cartaz (depois que o
-##   palco existe, afina a guitarra)
+##   palco existe, afina a guitarra) · FOMINHA roda pião no chão e briga com ele quando para
 ## De vez em quando olham para o objeto escolhido no menu. Na primeira vez que a loja aparece num estado
 ## novo, param tudo e olham espantados para a novidade.
 ##
@@ -15,6 +15,7 @@ const LUGARES := {
 	"tijolo": [Vector3(-4.4, 0, -2.5), 90.0],
 	"corre": [Vector3(-2.6, 0, 1.45), 34.0],
 	"marrom": [Vector3(-2.85, 0, -0.7), 22.0],
+	"fominha": [Vector3(-0.75, 0, 1.55), 6.0],
 }
 const TIJOLO_VAI_ATE := -2.95
 const ESPANTO := 5.0
@@ -48,6 +49,7 @@ var _caixa: Node3D
 var _reclama: Label3D
 var _vassoura: Node3D
 var _lixa: Node3D
+var _piao: Node3D
 
 
 func montar(novo: DadosDaLoja, novidade: bool) -> void:
@@ -87,7 +89,7 @@ func reparar_em(ponto: Variant) -> void:
 ## Volume de cada um, para conferir que não tampa os objetos do menu.
 func ocupados() -> Array:
 	var lista: Array = []
-	var altura := {"bode": 0.95 if _bode_acordado() else 0.72, "rata": 0.95, "tijolo": 1.85, "corre": 1.36, "marrom": 1.45 if estado.indice >= 4 else 1.05}
+	var altura := {"bode": 0.95 if _bode_acordado() else 0.72, "rata": 0.95, "tijolo": 1.85, "corre": 1.36, "marrom": 1.45 if estado.indice >= 4 else 1.05, "fominha": 0.95}
 	for quem: String in bonecos:
 		var p := (bonecos[quem] as Node3D).position
 		var largo := Vector3(1.5, 0, 1.3) if quem == "bode" else Vector3(0.7, 0, 0.7)
@@ -293,6 +295,27 @@ static func _tocando(t: float) -> Dictionary:
 	return p
 
 
+func _montar_fominha(b: BonecoDaLoja, a: Node3D) -> void:
+	b.pose(NO_CHAO)
+	b.cara(RostoExpressivo.Expressao.CONCENTRADO)
+	var m := MalhaLowPoly.new()
+	m.cilindro(Vector3.ZERO, 0.008, 0.05, 6, Color(0.75, 0.77, 0.8))
+	m.cilindro(Vector3(0, 0.045, 0), 0.03, 0.1, 8, Color(0.9, 0.25, 0.2), Vector3.ZERO, 0.11)
+	m.cilindro(Vector3(0, 0.145, 0), 0.11, 0.03, 8, Color(1.0, 0.8, 0.12))
+	m.cilindro(Vector3(0, 0.175, 0), 0.11, 0.05, 8, Color(0.16, 0.42, 0.82), Vector3.ZERO, 0.03)
+	m.caixa(Vector3(0.06, 0.16, 0), Vector3(0.1, 0.032, 0.05), Constantes.COR_PAPEL)
+	_piao = _malha(m)
+	_piao.position = Vector3(0, 0, 0.72)
+	a.add_child(_piao)
+	# A fieira largada e o caderno da escola servindo de pista.
+	var resto := MalhaLowPoly.new()
+	resto.caixa(Vector3(0, 0.006, 0.72), Vector3(0.62, 0.012, 0.46), Color(0.25, 0.5, 0.85), Vector3(0, -8, 0))
+	resto.caixa(Vector3(0, 0.013, 0.72), Vector3(0.56, 0.004, 0.4), Color(0.96, 0.95, 0.88), Vector3(0, -8, 0))
+	for i in 5:
+		resto.viga(Vector3(0.36 + 0.05 * i, 0.012, 0.56 + 0.07 * (i % 2)), Vector3(0.41 + 0.05 * i, 0.012, 0.56 + 0.07 * ((i + 1) % 2)), Vector2(0.012, 0.012), Color(0.95, 0.92, 0.8))
+	a.add_child(_malha(resto))
+
+
 func _roncar(pai: Node3D, onde: Vector3) -> void:
 	for i in 3:
 		var z := Label3D.new()
@@ -437,6 +460,20 @@ func _viver(quem: String, b: BonecoDaLoja, delta: float) -> void:
 			_reclama.position = Vector3(0.1, 1.5 + f * 0.07, 0.1)
 			_reclama.modulate.a = bravo
 			_reclama.outline_modulate.a = bravo
+		"fominha":
+			# Roda, bambeia, tomba; ele bate no chão de raiva e solta de novo.
+			var f := fmod(t, 8.0)
+			var caiu := f > 6.0
+			var bambo := smoothstep(3.5, 6.0, f) * 0.35
+			_piao.rotation = Vector3(0, 0, 1.35) if caiu else Vector3(sin(t * 7.0) * (0.06 + bambo), t * 24.0, cos(t * 7.0) * (0.06 + bambo))
+			_piao.position.y = 0.09 if caiu else 0.014
+			var p := NO_CHAO.duplicate()
+			var bate := absf(sin((f - 6.0) * 9.0)) if caiu and f < 7.4 else 0.0
+			p["cabeca"] = Vector3(24, sin(t * 1.4) * 6.0, 0)
+			p["braco_d"] = Vector3(-42 - bate * 40.0, 0, 4)
+			p["braco_e"] = Vector3(-42 - bate * 40.0, 0, -4)
+			b.pose(p, delta)
+			b.cara(RostoExpressivo.Expressao.RAIVA if caiu else RostoExpressivo.Expressao.CONCENTRADO)
 		"marrom":
 			if estado.indice >= 4:
 				b.pose(_tocando(t), delta)

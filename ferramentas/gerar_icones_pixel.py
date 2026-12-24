@@ -764,6 +764,21 @@ def p_marmitas_bomba(a):
     estrela(a, 23, 3, 2.6, OURO, 4, 0.35)
 
 
+def piao(a, x, y, s=1.0):
+    a.poli([(x + 1 * s, y + 8 * s), (x + 15 * s, y + 8 * s), (x + 9 * s, y + 18 * s), (x + 7 * s, y + 18 * s)], VERMELHO)
+    a.ret(round(x), round(y + 5 * s), round(x + 16 * s), round(y + 9 * s), OURO)
+    a.poli([(x + 1 * s, y + 5 * s), (x + 15 * s, y + 5 * s), (x + 10 * s, y + 1 * s), (x + 6 * s, y + 1 * s)], AZUL)
+    a.ret(round(x + 6.5 * s), round(y - 3 * s), round(x + 9.5 * s), round(y + 1 * s), MADEIRA)
+    a.traco([(x + 8 * s, y + 18 * s), (x + 8 * s, y + 21 * s)], 1.6, METAL, liso=True)
+
+
+def p_pioes(a):
+    piao(a, 2, 4, 1.0)
+    a.traco([(12, 2), (17, 1), (21, 4), (24, 2)], 1.2, OSSO, liso=True)
+    ondas(a, 10, 22, [8, 11], OSSO, 20, 160, 1.3)
+    estrela(a, 21, 13, 3.4, OURO, 4, 0.35)
+
+
 def p_microfonia(a):
     a.traco([(12, 12), (21, 22)], 3.4, PRETO)
     a.traco([(21, 22), (24, 25)], 1.2, PRETO, liso=True)
@@ -879,7 +894,7 @@ MELHORIAS = {
     "poder_chuva_de_tijolos": (p_chuva_de_tijolos, "poder"), "poder_clone_fantasma": (p_clone_fantasma, "poder"),
     "poder_corrente": (p_corrente, "poder"), "poder_corrimao_eletrico": (p_corrimao_eletrico, "poder"),
     "poder_latas_bomba": (p_latas_bomba, "poder"), "poder_marmitas_bomba": (p_marmitas_bomba, "poder"),
-    "poder_microfonia": (p_microfonia, "poder"), "poder_ratazanas": (p_ratazanas, "poder"),
+    "poder_microfonia": (p_microfonia, "poder"), "poder_ratazanas": (p_ratazanas, "poder"), "poder_pioes": (p_pioes, "poder"),
     "poder_rojao": (p_rojao, "poder"), "poder_shape_bumerangue": (p_shape_bumerangue, "poder"),
     "poder_spray_toxico": (p_spray_toxico, "poder"), "poder_trilha_de_gasolina": (p_trilha_de_gasolina, "poder"),
     "fusao_inferno_de_rojao": (f_inferno_de_rojao, "fusao"), "fusao_matilha_fantasma": (f_matilha_fantasma, "fusao"),
@@ -1385,9 +1400,36 @@ def s_marrom_poder(a):  # microfone apitando
         a.traco([(19 + d, 2), (22 + d, 7), (19 + d, 10), (22 + d, 15), (19 + d, 19)], 1.9, FICHA_COR, liso=True)
 
 
+def s_fominha_passiva(a):  # nota dentro do círculo que fecha
+    a.arco(13, 13, 11.5, 0, 360, 2.0, FICHA_CLARO, 24, liso=True)
+    a.arco(13, 13, 8.0, 0, 360, 1.2, FICHA_COR, 18, liso=True)
+    a.elipse(10.5, 17, 3.2, 2.6, FICHA_COR)
+    a.traco([(13, 17), (13, 7), (18, 9), (18, 12)], 2.2, FICHA_COR, liso=True)
+
+
+def s_fominha_movimento(a):  # corpo de pião, braços em pé, uma volta e meia
+    boneco(a, (13, 7), [[(13, 9), (13, 16)], [(13, 9), (11, 1)], [(13, 9), (15, 1)], [(13, 16), (13, 21)], [(13, 16), (17, 17), (15, 20)]], FICHA_CLARO)
+    shape_solto(a, 8, 23, 18, 23, FICHA_COR, 2.8)
+    a.arco(13, 13, 11, 150, 215, 2.2, FICHA_COR, liso=True)
+    a.arco(13, 13, 11, -30, 35, 2.2, FICHA_COR, liso=True)
+    a.poli([(0, 9), (7, 9), (3, 3)], FICHA_COR, liso=True)
+    a.poli([(19, 17), (26, 17), (23, 23)], FICHA_COR, liso=True)
+
+
+def s_fominha_poder(a):  # pião quicando
+    a.poli([(6, 11), (20, 11), (14, 21), (12, 21)], FICHA_COR)
+    a.ret(5, 8, 21, 12, FICHA_CLARO)
+    a.poli([(6, 8), (20, 8), (15, 4), (11, 4)], FICHA_COR)
+    a.traco([(13, 21), (13, 24)], 1.8, FICHA_CLARO, liso=True)
+    a.traco([(13, 3), (18, 0), (23, 3)], 1.8, FICHA_CLARO, liso=True)
+    a.traco([(1, 25), (6, 20)], 1.8, FICHA_CLARO, liso=True)
+    a.traco([(20, 20), (25, 25)], 1.8, FICHA_CLARO, liso=True)
+
+
 SKATISTAS = {
     "bode": (s_bode_passiva, s_bode_movimento, p_berro_do_bode), "rata": (s_rata_passiva, s_rata_movimento, s_rata_poder),
     "tijolo": (s_tijolo_passiva, s_tijolo_movimento, s_tijolo_poder), "corre": (s_corre_passiva, s_corre_movimento, s_corre_poder),
+    "fominha": (s_fominha_passiva, s_fominha_movimento, s_fominha_poder),
     "marrom": (s_marrom_passiva, s_marrom_movimento, s_marrom_poder),
 }
 

@@ -11,4 +11,4 @@ estatistica = "chefes_marrom"
 meta = 5.0
 icone = "crown_b"
 recompensas = PackedStringArray("peca:deck_hardcore_ouro")
-ordem = 45
+ordem = 47

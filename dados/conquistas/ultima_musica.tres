@@ -11,4 +11,4 @@ estatistica = "chefes_a_pe_marrom"
 meta = 1.0
 icone = "sword"
 recompensas = PackedStringArray("manobra:roda_infernal")
-ordem = 32
+ordem = 33

@@ -11,4 +11,4 @@ estatistica = "chefes_tijolo"
 meta = 3.0
 icone = "structure_wall"
 recompensas = PackedStringArray("peca:deck_alvenaria")
-ordem = 48
+ordem = 50

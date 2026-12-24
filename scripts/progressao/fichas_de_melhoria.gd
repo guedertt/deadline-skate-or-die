@@ -74,6 +74,8 @@ static func _da_habilidade(habilidade: String, n: int) -> Array:
 			return [["exploding", "%d" % (16 + 8 * n), "DANO"], ["hourglass_top", "%s s" % _v(maxf(2.8 - 0.2 * n, 1.4)), "POR MARMITA"]]
 		"microfonia":
 			return [["exploding", "%d" % (6 + 4 * n), "POR ANEL"], ["hourglass_top", "%s s" % _v(maxf(7.5 - 0.6 * n, 4.0)), "POR CHIADO"]]
+		"pioes":
+			return [["arrow_clockwise", "%d" % (3 + n), "QUIQUES"], ["sword", "%d" % (7 + 4 * n), "POR BATIDA"]]
 		"ratazanas":
 			return [["pawns", "%d" % (1 + int(n / 2.0)), "RATAZANAS" if n > 1 else "RATAZANA"], ["sword", "%d" % (8 + 5 * n), "POR MORDIDA"]]
 		"chuva_de_tijolos":

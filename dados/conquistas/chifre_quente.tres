@@ -11,4 +11,4 @@ estatistica = "manobras_fortes_bode"
 meta = 150.0
 icone = "fire"
 recompensas = PackedStringArray("manobra:chifrada_do_capeta")
-ordem = 28
+ordem = 29

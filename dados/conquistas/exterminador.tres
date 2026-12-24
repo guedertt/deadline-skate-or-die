@@ -11,4 +11,4 @@ estatistica = "abates"
 meta = 1500.0
 icone = "cards_skull"
 recompensas = PackedStringArray("peca:deck_raio_x")
-ordem = 24
+ordem = 25

@@ -11,4 +11,4 @@ estatistica = "melhor_combo"
 meta = 20.0
 icone = "tokens_stack"
 recompensas = PackedStringArray("manobra:ollie_360")
-ordem = 20
+ordem = 21

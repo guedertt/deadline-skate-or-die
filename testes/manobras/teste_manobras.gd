@@ -107,12 +107,12 @@ func teste_malditas_pedem_dono_e_conquista() -> void:
 	for m: DadosDaManobra in _todas():
 		if m.eh_maldita():
 			donos[m.id] = String(m.personagem)
-	verificar_igual(donos.size(), 6, "São seis Malditas")
+	verificar_igual(donos.size(), 7, "São sete Malditas")
 	for id: StringName in donos:
 		var m := BancoDeDados.manobra(id)
 		var c := Salvamento.conquista_da_recompensa("manobra", id)
 		verificar(c != null, "%s tem conquista" % id)
-		for quem in ["bode", "rata", "tijolo", "corre", "marrom"]:
+		for quem in ["bode", "rata", "tijolo", "corre", "marrom", "fominha"]:
 			Corrida.personagem_id = quem
 			Salvamento.dados["fitas"] = []
 			verificar(not Salvamento.manobra_desbloqueada(m), "%s bloqueada sem a conquista (%s)" % [id, quem])

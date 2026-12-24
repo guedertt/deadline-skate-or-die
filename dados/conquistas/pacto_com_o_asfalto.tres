@@ -11,4 +11,4 @@ estatistica = "combos_15"
 meta = 25.0
 icone = "cards_skull"
 recompensas = PackedStringArray("manobra:skate_or_die")
-ordem = 27
+ordem = 28

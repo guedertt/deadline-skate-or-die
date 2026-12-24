@@ -273,3 +273,21 @@ static func carro(cor: Color) -> Node3D:
 		m.caixa(Vector3(x, 0.7, 1.96), Vector3(0.35, 0.16, 0.04), Color(1.0, 0.95, 0.75))
 		m.caixa(Vector3(x, 0.7, -1.96), Vector3(0.35, 0.16, 0.04), Color(0.8, 0.1, 0.08))
 	return _no(m)
+
+
+## Pedaço de alambrado, a grade da pista.
+static func alambrado() -> Node3D:
+	var m := MalhaLowPoly.new()
+	var ferro := Color(0.42, 0.44, 0.47)
+	const LARGO := 2.6
+	const ALTO := 2.05
+	for x: float in [-LARGO, 0.0, LARGO]:
+		m.viga(Vector3(x, 0, 0), Vector3(x, ALTO + 0.05, 0), Vector2(0.06, 0.06), ferro)
+	m.viga(Vector3(-LARGO, ALTO, 0), Vector3(LARGO, ALTO, 0), Vector2(0.05, 0.05), ferro)
+	for i in range(1, 18):  # losangos: arames a 45 graus nos dois sentidos, cortados na moldura
+		var x := -LARGO + i * 0.4
+		var de := maxf(x - ALTO, -LARGO)
+		var ate := minf(x, LARGO)
+		for vira: float in [1.0, -1.0]:
+			m.viga(Vector3(de * vira, x - de, 0), Vector3(ate * vira, x - ate, 0), Vector2(0.012, 0.012), ferro.lightened(0.15))
+	return m.instancia(Materiais.personagem())

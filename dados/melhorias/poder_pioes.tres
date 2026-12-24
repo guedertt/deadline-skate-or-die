@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosDaMelhoria" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"poder_pioes"
+nome = "Piões"
+descricao = "Exclusivo do Fominha: a cada 4 batidas da música sai um pião que ricocheteia de zumbi em zumbi."
+categoria = 4
+raridade = 2
+nivel_maximo = 5
+efeitos = {}
+habilidade = "pioes"
+icone = "arrow_clockwise"
+peso = 1.0
+personagem = &"fominha"
+marcos = Array[Dictionary]([{"nivel": 3, "chave": "piao_a_mais", "nome": "Fieira dupla", "texto": "Mais um pião por vez."}, {"nivel": 5, "chave": "piao_bomba", "nome": "Pião-bomba", "texto": "Quando para, o pião explode em 2,8 m."}])
+frase = "Puxou a corda, soltou, e ninguém mais segura."

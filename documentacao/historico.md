@@ -46,6 +46,13 @@
 - Retratos, 10 expressões, seleção, loja, cutscenes e as melhorias presas ao corpo acompanham cada corpo.
 - Teste rápido dividido em pedaços: `--pasta=interface`, `--suite=corpos`. O executor reprova se nada rodar.
 
+### Fominha, o sexto skatista (etapa 09)
+- **Moleque de uns 10 anos que não larga a pista**: o menor de todos, a maior cabeça, contorno de desenho animado e balanço na batida da música.
+- Passiva **No Ritmo**, manobra **Pião 540**, poder **Piões** e a Maldita **Só Mais Uma**. Um círculo no chão marca a batida para quem joga sem som.
+- Libera com **Não Larga a Pista** (combo de 15, vale para quem já fez) ou 1.600 latinhas. Dois shapes, quatro conquistas, tag própria nas paredes.
+- Aparece atrás da grade na abertura, mora na ilha da Pista Velha no mapa e fura a fila no final: "Minha vez."
+- Seleção, loja, legendas, cutscenes e testes leem o banco de dados: nada mais supõe cinco skatistas.
+
 ## Versão 6.2.0 — Fases cheias, pixo na parede, fitas e telas de objeto (dezembro de 2026)
 
 ### Fases e cutscenes (etapa 01)

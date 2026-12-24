@@ -11,4 +11,4 @@ estatistica = "abates_tijolo"
 meta = 1000.0
 icone = "dice_skull"
 recompensas = PackedStringArray("manobra:embargo_total")
-ordem = 30
+ordem = 31

@@ -18,6 +18,8 @@ const DURACAO_APROXIMACAO := 1.7
 const DURACAO_PAUSA := 1.25
 const DURACAO_FADE := 0.6
 const DISTANCIA_DO_ROSTO := 0.55
+## Criança (o Fominha): a câmera para mais longe e mostra ele sentado, tonto, com as estrelinhas.
+const DISTANCIA_DA_CRIANCA := 2.5
 ## Abertura final da câmera (zoom de cinema: o rosto enche o centro).
 const ABERTURA_FINAL := 34.0
 ## Zumbis mais perto que isso da câmera somem durante a cena (nada atravessa a lente).
@@ -172,7 +174,11 @@ func transform_do_rosto(avanco := 1.0) -> Transform3D:
 		var lado := Vector3(frente.x, 0.0, frente.z)
 		direcao = (Vector3.UP * 0.85 + (lado.normalized() if lado.length() > 0.01 else Vector3.BACK) * 0.5).normalized()
 	var escala := _jogador.animacoes.rig.global_transform.basis.get_scale().y
-	var distancia := DISTANCIA_DO_ROSTO * escala * avanco
+	var crianca := bool(_jogador.animacoes.rig.aparencia.get("crianca", false))
+	if crianca:  # de frente e na horizontal: a cabeça balança, a câmera não
+		direcao = (Vector3(frente.x, 0.0, frente.z).normalized() + Vector3.UP * 0.18).normalized()
+		centro += Vector3.UP * 0.06
+	var distancia := (DISTANCIA_DA_CRIANCA if crianca else DISTANCIA_DO_ROSTO * escala) * avanco
 	var posicao := centro + direcao * distancia
 	var espaco := _jogador.get_world_3d().direct_space_state
 	if espaco:
@@ -184,5 +190,7 @@ func transform_do_rosto(avanco := 1.0) -> Transform3D:
 	var para_o_rosto := centro - posicao
 	if para_o_rosto.length() < 0.01:
 		para_o_rosto = Vector3.DOWN
+	if crianca:
+		return Transform3D(Basis.looking_at(para_o_rosto, Vector3.UP), posicao)
 	var cima_da_tela := cima if absf(para_o_rosto.normalized().dot(cima)) < 0.97 else Vector3.FORWARD
 	return Transform3D(Basis.looking_at(para_o_rosto, cima_da_tela), posicao)

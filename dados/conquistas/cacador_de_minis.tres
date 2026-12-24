@@ -11,4 +11,4 @@ estatistica = "minichefes"
 meta = 3.0
 icone = "sword"
 recompensas = PackedStringArray("peca:trucks_brasa")
-ordem = 16
+ordem = 17

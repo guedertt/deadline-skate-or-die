@@ -11,4 +11,4 @@ estatistica = "vitorias"
 meta = 1.0
 icone = "crown_a"
 recompensas = PackedStringArray("latinhas:1000")
-ordem = 33
+ordem = 35

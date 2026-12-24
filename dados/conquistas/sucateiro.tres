@@ -11,4 +11,4 @@ estatistica = "latinhas_totais"
 meta = 2500.0
 icone = "resource_iron"
 recompensas = PackedStringArray("peca:trucks_latinha")
-ordem = 26
+ordem = 27

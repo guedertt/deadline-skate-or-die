@@ -168,7 +168,7 @@ dentro de uma janela de tempo. No chão, as aéreas saem com ollie automático. 
 **terminar antes de tocar o chão**; aterrissar no meio dela = queda (o skatista rola, o shape voa) e o
 combo se perde.
 
-**39 manobras em 6 classes** (7 delas exclusivas de skatista). O jogador começa só com o **Ollie** e o
+**41 manobras em 6 classes** (9 delas exclusivas de skatista). O jogador começa só com o **Ollie** e o
 **50-50**; cada uma das outras é uma **fita VHS** ganha uma por vez: desafio da própria manobra (Fáceis e Médias), fita escondida
 ou desafio (Difíceis), fita escondida ou pista bônus (Especialistas), queda de chefe (Lendárias); umas 1 em cada 4 vêm de conquista.
 Cada manobra e golpe tem um **efeito próprio** pequeno (até 8% do dano dela), um desenho próprio no chão e **domínio** bronze, prata e ouro, só visual.
@@ -222,7 +222,7 @@ Gancho (↓ ↑ J, lança para cima), Chute Giratório (← → K), Ombrada (↑
 da Quebrada (J J K), Terremoto de Shape (↓ ↓ L) e três exclusivos: Chifrada do Bode (→ → J), Mosh da
 Marrom (↑ ↓ K) e Tijolada do Tijolo (↓ ↓ J).
 
-## 9. Os 5 skatistas
+## 9. Os 6 skatistas
 
 | Skatista | Estilo | Atributos | Passiva | Exclusivos | Como liberar |
 |---|---|---|---|---|---|
@@ -231,6 +231,7 @@ Marrom (↑ ↓ K) e Tijolada do Tijolo (↓ ↓ J).
 | **Tijolo** | o parede; grandão e teimoso | +40 de vida, +10% defesa, ondas 15% maiores, +15% dano a pé, −8% velocidade | **Muralha**: a pé leva 30% menos dano e empurra quem bate nele | Tijolada (golpe), Chuva de Tijolos (poder) | Caçador de Chefes ou 1.500 |
 | **Corre** | o entregador de app no apocalipse, com bag térmica | +15% velocidade e remada, ímã maior, mais drops, −10 de vida | **Entrega Expressa**: cada latinha dá +4% de velocidade por 4 s (até 6×) | Entrega 540 (manobra), Marmitas-Bomba (poder) | Maratonista ou 1.200 |
 | **Marrom** | a punk, toda tatuada, criada no hardcore | +35% dano a pé, +8% crítico, +5% dano, +10 de vida | **Pogo**: golpes a pé seguidos batem +10% por acerto (até +60%) | Mosh (golpe), Microfonia (poder) | Brigona ou 2.000 |
+| **Fominha** | moleque de 10 anos que não larga a pista; capa de chuva amarela e fone de duas latinhas | +12% manuseio, +10% controle no ar, −15 de vida, −15% dano a pé | **No Ritmo**: manobra que termina na batida da música vale +12% (até +60%) | Pião 540 (manobra), Piões (poder) | Não Larga a Pista ou 1.600 |
 
 Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemorar) e **shapes próprios**
 (comum e dourado) liberados por conquistas do personagem. O retrato do HUD tem um **rosto expressivo**
@@ -298,7 +299,7 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
   torça), **cofre** (desafio de combo com tempo), **esconderijo** trancado (pague ou estoure o cadeado
   com um flip), **sobrevivente** encurralado num carro e o **Sucateiro**, que vende tralha. Também caixas
   de suprimentos e **muros de taguear** (tecla E): o jogo para 2 s e o skatista pixa a tag dele.
-- **Pixo** nas paredes é tinta projetada (Decal): letra de pixação paulistana, camadas, tags dos cinco skatistas e quatro turmas rivais.
+- **Pixo** nas paredes é tinta projetada (Decal): letra de pixação paulistana, camadas, tags dos seis skatistas e quatro turmas rivais.
 - **Viatura**: patrulha a avenida da Pista Velha (e das pistas bônus de bairro). Cruzou a linha
   vermelha, o HUD avisa "VOLTA PRA ÁREA!" com contagem de 5 s; se zerar, a viatura atropela. Os lugares
   das fases 2 a 6 são cercados e não têm viatura.
@@ -350,15 +351,15 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
 - **Latinhas** são a moeda. Na morte ou ao abandonar, as latinhas da corrida vão para a conta.
 - **Oficina**: 8 melhorias permanentes de atributo (Saúde de Ferro, Treino de Rua, Mente Afiada, Bolso
   Magnético, Sucateiro, Sorte Grande, Respiração de Combo, Segunda Chance).
-- **Garagem**: 67 peças (43 shapes, 7 trucks, 7 rodas, 4 rolamentos, 6 lixas só visuais) em cinco raridades.
+- **Garagem**: 69 peças (45 shapes, 7 trucks, 7 rodas, 4 rolamentos, 6 lixas só visuais) em cinco raridades.
   Comum tem forma própria (tábua de feira, porta de geladeira, tábua de passar...); Raro deixa rastro; Épico tem
   estampa viva e um efeito pequeno (Aquário, Lava, TV de Tubo, Amplificador, Freezer); Lendário muda de forma no
   ar (Asfalto Vivo, Glub Pura, Caixão); Maldito reage ao combo (Boca do Inferno, O Prazo). Compra-se com
   latinhas, ganha-se de chefe (25%, garantido na 4ª vitória), acha-se escondido em fase ou vence-se um desafio.
   Quatro conjuntos (Fogo, Glub, Lata Velha, Barulho). VER EM AÇÃO mostra a peça na filmadora antes de comprar.
-- **50 conquistas permanentes** por estatísticas (abates, golpes a pé, manobras, grinds, combos,
+- **54 conquistas permanentes** por estatísticas (abates, golpes a pé, manobras, grinds, combos,
   chefes, fases, tempo de jogo...) dão skatistas, peças do skate, latinhas e no máximo uma manobra cada. Ex.:
-  10 grinds → Boardslide; 150 manobras → Rata e Impossible; 100 abates a pé → Marrom.
+  10 grinds → Boardslide; 150 manobras → Rata e Impossible; 100 abates a pé → Marrom; combo de 15 → Fominha.
 - **Pontuação** separada de XP: abates e combos × **Multiplicador de Rua** (até ×8, cai sem ação ou ao
   levar dano). Ranking local com os 10 melhores; tampinhas (estrelas) guardadas nas três dificuldades.
 

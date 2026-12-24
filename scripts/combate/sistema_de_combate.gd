@@ -30,14 +30,15 @@ func _ready() -> void:
 
 # --- Manobras -------------------------------------------------------------------------------
 func _ao_concluir_manobra(manobra: DadosDaManobra) -> void:
+	jogador.passiva.ao_concluir()
 	var info := jogador.combos.registrar(manobra)
 	var calculo := CalculadoraDeDano.calcular_manobra(manobra, info, jogador.atributos)
 	if info.get("manobra_da_vez", false):
 		calculo["dano"] = float(calculo["dano"]) * ManobraDaVez.BONUS_DANO
 		Eventos.aviso.emit(CentralDeAvisos.Tipo.MANOBRA, "MANOBRA DA VEZ! ×3", {})
 		Audio.tocar("nivel_acima", -6.0, 0.0, 1.3)
-	# Câmera lenta (poder) e variedade (passiva da Rata).
-	calculo["dano"] = float(calculo["dano"]) * jogador.poderes.mult_dano_manobra() * jogador.passiva.mult_variedade(int(info.get("variedade", 1))) \
+	# Câmera lenta (poder) e a passiva (variedade da Rata, ritmo do Fominha).
+	calculo["dano"] = float(calculo["dano"]) * jogador.poderes.mult_dano_manobra() * jogador.passiva.mult_manobra(int(info.get("variedade", 1))) \
 		* jogador.derrapada.usar_bonus(manobra) * jogador.marcos.mult_dano_manobra()
 	# A onda cresce de verdade com a força da corrida (até +15%).
 	calculo["raio"] = float(calculo["raio"]) * (1.0 + 0.15 * jogador.atributos.forca)

@@ -11,4 +11,4 @@ estatistica = "melhor_combo_rata"
 meta = 12.0
 icone = "extra_corrente"
 recompensas = PackedStringArray("peca:deck_rataria")
-ordem = 46
+ordem = 48

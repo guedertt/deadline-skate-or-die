@@ -221,6 +221,8 @@ func _por_item(chave: String, p: Vector3, dourada: bool) -> void:
 
 func _montar_vida() -> void:
 	for id: String in MoradorDoMapa.GENTE:
+		if MoradorDoMapa.GENTE[id].get("skatista", "") == String(Corrida.personagem_id):
+			continue  # é ele mesmo que está andando no mapa
 		var m := MoradorDoMapa.criar(id)
 		var ilha: IlhaDoMapa = ilhas[MoradorDoMapa.GENTE[id]["ilha"]]
 		add_child(m)

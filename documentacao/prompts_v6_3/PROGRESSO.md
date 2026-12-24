@@ -4,7 +4,7 @@ O pedido inteiro está em `PEDIDO.md`, nesta pasta. Tarefa sem `x` não está pr
 
 ## Onde parei
 
-Etapas 01 a 07 com código pronto; baterias e medição do Sufoco rodando. Próxima: etapa 08.
+Etapas 01 a 09 com código pronto; baterias e medição do Sufoco rodando. Próxima: etapa 10.
 
 ## Tarefas
 
@@ -57,10 +57,10 @@ Etapas 01 a 07 com código pronto; baterias e medição do Sufoco rodando. Próx
 - [x] Tudo que muda junto: seleção, silhueta, ficha, retratos e 10 expressões, loja, morte, filmadora, cutscenes, Malditas e melhorias presas ao corpo
 
 ### [ ] 09 — Fominha
-- [ ] Corpo, atributos e passiva No Ritmo
-- [ ] Pião 540, Piões e Só Mais Uma
-- [ ] Desbloqueio, shapes e história
-- [ ] Nada mais supõe cinco skatistas
+- [x] Corpo, atributos e passiva No Ritmo
+- [x] Pião 540, Piões e Só Mais Uma
+- [x] Desbloqueio, shapes e história
+- [x] Nada mais supõe cinco skatistas
 
 ### [ ] 10 — Trucks, rodas e partículas
 - [ ] Dez trucks e dez rodas
@@ -148,6 +148,16 @@ Etapas 01 a 07 com código pronto; baterias e medição do Sufoco rodando. Próx
 - **Marrom**: as tatuagens são três X, um raio de traço simples e um shape com rodinhas; nada que lembre grafismo de povo. O objeto da ficha virou uma palheta (era baqueta, e ela é guitarrista). A descrição conta o apelido.
 - **Rata** ficou com `parado` (estava em `parado_conversando`), porque o jeito agachado é que dá a cara dela.
 - Colisão, alcance e câmera não mudaram.
+
+### Etapa 09
+- **Sequências**: Pião 540 = ↓ ↑ Giro e Só Mais Uma = ↓ ↑ Flip ← Giro Maldita, como no pedido; nenhuma colide com a 6.2.
+- **Ajuste de duração** só empurra a manobra para a batida mais perto, até 8%. A janela é a mesma em qualquer música.
+- **Círculo no chão** aparece sempre que ele está em jogo, no chão ou no ar. Não pisca, então não muda com "Reduzir efeitos"; o balanço do corpo cai pela metade.
+- **Contorno** é uma segunda malha virada do avesso, só nele: os outros cinco não pagam nada.
+- **Morte**: a câmera para a 2,5 m e mostra ele sentado, em vez de colar no rosto.
+- **Conquistas novas**: Não Larga a Pista, No Compasso, Dono do Recreio e A Mãe Já Chamou. A cortiça só tem 15 casas por quadro, então os skatistas viraram dois quadros.
+- **Mapa**: liberado, ele muda de conversa; escolhido, some da ilha (é ele que está andando).
+- **Cor da fala, tom da voz e shape de cutscene** foram para os dados do personagem.
 
 ## Travado
 

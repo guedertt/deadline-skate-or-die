@@ -72,7 +72,7 @@ func _montar() -> void:
 	match _modo:
 		"humanos":
 			var so := OS.get_environment("SO")  # RETRATO: SO=marrom,rata
-			for id: String in so.split(",") if so != "" else ["bode", "corre", "marrom", "rata", "tijolo"]:
+			for id: String in so.split(",") if so != "" else ["bode", "corre", "fominha", "marrom", "rata", "tijolo"]:
 				lista.append(BancoDeDados.personagem(StringName(id)).aparencia_completa())
 		"zumbis":
 			for id in ["comum", "comum", "comum", "corredor", "tanque", "explosivo", "cuspidor", "mutante"]:

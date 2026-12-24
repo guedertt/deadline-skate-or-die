@@ -63,7 +63,7 @@ func teste_silhuetas_diferentes() -> void:
 func teste_proporcoes_do_pedido() -> void:
 	var topo := {}
 	var ombro := {}
-	for id: String in ["bode", "rata", "tijolo", "corre", "marrom"]:
+	for id: String in ["bode", "rata", "tijolo", "corre", "marrom", "fominha"]:
 		var m := _modelo(BancoDeDados.personagem(StringName(id)))
 		topo[id] = m.posicao_real("Head").y * m.scale.y
 		ombro[id] = m.posicao_real("upperarm_l").x * m.scale.x
@@ -74,6 +74,11 @@ func teste_proporcoes_do_pedido() -> void:
 		verificar(topo["corre"] > topo[id] + 0.05, "O Corre é o mais comprido (contra %s)" % id)
 	for id: String in ["bode", "rata", "corre", "marrom"]:
 		verificar(ombro["tijolo"] > ombro[id] * 1.3, "O Tijolo tem o ombro muito mais largo (contra %s)" % id)
+	for id: String in ["bode", "rata", "tijolo", "corre", "marrom"]:
+		var outro := _modelos[id] as ModeloHumanoide
+		var ele := _modelos["fominha"] as ModeloHumanoide
+		verificar(topo["fominha"] < topo[id] - 0.1, "O Fominha é o menor de todos (contra %s)" % id)
+		verificar(ele.cabeca.size.x * ele.scale.x > outro.cabeca.size.x * outro.scale.x, "E tem a maior cabeça (contra %s)" % id)
 	verificar((_modelos["bode"] as ModeloHumanoide).proporcoes == null, "O Bode não muda")
 	var bag := TralhaDosSkatistas.BAG
 	verificar(bag.x > ombro["corre"] * 2.0 and bag.y > 0.55, "A bag do Corre é maior que o tronco dele")

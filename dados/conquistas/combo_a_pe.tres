@@ -11,4 +11,4 @@ estatistica = "melhor_sequencia_a_pe"
 meta = 8.0
 icone = "puzzle"
 recompensas = PackedStringArray("latinhas:250")
-ordem = 18
+ordem = 19

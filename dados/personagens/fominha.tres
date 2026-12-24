@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="DadosDoPersonagem" format=3]
+
+[ext_resource type="Script" path="res://scripts/jogador/dados_do_personagem.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fominha"
+nome = "Fominha"
+estilo = "o moleque"
+shape_proprio = "deck_recreio"
+cor_da_fala = Color(1.0, 0.9, 0.35, 1.0)
+tom_da_voz = 1.6
+frase = "Só mais uma. Depois eu vou. Mentira."
+resumo_passiva = "Na batida rende mais"
+resumo_exclusivo = "Giro de pião no ar"
+resumo_poder = "Pião que ricocheteia"
+inicial = false
+preco = 1600
+conquista = &"nao_larga_a_pista"
+descricao = "Tem uns 10 anos e não larga a pista pra ninguém. Leve e solto no ar; quem joga no ritmo da música vai longe com ele."
+atributos = {"manuseio": 0.12, "controle_aereo": 0.1, "vida_maxima": -15.0, "dano_a_pe": -0.15}
+cor_destaque = Color(1.0, 0.8, 0.1, 1.0)
+animacao_parado = &"parado"
+animacao_andar = &"andar"
+animacao_correr = &"correr"
+animacao_comemorar = &"danca"
+ajuste_postura = {"tronco": Vector3(6.0, 0.0, 0.0)}
+aparencia = {"rosto": {"largura": 1.0, "queixo": -0.008, "queixo_largo": 1.08, "olho": 1.22, "nariz": Vector2(0.9, 0.8), "sobrancelha": 1.25, "boca": 1.12, "maca": 1.12, "pescoco": 0.72, "dentes": PackedStringArray("9", "10", "11"), "curativo": true, "iris": Color(0.32, 0.17, 0.06, 1.0)}, "proporcoes": {"cabeca": 1.46, "ombro": 0.84, "quadril": 0.88, "corpo": 0.96, "tronco": 0.84, "pernas": 0.72, "bracos": 0.82, "grossura_das_pernas": 0.86, "grossura_dos_bracos": 1.12, "maos": 1.2, "pes": 1.34}, "crianca": true, "contorno": 0.013, "batida": 1.0, "corpo": "masculino", "cabelo": "Hair_SimpleParted", "cor_cabelo": Color(0.14, 0.08, 0.05, 1.0), "pele": Color(0.6, 0.4, 0.28, 1.0), "camisa": Color(1.0, 0.78, 0.08, 1.0), "tipo_manga": 3, "estampa_camisa": 0, "folga_da_camisa": 1.6, "barra_da_camisa": 0.09, "detalhe": Color(0.16, 0.62, 0.24, 1.0), "detalhe2": Color(0.16, 0.42, 0.82, 1.0), "calca": Color(0.2, 0.24, 0.38, 1.0), "tipo_calca": 1, "meias": true, "meia_e": Color(0.92, 0.2, 0.22, 1.0), "meia_d": Color(0.95, 0.95, 0.92, 1.0), "tenis": Color(0.9, 0.32, 0.14, 1.0), "jeito": {"desce": 0.04, "ritmo": 0.9, "pose": {"tronco": Vector3(6.0, 0.0, 0.0), "cabeca": Vector3(-6.0, 0.0, 0.0), "perna_e": Vector3(-13.0, 0.0, 5.0), "canela_e": Vector3(24.0, 0.0, 0.0), "pe_e": Vector3(-11.0, 0.0, -5.0), "perna_d": Vector3(-13.0, 0.0, -5.0), "canela_d": Vector3(24.0, 0.0, 0.0), "pe_d": Vector3(-11.0, 0.0, 5.0), "braco_e": Vector3(0.0, 0.0, 9.0), "braco_d": Vector3(0.0, 0.0, -9.0)}, "balanco": {"tronco": Vector3(0.0, 6.0, 3.0), "braco_e": Vector3(6.0, 0.0, 4.0), "braco_d": Vector3(6.0, 0.0, 4.0)}}, "acessorios": PackedStringArray("capa_de_chuva", "bone_aba_alta", "fone_de_latinhas", "caixinha_de_som"), "escala": 0.8}
+passiva = &"no_ritmo"
+nome_passiva = "No Ritmo"
+descricao_passiva = "Manobra que termina na batida vale +12% de dano e pontos, até +60%. Fora dela perde um degrau. O círculo no chão marca a hora."
+exclusivo = &"piao_540"
+poder = &"poder_pioes"

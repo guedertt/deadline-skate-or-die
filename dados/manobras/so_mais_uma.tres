@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="DadosDaManobra" format=3]
+
+[ext_resource type="Script" path="res://scripts/manobras/dados_da_manobra.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"so_mais_uma"
+nome = "Só Mais Uma"
+descricao = "Exclusiva do Fominha. Enrola o corpo, puxa a corda e solta: um pião gigante varre a rua inteira."
+classe = 6
+tipo = 1
+sequencia = PackedStringArray("B", "C", "F", "E", "G", "M")
+janela_entrada = 0.6
+tempo_maximo = 2.6
+duracao = 0.95
+pontos = 6000
+multiplicador_dano = 1.0
+rotacao_prancha = Vector3(0.0, 1440.0, 0.0)
+rotacao_corpo = 720.0
+pose = ""
+som = "maldita"
+desbloqueada_inicialmente = false
+personagem = &"fominha"
+quadros = Array[Dictionary]([{"t": 0.0}, {"t": 0.28, "tronco": Vector3(40.0, -40.0, 0.0), "cabeca": Vector3(-10.0, 30.0, 0.0), "braco_e": Vector3(-60.0, 0.0, -30.0), "braco_d": Vector3(-50.0, 0.0, 40.0), "antebraco_e": Vector3(-100.0, 0.0, 0.0), "antebraco_d": Vector3(-110.0, 0.0, 0.0), "perna_e": Vector3(-90.0, 0.0, 6.0), "canela_e": Vector3(120.0, 0.0, 0.0), "perna_d": Vector3(-90.0, 0.0, -6.0), "canela_d": Vector3(120.0, 0.0, 0.0)}, {"t": 0.58, "tronco": Vector3(-6.0, 0.0, 0.0), "cabeca": Vector3(-16.0, 0.0, 0.0), "braco_e": Vector3(0.0, 0.0, 172.0), "braco_d": Vector3(0.0, 0.0, -172.0), "antebraco_e": Vector3(0.0, 0.0, 0.0), "antebraco_d": Vector3(0.0, 0.0, 0.0), "perna_e": Vector3(0.0, 0.0, 3.0), "canela_e": Vector3(0.0, 0.0, 0.0), "perna_d": Vector3(-70.0, 0.0, 0.0), "canela_d": Vector3(125.0, 0.0, 0.0), "shape_pos": Vector3(0.0, 0.1, 0.0)}, {"t": 0.82, "tronco": Vector3(10.0, 30.0, 0.0), "cabeca": Vector3(-10.0, -20.0, 0.0), "braco_e": Vector3(-20.0, 0.0, 100.0), "braco_d": Vector3(-100.0, 0.0, -20.0), "antebraco_e": Vector3(-10.0, 0.0, 0.0), "antebraco_d": Vector3(-6.0, 0.0, 0.0), "perna_e": Vector3(-30.0, 0.0, 24.0), "canela_e": Vector3(55.0, 0.0, 0.0), "perna_d": Vector3(-40.0, 0.0, -24.0), "canela_d": Vector3(65.0, 0.0, 0.0)}, {"t": 1.0}])
+forma = "conquista:mae_ja_chamou"
+como = ""
+desafio = {}
+efeito_texto = "Mais uma: o giro bate de novo."
+efeitos = Array[Dictionary]([{"acao": "eco", "vezes": 1, "atraso": 0.6, "raio": 8.0, "dano": 0.08}])
+desenho = "espiral"
+cor_propria = Color(1.0, 0.8, 0.102, 1.0)
+rastro = "grosso"

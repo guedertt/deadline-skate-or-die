@@ -895,7 +895,7 @@ const QUEDA_DA_BOCA := 0.098
 static func feitio_do_rosto(aparencia: Dictionary) -> Dictionary:
 	var f := {"largura": 0.93 if String(aparencia.get("corpo", "")) == "feminino" else 1.0, "pescoco": 1.0, "olho": 1.0, "boca": 1.0,
 		"sobrancelha": 1.0, "queixo": 0.0, "queixo_largo": 1.0, "nariz": Vector2.ONE, "maca": 1.0, "cavanhaque": false,
-		"pescoco_tatuado": false, "piercing": false, "dentes": [], "iris": Color(0.36, 0.2, 0.08)}
+		"pescoco_tatuado": false, "piercing": false, "curativo": false, "dentes": [], "iris": Color(0.36, 0.2, 0.08)}
 	f.merge(aparencia.get("rosto", {}), true)
 	return f
 
@@ -973,6 +973,11 @@ func _cabeca_humana(base: float, rx: float, rz: float) -> void:
 		# Argola no nariz e um pino na sobrancelha.
 		caixa(Vector3(nl * 0.9, base + 0.106, z + 0.022), Vector3(0.012, 0.014, 0.014), COR_METAL, "Head", Basis(Vector3.BACK, 0.6), METAL)
 		caixa(Vector3(-0.085, base + 0.215, z + 0.002), Vector3(0.012, 0.022, 0.014), COR_METAL, "Head", Basis(Vector3.BACK, 0.3), METAL)
+	if bool(f["curativo"]):
+		# Curativo no queixo, torto, de quem caiu ontem e já voltou.
+		var onde := Vector3(0.022, base + 0.012 - desce, z + 0.012)
+		caixa(onde, Vector3(0.066, 0.024, 0.01), Color(0.96, 0.8, 0.6), "Head", Basis(Vector3.BACK, 0.32))
+		caixa(onde + Vector3(0, 0, 0.004), Vector3(0.022, 0.02, 0.008), Color(1.0, 0.94, 0.82), "Head", Basis(Vector3.BACK, 0.32))
 	_rosto(base + 0.166, z, base, Vector3.ZERO)
 	_cabelo(base, rx, rz)
 	_cabeca_acessorios(base, rx, rz, z)
@@ -1030,7 +1035,7 @@ func _cabelo(base: float, rx: float, rz: float) -> void:
 		cor = _roupa(cor)
 	var tem_gorro := false
 	for item in a.get("acessorios", []):
-		if String(item) in ["gorro", "bone", "capacete_obra", "chapeu_chef", "quepe", "capacete_bombeiro", "touca", "cabeca_mascote"] or String(item) in TralhaDosSkatistas.COBRE_O_CABELO:
+		if String(item) in ["gorro", "bone", "capacete_obra", "chapeu_chef", "quepe", "capacete_bombeiro", "touca", "cabeca_mascote", "bone_aba_alta"] or String(item) in TralhaDosSkatistas.COBRE_O_CABELO:
 			tem_gorro = true
 	var topo := base + 0.345
 	if nome == "Hair_Punk" and not tem_gorro:

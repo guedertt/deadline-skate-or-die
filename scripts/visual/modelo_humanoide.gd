@@ -107,6 +107,8 @@ func _montar(dados_aparencia: Dictionary, animado: bool, leve: bool = false) -> 
 	altura_topo = boneco["topo"]
 	tronco = boneco["tronco"]
 	malhas.append(corpo_malha)
+	if aparencia.has("contorno"):
+		ContornoDoCorpo.prender(self, float(aparencia["contorno"]))
 	# Pés no chão: as animações usam o quadril do manequim.
 	_deslocamento = quadril - ALTURA_QUADRIL_ANIMACOES
 	if proporcoes:
@@ -129,6 +131,8 @@ func _montar(dados_aparencia: Dictionary, animado: bool, leve: bool = false) -> 
 		# modificador presente, o Skeleton3D recalcula todos os ossos em todo quadro (caro em hordas).
 		if aparencia.has("jeito"):
 			esqueleto.add_child(JeitoDoCorpo.criar(aparencia["jeito"]))
+		if aparencia.has("batida"):
+			BalancoDaBatida.prender(self, float(aparencia["batida"]))
 		pose = PoseProcedural.new()
 		pose.name = "PoseProcedural"
 		pose.correcao_altura = _deslocamento

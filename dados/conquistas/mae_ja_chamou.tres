@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mae_ja_chamou"
+nome = "A Mãe Já Chamou"
+descricao = "Com o Fominha, feche 10 combos de 15 ou mais. Libera a Maldita Só Mais Uma."
+estatistica = "combos_15_fominha"
+meta = 10.0
+icone = "hourglass"
+recompensas = PackedStringArray("manobra:so_mais_uma")
+ordem = 34

@@ -15,12 +15,13 @@ func escrever() -> void:
 	lugar("cratera", "marco_zero", 1.86, {"clima": "limpo", "luz": 1.2})
 	lugar("pista", "pista_velha", 1.97, {"clima": "limpo", "luz": 0.6})
 	lugar("parque", "glub_park", 1.97, {"clima": "limpo", "luz": 0.6})
-	turma(["bode", "rata", "corre", "marrom"])
+	turma(["bode", "rata", "corre", "marrom", "fominha"])
 	da_turma("tijolo", TIJOLO)
 	chefe("pro_z", "pro_morto", "marco_zero", 1.0)
 	figurante("pro", PRO)
 	for id: String in MoradorDoMapa.GENTE:
-		figurante(id, MoradorDoMapa.GENTE[id]["aparencia"])
+		if MoradorDoMapa.GENTE[id].has("aparencia"):  # o Fominha é da turma
+			figurante(id, MoradorDoMapa.GENTE[id]["aparencia"])
 	lata()
 	objeto("esmagada", PecasDeCena.lata_esmagada)
 	objeto("shape", func() -> Node3D: return ConstrutorDeSkate.construir(ConstrutorDeSkate.pecas_equipadas().merged({"deck": "deck_glub"}, true)))
@@ -86,6 +87,12 @@ func _a_sessao() -> void:
 		descem.append(poe(TURMA[i], Vector3(x, 0, 21.6 + (i % 2) * 0.8), Vector3(x, 0, 0), {"skate": true, "cara": "FELIZ", "estrago": 3}))
 		cruzam.append(em(0.3 + 0.25 * (i % 3), rola(TURMA[i], [Vector3(x, 0, 14), Vector3(x * 0.7, 0, 4), Vector3(-x * 0.5, 0, -8), Vector3(-x, 0, -20), Vector3(-x * 1.2, 0, -28)], 5.6)))
 		cruzam.append(em(2.4 + 0.3 * i, manobra(TURMA[i], ["heelflip", "impossible", "tre_flip", "kickflip", "ollie_360"][i], 1.2, 0.95)))
+	# O Fominha fura a fila: passa por todo mundo e desce primeiro.
+	cena("cratera", descem + [segura("marrom", "guitarra", "costas"), poe_obj("esmagada", Vector3(0, 0.01, 24.3)), poe("fominha", Vector3(7.5, 0, 24.6), Vector3(0, 0, 20), {"skate": true, "cara": "PROVOCANDO"}),
+		cam_de(Vector3(-2.6, 1.3, 15.6), Vector3(0.6, 0.9, 21.6), Vector3(-1.8, 1.2, 16.2), Vector3(0.2, 0.8, 20.6), 3.0, 52)], "seco", 1.97)
+	acao(1.3, [rola("fominha", [Vector3(3.6, 0, 20.0), Vector3(1.0, 0, 19.2)], 1.2), em(0.7, olha(TURMA, "fominha"))])
+	fala("fominha", "Minha vez.", [cam(Vector3(0.2, 0.9, 16.6), Vector3(1.0, 0.8, 19.2), 0.0, 40), vira("fominha", Vector3(0, 0, 14)), cara("bode", "FELIZ")])
+	acao(1.5, [cam_segue("fominha", Vector3(1.6, 0.8, 2.6), Vector3(0, 0.7, 0), 60), rola("fominha", [Vector3(0, 0, 13), Vector3(-1, 0, 4)], 1.5), em(0.25, manobra("fominha", "piao_540", 1.3, 0.9)), olha(TURMA, null)])
 	cena("cratera", descem + [segura("marrom", "guitarra", "costas"), poe_obj("esmagada", Vector3(0, 0.01, 24.3)), cam_segue("bode", Vector3(-3.0, 1.4, -2.6), Vector3(0, 0.8, 0.4), 66)], "seco", 1.97)
 	acao(6.4, cruzam + [peixe(0.4), em(2.2, cam_segue("rata", Vector3(1.8, 0.6, -2.6), Vector3(0.6, 0.9, 1.0), 70)), em(3.9, peixe(0.0)), em(3.9, cam_de(Vector3(4, 3, 10), Vector3(0, -4, -8), Vector3(8, 22, 34), Vector3(0, -2, -8), 6.0, 56))])
 
@@ -107,7 +114,7 @@ func _creditos() -> void:
 		em_fila.append(em(0.2, rola(TURMA[i], [Vector3(-3.0 + i * 1.5, 0, 58)], 9.0)))
 		em_fila.append(em(1.2 + i * 0.5, manobra(TURMA[i], ["pop_shove_it", "hardflip", "kickflip", "ollie", "ollie_180"][i], 0.9, 0.8)))
 	cena("cratera", [segura("marrom", "guitarra", "costas"), cam_segue("bode", Vector3(-3.4, 0.7, 4.4), Vector3(0, 0.9, 0), 64)], "fusao")
-	credito("BODE, RATA, TIJOLO, CORRE E MARROM", "nenhum deles bebeu.", 4.2, em_fila)
+	credito("BODE, RATA, TIJOLO, CORRE, MARROM E FOMINHA", "nenhum deles bebeu.", 4.2, em_fila)
 	credito("MÚSICA, SOM, DESENHO E CÓDIGO", "feitos em casa, no Godot.", 3.6, [cam_segue("bode", Vector3(0.6, 2.2, -5.4), Vector3(0, 0.9, 3.0), 60)])
 	quadro("FIM", "beba água.", 3.2)
 

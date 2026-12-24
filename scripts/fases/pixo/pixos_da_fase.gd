@@ -6,14 +6,14 @@ extends RefCounted
 
 ## [skatistas do pedaço, turma dona, nome em letra gorda] por lugar. Os outros skatistas passam uma vez só.
 const DONOS := {
-	"pista_velha": [["bode", "bode", "tijolo"], "insones", "pista_velha"],
+	"pista_velha": [["bode", "fominha", "tijolo"], "insones", "pista_velha"],
 	"pizzaria": [["corre", "corre", "bode"], "insones", "pizzaria_24h"],
 	"metro": [["rata", "rata", "rata"], "laje_fria", "metro_linha_final"],
 	"glub_park": [["marrom", "marrom", "corre"], "mao_suja", "glub_park"],
 	"usina": [["tijolo", "tijolo", "rata"], "mao_suja", "usina_nuclear"],
 	"marco_zero": [["bode", "rata", "marrom"], "resto_de_nada", "marco_zero"],
 }
-const SKATISTAS := ["bode", "rata", "tijolo", "corre", "marrom"]
+const SKATISTAS := ["bode", "rata", "tijolo", "corre", "marrom", "fominha"]
 const LIMITE := 64
 
 var pista: ConstrutorDeCenario

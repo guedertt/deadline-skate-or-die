@@ -201,6 +201,20 @@ static func gerar(estampa: String, cor1: Color, cor2: Color) -> ImageTexture:
 					for x in LARGURA:
 						if absf(Vector2(x - b[0], y - b[1]).length() - b[2]) < 0.7:
 							imagem.set_pixel(x, y, cor2)
+		"amarelinha":  # giz no asfalto: casas de 1 e de 2, o céu arredondado e a pedrinha
+			for y in range(6, ALTURA - 6):
+				for x in LARGURA:
+					var casa := (y - 6) / 13
+					var na_casa := (y - 6) % 13
+					var dupla := casa % 3 == 1
+					var de := 3 if dupla else 9
+					var ate := LARGURA - 4 if dupla else LARGURA - 10
+					if x < de or x > ate or (x * 7 + y * 13) % 11 == 0:
+						continue
+					if na_casa == 0 or x == de or x == ate or (dupla and x == LARGURA / 2):
+						imagem.set_pixel(x, y, cor2)
+			for p: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(-1, 0), Vector2i(0, -1)]:
+				imagem.set_pixelv(Vector2i(LARGURA / 2, 40) + p, Color(0.95, 0.45, 0.2))
 		"rato":
 			_faixas(imagem, cor2)
 			_desenhar_pixel_art(imagem, RATO, cor2, 2)

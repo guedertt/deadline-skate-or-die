@@ -4,7 +4,7 @@ extends RefCounted
 ## ferramentas, amplificador, cabelo punk, remendos, faixas refletivas... Cada peça é um nome em `aparencia.acessorios`
 ## (ou `cabelo`) e serve em qualquer corpo. Tudo é desenhado no corpo-padrão pelas primitivas do CorpoGeometrico.
 
-const DA_CABECA := ["capuz_orelhas", "capacete_moto"]
+const DA_CABECA := ["capuz_orelhas", "capacete_moto", "bone_aba_alta", "fone_de_latinhas"]
 ## Cobrem o cabelo desenhado por baixo.
 const COBRE_O_CABELO := ["capuz_orelhas", "capacete_moto"]
 ## Letras de fita adesiva e de adesivo: grade de 3 (ou 5) por 5; a primeira linha do acento é extra.
@@ -24,6 +24,10 @@ static func na_cabeca(c: CorpoGeometrico, item: String, base: float, rx: float, 
 			_capuz_orelhas(c, base, rx, rz)
 		"capacete_moto":
 			_capacete_moto(c, base, rx, rz)
+		"bone_aba_alta":
+			_bone_aba_alta(c, base, rx, rz)
+		"fone_de_latinhas":
+			_fone_de_latinhas(c, base, rx)
 		_:
 			return false
 	return true
@@ -87,6 +91,48 @@ static func _capacete_moto(c: CorpoGeometrico, base: float, rx: float, rz: float
 	c._topo = maxf(c._topo, base + 0.44)
 
 
+## Boné com a aba virada para cima, um número maior que a cabeça, e o cabelo escapando na testa.
+static func _bone_aba_alta(c: CorpoGeometrico, base: float, rx: float, rz: float) -> void:
+	var cor := c._cor("detalhe")
+	var testa := base + 0.245
+	c.solido([c.anel(Vector3(0, testa, -0.008), rx + 0.036, rz + 0.036, cor.darkened(0.15), "Head"), c.anel(Vector3(0, testa + 0.03, -0.008), rx + 0.037, rz + 0.037, cor, "Head"),
+		c.anel(Vector3(0, base + 0.345, -0.014), rx * 0.92 + 0.03, rz * 0.92 + 0.03, cor, "Head"), c.anel(Vector3(0, base + 0.405, -0.018), rx * 0.55, rz * 0.55, cor.lightened(0.05), "Head")],
+		8, Vector3.BACK, {"tampa_ini": false, "ponta_fim": 0.012})
+	# Aba em pé, com o lado de baixo (mais claro) à mostra.
+	var inclina := Basis(Vector3.RIGHT, -1.12)
+	c.caixa(Vector3(0, testa + 0.075, rz + 0.068), Vector3(0.24, 0.018, 0.15), cor.darkened(0.12), "Head", inclina)
+	c.caixa(Vector3(0, testa + 0.072, rz + 0.08), Vector3(0.21, 0.01, 0.12), cor.lightened(0.28), "Head", inclina)
+	c.caixa(Vector3(0, base + 0.415, -0.018), Vector3(0.035, 0.02, 0.035), cor.darkened(0.2), "Head")
+	var cabelo := c._cor("cor_cabelo")
+	for t: Array in [[-0.06, 0.4, 0.075], [0.012, -0.25, 0.085], [0.075, -0.6, 0.065]]:
+		c.caixa(Vector3(t[0], base + 0.238, rz * 0.9), Vector3(0.05, t[2], 0.035), cabelo, "Head", Basis(Vector3.BACK, t[1]), CorpoGeometrico.CABELO)
+	c.solido([c.anel(Vector3(0, testa + 0.01, -0.04), rx + 0.014, rz * 0.8 + 0.014, cabelo, "Head"), c.anel(Vector3(0, base + 0.15, -0.045), rx + 0.01, rz * 0.76 + 0.012, cabelo, "Head"),
+		c.anel(Vector3(0, base + 0.075, -0.05), rx * 0.8, rz * 0.68, cabelo.darkened(0.1), "Head")], 8, Vector3.BACK, {"tipo": CorpoGeometrico.CABELO, "tampa_ini": false})
+	c._topo = maxf(c._topo, base + 0.43)
+
+
+## Fone feito de duas latinhas e um cabide torto por cima do boné.
+static func _fone_de_latinhas(c: CorpoGeometrico, base: float, rx: float) -> void:
+	var arame := Color(0.62, 0.64, 0.68)
+	var antes := Vector3.ZERO
+	for i in 10:
+		var a := PI * i / 9.0
+		var p := Vector3(cos(a) * (rx + 0.075), base + 0.19 + sin(a) * 0.265, -0.02)
+		if i > 0:
+			var d := p - antes
+			c.caixa((p + antes) * 0.5, Vector3(d.length() + 0.012, 0.02, 0.024), arame, "Head", Basis(Vector3.BACK, atan2(d.y, d.x)), CorpoGeometrico.METAL)
+		antes = p
+	for lado: float in [-1.0, 1.0]:
+		var cor := Color(0.35, 0.8, 0.2) if lado > 0.0 else Color(0.85, 0.2, 0.18)
+		var y := base + 0.155
+		c.solido([c.anel(Vector3((rx + 0.012) * lado, y, -0.012), 0.066, 0.066, Color(0.12, 0.12, 0.13), "Head"), c.anel(Vector3((rx + 0.032) * lado, y, -0.012), 0.068, 0.068, Color(0.12, 0.12, 0.13), "Head")], 8, Vector3.UP)
+		c.solido([c.anel(Vector3((rx + 0.03) * lado, y, -0.012), 0.058, 0.058, cor, "Head"), c.anel(Vector3((rx + 0.128) * lado, y, -0.012), 0.058, 0.058, cor, "Head"),
+			c.anel(Vector3((rx + 0.142) * lado, y, -0.012), 0.047, 0.047, arame, "Head")], 8, Vector3.UP, {"tipo": CorpoGeometrico.METAL})
+		c.solido([c.anel(Vector3((rx + 0.062) * lado, y, -0.012), 0.0595, 0.0595, Color(0.95, 0.94, 0.88), "Head"), c.anel(Vector3((rx + 0.088) * lado, y, -0.012), 0.0595, 0.0595, Color(0.95, 0.94, 0.88), "Head")],
+			8, Vector3.UP, {"tampa_ini": false, "tampa_fim": false})
+		c.caixa(Vector3((rx + 0.144) * lado, y + 0.012, -0.012), Vector3(0.006, 0.026, 0.016), arame.darkened(0.3), "Head", Basis.IDENTITY, CorpoGeometrico.METAL)
+
+
 ## Cabelo preto liso e comprido de um lado, raspado do outro, com uma mecha colorida.
 static func cabelo_punk(c: CorpoGeometrico, base: float, rx: float, rz: float) -> void:
 	var cor := c._cor("cor_cabelo")
@@ -126,6 +172,10 @@ static func no_corpo(c: CorpoGeometrico, item: String) -> bool:
 	match item:
 		"bag_entrega":
 			_bag(c)
+		"capa_de_chuva":
+			_capa_de_chuva(c)
+		"caixinha_de_som":
+			_caixinha_de_som(c)
 		"celular_no_braco":
 			_celular(c)
 		"faixa_refletiva":
@@ -178,6 +228,46 @@ static func escrever(c: CorpoGeometrico, texto: String, meio: Vector3, altura: f
 				c.placa(meio + giro * d, (ate - de) * p, p, normal, Vector3.UP, cor, osso, CorpoGeometrico.TECIDO, Rect2(), torto)
 				de = ate
 		x += n + 1
+
+
+## Capa de chuva de adulto num corpo de criança: o tronco já vem largo (`folga_da_camisa`); aqui entram a gola, a
+## pala, os botões de pressão, os bolsos e a barra dobrada.
+static func _capa_de_chuva(c: CorpoGeometrico) -> void:
+	var cor := c._cor("camisa")
+	var escura := cor.darkened(0.2)
+	var ombro_y := c._p("upperarm_l").y
+	var barra: float = c._perfil_do_tronco[0][0]
+	_cinta(c, barra - 0.004, barra + 0.05, 0.012, cor.lightened(0.12))
+	_cinta(c, ombro_y - 0.17, ombro_y - 0.135, 0.01, escura)
+	c.solido([c._anel_tronco(ombro_y + 0.03, 0.14, 0.12, escura), c._anel_tronco(ombro_y + 0.085, 0.155, 0.13, cor), c._anel_tronco(ombro_y + 0.09, 0.12, 0.1, escura)], 8, Vector3.BACK, {"tampa_ini": false})
+	# Vista (a tira da frente) com quatro botões.
+	for i in 5:
+		var y := lerpf(barra + 0.07, ombro_y - 0.05, i / 4.0)
+		var z := _raio(c, y, 0.0).y * cos(PI / 8.0)
+		var ossos := c._ossos_do_tronco(y)
+		c.caixa(Vector3(0, y, z + 0.006), Vector3(0.05, (ombro_y - barra) * 0.23, 0.016), escura, ossos[0], Basis.IDENTITY, CorpoGeometrico.TECIDO, ossos[1], ossos[2])
+		c.caixa(Vector3(0, y, z + 0.017), Vector3(0.026, 0.026, 0.01), Color(0.9, 0.92, 0.94), ossos[0], Basis(Vector3.BACK, 0.78), CorpoGeometrico.METAL, ossos[1], ossos[2])
+	for lado: float in [-1.0, 1.0]:
+		var y := c._p("pelvis").y + 0.02
+		var r := _raio(c, y, 0.0)
+		c.caixa(Vector3(r.x * 0.55 * lado, y, r.y * 0.86), Vector3(0.11, 0.1, 0.02), cor.lightened(0.06), "pelvis", Basis(Vector3.UP, 0.42 * lado))
+		c.caixa(Vector3(r.x * 0.55 * lado, y + 0.045, r.y * 0.86 + 0.006), Vector3(0.12, 0.035, 0.022), escura, "pelvis", Basis(Vector3.UP, 0.42 * lado))
+
+
+## Caixinha de som nas costas, presa com elástico, com um cone grande e dois botões.
+static func _caixinha_de_som(c: CorpoGeometrico) -> void:
+	var y := c._p("spine_03").y - 0.05
+	var z := -_raio(c, y, 0.0).y - 0.05
+	var azul := c._cor("detalhe2")
+	c._rigido = true
+	c.caixa(Vector3(0, y, z), Vector3(0.3, 0.22, 0.13), azul, "spine_03")
+	c.caixa(Vector3(0, y + 0.125, z), Vector3(0.18, 0.025, 0.04), Color(0.1, 0.1, 0.12), "spine_03", Basis.IDENTITY, CorpoGeometrico.BORRACHA)
+	c.caixa(Vector3(0, y - 0.005, z - 0.067), Vector3(0.27, 0.18, 0.008), Color(0.1, 0.1, 0.12), "spine_03")
+	for x: float in [-0.068, 0.068]:
+		c.solido([c.anel(Vector3(x, y - 0.01, z - 0.071), 0.058, 0.058, Color(0.75, 0.77, 0.8), "spine_03"), c.anel(Vector3(x, y - 0.01, z - 0.078), 0.052, 0.052, Color(0.3, 0.3, 0.32), "spine_03")], 9, Vector3.UP)
+		c.solido([c.anel(Vector3(x, y - 0.01, z - 0.077), 0.024, 0.024, Color(1.0, 0.45, 0.15), "spine_03"), c.anel(Vector3(x, y - 0.01, z - 0.086), 0.018, 0.018, Color(1.0, 0.45, 0.15), "spine_03")], 7, Vector3.UP)
+	_alcas(c, Color(0.1, 0.1, 0.12))
+	c._rigido = false
 
 
 ## Bag térmica maior que o tronco. A tampa é peça separada (TampaDaBag), que abre de verdade.

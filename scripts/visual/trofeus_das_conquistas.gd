@@ -3,7 +3,7 @@ extends OficinaDeObjetos
 ## O objeto de cada conquista, feito por código. Cada função `_id` desenha um; a TABELA diz o grupo e o que o
 ## objeto é. Conquista nova sem função aqui: o teste reprova.
 
-const GRUPOS := ["COMBATE", "SKATE", "FASES", "SKATISTAS"]
+const GRUPOS := ["COMBATE", "SKATE", "FASES", "TURMA 1", "TURMA 2"]
 ## Conquista → [grupo, o que o objeto é].
 const TABELA := {
 	"primeiro_sangue": [0, "dente de zumbi arrancado"], "mao_pesada": [0, "punho enfaixado"], "abatedor": [0, "colar de dentes"],
@@ -22,8 +22,10 @@ const TABELA := {
 	"chifre_quente": [3, "chifre em chamas"], "cabra_da_peste": [3, "par de chifres na tábua"], "teimoso_que_nem_bode": [3, "cincerro de bode"],
 	"rata_de_pista": [3, "ratoeira"], "coroa_de_esgoto": [3, "tampa de bueiro com coroa"], "rainha_do_esgoto": [3, "desentupidor dourado"],
 	"alvara_vencido": [3, "capacete de obra rachado"], "parede_de_tijolo": [3, "três tijolos com massa"], "obra_embargada": [3, "cone de obra"],
-	"cinco_estrelas": [3, "celular com cinco estrelas"], "entrega_no_prazo": [3, "mochila de entrega"], "motoboy_do_apocalipse": [3, "capacete de moto"],
-	"ultima_musica": [3, "guitarra rachada"], "roda_punk": [3, "pulseira de espinhos"], "sem_chefe_sem_patrao": [3, "crachá rasgado"],
+	"cinco_estrelas": [4, "celular com cinco estrelas"], "entrega_no_prazo": [4, "mochila de entrega"], "motoboy_do_apocalipse": [4, "capacete de moto"],
+	"ultima_musica": [4, "guitarra rachada"], "roda_punk": [4, "pulseira de espinhos"], "sem_chefe_sem_patrao": [4, "crachá rasgado"],
+	"nao_larga_a_pista": [1, "boné de aba para cima"], "no_compasso": [4, "fone de duas latinhas"], "dono_do_recreio": [4, "sino da escola"],
+	"mae_ja_chamou": [4, "janta fria com bilhete"],
 }
 
 
@@ -280,6 +282,47 @@ func _combo_10() -> void:
 	for p: Array in [[-18.0, 14.0, 12.0], [15.0, 19.0, 9.0], [22.0, 4.0, 8.0]]:
 		bola(Vector3(p[0], p[1], 17), Vector3(p[2], p[2], 7), GOSMA, 7, 5)
 	cano(Vector3(-19, 8, 20), Vector3(-19, -18, 22), 4, GOSMA, 6, 6)
+
+
+func _nao_larga_a_pista() -> void:
+	var verde := Color("299e3d")
+	m.cilindro(Vector3(0, -24, 0), 38, 26, 10, verde, Vector3.ZERO, 34)
+	m.cilindro(Vector3(0, 2, 0), 34, 18, 10, verde.lightened(0.06), Vector3.ZERO, 14)
+	bola(Vector3(0, 21, 0), Vector3(5, 4, 5), verde.darkened(0.25), 6, 4)
+	caixa(Vector3(0, -2, 41), Vector3(56, 46, 5), verde.darkened(0.12), Vector3(-14, 0, 0))
+	caixa(Vector3(0, -2, 44), Vector3(48, 38, 3), verde.lightened(0.35), Vector3(-14, 0, 0))
+	for x: float in [-14.0, 14.0]:
+		caixa(Vector3(x, -1, 46), Vector3(5, 26, 2), OURO, Vector3(-14, 0, 0))
+
+
+func _no_compasso() -> void:
+	aro(Vector3(0, 0, 0), 38, 3, FERRO, 14, 0.0, 0.5)
+	for x: float in [-1.0, 1.0]:
+		cano(Vector3(x * 38, 2, 0), Vector3(x * 38, -14, 0), 3, FERRO)
+		cano(Vector3(x * 24, -22, 0), Vector3(x * 31, -22, 0), 20, TINTA, 10)
+		cano(Vector3(x * 31, -22, 0), Vector3(x * 54, -22, 0), 17, VERMELHO if x < 0.0 else Color("59cc33"), 10)
+		cano(Vector3(x * 39, -22, 0), Vector3(x * 46, -22, 0), 17.6, PAPEL, 10)
+		cano(Vector3(x * 54, -22, 0), Vector3(x * 57, -22, 0), 14, FERRO, 10)
+
+
+func _dono_do_recreio() -> void:
+	m.cilindro(Vector3(0, -26, 0), 40, 8, 12, OURO.darkened(0.12), Vector3.ZERO, 36)
+	m.cilindro(Vector3(0, -18, 0), 34, 40, 12, OURO, Vector3.ZERO, 18)
+	bola(Vector3(0, 24, 0), Vector3(17, 8, 17), OURO.lightened(0.08), 10, 5)
+	cano(Vector3(0, 28, 0), Vector3(0, 52, 0), 6, MADEIRA)
+	bola(Vector3(0, -32, 0), Vector3(9, 9, 9), FERRO_ESCURO, 8, 5)
+	cano_torto([Vector3(0, -38, 0), Vector3(6, -46, 6), Vector3(2, -54, 10)], 2.2, VERMELHO)
+
+
+func _mae_ja_chamou() -> void:
+	m.cilindro(Vector3(0, -30, 0), 30, 6, 14, PAPEL.darkened(0.08), Vector3.ZERO, 48)
+	bola(Vector3(-16, -20, 4), Vector3(20, 11, 18), PAPEL, 8, 5)
+	bola(Vector3(16, -20, 6), Vector3(17, 9, 16), COURO.darkened(0.2), 8, 5)
+	caixa(Vector3(4, -18, -20), Vector3(30, 7, 16), MADEIRA.darkened(0.15), Vector3(0, 20, 8))
+	cano(Vector3(30, -22, 24), Vector3(54, -4, 10), 2.4, FERRO)
+	caixa(Vector3(0, 18, -22), Vector3(46, 44, 2), Color("ffe25a"), Vector3(-8, 0, 5))
+	for y: float in [28.0, 18.0, 8.0]:
+		caixa(Vector3(0, y, -20), Vector3(32 if y > 10.0 else 18, 3, 1.4), TINTA, Vector3(-8, 0, 5))
 
 
 func _girador() -> void:

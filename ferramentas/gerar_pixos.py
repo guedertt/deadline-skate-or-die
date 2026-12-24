@@ -45,7 +45,7 @@ LARGURAS = fonte.LARGURAS
 # scripts/fases/pixo/pixo.gd, ALTURA_DA_LETRA).
 ALTURA = {"pixo": 96, "tag": 170, "turma": 96, "bomb": 150, "nome": 96, "chao": 52, "vez": 52}
 
-SKATISTAS = {"bode": "BODE", "rata": "RATA", "tijolo": "TIJOLO", "corre": "CORRE", "marrom": "MARROM"}
+SKATISTAS = {"bode": "BODE", "rata": "RATA", "tijolo": "TIJOLO", "corre": "CORRE", "marrom": "MARROM", "fominha": "FOMINHA"}
 TURMAS = {"insones": "INSONES", "laje_fria": "LAJE FRIA", "mao_suja": "MÃO SUJA", "resto_de_nada": "RESTO DE NADA"}
 # Nome da fase em letra gorda: miolo de cima, miolo de baixo, contorno fino.
 BOMBS = {
@@ -269,7 +269,7 @@ def tag(id_do_skatista, rng):
     texto = SKATISTAS[id_do_skatista]
     alto = ALTURA["tag"]
     u = alto / 10.0
-    largo = {"bode": 0.95, "rata": 0.85, "tijolo": 0.82, "corre": 0.95, "marrom": 0.82}[id_do_skatista]
+    largo = {"bode": 0.95, "rata": 0.85, "tijolo": 0.82, "corre": 0.95, "marrom": 0.82, "fominha": 0.8}[id_do_skatista]
 
     def muda(x, y, i, n, c):
         if id_do_skatista == "corre":
@@ -300,6 +300,11 @@ def tag(id_do_skatista, rng):
             t.append([[(x0 - u * l, y0 + (y1 - y0) * k), (x0 - u * 0.6, y0 + (y1 - y0) * k)], False])
         t.append([[(x0 + u, y1 + u * 1.3), (x1 + u * 2.0, y1 + u * 1.1)], False])
         t.append([[(x1 + u * 0.4, y1 - u * 0.1), (x1 + u * 2.2, y1 + u * 1.1), (x1 + u * 0.4, y1 + u * 2.5)], False])
+    elif id_do_skatista == "fominha":  # o fone de latinhas em cima e a espiral do pião por baixo
+        t.append([[(m - u * 2.6, y0 - u * 0.5), (m - u * 2.2, y0 - u * 2.2), (m, y0 - u * 3.2), (m + u * 2.2, y0 - u * 2.2), (m + u * 2.6, y0 - u * 0.5)], False])
+        for l in (-1, 1):
+            t.append([[(m + l * u * 2.0, y0 - u * 1.3), (m + l * u * 3.3, y0 - u * 1.3), (m + l * u * 3.3, y0 - u * 0.2), (m + l * u * 2.0, y0 - u * 0.2), (m + l * u * 2.0, y0 - u * 1.3)], False])
+        t.append([[(m + math.cos(k * 0.7) * u * (2.3 - k * 0.11), y1 + u * 2.3 + math.sin(k * 0.7) * u * (1.3 - k * 0.06)) for k in range(18)], False])
     else:  # a estrela da camiseta e o grifo
         cx, cy, r = m, y0 - u * 2.1, u * 1.9
         pts = [(cx + math.sin(k * 2.5133) * r, cy - math.cos(k * 2.5133) * r) for k in range(6)]

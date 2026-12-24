@@ -487,11 +487,19 @@ func ao_pancada() -> void:
 func ao_morrer() -> void:
 	_morto = true
 	_flash = 1.0
+	if bool(rig.aparencia.get("crianca", false)):
+		# Criança não aparece machucada: senta tonta no chão, com estrelinhas em volta da cabeça.
+		rig.tocar(&"parado", 0.2, 0.6)
+		rig.definir_influencia_pose(1.0)
+		EstrelinhasDeTonto.prender(rig)
+		return
 	rig.definir_influencia_pose(0.0)
 	rig.tocar(&"morte", 0.1, 1.2)
 
 
 func _animar_morte(delta: float) -> void:
+	if bool(rig.aparencia.get("crianca", false)):
+		rig.aplicar(EstrelinhasDeTonto.pose(Time.get_ticks_msec() / 1000.0), 9.0, delta)
 	var fator := 1.0 - exp(-6.0 * delta)
 	inclinacao.rotation = inclinacao.rotation.lerp(Vector3.ZERO, fator)
 	giro_corpo.rotation = giro_corpo.rotation.lerp(Vector3.ZERO, fator)

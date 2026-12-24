@@ -31,6 +31,26 @@ const GENTE := {
 				["Se o mundo acabar de vez, a troca de rodinha é por minha conta."],
 				["Lá em cima o asfalto tá solto.", "Vai embalado que ele aguenta."]]],
 		]},
+	"fominha": {  # skatista: o corpo sai do banco de dados e, liberado, a conversa muda
+		"nome": "FOMINHA", "ilha": "pista_velha", "lugar": Vector3(5.2, 0, 8.6), "rumo": -30.0, "gesto": "nada", "skatista": "fominha",
+		"liberado": [
+			["Agora é só mais uma.", "Contigo olhando, então são duas."],
+			["Faz na batida que vale mais.", "Olha o círculo no chão."],
+			["Vai indo que eu já vou.", "Mentira."]],
+		"falas": [
+			["", [
+				["Só mais uma. Depois eu vou.", "Mentira."],
+				["Quinze manobras num combo só.", "Quem fizer isso anda comigo."],
+				["Minha mãe já chamou.", "Finjo que é o fone."]]],
+			["metro", [
+				["Um combo de 15. Aí eu largo a pista.", "Largo pra andar contigo."],
+				["Ou me dá 1.600 latinhas.", "Tô montando outro fone."],
+				["Escuta a música.", "Eu só caio quando erro a batida."]]],
+			["usina", [
+				["O recreio acabou faz meses.", "Ninguém me avisou direito."],
+				["Quinze seguidas. Eu conto daqui."],
+				["Zumbi não sabe esperar a vez.", "Nem eu."]]],
+		]},
 	"sucateiro": {
 		"nome": "SUCATEIRO", "ilha": "metro", "lugar": Vector3(-14.0, 0, -2.6), "rumo": 40.0, "gesto": "bracos",
 		"aparencia": {"pele": Color(0.62, 0.44, 0.32), "camisa": Color(0.45, 0.38, 0.22), "calca": Color(0.25, 0.28, 0.35), "cor_cabelo": Color(0.75, 0.75, 0.72),
@@ -121,7 +141,7 @@ static func criar(novo_id: String) -> MoradorDoMapa:
 
 func _ready() -> void:
 	var dados: Dictionary = GENTE[id]
-	_boneco = ModeloHumanoide.criar(dados["aparencia"])
+	_boneco = ModeloHumanoide.criar(BancoDeDados.personagem(StringName(dados["skatista"])).aparencia_completa() if dados.has("skatista") else dados["aparencia"])
 	add_child(_boneco)
 	rotation.y = deg_to_rad(float(dados["rumo"]))
 	_boneco.tocar({"bracos": &"parado_bracos_cruzados", "celular": &"parado_celular"}.get(dados["gesto"], &"parado"))
@@ -141,8 +161,10 @@ func nome() -> String:
 
 ## A próxima conversa (frases em ordem). O grupo de falas acompanha as fases vencidas.
 func conversar() -> Array:
-	var grupos: Array = GENTE[id]["falas"]
-	var grupo := grupo_atual()
+	var dados: Dictionary = GENTE[id]
+	var liberado := dados.has("skatista") and Salvamento.personagem_liberado(StringName(dados["skatista"]))
+	var grupos: Array = [["", dados["liberado"]]] if liberado else dados["falas"]
+	var grupo := 0 if liberado else grupo_atual()
 	if grupo != _grupo:
 		_grupo = grupo
 		_proxima = 0

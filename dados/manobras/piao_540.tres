@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="DadosDaManobra" format=3]
+
+[ext_resource type="Script" path="res://scripts/manobras/dados_da_manobra.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"piao_540"
+nome = "Pião 540"
+descricao = "Exclusiva do Fominha: volta e meia fechado que nem pião, braço colado e um pé só no shape. Família GIRO."
+classe = 4
+tipo = 1
+sequencia = PackedStringArray("B", "C", "G")
+janela_entrada = 0.42
+tempo_maximo = 1.4
+duracao = 0.6
+pontos = 900
+multiplicador_dano = 1.15
+rotacao_corpo = 540.0
+pose = ""
+som = "manobra"
+desbloqueada_inicialmente = false
+personagem = &"fominha"
+altura_shape = 0.52
+rotacao_prancha = Vector3(0.0, 0.0, 0.0)
+curva_do_corpo = PackedVector2Array(0.05, 0.0, 0.3, 0.3, 0.72, 0.8, 0.95, 1.0)
+quadros = Array[Dictionary]([{"t": 0.0, "cola_f": 1.0, "cola_t": 1.0}, {"t": 0.16, "tronco": Vector3(16.0, -50.0, 0.0), "braco_e": Vector3(20.0, 0.0, 80.0), "braco_d": Vector3(-30.0, 0.0, -90.0), "cola_f": 1.0, "cola_t": 1.0, "agacha": 0.5}, {"t": 0.36, "tronco": Vector3(-4.0, 0.0, 0.0), "cabeca": Vector3(-14.0, 0.0, 0.0), "braco_e": Vector3(0.0, 0.0, 170.0), "braco_d": Vector3(0.0, 0.0, -170.0), "antebraco_e": Vector3(0.0, 0.0, 0.0), "antebraco_d": Vector3(0.0, 0.0, 0.0), "pe_f": Vector3(0.0, 0.26, -0.1), "cola_f": 0.0, "cola_t": 1.0, "agacha": 0.82}, {"t": 0.7, "tronco": Vector3(-4.0, 0.0, 0.0), "cabeca": Vector3(-14.0, 0.0, 0.0), "braco_e": Vector3(0.0, 0.0, 170.0), "braco_d": Vector3(0.0, 0.0, -170.0), "antebraco_e": Vector3(0.0, 0.0, 0.0), "antebraco_d": Vector3(0.0, 0.0, 0.0), "pe_f": Vector3(0.0, 0.26, -0.1), "cola_f": 0.0, "cola_t": 1.0, "agacha": 0.82}, {"t": 1.0, "cola_f": 1.0, "cola_t": 1.0, "agacha": 0.6}])
+forma = "skatista"
+como = "Só do Fominha."
+desafio = {}
+efeito_texto = "Zumbi que encosta no pião sai rodando."
+efeitos = Array[Dictionary]([{"acao": "roda", "raio": 4.5, "forca": 5.0}])
+desenho = "espiral"
+cor_propria = Color(1.0, 0.8, 0.102, 1.0)
+rastro = "onda"

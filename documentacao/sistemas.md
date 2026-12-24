@@ -69,7 +69,7 @@ normal. Botão sem manobra liberada sai como **ollie neutro**, que também se tr
 exclusivas pedem também o dono: `Salvamento.manobra_desbloqueada`). O H é o último botão. H com sequência errada ou chão no
 meio = **queda feia** (1,7× mais longa). Não repete no mesmo combo. As poses vêm de `DadosDaManobra.quadros`.
 
-**39 manobras** em 6 classes (lista completa, com como se consegue cada uma, em [controles.md](controles.md)).
+**41 manobras** em 6 classes (lista completa, com como se consegue cada uma, em [controles.md](controles.md)).
 O jogador **começa só com o Ollie e o 50-50**.
 
 | Classe | Dano-base | Raio da onda | Exemplos |
@@ -210,6 +210,7 @@ Manobra e golpe são **fitas** (`DadosDeMovimento`, base de `DadosDaManobra` e `
 | Entrega 540 | Às vezes cai uma latinha da bag. |
 | Inward Heelflip | Vira para dentro: puxa três que estavam longe. |
 | Laser Flip | Um risco reto corta quem estiver na linha. |
+| Pião 540 | Zumbi que encosta no pião sai rodando. |
 | Rata Flip | Limpo: devolve um quarto de uma derrapada. |
 | Smith Grind | O truck torto risca e deixa lerdo quem está perto. |
 | 900 do Apocalipse | O chão fica em brasa por 1,5 s. |
@@ -223,6 +224,7 @@ Manobra e golpe são **fitas** (`DadosDeMovimento`, base de `DadosDaManobra` e `
 | Rei dos Ratos | Quatro mordidas saem correndo pela horda. |
 | Roda Infernal | A roda gira e fecha: todo mundo para o meio. |
 | Skate or Die | Meio segundo em que nada te acerta. |
+| Só Mais Uma | Mais uma: o giro bate de novo. |
 | Soco | Quem leva fica lerdo por meio segundo. |
 | Direto | O tranco passa para o zumbi de trás. |
 | Chute Frontal | O chutado vira boliche: esbarra em mais dois. |
@@ -243,7 +245,7 @@ Manobra e golpe são **fitas** (`DadosDeMovimento`, base de `DadosDaManobra` e `
 
 ## 4. Conquistas — `dados/conquistas/`, `Salvamento.verificar_conquistas`
 
-**50 conquistas permanentes** baseadas nas estatísticas gravadas (abates, abates a pé, golpes a pé,
+**54 conquistas permanentes** baseadas nas estatísticas gravadas (abates, abates a pé, golpes a pé,
 sequência de golpes, manobras, grinds, combos, combos especiais, chefes, minichefes, elites, fases,
 tempo de jogo, latinhas juntadas, vitória na última fase). Cada uma libera recompensas
 (`latinhas:<n>`, `personagem:<id>`, `peca:<id>` e, em algumas, uma fita `manobra:<id>`). Ao conquistar, o HUD mostra um
@@ -284,6 +286,7 @@ a pé) → Marrom; **Exterminador** (1.500 abates) → shape Raio-X; **Maratonis
 | Skate | Especialista | Dispare 5 combos especiais. | bomba de cinco pavios |
 | Skate | Pacto com o Asfalto | Feche 25 combos de 15 ou mais. | contrato carimbado |
 | Skate | Língua de Fogo | Faça um combo de 30 manobras. | isqueiro aceso |
+| Skate | Não Larga a Pista | Faça um combo de 15 manobras. | boné de aba para cima |
 | Fases | Caçador de Minichefes | Derrote 3 minichefes. | três plaquinhas de identidade |
 | Fases | Caçador de Chefes | Derrote um chefe de fase. | coroa de papelão |
 | Fases | Maratonista | Jogue 40 minutos no total. | relógio parado |
@@ -309,6 +312,11 @@ a pé) → Marrom; **Exterminador** (1.500 abates) → shape Raio-X; **Maratonis
 | Skatistas | Última Música | Com a Marrom, derrote um chefe terminando a pé. | guitarra rachada |
 | Skatistas | Roda Punk | Derrube 300 zumbis a pé com a Marrom. | pulseira de espinhos |
 | Skatistas | Sem Chefe, Sem Patrão | Derrote 5 chefes com a Marrom. | crachá rasgado |
+| Skatistas | No Compasso | Acerte 8 manobras seguidas na batida com o Fominha. | fone de duas latinhas |
+| Skatistas | Dono do Recreio | Conclua 10 fases com o Fominha. | sino da escola |
+| Skatistas | A Mãe Já Chamou | Com o Fominha, feche 10 combos de 15 ou mais. | janta fria com bilhete |
+
+Na cortiça, os skatistas ocupam dois quadros: TURMA 1 (Bode, Rata, Tijolo) e TURMA 2 (Corre, Marrom, Fominha).
 
 ---
 
@@ -321,6 +329,7 @@ a pé) → Marrom; **Exterminador** (1.500 abates) → shape Raio-X; **Maratonis
 | **Tijolo** | o parede | +40 de vida, +10% defesa, ondas 15% maiores, +15% dano a pé, −8% velocidade | Caçador de Chefes ou 1.500 |
 | **Corre** | o entregador | +15% velocidade e remada, ímã maior, mais drops, −10 de vida; bag térmica nas costas | Maratonista ou 1.200 |
 | **Marrom** | a punk | +35% dano a pé, +8% crítico, +5% dano, +10 de vida; amplificador marrom nas costas | Brigona ou 2.000 |
+| **Fominha** | o moleque | +12% manuseio, +10% controle no ar, −15 de vida, −15% dano a pé | Não Larga a Pista (combo de 15) ou 1.600 |
 
 Cada um tem corpo, cabelo, roupa, acessórios e **animações próprias** (parado, andar, comemorar) e um
 ajuste de postura. Na seleção, os bloqueados aparecem como silhueta de xerox e podem ser comprados.
@@ -329,7 +338,14 @@ ajuste de postura. Na seleção, os bloqueados aparecem como silhueta de xerox e
 remendadas, pernas finas, meias diferentes, sempre agachada; **Tijolo**, um bloco de ombros enormes e mãos gigantes, regata de obra, cinto de
 ferramentas e botina; **Corre**, magro e comprido, bag térmica "JÁ VAI" maior que o tronco (abre no poder e na Entrega 540), capacete de moto, celular
 no braço, nunca para quieto; **Marrom**, indígena, punk e guitarrista, cabelo comprido raspado de um lado com mecha verde, jaqueta jeans com remendos,
-coturno e o primeiro amplificador nas costas.
+coturno e o primeiro amplificador nas costas; **Fominha**, o menor de todos com a maior cabeça, capa de chuva amarela de adulto, fone de duas latinhas,
+boné verde de aba para cima e caixinha de som.
+Só ele tem `contorno` (traço preto, `contorno_do_corpo.gd`), `batida` (balança com a música, `balanco_da_batida.gd`) e `crianca`: fica sujo e
+descabelado em vez de machucado e, no lugar da morte, senta tonto com estrelinhas (`estrelinhas_de_tonto.gd`).
+
+**No Ritmo** (`passiva_do_personagem.gd`): janela de 0,10 s para cada lado da batida (0,13 s no controle). A duração da manobra dele estica ou encolhe até
+8% para terminar na batida mais perto. O círculo aos pés (`anel_da_batida.gd`) fecha a cada batida e acende uma marca por degrau: dá para jogar sem som.
+Os degraus zeram com o combo.
 Tudo por dado, em `aparencia`: `proporcoes` (`scripts/visual/proporcoes_do_corpo.gd`: ombro, quadril, corpo, tronco, pernas, braços, grossuras, mãos,
 pés, cabeça), `jeito` (`jeito_do_corpo.gd`: pose e balanço somados ao clipe, só a pé), `acessorios` e `cabelo` (`tralha_dos_skatistas.gd`). Adereço se
 desenha sempre no corpo-padrão; `ModeloHumanoide.anexo()` converte. `posicao_repouso()` é do padrão, `posicao_real()` é do corpo.
@@ -343,6 +359,7 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
 | Bode | **Teimosia**: a cada 25 s, a primeira queda vira um "se segurou!" (não cai e o combo continua) | Chifrada (golpe a pé) | Berro do Bode |
 | Corre | **Entrega Expressa**: cada latinha pega dá +4% de velocidade por 4 s (até 6 vezes) | Entrega 540 (manobra) | Marmitas-Bomba |
 | Marrom | **Pogo**: golpes a pé em sequência batem +10% por acerto, até +60% | Mosh (golpe a pé) | Microfonia |
+| Fominha | **No Ritmo**: manobra que termina na batida vale +12% de pontos e dano, até +60%; fora dela perde um degrau | Pião 540 (manobra) | Piões |
 | Rata | **Variedade**: cada manobra diferente no combo vale +6% de pontos e dano (até +60%) | Rata Flip (manobra) | Ratazanas |
 | Tijolo | **Muralha**: a pé leva 30% menos dano, e quem bate nele é empurrado | Tijolada (golpe a pé) | Chuva de Tijolos |
 
@@ -798,7 +815,7 @@ níveis somados aparece um **anel de aura** sob o skate (cor da categoria domina
   A tela é a **bancada 3D** do Sucateiro (`BancadaDaOficina`, v6.2): uma peça por melhoria (Saúde de Ferro = coração de motor; Treino de Rua = halter de cano; Mente Afiada = rádio velho; Bolso Magnético = ímã com latinhas; Sucateiro = carrinho de sucata; Sorte Grande = dado de porca; Respiração de Combo = fole; Segunda Chance = coração remendado).
   Nível = parafuso apertado na chapa, preço a giz na madeira (vermelho = não dá). Comprar aperta o parafuso com faísca; sem latinhas a chave
   escorrega e o preço treme; sem estrelas a peça fica no escuro. `Palco3D` é a base das telas 3D (cortiça, bancada e fliperama).
-- **Garagem** (`scripts/skate/personalizacao_do_skate.gd`) — 67 peças: 43 shapes, 7 trucks, 7 rodas, 4 rolamentos e 6 lixas (contando a de
+- **Garagem** (`scripts/skate/personalizacao_do_skate.gd`) — 69 peças: 45 shapes, 7 trucks, 7 rodas, 4 rolamentos e 6 lixas (contando a de
   fábrica de cada tipo). Mural em duas colunas com a **foto 3D** de cada peça (`FotoDaPeca`) na cor da raridade, filtro por
   raridade e por TENHO / FALTA, **VER EM AÇÃO** (a filmadora com a peça que está sendo olhada), o que muda, o conjunto e o que falta dele.
   Bloqueada é silhueta com dica. A **vitrine** (`vitrine_do_skate.gd`) mostra só a peça escolhida, girando ou na mão do jogador.

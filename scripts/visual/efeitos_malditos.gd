@@ -26,6 +26,7 @@ static func soltar(id: StringName, centro: Vector3, olhar: Vector3) -> void:
 		&"embargo_total": _muro(raiz)
 		&"entrega_final": _entrega(raiz)
 		&"roda_infernal": _roda(raiz)
+		&"so_mais_uma": _piao(raiz)
 	EfeitosVisuais.luz_rapida(centro + Vector3(0, 2.0, 0), VERDE, 8.0, 0.4)
 	Audio.tocar("maldita_impacto", 0.0, 0.0)
 	var t := raiz.create_tween()
@@ -337,6 +338,42 @@ static func _entrega(raiz: Node3D) -> void:
 		_tremer(0.45))
 	t.tween_method(voar, 0.0, 1.0, 0.85)
 	Audio.tocar("buzina", -6.0, 0.0, 1.2)
+
+
+# --- Só Mais Uma (Fominha) --------------------------------------------------------------------------------
+## Pião do tamanho de um carro que varre a rua em zigue-zague, com a corda ainda chicoteando atrás.
+static func _piao(raiz: Node3D) -> void:
+	var m := MalhaLowPoly.new()
+	m.cilindro(Vector3(0, 0, 0), 0.06, 0.7, 6, Color(0.75, 0.77, 0.8), Vector3.ZERO, 0.16)
+	m.cilindro(Vector3(0, 0.55, 0), 0.25, 1.5, 10, Color(0.88, 0.22, 0.18), Vector3.ZERO, 1.75)
+	m.cilindro(Vector3(0, 2.05, 0), 1.75, 0.45, 10, Color(1.0, 0.8, 0.12))
+	m.cilindro(Vector3(0, 2.5, 0), 1.75, 0.8, 10, Color(0.16, 0.42, 0.82), Vector3.ZERO, 0.5)
+	m.cilindro(Vector3(0, 3.3, 0), 0.3, 0.45, 8, Color(0.62, 0.42, 0.24))
+	for i in 5:
+		var a := TAU * i / 5.0
+		m.caixa(Vector3(cos(a), 0, sin(a)) * 1.66 + Vector3(0, 2.28, 0), Vector3(0.42, 0.42, 0.2), Constantes.COR_PAPEL, Vector3(0, 90.0 - rad_to_deg(a), 0))
+	var piao := Node3D.new()
+	raiz.add_child(piao)
+	var corpo := _peca(piao, m)
+	var aro := MalhaLowPoly.new()
+	aro.tubo(Vector3(0, 2.2, 0), 1.86, 1.7, 0.16, 14, Color.WHITE)
+	_peca(corpo, aro, _brilho())
+	_emissor_de_fumaca(piao, 44, 0.5).position = Vector3(0, 0.3, 0)
+	var varrer := func(p: float) -> void:
+		var x := lerpf(9.5, -9.5, p)
+		piao.position = Vector3(x, absf(sin(p * PI * 3.0)) * 0.5, 5.6 + sin(p * TAU * 1.5) * 1.6)
+		corpo.rotation = Vector3(sin(p * 15.0) * 0.12, p * 46.0, cos(p * 15.0) * 0.12)
+		piao.scale = Vector3.ONE * (smoothstep(0.0, 0.14, p) * (1.0 - smoothstep(0.9, 1.0, p)) + 0.01)
+	varrer.call(0.0)
+	piao.create_tween().tween_method(varrer, 0.0, 1.0, DURACAO)
+	var t := raiz.create_tween()
+	for k in 3:
+		t.tween_interval(DURACAO / 3.4)
+		t.tween_callback(func() -> void:
+			EfeitosVisuais.onda_de_impacto(piao.global_position + Vector3(0, 0.2, 0), 3.4, VERDE, 0.3, 1.2)
+			EfeitosVisuais.poeira(piao.global_position, 12)
+			_tremer(0.25))
+	Audio.tocar("manobra", -4.0, 0.0, 0.5)
 
 
 # --- Roda Infernal (Marrom) -------------------------------------------------------------------------------

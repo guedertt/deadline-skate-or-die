@@ -171,6 +171,10 @@
     {"nivel": 3, "chave": "quarto_anel", "nome": "Quarto anel", "texto": "Mais um anel, o maior de todos."},
     {"nivel": 5, "chave": "zumbido", "nome": "Zumbido", "texto": "Os anéis deixam tonto por 0,6 s."}
   ],
+  "poder_pioes": [
+    {"nivel": 3, "chave": "piao_a_mais", "nome": "Fieira dupla", "texto": "Mais um pião por vez."},
+    {"nivel": 5, "chave": "piao_bomba", "nome": "Pião-bomba", "texto": "Quando para, o pião explode em 2,8 m."}
+  ],
   "poder_ratazanas": [
     {"nivel": 3, "chave": "ninhada", "nome": "Ninhada", "texto": "Mais duas ratazanas por vez."},
     {"nivel": 5, "chave": "rato_bomba", "nome": "Rato-bomba", "texto": "A mordida explode em 2,2 m."}

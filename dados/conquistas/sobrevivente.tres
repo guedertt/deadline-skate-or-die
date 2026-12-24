@@ -11,4 +11,4 @@ estatistica = "fases_concluidas"
 meta = 5.0
 icone = "flag_triangle"
 recompensas = PackedStringArray("peca:deck_bode")
-ordem = 23
+ordem = 24

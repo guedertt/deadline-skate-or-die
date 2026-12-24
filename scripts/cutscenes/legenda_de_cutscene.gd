@@ -6,10 +6,6 @@ extends CanvasLayer
 const FAIXA := 74.0
 const LETRAS_POR_SEGUNDO := 46.0
 const LARGURA_DA_FALA := 860.0
-const CORES_DOS_NOMES := {"bode": Color(1.0, 0.82, 0.2), "rata": Color(1.0, 0.45, 0.65), "tijolo": Color(0.95, 0.45, 0.25),
-	"corre": Color(0.35, 0.75, 1.0), "marrom": Color(0.7, 0.95, 0.35)}
-## Tom do murmúrio de cada um enquanto as letras aparecem.
-const TOM_DA_VOZ := {"bode": 0.8, "rata": 1.35, "tijolo": 0.62, "corre": 1.15, "marrom": 1.0}
 const TEMPO_DO_AVISO := 1.8
 
 var raiz: Control
@@ -181,7 +177,8 @@ func falar(quem: String, nome: String, texto: String) -> void:
 	Audio.tocar("folha", -16.0, 0.15)
 	_letras = 0.0
 	_ultima_letra = 0
-	_tom = float(TOM_DA_VOZ.get(quem, 0.9))
+	var skatista := _skatista(quem)
+	_tom = skatista.tom_da_voz if skatista else 0.9
 	if quem == "":
 		_narracao_texto.text = texto
 		_narracao_texto.visible_characters = 0
@@ -192,7 +189,7 @@ func falar(quem: String, nome: String, texto: String) -> void:
 	for filho in _cabeca.get_children():
 		_cabeca.remove_child(filho)
 		filho.queue_free()
-	_cabeca.add_child(TemaDaInterface.fita_dymo(nome.to_upper(), CORES_DOS_NOMES.get(quem, Constantes.COR_CIANO), 21, -3.0))
+	_cabeca.add_child(TemaDaInterface.fita_dymo(nome.to_upper(), skatista.cor_da_fala if skatista else Constantes.COR_CIANO, 21, -3.0))
 	_texto.text = texto
 	_texto.visible_characters = 0
 	_fala.visible = true
@@ -381,3 +378,11 @@ func atualizar(delta: float, pode_avancar: bool) -> void:
 	_aviso = maxf(_aviso - delta, 0.0)
 	_circulo.modulate.a = move_toward(_circulo.modulate.a, 1.0 if pulando > 0.0 or _aviso > 0.0 else 0.0, delta * 6.0)
 	_circulo.queue_redraw()
+
+
+## Os dados de quem fala, se for skatista (cor do nome e tom do murmúrio saem de lá).
+static func _skatista(quem: String) -> DadosDoPersonagem:
+	for p: DadosDoPersonagem in BancoDeDados.personagens():
+		if String(p.id) == quem:
+			return p
+	return null

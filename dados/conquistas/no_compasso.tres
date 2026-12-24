@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosDaConquista" format=3]
+
+[ext_resource type="Script" path="res://scripts/progressao/dados_da_conquista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"no_compasso"
+nome = "No Compasso"
+descricao = "Acerte 8 manobras seguidas na batida com o Fominha. Libera o Shape Recreio."
+estatistica = "ritmo_fominha"
+meta = 8.0
+icone = "extra_corrente"
+recompensas = PackedStringArray("peca:deck_recreio")
+ordem = 44

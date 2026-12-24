@@ -604,17 +604,27 @@ func _initialize() -> void:
 			for ponto in ["garagem", "continuar", "jogar", "conquistas", "configuracoes", "estatisticas", "oficina"]:
 				passos.append_array([["metodo_menu_arg", "_focar_ponto", ponto], ["esperar", 0.9], ["foto", "loja_" + ponto]])
 			passos.append(["sair"])
+		"fominha":  # o anel da batida em quatro momentos, os piões, a Maldita e a morte sentada
+			passos = [["tutorial_visto"], ["liberar_tudo"], ["liberar_manobras"], ["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["sem_xp"], ["poderes", ["pioes"]], ["zumbis_anel", 8]]
+			for i in 4:
+				passos.append_array([["esperar", 0.45], ["foto", "fom_anel_%d" % i]])
+			for i in 5:
+				passos.append_array([["esperar", 0.5], ["foto", "fom_piao_%d" % i]])
+			passos.append_array([["pressionar", "mover_frente"], ["esperar", 1.0], ["apertar", "pular"], ["esperar", 0.05], ["apertar", "manobra_flip"], ["esperar", 0.35], ["foto", "fom_ar"], ["soltar", "mover_frente"],
+				["morrer"], ["esperar", 0.9], ["foto", "fom_morte_1"], ["esperar", 1.2], ["foto", "fom_morte_2"], ["esperar", 1.4], ["foto", "fom_morte_3"], ["sair"]])
+		"morador":  # QUEM=id: um morador do mapa de perto e de longe
+			passos = [["mapa_estado", "meio"], ["sem_fitas_novas"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 1.5], ["ver_morador", OS.get_environment("QUEM")], ["esperar", 0.8], ["foto", "morador"], ["sair"]]
 		"selecao":
 			# Cada um escolhido, a ficha com detalhes e um bloqueado.
 			passos = [["liberar_tudo"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.5], ["metodo_menu", "_abrir_selecao"], ["esperar", 2.6], ["foto", "sel_bode"]]
-			for quem in ["corre", "marrom", "rata", "tijolo"]:
+			for quem in ["corre", "fominha", "marrom", "rata", "tijolo"]:
 				passos.append_array([["focar_perso", quem], ["esperar", 0.4], ["foto", "sel_%s_curta" % quem], ["esperar", 1.0], ["foto", "sel_" + quem]])
-			for quem in ["bode", "corre", "marrom", "rata", "tijolo"]:
+			for quem in ["bode", "corre", "fominha", "marrom", "rata", "tijolo"]:
 				passos.append_array([["focar_perso", quem], ["pressionar", "detalhes"], ["esperar", 0.3], ["foto", "sel_%s_detalhes" % quem], ["soltar", "detalhes"]])
 			passos.append_array([["liberar_alguns"], ["metodo_menu", "_abrir_selecao"], ["focar_perso", "tijolo"], ["esperar", 1.0], ["foto", "sel_bloqueado"], ["sair"]])
 		"fichas":  # as cinco fichas, simples e detalhadas, a troca em quatro quadros e uma bloqueada
 			passos = [["liberar_tudo"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.0], ["metodo_menu", "_abrir_selecao"], ["esperar", 1.0]]
-			for quem in ["bode", "corre", "marrom", "rata", "tijolo"]:
+			for quem in ["bode", "corre", "fominha", "marrom", "rata", "tijolo"]:
 				passos.append_array([["focar_perso", quem], ["esperar", 0.7], ["foto", "ficha_" + quem], ["pressionar", "detalhes"], ["esperar", 0.3], ["foto", "ficha_%s_detalhes" % quem], ["soltar", "detalhes"], ["esperar", 0.1]])
 			for q in 4:
 				passos.append_array([["focar_perso", "bode"], ["esperar", 0.6], ["focar_perso", "marrom"], ["esperar", 0.04 + q * 0.06], ["foto", "ficha_troca_%d" % q]])
@@ -627,7 +637,7 @@ func _initialize() -> void:
 			# Quadros das animações (QUAL=completa, exclusivo ou curta) dos cinco.
 			var qual := OS.get_environment("QUAL") if OS.has_environment("QUAL") else "completa"
 			passos = [["liberar_tudo"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.5], ["metodo_menu", "_abrir_selecao"], ["esperar", 2.6]]
-			for quem in ["bode", "corre", "marrom", "rata", "tijolo"]:
+			for quem in ["bode", "corre", "fominha", "marrom", "rata", "tijolo"]:
 				passos.append_array([["focar_perso", quem], ["esperar", 0.9]])
 				for k in 8:
 					passos.append_array([["quadro_da_atuacao", quem, qual, (k + 0.5) / 8.0], ["foto", "at_%s_%s_%d" % [qual, quem, k]]])
@@ -741,7 +751,7 @@ func _executar(p: Array) -> void:
 			pano.color = Color(0.2, 0.2, 0.23)
 			pano.set_anchors_preset(Control.PRESET_FULL_RECT)
 			camada.add_child(pano)
-			var quem := ["bode", "rata", "tijolo", "corre", "marrom"]
+			var quem := ["bode", "rata", "tijolo", "corre", "marrom", "fominha"]
 			var colunas := 4 if p[1] else 10
 			for l in 5:
 				root.get_node("Corrida").personagem_id = quem[l]
@@ -883,6 +893,15 @@ func _executar(p: Array) -> void:
 		"poderes":
 			for hab in p[1]:
 				current_scene.jogador.atributos.habilidades[hab] = 5
+		"sem_fitas_novas":
+			for chave in root.get_node("Salvamento").dados:
+				if "a_mostrar" in chave or "novas" in chave or "pendente" in chave:
+					var velho = root.get_node("Salvamento").dados[chave]
+					root.get_node("Salvamento").dados[chave] = [] if velho is Array else ""
+		"ver_morador":
+			for m in current_scene.moradores:
+				if m.id == p[1]:
+					current_scene.skatista.position = m.position + Vector3(1.6, 0, 2.2)
 		"poderes_fusao":
 			current_scene.jogador.atributos.habilidades["matilha_fantasma"] = 1
 			current_scene.jogador.atributos.habilidades["cachorro_punk"] = 5
@@ -1172,7 +1191,7 @@ func _executar(p: Array) -> void:
 				"Manual", "360 Flip", "Boardslide", "Pop Shove-it", "Nosegrind", "Varial Heelflip"]), 48250)
 		"liberar_alguns":
 			var sal = root.get_node("Salvamento")
-			sal.dados["personagens"] = ["bode", "corre", "marrom", "rata"]
+			sal.dados["personagens"] = ["bode", "corre", "fominha", "marrom", "rata"]
 		"minichefe":
 			current_scene.chefes.gerar_minichefe_da_fase()
 		"tab":
@@ -1390,7 +1409,7 @@ func _executar(p: Array) -> void:
 			luz.rotation = Vector3(deg_to_rad(-30), deg_to_rad(20), 0)
 			luz.light_energy = 1.1
 			palco.add_child(luz)
-			var ids := ["bode", "corre", "marrom", "rata", "tijolo"]
+			var ids := ["bode", "corre", "fominha", "marrom", "rata", "tijolo"]
 			for i in ids.size():
 				var dados = load("res://dados/personagens/%s.tres" % ids[i])
 				var m := ModeloHumanoide.criar(dados.aparencia_completa())
@@ -1918,7 +1937,7 @@ func _executar(p: Array) -> void:
 			for k in ["elites", "minichefes", "chefes", "melhor_sequencia_a_pe", "combos_especiais", "corridas", "mortes", "fases_concluidas", "vitorias", "latinhas_totais"]:
 				salv.dados["estatisticas"][k] = {"elites": 38, "minichefes": 12, "chefes": 9, "melhor_sequencia_a_pe": 14, "combos_especiais": 27, "corridas": 21, "mortes": 13,
 					"fases_concluidas": 17, "vitorias": 1, "latinhas_totais": 18450}[k]
-			var gente := ["bode", "rata", "tijolo", "corre", "marrom"]
+			var gente := ["bode", "rata", "tijolo", "corre", "marrom", "fominha"]
 			for i in 10:
 				salv.registrar_recorde([2960625, 1929946, 1107411, 520043, 492009, 315527, 208828, 99453, 54016, 12000][i], ["Marco Zero", "Usina Nuclear", "Pizzaria 24h"][i % 3], 100, gente[i % 5], ["deadline", "quebrada", "role"][i % 3])
 			var ids := []
@@ -1950,7 +1969,7 @@ func _executar(p: Array) -> void:
 		"estado_da_loja":  # vence as fases até este estado, com os cinco liberados
 			var salv_l = root.get_node("Salvamento")
 			salv_l.dados = salv_l._dados_padrao()
-			salv_l.dados["personagens"] = ["bode", "rata", "tijolo", "corre", "marrom"]
+			salv_l.dados["personagens"] = ["bode", "rata", "tijolo", "corre", "marrom", "fominha"]
 			salv_l.dados["personagem_selecionado"] = OS.get_environment("QUEM") if OS.has_environment("QUEM") else "bode"
 			salv_l.dados["corrida_salva"] = {"no_do_mapa": "pizzaria", "indice_fase": 1, "ciclo": 0}
 			salv_l.dados["loja_vista"] = 0 if OS.has_environment("NOVO") else 6
@@ -2008,7 +2027,7 @@ func _executar(p: Array) -> void:
 		"liberar_tudo":
 			var salv = root.get_node("Salvamento")
 			salv.dados = salv._dados_padrao()
-			salv.dados["personagens"] = ["bode", "rata", "tijolo", "corre", "marrom"]
+			salv.dados["personagens"] = ["bode", "rata", "tijolo", "corre", "marrom", "fominha"]
 			for c in load("res://scripts/utilidades/banco_de_dados.gd").conquistas():
 				if c.id != &"primeiro_sangue" and c.id != &"rasteira":
 					salv.dados["conquistas"].append(String(c.id))

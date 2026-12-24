@@ -1,6 +1,6 @@
 class_name FilaDeSkatistas
 extends Node3D
-## Seleção na calçada: os cinco skatistas lado a lado sob o poste, cada um com o NOME PICHADO NO CHÃO na
+## Seleção na calçada: todos os skatistas do banco de dados lado a lado sob o poste, cada um com o NOME PICHADO NO CHÃO na
 ## frente dele. O escolhido dá um passo à frente, ganha um círculo de spray em volta dos pés e o apelido
 ## embaixo do nome; bloqueado é silhueta de xerox com "???" cinza.
 ##
@@ -11,11 +11,13 @@ signal skatista_clicado(id: String)
 signal completa_terminou
 
 const Z_CALCADA := -6.35
+## Espaço entre eles: folgado até cinco; daí em diante a fila aperta para caber na largura.
 const ESPACO := 1.32
+const LARGURA_DA_FILA := 5.4
 const PASSO := 0.55
 ## Distância do nome aos pés (para o lado da rua) e largura máxima dele, em metros.
 const NOME_EM := 1.32
-const LARGURA_DO_NOME := 1.1
+const LARGURA_DO_NOME := 0.84  # fração do espaço entre eles
 const ESPERA_DO_EXCLUSIVO := 6.0
 ## A fila ocupa a parte esquerda da tela: a ficha fica à direita.
 const CAMERA := Vector3(-1.46, 3.0, Z_CALCADA - 6.35)
@@ -26,6 +28,7 @@ const COR_BLOQUEADO := Color(0.55, 0.55, 0.54)
 var skatistas: Dictionary = {}
 var foco := ""
 
+var _espaco := ESPACO
 var _x_camera := 0.0
 var _tremor := 0.0
 var _balanco := 0.0
@@ -65,6 +68,7 @@ func _montar_poste() -> void:
 func montar() -> void:
 	desmontar()
 	var lista := BancoDeDados.personagens()
+	_espaco = minf(ESPACO, LARGURA_DA_FILA / maxf(lista.size() - 1, 1.0))
 	for i in lista.size():
 		_criar(lista[i], i, lista.size())
 
@@ -81,7 +85,7 @@ func desmontar() -> void:
 
 func _criar(dados: DadosDoPersonagem, i: int, total: int) -> void:
 	# A câmera olha para a loja: o x do mundo cresce para a esquerda da tela.
-	var x := ((total - 1) * 0.5 - i) * ESPACO
+	var x := ((total - 1) * 0.5 - i) * _espaco
 	var liberado := Salvamento.personagem_liberado(dados.id)
 	var raiz := Node3D.new()
 	raiz.name = "Fila_" + String(dados.id)
@@ -104,8 +108,8 @@ func _criar(dados: DadosDoPersonagem, i: int, total: int) -> void:
 		_xerox(rig)
 		_xerox(shape)
 	var chao := _criar_nome(dados, i, x, liberado)
-	_area(raiz, Vector3(0, 0.95, 0), Vector3(1.05, 1.95, 0.6), String(dados.id))
-	_area(chao, Vector3.ZERO, Vector3(LARGURA_DO_NOME * 1.1, 0.06, 0.75), String(dados.id))
+	_area(raiz, Vector3(0, 0.95, 0), Vector3(_espaco * 0.8, 1.95, 0.6), String(dados.id))
+	_area(chao, Vector3.ZERO, Vector3(LARGURA_DO_NOME * _espaco, 0.06, 0.75), String(dados.id))
 	skatistas[String(dados.id)] = {"raiz": raiz, "palco": palco, "rig": rig, "shape": shape, "atuacao": atuacao, "x": x, "dados": dados, "liberado": liberado,
 		"chao": chao, "nome": chao.get_node("Escrito/Nome"), "circulo": chao.get_node("Circulo"), "apelido": chao.get_node("Escrito/Apelido"), "escorridos": chao.get_node("Escrito/Escorridos"),
 		"giro": 0.0, "passo": 0.0, "olhar": 0.0, "pulo": 0.0}
@@ -136,8 +140,8 @@ func _criar_nome(dados: DadosDoPersonagem, i: int, x: float, liberado: bool) -> 
 	nome.double_sided = false
 	nome.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	var largura := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 128).x
-	nome.pixel_size = minf(LARGURA_DO_NOME / largura, 0.0044)
-	nome.rotation.z = deg_to_rad([-5.0, 4.0, -3.0, 6.0, -4.0][i % 5])
+	nome.pixel_size = minf(LARGURA_DO_NOME * _espaco / largura, 0.0044)
+	nome.rotation.z = deg_to_rad((4.0 + i % 3) * (-1.0 if i % 2 == 0 else 1.0))
 	escrito.add_child(nome)
 	var metade := largura * nome.pixel_size * 0.5
 	var gotas := MalhaLowPoly.new()
@@ -292,7 +296,7 @@ func _rachar(onde: Vector3) -> void:
 
 
 # --- Quadro a quadro ----------------------------------------------------------------------------------------
-## Câmera da calçada: [posição, para onde olha]. Quase parada: os cinco cabem sempre.
+## Câmera da calçada: [posição, para onde olha]. Quase parada: a fila inteira cabe sempre.
 func visao(delta: float) -> Array:
 	if skatistas.has(foco):
 		_x_camera = lerpf(_x_camera, float(skatistas[foco]["x"]) * 0.05, 1.0 - exp(-4.0 * delta))

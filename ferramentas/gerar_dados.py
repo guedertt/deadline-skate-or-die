@@ -280,6 +280,20 @@ MALDITAS = {
         {"t": 1.0}]),
 }
 
+MALDITAS["so_mais_uma"] = ("fominha", "Só Mais Uma", ["B", "C", "F", "E", "G", "M"], (0, 1440, 0), 720,
+    "Exclusiva do Fominha. Enrola o corpo, puxa a corda e solta: um pião gigante varre a rua inteira.", [
+    {"t": 0.0},
+    {"t": 0.28, "tronco": V3((40, -40, 0)), "cabeca": V3((-10, 30, 0)), "braco_e": V3((-60, 0, -30)), "braco_d": V3((-50, 0, 40)),
+     "antebraco_e": V3((-100, 0, 0)), "antebraco_d": V3((-110, 0, 0)), "perna_e": V3((-90, 0, 6)), "canela_e": V3((120, 0, 0)),
+     "perna_d": V3((-90, 0, -6)), "canela_d": V3((120, 0, 0))},
+    {"t": 0.58, "tronco": V3((-6, 0, 0)), "cabeca": V3((-16, 0, 0)), "braco_e": V3((0, 0, 172)), "braco_d": V3((0, 0, -172)),
+     "antebraco_e": V3((0, 0, 0)), "antebraco_d": V3((0, 0, 0)), "perna_e": V3((0, 0, 3)), "canela_e": V3((0, 0, 0)),
+     "perna_d": V3((-70, 0, 0)), "canela_d": V3((125, 0, 0)), "shape_pos": V3((0, 0.1, 0))},
+    {"t": 0.82, "tronco": V3((10, 30, 0)), "cabeca": V3((-10, -20, 0)), "braco_e": V3((-20, 0, 100)), "braco_d": V3((-100, 0, -20)),
+     "antebraco_e": V3((-10, 0, 0)), "antebraco_d": V3((-6, 0, 0)), "perna_e": V3((-30, 0, 24)), "canela_e": V3((55, 0, 0)),
+     "perna_d": V3((-40, 0, -24)), "canela_d": V3((65, 0, 0))},
+    {"t": 1.0}])
+
 JANELA_POR_CLASSE = {1: 0.50, 2: 0.45, 3: 0.42, 4: 0.40, 5: 0.50, 6: 0.60}
 TEMPO_MAXIMO_POR_CLASSE = {1: 0.8, 2: 1.0, 3: 1.3, 4: 1.6, 5: 2.0, 6: 2.6}
 POSES = poses(V3, V2L)
@@ -839,6 +853,7 @@ def gerar_dificuldades():
 # ---------------------------------------------------------------------------
 PERSONAGENS = [
     dict(id="bode", nome="Bode", estilo="o equilibrado",
+         shape_proprio="deck_bode", cor_da_fala=(1.0, 0.82, 0.2), tom_da_voz=0.8,
          frase="Cresceu nessa rua. Faz de tudo um pouco e não cai fácil.",
          resumo_passiva="Primeira queda não conta", resumo_exclusivo="Chifrada pra frente", resumo_poder="Berro que empurra", inicial=True, preco=0, conquista="",
          descricao="Skatista do bairro desde moleque. Equilibrado em tudo: anda, briga e manobra na média.",
@@ -852,6 +867,7 @@ PERSONAGENS = [
                         detalhe=Cor((0.95, 0.45, 0.10)), detalhe2=Cor((0.95, 0.95, 0.92)),
                         cor_cabelo=Cor((0.12, 0.08, 0.06)), acessorios=["gorro"])),
     dict(id="rata", nome="Rata", estilo="a técnica",
+         shape_proprio="deck_rataria", cor_da_fala=(1.0, 0.45, 0.65), tom_da_voz=1.35,
          frase="Pequena, rápida e técnica. Ninguém pega, ninguém repete.",
          resumo_passiva="Manobra nova rende mais", resumo_exclusivo="Flip duplo e limpo", resumo_poder="Ratazanas que mordem", inicial=False, preco=900, conquista="manobreira",
          descricao="Pequena, rápida e técnica. Aguenta pouco, mas ninguém a alcança e as manobras saem limpas.",
@@ -870,6 +886,7 @@ PERSONAGENS = [
                                         "perna_d": V3((-30, 0, -4)), "canela_d": V3((54, 0, 0)), "pe_d": V3((-24, 0, 0)), "braco_e": V3((-8, 0, 10)), "braco_d": V3((-8, 0, -10))}},
                         acessorios=["capuz_orelhas"], escala=0.9)),
     dict(id="tijolo", nome="Tijolo", estilo="o parede",
+         shape_proprio="deck_alvenaria", cor_da_fala=(0.95, 0.45, 0.25), tom_da_voz=0.62,
          frase="Anda devagar porque o chão é que sai da frente.",
          resumo_passiva="Quem bate voa longe", resumo_exclusivo="Soco que derruba geral", resumo_poder="Chuva de tijolo", inicial=False, preco=1500, conquista="cacador_de_chefes",
          descricao="Grandão e teimoso. Mais lento, mas aguenta tudo, bate com força e abre espaço no braço.",
@@ -887,6 +904,7 @@ PERSONAGENS = [
                         jeito={"pose": {"perna_e": V3((0, 0, 6)), "pe_e": V3((0, 0, -6)), "perna_d": V3((0, 0, -6)), "pe_d": V3((0, 0, 6)), "braco_e": V3((0, 0, 9)), "braco_d": V3((0, 0, -9)), "cabeca": V3((5, 0, 0))}},
                         acessorios=["bandana", "faixa_refletiva", "cinto_de_ferramentas"], escala=1.1)),
     dict(id="corre", nome="Corre", estilo="o entregador",
+         shape_proprio="deck_entrega", cor_da_fala=(0.35, 0.75, 1.0), tom_da_voz=1.15,
          frase="O mundo acabou, mas o pedido ainda está no prazo.",
          resumo_passiva="Latinha vira velocidade", resumo_exclusivo="Giro com a bag", resumo_poder="Marmita que explode", inicial=False, preco=1200, conquista="maratonista",
          descricao="Faz entrega de app no meio do apocalipse. Muito rápido, e a bag térmica carrega mais coisa: "
@@ -904,7 +922,29 @@ PERSONAGENS = [
                         jeito={"ritmo": 1.5, "pose": {"tronco": V3((7, 0, 0))},
                                "balanco": {"tronco": V3((3, 7, 2)), "cabeca": V3((6, 16, 0)), "braco_e": V3((7, 0, 5)), "braco_d": V3((7, 0, 5)), "pe_d": V3((13, 0, 0))}},
                         tenis=Cor((0.95, 0.50, 0.10)), acessorios=["bag_entrega", "capacete_moto", "faixa_refletiva", "celular_no_braco"], escala=1.02)),
+    dict(id="fominha", nome="Fominha", estilo="o moleque",
+         shape_proprio="deck_recreio", cor_da_fala=(1.0, 0.9, 0.35), tom_da_voz=1.6,
+         frase="Só mais uma. Depois eu vou. Mentira.",
+         resumo_passiva="Na batida rende mais", resumo_exclusivo="Giro de pião no ar", resumo_poder="Pião que ricocheteia", inicial=False, preco=1600, conquista="nao_larga_a_pista",
+         descricao="Tem uns 10 anos e não larga a pista pra ninguém. Leve e solto no ar; quem joga no ritmo da música vai longe com ele.",
+         atributos={"manuseio": 0.12, "controle_aereo": 0.1, "vida_maxima": -15.0, "dano_a_pe": -0.15}, cor_destaque=(1.0, 0.8, 0.1),
+         animacao_parado="parado", animacao_andar="andar", animacao_correr="correr", animacao_comemorar="danca",
+         ajuste_postura={"tronco": V3((6, 0, 0))},
+         aparencia=dict(rosto={"largura": 1.0, "queixo": -0.008, "queixo_largo": 1.08, "olho": 1.22, "nariz": V2((0.9, 0.8)), "sobrancelha": 1.25, "boca": 1.12, "maca": 1.12, "pescoco": 0.72,
+                              "dentes": [9, 10, 11], "curativo": True, "iris": Cor((0.32, 0.17, 0.06))},
+                        proporcoes={"cabeca": 1.46, "ombro": 0.84, "quadril": 0.88, "corpo": 0.96, "tronco": 0.84, "pernas": 0.72, "bracos": 0.82,
+                                    "grossura_das_pernas": 0.86, "grossura_dos_bracos": 1.12, "maos": 1.2, "pes": 1.34},
+                        crianca=True, contorno=0.013, batida=1.0,
+                        corpo="masculino", cabelo="Hair_SimpleParted", cor_cabelo=Cor((0.14, 0.08, 0.05)), pele=Cor((0.60, 0.40, 0.28)),
+                        camisa=Cor((1.0, 0.78, 0.08)), tipo_manga=3, estampa_camisa=0, folga_da_camisa=1.6, barra_da_camisa=0.09, detalhe=Cor((0.16, 0.62, 0.24)),
+                        detalhe2=Cor((0.16, 0.42, 0.82)), calca=Cor((0.20, 0.24, 0.38)), tipo_calca=1, meias=True, meia_e=Cor((0.92, 0.2, 0.22)), meia_d=Cor((0.95, 0.95, 0.92)),
+                        tenis=Cor((0.90, 0.32, 0.14)),
+                        jeito={"desce": 0.04, "ritmo": 0.9, "pose": {"tronco": V3((6, 0, 0)), "cabeca": V3((-6, 0, 0)), "perna_e": V3((-13, 0, 5)), "canela_e": V3((24, 0, 0)), "pe_e": V3((-11, 0, -5)),
+                                                         "perna_d": V3((-13, 0, -5)), "canela_d": V3((24, 0, 0)), "pe_d": V3((-11, 0, 5)), "braco_e": V3((0, 0, 9)), "braco_d": V3((0, 0, -9))},
+                               "balanco": {"tronco": V3((0, 6, 3)), "braco_e": V3((6, 0, 4)), "braco_d": V3((6, 0, 4))}},
+                        acessorios=["capa_de_chuva", "bone_aba_alta", "fone_de_latinhas", "caixinha_de_som"], escala=0.8)),
     dict(id="marrom", nome="Marrom", estilo="a punk",
+         shape_proprio="deck_hardcore", cor_da_fala=(0.7, 0.95, 0.35), tom_da_voz=1.0,
          frase="Indígena, punk e barulhenta. Resolve no braço e pede bis.",
          resumo_passiva="Soco seguido dói mais", resumo_exclusivo="Pulo que deixa tonto", resumo_poder="Microfonia que machuca", inicial=False, preco=2000, conquista="brigona",
          descricao="Guitarrista da cidade, debochada e brava. O apelido vem do primeiro amplificador, uma caixa marrom de feira. No braço ela é a melhor: socos e chutes doem muito mais.",
@@ -1021,6 +1061,8 @@ CONQUISTAS = [
      "Abata 50 zumbis lutando a pé."),
     ("combo_10", "Combo de Dez", "melhor_combo", 10, "tokens_stack", ["peca:deck_raio"],
      "Faça um combo de 10 manobras. Libera o shape Descarga."),
+    ("nao_larga_a_pista", "Não Larga a Pista", "melhor_combo", 15, "extra_corrente", ["personagem:fominha"],
+     "Faça um combo de 15 manobras. Libera o Fominha."),
     ("rei_do_corrimao", "Rei do Corrimão", "grinds", 50, "structure_tower", ["peca:trucks_titanio"],
      "Faça 50 grinds. Libera os Trucks de Titânio."),
     ("rasteira", "Rasteira", "golpes_a_pe", 150, "shield", ["latinhas:200"],
@@ -1063,6 +1105,8 @@ CONQUISTAS = [
      "Com o Corre, pegue 6.000 latinhas. Libera a Entrega Final."),
     ("ultima_musica", "Última Música", "chefes_a_pe_marrom", 1, "sword", ["manobra:roda_infernal"],
      "Com a Marrom, derrote um chefe terminando a pé. Libera a Roda Infernal."),
+    ("mae_ja_chamou", "A Mãe Já Chamou", "combos_15_fominha", 10, "hourglass", ["manobra:so_mais_uma"],
+     "Com o Fominha, feche 10 combos de 15 ou mais. Libera a Maldita Só Mais Uma."),
     ("lenda", "Lenda do Apocalipse", "vitorias", 1, "crown_a", ["latinhas:1000"],
      "Vença o Marco Zero."),
 ]

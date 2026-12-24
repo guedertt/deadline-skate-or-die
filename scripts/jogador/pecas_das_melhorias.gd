@@ -588,6 +588,14 @@ func _construir_poder(id: String, n: int, c: Vector3, r: Vector3, olhos: Vector3
 			m.caixa(centro + Vector3(0, -0.01, -0.041), Vector3(0.16, 0.1, 0.004), Color(0.3, 0.3, 0.3))
 			m.cilindro(centro + Vector3(0.07, 0.065, -0.041), 0.012, 0.01, 6, Color(0.9, 0.15, 0.2), Vector3(90, 0, 0))
 			lista.append(_no_osso("spine_03", m))
+		"poder_pioes":
+			# Dois piões pendurados no cinto, com a fieira.
+			for lado: float in [-1.0, 1.0]:
+				var centro := Vector3(0.17 * lado, 0.9, 0.1)
+				m.cilindro(centro - Vector3(0, 0.05, 0), 0.008, 0.06, 6, Color(0.9, 0.25, 0.2), Vector3.ZERO, 0.045)
+				m.cilindro(centro + Vector3(0, 0.01, 0), 0.045, 0.02, 8, OURO, Vector3.ZERO, 0.03)
+				m.viga(centro + Vector3(0, 0.03, 0), centro + Vector3(0, 0.09, -0.02), Vector2(0.008, 0.008), Color(0.95, 0.92, 0.8))
+			lista.append(_no_osso("pelvis", m))
 		"poder_ratazanas":
 			# Uma ratazana sentada no ombro esquerdo.
 			var centro := Vector3(0.17, 1.6, -0.01)
@@ -884,6 +892,14 @@ func _objeto_proprio(id: String, n: int, m: MalhaLowPoly, brilho: MalhaLowPoly) 
 				m.esfera(Vector3(0.085 * lado, 0.42, 0.21), Vector3(0.045, 0.06, 0.04), Color(0.05, 0.08, 0.1), 6, 4)
 			m.cilindro(Vector3(0, 0.52, 0), 0.2, 0.09, 9, Color(0.9, 0.4, 0.1), Vector3.ZERO, 0.13)
 			m.caixa(Vector3(0, 0.53, -0.22), Vector3(0.2, 0.03, 0.16), Color(0.9, 0.4, 0.1))
+		"poder_pioes":
+			for i in (2 if n >= 3 else 1):
+				var p := Vector3((-0.2 + 0.42 * i) if n >= 3 else 0.0, 0, 0.12 * i)
+				var g := 0.8 if n >= 3 else 1.1
+				m.cilindro(p, 0.015, 0.12 * g, 5, PRATA)
+				m.cilindro(p + Vector3(0, 0.1, 0) * g, 0.05 * g, 0.24 * g, 9, Color(0.9, 0.25, 0.2), Vector3.ZERO, 0.27 * g)
+				m.cilindro(p + Vector3(0, 0.34, 0) * g, 0.27 * g, 0.07 * g, 9, OURO)
+				m.cilindro(p + Vector3(0, 0.41, 0) * g, 0.27 * g, 0.13 * g, 9, Color(0.16, 0.42, 0.82), Vector3.ZERO, 0.08 * g)
 		"poder_chuva_de_tijolos":
 			for i in mini(2 + n, 6):
 				var p := Vector3(-0.3 + 0.3 * (i % 3), 0.09 + 0.17 * int(i / 3.0), 0.06 * (i % 2))

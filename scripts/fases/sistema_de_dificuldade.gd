@@ -21,9 +21,14 @@ const ATOS := [
 	{"velocidade": 1.15, "elite": 0.24, "horda": 15.0, "direcoes": 2, "comuns": 0.5},
 	{"velocidade": 1.3, "elite": 0.32, "horda": 10.0, "direcoes": 2, "comuns": 0.2},
 ]
-## Peso do Sufoco (surgimento, vida e dano) aos 0, 1, 2 e 3 minutos: sobe sem parar, cada vez mais depressa.
+## Peso do Sufoco (surgimento, vida e dano) aos 0, 1, 2 e 3 minutos, por dificuldade: começa perto do normal, para
+## ninguém cair por azar no primeiro minuto, e sobe cada vez mais depressa.
 ## Medido com ferramentas/qa/medir_sufoco.sh (que experimenta outros valores com PESOS="...").
-static var pesos_do_sufoco: Array = [1.0, 1.17, 1.6, 2.4]
+static var pesos_do_sufoco := {
+	"role": [0.85, 1.05, 1.7, 2.9],
+	"quebrada": [0.85, 1.2, 2.3, 4.2],
+	"deadline": [0.9, 1.35, 2.9, 5.4],
+}
 
 
 func configurar(nova_fase: DadosDaFase) -> void:
@@ -41,7 +46,8 @@ func _peso_sufoco() -> float:
 		return 1.0
 	var minutos := clampf(tempo_sufoco / DURACAO_DO_ATO, 0.0, 3.0)
 	var i := mini(int(minutos), 2)
-	return lerpf(pesos_do_sufoco[i], pesos_do_sufoco[i + 1], minutos - i)
+	var pesos: Array = pesos_do_sufoco[String(Corrida.dificuldade().id)]
+	return lerpf(pesos[i], pesos[i + 1], minutos - i)
 
 
 ## Ato do Sufoco: 1, 2 ou 3 (0 fora dele).

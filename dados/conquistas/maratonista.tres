@@ -11,4 +11,4 @@ estatistica = "tempo_jogado"
 meta = 2400.0
 icone = "hourglass"
 recompensas = PackedStringArray("personagem:corre")
-ordem = 19
+ordem = 20

@@ -11,4 +11,4 @@ estatistica = "abates_a_pe_marrom"
 meta = 300.0
 icone = "hand"
 recompensas = PackedStringArray("peca:deck_hardcore")
-ordem = 44
+ordem = 46

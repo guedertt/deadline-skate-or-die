@@ -29,6 +29,10 @@ extends Resource
 @export var conquista: StringName = &""
 ## Cores usadas na interface (cartão de seleção, HUD).
 @export var cor_destaque: Color = Color(0.95, 0.45, 0.1)
+## Cutscenes: shape dele quando não é o escolhido, cor do nome e tom do murmúrio na legenda.
+@export var shape_proprio: String = "deck_basico"
+@export var cor_da_fala: Color = Color(0.3, 0.85, 0.9)
+@export var tom_da_voz: float = 1.0
 ## Passiva própria (implementada em PassivaDoPersonagem): id, nome e descrição.
 @export var passiva: StringName = &""
 @export var nome_passiva: String = ""

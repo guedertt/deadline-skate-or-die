@@ -11,4 +11,4 @@ estatistica = "manobras"
 meta = 400.0
 icone = "arrow_clockwise"
 recompensas = PackedStringArray("peca:rol_ceramica")
-ordem = 14
+ordem = 15
