@@ -14,6 +14,7 @@ var _luzes: Array[OmniLight3D] = []
 var _alvos: Array[int] = []
 var _tempo := 0.0
 var _intensidade := 1.0
+var _avermelhado := false
 
 
 func registrar(posicao: Vector3, cor: Color, alcance: float, energia: float) -> void:
@@ -28,6 +29,22 @@ func definir_intensidade(valor: float) -> void:
 	for j in _luzes.size():
 		if _alvos[j] != -1 and _luzes[j].visible:
 			_luzes[j].light_energy = float(_pedidos[_alvos[j]][3]) * _intensidade
+
+
+## Sufoco: os postes avermelham e falham, cada um no seu tempo (no máximo duas mudanças por segundo).
+func definir_sufoco(vermelho: float) -> void:
+	if vermelho <= 0.0 and not _avermelhado:
+		return
+	_avermelhado = vermelho > 0.0
+	var passo := int(Time.get_ticks_msec() / 500.0)
+	for j in _luzes.size():
+		if _alvos[j] == -1 or not _luzes[j].visible:
+			continue
+		var pedido: Array = _pedidos[_alvos[j]]
+		_luzes[j].light_color = (pedido[1] as Color).lerp(Color(1.0, 0.16, 0.08), vermelho * 0.85)
+		var falha := not Configuracoes.reduzir_efeitos and posmod(hash(Vector2i(passo, _alvos[j])), 100) < int(vermelho * 30.0)
+		var alvo := float(pedido[3]) * _intensidade * (0.2 if falha else 1.0)
+		_luzes[j].light_energy = lerpf(_luzes[j].light_energy, alvo, 0.25)
 
 
 ## A opção Iluminação mudou no meio da fase.

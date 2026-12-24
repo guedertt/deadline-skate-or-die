@@ -9,6 +9,11 @@ const TAMANHO_CELULA := 3.0
 ## Zumbi que ficou longe demais do jogador reaparece espalhado em outro canto (vagando).
 const DISTANCIA_REPOSICIONAR := 95.0
 
+## 93% do cruzeiro do skate sem melhoria nenhuma.
+const TETO_DA_PRESSA := ControladorDoSkate.VELOCIDADE_MAXIMA * ControladorDoSkate.FATOR_CRUZEIRO * 0.93
+
+## Pressa do Sufoco (SistemaDeDificuldade.mult_velocidade).
+var mult_velocidade := 1.0
 var _cena_zumbi: PackedScene
 var _cena_projetil: PackedScene
 var jogador: Jogador
@@ -111,6 +116,11 @@ func limpar_todos(com_efeito: bool = true) -> void:
 		devolver_projetil(projetil)
 
 
+## Velocidade de quem persegue, com a pressa do Sufoco: nunca passa do skate em cruzeiro.
+func no_ritmo(velocidade: float) -> float:
+	return velocidade if mult_velocidade <= 1.0 else maxf(minf(velocidade * mult_velocidade, TETO_DA_PRESSA), velocidade)
+
+
 func quantidade_viva() -> int:
 	var total := 0
 	for inimigo in ativos:
@@ -195,6 +205,24 @@ func reciclar_vagante_distante(distancia_minima: float) -> bool:
 		if d > maior:
 			maior = d
 			escolhido = inimigo
+	if escolhido == null:
+		return false
+	devolver(escolhido)
+	return true
+
+
+## Lotação cheia no Sufoco: o comum mais longe do jogador sai para entrar alguém mais forte.
+func trocar_comum_distante(distancia_minima: float) -> bool:
+	if jogador == null:
+		return false
+	var escolhido: Inimigo = null
+	var maior := distancia_minima
+	for inimigo in ativos:
+		if inimigo.esta_vivo() and inimigo.dados.id == &"comum" and not inimigo.elite:
+			var d := FuncoesAuxiliares.distancia_horizontal(inimigo.global_position, jogador.global_position)
+			if d > maior:
+				maior = d
+				escolhido = inimigo
 	if escolhido == null:
 		return false
 	devolver(escolhido)

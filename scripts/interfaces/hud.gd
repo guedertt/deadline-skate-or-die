@@ -87,6 +87,7 @@ func _conectar() -> void:
 
 # --- Montagem -----------------------------------------------------------------------------------
 func _montar() -> void:
+	add_child(BordaDoSufoco.new())
 	_dano_tela = ColorRect.new()
 	_dano_tela.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_dano_tela.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -64,6 +64,8 @@ func refazer() -> void:
 		_tampinhas(Salvamento.estrelas_da_fase(fase.id), fase.metas_de_pontos)
 		_chefe(String(fase.chefe), Salvamento.fase_vencida(String(fase.id)))
 		_recorde(Salvamento.recorde_da_fase(String(fase.id)), Salvamento.dificuldade_do_recorde(String(fase.id)))
+		if String(fase.id) in Salvamento.dados["fases_amanhecidas"]:
+			_carimbo()
 		if RABISCOS.has(id) and not MapaDaCorrida.secreta_achada(id):
 			_texto(RABISCOS[id], Rect2(-2.1, 0.18, 4.2, 0.36), TemaDaInterface.fonte_marcador(), Color(0.16, 0.56, 0.1), -2.6, "Rabisco")
 	_recorte(Vector3(-1.45, 1.42, 0.16) if bonus else Vector3(-1.66, 1.5, 0.16), 1.0 if bonus else 0.74)
@@ -229,6 +231,26 @@ func _recorde(pontos: int, dificuldade: String) -> void:
 	objeto.position = Vector3(-0.86, 0.92, 0.12)
 	objeto.set_meta("dificuldade", dificuldade)
 	_corpo.add_child(objeto)
+
+
+## Aguentou o Sufoco inteiro nesta fase: carimbo vermelho, torto, por cima da folha do chefe.
+func _carimbo() -> void:
+	var tinta := Color(0.72, 0.05, 0.05)
+	var no := Node3D.new()
+	no.name = "Carimbo"
+	no.position = Vector3(1.5, 0.7, 0.2)
+	no.rotation.z = deg_to_rad(9.0)
+	_corpo.add_child(no)
+	var moldura := MalhaLowPoly.new()
+	for y: float in [-0.2, 0.2]:
+		moldura.caixa(Vector3(0, y, 0), Vector3(1.46, 0.035, 0.01), tinta)
+	for x: float in [-0.73, 0.73]:
+		moldura.caixa(Vector3(x, 0, 0), Vector3(0.035, 0.43, 0.01), tinta)
+	no.add_child(moldura.instancia())
+	var letra := _texto("SOBREVIVEU", Rect2(0, 0, 1.34, 0.32), TemaDaInterface.fonte_titulo(), tinta, 0.0, "Sobreviveu", 14)
+	letra.outline_modulate = Color(0.93, 0.88, 0.76)
+	letra.reparent(no, false)
+	letra.position = Vector3(0, 0, 0.02)
 
 
 ## O objeto pregado que diz que lugar é este.

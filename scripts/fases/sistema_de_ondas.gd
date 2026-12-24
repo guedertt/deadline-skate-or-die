@@ -26,7 +26,10 @@ const FATOR_PICO := 0.8
 ## Quanto cada volta fica mais forte que a anterior.
 const CRESCIMENTO_POR_CICLO := 0.12
 const INTERVALO_HORDA_CHEFE := 40.0
-const INTERVALO_HORDA_SUFOCO := 20.0
+## Elites numa horda de elites (metade das hordas do último ato).
+const ELITES_NA_HORDA_FORTE := 0.55
+## No Sufoco lotado, um comum a pelo menos tantos metros dá lugar a um tipo mais forte.
+const DISTANCIA_DA_TROCA := 20.0
 ## Segundos iniciais sem surgimentos: tempo para o jogador se situar na pista.
 const CARENCIA_INICIAL := 4.0
 ## Teto de zumbis vivos antes do multiplicador da fase (max_inimigos_mult:
@@ -58,6 +61,7 @@ var ciclo_de_onda := 0
 var surgidos_por_ciclo: Array[int] = [0]
 var _espera_vagantes := 0.0
 var _populou := false
+var _hordas_do_sufoco := 0
 ## Zumbis em situação da fase (RecheioDaFase.situacoes): [posição, rotação, pose].
 var situacoes: Array = []
 var _rng := RandomNumberGenerator.new()
@@ -137,11 +141,11 @@ func _atualizar_ritmo(delta: float) -> void:
 	tempo_no_ritmo += delta
 	if dificuldade.sufoco or dificuldade.chefe_em_combate:
 		var novo := Ritmo.SUFOCO if dificuldade.sufoco else Ritmo.CHEFE
-		var intervalo := INTERVALO_HORDA_SUFOCO if dificuldade.sufoco else INTERVALO_HORDA_CHEFE
+		var intervalo := dificuldade.do_ato("horda") if dificuldade.sufoco else INTERVALO_HORDA_CHEFE
 		if ritmo != novo:
 			_mudar_ritmo(novo, INF)
 			_proxima_horda = intervalo
-		_proxima_horda -= delta
+		_proxima_horda = minf(_proxima_horda, intervalo * 1.15) - delta
 		if _proxima_horda <= 0.0:
 			_proxima_horda = intervalo * _rng.randf_range(0.85, 1.15)
 			gerar_horda(1.0 if dificuldade.sufoco else 0.5)
@@ -215,13 +219,15 @@ func tipos_liberados() -> Dictionary:
 			pesos[id] = float(fase.composicao[id])
 	if pesos.is_empty():
 		pesos["comum"] = 1.0
+	if dificuldade.sufoco and pesos.has("comum") and pesos.size() > 1:
+		pesos["comum"] = float(pesos["comum"]) * dificuldade.do_ato("comuns")
 	return pesos
 
 
 func gerar_um(posicao: Variant = null) -> Inimigo:
 	if gerenciador.quantidade_viva() >= _limite_atual() or not gerenciador.pode_gerar():
 		# Lotado: recicla um vagante bem longe para abrir vaga perto da ação.
-		if not gerenciador.reciclar_vagante_distante(DISTANCIA_MINIMA_VAGANTE + 20.0):
+		if not _abrir_vaga():
 			return null
 	var id: String = FuncoesAuxiliares.escolher_ponderado(tipos_liberados(), _rng)
 	var dados := BancoDeDados.inimigo(StringName(id))
@@ -241,11 +247,19 @@ func gerar_horda(tamanho := 1.0) -> void:
 	# A horda não passa da lotação (recicla vagantes distantes se precisar).
 	quantidade = mini(quantidade, maxi(_limite_atual() + 6 - gerenciador.contar_por_estado().x, 4))
 	var angulo := _rng.randf() * TAU
-	var direcao := Vector3(cos(angulo), 0, sin(angulo))
+	# Do segundo ato em diante, metade vem de um lado e metade do outro.
+	var direcoes := int(dificuldade.do_ato("direcoes")) if dificuldade.sufoco else 1
+	var elites := _chance_de_elite() * 0.5
+	if dificuldade.sufoco:
+		_hordas_do_sufoco += 1
+		if dificuldade.ato() == 3 and _hordas_do_sufoco % 2 == 0:
+			elites = ELITES_NA_HORDA_FORTE
 	Eventos.aviso.emit(CentralDeAvisos.Tipo.PERIGO, "UMA HORDA ESTÁ CHEGANDO!", {})
 	Eventos.horda_iniciada.emit()
 	Audio.tocar("zumbi_gemido", 0.0, 0.0, 0.8)
 	for i in quantidade:
+		var lado := angulo + (i % direcoes) * PI * 0.7
+		var direcao := Vector3(cos(lado), 0, sin(lado))
 		var base := jogador.global_position + direcao * _rng.randf_range(RAIO_MIN, RAIO_MAX)
 		base += direcao.cross(Vector3.UP) * _rng.randf_range(-8.0, 8.0)
 		var ponto: Variant = _validar_ponto(base)
@@ -254,12 +268,18 @@ func gerar_horda(tamanho := 1.0) -> void:
 		if ponto == null:
 			continue
 		if gerenciador.quantidade_viva() >= _limite_atual() + 6 or not gerenciador.pode_gerar():
-			if not gerenciador.reciclar_vagante_distante(DISTANCIA_MINIMA_VAGANTE + 20.0):
+			if not _abrir_vaga():
 				break
 		var id: String = FuncoesAuxiliares.escolher_ponderado(tipos_liberados(), _rng)
 		var dados := BancoDeDados.inimigo(StringName(id))
-		if gerenciador.gerar(dados, ponto, _rng.randf() < _chance_de_elite() * 0.5, dificuldade.mult_vida(), dificuldade.mult_dano()):
+		if gerenciador.gerar(dados, ponto, _rng.randf() < elites, dificuldade.mult_vida(), dificuldade.mult_dano()):
 			surgidos_por_ciclo[ciclo_de_onda] += 1
+
+
+func _abrir_vaga() -> bool:
+	if gerenciador.reciclar_vagante_distante(DISTANCIA_MINIMA_VAGANTE + 20.0):
+		return true
+	return dificuldade.ato() >= 2 and gerenciador.trocar_comum_distante(DISTANCIA_DA_TROCA)
 
 
 ## Os primeiros vagantes já estão no lugar, ocupados com alguma coisa.

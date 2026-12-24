@@ -86,6 +86,11 @@ func _initialize() -> void:
 				passos.append_array([["zumbis_anel", 10], ["esperar", 0.5], ["manobra_direta", "heelflip"], ["esperar", 0.1], ["foto", "forca_%s_1" % quando],
 					["esperar", 0.18], ["foto", "forca_%s_2" % quando], ["esperar", 1.2]])
 			passos.append_array([["zumbis_anel", 10], ["esperar", 0.5], ["explosao_de_nivel"], ["esperar", 0.1], ["foto", "forca_nivel_1"], ["esperar", 0.15], ["foto", "forca_nivel_2"], ["sair"]])
+		"sufoco_atos":  # o vermelho crescendo na FASE e a luz da manhã
+			passos = [["sem_fitas"], ["tutorial_visto"], ["fase", int(OS.get_environment("FASE"))], ["esperar", 2.5], ["sem_xp"], ["comecar_sufoco"], ["esperar", 0.6], ["invencivel"]]
+			for t in [20, 75, 122, 172]:
+				passos.append_array([["ao_sufoco", float(t)], ["esperar", 3.0], ["foto", "sa%s_%d" % [OS.get_environment("FASE"), t]]])
+			passos.append_array([["ao_sufoco", 179.9], ["esperar", 2.0], ["foto", "sa%s_manha" % OS.get_environment("FASE")], ["sair"]])
 		"sufoco":
 			passos = [["tutorial_visto"], ["fase", 0], ["esperar", 3.0], ["sem_xp"], ["chefe"], ["esperar", 7.0], ["foto", "sufoco_chefe"], ["matar_chefes"], ["esperar", 2.75], ["foto", "sufoco_caindo"],
 				["esperar", 1.0], ["foto", "sufoco_inicio"], ["ao_sufoco", 9.8], ["esperar", 2.0], ["ver_saida"], ["esperar", 0.5], ["foto", "sufoco_portao"],
@@ -923,6 +928,7 @@ func _executar(p: Array) -> void:
 				sal_m.registrar_fase_vencida(id_v)
 			sal_m.dados["estrelas"] = {"pista_velha": 3, "pizzaria": 1} if qual != "comeco" else {}
 			sal_m.dados["recordes_por_fase"] = {"pista_velha": {"pontos": 92340, "dificuldade": "quebrada"}, "pizzaria": {"pontos": 31870, "dificuldade": "role"}} if qual != "comeco" else {}
+			sal_m.dados["fases_amanhecidas"] = ["pista_velha"] if qual != "comeco" else []
 			sal_m.dados["latinhas_douradas"] = ["pista_velha:0"] if qual != "comeco" else []
 			var regras = load("res://scripts/mapa/mapa_da_corrida.gd")
 			cor_m.caminhos_vistos = []
@@ -1701,6 +1707,15 @@ func _executar(p: Array) -> void:
 			jm.combate._ao_concluir_manobra(load("res://dados/manobras/%s.tres" % p[1]))
 		"explosao_de_nivel":
 			get_first_node_in_group("gerenciador_de_fases").xp.explodir()
+		"comecar_sufoco":
+			var gc = get_first_node_in_group("gerenciador_de_fases")
+			gc.vencida = true
+			gc._minichefe_chamado = true
+			gc.dificuldade.tempo = gc.fase.duracao
+			gc.ondas.tempo = gc.fase.duracao
+			gc._iniciar_sufoco()
+		"invencivel":
+			current_scene.jogador.esquivar(600.0)
 		"ao_sufoco":
 			var gs = get_first_node_in_group("gerenciador_de_fases")
 			gs.tempo_sufoco = float(p[1])

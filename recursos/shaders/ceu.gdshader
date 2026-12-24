@@ -11,6 +11,9 @@ uniform float cobertura_nuvens : hint_range(0.0, 1.0) = 0.45;
 uniform float velocidade_nuvens = 0.006;
 uniform float tamanho_sol = 0.035;
 uniform float brilho_estrelas : hint_range(0.0, 1.0) = 0.0;
+// Fim do Sufoco: as nuvens giram em volta do alto (giro em radianos, vem do jogo).
+uniform float redemoinho : hint_range(0.0, 1.0) = 0.0;
+uniform float giro = 0.0;
 uniform float clarao : hint_range(0.0, 1.0) = 0.0;
 
 float hash(vec2 p) {
@@ -64,6 +67,10 @@ void sky() {
 	// Nuvens projetadas num plano acima da câmera.
 	if (h > 0.0) {
 		vec2 uv = d.xz / (h + 0.12) * 1.6 + vec2(TIME * velocidade_nuvens, TIME * velocidade_nuvens * 0.4);
+		if (redemoinho > 0.0) {
+			float a = giro + redemoinho * 3.4 * (1.0 - length(d.xz));
+			uv = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))) * (d.xz / (h + 0.12) * 1.6);
+		}
 		float n = fbm(uv);
 		float mascara = smoothstep(1.0 - cobertura_nuvens, 1.0 - cobertura_nuvens + 0.35, n);
 		vec3 tom = mix(cor_nuvens, cor_horizonte * 0.8, 0.35 * (1.0 - h));

@@ -5,8 +5,8 @@ extends Control
 ##   em MM:SS, a hora do dia (FIM DE TARDE → ANOITECENDO → NOITE) e as marcas do mini-chefe
 ##   (na fração da fase) e do chefe final (no fim);
 ## - CHEFE: some (só a barra de vida do chefe importa);
-## - SUFOCO: volta caindo com um baque, contando de 3:00 para trás. A cor vai de vermelho a dourado
-##   junto com o céu, e cada baú é uma tampinha na barra.
+## - SUFOCO: volta caindo com um baque, contando de 3:00 para trás. A cor avermelha
+##   junto com o céu, o vidro do relógio racha a cada ato, e cada baú é uma tampinha na barra.
 
 const ALTURA_BARRA := 15.0
 const INCLINACAO := 9.0
@@ -18,11 +18,14 @@ var _fase: GerenciadorDeFases
 var _valor := 0.0
 var _cor := Constantes.COR_VERDE_ACIDO
 var _marca_minichefe := -1.0
-const COR_DO_SUFOCO := [Color(0.92, 0.12, 0.1), Color(1.0, 0.5, 0.1), Color(1.0, 0.82, 0.25)]
+const COR_DO_SUFOCO := [Color(1.0, 0.5, 0.1), Color(0.96, 0.2, 0.1), Color(0.85, 0.03, 0.08)]
 
 ## A barra está escondida por causa do chefe.
 var escondida := false
 var _tampinhas := false
+## Rachaduras no vidro: uma por ato do Sufoco.
+var rachaduras := 0
+var _vidro: Control
 var _casa := Vector2.INF
 var _espera := 0.0
 
@@ -40,6 +43,12 @@ func _ready() -> void:
 	coluna.add_child(linha)
 	_tempo = TemaDaInterface.rotulo_xerox("00:00", 26, Constantes.COR_PAPEL, 3)
 	linha.add_child(_tempo)
+	_vidro = Control.new()
+	_vidro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_vidro.show_behind_parent = true
+	_vidro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vidro.draw.connect(_desenhar_vidro)
+	_tempo.add_child(_vidro)
 	_etapa = TemaDaInterface.rotulo_pixo("FIM DE TARDE", 15, Constantes.COR_VERDE_ACIDO, 5)
 	_etapa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_etapa.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -112,11 +121,12 @@ func _atualizar(g: GerenciadorDeFases) -> void:
 			var falta := int(ceilf(GerenciadorDeFases.DURACAO_SUFOCO - g.tempo_sufoco))
 			_tempo.text = "%d:%02d" % [falta / 60, falta % 60]
 			_etapa.text = "SUFOCO"
-			_etapa.add_theme_color_override("font_color", _cor)
+			_rachar(g.dificuldade.ato())
+			_etapa.add_theme_color_override("font_color", _cor.lerp(Constantes.COR_PAPEL, 0.55))
 	_barra.queue_redraw()
 
 
-## Vermelho → laranja → dourado conforme o sufoco passa (0 a 1).
+## Laranja → vermelho → sangue de tinta conforme o sufoco passa (0 a 1).
 static func cor_do_sufoco(progresso: float) -> Color:
 	var p := clampf(progresso, 0.0, 1.0) * 2.0
 	return (COR_DO_SUFOCO[0] as Color).lerp(COR_DO_SUFOCO[1], p) if p < 1.0 else (COR_DO_SUFOCO[1] as Color).lerp(COR_DO_SUFOCO[2], p - 1.0)
@@ -135,6 +145,33 @@ func _cair() -> void:
 		Eventos.tremer_camera.emit(0.25))
 	t.tween_property(self, "position", _casa + Vector2(0, -12), 0.08)
 	t.tween_property(self, "position", _casa, 0.09)
+
+
+func _rachar(ato: int) -> void:
+	if ato == rachaduras:
+		return
+	if ato > 1 and ato > rachaduras:
+		Audio.tocar("impacto_forte", -6.0, 0.0, 1.5)
+		if _casa != Vector2.INF and not Configuracoes.reduzir_efeitos:
+			var t := create_tween()
+			for d: Vector2 in [Vector2(5, -2), Vector2(-4, 3), Vector2(3, 1), Vector2.ZERO]:
+				t.tween_property(self, "position", _casa + d, 0.05)
+	rachaduras = ato
+	_vidro.queue_redraw()
+
+
+## Cada ato soma um impacto com rachaduras em estrela; os números continuam legíveis embaixo.
+func _desenhar_vidro() -> void:
+	var t := _vidro.size
+	var pontos := [Vector2(0.86, 0.2), Vector2(0.1, 0.85), Vector2(0.52, 0.5)]
+	for k in mini(rachaduras, 3):
+		var c := Vector2(pontos[k]) * t
+		for i in 6 + k:
+			var a := TAU * i / (6.0 + k) + k * 0.7
+			var meio := c + Vector2(cos(a), sin(a)) * t.y * (0.24 + 0.1 * ((i * 7 + k) % 3))
+			var fim := meio + Vector2(cos(a + 0.5 * (1 if i % 2 else -1)), sin(a + 0.5 * (1 if i % 2 else -1))) * t.y * (0.3 + 0.12 * k)
+			_vidro.draw_polyline(PackedVector2Array([c, meio, fim]), Color(0, 0, 0, 0.85), 2.6)
+			_vidro.draw_polyline(PackedVector2Array([c, meio, fim]), Color(1.0, 0.93, 0.88, 0.95), 1.4)
 
 
 func _forma(x0: float, x1: float, y0: float, y1: float) -> PackedVector2Array:

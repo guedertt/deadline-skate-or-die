@@ -216,7 +216,7 @@ func _perseguir(jogador: Jogador, distancia: float, delta: float) -> void:
 		if distancia <= alcance and _recarga <= 0.0 and absf(jogador.global_position.y - inimigo.global_position.y) < 2.2:
 			_iniciar_preparo(jogador)
 			return
-	velocidade_desejada = direcao * inimigo.velocidade * fator_velocidade
+	velocidade_desejada = direcao * inimigo.gerenciador.no_ritmo(inimigo.velocidade * fator_velocidade)
 	velocidade_desejada += inimigo.gerenciador.separacao(inimigo)
 	_virar_para(velocidade_desejada, delta, 8.0)
 

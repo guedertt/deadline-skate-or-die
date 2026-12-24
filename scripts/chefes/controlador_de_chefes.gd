@@ -284,6 +284,15 @@ func _atualizar_status(delta: float) -> void:
 			SistemaDeDano.aplicar(self, _queimadura_dps * 0.5, {"tipo": "fogo", "cor": Color(1.0, 0.5, 0.1)})
 
 
+## De volta no Sufoco: parte da vida e a segunda forma desde o começo.
+func voltar_no_sufoco(parte_da_vida: float) -> void:
+	vida_maxima *= parte_da_vida
+	vida = vida_maxima
+	fase2 = true
+	rig.definir_tinta(Color(0.9, 0.1, 0.05, 0.35))
+	vida_alterada.emit(vida, vida_maxima)
+
+
 func _entrar_fase2() -> void:
 	fase2 = true
 	if "furo" in dados.ataques_fase2:

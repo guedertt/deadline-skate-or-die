@@ -6,7 +6,8 @@ extends Node3D
 ##
 ## Hora do céu (0 a 2), lida do GerenciadorDeFases a cada quadro:
 ##   0 fim de tarde · 0.25 pôr do sol · 0.4 crepúsculo · 0.55 noite · 1 madrugada (chefe)
-##   1.6 fim da madrugada · 1.85 aurora · 2 amanhecer (fim do sufoco).
+##   1.6 fim da madrugada · 1.85 aurora · 2 amanhecer (fim do sufoco, em menos de 2 s).
+## No Sufoco a hora para na madrugada e o céu avermelha sem parar (`vermelho`, 0 a 1).
 ## O fim de tarde usa as cores de cada fase; a noite é roxa e escura, com bolsões de luz:
 ## os postes acendem, uma luz fraca acompanha o skatista e os olhos dos zumbis brilham.
 
@@ -21,6 +22,9 @@ var sol: DirectionalLight3D
 var hora := 0.0
 ## Hora fixa (cenário do menu); negativa = segue o relógio da fase.
 var hora_fixa := -1.0
+## Vermelho do Sufoco (0 a 1), lido do GerenciadorDeFases a cada quadro.
+var vermelho := 0.0
+var _giro := 0.0
 var _ceu: ShaderMaterial
 var _chuva: CPUParticles3D
 var _particulas: CPUParticles3D
@@ -243,6 +247,8 @@ func aplicar_hora(nova_hora: float) -> void:
 	env.ambient_light_energy = _energia_ambiente
 	env.fog_light_color = cor.call("neblina")
 	env.fog_density = num.call("d_neb")
+	if vermelho > 0.0 or _giro != 0.0:
+		_avermelhar(env)
 	RenderingServer.global_shader_parameter_set("noite", noite)
 	var lampadas: float = num.call("lampadas")
 	if _luzes_da_pista == null or not is_instance_valid(_luzes_da_pista):
@@ -251,9 +257,34 @@ func aplicar_hora(nova_hora: float) -> void:
 			_luzes_da_pista = (fase_no.get("pista") as ConstrutorDeCenario).luzes
 	if _luzes_da_pista:
 		_luzes_da_pista.definir_intensidade(lerpf(0.15, 1.0, lampadas))
+		_luzes_da_pista.definir_sufoco(vermelho)
 	if _luz_jogador:
 		_luz_jogador.light_energy = lampadas * 1.35
 		_luz_jogador.visible = lampadas > 0.05
+
+
+## O vermelho sujo do Sufoco por cima da madrugada. A neblina fecha só ao longe: a 25 m de distância ainda passa
+## pelo menos 75% da cor do zumbi.
+const NEBLINA_DO_SUFOCO := 0.0115
+
+
+func _avermelhar(env: Environment) -> void:
+	var v := vermelho
+	for par: Array in [["cor_topo", Color(0.15, 0.012, 0.02)], ["cor_horizonte", Color(0.6, 0.075, 0.035)], ["cor_nuvens", Color(0.3, 0.035, 0.03)], ["cor_chao", Color(0.09, 0.015, 0.015)]]:
+		_ceu.set_shader_parameter(par[0], (_ceu.get_shader_parameter(par[0]) as Color).lerp(par[1], v))
+	_ceu.set_shader_parameter("brilho_estrelas", float(_ceu.get_shader_parameter("brilho_estrelas")) * (1.0 - v))
+	_ceu.set_shader_parameter("cobertura_nuvens", lerpf(_cobertura, maxf(_cobertura, 0.74), v))
+	_ceu.set_shader_parameter("redemoinho", smoothstep(0.35, 1.0, v))
+	_ceu.set_shader_parameter("giro", _giro)
+	sol.light_color = sol.light_color.lerp(Color(1.0, 0.36, 0.26), v * 0.8)
+	_energia_sol = lerpf(_energia_sol, maxf(_energia_sol, 0.42), v)
+	sol.light_energy = _energia_sol
+	env.ambient_light_color = env.ambient_light_color.lerp(Color(0.5, 0.2, 0.24), v * 0.75)
+	_energia_ambiente = lerpf(_energia_ambiente, maxf(_energia_ambiente, 0.5), v)
+	env.ambient_light_energy = _energia_ambiente
+	env.fog_light_color = env.fog_light_color.lerp(Color(0.34, 0.05, 0.035), v)
+	if env.fog_density < NEBLINA_DO_SUFOCO:
+		env.fog_density = lerpf(env.fog_density, NEBLINA_DO_SUFOCO, v)
 
 
 ## Luz fraca que acompanha o skatista à noite (bolsão de luz em volta dele).
@@ -353,6 +384,9 @@ func _process(delta: float) -> void:
 		if not is_equal_approx(hora, hora_fixa):
 			aplicar_hora(hora_fixa)
 	elif fase_no and fase_no.has_method("hora_do_ceu"):
+		vermelho = fase_no.vermelho_do_sufoco()
+		if vermelho > 0.0:
+			_giro += delta * 0.22 * smoothstep(0.35, 1.0, vermelho)
 		aplicar_hora(fase_no.hora_do_ceu())
 	if _luz_jogador and _luz_jogador.visible:
 		var jogador := get_tree().get_first_node_in_group(Constantes.GRUPO_JOGADOR) as Node3D

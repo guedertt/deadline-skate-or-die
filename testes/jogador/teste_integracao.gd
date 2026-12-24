@@ -17,7 +17,7 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_menus_fora_da_partida", "_guia_de_comandos", "_telas_so_com_direcoes", "_hud_cheio", "_derrapada", "_golpe_maximo", "_corrimao", "_chefes_desviaveis",
 	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_manobra_na_hora", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_historia_na_hora_certa", "_cutscenes_1", "_cutscenes_2", "_cutscenes_3", "_cutscenes_4", "_cutscenes_5", "_cutscenes_6", "_cutscenes_7", "_cutscenes_8", "_bracos_fora_do_corpo", "_pular_cutscenes_1", "_pular_cutscenes_2",
 	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga", "_marcos_no_tres", "_marcos_no_maximo",
-	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_entrada", "_dificuldade_por_fase", "_portas_enquadradas", "_cartas_de_verdade", "_chuva_de_cartas", "_mochila", "_o_que_vai_na_mochila", "_mochila_no_mapa", "_manobra_nova_no_respiro", "_trilha_acelera", "_relogio_de_batida", "_video_nao_muda_a_luta", "_trocar_de_estilo", "_aba_de_video",
+	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_sufoco_em_atos", "_dificuldade_na_entrada", "_dificuldade_por_fase", "_portas_enquadradas", "_cartas_de_verdade", "_chuva_de_cartas", "_mochila", "_o_que_vai_na_mochila", "_mochila_no_mapa", "_manobra_nova_no_respiro", "_trilha_acelera", "_relogio_de_batida", "_video_nao_muda_a_luta", "_trocar_de_estilo", "_aba_de_video",
 	"_loja_sete_pontos", "_loja_que_muda_1", "_loja_que_muda_2", "_loja_no_estado_certo", "_selecao_na_calcada", "_ficha_do_skatista", "_efeitos_dos_shapes", "_pecas_ganhas_na_fase", "_fitas_na_fase", "_fitas_na_filmadora", "_fitas_escondidas", "_cortica_e_bancada", "_fliperama", "_garagem_cheia", "_camera_do_lado_de_ca", "_atuacoes_dos_skatistas",
 	"_fase_cheia_pista_velha", "_fase_cheia_pizzaria", "_fase_cheia_metro", "_fase_cheia_glub_park", "_fase_cheia_usina", "_fase_cheia_marco_zero",
 	"_sem_defeito_1", "_sem_defeito_2", "_sem_defeito_3", "_sem_defeito_4", "_sem_defeito_5", "_sem_defeito_6", "_sem_defeito_nas_bonus", "_sem_defeito_nas_cutscenes", "_pixo_no_muro",
@@ -158,7 +158,7 @@ func _partida_completa() -> void:
 			await _esperar(0.4)
 		verificar_igual(jogo.baus_sufoco, 1, "Um minuto de sufoco rende um baú")
 		verificar(jogo.latinhas_sufoco > 0 and Corrida.latinhas_coletadas > latinhas_antes, "O sufoco rende latinhas")
-		verificar(jogo.hora_do_ceu() > 1.15, "No sufoco o céu caminha para o amanhecer")
+		verificar(is_equal_approx(jogo.hora_do_ceu(), 1.0) and jogo.vermelho_do_sufoco() > 0.15, "No sufoco a madrugada para e o céu avermelha")
 		# Amanhecer: fase concluída com o prêmio máximo.
 		jogo.tempo_sufoco = GerenciadorDeFases.DURACAO_SUFOCO - 0.2
 		var limite := 0.0
@@ -3028,6 +3028,86 @@ func _sufoco_queda() -> void:
 
 func _sufoco_amanhecer() -> void:
 	await _relogio_e_portao(["amanheceu"])
+
+
+## Três atos: velocidade, elites, hordas de dois lados, minichefe de volta, vermelho contínuo, prêmios e a manhã em menos de 2 s.
+func _sufoco_em_atos() -> void:
+	_teste_atual = "integracao_sufoco_em_atos"
+	var jogo := _novo_jogo(1)
+	await _esperar(0.8)
+	jogo.jogador.atributos.reducao_dano = 1.0
+	jogo.jogador.esquivar(9999.0)
+	jogo.vencida = true
+	jogo._minichefe_chamado = true
+	for relogio: Node in [jogo, jogo.dificuldade, jogo.ondas]:
+		relogio.set("tempo", jogo.fase.duracao)
+	jogo._iniciar_sufoco()
+	jogo.ondas.ativo = false
+	var d := jogo.dificuldade
+	var esperado := [[30.0, 1, 1.0, 20.0, 1], [90.0, 2, 1.15, 15.0, 2], [150.0, 3, 1.3, 10.0, 2]]
+	var antes := {"elite": 0.0, "taxa": 0.0, "vida": 0.0, "vermelho": 0.0}
+	for caso: Array in esperado:
+		jogo._proximo_bau = INF
+		jogo.tempo_sufoco = caso[0]
+		await _esperar(0.3)
+		verificar_igual(d.ato(), caso[1], "Ato aos %d s" % int(caso[0]))
+		verificar(is_equal_approx(jogo.inimigos.mult_velocidade, caso[2]), "Zumbis ×%.2f (%.2f)" % [caso[2], jogo.inimigos.mult_velocidade])
+		verificar(d.do_ato("horda") == caso[3] and d.do_ato("direcoes") == caso[4], "Hordas do ato %d" % caso[1])
+		var agora := {"elite": d.chance_elite(), "taxa": d.taxa_de_surgimento(), "vida": d.mult_vida(), "vermelho": jogo.vermelho_do_sufoco()}
+		for chave: String in agora:
+			verificar(agora[chave] > antes[chave], "%s cresce no ato %d" % [chave, caso[1]])
+		antes = agora
+		verificar_igual((jogo.find_child("HUD", true, false) as HUD).tempo.rachaduras, caso[1], "O relógio racha a cada ato")
+		if caso[1] >= 2:
+			jogo.inimigos.limpar_todos(true)
+			jogo.ondas.gerar_horda()
+			var lados: Array[int] = [0, 0]
+			var primeiro := Vector3.ZERO
+			for z: Inimigo in jogo.inimigos.ativos:
+				var rumo := FuncoesAuxiliares.achatar(z.global_position - jogo.jogador.global_position).normalized()
+				if primeiro == Vector3.ZERO:
+					primeiro = rumo
+				lados[0 if rumo.dot(primeiro) > 0.4 else 1] += 1
+			verificar(lados[0] > 0 and lados[1] > 0, "A horda vem de dois lados (%s)" % [lados])
+	# Nenhum zumbi passa do skate em cruzeiro.
+	var cruzeiro := ControladorDoSkate.VELOCIDADE_MAXIMA * ControladorDoSkate.FATOR_CRUZEIRO
+	for dados: DadosDoInimigo in BancoDeDados.inimigos():
+		verificar(jogo.inimigos.no_ritmo(dados.velocidade * 1.12 * 1.1) < cruzeiro, "%s é mais lento que o skate" % dados.id)
+	var volta := jogo.chefes.chefes_vivos
+	verificar(volta.size() == 1 and volta[0].dados.eh_mini and volta[0].fase2, "O minichefe voltou na segunda forma")
+	verificar(is_equal_approx(volta[0].vida_maxima, volta[0].dados.vida * jogo.fase.mult_vida * Corrida.dificuldade().mult_vida * 0.6), "Com 60% da vida")
+	verificar(jogo._fila_de_apresentacoes.is_empty(), "Sem cutscene")
+	var baus := jogo.recompensas._contar("bau")
+	# Ele surge do chão invulnerável; só depois dá para bater.
+	await _ate_que(func() -> bool: return not volta[0].invulneravel, 10.0)
+	volta[0].receber_dano(1.0e9, {"tipo": "manobra", "classe": 5})
+	await _ate_que(func() -> bool: return jogo.recompensas._contar("bau") > baus or jogo.melhorias.aberta, 6.0)
+	verificar(jogo.recompensas._contar("bau") > baus or jogo.melhorias.aberta, "Derrubar o minichefe dá um baú")
+	await _fechar_escolhas(jogo)
+	# Neblina: a 25 m ainda passa a maior parte da cor.
+	jogo.tempo_sufoco = 178.0
+	await _esperar(0.2)
+	verificar(exp(-jogo.clima.ambiente.environment.fog_density * 25.0) > 0.6 or jogo.clima.ambiente.environment.fog_density <= jogo.clima._quadros[4]["d_neb"] * 1.001, "A neblina não esconde zumbi a 25 m")
+	verificar(BordaDoSufoco.pulso_da_batida() <= 1.0 and 204.0 / 60.0 / 2.0 < 3.0, "O pulso não passa de 3 por segundo")
+	# Prêmios.
+	var tinha := Corrida.latinhas_coletadas
+	jogo._latinhas_do_bau(4)
+	verificar_igual(Corrida.latinhas_coletadas - tinha, int(60 * Corrida.dificuldade().mult_latinhas), "O baú 4 traz latinhas")
+	jogo.saida_do_sufoco._physics_process(0.01)
+	verificar(str(jogo.latinhas_sufoco) in jogo.saida_do_sufoco.texto_interacao(), "O portão diz quanto se leva (%s)" % jogo.saida_do_sufoco.texto_interacao())
+	await _fechar_escolhas(jogo)
+	jogo.tempo_sufoco = 179.95
+	await _ate_que(func() -> bool: return jogo.encerrada, 3.0)
+	await _esperar(1.8)
+	verificar(jogo.hora_do_ceu() >= 1.99 and jogo.vermelho_do_sufoco() < 0.01, "A luz limpa entra em menos de 2 s")
+	verificar(String(jogo.fase.id) in Salvamento.dados["fases_amanhecidas"], "Amanheceu fica gravado")
+	var tapume := TapumeDaFase.criar("pizzaria")
+	raiz.add_child(tapume)
+	verificar(tapume.find_child("Carimbo", true, false) != null, "O tapume ganha o carimbo SOBREVIVEU")
+	tapume.free()
+	await _fechar_escolhas(jogo)
+	jogo.free()
+	raiz.get_tree().paused = false
 
 
 func _relogio_e_portao(finais: Array) -> void:

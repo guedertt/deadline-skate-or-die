@@ -6,6 +6,8 @@ extends Node
 
 signal chefe_final_derrotado(dados: DadosDoChefe, posicao: Vector3)
 
+const VIDA_NA_VOLTA := 0.6
+
 var fase: DadosDaFase
 var jogador: Jogador
 var recompensas: SistemaDeRecompensas
@@ -36,6 +38,20 @@ func gerar_minichefe_da_fase() -> void:
 		return
 	_gerar_minichefe(StringName(fase.minichefes[0]))
 	minichefes_gerados += 1
+
+
+## O minichefe da fase volta no último ato do Sufoco: menos vida, já na segunda forma e sem apresentação.
+func trazer_minichefe_de_volta() -> Chefe:
+	if fase == null or fase.minichefes.is_empty():
+		return null
+	var dados := BancoDeDados.chefe(StringName(fase.minichefes[0]))
+	if dados == null:
+		return null
+	var chefe := _criar(dados, _ponto_perto_do_jogador(15.0, 20.0))
+	chefe.voltar_no_sufoco(VIDA_NA_VOLTA)
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.PERIGO, "%s VOLTOU!" % dados.nome.to_upper(), {})
+	Eventos.chefe_surgiu.emit(chefe, dados)
+	return chefe
 
 
 func _ponto_perto_do_jogador(distancia_min: float, distancia_max: float) -> Vector3:

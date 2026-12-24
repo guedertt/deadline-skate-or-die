@@ -13,6 +13,10 @@ const SUBIDA := 0.9
 
 var segurando := 0.0
 var usado := false
+## Latinhas do Sufoco que saem com o jogador agora.
+var quanto_leva := Callable()
+var _conta: Array[Label3D] = []
+var _mostrado := -1
 var _tempo := 0.0
 var _visual: Node3D
 var _barra: MeshInstance3D
@@ -58,6 +62,17 @@ func _ready() -> void:
 	verso.rotation = Vector3(0, PI, deg_to_rad(2.5))
 	verso.double_sided = false
 	_visual.add_child(verso)
+	# Embaixo do letreiro, riscado numa tábua: quanto se leva saindo agora.
+	var tabua := MalhaLowPoly.new()
+	tabua.caixa(Vector3(0, ALTURA + 0.22, 0), Vector3(2.7, 0.46, 0.07), Color(0.62, 0.45, 0.28), Vector3(0, 0, 1.5))
+	_visual.add_child(PontoDoMundo.instancia_de(tabua))
+	for lado: float in [1.0, -1.0]:
+		var conta := PontoDoMundo.placa_a_mao("0 LATINHAS", 46, Constantes.COR_PRETO, true)
+		conta.position = Vector3(0, ALTURA + 0.22, 0.05 * lado)
+		conta.rotation = Vector3(0, 0.0 if lado > 0.0 else PI, deg_to_rad(1.5 * lado))
+		conta.double_sided = false
+		_visual.add_child(conta)
+		_conta.append(conta)
 	var luz := OmniLight3D.new()
 	luz.light_color = Color(0.55, 1.0, 0.45)
 	luz.omni_range = 9.0
@@ -83,7 +98,7 @@ func pode_interagir() -> bool:
 
 
 func texto_interacao() -> String:
-	return "SEGURE PARA SAIR COM TUDO"
+	return "SEGURE PARA SAIR COM %d LATINHAS" % maxi(_mostrado, 0)
 
 
 func cor_no_mapa() -> Color:
@@ -96,6 +111,11 @@ func _physics_process(delta: float) -> void:
 	var abertura := clampf((_tempo - SUBIDA) / 0.6, 0.0, 1.0)
 	_folhas[0].rotation.y = deg_to_rad(105.0) * abertura
 	_folhas[1].rotation.y = deg_to_rad(-105.0) * abertura
+	var agora := int(quanto_leva.call()) if quanto_leva.is_valid() else 0
+	if agora != _mostrado:
+		_mostrado = agora
+		for conta in _conta:
+			conta.text = "%s LATINHAS" % FuncoesAuxiliares.formatar_numero(agora)
 	var j := jogador()
 	if usado or j == null or not j.pode_agir():
 		return
