@@ -15,7 +15,7 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_grind_e_queda", "_distribuicao_de_zumbis", "_visual_das_melhorias", "_queda_no_sufoco", "_morte_e_fim_de_jogo",
 	"_rolamento_e_interacao", "_todas_as_fases_carregam", "_mapa_da_corrida", "_mapa_entradas", "_mapa_bordas", "_mapa_achados", "_mapa_tapumes_e_moradores", "_bonus_grind", "_bonus_manobras", "_bonus_revanche", "_menus_da_partida",
 	"_menus_fora_da_partida", "_guia_de_comandos", "_telas_so_com_direcoes", "_hud_cheio", "_derrapada", "_golpe_maximo", "_corrimao", "_chefes_desviaveis",
-	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_historia_na_hora_certa", "_cutscenes_1", "_cutscenes_2", "_cutscenes_3", "_cutscenes_4", "_pular_cutscenes_1", "_pular_cutscenes_2",
+	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_manobra_na_hora", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_historia_na_hora_certa", "_cutscenes_1", "_cutscenes_2", "_cutscenes_3", "_cutscenes_4", "_cutscenes_5", "_cutscenes_6", "_cutscenes_7", "_cutscenes_8", "_bracos_fora_do_corpo", "_pular_cutscenes_1", "_pular_cutscenes_2",
 	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga", "_marcos_no_tres", "_marcos_no_maximo",
 	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_entrada", "_dificuldade_por_fase", "_portas_enquadradas", "_cartas_de_verdade", "_mochila",
 	"_loja_sete_pontos", "_loja_que_muda_1", "_loja_que_muda_2", "_loja_no_estado_certo", "_selecao_na_calcada", "_ficha_do_skatista", "_efeitos_dos_shapes", "_pecas_ganhas_na_fase", "_fitas_na_fase", "_fitas_na_filmadora", "_fitas_escondidas", "_cortica_e_bancada", "_fliperama", "_garagem_cheia", "_camera_do_lado_de_ca", "_atuacoes_dos_skatistas",
@@ -716,6 +716,88 @@ func _encher_combo(j: Jogador, quantas: int) -> void:
 	var base := [&"kickflip", &"heelflip", &"shove_it", &"hardflip"]
 	for i in quantas:
 		j.combos.registrar(BancoDeDados.manobra(base[i % base.size()]))
+
+
+## Aperta e solta a tecla de verdade da ação (evento de teclado, como o jogador), esperando em passos de física.
+func _teclar(acao: String, passos_apertada := 3, passos_depois := 3) -> void:
+	for apertada: bool in [true, false]:
+		for e: InputEvent in InputMap.action_get_events(acao):
+			if e is InputEventKey:
+				var tecla := e.duplicate() as InputEventKey
+				tecla.pressed = apertada
+				Input.parse_input_event(tecla)
+				break
+		for i in (passos_apertada if apertada else passos_depois):
+			await raiz.get_tree().physics_frame
+
+
+const TECLA_DO_TOKEN := {"C": "manobra_cima", "B": "manobra_baixo", "E": "manobra_esquerda", "D": "manobra_direita", "F": "manobra_flip", "G": "manobra_giro",
+	"R": "manobra_grind", "M": "manobra_maldita", "S": "manobra_flip", "K": "manobra_giro", "X": "manobra_grind"}
+
+
+func _teclar_sequencia(tokens: Array) -> void:
+	for t: String in tokens:
+		await _teclar(TECLA_DO_TOKEN[t])
+
+
+## A fita ganha no meio da fase vale na hora, no teclado, sem cortar o que está no ar nem o que está sendo digitado.
+func _manobra_na_hora() -> void:
+	_teste_atual = "integracao_manobra_na_hora"
+	Salvamento.dados = Salvamento._dados_padrao()
+	var jogo := _novo_jogo(0)
+	await _esperar(1.2)
+	jogo.ondas.ativo = false
+	var j := jogo.jogador
+	j.passiva.segurar_queda()
+	var kickflip := BancoDeDados.manobra(&"kickflip")
+	var maldita := BancoDeDados.manobra(&"skate_or_die")
+	await _teclar_sequencia(["E", "F"])
+	verificar(j.manobras.manobra_atual == null, "Sem a fita, ← F não faz Kickflip")
+	await _ate_o_chao(j)
+	Salvamento.ganhar_fita("manobra:kickflip")
+	verificar(kickflip in j.manobras._disponiveis, "O Kickflip entra na lista no instante em que é ganho")
+	await _esperar(1.0)
+	await _teclar_sequencia(["E", "F"])
+	verificar(j.manobras.manobra_atual == kickflip, "E sai na tecla, na mesma fase")
+	# A Maldita chega por conquista com o Kickflip no ar: ele continua, e a sequência já digitada também.
+	var antes := j.manobras.progresso
+	var digitado := j.manobras._historico.size()
+	var c := Salvamento.conquista_da_recompensa("manobra", &"skate_or_die")
+	Salvamento.dados["estatisticas"][c.estatistica] = c.meta
+	Salvamento.verificar_conquistas(c.estatistica)
+	verificar(j.manobras.manobra_atual == kickflip and j.manobras.progresso >= antes, "Ganhar outra fita não corta a manobra no ar")
+	verificar_igual(j.manobras._historico.size(), digitado, "Nem apaga o que estava sendo digitado")
+	verificar(j.manobras.tem_maldita_liberada(), "A Maldita da conquista já está liberada")
+	await _ate_o_chao(j)
+	await _esperar(1.0)
+	_encher_combo(j, 10)
+	await _teclar_sequencia(Array(maldita.sequencia))
+	verificar(j.manobras.manobra_atual == maldita, "A Maldita sai no teclado na mesma fase em que foi ganha")
+	await _ate_o_chao(j)
+	# Quem lista as manobras também enxerga na hora.
+	var da_vez := raiz.get_tree().get_first_node_in_group(Constantes.GRUPO_MANOBRA_DA_VEZ) as ManobraDaVez
+	var sorteadas := {}
+	for i in 60:
+		sorteadas[da_vez.sortear().id] = true
+	da_vez.encerrar()
+	verificar(sorteadas.has(&"kickflip") and sorteadas.has(&"skate_or_die"), "A Manobra da Vez já sorteia as duas novas")
+	# Golpe a pé.
+	await _teclar("alternar_skate", 3, 20)
+	verificar(not j.no_skate, "Desceu do skate")
+	Salvamento.ganhar_fita("golpe:chute")
+	var chute := BancoDeDados.golpe(&"chute")
+	await _teclar_sequencia(Array(chute.sequencia))
+	verificar(j.combate.luta.golpe_atual == chute, "O golpe a pé sai na tecla logo depois de ganho")
+	jogo.free()
+	Salvamento.dados = Salvamento._dados_padrao()
+
+
+func _ate_o_chao(j: Jogador) -> void:
+	for i in 240:
+		if j.skate.estado != ControladorDoSkate.EstadoSkate.NO_AR and j.skate.estado != ControladorDoSkate.EstadoSkate.CAIDO:
+			break
+		await raiz.get_tree().physics_frame
+	await raiz.get_tree().physics_frame
 
 
 func _malditas() -> void:
@@ -2436,19 +2518,73 @@ func _montar_cutscene(id: String, acabou: Array) -> CenaDeCutscene:
 
 
 func _cutscenes_1() -> void:
-	await _assistir_cutscenes(["intro", "pizzaria", "metro"])
+	await _assistir_cutscenes(["intro"])
 
 
 func _cutscenes_2() -> void:
-	await _assistir_cutscenes(["glub_park", "usina", "marco_zero"])
+	await _assistir_cutscenes(["pizzaria"])
 
 
 func _cutscenes_3() -> void:
-	await _assistir_cutscenes(["final"])
+	await _assistir_cutscenes(["metro"])
 
 
 func _cutscenes_4() -> void:
+	await _assistir_cutscenes(["glub_park"])
+
+
+func _cutscenes_5() -> void:
+	await _assistir_cutscenes(["usina"])
+
+
+func _cutscenes_6() -> void:
+	await _assistir_cutscenes(["marco_zero"])
+
+
+func _cutscenes_7() -> void:
+	await _assistir_cutscenes(["final"])
+
+
+func _cutscenes_8() -> void:
 	await _assistir_cutscenes(["ligacao_pista_velha", "ligacao_pizzaria", "ligacao_metro", "ligacao_glub_park", "ligacao_usina"])
+
+
+## Nenhuma pose, clipe ou meio de caminho entre os dois enterra o cotovelo ou a mão no tronco, em corpo nenhum.
+func _bracos_fora_do_corpo() -> void:
+	_teste_atual = "integracao_bracos_fora_do_corpo"
+	var palco := Node3D.new()
+	raiz.add_child(palco)
+	var elenco: Array[AtorDeCena] = []
+	for id in ["bode", "rata", "tijolo", "corre", "marrom"]:
+		var a := AtorDeCena.skatista(id)
+		palco.add_child(a)
+		a.a_pe()
+		a.position.x = elenco.size() * 3.0
+		elenco.append(a)
+	await raiz.get_tree().process_frame
+	var antes := {}
+	for nome: String in [""] + AtorDeCena.POSES.keys():
+		var pior := {}
+		for a in elenco:
+			a.fazer_pose(nome, 9.0)
+		for i in 24:
+			for a in elenco:
+				a.atualizar(0.04)
+				var guarda: GuardaDosBracos = a.rig.guarda
+				antes[nome] = maxf(float(antes.get(nome, 0.0)), snappedf(guarda.antes, 0.01))
+				if guarda.depois > float(pior.get("quanto", 0.0)):
+					pior = {"quanto": guarda.depois, "quem": a.chave, "quadro": i}
+			await raiz.get_tree().process_frame
+		verificar(float(pior.get("quanto", 0.0)) < 0.12, "Pose \"%s\": braço dentro do corpo %s" % [nome, pior])
+	print("    braço dentro do corpo antes da guarda: %s" % antes)
+	# Uma pose ruim de propósito prova que a medida enxerga e que a guarda corrige.
+	for a in elenco:
+		a.rig.aplicar_imediato({"braco_e": Vector3(0, 0, -34), "antebraco_e": Vector3(-20, -60, 0)})
+	await raiz.get_tree().process_frame
+	await raiz.get_tree().process_frame
+	for a in elenco:
+		verificar(a.rig.guarda.antes > 0.2 and a.rig.guarda.depois < 0.12, "%s: a guarda tira o braço do corpo (de %.2f para %.2f)" % [a.chave, a.rig.guarda.antes, a.rig.guarda.depois])
+	palco.free()
 
 
 ## Assiste cada uma do começo ao fim, com passo fixo: a fala espera o jogador, a ação anda sozinha.
@@ -2483,6 +2619,8 @@ func _assistir_cutscenes(ids: Array) -> void:
 		var testou_espera := false
 		var testou_acao := false
 		var parado := 0
+		var raspadas := 0
+		var pior_folga := 0.0
 		while not cena.terminando and not cena.pergunta_aberta and parado < 4000:
 			parado += 1
 			cena.simular(PASSO)
@@ -2495,6 +2633,11 @@ func _assistir_cutscenes(ids: Array) -> void:
 				if a.visible and a.de_skate:
 					de_skate += PASSO
 					break
+			for chave: String in cena._atores:
+				var folga := (cena._atores[chave] as AtorDeCena).folga_do_grind()
+				if folga >= 0.0:
+					raspadas += 1
+					pior_folga = maxf(pior_folga, folga)
 			if cena.esperando():
 				if cena.legenda.terminou_de_escrever():
 					if passos[cena.indice]["tipo"] == "fala":
@@ -2521,6 +2664,8 @@ func _assistir_cutscenes(ids: Array) -> void:
 				verificar(cena.indice > onde, "%s: a ação anda sozinha" % id)
 		verificar(testou_acao and testou_espera, "%s tem ação e fala" % id)
 		verificar(lata, "%s: a latinha aparece" % id)
+		verificar(pior_folga < 0.15, "%s: o shape desliza no trilho que existe (folga de %.2f m em %d quadros)" % [id, pior_folga, raspadas])
+		verificar(raspadas >= 5 or not ("grinda(" in FileAccess.get_file_as_string(CenaDeCutscene.PASTA % id)), "%s: o grind foi medido (%d quadros)" % [id, raspadas])
 		var total := tempo + leitura
 		print("    %-22s %5.1f s | %2d falas | %4.1f s de skate" % [id, total, falas, de_skate])
 		verificar(total >= (45.0 if principal else 12.0) and total <= (135.0 if principal else 40.0), "%s dura %.0f s" % [id, total])

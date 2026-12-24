@@ -51,8 +51,8 @@ func _show() -> void:
 		gente.append(poe("p%d" % i, _lugar_na_plateia(i), Vector3(0, 0, -13), {"cara": "FELIZ", "pose": ["comemora", "brinde", "brinde"][i % 3]}))
 		gente.append(segura("p%d" % i, "copo%d" % i))
 		gente.append(sacode("p%d" % i, 0.5))
-	cena("festa", [musica("show_da_marrom", 0.1), poe("marrom", Vector3(0, PALCO, -11.4), Vector3(0, PALCO, 0), {"shape": "costas", "cara": "GRITO", "pose": "guitarra"}), segura("marrom", "guitarra"),
-		poe("baixo", Vector3(-4.2, PALCO, -12.4), Vector3(-2, PALCO, 0), {"pose": "guitarra"}), segura("baixo", "guitarra2"), poe("batera", Vector3(2.6, PALCO, -14.7), Vector3(1, PALCO, 0), {"pose": "arremessa"}), poe_obj("bateria", Vector3(2.7, PALCO, -13.7)),
+	cena("festa", [musica("show_da_marrom", 0.1), poe("marrom", Vector3(0, PALCO, -11.4), Vector3(0, PALCO, 0), {"shape": "costas", "cara": "GRITO", "pose": "guitarra"}), segura("marrom", "guitarra", "correia"),
+		poe("baixo", Vector3(-4.2, PALCO, -12.4), Vector3(-2, PALCO, 0), {"pose": "guitarra"}), segura("baixo", "guitarra2", "correia"), poe("batera", Vector3(2.6, PALCO, -14.7), Vector3(1, PALCO, 0), {"pose": "arremessa"}), poe_obj("bateria", Vector3(2.7, PALCO, -13.7)),
 		sacode("batera", 1.6), sacode("marrom", 0.7), sacode("baixo", 0.6), poe_obj("caixa0", Vector3(-6.6, PALCO, -11.2)), poe_obj("caixa1", Vector3(6.6, PALCO, -11.2)),
 		poe("glubao", Vector3(-1.6, PALCO, -15.4), Vector3(-1, PALCO, 0), {"chao": false}), pose_da_forma("glubao", {"inflar": Vector3(0.1, 0, 0)})] + gente, "preto")
 	acao(3.0, [cam_trilho([Vector3(-9, 4.6, 4), Vector3(-4, 3.2, 0), Vector3(-1.5, 2.6, -5)], Vector3(0, 2.7, -12), 3.0, 60)])
@@ -74,7 +74,7 @@ func _brinde() -> void:
 		param.append(cara(p, "NORMAL"))
 	acao(1.7, sobem + [cam_de(Vector3(-0.5, 3.6, -13.2), Vector3(0, 0.9, -4), Vector3(0.5, 3.4, -12.8), Vector3(0, 1.0, -4), 1.7, 58), em(0.4, som("vitoria", -18.0, 1.4))])
 	acao(2.3, bebem + [cam_de(Vector3(-6.6, 1.2, -8.6), Vector3(-1, 1.45, -6.0), Vector3(-5.6, 1.3, -8.8), Vector3(-0.6, 1.45, -6.0), 2.2, 46), em(1.2, som("cuspe", -10.0, 0.8))])
-	acao(2.6, param + [juntos([musica("", 0.05), som("derrapada", -2.0, 0.5), som("raio", -8.0, 1.6)]), cam_de(Vector3(-0.8, 3.0, -9.2), Vector3(-0.1, 2.75, -11.4), Vector3(-0.3, 2.95, -9.6), Vector3(-0.1, 2.8, -11.4), 2.4, 40), segura("marrom", "guitarra"), pose("marrom", "guitarra"), cara("marrom", "NORMAL"), em(1.2, olha("marrom", "p2"))])
+	acao(2.6, param + [juntos([musica("", 0.05), som("derrapada", -2.0, 0.5), som("raio", -8.0, 1.6)]), cam_de(Vector3(-0.8, 3.0, -9.2), Vector3(-0.1, 2.75, -11.4), Vector3(-0.3, 2.95, -9.6), Vector3(-0.1, 2.8, -11.4), 2.4, 40), segura("marrom", "guitarra", "correia"), pose("marrom", "guitarra"), cara("marrom", "NORMAL"), em(1.2, olha("marrom", "p2"))])
 	fala("marrom", "Ih. Desafinou a plateia.", [cam(Vector3(-0.6, 2.95, -9.5), Vector3(-0.1, 2.8, -11.4), 0.0, 38), cara("marrom", "PROVOCANDO")])
 	# Um por um, de trás para a frente.
 	var viram := []

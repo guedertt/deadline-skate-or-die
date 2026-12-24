@@ -1,0 +1,102 @@
+# PROGRESSO da v6.3
+
+O pedido inteiro está em `PEDIDO.md`, nesta pasta. Tarefa sem `x` não está pronta.
+
+## Onde parei
+
+Etapa 01 fechando (fotos e bateria). Ramo `v6.3` criado a partir da `v6.2` (6aa2959), sem nada solto. Próxima: etapa 02.
+
+## Tarefas
+
+### [ ] 01 — Conferir a 6.2 e corrigir erros
+- [x] A. Comparar 6.2 com v6.1.0 e completar documentação
+- [x] B. Manobra liberada funciona na hora (teste com teclas, inclusive Maldita)
+- [x] C. Grind das cutscenes no trilho de verdade
+- [x] D. Braços sumindo nas cutscenes
+- [x] E. Números velhos em sistemas.md, com trava na bateria
+
+### [ ] 02 — Melhorias, passagem de fase e manobra liberada
+- [ ] A. Chuva de cartas
+- [ ] B. O que vai na mochila
+- [ ] C. Manobra liberada
+
+### [ ] 03 — Vídeo
+- [ ] Três estilos (Lo-fi, PS1, Bonito)
+- [ ] Opções separadas e predefinições
+- [ ] Quantidade de zumbis igual para todos
+- [ ] Tela, detectar, "FICOU BOM?", migração
+
+### [ ] 04 — Música
+- [ ] 1. Quatro etapas por fase
+- [ ] 2. Minichefe e chefes
+- [ ] 3. Sufoco
+- [ ] 4. Relógio de batida
+- [ ] 5. Camadas, tamanho e amostras
+
+### [ ] 05 — Sufoco
+- [ ] Três atos
+- [ ] Vermelho crescente
+- [ ] Prêmio
+- [ ] Alvo medido
+
+### [ ] 06 — Zumbis bizarros
+- [ ] Seis tipos e roupas do lugar
+- [ ] Movimento, olho, gosma e mortes
+- [ ] Vozes
+- [ ] Loja, mapa, cutscenes, estúdio e trilho
+
+### [ ] 07 — Chefes com formas
+- [ ] Lista de formas e troca
+- [ ] Seis chefes
+- [ ] Minichefes
+- [ ] Perigo da arena e luta justa
+
+### [ ] 08 — Rata, Tijolo, Corre e Marrom
+- [ ] Proporções por dado
+- [ ] Quatro corpos
+- [ ] Tudo que muda junto
+
+### [ ] 09 — Fominha
+- [ ] Corpo, atributos e passiva No Ritmo
+- [ ] Pião 540, Piões e Só Mais Uma
+- [ ] Desbloqueio, shapes e história
+- [ ] Nada mais supõe cinco skatistas
+
+### [ ] 10 — Trucks, rodas e partículas
+- [ ] Dez trucks e dez rodas
+- [ ] Forma das 14 atuais
+- [ ] Partículas por raridade
+
+### [ ] 11 — Cutscenes
+- [ ] Sete principais
+- [ ] Cinco ligações
+- [ ] VERSÃO NOVA em rever
+
+### [ ] 12 — Balanceamento e fechamento
+- [ ] 1. Força
+- [ ] 2. Metas de estrelas e Sufoco
+- [ ] 3. Revisão
+- [ ] 4. Documentação, 6.3.0, exportação e commit
+
+## Decisões tomadas
+
+### Etapa 01
+- **6.2 × 6.1.0, o que mudou e o que ficou velho no pedido**: 776 arquivos. Manobra virou **fita** (`Salvamento.ganhar_fita()` → `Eventos.fita_nova`), não vem mais
+  de `conquista_obtida`; a lista de disponíveis já é refeita na hora (item B conferido com teclas de verdade, inclusive Maldita no meio de um Kickflip).
+  O aviso FITA NOVA e a filmadora no fim da fase já existem (etapa 02-C completa o que falta). Pista Velha encolheu para 131 m: o corrimão da intro
+  fica em z = 9,91, não 12,9. O salvamento está na versão 9. Conquistas, Oficina e Recordes são telas 3D. `historico.md` e `decisoes_e_ideias.md` já falavam da 6.2.
+- **Grind das cutscenes**: `grinda(quem, manobra, trilho perto de, duração)` acha o `Trilho` de verdade do lugar e leva o ator por ele.
+- **Braços sumindo, causa**: a grossura da manga entrava no tronco (até 26 cm em `varre` e `puxa`), as mãos de seis poses giravam para dentro com o sinal
+  trocado, e a manga tinha a mesma cor da camisa. Correção na origem: `GuardaDosBracos` (só nas cutscenes, a pose da partida não muda), sinais das
+  poses e manga 12% mais escura.
+- **Objetos na mão**: guitarra presa na correia, na frente da barriga (subia até a boca); bandeja e pizza sempre niveladas; papel de pé e do tamanho da mão.
+- **Câmera**: não atravessa mais a parede da cozinha nem o carro caído do Dia Seguinte.
+- **Fica para a etapa 11** (as doze cutscenes são refeitas lá): vassoura do zelador em pé quando ele cai.
+- **Números da documentação**: `ferramentas/numeros_da_documentacao.py` escreve vida dos chefes, metas e totais; a bateria reprova se ficarem velhos.
+- **Base da 6.2**: medida numa cópia, com 4 processos de cada vez. Falharam só três medidas de tempo, com a máquina cheia.
+
+## Travado
+
+Nada.
+
+## Resultado dos testes por etapa

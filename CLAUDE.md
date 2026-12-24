@@ -61,6 +61,8 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 | Juntar capturas numa folha | `python -I ferramentas/qa/folha.py fotos_qa/folha.png 3 2 fotos_qa/a.png fotos_qa/b.png` |
 | Folha com todas as manobras em 6 quadros | `PERSONAGEM=bode MANOBRAS=kickflip,heelflip "$GODOT" --path . -s ferramentas/qa/folha_de_manobras.gd --resolution 1920x1080` |
 | Os shapes em folha (`SO=ids`, `LADO=baixo/cima/montado/manobra/combo`, `TIPO=trucks/rodas`) | `SO=deck_lava LADO=manobra SAIDA=folha.png "$GODOT" --path . -s ferramentas/qa/folha_de_shapes.gd --resolution 1920x1080` |
+| As poses das cutscenes nos cinco corpos (`POSES=cruza,bebe`, `LADO=frente/tras/perfil`, `SEGURA=guitarra@correia`) | `SAIDA=folha.png "$GODOT" --path . -s ferramentas/qa/folha_de_poses.gd --resolution 1280x720` |
+| Vida dos chefes, metas e totais em `sistemas.md` (depois de mudar dados) | `python -I ferramentas/numeros_da_documentacao.py` |
 | Os 50 troféus ou as 8 peças da bancada em folha | `DE=trofeus SAIDA=folha.png "$GODOT" --path . -s ferramentas/qa/folha_de_objetos.gd --resolution 1920x1080` |
 | Achar parede piscando (duas faces no mesmo lugar) | `"$GODOT" --headless --path . -s ferramentas/qa/faces_sobrepostas.gd` |
 | Em que ordem as fitas saem (robô em dois ciclos; demora) | `PERFIL=medio SEMENTE=1 "$GODOT" --headless --path . -s ferramentas/qa/ritmo_das_fitas.gd` |

@@ -5,6 +5,7 @@ extends Node3D
 ##
 ## Ele nunca congela: parado, respira, olha para quem fala (ou em volta) e o zumbi perambula.
 
+## No antebraço, Y vira a mão para dentro quando é negativo no braço esquerdo (_e) e positivo no direito (_d).
 const POSES := {
 	"agachado": {"quadril_pos": Vector3(0, -0.4, 0.04), "tronco": Vector3(34, 0, 0), "cabeca": Vector3(12, 0, 0),
 		"perna_e": Vector3(-96, 0, 10), "canela_e": Vector3(118, 0, 0), "perna_d": Vector3(-70, 0, -10), "canela_d": Vector3(128, 0, 0),
@@ -12,20 +13,20 @@ const POSES := {
 	"susto": {"tronco": Vector3(-12, 0, 0), "cabeca": Vector3(-6, 0, 0), "braco_e": Vector3(-55, 0, 38), "antebraco_e": Vector3(-75, 0, 0),
 		"braco_d": Vector3(-55, 0, -38), "antebraco_d": Vector3(-75, 0, 0), "perna_e": Vector3(-6, 0, 6), "perna_d": Vector3(8, 0, -6)},
 	"comemora": {"braco_e": Vector3(0, 0, 150), "antebraco_e": Vector3(0, 0, 20), "braco_d": Vector3(0, 0, -150), "antebraco_d": Vector3(0, 0, -20), "cabeca": Vector3(-14, 0, 0)},
-	"cruza": {"braco_e": Vector3(-28, 0, 8), "antebraco_e": Vector3(-20, 70, 0), "braco_d": Vector3(-28, 0, -8), "antebraco_d": Vector3(-20, -70, 0), "cabeca": Vector3(-4, 0, 0)},
+	"cruza": {"braco_e": Vector3(-30, 0, 10), "antebraco_e": Vector3(-72, -72, 0), "braco_d": Vector3(-24, 0, -10), "antebraco_d": Vector3(-62, 72, 0), "cabeca": Vector3(-4, 0, 0)},
 	"aponta": {"braco_d": Vector3(-85, 0, -10), "tronco": Vector3(4, 0, 0), "braco_e": Vector3(0, 0, 10)},
 	"aponta_baixo": {"braco_d": Vector3(-52, 0, -8), "tronco": Vector3(10, 0, 0), "braco_e": Vector3(0, 0, 10)},
 	"sentado": {"quadril_pos": Vector3(0, -0.72, -0.05), "tronco": Vector3(-6, 0, 0), "cabeca": Vector3(-8, 0, 0), "perna_e": Vector3(-86, 0, 10), "canela_e": Vector3(40, 0, 0),
 		"perna_d": Vector3(-80, 0, -12), "canela_d": Vector3(70, 0, 0), "braco_e": Vector3(28, 0, 22), "antebraco_e": Vector3(-10, 0, 0), "braco_d": Vector3(28, 0, -22), "antebraco_d": Vector3(-10, 0, 0)},
 	"sentado_lata": {"quadril_pos": Vector3(0, -0.72, -0.05), "tronco": Vector3(8, 0, 0), "cabeca": Vector3(16, 0, 0), "perna_e": Vector3(-86, 0, 14), "canela_e": Vector3(66, 0, 0),
 		"perna_d": Vector3(-86, 0, -14), "canela_d": Vector3(66, 0, 0), "braco_e": Vector3(-46, 0, 2), "antebraco_e": Vector3(-46, 0, 0), "braco_d": Vector3(-46, 0, -2), "antebraco_d": Vector3(-46, 0, 0)},
-	"lata_na_mao": {"braco_d": Vector3(-46, 0, -6), "antebraco_d": Vector3(-62, -14, 0), "cabeca": Vector3(14, -8, 0), "braco_e": Vector3(0, 0, 10)},
-	"bebe": {"braco_d": Vector3(-78, 0, -16), "antebraco_d": Vector3(-112, -10, 0), "cabeca": Vector3(-34, 0, 0), "tronco": Vector3(-8, 0, 0), "braco_e": Vector3(0, 0, 12)},
+	"lata_na_mao": {"braco_d": Vector3(-46, 0, -6), "antebraco_d": Vector3(-62, 14, 0), "cabeca": Vector3(14, -8, 0), "braco_e": Vector3(0, 0, 10)},
+	"bebe": {"braco_d": Vector3(-74, 0, -4), "antebraco_d": Vector3(-104, 34, 0), "cabeca": Vector3(-34, 0, 0), "tronco": Vector3(-8, 0, 0), "braco_e": Vector3(0, 0, 12)},
 	"brinde": {"braco_d": Vector3(-158, 0, -12), "antebraco_d": Vector3(-8, 0, 0), "cabeca": Vector3(-16, 0, 0), "braco_e": Vector3(0, 0, 18)},
-	"engasga": {"tronco": Vector3(30, 0, 0), "cabeca": Vector3(24, 0, 0), "braco_e": Vector3(-60, 0, -8), "antebraco_e": Vector3(-96, 20, 0), "braco_d": Vector3(-60, 0, 8), "antebraco_d": Vector3(-96, -20, 0),
+	"engasga": {"tronco": Vector3(30, 0, 0), "cabeca": Vector3(24, 0, 0), "braco_e": Vector3(-60, 0, -8), "antebraco_e": Vector3(-96, -20, 0), "braco_d": Vector3(-60, 0, 8), "antebraco_d": Vector3(-96, 20, 0),
 		"perna_e": Vector3(-16, 0, 8), "canela_e": Vector3(26, 0, 0), "perna_d": Vector3(-10, 0, -8), "canela_d": Vector3(22, 0, 0), "quadril_pos": Vector3(0, -0.06, 0)},
 	"torto": {"quadril": Vector3(0, 0, 8), "tronco": Vector3(16, 14, 10), "cabeca": Vector3(-10, 0, 26), "braco_e": Vector3(-30, 0, 34), "antebraco_e": Vector3(-60, 0, 0), "braco_d": Vector3(12, 0, -20), "antebraco_d": Vector3(-20, 0, 0)},
-	"guitarra": {"tronco": Vector3(8, 10, 0), "braco_e": Vector3(-46, 0, 44), "antebraco_e": Vector3(-68, 40, 0), "braco_d": Vector3(-14, 0, -22), "antebraco_d": Vector3(-86, -34, 0),
+	"guitarra": {"tronco": Vector3(8, 10, 0), "braco_e": Vector3(-34, 0, 40), "antebraco_e": Vector3(-72, -4, 0), "braco_d": Vector3(2, 0, -26), "antebraco_d": Vector3(-74, 44, 0),
 		"perna_e": Vector3(-14, 0, 14), "canela_e": Vector3(18, 0, 0), "perna_d": Vector3(8, 0, -14)},
 	"guitarrada_arma": {"tronco": Vector3(-8, 54, 0), "braco_e": Vector3(-90, 0, -40), "antebraco_e": Vector3(-40, 0, 0), "braco_d": Vector3(-96, 0, -30), "antebraco_d": Vector3(-50, 0, 0), "perna_e": Vector3(-20, 0, 12), "canela_e": Vector3(20, 0, 0), "perna_d": Vector3(18, 0, -10)},
 	"guitarrada": {"tronco": Vector3(16, -58, 0), "braco_e": Vector3(-84, 0, -20), "antebraco_e": Vector3(-10, 0, 0), "braco_d": Vector3(-84, 0, 20), "antebraco_d": Vector3(-10, 0, 0), "perna_e": Vector3(-34, 0, 12), "canela_e": Vector3(30, 0, 0), "perna_d": Vector3(24, 0, -10)},
@@ -45,8 +46,8 @@ const POSES := {
 		"braco_e": Vector3(-56, 0, 4), "antebraco_e": Vector3(-34, 0, 0), "braco_d": Vector3(-56, 0, -4), "antebraco_d": Vector3(-34, 0, 0)},
 	"joinha": {"braco_d": Vector3(-64, 0, -14), "antebraco_d": Vector3(-56, 0, 0), "braco_e": Vector3(0, 0, 10)},
 	"chama": {"braco_d": Vector3(-20, 0, -138), "antebraco_d": Vector3(-20, 0, -14), "braco_e": Vector3(0, 0, 12), "tronco": Vector3(2, 0, 6)},
-	"celular": {"braco_d": Vector3(-44, 0, -4), "antebraco_d": Vector3(-78, -10, 0), "cabeca": Vector3(24, -4, 0), "braco_e": Vector3(0, 0, 10)},
-	"bandeja": {"braco_d": Vector3(-26, 0, -34), "antebraco_d": Vector3(-124, 0, 0), "braco_e": Vector3(-30, 0, 20), "antebraco_e": Vector3(-60, 0, 0)},
+	"celular": {"braco_d": Vector3(-44, 0, -4), "antebraco_d": Vector3(-78, 10, 0), "cabeca": Vector3(24, -4, 0), "braco_e": Vector3(0, 0, 10)},
+	"bandeja": {"braco_d": Vector3(0, 0, -56), "antebraco_d": Vector3(0, 0, -104), "braco_e": Vector3(-30, 0, 20), "antebraco_e": Vector3(-60, 0, 0)},
 	"arremessa": {"braco_d": Vector3(-120, 0, -20), "antebraco_d": Vector3(-20, 0, 0), "tronco": Vector3(18, -26, 0), "braco_e": Vector3(20, 0, 30), "perna_e": Vector3(-26, 0, 8), "canela_e": Vector3(20, 0, 0), "perna_d": Vector3(20, 0, -8)},
 }
 const SHAPES := {"bode": "deck_bode", "rata": "deck_rataria", "tijolo": "deck_alvenaria", "corre": "deck_entrega", "marrom": "deck_hardcore"}
@@ -183,6 +184,7 @@ func _ready() -> void:
 		_olhar = OlharDeCena.new()
 		_olhar.name = "Olhar"
 		rig.esqueleto.add_child(_olhar)
+		rig.guardar_bracos()
 		rig.tocar(_clipe_parado, 0.0, randf_range(0.9, 1.1))
 		if rig.tocador:
 			rig.tocador.seek(randf() * 2.0, true)
@@ -377,12 +379,74 @@ func manobra(id: String, altura: float, duracao: float, giro_do_corpo := true) -
 	Audio.tocar("ollie", -6.0, 0.08)
 
 
-## Pula no trilho, desliza e desce. `altura` do trilho acima do chão.
-func grindar(id: String, altura: float, duracao: float) -> void:
-	if boneco == null or not de_skate:
+## Pula no trilho, desliza por ele e desce rodando do outro lado. `trilho` é um Trilho da pista ou, no cenário em
+## movimento, o corrimão que vem vindo (aí quem anda é ele, e o skatista só entra na linha). A altura e a linha saem
+## sempre da peça: não há como raspar no ar.
+func grindar(id: String, trilho: Node3D, duracao: float) -> void:
+	if boneco == null or not de_skate or trilho == null:
 		return
-	_acao = {"tipo": "grind", "m": BancoDeDados.manobra(StringName(id)), "t": 0.0, "dur": duracao, "altura": altura}
+	_acao = {"tipo": "grind", "m": BancoDeDados.manobra(StringName(id)), "t": 0.0, "dur": duracao, "trilho": trilho, "de": position, "altura": 0.0}
+	if velocidade_do_mundo <= 0.0:
+		var ponta := _pontas_do_trilho(trilho)
+		var rumo := _trajeto.direcao(clampf(_t_mov / _dur_mov, 0.0, 1.0)) if _trajeto else Vector3(sin(rotation.y), 0, cos(rotation.y))
+		var ao_longo := (ponta[1] - ponta[0]).normalized()
+		if ao_longo.dot(rumo) < 0.0:
+			ponta.reverse()
+			ao_longo = -ao_longo
+		var v := maxf(_velocidade, 3.0)
+		var inteiro := ponta[0].distance_to(ponta[1])
+		var entra := clampf((position - ponta[0]).dot(ao_longo) + v * SUBIDA_DO_GRIND, 0.25, maxf(inteiro - 1.5, 0.25))
+		_acao.merge({"entra": ponta[0] + ao_longo * entra, "sai": ponta[0] + ao_longo * minf(entra + v * duracao, inteiro - 0.2), "rumo": ao_longo * v})
+		_trajeto = null
 	Audio.tocar("ollie", -8.0, 0.08)
+
+
+## As duas pontas do tampo do trilho, no espaço em que o boneco anda.
+func _pontas_do_trilho(trilho: Node3D) -> Array[Vector3]:
+	var para_ca := (get_parent() as Node3D).global_transform.affine_inverse()
+	if trilho is Trilho:
+		return [para_ca * (trilho as Trilho).a_global(), para_ca * (trilho as Trilho).b_global()]
+	var pontas: PackedVector3Array = trilho.get_meta("trilho")
+	var t := para_ca * trilho.global_transform
+	return [t * pontas[0], t * pontas[1]]
+
+
+## Leva o boneco pela linha do trilho (chão embaixo dele; quem sobe é o `boneco`, em _posar_no_skate).
+func _mover_no_trilho(delta: float) -> void:
+	var t := float(_acao["t"]) + delta
+	var dur: float = _acao["dur"]
+	var de: Vector3 = _acao["de"]
+	if not _acao.has("entra"):
+		var ponta := _pontas_do_trilho(_acao["trilho"])
+		var perto := Geometry3D.get_closest_point_to_segment(Vector3(ponta[0].x, ponta[0].y, position.z), ponta[0], ponta[1])
+		_acao["altura"] = perto.y - position.y
+		position.x = lerpf(de.x, perto.x, clampf(t / SUBIDA_DO_GRIND, 0.0, 1.0))
+		return
+	var entra: Vector3 = _acao["entra"]
+	var sai: Vector3 = _acao["sai"]
+	var rumo: Vector3 = _acao["rumo"]
+	var onde := sai + rumo * maxf(t - SUBIDA_DO_GRIND - dur, 0.0)
+	if t < SUBIDA_DO_GRIND:
+		onde = de.lerp(entra, t / SUBIDA_DO_GRIND)
+		onde.y = entra.y
+	elif t < SUBIDA_DO_GRIND + dur:
+		onde = entra.lerp(sai, (t - SUBIDA_DO_GRIND) / dur)
+	_velocidade = rumo.length()
+	position = Vector3(onde.x, de.y, onde.z)
+	_acao["altura"] = onde.y - de.y
+	rotation.y = lerp_angle(rotation.y, atan2(rumo.x, rumo.z), 1.0 - exp(-16.0 * delta))
+	if t >= SUBIDA_DO_GRIND + dur + DESCIDA_DO_GRIND:
+		# Desceu: segue rodando na mesma linha até o roteiro mandar outra coisa.
+		mover([position + rumo * 1.4], 1.4)
+
+
+## Distância (m) entre o eixo do shape e o trilho em que ele desliza agora; -1 fora do trilho. Os testes cobram.
+func folga_do_grind() -> float:
+	if _acao.get("tipo", "") != "grind" or not _acao.has("raspou") or float(_acao["t"]) > SUBIDA_DO_GRIND + float(_acao["dur"]):
+		return -1.0
+	var ponta := _pontas_do_trilho(_acao["trilho"])
+	var pe := (get_parent() as Node3D).global_transform.affine_inverse() * boneco.to_global(Vector3.ZERO)
+	return pe.distance_to(Geometry3D.get_closest_point_to_segment(pe, ponta[0], ponta[1]))
 
 
 func manobrando() -> bool:
@@ -437,6 +501,9 @@ func atualizar(delta: float) -> void:
 
 func _mover_se(delta: float) -> void:
 	_velocidade = 0.0
+	if _acao.get("tipo", "") == "grind":
+		_mover_no_trilho(delta)
+		return
 	if _trajeto == null:
 		if no_chao and _acao.is_empty() and _vaga <= 0.0:
 			_assentar()

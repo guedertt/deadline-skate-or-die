@@ -35,7 +35,7 @@ func _cano() -> void:
 	acao(3.4, [cam_segue("marrom", Vector3(-0.4, 0.7, 3.4), Vector3(0, 0.9, -1.4), 78), peixe(0.8), rola("marrom", [Vector3(1.6, 0.5, 2.2), Vector3(-0.6, 0, 2.4), Vector3(0.2, 0, 2.2)], 3.0, {"y": true}), em(0.4, manobra("bode", "kickflip", 0.9, 0.75)), em(1.6, manobra("marrom", "impossible", 0.8, 0.8)), em(2.3, manobra("rata", "heelflip", 0.9, 0.75))])
 	fala("corre", "Por que todo cano dessa cidade é VERDE por dentro?", [peixe(0.0), cam_segue("corre", Vector3(0.9, 1.2, 2.2), Vector3(0, 1.2, 0), 52), cara("corre", "MEDO")])
 	fala("marrom", "Prende a respiração e rema!", [cam_segue("marrom", Vector3(0.9, 1.2, 2.3), Vector3(-0.2, 1.2, 0), 50)])
-	acao(4.2, [cam_segue("bode", Vector3(1.9, 0.9, 2.0), Vector3(0, 1.0, 0), 64), passa("trilho", -0.5, 0.0, 1.7), em(0.62, grinda("bode", "smith_grind", 0.5, 1.15)), em(2.4, cam_segue("rata", Vector3(0.2, 1.8, -3.2), Vector3(0, 0.9, 4), 72)), em(2.2, passa("cx0", 0.7, 0.0, 1.0)), em(2.8, manobra("rata", "kickflip", 1.2, 0.8)),
+	acao(4.2, [cam_segue("bode", Vector3(1.9, 0.9, 2.0), Vector3(0, 1.0, 0), 64), passa("trilho", -0.5, 0.0, 1.7), em(0.9, grinda("bode", "smith_grind", "trilho", 0.9)), em(2.4, cam_segue("rata", Vector3(0.2, 1.8, -3.2), Vector3(0, 0.9, 4), 72)), em(2.2, passa("cx0", 0.7, 0.0, 1.0)), em(2.8, manobra("rata", "kickflip", 1.2, 0.8)),
 		em(2.6, passa("cx1", -0.3, 0.0, 1.1)), em(3.3, manobra("corre", "ollie", 1.2, 0.8))])
 
 
@@ -77,7 +77,7 @@ func _disfarce() -> void:
 func _tijolo() -> void:
 	acao(2.4, [volume_da_musica(-22.0, 0.3), poe("tijolo", Vector3(2.5, 0, -3.2), Vector3(-0.3, 0, -7.2), {"chao": false, "shape": "costas"}), vai("tijolo", [Vector3(0.7, 0, -5.8)], 1.7), cam_de(Vector3(2.0, 1.2, -9.8), Vector3(0.5, 1.4, -5), Vector3(1.8, 1.2, -9.4), Vector3(0.4, 1.5, -5.6), 2.0, 48), som("chefe_pancada", -10.0), em(0.7, som("chefe_pancada", -8.0)),
 		em(1.4, som("chefe_pancada", -6.0)), em(1.3, cara("bode", "MEDO")), em(1.3, pose("bode", "susto"))])
-	fala("tijolo", "Falei que o serviço era estranho.", [cam(Vector3(1.0, 1.55, -8.3), Vector3(0.6, 1.55, -5.8), 0.0, 40), pose("tijolo", "cruza")])
+	fala("tijolo", "Falei que o serviço era estranho.", [cam(Vector3(1.0, 1.55, -8.3), Vector3(0.6, 1.55, -5.8), 0.0, 40), pose("tijolo", "cruza"), pose("bode", "")])
 	fala("bode", "TIJOLO! Tu trabalha AQUI?", [cam(Vector3(-1.0, 1.6, -4.9), Vector3(-0.2, 1.4, -7.2), 0.0, 42), pose("bode", ""), segura("bode", "lata", "cintura"), cara("bode", "FELIZ")])
 	fala("tijolo", "Era o primeiro dia. Tem vale-refri. Não peguei.", [cam(Vector3(1.1, 1.6, -7.9), Vector3(0.65, 1.55, -5.8), 0.0, 40)])
 	fala("marrom", "E como desliga essa porcaria?", [cam(Vector3(-1.8, 1.55, -8.3), Vector3(-0.4, 1.4, -10.0), 0.0, 46), cara("marrom", "RAIVA")])

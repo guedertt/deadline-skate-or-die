@@ -32,11 +32,11 @@ func escrever() -> void:
 
 func _sessao() -> void:
 	cena("pista", [musica("exploracao"), poe("rata", Vector3(-22, 0, 15), Vector3(0, 0, 14), {"skate": true, "cara": "FELIZ"}),
-		poe("tijolo", Vector3(-6, 0, 15), Vector3(20, 0, 15), {"skate": true, "cara": "CONCENTRADO"})], "preto")
-	acao(2.7, [rola("rata", [Vector3(-10, 0, 13.4), Vector3(2, 0, 12.6)], 2.9), cam_segue("rata", Vector3(1.9, 0.45, 1.9), Vector3(0, 0.85, 0), 82), peixe(0.8),
+		poe("tijolo", Vector3(-6, 0, 10.6), Vector3(20, 0, 10), {"skate": true, "cara": "CONCENTRADO"})], "preto")
+	acao(2.7, [rola("rata", [Vector3(-10, 0, 12.4), Vector3(1, 0, 13.8)], 2.9), cam_segue("rata", Vector3(1.9, 0.45, 1.9), Vector3(0, 0.85, 0), 82), peixe(0.8),
 		em(0.9, manobra("rata", "kickflip", 0.95, 0.8))])
-	acao(3.1, [rola("tijolo", [Vector3(24, 0, 15)], 3.7), peixe(0.0), cam_segue("tijolo", Vector3(-2.6, 0.8, 2.2), Vector3(0, 0.95, 0.4), 60),
-		em(0.98, grinda("tijolo", "fifty_fifty", 0.45, 1.75))])
+	acao(3.1, [rola("tijolo", [Vector3(20, 0, 9.9)], 3.7), peixe(0.0), cam_segue("tijolo", Vector3(-2.6, 0.8, 2.2), Vector3(0, 0.95, 0.4), 60),
+		em(0.98, grinda("tijolo", "fifty_fifty", Vector3(8, 0.5, 9.9), 1.35))])
 	acao(2.6, [poe("marrom", Vector3(-21, 0, -9), Vector3(0, 0, -9), {"skate": true, "cara": "PROVOCANDO"}), rola("marrom", [Vector3(-9, 0, -7.5), Vector3(4, 0, -10)], 2.7),
 		cam_olha(Vector3(-5.5, 1.1, -0.2), "marrom", Vector3(0, 0.9, 0), 46)])
 	acao(2.4, [tira("rata"), tira("tijolo"), tira("marrom"), poe("corre", Vector3(-14, 0, 11), Vector3(6, 0, 11), {"skate": true}), poe("bode", Vector3(-17.5, 0, 12.6), Vector3(6, 0, 12), {"skate": true}),
@@ -88,7 +88,7 @@ func _fuga() -> void:
 	acao(3.4, [cam_segue("bode", Vector3(-1.5, 0.5, 3.0), Vector3(0, 0.95, -0.4), 76), peixe(0.7), passa_ator("z0", -2.6, 1.0), passa_ator("z1", 2.4, 1.7), passa_ator("z2", -1.8, 2.7),
 		em(0.9, som("zumbi_gemido", -6.0)), em(2.2, som("zumbi_ataque", -8.0)), em(0.6, rola("bode", [Vector3(0.9, 0, 0)], 0.6)), em(1.7, rola("bode", [Vector3(0.6, 0, 0.3)], 0.8))])
 	acao(2.6, [cam_segue("bode", Vector3(3.0, 0.8, 0.6), Vector3(0, 0.9, 0.3), 60), peixe(0.0), passa("caixote", 0.6, 0.0, 1.25), em(0.86, manobra("bode", "kickflip", 1.25, 0.82)), passa_ator("z3", 3.6, 2.1)])
-	acao(4.0, [cam_segue("bode", Vector3(-2.4, 0.9, 2.6), Vector3(0, 0.95, 0.2), 58), passa("trilho", 0.6, 0.0, 1.9), em(0.95, grinda("bode", "boardslide", 0.5, 1.15)), passa_ator("z4", -3.0, 1.4), passa_ator("z5", -1.4, 2.4),
+	acao(4.0, [cam_segue("bode", Vector3(-2.4, 0.9, 2.6), Vector3(0, 0.95, 0.2), 58), passa("trilho", 0.6, 0.0, 1.9), em(0.95, grinda("bode", "boardslide", "trilho", 1.05)), passa_ator("z4", -3.0, 1.4), passa_ator("z5", -1.4, 2.4),
 		em(2.5, cara("bode", "PROVOCANDO"))])
 	acao(3.6, [cam_segue("bode", Vector3(-1.1, 1.3, 4.4), Vector3(0.4, 1.3, -3.0), 58), cara("bode", "CONCENTRADO"), poe_obj("caminhao", Vector3(0.6, 0, -34)), leva("caminhao", Vector3(0.4, 0, -6.5), 1.7, {"reto": true}),
 		em(0.4, som("chefe_pancada", -4.0, 1.8)), em(0.9, som("chefe_pancada", -3.0, 1.8)), em(0.9, olha("bode", "caminhao")), em(1.1, cara("bode", "GRITO")), em(1.35, rola("bode", [Vector3(2.7, 0, 0.6)], 0.55)), em(1.4, manobra("bode", "ollie", 0.8, 0.6)),

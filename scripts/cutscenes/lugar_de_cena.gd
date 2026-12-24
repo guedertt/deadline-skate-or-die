@@ -65,6 +65,20 @@ func desligar() -> void:
 	_clima.ambiente.environment = null
 
 
+## O trilho da pista mais perto de um ponto (as cutscenes grindam os corrimãos de verdade do lugar).
+func trilho_perto(ponto: Vector3) -> Trilho:
+	var melhor: Trilho = null
+	var menor := 3.0
+	for t: Trilho in pista.find_children("*", "Trilho", true, false):
+		var d := t.ponto_mais_proximo(to_global(ponto)).distance_to(to_global(ponto))
+		if d < menor:
+			menor = d
+			melhor = t
+	if melhor == null:
+		push_error("Cutscene: nenhum trilho a menos de 3 m de %s" % ponto)
+	return melhor
+
+
 func atualizar(delta: float, camera: CameraDeCena) -> void:
 	if cenario:
 		cenario.atualizar(delta)

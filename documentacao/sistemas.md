@@ -65,7 +65,7 @@ tempo gasto é descontado e só a final conta no combo. `RegistroDeManobras.em_a
 manobra atual espera no fim do giro e a gravidade cai (15% na Lendária, 35% na Maldita). Errou o resto, a primeira termina
 normal. Botão sem manobra liberada sai como **ollie neutro**, que também se transforma.
 
-**Malditas** (classe 6, botão **H / RB**, token `M`): só no ar, com combo de **10 ou mais** e a fita dela, que sai de conquista (as
+**Malditas** (classe 6, tecla **H**; no controle, **LB + RB**; token `M`): só no ar, com combo de **10 ou mais** e a fita dela, que sai de conquista (as
 exclusivas pedem também o dono: `Salvamento.manobra_desbloqueada`). O H é o último botão. H com sequência errada ou chão no
 meio = **queda feia** (1,7× mais longa). Não repete no mesmo combo. As poses vêm de `DadosDaManobra.quadros`.
 
@@ -154,7 +154,7 @@ Alternativa forte ao skate, no estilo jogo de luta:
 - **Três botões**: SOCO (J), CHUTE (K) e SHAPE (L, o skate vira arma), mais as quatro direções.
 - **Buffer com tempo** (1,6 s): o golpe liberado de sequência mais longa que bate com o fim do buffer sai.
 - **Encadeamento**: apertar durante um golpe enfileira o próximo, que sai a partir de 55% do golpe atual.
-- **11 golpes** (`dados/golpes/`, classe `DadosDoGolpe`): cada um com multiplicador de dano, alcance,
+- **14 golpes** (`dados/golpes/`, classe `DadosDoGolpe`): cada um com multiplicador de dano, alcance,
   ângulo, repulsão, lançamento para cima (gancho), atordoamento (rasteira), avanço (voadora, ombrada) e
   clipe de animação próprio. O dano-base é `dano_pancada_a_pe` (9) × o atributo `dano_a_pe` do personagem.
 - **Contador de HITS** no HUD: acertos seguidos sem parar.
@@ -382,14 +382,14 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
 
 ## 7. Chefes — `scripts/chefes/`
 
-| Fase | Minichefe (de noite, a 55% do relógio) | Chefe final (de madrugada) | Vida |
+| Fase | Minichefe (de noite, a 55% do relógio) | Chefe final (de madrugada) | Vida (minichefe / chefe) |
 |---|---|---|---|
-| A Pista Velha | O Açougueiro | **O Zelador** | 3.200 |
-| Pizzaria 24h | O Inchado | **Rei do Trânsito** | 5.200 |
-| Metrô Linha Final | Brutamontes | **Mãe do Metrô** | 10.500 |
-| Glub Park | O Salva-Vidas | **O Glubão** (mascote inflável) | 9.000 |
-| Usina Nuclear | O Vulto | **A Prensa** | 7.800 |
-| Marco Zero | Brutamontes | **O Pro Morto** | 15.000 |
+| A Pista Velha | O Açougueiro | **O Zelador** | 1.800 / 8.000 |
+| Pizzaria 24h | O Inchado | **Rei do Trânsito** | 2.300 / 11.400 |
+| Metrô Linha Final | Brutamontes | **Mãe do Metrô** | 3.000 / 16.800 |
+| Glub Park | O Salva-Vidas | **O Glubão** (mascote inflável) | 4.200 / 18.200 |
+| Usina Nuclear | O Vulto | **A Prensa** | 2.800 / 18.000 |
+| Marco Zero | Brutamontes | **O Pro Morto** | 3.000 / 22.900 |
 
 - Modelos humanoides com adereços próprios (`scripts/visual/construtor_de_chefes.gd`); a Mãe do Metrô
   é uma criatura montada por peças (`RigProcedural`) e o Glubão é um `RigDoGlubao`, que infla, murcha, estica e vira bola pela escala das juntas.

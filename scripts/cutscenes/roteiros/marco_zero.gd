@@ -33,7 +33,7 @@ func _fuga() -> void:
 	cena("passarela", [musica("perseguicao", 0.05), velocidade(V)] + entram + [segura("bode", "lata", "cintura"), segura("marrom", "guitarra", "costas"), som("sirene", -8.0)], "preto")
 	acao(3.4, [cam_segue("bode", Vector3(-0.4, 1.7, 6.6), Vector3(0, 0.8, -2.0), 66), em(0.4, efeito("explosao", Vector3(-7, -2, -12), 1.4)), em(0.4, treme(0.8)), em(1.7, efeito("explosao", Vector3(6, -1, -9), 1.4)), em(1.7, treme(0.9)), em(1.9, cara("tijolo", "GRITO")), em(2.6, efeito("explosao", Vector3(0, -1, -14), 1.8)), em(2.6, treme(1.2))])
 	acao(4.0, [cam_segue("bode", Vector3(4.6, 2.7, 1.4), Vector3(0, 0.7, 0.2), 62), passa("cx0", -0.3, 0.0, 1.0), passa("cx1", 1.3, 0.0, 1.5), passa("cx2", -1.2, 0.0, 2.1), em(0.62, manobra("bode", "kickflip", 1.2, 0.8)), em(0.85, manobra("marrom", "hardflip", 1.2, 0.8)), em(1.25, manobra("corre", "ollie", 1.3, 0.8)), em(1.55, manobra("rata", "heelflip", 1.2, 0.8)),
-		em(1.95, manobra("tijolo", "ollie", 1.1, 0.8)), em(2.1, passa("trilho", -0.3, 0.0, 1.5)), em(3.0, grinda("bode", "boardslide", 0.5, 0.95)), em(2.7, treme(0.7)), em(2.7, efeito("explosao", Vector3(7, -2, 5), 1.2))])
+		em(1.95, manobra("tijolo", "ollie", 1.1, 0.8)), em(2.1, passa("trilho", -0.3, 0.0, 1.5)), em(3.0, grinda("bode", "boardslide", "trilho", 0.75)), em(2.7, treme(0.7)), em(2.7, efeito("explosao", Vector3(7, -2, 5), 1.2))])
 	fala("tijolo", "Será que descontam isso do salário?", [cam_segue("tijolo", Vector3(-1.2, 1.3, 2.6), Vector3(0.2, 1.35, 0), 50), cara("tijolo", "NORMAL")])
 	fala("rata", "NÃO OLHA PRA TRÁS!", [cam_segue("rata", Vector3(-1.3, 1.1, 2.4), Vector3(0.3, 1.1, -0.4), 54), cara("rata", "GRITO")])
 	acao(3.2, [cam_segue("bode", Vector3(0.6, 2.4, -5.6), Vector3(0, 0.8, 5.0), 66), volume_da_musica(-8.0, 1.0), em(0.6, treme(1.0)), em(1.2, efeito("explosao", Vector3(-3, 0, -3), 2.0)), em(1.6, manobra("bode", "ollie", 1.0, 0.9)), em(1.7, manobra("rata", "ollie", 1.0, 0.9)), em(1.65, manobra("marrom", "ollie", 1.0, 0.9)), em(1.75, manobra("corre", "ollie", 1.0, 0.9)), em(1.7, manobra("tijolo", "ollie", 0.9, 0.9)),
@@ -70,7 +70,7 @@ func _travessia() -> void:
 		andam.append(vai(fila[i], [Vector3(x, 0, 41 + i * 1.7)], 6.4))
 	cena("cidade", entram + [segura("bode", "lata", "cintura"), segura("marrom", "guitarra", "costas"), cam_de(Vector3(-7.5, 3.6, 62), Vector3(0, 1.4, 44), Vector3(-6.0, 2.4, 57), Vector3(0, 1.4, 40), 3.4, 54)], "fusao")
 	acao(3.4, andam + [som("vento", -14.0)])
-	acao(2.8, [cam_de(Vector3(0.6, 0.4, 41.4), Vector3(0, 1.1, 47), Vector3(0.5, 0.5, 38.6), Vector3(0, 1.1, 44), 2.8, 56)])
+	acao(2.8, [cam_de(Vector3(1.7, 0.4, 41.6), Vector3(0, 1.1, 47), Vector3(1.9, 0.5, 41.0), Vector3(0, 1.1, 44), 2.8, 56)])
 
 
 func _cratera() -> void:

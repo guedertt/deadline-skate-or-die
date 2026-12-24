@@ -2115,12 +2115,18 @@ func _fotografar_cutscene() -> void:
 	var proxima := 0.2
 	var quadros: Array[Image] = []
 	var marcas := []
+	var bracos := {}
 	var n := 0
 	while is_instance_valid(cena) and cena.is_inside_tree() and not cena.terminando and not cena.pergunta_aberta and cena.indice <= ate:
 		await process_frame
 		if not is_instance_valid(cena):
 			break
 		tempo += minf(root.get_process_delta_time(), 0.1)
+		# Braço dentro do corpo: o pior de cada ator, antes e depois da GuardaDosBracos.
+		for chave: String in cena._atores:
+			var g = cena._atores[chave].rig.guarda if cena._atores[chave].visible and cena._atores[chave].rig else null
+			if g and g.antes > float(bracos.get(chave, [0.0])[0]):
+				bracos[chave] = [snappedf(g.antes, 0.01), snappedf(g.depois, 0.01), cena.indice, n]
 		if tempo >= proxima:
 			proxima += cada
 			await RenderingServer.frame_post_draw
@@ -2129,25 +2135,29 @@ func _fotografar_cutscene() -> void:
 			quadros.append(imagem)
 			marcas.append(cena.indice)
 			n += 1
-			if quadros.size() == 20:
+			if quadros.size() == _por_folha:
 				_salvar_folha_da_cutscene(quadros, qual, n)
 				quadros.clear()
 	if not quadros.is_empty():
 		_salvar_folha_da_cutscene(quadros, qual, n)
 	print("passos das fotos: ", marcas)
+	print("medida: braços dentro do corpo [antes, depois, passo, foto]: ", bracos)
 	Engine.time_scale = 1.0
 	print("CUTSCENE %s: %.1f s, %d fotos, %d passos" % [qual, tempo, n, cena.roteiro.passos.size() if is_instance_valid(cena) else -1])
 
 
-const QUADRO_DA_FOLHA := Vector2i(560, 315)
+## COLUNAS=2 mostra 6 quadros grandes por folha; COLUNAS=6 deixa 48 quadros menores por folha (varrer uma cutscene inteira de 0,25 em 0,25 s).
+static var _colunas := clampi(int(OS.get_environment("COLUNAS")), 0, 8) if OS.get_environment("COLUNAS") != "" else 4
+static var QUADRO_DA_FOLHA := Vector2i(960, 540) if _colunas <= 2 else (Vector2i(560, 315) if _colunas <= 4 else Vector2i(320, 180))
+static var _por_folha := _colunas * 3 if _colunas <= 2 else 20 if _colunas <= 4 else _colunas * 8
 
 
 ## Vinte fotos por folha, quatro por linha, na ordem de leitura.
 func _salvar_folha_da_cutscene(quadros: Array[Image], qual: String, ultima: int) -> void:
-	var folha := Image.create(QUADRO_DA_FOLHA.x * 4, QUADRO_DA_FOLHA.y * int(ceil(quadros.size() / 4.0)), false, quadros[0].get_format())
+	var folha := Image.create(QUADRO_DA_FOLHA.x * _colunas, QUADRO_DA_FOLHA.y * int(ceil(quadros.size() / float(_colunas))), false, quadros[0].get_format())
 	for i in quadros.size():
-		folha.blit_rect(quadros[i], Rect2i(Vector2i.ZERO, QUADRO_DA_FOLHA), Vector2i(i % 4, i / 4) * QUADRO_DA_FOLHA)
-	folha.save_png(pasta.path_join("cs_%s_%02d.png" % [qual, int(ceil(ultima / 20.0))]))
+		folha.blit_rect(quadros[i], Rect2i(Vector2i.ZERO, QUADRO_DA_FOLHA), Vector2i(i % _colunas, i / _colunas) * QUADRO_DA_FOLHA)
+	folha.save_png(pasta.path_join("cs_%s_%02d.png" % [qual, int(ceil(ultima / float(_por_folha)))]))
 	print("foto: folha de %s até %d" % [qual, ultima])
 
 

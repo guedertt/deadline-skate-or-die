@@ -29,6 +29,8 @@ var _atores: Dictionary = {}
 var _objetos: Dictionary = {}
 ## chave → {"trajeto", "t", "dur", "arco", "giro", "facil", "vira"}
 var _levando: Dictionary = {}
+## Objetos que ficam deitados na mão: chave → AtorDeCena.
+var _nivelados: Dictionary = {}
 var _t := 0.0
 var _gestos: Array = []
 var _segurando := 0.0
@@ -123,6 +125,10 @@ func _atualizar_cena(delta: float) -> void:
 		a.quem_fala = quem_fala
 		a.velocidade_do_mundo = _velocidade_do_mundo if a.de_skate and not a.andando_no_mundo else 0.0
 		a.atualizar(delta)
+	for chave: String in _nivelados:
+		var o: Node3D = _objetos[chave]
+		if not _levando.has(chave) and o.is_visible_in_tree() and is_instance_valid(_nivelados[chave]):
+			nivelar(_nivelados[chave], o)
 	_levar_objetos(delta)
 	if lugar_atual:
 		lugar_atual.atualizar(delta, camera)
@@ -327,20 +333,46 @@ func segurar(quem: String, chave: String, onde: String) -> void:
 	_levando.erase(chave)
 	if lugar_atual and lugar_atual.cenario:
 		lugar_atual.cenario.largar(o)
-	var osso := {"mao_d": "hand_r", "mao_e": "hand_l", "cintura": "pelvis", "costas": "spine_03"}[onde] as String
+	prender(a, o, onde)
+	_nivelados.erase(chave)
+	if onde.begins_with("mao") and o.has_meta("nivelado"):
+		_nivelados[chave] = a
+
+
+## Põe o objeto no lugar do corpo: mão, cintura, costas ou "correia" (guitarra na frente da barriga, com o braço dela
+## para a esquerda do skatista: na mão, ela subia até a boca).
+static func prender(a: AtorDeCena, o: Node3D, onde: String) -> void:
+	var osso := {"mao_d": "hand_r", "mao_e": "hand_l", "cintura": "pelvis", "costas": "spine_03", "correia": "spine_02"}[onde] as String
 	o.reparent(a.rig.anexo(osso), false)
 	o.visible = true
-	var escala := Vector3.ONE * float(o.get_meta("escala")) / maxf(a.rig.scale.x, 0.01)
+	var escala := Vector3.ONE * float(o.get_meta("escala", 1.0)) * float(o.get_meta("escala_na_mao", 1.0)) / maxf(a.rig.scale.x, 0.01)
 	var base: Variant = o.get_meta("pega") if o.has_meta("pega") else null
 	match onde:
 		"cintura":
 			o.transform = Transform3D(Basis.from_euler(Vector3(0, 0, deg_to_rad(-8.0))).scaled(escala), a.rig.posicao_repouso("pelvis") + Vector3(-0.2, -0.02, -0.03))
 		"costas":
 			o.transform = Transform3D(Basis.IDENTITY.scaled(escala), a.rig.posicao_repouso("spine_03") + Vector3(0, 0, -0.25))
+		"correia":
+			o.transform = Transform3D(Basis.from_euler(Vector3(0, deg_to_rad(8.0), deg_to_rad(20.0))).scaled(escala), a.rig.posicao_repouso("spine_02") + Vector3(-0.08, -0.12, 0.2))
 		_:
 			var lado := -1.0 if onde == "mao_d" else 1.0
 			var t := Transform3D(Basis.from_euler(Vector3(0, 0, PI * 0.5 * lado)).scaled(escala), a.rig.posicao_repouso(osso) + Vector3(0.09 * lado, -0.03, 0.05))
 			o.transform = Transform3D(t.basis * (base as Transform3D).basis, t.origin + (base as Transform3D).origin) if base is Transform3D else t
+
+
+## Bandeja e caixa de pizza (meta "nivelado") ficam deitadas em cima da mão, qualquer que seja a pose do braço.
+## Papel (meta "de_pe" também) fica de pé, virado para quem lê.
+static func nivelar(a: AtorDeCena, o: Node3D) -> void:
+	var mao := o.get_parent_node_3d()
+	if mao == null or not a.rig.is_ancestor_of(mao):
+		return
+	var escala := o.global_basis.get_scale()
+	var palma := mao.global_transform * (a.rig.posicao_repouso("hand_r") + Vector3(-0.09, -0.03, 0.0))
+	if o.has_meta("de_pe"):
+		# Papel: de pé, um pouco deitado, com o texto virado para quem lê.
+		o.global_transform = Transform3D((Basis(Vector3.UP, a.global_rotation.y + PI) * Basis(Vector3.RIGHT, deg_to_rad(-28.0))).scaled(escala), palma + Vector3(0, 0.16, 0))
+		return
+	o.global_transform = Transform3D(Basis(Vector3.UP, a.global_rotation.y).scaled(escala), palma + Vector3(0, 0.09, 0))
 
 
 ## Move um objeto pelos pontos (sai de onde estiver, inclusive da mão de alguém).

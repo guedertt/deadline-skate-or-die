@@ -26,7 +26,7 @@ export -f rodar
 # Os cenários saem da lista CENARIOS do próprio teste; os mais demorados entram primeiro.
 CENARIOS=$(sed -n '/^const CENARIOS/,/\]/p' "$PROJETO/testes/jogador/teste_integracao.gd" | grep -o '"_[a-z_0-9]*"' | tr -d '"')
 LISTA=$({ echo "--rapido"; for c in $CENARIOS; do echo "--cenario=$c"; done; } \
-	| awk '/fuga|parque|chefes|partida|mapa_achados|mapa_entradas|pular_cutscenes|todas_as_fases|distribuicao|sufoco|marcos/ {print "0 " $0; next} {print "1 " $0}' | sort -s -k1,1 | cut -d' ' -f2)
+	| awk '/cutscenes|fuga|parque|chefes|partida|mapa_achados|mapa_entradas|pular_cutscenes|todas_as_fases|distribuicao|sufoco|marcos/ {print "0 " $0; next} {print "1 " $0}' | sort -s -k1,1 | cut -d' ' -f2)
 echo "$LISTA" | xargs -P "$SIMULTANEOS" -I{} bash -c 'rodar "{}"'
 rodar --desempenho
 echo "tempo total: $(($(date +%s) - INICIO)) s"
@@ -38,6 +38,8 @@ ESPERADOS=$(($(echo "$LISTA" | wc -l) + 1))
 RUINS=$({ grep -L -x 'codigo 0' "$SAIDA"/*.txt; grep -l 'SCRIPT ERROR' "$SAIDA"/*.txt; } | sort -u)
 # O documento de contexto sai dos dados: se eles mudaram, ele precisa ser gerado de novo.
 if command -v python >/dev/null; then (cd "$PROJETO" && python -I ferramentas/gerar_contexto.py --conferir | sed 's/^/contexto: /'; exit "${PIPESTATUS[0]}") || RUINS="$RUINS contexto"; fi
+# Os números de sistemas.md também saem dos dados.
+if command -v python >/dev/null; then (cd "$PROJETO" && python -I ferramentas/numeros_da_documentacao.py --conferir) || RUINS="$RUINS numeros_da_documentacao"; fi
 [ -z "$RUINS" ] && [ "$(ls "$SAIDA"/*.txt | wc -l)" -eq "$ESPERADOS" ] && echo "TODOS OS TESTES PASSARAM." && exit 0
 echo "HOUVE FALHA: $RUINS"
 exit 1

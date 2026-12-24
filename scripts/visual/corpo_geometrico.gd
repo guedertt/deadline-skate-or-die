@@ -56,6 +56,8 @@ var _cabeca_min := Vector3.INF
 var _cabeca_max := -Vector3.INF
 var _olhos := Vector3(0, 1.74, 0.12)
 var _topo := 1.9
+## Seções do tronco em repouso: [altura, meia largura, meia profundidade] (GuardaDosBracos).
+var _perfil_do_tronco: Array = []
 # Ossos em repouso.
 var P: Dictionary = {}
 
@@ -129,7 +131,7 @@ func _gerar(aparencia: Dictionary, esqueleto: Skeleton3D, skin: Skin) -> Diction
 		malha.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	_s = 0
 	malha.resource_name = "Boneco"
-	return {"malha": malha, "cabeca": AABB(_cabeca_min, _cabeca_max - _cabeca_min), "olhos": _olhos, "topo": _topo}
+	return {"malha": malha, "cabeca": AABB(_cabeca_min, _cabeca_max - _cabeca_min), "olhos": _olhos, "topo": _topo, "tronco": _perfil_do_tronco}
 
 
 ## Listas comuns (referência): Packed*Array dentro de dicionário seria copiado a cada append.
@@ -464,6 +466,7 @@ func _tronco() -> void:
 		[ombro_y + 0.035, 0.2 * largura * porte, 0.124],
 		[_p("neck_01").y + 0.005, 0.09, 0.082],
 	]
+	_perfil_do_tronco = perfil
 	var aneis: Array = []
 	var alturas: Array[float] = []
 	var y_topo: float = perfil[perfil.size() - 1][0]
@@ -570,6 +573,9 @@ func _bracos() -> void:
 	var manga_cor := _roupa(_cor("manga", _cor("camisa")) if a.get("manga") != null else _cor("camisa"))
 	if int(a.get("estampa_camisa", 0)) == 1 and tipo_manga >= 3:
 		manga_cor = _roupa(_cor("camisa"))
+	# Manga da mesma cor do tronco some contra ele de perto (cutscenes): meio tom mais escura, o braço se lê.
+	if manga_cor.is_equal_approx(_roupa(_cor("camisa"))):
+		manga_cor = manga_cor.darkened(0.12)
 	var pele := _pele()
 	var luvas := bool(a.get("luvas", false))
 	var cor_mao := _roupa(_cor("detalhe2")) if luvas else pele

@@ -97,7 +97,7 @@ func _creditos() -> void:
 		cam_de(Vector3(5.4, 1.5, 17.2), Vector3(2.6, 1.1, 13), Vector3(4.6, 1.6, 17.6), Vector3(1.8, 1.1, 13), 6.0, 46)], "fusao")
 	credito("SEU ZÉ", "reabriu a loja. o telhado fica para depois.", 3.6, [vai("motoboy", [Vector3(1.6, 0, 13.0)], 6.0)])
 	credito("O MOTOBOY", "entregou. a nota continua 4,8.", 3.4, [em(1.4, vira("dono_da_loja", "motoboy")), em(1.6, pose("dono_da_loja", "joinha"))])
-	cena("parque", [poe("senhora", Vector3(-1.2, 0, 2.0), Vector3(0, 0, 8), {"cara": "FELIZ", "pose": "chama"}), poe("sucateiro", Vector3(1.4, 0, 1.6), Vector3(0, 0, 8), {"pose": "cruza"}), poe("fa", Vector3(0.2, 1.4, -11.4), Vector3(0, 1.4, 0), {"cara": "GRITO", "pose": "guitarra"}), segura("fa", "guitarra"), sacode("fa", 1.0),
+	cena("parque", [poe("senhora", Vector3(-1.2, 0, 2.0), Vector3(0, 0, 8), {"cara": "FELIZ", "pose": "chama"}), poe("sucateiro", Vector3(1.4, 0, 1.6), Vector3(0, 0, 8), {"pose": "cruza"}), poe("fa", Vector3(0.2, 1.4, -11.4), Vector3(0, 1.4, 0), {"cara": "GRITO", "pose": "guitarra"}), segura("fa", "guitarra", "correia"), sacode("fa", 1.0),
 		cam_de(Vector3(-2.6, 1.4, 6.8), Vector3(0, 1.3, 0), Vector3(-1.4, 1.5, 6.4), Vector3(0.1, 1.4, 0), 7.0, 46)], "fusao")
 	credito("DONA NEIDE", "o Valdir voltou a comer pão.", 3.4, [em(1.0, pose("senhora", "joinha"))])
 	credito("O SUCATEIRO E O FÃ", "um vendeu a guitarra. o outro pagou em autógrafo.", 3.8, [em(0.4, cam_de(Vector3(2.4, 2.4, -7.2), Vector3(0.2, 2.6, -11.4), Vector3(1.6, 2.5, -7.8), Vector3(0.2, 2.7, -11.4), 3.4, 46))])

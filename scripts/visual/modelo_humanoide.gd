@@ -36,6 +36,9 @@ var altura_topo := 1.8
 ## Caixa da cabeça em repouso (coordenadas do modelo) e altura/frente dos olhos.
 var cabeca := AABB(Vector3(-0.09, 1.58, -0.1), Vector3(0.18, 0.23, 0.2))
 var olhos := Vector3(0, 1.7, 0.09)
+## Seções do tronco (ver CorpoGeometrico) e quem mantém os braços fora dele.
+var tronco: Array = []
+var guarda: GuardaDosBracos
 var _corpo: Node3D
 var _anexos: Dictionary = {}
 var _deslocamento := 0.0
@@ -92,6 +95,7 @@ func _montar(dados_aparencia: Dictionary, animado: bool, leve: bool = false) -> 
 	cabeca = boneco["cabeca"]
 	olhos = boneco["olhos"]
 	altura_topo = boneco["topo"]
+	tronco = boneco["tronco"]
 	malhas.append(corpo_malha)
 	# Pés no chão: as animações usam o quadril do manequim.
 	var pelvis := esqueleto.find_bone("pelvis")
@@ -148,8 +152,20 @@ func definir_influencia_pose(valor: float) -> void:
 	var ligada := pose.influence > 0.001
 	if ligada and pose.get_parent() == null:
 		esqueleto.add_child(pose)
+		if guarda:
+			esqueleto.move_child(guarda, -1)  # ele confere a pose pronta
 	elif not ligada and pose.get_parent() != null:
 		esqueleto.remove_child(pose)
+
+
+## Liga a conferência que mantém cotovelos e mãos fora do tronco (cutscenes: poucos bonecos, vistos de perto).
+func guardar_bracos() -> void:
+	if guarda:
+		return
+	guarda = GuardaDosBracos.new()
+	guarda.name = "GuardaDosBracos"
+	guarda.perfil = tronco
+	esqueleto.add_child(guarda)
 
 
 func influencia_pose() -> float:

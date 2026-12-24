@@ -127,7 +127,9 @@ static func corrimao(tamanho: float, altura: float, cor := Color(0.92, 0.72, 0.1
 	for i in n + 1:
 		var z := lerpf(-tamanho * 0.5 + 0.2, tamanho * 0.5 - 0.2, float(i) / n)
 		m.caixa(Vector3(0, altura * 0.5 - 0.04, z), Vector3(0.08, altura - 0.08, 0.08), cor.darkened(0.3))
-	return _no(m)
+	var no := _no(m)
+	no.set_meta("trilho", PackedVector3Array([Vector3(0, altura, -tamanho * 0.5), Vector3(0, altura, tamanho * 0.5)]))
+	return no
 
 
 static func caixote() -> Node3D:
@@ -166,14 +168,18 @@ static func bandeja() -> Node3D:
 	m.cilindro(Vector3(0, 0.05, 0), 0.22, 0.012, 10, Color(0.95, 0.8, 0.4))
 	for p: Vector3 in [Vector3(0.08, 0.063, 0.05), Vector3(-0.1, 0.063, 0.02), Vector3(0.0, 0.063, -0.11)]:
 		m.cilindro(p, 0.045, 0.01, 6, Color(0.8, 0.2, 0.15))
-	return _no(m)
+	var no := _no(m)
+	no.set_meta("nivelado", true)
+	return no
 
 
 static func caixa_de_pizza() -> Node3D:
 	var m := MalhaLowPoly.new()
 	m.caixa(Vector3.ZERO, Vector3(0.46, 0.06, 0.46), Color(0.95, 0.9, 0.78))
 	m.caixa(Vector3(0, 0.032, 0), Vector3(0.24, 0.006, 0.24), Color(0.82, 0.18, 0.14), Vector3(0, 45, 0))
-	return _no(m)
+	var no := _no(m)
+	no.set_meta("nivelado", true)
+	return no
 
 
 ## Papel com texto (nota da pizza, nota de entrega). De pé, virado para +Z.
@@ -186,6 +192,9 @@ static func papel(texto: String, tamanho := Vector2(0.62, 0.8), letra := 26) -> 
 	_texto(no, "GLUB COLA", int(letra * 0.8), Color(0.98, 0.98, 0.9), Vector3(0, tamanho.y * 0.42, 0.01), Vector3.ZERO, 0.0035)
 	var r := _texto(no, texto, letra, Color(0.1, 0.1, 0.1), Vector3(0, -tamanho.y * 0.06, 0.008), Vector3.ZERO, 0.0035)
 	r.font = TemaDaInterface.fonte_marcador()
+	no.set_meta("nivelado", true)
+	no.set_meta("de_pe", true)
+	no.set_meta("escala_na_mao", 0.5)
 	return no
 
 

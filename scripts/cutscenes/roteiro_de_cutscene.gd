@@ -162,8 +162,9 @@ func manobra(quem: String, id: String, altura := 0.9, duracao := 0.72, gira := t
 	return func() -> void: c.ator(quem).manobra(id, altura, duracao, gira)
 
 
-func grinda(quem: String, id: String, altura: float, duracao: float) -> Callable:
-	return func() -> void: c.ator(quem).grindar(id, altura, duracao)
+## Grinda o corrimão que existe: `qual` é o objeto que vem no cenário em movimento ou um ponto perto do trilho da pista.
+func grinda(quem: String, id: String, qual: Variant, duracao: float) -> Callable:
+	return func() -> void: c.ator(quem).grindar(id, c.objeto(qual) if qual is String else c.lugar_atual.trilho_perto(qual), duracao)
 
 
 func agacha(quem: String, sim := true) -> Callable:

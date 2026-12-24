@@ -1,5 +1,13 @@
 # Histórico de desenvolvimento
 
+## Versão 6.3.0 — Em andamento (dezembro de 2026)
+
+### Conferência da 6.2 e correções (etapa 01)
+- **Grind das cutscenes no corrimão de verdade**: o Tijolo não desliza mais no ar na intro. Toda cena de grind procura o trilho do lugar.
+- **Braços não somem mais nas cutscenes**: a manga entrava no tronco, e seis poses viravam a mão para dentro.
+- Guitarra na correia, bandeja nivelada, papel de pé na mão, e câmera que não atravessa parede nem carro.
+- Vida de chefe, metas e totais da documentação saem dos dados; a bateria reprova número velho.
+
 ## Versão 6.2.0 — Fases cheias, pixo na parede, fitas e telas de objeto (dezembro de 2026)
 
 ### Fases e cutscenes (etapa 01)
