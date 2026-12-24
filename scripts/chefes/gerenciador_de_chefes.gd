@@ -76,7 +76,6 @@ func invocar_chefe_final() -> void:
 		if distancia < 10.0 or distancia > 45.0:
 			posicao = _ponto_perto_do_jogador(14.0, 18.0)
 	var chefe := _criar(dados, posicao)
-	Audio.tocar_musica("chefe", 1.0)
 	Eventos.chefe_surgiu.emit(chefe, dados)
 
 
@@ -90,7 +89,6 @@ func invocar_chefe(id: StringName) -> void:
 	if jogador and FuncoesAuxiliares.distancia_horizontal(jogador.global_position, ponto_arena) < 10.0:
 		posicao = _ponto_perto_do_jogador(14.0, 18.0)
 	var chefe := _criar(dados, posicao)
-	Audio.tocar_musica("chefe", 1.0)
 	Eventos.chefe_surgiu.emit(chefe, dados)
 
 
@@ -134,6 +132,18 @@ func _ao_derrotar(chefe: Chefe) -> void:
 		chefe_final_morto = true
 		chefe_final_derrotado.emit(dados, posicao)
 	Eventos.chefe_derrotado.emit(dados)
+
+
+## Faixa da luta de agora: a do chefe na forma dele, a do minichefe, ou "" sem luta.
+func musica_da_luta() -> String:
+	var faixa := ""
+	for chefe in chefes_vivos:
+		if not is_instance_valid(chefe) or not chefe.esta_vivo():
+			continue
+		if not chefe.dados.eh_mini:
+			return TrilhaSonora.nome_do_chefe(String(chefe.dados.id), 2 if chefe.fase2 else 1)
+		faixa = "minichefe"
+	return faixa
 
 
 func chefe_final_vivo() -> bool:

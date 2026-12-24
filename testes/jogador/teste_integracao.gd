@@ -17,7 +17,7 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_menus_fora_da_partida", "_guia_de_comandos", "_telas_so_com_direcoes", "_hud_cheio", "_derrapada", "_golpe_maximo", "_corrimao", "_chefes_desviaveis",
 	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_manobra_na_hora", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_historia_na_hora_certa", "_cutscenes_1", "_cutscenes_2", "_cutscenes_3", "_cutscenes_4", "_cutscenes_5", "_cutscenes_6", "_cutscenes_7", "_cutscenes_8", "_bracos_fora_do_corpo", "_pular_cutscenes_1", "_pular_cutscenes_2",
 	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga", "_marcos_no_tres", "_marcos_no_maximo",
-	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_entrada", "_dificuldade_por_fase", "_portas_enquadradas", "_cartas_de_verdade", "_chuva_de_cartas", "_mochila", "_o_que_vai_na_mochila", "_mochila_no_mapa", "_manobra_nova_no_respiro", "_video_nao_muda_a_luta", "_trocar_de_estilo", "_aba_de_video",
+	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_entrada", "_dificuldade_por_fase", "_portas_enquadradas", "_cartas_de_verdade", "_chuva_de_cartas", "_mochila", "_o_que_vai_na_mochila", "_mochila_no_mapa", "_manobra_nova_no_respiro", "_trilha_acelera", "_relogio_de_batida", "_video_nao_muda_a_luta", "_trocar_de_estilo", "_aba_de_video",
 	"_loja_sete_pontos", "_loja_que_muda_1", "_loja_que_muda_2", "_loja_no_estado_certo", "_selecao_na_calcada", "_ficha_do_skatista", "_efeitos_dos_shapes", "_pecas_ganhas_na_fase", "_fitas_na_fase", "_fitas_na_filmadora", "_fitas_escondidas", "_cortica_e_bancada", "_fliperama", "_garagem_cheia", "_camera_do_lado_de_ca", "_atuacoes_dos_skatistas",
 	"_fase_cheia_pista_velha", "_fase_cheia_pizzaria", "_fase_cheia_metro", "_fase_cheia_glub_park", "_fase_cheia_usina", "_fase_cheia_marco_zero",
 	"_sem_defeito_1", "_sem_defeito_2", "_sem_defeito_3", "_sem_defeito_4", "_sem_defeito_5", "_sem_defeito_6", "_sem_defeito_nas_bonus", "_sem_defeito_nas_cutscenes", "_pixo_no_muro",
@@ -4024,6 +4024,160 @@ func _aba_de_video() -> void:
 	for opcao: String in guardado:
 		Configuracoes.set(opcao, guardado[opcao])
 	Configuracoes.aplicar_video()
+
+
+## A trilha segue o relógio, a horda, o respiro, a luta e o Sufoco, sempre trocando no começo do compasso.
+func _trilha_acelera() -> void:
+	_teste_atual = "integracao_trilha_acelera"
+	var total := 0
+	for arquivo in DirAccess.get_files_at("res://audio/musicas"):
+		if arquivo.ends_with(".wav"):
+			total += FileAccess.get_file_as_bytes("res://audio/musicas/" + arquivo).size()
+	verificar(total < 40 * 1024 * 1024, "Músicas abaixo de 40 MB (%.1f)" % (total / 1048576.0))
+	var faixas: PackedStringArray = ["minichefe", "sufoco_1", "sufoco_2", "sufoco_3"]
+	for f: String in TrilhaSonora.FAMILIA:
+		for e in [1, 2, 3, 4]:
+			faixas.append(TrilhaSonora.nome_da_etapa(f, e))
+	for c: String in TrilhaSonora.CHEFES:
+		for forma in [1, 2, 3]:
+			faixas.append(TrilhaSonora.nome_do_chefe(c, forma))
+	for nome in faixas:
+		var receita := TrilhaSonora.receita(nome)
+		for arquivo: String in receita.get("camadas", []) + ([receita["virada"]] if receita.has("virada") and not nome.ends_with("_4") else []):
+			var som := load("res://audio/musicas/%s.wav" % arquivo) as AudioStreamWAV
+			verificar(som != null, "%s existe" % arquivo)
+			if som and not arquivo.ends_with("virada"):
+				var compassos := som.get_length() / (TrilhaSonora.passo_de(nome) * 4.0)
+				verificar(absf(compassos - roundf(compassos)) < 0.001 and compassos >= 3.9, "%s fecha em compassos inteiros (%.3f)" % [arquivo, compassos])
+	for i in BancoDeDados.fases().size():
+		verificar(TrilhaSonora.FAMILIA.has(BancoDeDados.fase(i).musica), "Fase %d tem trilha" % i)
+		verificar(TrilhaSonora.CHEFES.has(String(BancoDeDados.fase(i).chefe)), "O chefe da fase %d tem faixa" % i)
+	var jogo := _novo_jogo(0)
+	await _esperar(0.3)
+	jogo.ondas.ativo = false
+	var trilha := Audio.trilha
+	verificar_igual(trilha.nome, "pista_velha_1", "Começa na primeira etapa")
+	var trocas: Array = []
+	var ao_bater := func(n: int) -> void: trocas.append([n, trilha.nome])
+	Eventos.batida.connect(ao_bater)
+	# Grava o que sai de verdade nas trocas: nem buraco de silêncio, nem estalo.
+	var canal := AudioServer.get_bus_index("Musica")
+	var gravador := AudioEffectRecord.new()
+	AudioServer.add_bus_effect(canal, gravador)
+	await _esperar_real(2.2)
+	gravador.set_recording_active(true)
+	for caso: Array in [[0.3, "pista_velha_2"], [0.6, "pista_velha_3"], [0.85, "pista_velha_4"]]:
+		jogo.tempo = jogo.fase.duracao * float(caso[0])
+		if caso[0] == 0.6:
+			await _ate_que(func() -> bool: return trilha.nome == "minichefe", 6.0)
+			verificar_igual(trilha.nome, "minichefe", "O minichefe tem música")
+			for c: Node in jogo.chefes.chefes_vivos:
+				c.queue_free()
+			jogo.chefes.chefes_vivos.clear()
+		await _ate_que(func() -> bool: return trilha.nome == caso[1], 6.0)
+		verificar_igual(trilha.nome, caso[1], "Aos %d%% do relógio" % int(caso[0] * 100))
+		verificar(trilha.faixa_atual().tocador.playing and is_equal_approx(trilha.faixa_atual().tocador.pitch_scale, 1.0), "Sem mexer no tom")
+	gravador.set_recording_active(false)
+	var gravado := gravador.get_recording()
+	AudioServer.remove_bus_effect(canal, AudioServer.get_bus_effect_count(canal) - 1)
+	verificar(gravado != null, "Gravou as passagens")
+	if gravado:
+		if OS.has_environment("GRAVAR_TRILHA"):
+			gravado.save_to_wav(OS.get_environment("GRAVAR_TRILHA"))
+		var dados := gravado.data
+		var janela := int(gravado.mix_rate * 0.06) * 4
+		var mais_baixa := 1.0
+		for k in range(0, dados.size() - janela, janela):
+			var pico := 0
+			for i in range(k, k + janela, 8):
+				pico = maxi(pico, absi(dados.decode_s16(i)))
+			mais_baixa = minf(mais_baixa, pico / 32768.0)
+		verificar(mais_baixa > 0.015, "Sem silêncio nas trocas (janela mais baixa: %.3f)" % mais_baixa)
+	Eventos.batida.disconnect(ao_bater)
+	var anterior := "pista_velha_1"
+	for t: Array in trocas:
+		if t[1] != anterior:
+			verificar(int(t[0]) % 4 in [0, 1, 3], "Entra na virada do compasso (batida %d, %s)" % [t[0], t[1]])
+			anterior = t[1]
+	Eventos.horda_iniciada.emit()
+	await _ate_que(func() -> bool: return trilha.situacao == "horda", 5.0)
+	await _esperar_real(0.4)
+	var f := trilha.faixa_atual()
+	verificar(f.volumes[f.camadas.find("horda")] > 1.0 and f.volumes[f.camadas.find("bateria")] < 0.01 and trilha.nome == "pista_velha_4", "A horda é uma camada no mesmo andamento")
+	jogo._ao_iniciar_respiro(5.0)
+	await _ate_que(func() -> bool: return trilha.situacao == "respiro", 5.0)
+	await _esperar_real(0.4)
+	verificar(f.volumes[f.camadas.find("base")] > 0.9 and f.volumes[f.camadas.find("riff")] < 0.01 and f.volumes[f.camadas.find("horda")] < 0.01, "O respiro deixa só baixo e chimbal")
+	jogo._ao_terminar_respiro()
+	jogo.chefes.invocar_chefe(&"glubao")
+	await _ate_que(func() -> bool: return trilha.nome == "chefe_glubao_1", 6.0)
+	verificar_igual(trilha.nome, "chefe_glubao_1", "O chefe tem a faixa dele")
+	jogo.chefes.chefes_vivos[0].fase2 = true
+	await _ate_que(func() -> bool: return trilha.nome == "chefe_glubao_2", 6.0)
+	verificar_igual(trilha.nome, "chefe_glubao_2", "Na outra forma, a faixa acelera")
+	jogo.etapa = GerenciadorDeFases.Etapa.SUFOCO
+	jogo.tempo_sufoco = 61.0
+	await _ate_que(func() -> bool: return trilha.nome == "sufoco_2", 6.0)
+	verificar_igual(trilha.nome, "sufoco_2", "Uma faixa por minuto no Sufoco")
+	jogo.free()
+	Audio.parar_musica(0.05)
+
+
+## O relógio de batida: erro médio menor que 15 ms, no zero de volume, na câmera lenta, na pausa e sem música.
+func _relogio_de_batida() -> void:
+	_teste_atual = "integracao_relogio_de_batida"
+	var volume := Configuracoes.volume_musica
+	Configuracoes.volume_musica = 0.0
+	Configuracoes.aplicar_audio()
+	var trilha := Audio.trilha
+	for nome: String in ["metro_1", "sufoco_3"]:
+		Audio.tocar_musica(nome, 0.1)
+		await _esperar_real(0.8)
+		Engine.time_scale = 0.3 if nome == "sufoco_3" else 1.0
+		var inicio := Time.get_ticks_usec()
+		var pontos: Array = []
+		while Time.get_ticks_usec() - inicio < 9000000:
+			await raiz.get_tree().process_frame
+			pontos.append([(Time.get_ticks_usec() - inicio) / 1000000.0, Audio.batida_atual + Audio.fracao_da_batida])
+		Engine.time_scale = 1.0
+		var passo := TrilhaSonora.passo_de(nome)
+		# Distância de cada leitura até a reta que melhor passa por elas: sobra só o tremor do relógio. A inclinação fica
+		# livre porque sem placa de som (nos testes) o Godot mistura um pouco mais devagar que o tempo de verdade.
+		var mx := 0.0
+		var my := 0.0
+		for p: Array in pontos:
+			mx += float(p[0]) / pontos.size()
+			my += float(p[1]) * passo / pontos.size()
+		var xy := 0.0
+		var xx := 0.0
+		for p: Array in pontos:
+			xy += (float(p[0]) - mx) * (float(p[1]) * passo - my)
+			xx += pow(float(p[0]) - mx, 2.0)
+		var ritmo := xy / xx
+		var erro := 0.0
+		for p: Array in pontos:
+			erro += absf(float(p[1]) * passo - my - ritmo * (float(p[0]) - mx)) * 1000.0 / pontos.size()
+		verificar(ritmo > 0.95 and ritmo < 1.02, "%s anda no andamento (%.3f)" % [nome, ritmo])
+		verificar(erro < 15.0, "%s: erro médio de %.1f ms em %d leituras" % [nome, erro, pontos.size()])
+		print("  relógio em %s: erro médio %.2f ms, ritmo %.4f" % [nome, erro, ritmo])
+	var contadas := [0]
+	var contar := func(_n: int) -> void: contadas[0] += 1
+	Eventos.batida.connect(contar)
+	await _esperar_real(1.5)
+	verificar(int(contadas[0]) in range(4, 7), "O sinal sai uma vez por batida (%d em 1,5 s a 204)" % contadas[0])
+	raiz.get_tree().paused = true
+	await _esperar_real(0.1)
+	contadas[0] = 0
+	var parada := Audio.batida_atual + Audio.fracao_da_batida
+	await _esperar_real(0.8)
+	verificar(contadas[0] == 0 and is_equal_approx(Audio.batida_atual + Audio.fracao_da_batida, parada), "Para na pausa")
+	raiz.get_tree().paused = false
+	Audio.parar_musica(0.05)
+	await _esperar_real(1.0)
+	verificar(int(contadas[0]) >= 2 and Audio.distancia_da_batida <= trilha.duracao_da_batida() * 0.5 + 0.001, "Sem música, continua contando (%d)" % contadas[0])
+	Eventos.batida.disconnect(contar)
+	Configuracoes.volume_musica = volume
+	Configuracoes.aplicar_audio()
 
 
 func _encher_mochila(quantos: int) -> void:

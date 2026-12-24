@@ -19,6 +19,11 @@
 - Aba Vídeo nova, com miniatura 3D de cada estilo, predefinições até Ultra, "Detectar para mim" e "FICOU BOM?" que volta em 10 s.
 - **Vídeo não muda mais a luta**: o teto é de 110 zumbis para todo mundo (antes era 70, 110 ou 150 conforme a qualidade).
 
+### Música (etapa 04)
+- **A trilha acelera com o relógio** em quatro etapas, trocando no compasso e com virada. Cada fase tem o timbre dela (sanfona, trilho, surfe, ferro, sirene).
+- Horda e respiro viraram camadas. **Uma faixa para cada chefe**, mais rápida a cada forma, uma para os minichefes e três para o Sufoco.
+- **Relógio de batida** no `Audio`, com erro médio de 1,5 ms.
+
 ## Versão 6.2.0 — Fases cheias, pixo na parede, fitas e telas de objeto (dezembro de 2026)
 
 ### Fases e cutscenes (etapa 01)

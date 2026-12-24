@@ -52,6 +52,8 @@ signal respiro_terminado
 ## O jogador aguentou o sufoco inteiro.
 signal amanheceu
 signal chefe_surgiu(chefe: Node, dados: DadosDoChefe)
+## Batida da música (ou do relógio interno, sem música). Não sai na pausa.
+signal batida(numero: int)
 signal chefe_derrotado(dados: DadosDoChefe)
 ## Um feito que a fase guarda no resultado (ex.: "goela_completa"). Abre saídas secretas.
 signal feito_da_fase(id: String)

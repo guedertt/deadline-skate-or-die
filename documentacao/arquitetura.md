@@ -26,7 +26,7 @@
 | `Eventos` | `scripts/sistemas/gerenciador_de_eventos.gd` | Barramento de 48 sinais globais (manobras, golpes, combate, progressão, conquistas, fase, área proibida, tutorial, grind, interface) |
 | `Configuracoes` | `scripts/sistemas/gerenciador_de_configuracoes.gd` | Vídeo, áudio, jogabilidade, mapeamento de teclas (redefinição) e presets de qualidade |
 | `Salvamento` | `scripts/sistemas/sistema_de_salvamento.gd` | Progresso permanente em `user://salvamento.json` (com número de versão; campos novos são preenchidos com valores padrão), estatísticas e verificação das conquistas |
-| `Audio` | `scripts/sistemas/gerenciador_de_audio.gd` | Pool de efeitos, loops (rodas, grind), música com transição cruzada, som ambiente, barramentos |
+| `Audio` | `scripts/sistemas/gerenciador_de_audio.gd` | Pool de efeitos, loops (rodas, grind), a trilha em camadas e o relógio de batida (`TrilhaSonora`), som ambiente, barramentos |
 | `Corrida` | `scripts/sistemas/estado_da_corrida.gd` | Estado da corrida atual que sobrevive à troca de fase (vida, nível, melhorias, pontuação, ciclo) e o progresso no mapa (parada atual, paradas concluídas, saídas secretas, ligações já montadas, lugar exato do skatista, latinhas do mapa já pegas) |
 | `Cenas` | `scripts/sistemas/gerenciador_de_cenas.gd` | Troca de cenas com fade e atalhos do fluxo (menu, garagem, nova corrida → mapa, continuar → mapa, entrar numa parada do mapa, primeira corrida, tocar uma cutscene e voltar) |
 

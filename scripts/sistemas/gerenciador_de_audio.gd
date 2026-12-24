@@ -1,22 +1,18 @@
 extends Node
 ## Autoload "Audio": efeitos sonoros (com pool de players), loops contínuos (rodas, grind, chuva)
-## e trilha sonora com transição suave (crossfade) entre estados do jogo.
+## e a trilha sonora com o relógio de batida (`TrilhaSonora`).
 ## Todos os sons são arquivos .wav originais gerados por ferramentas/gerar_audio.py.
 
-const PASTAS := ["res://audio/efeitos_sonoros", "res://audio/interface", "res://audio/musicas", "res://audio/ambiente"]
+const PASTAS := ["res://audio/efeitos_sonoros", "res://audio/interface", "res://audio/ambiente"]
 const TAMANHO_DO_POOL := 28
 const SONS_EM_LOOP := ["rodas_loop", "grind_loop", "chuva", "vento", "ambiente_horror", "fogo_loop",
-	"ambiente_pizzaria", "ambiente_metro", "ambiente_parque", "ambiente_usina", "ambiente_destrocos",
-	"menu", "exploracao", "horda", "chefe", "tensao", "perseguicao", "show_da_marrom", "amanhecer"]
+	"ambiente_pizzaria", "ambiente_metro", "ambiente_parque", "ambiente_usina", "ambiente_destrocos"]
 
 var _sons: Dictionary = {}
 var _pool: Array[AudioStreamPlayer] = []
 var _ultimo_toque: Dictionary = {}
 var _loops: Dictionary = {}
-var _musica_a: AudioStreamPlayer
-var _musica_b: AudioStreamPlayer
-var _musica_ativa: AudioStreamPlayer
-var _nome_musica := ""
+var trilha: TrilhaSonora
 var _ambiente: AudioStreamPlayer
 var _nome_ambiente := ""
 
@@ -30,10 +26,10 @@ func _ready() -> void:
 		player.bus = "Efeitos"
 		add_child(player)
 		_pool.append(player)
-	_musica_a = _novo_player("Musica")
-	_musica_b = _novo_player("Musica")
+	trilha = TrilhaSonora.new()
+	trilha.name = "Trilha"
+	add_child(trilha)
 	_ambiente = _novo_player("Efeitos")
-	_musica_ativa = _musica_a
 	Configuracoes.aplicar_audio()
 	Configuracoes.alterado.connect(Configuracoes.aplicar_audio)
 
@@ -44,8 +40,9 @@ func _exit_tree() -> void:
 
 
 func liberar_tudo() -> void:
-	_nome_musica = ""
 	_nome_ambiente = ""
+	if trilha:
+		trilha.liberar()
 	for player in find_children("*", "AudioStreamPlayer", true, false):
 		var p := player as AudioStreamPlayer
 		p.stop()
@@ -220,37 +217,32 @@ func parar_todos_os_loops() -> void:
 
 # --- Música ------------------------------------------------------------------------------
 func tocar_musica(nome: String, transicao: float = 1.5) -> void:
-	if nome == _nome_musica:
-		return
-	_nome_musica = nome
-	var anterior := _musica_ativa
-	var nova := _musica_b if _musica_ativa == _musica_a else _musica_a
-	_musica_ativa = nova
-	if anterior.playing:
-		var saida := create_tween()
-		saida.tween_property(anterior, "volume_db", -60.0, transicao)
-		saida.tween_callback(anterior.stop)
-	if _sons.has(nome):
-		nova.stream = _sons[nome]
-		nova.volume_db = -50.0
-		nova.play()
-		var entrada := create_tween()
-		entrada.tween_property(nova, "volume_db", 0.0, transicao)
+	trilha.tocar(nome, transicao)
 
 
-## Baixa a trilha que está tocando (respiro entre ondas) ou devolve o volume (0 dB).
+## Dentro da partida: troca no começo do compasso, com virada. Pode pedir a cada quadro.
+func pedir_musica(nome: String, situacao := "cheia") -> void:
+	trilha.pedir(nome, situacao)
+
+
+## Baixa a trilha que está tocando ou devolve o volume (0 dB).
 func baixar_musica(volume_db: float, duracao := 1.5) -> void:
-	if _musica_ativa and _musica_ativa.playing:
-		create_tween().tween_property(_musica_ativa, "volume_db", volume_db, duracao)
+	trilha.baixar(volume_db, duracao)
 
 
 func parar_musica(transicao: float = 1.0) -> void:
-	_nome_musica = ""
-	for player in [_musica_a, _musica_b]:
-		if player.playing:
-			var tween := create_tween()
-			tween.tween_property(player, "volume_db", -60.0, transicao)
-			tween.tween_callback(player.stop)
+	trilha.parar(transicao)
+
+
+# --- Relógio de batida ---------------------------------------------------------------------
+## Quantas batidas já passaram, a fração da batida de agora (0 a 1) e os segundos até a batida mais perto.
+## Param na pausa; o sinal é `Eventos.batida`.
+var batida_atual: int:
+	get: return trilha.batida_atual
+var fracao_da_batida: float:
+	get: return trilha.fracao_da_batida
+var distancia_da_batida: float:
+	get: return trilha.distancia_da_batida
 
 
 func tocar_ambiente(nome: String, volume_db: float = -8.0) -> void:

@@ -96,6 +96,7 @@ python ferramentas/gerar_cenas.py              # cenas/**/*.tscn
 python ferramentas/gerar_audio.py              # audio/**/*.wav (tudo)
 python ferramentas/gerar_audio.py efeitos      # só efeitos, interface e ambiente
 python ferramentas/gerar_audio.py musicas      # só músicas
+python ferramentas/gerar_audio.py trilha       # só a trilha das fases, chefes e Sufoco
 python ferramentas/gerar_texturas.py           # recursos/texturas/atlas_cenario.png
 python ferramentas/gerar_icones.py             # ícones extras em recursos/interface/icones/
 python ferramentas/gerar_fonte_pixo.py         # recursos/fontes/pixo_bode.ttf

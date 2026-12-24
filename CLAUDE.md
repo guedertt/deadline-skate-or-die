@@ -68,6 +68,7 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 | Em que ordem as fitas saem (robô em dois ciclos; demora) | `PERFIL=medio SEMENTE=1 "$GODOT" --headless --path . -s ferramentas/qa/ritmo_das_fitas.gd` |
 | Refazer as tabelas de fitas da documentação (depois de mudar dados) | `python -I ferramentas/tabelas_das_fitas.py` |
 | Refazer as texturas do estilo Bonito | `python -I ferramentas/gerar_texturas_bonitas.py` e depois `--import` |
+| Refazer a trilha (ou só um nome) e conferir volume, emendas e tamanho | `python -I ferramentas/gerar_audio.py trilha [zelador]`, `python -I ferramentas/amostras_da_trilha.py gravar` e depois `--import` |
 | Refazer os pixos | `python -I ferramentas/gerar_pixos.py` e depois `--import` |
 | Medir pontos por fase com três robôs (demora; `CONTINUAR=1` retoma) | `PARTIDAS=20 SAIDA=pontos.jsonl ferramentas/qa/medir_pontos.sh 11` e depois `python -I ferramentas/qa/tabela_de_pontos.py pontos.jsonl --sugerir` |
 | Vitrine dos bonecos | `VITRINE=humanos ferramentas/qa/vitrine.sh` (ou `zumbis`, `chefes`, `perto`) |

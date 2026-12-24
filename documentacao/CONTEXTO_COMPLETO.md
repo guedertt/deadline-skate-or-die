@@ -420,8 +420,8 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
 ### 16. Áudio
 
 Tudo original, sintetizado por um script Python (`ferramentas/gerar_audio.py`), sem amostras de
-terceiros: músicas punk/dark que mudam com a situação (menu, exploração, tensão, horda, chefe, vitória,
-derrota, com transição cruzada), 23 efeitos (rodas e grind em loop com tom pela velocidade, ollie,
+terceiros: trilha punk que acelera em quatro etapas com o relógio da fase (troca no compasso, em camadas), uma
+faixa por chefe, uma de minichefe e três do Sufoco, com relógio de batida, 23 efeitos (rodas e grind em loop com tom pela velocidade, ollie,
 impactos, explosão, zumbis, viatura...), sons ambientes por lugar e 8 sons de interface. Opção de
 **som lo-fi** (caixinha de som velha). A cena de morte abafa o mundo com um passa-baixa.
 

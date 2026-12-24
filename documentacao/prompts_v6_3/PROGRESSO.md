@@ -26,12 +26,12 @@ Etapa 01 fechando (fotos e bateria). Ramo `v6.3` criado a partir da `v6.2` (6aa2
 - [x] Quantidade de zumbis igual para todos
 - [x] Tela, detectar, "FICOU BOM?", migração
 
-### [ ] 04 — Música
-- [ ] 1. Quatro etapas por fase
-- [ ] 2. Minichefe e chefes
-- [ ] 3. Sufoco
-- [ ] 4. Relógio de batida
-- [ ] 5. Camadas, tamanho e amostras
+### [x] 04 — Música
+- [x] 1. Quatro etapas por fase
+- [x] 2. Minichefe e chefes
+- [x] 3. Sufoco
+- [x] 4. Relógio de batida
+- [x] 5. Camadas, tamanho e amostras
 
 ### [ ] 05 — Sufoco
 - [ ] Três atos
@@ -110,6 +110,15 @@ Etapa 01 fechando (fotos e bateria). Ramo `v6.3` criado a partir da `v6.2` (6aa2
 - **Quantidade de zumbis**: teto único de 110 no balanceamento. Saiu também o alcance da IA, que mudava com a qualidade.
 - **Detectar** mede a placa e o processador numa rua cheia fora da tela; se nem a Baixa couber em 60 FPS, diz isso e baixa a escala do 3D para 75%.
 - **Fitas e peças novas** não abrem mais por cima das configurações do menu.
+
+### Etapa 04
+- **Camadas por etapa**: base e riff são da fase; bateria e horda são divididas pelas fases da mesma família. Total de 38 MB antes da compressão do Godot.
+- **Volume medido sem os graves** (acima de 160 Hz), que enchem o medidor e quase não se ouvem: no máximo 0,4 dB entre etapas da mesma fase.
+- **Câmera lenta**: a música não desacelera, então o relógio também não; `distancia_da_batida` é em segundos de verdade.
+- **Pausa**: a música continua tocando, como antes, mas o relógio congela e não emite batida.
+- **Pista bônus** usa a trilha do lugar mais perto e passa pelas quatro etapas no tempo dela.
+- As faixas antigas `exploracao`, `tensao` e `chefe` ficaram para as cutscenes; `horda` não é mais usada na partida.
+- **Não dá para eu ouvir**: conferi por medida (volume, emenda, silêncio, compasso). As passagens para ouvir estão em `documentacao/amostras/`.
 
 ## Travado
 

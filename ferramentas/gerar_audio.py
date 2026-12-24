@@ -10,6 +10,8 @@ Requer apenas Python 3 (biblioteca padrão). Rode a partir da raiz do projeto:
     python ferramentas/gerar_audio.py efeitos    (só efeitos/interface/ambiente)
     python ferramentas/gerar_audio.py musicas    (só músicas)
     python ferramentas/gerar_audio.py historia   (só as músicas das cutscenes)
+    python ferramentas/gerar_audio.py trilha     (a trilha da v6.3: etapas das fases, chefes, minichefe e Sufoco;
+                                                  "trilha zelador" refaz só o que tem esse nome)
     python ferramentas/gerar_audio.py v4         (só os sons novos da v4: spray, folha)
     python ferramentas/gerar_audio.py v5         (só os da v5: berro, lata, trem e ambientes novos)
 
@@ -1109,6 +1111,528 @@ def efeitos_v62():
     salvar("efeitos_sonoros", "spray_chiado", total, 0.6)
 
 
+# ---------------------------------------------------------------------------------------------
+# v6.3: a trilha que acelera com o relógio da fase
+# ---------------------------------------------------------------------------------------------
+# Cada fase tem quatro etapas, cada uma gerada no andamento dela. Uma etapa é um punhado de camadas do mesmo
+# tamanho, que o jogo toca juntas: base (baixo e chimbal, o que fica no respiro), riff (da fase), bateria e horda
+# (iguais para as fases da mesma família). Em exploração e tensão, os andamentos vêm do pedido do dono.
+ANDAMENTOS = {"exploracao": (144, 152, 162, 174), "tensao": (100, 110, 122, 136)}
+FAMILIA = {"pista_velha": "exploracao", "pizzaria": "exploracao", "metro": "tensao", "glub_park": "exploracao",
+           "usina": "tensao", "marco_zero": "exploracao"}
+# Força de cada camada (raiz da média dos quadrados, com os graves descontados). A soma dá sempre o mesmo volume.
+VOLUME_DA_TRILHA = 0.27
+FATIA = {"base": 0.35, "bateria": 0.51, "riff": 0.55, "horda": 0.6}
+
+
+class FaixaExata(Faixa):
+    """A batida é um número inteiro de amostras: as camadas fecham o loop juntas e o relógio do jogo não escorrega."""
+
+    def __init__(self, bpm, compassos, semente):
+        super().__init__(bpm, 1, semente)
+        self.passo = int(round(TAXA * 60.0 / bpm))
+        self.batida = self.passo / TAXA
+        self.saida = array("f", bytes(4 * compassos * 4 * self.passo))
+        self.compassos = compassos
+
+    def por(self, som, compasso, tempo, ganho=1.0):
+        n = len(self.saida)
+        j = int(round((compasso * 4 + tempo) * self.passo)) % n
+        saida = self.saida
+        for v in som:
+            saida[j] += v * ganho
+            j += 1
+            if j == n:
+                j = 0
+
+
+def forca_ouvida(amostras):
+    """Volume como o ouvido sente: sem os graves, que enchem o medidor e quase não soam."""
+    limpo = passa_alta(amostras, 160.0)
+    return math.sqrt(sum(a * a for a in limpo) / len(limpo))
+
+
+def gravar_no_volume(f, nome, alvo):
+    """Grava no volume pedido, amaciando só os picos que passariam do teto."""
+    ganho = alvo / max(1e-6, forca_ouvida(f.saida))
+    for _ in range(4):
+        pronta = array("f", (math.tanh(a * ganho * 0.8) / 0.8 if abs(a * ganho) > 0.5 else a * ganho for a in f.saida))
+        ganho *= alvo / max(1e-6, forca_ouvida(pronta))
+    pico = max(abs(min(pronta)), abs(max(pronta)))
+    salvar("musicas", nome, pronta, min(0.98, pico))
+
+
+# --- Timbres da trilha -----------------------------------------------------------------------
+_cache_timbres = {}
+
+
+def guardado(funcao):
+    def dentro(*args):
+        chave = (funcao.__name__,) + args
+        if chave not in _cache_timbres:
+            _cache_timbres[chave] = funcao(*args)
+        return _cache_timbres[chave]
+    return dentro
+
+
+@guardado
+def orgao(semitom, duracao, base=164.8138):
+    """Órgão de parque: canos quadrados que balançam."""
+    f0 = nota(semitom, base)
+    som = somar(escalar(quadrada(f0, duracao, 0.5), 0.5), escalar(seno(f0 * 2.0, duracao), 0.6), escalar(seno(f0 * 3.0, duracao), 0.3), escalar(quadrada(f0 * 1.006, duracao, 0.35), 0.3))
+    som = array("f", (a * (0.8 + 0.2 * math.sin(DOIS_PI * 6.5 * i / TAXA)) for i, a in enumerate(som)))
+    return fade(passa_baixa(som, 2600.0, 0.1), 0.006, min(0.05, duracao * 0.3))
+
+
+@guardado
+def acordeao(semitom, duracao, base=164.8138):
+    """Sanfona de cantina: três palhetas levemente desafinadas."""
+    f0 = nota(semitom, base)
+    som = somar(serra(f0, duracao, -0.006), serra(f0, duracao, 0.007, 0.4), escalar(quadrada(f0 * 2.0, duracao, 0.3), 0.4))
+    return fade(aplicar(passa_baixa(escalar(som, 0.4), 3000.0, 0.2), envelope_exp(len(som), max(0.2, duracao * 1.5), 0.015)), 0.01, 0.03)
+
+
+@guardado
+def ferro(semitom, duracao, base=329.6276):
+    """Ferro batido: parciais que não combinam entre si."""
+    f0 = nota(semitom, base)
+    n = int(duracao * TAXA)
+    som = array("f", bytes(4 * n))
+    for razao, forca, queda in ((1.0, 0.6, 0.5), (2.76, 0.45, 0.3), (5.4, 0.3, 0.16), (8.93, 0.18, 0.08)):
+        if f0 * razao < TAXA * 0.45:
+            for i, v in enumerate(aplicar(seno(f0 * razao, duracao), envelope_exp(n, duracao * queda, 0.001))):
+                som[i] += v * forca
+    return fade(som, 0.001, 0.02)
+
+
+@guardado
+def surfe(semitom, duracao, base=164.8138):
+    """Guitarra de surfe: limpa, palhetada em tremolo e com mola."""
+    f0 = nota(semitom, base)
+    som = distorcer(escalar(somar(serra(f0, duracao, 0.002), escalar(quadrada(f0, duracao, 0.2), 0.6)), 0.5), 1.8)
+    som = array("f", (a * (0.45 + 0.55 * abs(math.cos(math.pi * 11.0 * i / TAXA))) for i, a in enumerate(som)))
+    som = passa_alta(passa_baixa(som, 3200.0, 0.4), 260.0)
+    return fade(aplicar(som, envelope_exp(len(som), duracao * 0.9, 0.003)), 0.002, 0.03)
+
+
+@guardado
+def sirene(semitom, duracao, base=329.6276):
+    """Sirene longe: sobe e cai devagar."""
+    n = int(duracao * TAXA)
+    f0 = nota(semitom, base)
+    som = array("f", bytes(4 * n))
+    fase = 0.0
+    for i in range(n):
+        fase = (fase + f0 * (1.0 + 0.22 * math.sin(math.pi * i / n)) / TAXA) % 1.0
+        som[i] = (1.0 if fase < 0.4 else -1.0) * math.sin(math.pi * i / n)
+    return passa_baixa(som, 1500.0, 0.3)
+
+
+@guardado
+def pancada(freq, duracao, brilho):
+    """Pancada de metal com chiado: serve de caixa na usina e de trilho no metrô."""
+    rng = random.Random(int(freq * 7 + brilho))
+    corpo = aplicar(seno(freq, duracao, freq * 0.8), envelope_exp(int(duracao * TAXA), duracao * 0.2))
+    chiado = aplicar(passa_faixa(ruido(duracao, rng), brilho, 0.7), envelope_exp(int(duracao * TAXA), duracao * 0.18))
+    toque = aplicar(seno(freq * 5.4, duracao), envelope_exp(int(duracao * TAXA), duracao * 0.3))
+    return distorcer(somar(corpo, escalar(chiado, 1.2), escalar(toque, 0.35)), 1.6)
+
+
+@guardado
+def motor(freq, duracao):
+    """Motor de moto engasgado, no lugar do baixo."""
+    som = serra(freq, duracao)
+    som = array("f", (a * (0.55 + 0.45 * math.sin(DOIS_PI * freq * 0.25 * i / TAXA)) for i, a in enumerate(som)))
+    return fade(passa_baixa(distorcer(som, 3.0), 620.0, 0.5), 0.004, 0.02)
+
+
+@guardado
+def buzina(semitom, duracao):
+    f0 = nota(semitom, 329.6276)
+    return fade(passa_baixa(distorcer(escalar(somar(quadrada(f0, duracao), quadrada(f0 * 1.26, duracao)), 0.5), 2.0), 2500.0, 0.3), 0.008, 0.03)
+
+
+@guardado
+def vassoura(duracao):
+    """Vassoura no chão: o chiado abre e fecha."""
+    chiado = passa_faixa(ruido(duracao, random.Random(5)), 2600.0, 0.4)
+    n = len(chiado)
+    return array("f", (a * math.sin(math.pi * i / n) ** 2 for i, a in enumerate(chiado)))
+
+
+@guardado
+def chaveiro(duracao):
+    rng = random.Random(9)
+    som = buffer(duracao)
+    for _ in range(9):
+        misturar(som, ferro(rng.choice((19, 22, 26, 29)), 0.12), rng.uniform(0, duracao - 0.13), rng.uniform(0.2, 0.5))
+    return som
+
+
+@guardado
+def voz_longe(semitom, duracao, abre):
+    """Voz distante: uma vogal presa no túnel, com eco."""
+    f0 = nota(semitom, 164.8138)
+    fonte = somar(serra(f0, duracao, -0.004), serra(f0, duracao, 0.005, 0.5))
+    vogal = somar(passa_faixa(fonte, 640.0 if abre else 340.0, 0.85), escalar(passa_faixa(fonte, 1120.0 if abre else 860.0, 0.88), 0.6))
+    n = len(vogal)
+    vogal = array("f", (a * math.sin(math.pi * i / n) for i, a in enumerate(vogal)))
+    som = buffer(duracao + 0.7)
+    for eco, forca in ((0.0, 0.5), (0.19, 0.3), (0.38, 0.18), (0.6, 0.1)):
+        misturar(som, vogal, eco, forca)
+    return som
+
+
+# --- Bateria e horda (divididas pelas fases da mesma família) ----------------------------------
+def bateria_da_etapa(f, etapa, tensa):
+    k, s, s2 = bumbo(f.rng, 1.0), caixa(f.rng, 1.0), caixa(f.rng, 0.55)
+    aberto, pr, tom = chimbal(f.rng, True, 0.8), prato(f.rng), tom_grave(f.rng, 75.0)
+    bumbos = {False: [(0, 2), (0, 1.5, 2.5), (0, 0.75, 1.5, 2, 2.75), (0, 0.5, 1.5, 2, 2.5, 3.5)],
+              True: [(0,), (0, 2.5), (0, 1.5, 2.5), (0, 0.75, 1.5, 2.5, 3.25)]}[tensa][etapa]
+    for c in range(f.compassos):
+        for tempo in bumbos:
+            f.por(k, c, tempo, 1.0)
+        for tempo in ((3,) if tensa and etapa == 0 else (1, 3)):
+            f.por(s, c, tempo, 0.9)
+        if tensa:
+            f.por(tom, c, 2.5 if c % 2 == 0 else 3.5, 0.6)
+        if etapa >= 1 and c % 2 == 1:
+            f.por(s2, c, 3.5, 0.8)
+        if etapa >= 2:  # bateria dobrada
+            for i in range(4):
+                f.por(s2, c, i + 0.75 if i % 2 else i + 0.25, 0.4)
+        if etapa == 3:
+            for i in range(4):
+                f.por(aberto, c, i + 0.5, 0.75)
+                f.por(pr, c, i, 0.22)
+        if c == 0 and etapa >= 1:
+            f.por(pr, c, 0, 0.6)
+
+
+def horda_da_etapa(f, tensa):
+    """D-beat com guitarra abafada só na tônica: cabe em cima do acorde de qualquer fase."""
+    k, s, aberto, pr = bumbo(f.rng, 1.0), caixa(f.rng, 1.0), chimbal(f.rng, True, 0.8), prato(f.rng)
+    for c in range(f.compassos):
+        for tempo in (0, 0.5, 1.5, 2, 2.5, 3.5):
+            f.por(k, c, tempo, 0.95)
+        for tempo in (1, 3):
+            f.por(s, c, tempo, 1.0)
+        for i in range(8):
+            f.por(aberto, c, i * 0.5, 0.45)
+            f.por(power_chord(0, 0.25 * f.batida, True), c, i * 0.5, 0.2)
+            f.por(power_chord(0, 0.25 * f.batida, True), c, i * 0.5 + 0.25, 0.14)
+        if c % 2 == 0:
+            f.por(pr, c, 0, 0.6)
+        else:
+            for i in range(4):
+                f.por(s, c, 3 + i * 0.25, 0.5 + 0.12 * i)
+        if tensa:
+            f.por(ferro(0, 0.5), c, 3.5, 0.4)
+
+
+def virada(f, tensa):
+    """Dois tempos de virada no andamento que sai, e o prato que cai no primeiro tempo da etapa nova."""
+    s, tom, tom2, pr = caixa(f.rng, 1.0), tom_grave(f.rng, 120.0), tom_grave(f.rng, 80.0), prato(f.rng)
+    for i in range(8):
+        f.por((s, s, tom, tom, s, tom, tom2, tom2)[i], 0, i * 0.25, 0.55 + 0.06 * i)
+    f.por(pr, 0, 2.0, 0.9)
+    if tensa:
+        f.por(ferro(-5, 1.0), 0, 2.0, 0.6)
+
+
+# --- O que é de cada fase ----------------------------------------------------------------------
+PROGRESSAO = {"pista_velha": (0, 8, 3, 10), "pizzaria": (0, 5, 7, 0), "metro": (0, 0, 1, 0), "glub_park": (0, 3, 5, 7), "usina": (0, 0, 6, 5), "marco_zero": (0, 1, 3, 1)}
+
+
+def base_da_fase(f, fase, etapa):
+    """Baixo e chimbal: a única camada que fica no respiro, então já traz o jeito da fase."""
+    fechado = [chimbal(f.rng, False, 1.0), chimbal(f.rng, False, 0.6)]
+    b = f.batida
+    for c in range(f.compassos):
+        s = PROGRESSAO[fase][c % 4]
+        if fase == "pista_velha":  # colcheias de punk
+            linha = [(i * 0.5, s, 0.5) for i in range(8)]
+        elif fase == "pizzaria":  # tarantela: tônica e quinta pulando
+            linha = [(0, s, 0.7), (0.75, s + 7, 0.25), (1, s + 12, 0.5), (1.5, s + 7, 0.5), (2, s, 0.7), (2.75, s + 7, 0.25), (3, s + 12, 0.5), (3.5, s + 11 if c % 4 == 2 else s + 7, 0.5)]
+        elif fase == "metro":  # rodas na emenda do trilho
+            linha = [(0, s, 0.5), (0.5, s, 0.5), (2, s, 0.5), (2.5, s, 0.5), (3.5, s + 6, 0.5)]
+        elif fase == "glub_park":  # baixo andando, de surfe
+            linha = [(i, s + (0, 4 if s else 3, 7, 9)[i], 0.9) for i in range(4)] + [(3.5, s + 7, 0.4)]
+        elif fase == "usina":  # correia: semicolcheias iguais
+            linha = [(i * 0.25, s, 0.25) for i in range(16) if i % 8 != 7]
+        else:  # marco_zero: arrastado, com o meio-tom que incomoda
+            linha = [(0, s, 1.4), (1.5, s, 0.5), (2, s + 1, 0.9), (3, s, 0.5), (3.5, s - 2, 0.5)]
+        for tempo, semitom, dur in linha:
+            f.por(baixo(semitom, dur * b), c, tempo, 0.6)
+        if fase == "metro":
+            for tempo in (0, 0.25, 2, 2.25):
+                f.por(pancada(210.0, 0.14, 2900.0), c, tempo, 0.22)
+        for i in range(8 if etapa < 2 else 16):
+            passo = 0.5 if etapa < 2 else 0.25
+            f.por(fechado[i % 2], c, i * passo, 0.5)
+
+
+def riff_da_fase(f, fase, etapa):
+    """Etapa 1 guitarra; 2 a segunda guitarra; 3 o solo, tudo aberto."""
+    b = f.batida
+    for c in range(f.compassos):
+        s = PROGRESSAO[fase][c % 4]
+        # Guitarra de base.
+        acentos = {"pista_velha": (0, 4), "pizzaria": (0, 3, 6), "metro": (0, 7), "glub_park": (1, 3, 5, 7), "usina": (0, 1, 4, 5), "marco_zero": (0, 3)}[fase]
+        for i in range(8):
+            aberta = i in acentos
+            if fase in ("metro", "glub_park", "marco_zero") and not aberta and etapa < 3:
+                continue
+            dur = {"marco_zero": 1.4, "metro": 0.9}.get(fase, 0.5) if aberta else 0.5
+            f.por(power_chord(s, dur * b, not aberta and etapa < 3), c, i * 0.5, 0.36 if aberta else 0.26)
+        # O timbre do lugar.
+        if fase == "pista_velha":
+            if etapa >= 2:
+                for i in range(8):
+                    f.por(power_chord(s + 12 + (0, 7, 3, 7)[i % 4], 0.5 * b, True), c, i * 0.5, 0.16)
+        elif fase == "pizzaria":
+            melodia = ((0, 12, 0.5), (0.5, 15, 0.25), (0.75, 12, 0.25), (1, 11, 0.5), (1.5, 12, 0.5), (2, 14, 0.5), (2.5, 15, 0.25), (2.75, 14, 0.25), (3, 12, 1.0))
+            for tempo, n, d in melodia:
+                f.por(acordeao(s + n if c % 2 == 0 else s + n - 5, d * b), c, tempo, 0.34)
+                if etapa >= 2:
+                    f.por(acordeao((s + n if c % 2 == 0 else s + n - 5) + 12, d * b), c, tempo, 0.14)
+        elif fase == "metro":
+            for tempo, n in ((1, 12), (2.75, 13), (3, 18)) if c % 2 else ((1, 12),):
+                f.por(ferro(n - 12, 1.2 * b), c, tempo, 0.4)
+            if etapa >= 2:
+                f.por(voz_longe(7 if c % 2 else 6, 2.5 * b, c % 2 == 0), c, 0.5, 0.6)
+        elif fase == "glub_park":
+            for tempo, n, d in ((0, 12, 0.75), (0.75, 10, 0.25), (1, 12, 0.5), (1.5, 15, 1.0), (2.5, 14, 0.5), (3, 12, 1.0)):
+                f.por(surfe(s + n, d * b), c, tempo, 0.4)
+            if etapa >= 2:
+                for i in range(6):  # carrossel em três por quatro escondido no compasso
+                    f.por(orgao(s + (12, 19, 24)[i % 3], 0.5 * b), c, i * 2.0 / 3.0, 0.12)
+        elif fase == "usina":
+            for tempo in (0.5, 1.75, 2.5, 3.75):
+                f.por(pancada(320.0, 0.2, 2400.0), c, tempo, 0.3)
+            f.por(ferro(s, 1.5 * b), c, 3 if c % 2 else 1, 0.3)
+            if etapa >= 2:
+                for i in range(16):
+                    f.por(solo(s + (0, 0, 12, 0, 6, 0, 12, 1)[i % 8] - 12, 0.22 * b), c, i * 0.25, 0.1)
+        else:
+            f.por(sirene(12 + (c % 2), 3.6 * b), c, 0, 0.13)
+            if etapa >= 2:
+                for i in range(8):
+                    f.por(power_chord(s + 12 + (0, 1, 0, 6)[i // 2], 0.5 * b, False), c, i * 0.5, 0.13)
+        if etapa == 3:
+            linha = {"pista_velha": (12, 15, 17, 19, 22, 19, 17, 15), "pizzaria": (24, 23, 24, 26, 27, 26, 24, 19), "metro": (12, 13, 12, 18, 19, 18, 13, 12),
+                     "glub_park": (24, 22, 19, 17, 15, 17, 19, 22), "usina": (12, 12, 18, 18, 13, 13, 24, 23), "marco_zero": (12, 13, 15, 13, 18, 15, 13, 11)}[fase]
+            for i in range(8):
+                f.por(solo(linha[(i + c * 3) % 8] + (0 if fase in ("metro", "usina") else s % 5), 0.48 * b, 164.8138, 6.5), c, i * 0.5, 0.2)
+
+
+# --- Chefes ------------------------------------------------------------------------------------
+CHEFES = {"zelador": 126, "rei_do_transito": 156, "mae_do_metro": 132, "glubao": 160, "a_prensa": 138, "pro_morto": 152}
+
+
+def ritmo_de_chefe(f, forma, meio_tempo=False, metal=False):
+    k, s, h, pr = bumbo(f.rng, 1.0), caixa(f.rng, 1.0), chimbal(f.rng, True, 0.8), prato(f.rng)
+    bumbos = [(0, 0.75, 2.5), (0, 0.5, 1.5, 2.25, 2.5), (0, 0.25, 0.5, 1.5, 1.75, 2, 2.25, 2.5, 3.5, 3.75)][forma - 1]
+    caixas = (2,) if meio_tempo and forma == 1 else (1, 3)
+    for c in range(f.compassos):
+        for tempo in bumbos:
+            f.por(k, c, tempo, 0.95)
+        for tempo in caixas:
+            f.por(s, c, tempo, 0.9)
+            if metal:
+                f.por(pancada(240.0, 0.35, 2700.0), c, tempo, 0.7)
+        for i in range(4 if forma == 1 else 8):
+            f.por(h, c, i * (1.0 if forma == 1 else 0.5) + (0.5 if forma == 1 else 0.0), 0.4)
+        if c % (4 if forma < 3 else 2) == 0:
+            f.por(pr, c, 0, 0.8)
+        if c % 4 == 3:
+            for i in range(4):
+                f.por(s, c, 3 + i * 0.25, 0.4 + 0.12 * i)
+
+
+def musica_de_chefe(nome, forma):
+    f = FaixaExata(CHEFES[nome] * (1.0, 1.08, 1.16)[forma - 1], 8, 300 + forma)
+    b = f.batida
+
+    def riff(padrao, ganho=0.4, com_baixo=0.5):
+        for c in range(f.compassos):
+            for tempo, s, d, abafado in padrao[c % len(padrao)]:
+                f.por(power_chord(s, d * b, abafado and forma < 3), c, tempo, ganho)
+                if com_baixo:
+                    f.por(baixo(s, d * b), c, tempo, com_baixo)
+
+    def lamento(linha, ganho=0.2):
+        for c in range(f.compassos):
+            for i in range(4 if forma == 2 else 8):
+                d = 1.0 if forma == 2 else 0.5
+                f.por(solo(linha[(i + c * 3) % len(linha)], d * 0.95 * b, 164.8138, 6.0), c, i * d, ganho)
+
+    if nome == "zelador":  # arrastado: a vassoura marca o compasso, o chaveiro responde
+        ritmo_de_chefe(f, forma, meio_tempo=True)
+        riff([[(0, -2, 1.4, False), (1.5, -2, 0.5, True), (2, 1, 0.9, False), (3, 0, 0.9, False)], [(0, -2, 1.4, False), (1.5, -2, 0.5, True), (2, 4, 0.9, False), (3, 3, 0.9, False)]])
+        for c in range(8):
+            for tempo in (0.5, 2.5) if forma < 3 else (0.5, 1.5, 2.5, 3.5):
+                f.por(vassoura(0.8 * b), c, tempo, 0.75)
+            f.por(chaveiro(0.9 * b), c, 1.0 if c % 2 else 3.0, 0.6)
+        if forma >= 2:
+            lamento((10, 9, 10, 13, 10, 9, 6, 7))
+    elif nome == "rei_do_transito":  # o motor é o baixo; as buzinas discutem
+        ritmo_de_chefe(f, forma)
+        for c in range(8):
+            for i in range(8):
+                s = (0, 0, 3, 5)[c % 4]
+                f.por(motor(nota(s + (12 if i in (3, 7) and forma > 1 else 0), 41.2034), 0.5 * b), c, i * 0.5, 0.6)
+            for tempo, s in ((0, 0), (0.75, 0), (1.5, 1)) if c % 2 == 0 else ((2, 5), (2.5, 5), (3, 6)):
+                f.por(buzina(s, 0.4 * b), c, tempo, 0.26)
+        riff([[(0, 0, 0.5, False), (1, 0, 0.5, True), (1.5, 3, 0.5, False), (2.5, 0, 0.5, True), (3, 5, 0.9, False)]], 0.36, 0)
+        if forma >= 2:
+            lamento((12, 15, 12, 17, 18, 17, 15, 10))
+    elif nome == "mae_do_metro":  # trilho batendo e a voz no fundo do túnel
+        ritmo_de_chefe(f, forma, meio_tempo=True)
+        riff([[(0, 0, 0.9, False), (1, 0, 0.5, True), (1.5, 0, 0.5, True), (2.5, 1, 1.4, False)], [(0, 0, 0.9, False), (1, 0, 0.5, True), (1.5, 0, 0.5, True), (2.5, 6, 1.4, False)]])
+        for c in range(8):
+            for tempo in (0, 0.25, 2, 2.25) if forma == 1 else (0, 0.25, 1, 1.25, 2, 2.25, 3, 3.25):
+                f.por(pancada(210.0, 0.16, 2900.0), c, tempo, 0.4)
+            f.por(voz_longe((7, 8, 7, 1)[c % 4], 3.0 * b, c % 2 == 0), c, 0.5, 0.9)
+            if forma == 3:
+                f.por(voz_longe((13, 14, 13, 7)[c % 4], 2.0 * b, True), c, 2.0, 0.7)
+        if forma >= 2:
+            lamento((12, 13, 12, 6, 7, 6, 1, 0), 0.15)
+    elif nome == "glubao":  # a musiquinha do carrossel; a cada forma o hardcore engole mais dela
+        if forma == 1:
+            k, h, s = bumbo(f.rng, 0.8), chimbal(f.rng, False, 0.9), caixa(f.rng, 0.6)
+            for c in range(8):
+                for tempo in ((0, 2) if c < 4 else (0, 0.5, 1.5, 2, 2.5, 3.5)):
+                    f.por(k, c, tempo, 0.9)
+                for tempo in (1, 3):
+                    f.por(s, c, tempo, 0.7)
+                for i in range(8):
+                    f.por(h, c, i * 0.5, 0.5)
+        else:
+            ritmo_de_chefe(f, forma)
+        canto = ((0, 12), (0.5, 16), (1, 19), (1.5, 16), (2, 21), (2.5, 19), (3, 16), (3.5, 14)), ((0, 11), (0.5, 14), (1, 19), (1.5, 14), (2, 17), (2.5, 16), (3, 14), (3.5, 11))
+        for c in range(8):
+            for tempo, s in canto[c % 2]:
+                f.por(orgao(s if forma < 3 else s - (1 if tempo % 1 else 0), 0.45 * b), c, tempo, 0.34 if forma < 3 else 0.26)
+            for i in range(4):
+                f.por(baixo((0, 7)[i % 2] if c % 2 == 0 else (7, 2)[i % 2], 0.8 * b), c, i, 0.6)
+        if forma == 1:
+            for c in range(4, 8):
+                f.por(power_chord(0 if c % 2 == 0 else 7, 3.8 * b, False), c, 0, 0.26)
+        else:
+            riff([[(i * 0.5, 0, 0.5, i % 4 != 0) for i in range(8)], [(i * 0.5, 7 if i < 6 else 6, 0.5, i % 4 != 0) for i in range(8)]], 0.36, 0)
+    elif nome == "a_prensa":  # máquina: pancada certa, metal na caixa
+        ritmo_de_chefe(f, forma, metal=True)
+        for c in range(8):
+            for i in range(16):
+                if i % 4 != 3 or forma > 1:
+                    f.por(baixo((0, 0, 0, 1)[c % 4], 0.24 * b), c, i * 0.25, 0.42)
+            f.por(ferro((0, 6)[c % 2], 2.0 * b), c, 0, 0.45)
+            f.por(pancada(90.0, 0.5, 1500.0), c, 0, 0.8)
+            if forma >= 2:
+                for i in range(8):
+                    f.por(pancada(420.0, 0.1, 3000.0), c, i * 0.5 + 0.25, 0.25)
+        riff([[(0, 0, 0.5, False), (0.5, 0, 0.25, True), (1.5, 0, 0.5, True), (2, 0, 0.5, False), (3, 1, 0.9, False)], [(0, 0, 0.5, False), (0.5, 0, 0.25, True), (1.5, 0, 0.5, True), (2, 6, 1.9, False)]], 0.4, 0)
+        if forma == 3:
+            lamento((0, 0, 6, 0, 1, 0, 12, 11), 0.18)
+    else:  # pro_morto: a música da Pista Velha, desafinada e torcida
+        ritmo_de_chefe(f, forma)
+        torto = (0, 8, 3, 9)
+        for c in range(8):
+            s = torto[(c // 2 if forma == 1 else c) % 4]
+            for i in range(8):
+                grave = 82.40689 * (0.985 if i % 4 == 3 else 1.0)
+                f.por(power_chord(s, 0.5 * b, i % 4 != 0 and forma < 3, grave, 14.0), c, i * 0.5, 0.38)
+                f.por(baixo(s, 0.5 * b), c, i * 0.5, 0.5)
+            f.por(power_chord(s + 13, 2.0 * b, False, 82.40689, 14.0), c, 2, 0.12)
+            f.por(sirene(6 + c % 2, 3.8 * b), c, 0, 0.12 + 0.03 * forma)
+        if forma >= 2:
+            lamento((12, 15, 17, 18, 22, 18, 17, 13))
+    gravar_no_volume(f, "chefe_%s_%d" % (nome, forma), VOLUME_DA_TRILHA)
+
+
+def musica_do_minichefe():
+    f = FaixaExata(164, 8, 340)
+    ritmo_de_chefe(f, 2)
+    padrao = [[(0, 0, 0.5, False), (0.5, 0, 0.25, True), (0.75, 0, 0.25, True), (1, 0, 0.5, True), (1.5, 6, 0.5, False), (2, 5, 0.5, False), (2.5, 0, 0.5, True), (3, 3, 0.9, False)],
+              [(0, 0, 0.5, False), (0.5, 0, 0.25, True), (0.75, 0, 0.25, True), (1, 0, 0.5, True), (1.5, 8, 0.5, False), (2, 7, 0.5, False), (2.5, 6, 0.5, False), (3, 1, 0.9, False)]]
+    for c in range(8):
+        for tempo, s, d, abafado in padrao[c % 2]:
+            f.por(power_chord(s, d * f.batida, abafado), c, tempo, 0.4)
+            f.por(baixo(s, d * f.batida), c, tempo, 0.5)
+        if c >= 4:
+            for i in range(4):
+                f.por(solo((12, 11, 12, 18)[i], 0.9 * f.batida, 164.8138), c, i, 0.18)
+    gravar_no_volume(f, "minichefe", VOLUME_DA_TRILHA)
+
+
+def musica_do_sufoco(minuto):
+    """Um andamento por minuto: a corrida até o amanhecer, cada vez mais sem fôlego."""
+    f = FaixaExata((180, 192, 204)[minuto - 1], 8, 350)
+    b = f.batida
+    k, s, h, pr = bumbo(f.rng, 1.0), caixa(f.rng, 1.0), chimbal(f.rng, True, 0.8), prato(f.rng)
+    for c in range(8):
+        raiz_ = (0, 1, 3, 1, 0, 1, 6, 5)[c]
+        for i in range(8):
+            f.por(power_chord(raiz_, 0.5 * b, minuto == 1 and i % 4 != 0), c, i * 0.5, 0.36)
+            f.por(baixo(raiz_, 0.5 * b), c, i * 0.5, 0.5)
+            f.por(k, c, i * 0.5, 0.85 if i in (0, 3, 4, 7) or minuto == 3 else 0.0)
+            f.por(h, c, i * 0.5, 0.4)
+        for tempo in (1, 3) if minuto < 3 else (0.5, 1.5, 2.5, 3.5):
+            f.por(s, c, tempo, 0.95)
+        if c % 2 == 0:
+            f.por(pr, c, 0, 0.7)
+        f.por(sirene((12, 13)[c % 2] + 2 * (minuto - 1), 3.8 * b), c, 0, 0.1 + 0.05 * minuto)
+        if minuto >= 2:
+            for i in range(8 if minuto == 2 else 16):
+                d = 0.5 if minuto == 2 else 0.25
+                f.por(solo((12, 13, 15, 13, 18, 15, 13, 12)[(i + c) % 8] + (12 if minuto == 3 and i % 4 == 3 else 0), d * 0.95 * b, 164.8138, 8.0), c, i * d, 0.17)
+    gravar_no_volume(f, "sufoco_%d" % minuto, VOLUME_DA_TRILHA)
+
+
+# --- Linha de montagem -------------------------------------------------------------------------
+def pedaco_da_trilha(tarefa):
+    tipo = tarefa[0]
+    if tipo == "chefe":
+        musica_de_chefe(tarefa[1], tarefa[2])
+    elif tipo == "minichefe":
+        musica_do_minichefe()
+    elif tipo == "sufoco":
+        musica_do_sufoco(tarefa[1])
+    elif tipo == "familia":
+        _, familia, etapa = tarefa
+        bpm, tensa = ANDAMENTOS[familia][etapa], familia == "tensao"
+        f = FaixaExata(bpm, 4, 100 + etapa)
+        bateria_da_etapa(f, etapa, tensa)
+        # Sem riff na primeira etapa: a bateria e a base sobem para o volume não cair.
+        gravar_no_volume(f, "%s_%d_bateria" % (familia, etapa + 1), VOLUME_DA_TRILHA * ({False: 0.71, True: 0.88}[tensa] if etapa == 0 else FATIA["bateria"]))
+        f = FaixaExata(bpm, 4, 110 + etapa)
+        horda_da_etapa(f, tensa)
+        gravar_no_volume(f, "%s_%d_horda" % (familia, etapa + 1), VOLUME_DA_TRILHA * FATIA["horda"])
+        if etapa < 3:
+            f = FaixaExata(bpm, 2, 120 + etapa)
+            virada(f, tensa)
+            gravar_no_volume(f, "%s_%d_virada" % (familia, etapa + 1), VOLUME_DA_TRILHA * 0.6)
+    else:
+        _, fase, etapa = tarefa
+        bpm = ANDAMENTOS[FAMILIA[fase]][etapa]
+        f = FaixaExata(bpm, 4, 200 + etapa)
+        base_da_fase(f, fase, etapa)
+        gravar_no_volume(f, "%s_%d_base" % (fase, etapa + 1), VOLUME_DA_TRILHA * (0.42 if etapa == 0 else FATIA["base"]))
+        if etapa > 0:
+            f = FaixaExata(bpm, 4, 210 + etapa)
+            riff_da_fase(f, fase, etapa)
+            gravar_no_volume(f, "%s_%d_riff" % (fase, etapa + 1), VOLUME_DA_TRILHA * FATIA["riff"])
+
+
+def trilha_v63(so=""):
+    from multiprocessing import Pool
+    tarefas = [("familia", fam, e) for fam in ANDAMENTOS for e in range(4)] + [("fase", fase, e) for fase in FAMILIA for e in range(4)]
+    tarefas += [("chefe", nome, forma) for nome in CHEFES for forma in (1, 2, 3)] + [("minichefe",)] + [("sufoco", m) for m in (1, 2, 3)]
+    with Pool(max(1, min(4, (os.cpu_count() or 2) // 2))) as grupo:
+        grupo.map(pedaco_da_trilha, [t for t in tarefas if so in " ".join(map(str, t))], 1)
+
+
 def main():
     alvo = sys.argv[1] if len(sys.argv) > 1 else "tudo"
     if alvo in ("tudo", "efeitos", "v6"):
@@ -1156,6 +1680,9 @@ def main():
         musica_perseguicao()
         musica_show_da_marrom()
         musica_amanhecer()
+    if alvo in ("tudo", "musicas", "trilha"):
+        print("Trilha da v6.3:")
+        trilha_v63(sys.argv[2] if len(sys.argv) > 2 else "")
 
 
 if __name__ == "__main__":

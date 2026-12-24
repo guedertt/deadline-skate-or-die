@@ -374,7 +374,7 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
 - **Vagantes (40%)**: espalhados pelo bairro inteiro, a mais de 38 m do jogador e a mais de 9 m uns dos
   outros. Metade já aparece no início; o resto é reposto aos poucos.
 - **Ritmo em voltas** (`Ritmo`): **aperta** por 35 a 45 s (o surgimento sobe de 0,75 a 1,5 vez a taxa), **pico** de 14 s
-  com uma horda vinda de uma direção (a música muda) e **respiro** de 12 a 15 s, em que só surgem vagantes (música baixa,
+  com uma horda vinda de uma direção (entra a camada de horda) e **respiro** de 12 a 15 s, em que só surgem vagantes (música só com baixo e chimbal,
   uma cura cai perto). Cada volta traz 12% mais gente. Chefe: fluxo baixo e meia horda a cada 40 s; Sufoco: horda a cada 20 s.
 - **Primeira onda** (`DadosDaFase.primeira_onda`): da segunda fase em diante, a primeira volta só tem tipos já vistos, sem elites.
 - Lotado? O **vagante mais distante** (> 58 m) é reciclado para abrir vaga perto da ação. Zumbis a mais
@@ -411,7 +411,7 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
   Encher (puxa o ar e solta uma onda que se pula). Aos 50% ele **fura** (`Furo`): voa pelo caminho marcado e murcha por 4 s,
   levando **dano em dobro** (`Chefe.mult_dano_recebido`). Derrotado, estoura e deixa a casca com o cano da Usina (`CascaDoGlubao`).
 - **Segunda fase** com 50% de vida: ataques extras, mais dano e velocidade, aviso na tela.
-- Barra de vida própria no topo do HUD, cartão de apresentação com nome e título, música de chefe.
+- Barra de vida própria no topo do HUD, cartão de apresentação com nome e título, uma música por chefe.
 - **Recompensas**: muitos pontos (5.000 chefe / 1.500 minichefe), XP, latinhas; minichefes deixam um **baú**
   (escolha extra de melhoria). Derrubar o chefe final abre o **Sufoco** (seção 8), que vai até o amanhecer.
 - **Apresentação** (`apresentacao_de_chefe.gd`): quando um minichefe ou chefe aparece, o jogo pausa, a
@@ -944,8 +944,17 @@ aviso de área proibida, aviso de conquista e lista de golpes (TAB).
 
 Tudo original, sintetizado por `ferramentas/gerar_audio.py` (sem amostras de terceiros):
 
-- **Músicas** punk/dark que mudam com a situação: menu, exploração, tensão (Metrô e Usina), **horda** (por ~32 s
-  quando chega uma horda), **chefe**, vitória e derrota — com transição cruzada.
+- **Trilha que acelera** (`scripts/sistemas/trilha_sonora.gd`, filha do `Audio`): cada fase tem quatro etapas, aos 0, 25, 55
+  e 80% do relógio, em 144/152/162/174 bpm (Metrô e Usina: 100/110/122/136), cada uma gerada no próprio andamento. O tom nunca muda.
+- **Camadas** tocadas juntas (`AudioStreamSynchronized`): base (baixo e chimbal da fase), bateria, riff (o timbre da fase) e horda. A horda troca a
+  bateria pela camada dela; o respiro deixa só a base. Bateria e horda são divididas pelas fases da mesma família.
+- **Trocas no começo do compasso**, com virada de bateria nos dois tempos antes. A partida só pede (`Audio.pedir_musica`); menus, cutscenes e fim de
+  fase cruzam os volumes (`Audio.tocar_musica`).
+- **Lutas**: uma faixa por chefe, 8% mais rápida na forma 2 e 16% na 3 (a revanche usa a do Rei), e uma para os minichefes, a 164 bpm. **Sufoco**: 180, 192 e
+  204 bpm, uma por minuto.
+- **Relógio de batida**: `Audio.batida_atual`, `fracao_da_batida`, `distancia_da_batida` (segundos até a mais perto) e o sinal `Eventos.batida`. Segue a posição real
+  da música, descontado o atraso da placa; para na pausa, ignora a câmera lenta (como a música) e conta sozinho sem música. Erro médio medido: 1,5 ms.
+- `python -I ferramentas/amostras_da_trilha.py gravar` confere volume, emendas e tamanho, e refaz `documentacao/amostras/`.
 - **Efeitos** (23): rodas e grind (loops com tom pela velocidade), fogo, ollie, manobra, aterrissagem, queda,
   impactos (também dos golpes a pé), crítico, combo, combo especial, explosão, raio, cusparada,
   gemido/ataque/morte de zumbi, rugido e pancada de chefe, jogador ferido, sirene e batida da viatura.

@@ -14,7 +14,8 @@ extends Resource
 @export_multiline var descricao: String = ""
 ## Cena da pista (cenas/pistas/*.tscn).
 @export var cena_pista: String = ""
-@export var musica: String = "exploracao"
+## Fase da trilha (TrilhaSonora.FAMILIA): quatro etapas que aceleram com o relógio.
+@export var musica: String = "pista_velha"
 
 @export_group("Tempo e estrelas")
 ## Segundos do início da fase até o chefe final (fim de tarde → madrugada).
@@ -41,7 +42,7 @@ extends Resource
 @export var mult_dano: float = 1.0
 @export var taxa_spawn_base: float = 1.0
 @export var taxa_spawn_crescimento: float = 0.012
-## Teto de zumbis vivos da fase = SistemaDeOndas.TETO_BASE × este valor (× qualidade).
+## Teto de zumbis vivos da fase = SistemaDeOndas.TETO_BASE × este valor.
 @export var max_inimigos_mult: float = 1.0
 @export var chance_elite: float = 0.0
 

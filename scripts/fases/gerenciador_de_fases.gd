@@ -107,6 +107,7 @@ func _ready() -> void:
 	_montar_pista()
 	_criar_jogador()
 	_configurar_sistemas()
+	Audio.trilha.preparar_fase(fase.musica)
 	Audio.tocar_musica(fase.musica, 2.0)
 	Eventos.fase_iniciada.emit(fase)
 	FitasNovas.criar(self, pode_mostrar_fita)
@@ -266,28 +267,23 @@ func _fechar_arena(chefe: Node3D) -> void:
 	_arena = Vector3(arena.centro.x, arena.raio, arena.centro.z)
 
 
-## A trilha muda com a situação: exploração/tensão → horda → chefe → vitória/derrota.
 func _ao_iniciar_horda() -> void:
 	if dificuldade.chefe_em_combate or encerrada:
 		return
 	_musica_horda = 32.0
-	Audio.tocar_musica("horda", 1.2)
 
 
-## Entre uma onda e outra: a trilha baixa e as gemas de perto vêm sozinhas.
+## Entre uma onda e outra: a trilha fica só no baixo e chimbal, e as gemas de perto vêm sozinhas.
 func _ao_iniciar_respiro(_duracao: float) -> void:
 	if encerrada:
 		return
 	em_respiro = true
 	_musica_horda = 0.0
-	Audio.tocar_musica(fase.musica, 1.5)
-	Audio.baixar_musica(-12.0)
 	recompensas.puxar_gemas(20.0)
 
 
 func _ao_terminar_respiro() -> void:
 	em_respiro = false
-	Audio.baixar_musica(0.0)
 
 
 ## A fita nova passa na filmadora no resultado, na morte ou num respiro calmo entre ondas: nunca no meio de combo,
@@ -302,12 +298,18 @@ func pode_mostrar_fita() -> bool:
 		and (get_node("PecaNova") as PecaNova).mostrando == null
 
 
+## A trilha segue a partida: Sufoco (uma faixa por minuto), a luta com chefe, ou a etapa da fase pelo relógio.
 func _atualizar_musica(delta: float) -> void:
-	if _musica_horda <= 0.0:
+	_musica_horda = maxf(_musica_horda - delta, 0.0)
+	if etapa == Etapa.SUFOCO:
+		Audio.pedir_musica("sufoco_%d" % clampi(1 + int(tempo_sufoco / 60.0), 1, 3))
 		return
-	_musica_horda -= delta
-	if _musica_horda <= 0.0 and not dificuldade.chefe_em_combate and not encerrada:
-		Audio.tocar_musica(fase.musica, 3.0)
+	var luta := chefes.musica_da_luta()
+	if luta != "":
+		Audio.pedir_musica(luta)
+		return
+	var situacao := "respiro" if em_respiro else ("horda" if _musica_horda > 0.0 else "cheia")
+	Audio.pedir_musica(TrilhaSonora.nome_da_etapa(fase.musica, TrilhaSonora.etapa_do_progresso(progresso_do_tempo())), situacao)
 
 
 func _ao_causar_dano(posicao: Vector3, valor: float, critico: bool, cor: Color) -> void:
@@ -396,7 +398,6 @@ func _iniciar_sufoco() -> void:
 	dificuldade.sufoco = true
 	pontuacao.fator = BancoDeDados.balanceamento().pontos_no_sufoco
 	Eventos.aviso.emit(CentralDeAvisos.Tipo.PERIGO, "SUFOCO! AGUENTA ATÉ O AMANHECER.", {})
-	Audio.tocar_musica("horda", 1.0)
 	_musica_horda = 0.0
 	ondas.gerar_horda()
 
