@@ -17,7 +17,7 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_menus_fora_da_partida", "_guia_de_comandos", "_telas_so_com_direcoes", "_hud_cheio", "_derrapada", "_golpe_maximo", "_corrimao", "_chefes_desviaveis",
 	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_manobra_na_hora", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_historia_na_hora_certa", "_cutscenes_1", "_cutscenes_2", "_cutscenes_3", "_cutscenes_4", "_cutscenes_5", "_cutscenes_6", "_cutscenes_7", "_cutscenes_8", "_bracos_fora_do_corpo", "_pular_cutscenes_1", "_pular_cutscenes_2",
 	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga", "_marcos_no_tres", "_marcos_no_maximo",
-	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_sufoco_em_atos", "_dificuldade_na_entrada", "_dificuldade_por_fase", "_portas_enquadradas", "_cartas_de_verdade", "_chuva_de_cartas", "_mochila", "_o_que_vai_na_mochila", "_mochila_no_mapa", "_manobra_nova_no_respiro", "_trilha_acelera", "_relogio_de_batida", "_video_nao_muda_a_luta", "_trocar_de_estilo", "_aba_de_video",
+	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_sufoco_em_atos", "_zumbis_bizarros", "_dificuldade_na_entrada", "_dificuldade_por_fase", "_portas_enquadradas", "_cartas_de_verdade", "_chuva_de_cartas", "_mochila", "_o_que_vai_na_mochila", "_mochila_no_mapa", "_manobra_nova_no_respiro", "_trilha_acelera", "_relogio_de_batida", "_video_nao_muda_a_luta", "_trocar_de_estilo", "_aba_de_video",
 	"_loja_sete_pontos", "_loja_que_muda_1", "_loja_que_muda_2", "_loja_no_estado_certo", "_selecao_na_calcada", "_ficha_do_skatista", "_efeitos_dos_shapes", "_pecas_ganhas_na_fase", "_fitas_na_fase", "_fitas_na_filmadora", "_fitas_escondidas", "_cortica_e_bancada", "_fliperama", "_garagem_cheia", "_camera_do_lado_de_ca", "_atuacoes_dos_skatistas",
 	"_fase_cheia_pista_velha", "_fase_cheia_pizzaria", "_fase_cheia_metro", "_fase_cheia_glub_park", "_fase_cheia_usina", "_fase_cheia_marco_zero",
 	"_sem_defeito_1", "_sem_defeito_2", "_sem_defeito_3", "_sem_defeito_4", "_sem_defeito_5", "_sem_defeito_6", "_sem_defeito_nas_bonus", "_sem_defeito_nas_cutscenes", "_pixo_no_muro",
@@ -3028,6 +3028,63 @@ func _sufoco_queda() -> void:
 
 func _sufoco_amanhecer() -> void:
 	await _relogio_e_portao(["amanheceu"])
+
+
+## Zumbis da 6.3: silhuetas, erros, espanto, cabeça que acompanha, vozes com teto e nada mudando na luta.
+func _zumbis_bizarros() -> void:
+	_teste_atual = "integracao_zumbis_bizarros"
+	var erros := {}
+	AparenciaDeZumbis.lugar = "usina"
+	var comum := BancoDeDados.inimigo(&"comum")
+	for v in AparenciaDeZumbis.variantes(comum):
+		erros[AparenciaDeZumbis.gerar(comum, false, v)["bizarro"]["erro"]] = true
+	verificar(erros.size() >= 11 and erros.has("mascara"), "Dez erros e o do lugar (%d)" % erros.size())
+	for dados: DadosDoInimigo in BancoDeDados.inimigos():
+		verificar(dados.escala >= 0.9, "%s não é criança" % dados.id)
+		for som: String in ["1", "2", "golpe"]:
+			verificar(Audio.som("voz_%s_%s" % [dados.id, som]) != null, "Voz %s de %s" % [som, dados.id])
+	verificar(CorpoGeometrico.COR_FERIDA.g > CorpoGeometrico.COR_FERIDA.r, "Ferida é gosma, não carne")
+	var jogo := _novo_jogo(0)
+	await _esperar(1.0)
+	jogo.ondas.ativo = false
+	jogo.inimigos.limpar_todos(true)
+	var j := jogo.jogador
+	j.atributos.reducao_dano = 1.0
+	# Parado e longe: só a cabeça vira.
+	var z := jogo.inimigos.gerar(comum, j.global_position + Vector3(22, 0.3, 0), false, 1.0, 1.0)
+	z.ia.vagar_em(z.global_position)
+	z.ia._espera_vagar = 99.0
+	z.rumo = FuncoesAuxiliares.rumo_da_direcao(Vector3.BACK)
+	await _esperar(1.6)
+	verificar(z.ia.esta_vagando() and absf(z.animador._olhar) > 60.0, "Parado, acompanha com a cabeça (%.0f graus)" % z.animador._olhar)
+	verificar(absf(angle_difference(z.rumo, FuncoesAuxiliares.rumo_da_direcao(Vector3.BACK))) < 0.05, "O corpo não vira")
+	# Percebeu: meio segundo imóvel, e vem.
+	var onde := z.global_position
+	z.ia.alertar()
+	await _esperar(0.35)
+	verificar(z.ia.espanto > 0.0 and z.global_position.distance_to(onde) < 0.3, "Percebeu e travou")
+	await _esperar(1.0)
+	verificar(z.ia.espanto <= 0.0 and z.global_position.distance_to(onde) > 0.5, "E então vem")
+	# Vozes: nunca mais de quatro; o silêncio cala todo mundo, menos o aviso de golpe.
+	var vozes := jogo.inimigos.vozes
+	for i in 12:
+		vozes.falar(z, -10.0, i % 3 == 0)
+	verificar(vozes.tocando() <= 4 and vozes.get_child_count() == 4, "No máximo quatro vozes (%d)" % vozes.tocando())
+	vozes._ate_o_silencio = 0.0
+	await _esperar(0.1)
+	verificar(vozes.em_silencio() and not vozes.falar(z, -10.0), "A horda cala por um segundo")
+	verificar(vozes.falar(z, -10.0, true), "O aviso de golpe passa pelo silêncio")
+	# Cada tipo tem passo e queda próprios, e a gosma fica no chão.
+	for dados: DadosDoInimigo in BancoDeDados.inimigos():
+		var novo := jogo.inimigos.gerar(dados, j.global_position + Vector3(9, 0.3, 4), false, 1.0, 0.0)
+		await _esperar(0.25)
+		verificar(novo.rig.animacao_atual in [AparenciaDeZumbis.clipe_andar(dados), &"zumbi_parado", &"bz_quatro_parado"] or novo.ia.preparo > 0.0, "%s anda do jeito dele (%s)" % [dados.id, novo.rig.animacao_atual])
+		novo.receber_dano(9999.0, {"tipo": "golpe"})
+		if dados.id != &"explosivo":
+			verificar(novo.rig.animacao_atual == StringName("bz_morte_%s" % dados.id), "%s cai do jeito dele" % dados.id)
+	await _esperar(0.3)
+	verificar(is_instance_valid(GosmaNoChao._atual) and GosmaNoChao._atual.multimesh.visible_instance_count >= 5, "A gosma fica no chão")
+	jogo.free()
 
 
 ## Três atos: velocidade, elites, hordas de dois lados, minichefe de volta, vermelho contínuo, prêmios e a manhã em menos de 2 s.

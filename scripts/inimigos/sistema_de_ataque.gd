@@ -12,7 +12,6 @@ static func golpe_corpo_a_corpo(inimigo: Inimigo, jogador: Jogador, alcance: flo
 		return false
 	if absf(jogador.global_position.y - inimigo.global_position.y) > 1.8 or jogador.corrimao.no_trilho():
 		return false
-	Audio.tocar_em("zumbi_ataque", inimigo.global_position, -4.0, 0.15)
 	return jogador.receber_dano(inimigo.dano, inimigo.global_position)
 
 

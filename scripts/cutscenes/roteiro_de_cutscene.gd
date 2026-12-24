@@ -67,7 +67,7 @@ func figurante(chave: String, aparencia: Dictionary, com_rosto := true) -> void:
 func figurante_zumbi(chave: String, aparencia: Dictionary) -> void:
 	elenco[chave] = func() -> AtorDeCena:
 		var a := AtorDeCena.de_aparencia(chave, aparencia.merged({"zumbi": 1.0, "pele": Color(0.55, 0.66, 0.44), "olhos": Color(1.0, 0.95, 0.4), "brilho_olhos": 0.9,
-			"rasgos": 0.45, "sujeira": 0.6, "semente": 7.0}, true))
+			"rasgos": 0.45, "sujeira": 0.6, "semente": 7.0, "gosma": AparenciaDeZumbis.MUSGO, "magreza": 0.85, "braco_extra": 0.16, "bizarro": {"tipo": "comum", "erro": "esticado", "elite": false}}, true))
 		a.virar_zumbi()
 		return a
 

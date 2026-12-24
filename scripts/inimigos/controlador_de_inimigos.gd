@@ -70,7 +70,7 @@ func ativar(novos_dados: DadosDoInimigo, posicao: Vector3, eh_elite: bool, mult_
 	if trocou_modelo:
 		if rig:
 			rig.queue_free()
-		rig = ModeloHumanoide.criar(AparenciaDeZumbis.gerar(dados, elite, randi() % AparenciaDeZumbis.VARIANTES_POR_TIPO), true, true)
+		rig = ModeloHumanoide.criar(AparenciaDeZumbis.sortear(dados, elite), true, true)
 		add_child(rig)
 		var capsula := _forma.shape as CapsuleShape3D
 		var escala := dados.escala * (1.25 if elite else 1.0)
@@ -317,7 +317,10 @@ func _morrer(info: Dictionary) -> void:
 			velocity = FuncoesAuxiliares.achatar(global_position - de).normalized() * 5.0 + Vector3(0, 2.5, 0)
 		velocity *= 1.0 + 0.9 * forca
 	EfeitosVisuais.sangue(global_position + Vector3(0, 0.8, 0), 1.6, _cor_sangue())
-	Audio.tocar_em("zumbi_morte", global_position, -6.0, 0.2)
+	GosmaNoChao.pingar(global_position, _cor_sangue(), randf_range(0.5, 0.8) * dados.escala * (1.3 if elite else 1.0))
+	Audio.tocar_em("cuspe", global_position, -12.0, 0.25)
+	if gerenciador and gerenciador.vozes:
+		gerenciador.vozes.falar(self, -10.0)
 	if dados.comportamento == DadosDoInimigo.Comportamento.EXPLOSIVO:
 		# Explode ao morrer: machuca o jogador E os outros zumbis por perto (reação em cadeia).
 		_explodir_ao_morrer.call_deferred()

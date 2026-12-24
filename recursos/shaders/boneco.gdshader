@@ -5,7 +5,8 @@
 //   COLOR.rgb = cor da peça
 //   UV        = coordenadas da superfície em metros (ou do atlas, nas estampas)
 //   UV2.x     = tipo (0 tecido, 1 pele, 2 jeans, 3 estampa, 4 olho, 5 ferida, 6 cabelo, 7 xadrez,
-//               8 borracha, 9 metal, 10 gosma)
+//               8 borracha, 9 metal, 10 gosma, 11 pano, 12 madeira, 13 plástico, 14 garganta, 15 borracha que respira,
+//               16 brasa)
 //   UV2.y     = sujeira local (0–1)
 shader_type spatial;
 render_mode diffuse_lambert_wrap, specular_disabled, cull_back, depth_draw_opaque;
@@ -35,7 +36,7 @@ void fragment() {
 		emissao = brilho_olhos + noite_zumbi * 3.0;
 		grao = 0.0;
 	} else if (tipo == 5) {
-		// Ferida: vermelho escuro com coágulos.
+		// Ferida: gosma velha, com caroços.
 		cor *= 0.75 + 0.5 * h;
 	} else if (tipo == 6) {
 		// Cabelo: fios em faixas.
@@ -51,6 +52,25 @@ void fragment() {
 		grao *= 0.5;
 	} else if (tipo == 10) {
 		emissao = 0.35;
+	} else if (tipo == 11) {
+		// Pano grosso ou papel: trama de xadrez miúdo.
+		cor *= 0.9 + 0.14 * step(0.5, fract((texel.x + texel.y) * 0.5)) * step(0.3, h);
+	} else if (tipo == 12) {
+		// Madeira e palha: veio comprido.
+		cor *= 0.78 + 0.32 * hash12(vec2(texel.x, floor(texel.y * 0.2)) + semente);
+	} else if (tipo == 13) {
+		// Plástico esticado: brilho duro em cima.
+		cor *= 0.88 + 0.3 * step(0.93, fract(UV.x * 1.7 + UV.y * 0.6));
+		grao *= 0.3;
+	} else if (tipo == 14) {
+		// Garganta, papo e veias de Glub: acendem com o preparo do golpe.
+		emissao = 0.22 + brilho_extra * 5.0;
+	} else if (tipo == 15) {
+		grao *= 0.6;
+	} else if (tipo == 16) {
+		// Brasa por dentro.
+		cor *= 0.55 + 0.75 * h;
+		emissao = 1.1 + 0.3 * sin(TIME * 2.0 + UV.y * 9.0);
 	}
 	cor *= 1.0 + (h - 0.5) * grao * 2.0;
 	// Sujeira em manchas de texels maiores (mais escura e esverdeada nos zumbis).

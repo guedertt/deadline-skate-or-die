@@ -107,6 +107,8 @@ func _montar(dados_aparencia: Dictionary, animado: bool, leve: bool = false) -> 
 		tocador.name = "Animacoes"
 		_corpo.add_child(tocador)
 		tocador.root_node = NodePath("..")
+		if float(aparencia["zumbi"]) > 0.5:
+			PassosBizarros.por_na_biblioteca(_biblioteca_animacoes(leve), _corpo, esqueleto)
 		tocador.add_animation_library(&"", _biblioteca_animacoes(leve))
 		tocador.playback_default_blend_time = 0.15
 		tocador.deterministic = false

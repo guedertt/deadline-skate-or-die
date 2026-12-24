@@ -25,7 +25,7 @@ func _ready() -> void:
 	global_position = Vector3(ponto.x, y, ponto.z) + lado * 0.62
 	rotation.y = FuncoesAuxiliares.rumo_da_direcao(-lado)
 	var dados := BancoDeDados.inimigo(&"comum")
-	_boneco = ModeloHumanoide.criar(AparenciaDeZumbis.gerar(dados, false, randi() % AparenciaDeZumbis.VARIANTES_POR_TIPO) if dados else {}, true, true)
+	_boneco = ModeloHumanoide.criar(AparenciaDeZumbis.sortear(dados) if dados else {}, true, true)
 	add_child(_boneco)
 	_boneco.definir_influencia_pose(1.0)
 	_boneco.aplicar_imediato(_pose())
@@ -43,7 +43,7 @@ func _ready() -> void:
 	_aviso.global_position = ponto + Vector3(0, 1.7, 0)
 	EfeitosVisuais.poeira(ponto, 8)
 	EfeitosVisuais.onda_de_impacto(ponto, 1.4, Constantes.COR_VERMELHO, 0.35, 1.2)
-	Audio.tocar_em("zumbi_ataque", ponto, 2.0, 0.1)
+	Audio.tocar_em("voz_comum_golpe", ponto, -2.0, 0.1)
 
 
 func _pose() -> Dictionary:
@@ -61,7 +61,7 @@ func soltar(arremessado: bool) -> void:
 	if arremessado:
 		_voo = global_basis.z * -7.0 + Vector3(0, 7.0, 0)
 		EfeitosVisuais.sangue(global_position + Vector3(0, 1.0, 0), 1.0)
-		Audio.tocar_em("zumbi_morte", global_position, -4.0, 0.2)
+		Audio.tocar_em("cuspe", global_position, -8.0, 0.2)
 	else:
 		_voo = global_basis.z * -1.5
 	get_tree().create_timer(1.0, false).timeout.connect(queue_free)

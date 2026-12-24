@@ -351,11 +351,15 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
 | Tanque | 160 | Lento, muita vida | Pancada pesada em área (com aviso no chão) |
 | **Elite** (qualquer tipo) | ×3,5 | Maior (×1,25), coroa de espinhos, olhos brilhantes, rótulo "ELITE", +10% de velocidade | Dano ×1,5 |
 
-- **Aparências** (`scripts/visual/aparencia_de_zumbis.gd`): o mesmo modelo humanoide dos skatistas com
-  pele esverdeada/acinzentada, rasgos, manchas de gosma e olhos brilhando. Os comuns sorteiam entre
-  vários civis (trabalhador, executivo, torcedor, skatista, corredora, médico, punk...); os outros tipos
-  têm figurino próprio (presidiário-bomba, tropa de choque, paciente cuspidor...).
-- **Animação** (`scripts/visual/animador_de_zumbi.gd`): clipes da UAL com LOD (zumbis longe atualizam menos).
+- **Bizarros** (6.3; `aparencia_de_zumbis.gd` + `corpo_bizarro.gd`): corpo quase gente com **uma coisa muito errada**, e seis silhuetas que se leem a 25 m.
+  Comum com rosto esticado e um de 10 erros (saco de pão, cartaz da Glub, mandíbula no peito, cabide, balde...) ou o erro do lugar (rosto de massa,
+  janela, boia fundida, máscara que respira, brasa por dentro); Corredor de quatro; Cuspidor de pescoço mole e garganta acesa; Bombado balão;
+  Mutante de dois corpos costurados; Tanque com porta de geladeira ou carcaça no peito. Elite tem o erro exagerado e um segundo rosto. Nenhum é criança.
+- **Movimento** (`passos_bizarros.gd` + `animador_de_zumbi.gd`): clipes `bz_*` assados uma vez na biblioteca, 11 poses por segundo com deslocamento liso;
+  preparo do golpe suave; tiques; parado, segue o skatista só com a cabeça; uma morte para cada tipo. Zumbi longe atualiza menos.
+- **Espanto**: ao perceber, fica 0,5 s imóvel, entorta a cabeça e vem (`ESPANTO`).
+- **Gosma no chão** (`gosma_no_chao.gd`): 48 poças reaproveitadas, verde-musgo, roxo-petróleo e laranja queimado.
+- **Vozes** (`vozes_da_horda.gd`): três sons por tipo, no máximo 4 ao mesmo tempo; o aviso de golpe sempre passa; às vezes a horda cala por 1 s.
 - **IA** (`inteligencia_artificial.gd`): estados PERSEGUINDO, PREPARANDO, ATACANDO, RECUPERANDO,
   SALTANDO e **VAGANDO**. Perseguição pela malha de navegação, separação entre zumbis e preparação do
   golpe com aviso no chão (círculo ou faixa) antes de atacar.
@@ -375,7 +379,7 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
   outros. Metade já aparece no início; o resto é reposto aos poucos.
 - **Ritmo em voltas** (`Ritmo`): **aperta** por 35 a 45 s (o surgimento sobe de 0,75 a 1,5 vez a taxa), **pico** de 14 s
   com uma horda vinda de uma direção (entra a camada de horda) e **respiro** de 12 a 15 s, em que só surgem vagantes (música só com baixo e chimbal,
-  uma cura cai perto). Cada volta traz 12% mais gente. Chefe: fluxo baixo e meia horda a cada 40 s; Sufoco: horda a cada 20 s.
+  uma cura cai perto). Cada volta traz 12% mais gente. Chefe: fluxo baixo e meia horda a cada 40 s; Sufoco: três atos (seção 8).
 - **Primeira onda** (`DadosDaFase.primeira_onda`): da segunda fase em diante, a primeira volta só tem tipos já vistos, sem elites.
 - Lotado? O **vagante mais distante** (> 58 m) é reciclado para abrir vaga perto da ação. Zumbis a mais
   de 95 m do jogador reaparecem como vagantes em outro canto do bairro.
@@ -449,10 +453,19 @@ skatepark) é o bairro do Bode; as outras cinco são lugares de verdade, cada um
   no fim do Sufoco. No Marco Zero, `Corrida.ciclo_a_fechar` espera o fim do Sufoco (ou o Continuar) para `fechar_ciclo()`.
 - Etapas: `ANOITECENDO` → `CHEFE` → `SUFOCO`. A barra de tempo do HUD enche com o relógio (não com abates).
 - Com o **chefe em campo** a barra de tempo some; ela volta no Sufoco com seis tampinhas, uma por baú.
-- **Sufoco** (depois do chefe): 3 minutos até o amanhecer, 2,5 a 3,75 vezes mais zumbis. Paga **1 latinha/s** e um **baú a
-  cada 30 s, cada um melhor** (`BAUS_DO_SUFOCO`: mais cartas, mais cartas raras garantidas e, no quarto, escolha dupla).
+- **Sufoco** (depois do chefe): 3 minutos até o amanhecer, em **três atos** de 1 min (`SistemaDeDificuldade.ATOS`):
+
+  | Ato | Velocidade dos zumbis | Hordas | Latinhas por segundo |
+  |---|---|---|---|
+  | 1 | normal | a cada 20 s, de um lado | 1 |
+  | 2 | +15%, mais elites | a cada 15 s, de dois lados | 1 |
+  | 3 | +30%, elites em metade das hordas, minichefe de volta (60% da vida, baú extra) | a cada 10 s, de dois lados | 3 |
+
+  Nenhum zumbi passa de 93% da velocidade de cruzeiro do skate (`TETO_DA_PRESSA`). Lotação cheia troca comuns distantes por tipos mais fortes. O dano da fase
+  pesa pela metade. Um **baú a cada 30 s** (`BAUS_DO_SUFOCO`); os baús 4, 5 e do amanhecer pagam 60, 100 e 200 latinhas. O vermelho cresce sem parar
+  (céu, neblina, borda da tela, relógio rachando) e clareia em menos de 2 s ao amanhecer. O tapume da fase ganha o carimbo **SOBREVIVEU**.
   Aos 10 s sobe o **portão de SAÍDA** (`PortaoDoSufoco`) na borda da arena, sempre em lugar aberto:
-  - segurar **interagir** por 1 s: sai com tudo;
+  - segurar **interagir** por 1 s: sai com tudo (a tábua do portão mostra quantas latinhas);
   - amanhecer: tudo, mais o bônus e o sexto baú;
   - cair: **não encerra a corrida**, mas custa metade das latinhas do Sufoco. A próxima fase começa com a vida cheia.
 - **Estrelas** pelas metas de pontos feitos na fase (o HUD mostra quanto falta para a próxima).

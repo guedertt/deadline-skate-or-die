@@ -160,6 +160,11 @@ func tocar(nome: String, volume_db: float = 0.0, variacao_tom: float = 0.08, tom
 	player.play()
 
 
+## O som em si, para quem tem a própria caixa (VozesDaHorda); null se não existe.
+func som(nome: String) -> AudioStream:
+	return _sons.get(nome)
+
+
 ## Toca um som com volume atenuado pela distância até a câmera.
 func tocar_em(nome: String, posicao: Vector3, volume_db: float = 0.0, variacao_tom: float = 0.1) -> void:
 	var camera := get_viewport().get_camera_3d() if get_viewport() else null

@@ -14,6 +14,7 @@ const TETO_DA_PRESSA := ControladorDoSkate.VELOCIDADE_MAXIMA * ControladorDoSkat
 
 ## Pressa do Sufoco (SistemaDeDificuldade.mult_velocidade).
 var mult_velocidade := 1.0
+var vozes := VozesDaHorda.new()
 var _cena_zumbi: PackedScene
 var _cena_projetil: PackedScene
 var jogador: Jogador
@@ -33,6 +34,7 @@ var _mapa: RID
 
 
 func _ready() -> void:
+	add_child(vozes)
 	add_to_group(Constantes.GRUPO_GERENCIADOR_INIMIGOS)
 	limite = BancoDeDados.balanceamento().max_inimigos
 	_mapa = get_world_3d().navigation_map

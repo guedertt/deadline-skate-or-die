@@ -28,6 +28,10 @@ float hash12(vec2 p) {
 
 void vertex() {
 	tipo_sujeira = UV2;
+	if (UV2.x > 14.5 && UV2.x < 15.5) {
+		// Máscara e mangueira que respiram: enchem e murcham devagar.
+		VERTEX += NORMAL * 0.014 * sin(TIME * 2.4);
+	}
 	vec4 clip = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
 	float snap = grade_vertices * (resolucao_snap / 220.0);
 	if (snap > 0.0) {

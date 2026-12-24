@@ -89,7 +89,7 @@ com física de verdade.
 
 ### 3. Tom e estética
 
-- Noturno, lo-fi e **sem terror**: perigoso e engraçado, não assustador. **Gosma** cartunesca verde,
+- Noturno, lo-fi e **bizarro, sem susto**: estranho, perigoso e engraçado; nada de jumpscare, som alto repentino, tortura, vísceras ou sangue. **Gosma** cartunesca verde,
   roxa ou laranja no lugar de sangue.
 - Identidade **zine punk / xerox**: preto, cinza concreto, verde ácido, vermelho e branco de papel
   velho. Fitas de papel, adesivos tortos, letras recortadas, carimbos gastos, pixação.
@@ -111,7 +111,7 @@ com física de verdade.
 O fio é uma latinha de **Glub Cola**, um refrigerante verde que transforma quem bebe. O Bode carrega uma, fechada, do começo ao fim:
 ela aparece em todas as cutscenes. A turma segue o caminhão da pista até a fábrica embaixo da usina (o "ingrediente secreto" é lixo
 radioativo), a usina explode e o garoto-propaganda dos cartazes, o primeiro a beber, espera na cratera. O tom é engraçado e
-perigoso, sem terror nem sangue. Vozes: Bode direto e teimoso; Rata esperta e impaciente; Tijolo seco; Corre ansioso (prazo e nota);
+perigoso e bizarro, sem susto nem sangue. Vozes: Bode direto e teimoso; Rata esperta e impaciente; Tijolo seco; Corre ansioso (prazo e nota);
 Marrom debochada e brava. São sete cutscenes principais (cerca de 1 minuto) e cinco ligações (cerca de 15 s), com **bonecos 3D nos
 lugares do jogo**, falas em papel com o nome em **fita Dymo** e no máximo dois quadros de zine cada. Cada uma toca **uma vez** e pode
 ser revista no menu do Esc da loja, uma a uma ou em sequência.
@@ -909,7 +909,7 @@ skate ser mais gostoso ou mais importante?*
 2. Não se passa de fase sem derrubar o chefe. Desde a v6.1, a vitória conta na queda dele.
 3. Nada de botão falso, melhoria que só mostra número, inimigo parado ou cenário vazio.
 4. Todo texto e todo código em português do Brasil. Só nome de manobra fica em inglês.
-5. Noturno, engraçado e perigoso, **sem terror**. Gosma no lugar de sangue.
+5. Noturno, engraçado e perigoso. **Bizarro, sem susto** (6.3; antes era "sem terror"): nada de jumpscare, som alto repentino, tortura, vísceras ou sangue. Gosma no lugar.
 6. Trash, PS1, low poly, zine punk. Interface feita de objetos, com personalidade ("menos IA", como ele diz).
 7. Só material original ou com licença CC0, OFL ou Apache. Referência é princípio, nunca cópia.
 

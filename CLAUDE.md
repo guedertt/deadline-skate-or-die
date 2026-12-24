@@ -185,7 +185,7 @@ Pendências conhecidas:
   atropela); mapas ~200×200 m; **5 skatistas** (Bode, Rata, Tijolo, Corre — o entregador — e Marrom,
   punk toda tatuada), visíveis mesmo bloqueados, liberados por conquista ou compra; luta a pé estilo
   jogo de luta; gosma cartunesca em vez de sangue.
-- **v3**: estética noturna lo-fi **sem terror**; fase guiada pelo **relógio** (fim de tarde → madrugada;
+- **v3**: estética noturna lo-fi **sem terror** (mudou na 6.3: **bizarro, sem susto**); fase guiada pelo **relógio** (fim de tarde → madrugada;
   minichefe a 55%, chefe no fim), **Sufoco** até o amanhecer depois do chefe; estrelas por metas de
   pontos; identidade **zine punk / xerox** (preto, concreto, verde ácido, vermelho, papel); moeda =
   **latinhas**; HUD com mini planeta 3D e retrato com expressões; textos sempre em PT-BR ("+1 ABATE").

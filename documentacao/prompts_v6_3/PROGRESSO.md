@@ -4,7 +4,7 @@ O pedido inteiro está em `PEDIDO.md`, nesta pasta. Tarefa sem `x` não está pr
 
 ## Onde parei
 
-Etapa 01 fechando (fotos e bateria). Ramo `v6.3` criado a partir da `v6.2` (6aa2959), sem nada solto. Próxima: etapa 02.
+Etapas 01 a 06 com código pronto; baterias e medição do Sufoco rodando. Próxima: etapa 07.
 
 ## Tarefas
 
@@ -34,16 +34,16 @@ Etapa 01 fechando (fotos e bateria). Ramo `v6.3` criado a partir da `v6.2` (6aa2
 - [x] 5. Camadas, tamanho e amostras
 
 ### [ ] 05 — Sufoco
-- [ ] Três atos
-- [ ] Vermelho crescente
-- [ ] Prêmio
+- [x] Três atos
+- [x] Vermelho crescente
+- [x] Prêmio
 - [ ] Alvo medido
 
 ### [ ] 06 — Zumbis bizarros
-- [ ] Seis tipos e roupas do lugar
-- [ ] Movimento, olho, gosma e mortes
-- [ ] Vozes
-- [ ] Loja, mapa, cutscenes, estúdio e trilho
+- [x] Seis tipos e roupas do lugar
+- [x] Movimento, olho, gosma e mortes
+- [x] Vozes
+- [x] Loja, mapa, cutscenes, estúdio e trilho
 
 ### [ ] 07 — Chefes com formas
 - [ ] Lista de formas e troca
@@ -93,7 +93,7 @@ Etapa 01 fechando (fotos e bateria). Ramo `v6.3` criado a partir da `v6.2` (6aa2
 - **Câmera**: não atravessa mais a parede da cozinha nem o carro caído do Dia Seguinte.
 - **Fica para a etapa 11** (as doze cutscenes são refeitas lá): vassoura do zelador em pé quando ele cai.
 - **Números da documentação**: `ferramentas/numeros_da_documentacao.py` escreve vida dos chefes, metas e totais; a bateria reprova se ficarem velhos.
-- **Base da 6.2**: medida numa cópia, com 4 processos de cada vez. Falharam só três medidas de tempo, com a máquina cheia.
+- **Base da 6.2**: medida numa cópia, com 4 processos de cada vez. Quatro cenários falharam (`cartas_de_verdade`, `desempenho`, `efeitos_de_manobra`, `mochila`), com a máquina cheia.
 
 ### Etapa 02
 - **Etiquetas de melhoria sozinha** ficam na direita, acima do rodapé (o canto do retrato já é cheio), até 4 e por 2,6 s.
@@ -119,6 +119,15 @@ Etapa 01 fechando (fotos e bateria). Ramo `v6.3` criado a partir da `v6.2` (6aa2
 - **Pista bônus** usa a trilha do lugar mais perto e passa pelas quatro etapas no tempo dela.
 - As faixas antigas `exploracao`, `tensao` e `chefe` ficaram para as cutscenes; `horda` não é mais usada na partida.
 - **Não dá para eu ouvir**: conferi por medida (volume, emenda, silêncio, compasso). As passagens para ouvir estão em `documentacao/amostras/`.
+
+### Etapa 05
+- **Dano da fase pela metade no Sufoco**: nas últimas fases, dois golpes acabavam com o robô bom em 7 s.
+- **Velocidade**: o teto é 93% do cruzeiro do skate. As cartas do amanhecer esperam a luz limpar.
+
+### Etapa 06
+- **Poses assadas em clipes**: o movimento novo é calculado uma vez e vira animação comum, para a horda de 120 custar o mesmo.
+- **Ataque e morte sem grito**: os dois sons antigos saíram da luta; tudo passa pelas quatro caixas de voz.
+- **Meio segundo de espanto** só vale quando o zumbi percebe; quem já nasce perseguindo não para.
 
 ## Travado
 

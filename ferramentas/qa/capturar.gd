@@ -86,6 +86,9 @@ func _initialize() -> void:
 				passos.append_array([["zumbis_anel", 10], ["esperar", 0.5], ["manobra_direta", "heelflip"], ["esperar", 0.1], ["foto", "forca_%s_1" % quando],
 					["esperar", 0.18], ["foto", "forca_%s_2" % quando], ["esperar", 1.2]])
 			passos.append_array([["zumbis_anel", 10], ["esperar", 0.5], ["explosao_de_nivel"], ["esperar", 0.1], ["foto", "forca_nivel_1"], ["esperar", 0.15], ["foto", "forca_nivel_2"], ["sair"]])
+		"bizarros":  # os seis tipos na FASE, de perto, de noite a 25 m e a horda
+			passos = [["sem_fitas"], ["tutorial_visto"], ["fase", int(OS.get_environment("FASE"))], ["esperar", 2.5], ["sem_ondas"], ["um_de_cada", 5.0], ["esperar", 0.5], ["esperar", 0.3], ["foto", "bz%s_perto" % OS.get_environment("FASE")],
+				["hora", 1.0], ["esperar", 0.5], ["foto", "bz%s_noite" % OS.get_environment("FASE")], ["um_de_cada", 25.0], ["esperar", 0.5], ["foto", "bz%s_longe" % OS.get_environment("FASE")], ["sair"]]
 		"sufoco_atos":  # o vermelho crescendo na FASE e a luz da manhã
 			passos = [["sem_fitas"], ["tutorial_visto"], ["fase", int(OS.get_environment("FASE"))], ["esperar", 2.5], ["sem_xp"], ["comecar_sufoco"], ["esperar", 0.6], ["invencivel"]]
 			for t in [20, 75, 122, 172]:
@@ -1995,6 +1998,23 @@ func _executar(p: Array) -> void:
 			for c in load("res://scripts/utilidades/banco_de_dados.gd").conquistas():
 				if c.id != &"primeiro_sangue" and c.id != &"rasteira":
 					salv.dados["conquistas"].append(String(c.id))
+		"um_de_cada":  # um de cada tipo, em arco, parados olhando para o skatista
+			var jg = current_scene.jogador
+			current_scene.inimigos.limpar_todos(true)
+			jg.atributos.reducao_dano = 1.0
+			var tipos := ["corredor", "comum", "cuspidor", "explosivo", "comum", "mutante", "tanque", "comum"]
+			var co := Camera3D.new()
+			current_scene.add_child(co)
+			co.fov = 60.0 if p[1] < 12.0 else 42.0
+			co.global_position = jg.global_position + jg.direcao_frente() * 0.6 + Vector3(0, 1.6, 0)
+			co.look_at(co.global_position + jg.direcao_frente() * 5.0 + Vector3(0, -0.6 if p[1] < 12.0 else -0.1, 0), Vector3.UP)
+			co.current = true
+			for i in tipos.size():
+				var ang: float = lerpf(-0.62, 0.62, i / float(tipos.size() - 1)) * (1.0 if p[1] < 12.0 else 0.45)
+				var onde: Vector3 = jg.global_position + jg.direcao_frente().rotated(Vector3.UP, ang) * p[1]
+				var zum = current_scene.inimigos.gerar(load("res://dados/inimigos/%s.tres" % tipos[i]), onde, i == 7, 1.0, 0.0)
+				zum.ia.process_mode = Node.PROCESS_MODE_DISABLED
+				zum.rumo = atan2(jg.global_position.x - onde.x, jg.global_position.z - onde.z)
 		"zumbis":
 			var j = current_scene.jogador
 			for i in p[1]:

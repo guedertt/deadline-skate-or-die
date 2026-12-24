@@ -36,7 +36,7 @@ func teste_modelos_constroem() -> void:
 				modelo.free()
 		# Variações: as aparências de um mesmo tipo não podem ser todas iguais.
 		var vistas := {}
-		for v in AparenciaDeZumbis.VARIANTES_POR_TIPO:
+		for v in AparenciaDeZumbis.variantes(dados):
 			vistas[str(AparenciaDeZumbis.gerar(dados, false, v))] = true
 		verificar(vistas.size() >= 3, "Zumbi %s com poucas variações visuais (%d)" % [dados.id, vistas.size()])
 	for c in BancoDeDados.chefes():

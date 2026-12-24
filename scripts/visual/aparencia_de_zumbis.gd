@@ -5,10 +5,13 @@ class_name AparenciaDeZumbis
 ## Pele esverdeada/acinzentada, rasgos, manchas de gosma e olhos brilhando. Cada variação
 ## gera um material compartilhado, então há um número fixo de variantes por tipo.
 
-const VARIANTES_POR_TIPO := 6
+const VARIANTES_POR_TIPO := 3
+## Um erro diferente por variação (CorpoBizarro.ERROS) e, onde o lugar tem o dele, mais algumas.
+const VARIANTES_DO_COMUM := 10
+const VARIANTES_DO_LUGAR := 4
 
-const PELES := [Color(0.62, 0.66, 0.5), Color(0.5, 0.58, 0.44), Color(0.6, 0.55, 0.6), Color(0.45, 0.5, 0.42),
-	Color(0.7, 0.68, 0.55), Color(0.4, 0.45, 0.48)]
+const PELES := [Color(0.6, 0.58, 0.44), Color(0.44, 0.48, 0.36), Color(0.5, 0.45, 0.5), Color(0.52, 0.5, 0.42),
+	Color(0.66, 0.6, 0.46), Color(0.38, 0.4, 0.42)]
 const CABELOS := ["", "Hair_Buzzed", "Hair_SimpleParted", "Hair_Long", "Hair_Buns", "Hair_BuzzedFemale"]
 const CORES_CABELO := [Color(0.1, 0.08, 0.06), Color(0.3, 0.22, 0.12), Color(0.55, 0.5, 0.45), Color(0.15, 0.12, 0.1)]
 
@@ -93,14 +96,32 @@ const FIGURINOS_DO_LUGAR := {
 	],
 }
 
+## Gosma velha: verde-musgo, roxo-petróleo e laranja queimado.
+const MUSGO := Color(0.42, 0.56, 0.14)
+const PETROLEO := Color(0.34, 0.24, 0.52)
+const QUEIMADO := Color(0.8, 0.38, 0.1)
+
 static var _cache: Dictionary = {}
 ## Lugar da fase atual (id da fase); o GerenciadorDeInimigos atualiza ao montar a fase.
 static var lugar := ""
 
 
+## Quantas aparências diferentes o tipo tem no lugar de agora.
+static func variantes(dados: DadosDoInimigo, elite := false) -> int:
+	if dados and dados.comportamento != DadosDoInimigo.Comportamento.COMUM:
+		return VARIANTES_POR_TIPO
+	var total := VARIANTES_DO_COMUM + (VARIANTES_DO_LUGAR if CorpoBizarro.ERRO_DO_LUGAR.has(lugar) else 0)
+	return total if not elite else total / 2
+
+
+## Uma aparência ao acaso (o que nasce na rua).
+static func sortear(dados: DadosDoInimigo, elite := false) -> Dictionary:
+	return gerar(dados, elite, randi() % variantes(dados, elite) * (2 if elite and dados.comportamento == DadosDoInimigo.Comportamento.COMUM else 1))
+
+
 ## Aparência para um zumbi do tipo indicado. `variante` escolhe entre as variações (0..N-1).
 static func gerar(dados: DadosDoInimigo, elite: bool, variante: int) -> Dictionary:
-	var chave := "%s|%s|%d|%s" % [dados.id if dados else &"comum", elite, variante % VARIANTES_POR_TIPO, lugar]
+	var chave := "%s|%s|%d|%s" % [dados.id if dados else &"comum", elite, variante % (variantes(dados) if dados else VARIANTES_DO_COMUM), lugar]
 	if _cache.has(chave):
 		return _cache[chave]
 	var rng := RandomNumberGenerator.new()
@@ -120,11 +141,18 @@ static func gerar(dados: DadosDoInimigo, elite: bool, variante: int) -> Dictiona
 	a["semente"] = rng.randf_range(0.0, 100.0)
 	a["olhos"] = Color(1.0, 0.95, 0.4)
 	a["brilho_olhos"] = 0.8
-	a["gosma"] = Color(0.45, 0.95, 0.2) if rng.randf() < 0.7 else Color(0.7, 0.3, 0.95)
+	a["gosma"] = MUSGO if rng.randf() < 0.7 else PETROLEO
+	a["bizarro"] = {"tipo": String(dados.id) if dados else "comum", "erro": "", "elite": elite}
+	a["magreza"] = 0.82
+	a["braco_extra"] = 0.2
+	a["grossura_do_braco"] = 0.85
 	a["acessorios"] = (civil.get("acessorios", []) as Array).duplicate()
 	var tipo := dados.comportamento if dados else DadosDoInimigo.Comportamento.COMUM
+	var numero := variante % (variantes(dados) if dados else VARIANTES_DO_COMUM)
+	if tipo == DadosDoInimigo.Comportamento.COMUM:
+		a["bizarro"]["erro"] = CorpoBizarro.ERROS[numero] if numero < VARIANTES_DO_COMUM else CorpoBizarro.ERRO_DO_LUGAR[lugar]
 	var do_lugar: Array = FIGURINOS_DO_LUGAR.get(lugar, [])
-	if not do_lugar.is_empty() and tipo == DadosDoInimigo.Comportamento.COMUM and rng.randf() < float(CHANCES_PROPRIAS.get(lugar, CHANCE_DO_LUGAR)):
+	if not do_lugar.is_empty() and tipo == DadosDoInimigo.Comportamento.COMUM and (numero >= VARIANTES_DO_COMUM or rng.randf() < float(CHANCES_PROPRIAS.get(lugar, CHANCE_DO_LUGAR))):
 		var figurino: Dictionary = do_lugar[rng.randi() % do_lugar.size()]
 		a.merge(figurino, true)
 		a["acessorios"] = (figurino.get("acessorios", []) as Array).duplicate()
@@ -139,7 +167,9 @@ static func gerar(dados: DadosDoInimigo, elite: bool, variante: int) -> Dictiona
 			a["estampa_calca"] = 3
 			a["camisa"] = Color(0.85, 0.55, 0.1).lerp(Color(0.2, 0.6, 0.9), rng.randf())
 			a["acessorios"] = []
-			a["pele"] = Color(0.55, 0.5, 0.58)
+			a["pele"] = Color(0.55, 0.5, 0.48)
+			a["magreza"] = 0.72
+			a["braco_extra"] = 0.2
 		DadosDoInimigo.Comportamento.TANQUE:
 			a["corpo"] = "masculino"
 			a["camisa"] = Color(0.12, 0.14, 0.2)
@@ -150,16 +180,24 @@ static func gerar(dados: DadosDoInimigo, elite: bool, variante: int) -> Dictiona
 			a["detalhe2"] = Color(0.08, 0.08, 0.08)
 			a["altura_tenis"] = 0.32
 			a["tenis"] = Color(0.08, 0.08, 0.08)
-			a["acessorios"] = ["placas", "capacete_obra"] if rng.randf() < 0.3 else ["placas"]
-			a["cabelo"] = "Hair_Buzzed"
+			a["acessorios"] = []
+			a["cabelo"] = ""
+			a["magreza"] = 1.3
+			a["grossura_do_braco"] = 1.35
+			a["braco_extra"] = 0.16
+			a["bizarro"]["erro"] = CorpoBizarro.CARCACAS[numero % CorpoBizarro.CARCACAS.size()]
 		DadosDoInimigo.Comportamento.EXPLOSIVO:
 			a["camisa"] = Color(0.95, 0.45, 0.1)
 			a["calca"] = Color(0.95, 0.45, 0.1)
 			a["tipo_manga"] = 2
 			a["estampa_camisa"] = 0
 			a["detalhe"] = Color(0.1, 0.1, 0.1)
-			a["acessorios"] = ["explosivos"]
-			a["gosma"] = Color(1.0, 0.55, 0.1)
+			a["acessorios"] = []
+			a["gosma"] = QUEIMADO
+			a["pele"] = Color(0.7, 0.58, 0.42).lerp(Color(0.6, 0.62, 0.42), rng.randf())
+			a["magreza"] = 0.9
+			a["grossura_do_braco"] = 0.75
+			a["braco_extra"] = 0.0
 		DadosDoInimigo.Comportamento.ATIRADOR:
 			a["camisa"] = Color(0.6, 0.75, 0.85)
 			a["calca"] = Color(0.6, 0.75, 0.85)
@@ -167,8 +205,8 @@ static func gerar(dados: DadosDoInimigo, elite: bool, variante: int) -> Dictiona
 			a["estampa_camisa"] = 0
 			a["tipo_calca"] = 2
 			a["tenis"] = Color(0.85, 0.85, 0.85)
-			a["acessorios"] = ["garganta"]
-			a["gosma"] = Color(0.55, 1.0, 0.2)
+			a["acessorios"] = []
+			a["gosma"] = Color(0.5, 0.75, 0.15)
 			a["brilho_olhos"] = 1.4
 			a["olhos"] = Color(0.6, 1.0, 0.3)
 		DadosDoInimigo.Comportamento.MUTANTE:
@@ -177,8 +215,10 @@ static func gerar(dados: DadosDoInimigo, elite: bool, variante: int) -> Dictiona
 			a["estampa_calca"] = 1
 			a["pele"] = Color(0.6, 0.45, 0.62)
 			a["rasgos"] = 1.0
-			a["acessorios"] = ["pustulas"]
-			a["gosma"] = Color(0.75, 0.3, 1.0)
+			a["acessorios"] = []
+			a["gosma"] = PETROLEO
+			a["magreza"] = 0.85
+			a["braco_extra"] = 0.14
 			a["cabelo"] = ""
 	if elite:
 		a["olhos"] = Color(1.0, 0.2, 0.15)
@@ -190,18 +230,13 @@ static func gerar(dados: DadosDoInimigo, elite: bool, variante: int) -> Dictiona
 
 ## Prepara todas as variações de um tipo (malhas e materiais) no carregamento da fase.
 static func preaquecer(dados: DadosDoInimigo) -> void:
-	for v in VARIANTES_POR_TIPO:
+	var comum := dados.comportamento == DadosDoInimigo.Comportamento.COMUM
+	for v in variantes(dados):
 		ModeloHumanoide.preaquecer(gerar(dados, false, v))
-		ModeloHumanoide.preaquecer(gerar(dados, true, v))
+	for v in variantes(dados, true):
+		ModeloHumanoide.preaquecer(gerar(dados, true, v * (2 if comum else 1)))
 
 
 ## Clipe de caminhada de cada tipo.
 static func clipe_andar(dados: DadosDoInimigo) -> StringName:
-	match dados.comportamento if dados else DadosDoInimigo.Comportamento.COMUM:
-		DadosDoInimigo.Comportamento.CORREDOR:
-			return &"correr"
-		DadosDoInimigo.Comportamento.MUTANTE:
-			return &"agachado_andar"
-		DadosDoInimigo.Comportamento.TANQUE:
-			return &"andar_carregando"
-	return &"zumbi_andar"
+	return PassosBizarros.ANDAR.get(dados.id if dados else &"comum", &"zumbi_andar")

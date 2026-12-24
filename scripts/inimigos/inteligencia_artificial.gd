@@ -47,6 +47,9 @@ var _alvo_vagar := Vector3.ZERO
 var _espera_vagar := 0.0
 ## Pose em que o vagante foi pego (SituacoesDeZumbi); vazia = zanzando normal.
 var situacao := ""
+## Percebeu alguém: fica imóvel por este tempo, com a cabeça torta, e só então vem.
+const ESPANTO := 0.5
+var espanto := 0.0
 
 
 func reiniciar(dono: Inimigo) -> void:
@@ -55,6 +58,7 @@ func reiniciar(dono: Inimigo) -> void:
 	situacao = ""
 	velocidade_desejada = Vector3.ZERO
 	preparo = 0.0
+	espanto = 0.0
 	_emendou = false
 	_recarga = randf_range(0.3, 1.2)
 	_caminho = PackedVector3Array()
@@ -86,7 +90,7 @@ func _physics_process(delta: float) -> void:
 	if _tempo_gemido <= 0.0:
 		_tempo_gemido = randf_range(6.0, 16.0)
 		if distancia < 18.0:
-			Audio.tocar_em("zumbi_gemido", inimigo.global_position, -14.0, 0.25)
+			inimigo.gerenciador.vozes.falar(inimigo, -12.0)
 	if jogador.estado == Jogador.Estado.MORTO:
 		_vagar(passo)
 		return
@@ -140,6 +144,7 @@ func alertar() -> void:
 	situacao = ""
 	_tempo_caminho = 0.0
 	_recarga = maxf(_recarga, 0.4)
+	espanto = ESPANTO
 
 
 func esta_vagando() -> bool:
@@ -154,7 +159,7 @@ func _vagando(jogador: Jogador, distancia: float, delta: float) -> void:
 		alertar()
 		inimigo.gerenciador.alertar_proximos(inimigo.global_position, RAIO_ALERTA_GRUPO)
 		if distancia < 24.0:
-			Audio.tocar_em("zumbi_gemido", inimigo.global_position, -8.0, 0.2)
+			inimigo.gerenciador.vozes.falar(inimigo, -8.0)
 		return
 	if situacao != "":
 		velocidade_desejada = Vector3.ZERO
@@ -181,6 +186,11 @@ func _perseguir(jogador: Jogador, distancia: float, delta: float) -> void:
 	# Ficou muito para trás: desiste e passa a vagar por ali (não vira um bolo atrás do jogador).
 	if distancia > DISTANCIA_DESISTIR:
 		vagar_em(inimigo.global_position)
+		return
+	if espanto > 0.0:
+		espanto -= delta
+		velocidade_desejada = Vector3.ZERO
+		_virar_para(FuncoesAuxiliares.achatar(jogador.global_position - inimigo.global_position), delta, 5.0)
 		return
 	var d := inimigo.dados
 	var alvo := jogador.global_position
@@ -262,7 +272,7 @@ func _iniciar_preparo(jogador: Jogador) -> void:
 		DadosDoInimigo.Comportamento.TANQUE:
 			var centro := inimigo.global_position + frente * 1.6
 			EfeitosVisuais.telegrafo_circulo(centro, 2.4 * (1.2 if inimigo.elite else 1.0), d.tempo_preparo)
-			Audio.tocar_em("zumbi_ataque", inimigo.global_position, -4.0, 0.1)
+			inimigo.gerenciador.vozes.falar(inimigo, -4.0, true)
 		DadosDoInimigo.Comportamento.EXPLOSIVO:
 			EfeitosVisuais.telegrafo_circulo(inimigo.global_position, d.raio_explosao, d.tempo_preparo, Color(1.0, 0.85, 0.1, 0.8))
 			Audio.tocar_em("cuspe", inimigo.global_position, -6.0, 0.0)
@@ -270,7 +280,7 @@ func _iniciar_preparo(jogador: Jogador) -> void:
 			_direcao_bote = frente
 			EfeitosVisuais.telegrafo_retangulo(inimigo.global_position, frente, 4.5, 1.0, d.tempo_preparo)
 		_:
-			Audio.tocar_em("zumbi_ataque", inimigo.global_position, -8.0, 0.2)
+			inimigo.gerenciador.vozes.falar(inimigo, -6.0, true)
 
 
 func _preparar(jogador: Jogador, distancia: float, delta: float) -> void:
@@ -335,7 +345,7 @@ func _iniciar_salto(jogador: Jogador) -> void:
 	_alvo_salto = jogador.global_position + FuncoesAuxiliares.achatar(jogador.velocity) * 0.4
 	_recarga = 3.5
 	EfeitosVisuais.telegrafo_circulo(_alvo_salto, 2.2, 0.85)
-	Audio.tocar_em("zumbi_ataque", inimigo.global_position, -2.0, 0.1)
+	inimigo.gerenciador.vozes.falar(inimigo, -3.0, true)
 	inimigo.animador.ao_atacar()
 
 

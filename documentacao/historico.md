@@ -24,6 +24,16 @@
 - Horda e respiro viraram camadas. **Uma faixa para cada chefe**, mais rápida a cada forma, uma para os minichefes e três para o Sufoco.
 - **Relógio de batida** no `Audio`, com erro médio de 1,5 ms.
 
+### Sufoco (etapa 05)
+- **Três atos**: zumbis mais rápidos, mais elites, hordas dos dois lados e o minichefe de volta no último minuto.
+- O vermelho cresce sem parar (céu, borda, relógio rachando) e a luz da manhã limpa tudo.
+- **Prêmio que vale o risco**: 3 latinhas por segundo no fim, bônus de amanhecer dobrado, baús com latinhas e o carimbo SOBREVIVEU.
+
+### Zumbis bizarros (etapa 06)
+- **Seis tipos refeitos**, cada um com uma coisa muito errada no corpo, um erro próprio de cada lugar e elite de dois rostos.
+- Movimento aos trancos, meio segundo de espanto, cabeça que segue o skatista, uma morte por tipo, vozes por tipo e gosma que fica no chão.
+- O tom do jogo passa a ser **bizarro, sem susto**. Vida, dano, velocidade e tempo de aviso não mudaram.
+
 ## Versão 6.2.0 — Fases cheias, pixo na parede, fitas e telas de objeto (dezembro de 2026)
 
 ### Fases e cutscenes (etapa 01)

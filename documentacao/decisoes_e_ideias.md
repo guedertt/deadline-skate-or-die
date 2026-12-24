@@ -16,7 +16,7 @@ skate ser mais gostoso ou mais importante?*
 2. Não se passa de fase sem derrubar o chefe. Desde a v6.1, a vitória conta na queda dele.
 3. Nada de botão falso, melhoria que só mostra número, inimigo parado ou cenário vazio.
 4. Todo texto e todo código em português do Brasil. Só nome de manobra fica em inglês.
-5. Noturno, engraçado e perigoso, **sem terror**. Gosma no lugar de sangue.
+5. Noturno, engraçado e perigoso. **Bizarro, sem susto** (6.3; antes era "sem terror"): nada de jumpscare, som alto repentino, tortura, vísceras ou sangue. Gosma no lugar.
 6. Trash, PS1, low poly, zine punk. Interface feita de objetos, com personalidade ("menos IA", como ele diz).
 7. Só material original ou com licença CC0, OFL ou Apache. Referência é princípio, nunca cópia.
 

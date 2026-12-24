@@ -93,6 +93,33 @@ void fragment() {
 		altura = bolha * 0.02;
 		emissao = 0.35;
 		rugoso = 0.08;
+	} else if (tipo == 11) {
+		vec2 fio = p * 70.0;
+		altura = mix(abs(sin(fio.x * PI)), abs(sin(fio.y * PI)), step(0.5, fract((floor(fio.x) + floor(fio.y)) * 0.5))) * 0.002 * perto + mancha * 0.01;
+		cor *= 0.84 + 0.3 * mancha;
+	} else if (tipo == 12) {
+		float veio = ruido_suave(vec2(p.x * 90.0, p.y * 6.0) + s);
+		cor *= 0.72 + 0.46 * veio;
+		altura = veio * 0.004 * perto;
+		rugoso = 0.75;
+	} else if (tipo == 13) {
+		cor *= 0.94 + 0.12 * mancha;
+		altura = mancha * 0.004;
+		rugoso = 0.2;
+	} else if (tipo == 14) {
+		float bolha = ruido_suave(p * 20.0 + vec2(0.0, -TIME * 0.4) + s);
+		cor *= 0.8 + 0.4 * bolha;
+		altura = bolha * 0.012;
+		emissao = 0.22 + brilho_extra * 5.0;
+		rugoso = 0.1;
+	} else if (tipo == 15) {
+		altura = ruido_suave(p * 60.0 + s) * 0.0015 * perto;
+		rugoso = 0.45;
+	} else if (tipo == 16) {
+		float brasa = ruido_suave(p * 26.0 + vec2(0.0, TIME * 0.15) + s);
+		cor *= 0.4 + 1.0 * brasa;
+		emissao = 1.1 + 0.3 * sin(TIME * 2.0 + UV.y * 9.0);
+		rugoso = 1.0;
 	}
 	float suj = clamp(tipo_sujeira.y + sujeira * 0.45, 0.0, 1.0);
 	if (suj > 0.0 && tipo != 4) {

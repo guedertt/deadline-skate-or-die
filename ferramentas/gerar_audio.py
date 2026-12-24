@@ -1146,6 +1146,98 @@ class FaixaExata(Faixa):
                 j = 0
 
 
+def vozes_dos_zumbis():
+    """Uma voz por tipo (6.3): duas falas e um aviso de golpe cada. Tudo entra devagar: bizarro, sem grito de susto."""
+    def garganta(duracao, f0, f1, formantes, semente, sopro=0.4, tremor=9.0, molhado=0.0):
+        """Voz de papelão: serra grave por três formantes que andam, com sopro e bolhas."""
+        r = random.Random(semente)
+        n = int(duracao * TAXA)
+        fonte = array("f", bytes(4 * n))
+        fase = 0.0
+        for i in range(n):
+            t = i / n
+            f = (f0 + (f1 - f0) * t) * (1.0 + 0.05 * math.sin(i / TAXA * tremor * DOIS_PI))
+            fase = (fase + f / TAXA) % 1.0
+            fonte[i] = (2.0 * fase - 1.0) * (1.0 - sopro) + r.uniform(-1, 1) * sopro
+        voz = somar(*[escalar(passa_faixa(fonte, formante, 0.88), 1.0 / (k + 1)) for k, formante in enumerate(formantes)])
+        if molhado:
+            bolhas = buffer(duracao)
+            t = 0.03
+            while t < duracao - 0.12:
+                f = r.uniform(240, 620)
+                misturar(bolhas, aplicar(seno(f, 0.05, f * 1.9), envelope_exp(int(0.05 * TAXA), 0.014)), t, r.uniform(0.3, 0.9))
+                t += r.uniform(0.03, 0.11)
+            voz = somar(voz, escalar(bolhas, molhado))
+        return voz
+
+    def contorno(amostras, entrada, saida):
+        return fade(amostras, entrada, saida)
+
+    def silabas(semente, quantas, f0, passo, formantes, sopro=0.3):
+        r = random.Random(semente)
+        fala = buffer(quantas * passo + 0.3)
+        for i in range(quantas):
+            d = passo * r.uniform(0.7, 1.15)
+            f = f0 * r.uniform(0.85, 1.25)
+            s = garganta(d, f, f * r.uniform(0.75, 1.0), [x * r.uniform(0.7, 1.4) for x in formantes], semente * 31 + i, sopro)
+            misturar(fala, aplicar(s, envelope_exp(len(s), d * 0.45, 0.02)), i * passo, 0.9)
+        return fala
+
+    def ao_contrario(amostras):
+        return array("f", reversed(amostras))
+
+    def rangido(duracao, f0, f1, semente, corpo=900.0):
+        """Madeira ou lata sob esforço: estalos que se juntam até virar nota."""
+        r = random.Random(semente)
+        saida = buffer(duracao)
+        t = 0.0
+        while t < duracao - 0.05:
+            a = t / duracao
+            misturar(saida, aplicar(passa_faixa(ruido(0.03, r), corpo * r.uniform(0.9, 1.15), 0.9), envelope_exp(int(0.03 * TAXA), 0.006)), t, 0.5 + 0.5 * math.sin(a * math.pi))
+            t += 1.0 / (f0 + (f1 - f0) * math.sin(a * math.pi)) * r.uniform(0.85, 1.2)
+        return saida
+
+    def respiracao(duracao, semente, centro):
+        r = random.Random(semente)
+        ar = passa_faixa(ruido(duracao, r), centro, 0.75)
+        n = len(ar)
+        return aplicar(ar, array("f", (math.sin(math.pi * i / n) ** 1.6 for i in range(n))))
+
+    p = "efeitos_sonoros"
+    # Comum: respiração molhada, com a boca que não fecha.
+    salvar(p, "voz_comum_1", contorno(somar(escalar(respiracao(1.5, 1, 900.0), 1.4), escalar(garganta(1.5, 78, 62, (380, 820, 2100), 2, 0.55, 6.0, 0.35), 0.8)), 0.12, 0.35), 0.55)
+    salvar(p, "voz_comum_2", contorno(somar(escalar(respiracao(1.3, 3, 640.0), 1.2), escalar(garganta(1.3, 92, 70, (520, 1040, 2300), 4, 0.5, 8.0, 0.5), 0.7)), 0.15, 0.3), 0.55)
+    salvar(p, "voz_comum_golpe", contorno(garganta(0.5, 105, 150, (600, 1150, 2400), 5, 0.45, 13.0, 0.25), 0.045, 0.12), 0.62)
+    # Corredor: juntas rangendo e sopro curto, no passo da corrida.
+    salvar(p, "voz_corredor_1", contorno(somar(rangido(0.9, 28, 85, 6, 1500.0), escalar(respiracao(0.9, 7, 1700.0), 0.7)), 0.04, 0.2), 0.5)
+    salvar(p, "voz_corredor_2", contorno(somar(rangido(0.7, 60, 22, 8, 1900.0), escalar(respiracao(0.35, 9, 2100.0), 0.9)), 0.04, 0.2), 0.5)
+    salvar(p, "voz_corredor_golpe", contorno(somar(rangido(0.35, 40, 160, 10, 1700.0), escalar(garganta(0.35, 190, 260, (900, 1700, 2900), 11, 0.5, 20.0), 0.5)), 0.03, 0.08), 0.62)
+    # Cuspidor: gargarejo no pescoço comprido.
+    salvar(p, "voz_cuspidor_1", contorno(garganta(1.4, 118, 84, (300, 700, 1500), 12, 0.35, 15.0, 1.3), 0.1, 0.3), 0.55)
+    salvar(p, "voz_cuspidor_2", contorno(garganta(1.1, 84, 132, (340, 620, 1700), 13, 0.3, 17.0, 1.5), 0.1, 0.3), 0.55)
+    salvar(p, "voz_cuspidor_golpe", contorno(garganta(0.7, 90, 220, (320, 900, 1900), 14, 0.4, 22.0, 1.6), 0.06, 0.08), 0.62)
+    # Bombado: risada abafada dentro de um balão, e a borracha rangendo.
+    def risada(semente, quantas, f0):
+        r = random.Random(semente)
+        ri = buffer(quantas * 0.17 + 0.3)
+        for i in range(quantas):
+            f = f0 * (1.0 - 0.04 * i)
+            h = garganta(0.13, f, f * 0.82, (420, 760, 1200), semente * 7 + i, 0.4)
+            misturar(ri, aplicar(h, envelope_exp(len(h), 0.06, 0.015)), i * 0.17 + r.uniform(0, 0.02), 1.0 - 0.09 * i)
+        return passa_baixa(ri, 900.0, 0.2)
+    salvar(p, "voz_explosivo_1", contorno(risada(15, 6, 150.0), 0.03, 0.2), 0.55)
+    salvar(p, "voz_explosivo_2", contorno(somar(risada(16, 4, 128.0), escalar(rangido(0.9, 90, 240, 17, 700.0), 0.5)), 0.05, 0.2), 0.55)
+    salvar(p, "voz_explosivo_golpe", contorno(somar(rangido(0.8, 70, 420, 18, 820.0), escalar(aplicar(seno(210.0, 0.8, 560.0), array("f", (0.35 * i / (0.8 * TAXA) for i in range(int(0.8 * TAXA))))), 0.6)), 0.05, 0.06), 0.6)
+    # Mutante: duas pessoas falando ao contrário, uma por cima da outra.
+    salvar(p, "voz_mutante_1", contorno(ao_contrario(somar(silabas(19, 6, 112.0, 0.21, (560, 1180, 2500)), escalar(silabas(20, 5, 168.0, 0.25, (720, 1500, 2700)), 0.6))), 0.06, 0.15), 0.55)
+    salvar(p, "voz_mutante_2", contorno(ao_contrario(somar(silabas(21, 5, 96.0, 0.24, (480, 980, 2300)), escalar(silabas(22, 6, 182.0, 0.18, (820, 1350, 2800)), 0.55))), 0.06, 0.15), 0.55)
+    salvar(p, "voz_mutante_golpe", contorno(ao_contrario(somar(silabas(23, 2, 150.0, 0.2, (640, 1300, 2600)), escalar(silabas(24, 2, 205.0, 0.19, (800, 1600, 2900)), 0.7))), 0.05, 0.08), 0.62)
+    # Tanque: lataria rangendo e um sopro no buraco do rosto.
+    salvar(p, "voz_tanque_1", contorno(somar(rangido(1.6, 12, 38, 25, 420.0), escalar(garganta(1.6, 46, 38, (210, 460, 900), 26, 0.45, 4.0), 0.7)), 0.1, 0.4), 0.6)
+    salvar(p, "voz_tanque_2", contorno(somar(rangido(1.3, 34, 14, 27, 520.0), escalar(respiracao(1.3, 28, 300.0), 1.2)), 0.1, 0.4), 0.6)
+    salvar(p, "voz_tanque_golpe", contorno(somar(rangido(0.8, 16, 70, 29, 380.0), escalar(garganta(0.8, 50, 78, (260, 560, 1000), 30, 0.4, 9.0), 0.9)), 0.06, 0.1), 0.65)
+
+
 def forca_ouvida(amostras):
     """Volume como o ouvido sente: sem os graves, que enchem o medidor e quase não soam."""
     limpo = passa_alta(amostras, 160.0)
@@ -1641,6 +1733,9 @@ def main():
     if alvo in ("tudo", "efeitos", "v62"):
         print("Sons da v6.2:")
         efeitos_v62()
+    if alvo in ("tudo", "efeitos", "vozes"):
+        print("Vozes dos zumbis (v6.3):")
+        vozes_dos_zumbis()
     if alvo in ("tudo", "efeitos", "cartas"):
         print("Cartas e mochila:")
         sons_das_cartas()

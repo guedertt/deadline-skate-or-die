@@ -73,8 +73,13 @@ func aplicar_imediato(pose: Dictionary) -> void:
 	_imediato = true
 
 
+## Fora da árvore (PassosBizarros assa os clipes assim), o esqueleto é o próprio pai.
+func _esqueleto() -> Skeleton3D:
+	return get_skeleton() if is_inside_tree() else get_parent() as Skeleton3D
+
+
 func _preparar() -> void:
-	var esqueleto := get_skeleton()
+	var esqueleto := _esqueleto()
 	if esqueleto == null:
 		return
 	# Pose de referência: repouso com os braços caídos ao lado do corpo.
@@ -137,7 +142,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		_preparar()
 		if not _pronto:
 			return
-	var esqueleto := get_skeleton()
+	var esqueleto := _esqueleto()
 	var fator := 1.0 if _imediato else 1.0 - exp(-suavidade * delta)
 	_imediato = false
 	# Suaviza a pose atual em direção ao alvo e monta as rotações globais das juntas.

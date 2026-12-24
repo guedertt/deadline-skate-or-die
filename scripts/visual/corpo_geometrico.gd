@@ -30,7 +30,8 @@ const METAL := 9
 const GOSMA := 10
 
 const SHADER := "res://recursos/shaders/boneco.gdshader"
-const COR_FERIDA := Color(0.36, 0.05, 0.05)
+## Ferida aberta: por dentro é gosma velha, nunca carne.
+const COR_FERIDA := Color(0.17, 0.2, 0.08)
 const COR_OSSO := Color(0.86, 0.82, 0.68)
 const COR_METAL := Color(0.72, 0.72, 0.76)
 const COR_TRACO := Color(0.07, 0.05, 0.05)
@@ -51,6 +52,8 @@ var _rng := RandomNumberGenerator.new()
 var _irregular := 0.0
 var _zumbi := false
 var _fem := false
+## O que há de errado no zumbi (null nos vivos e nos chefes).
+var _bizarro: CorpoBizarro
 ## Medidas do resultado (coordenadas do modelo em repouso).
 var _cabeca_min := Vector3.INF
 var _cabeca_max := -Vector3.INF
@@ -105,12 +108,17 @@ func _gerar(aparencia: Dictionary, esqueleto: Skeleton3D, skin: Skin) -> Diction
 	_fem = String(a.get("corpo", "masculino")) == "feminino"
 	_rng.seed = int(float(a.get("semente", 0.0)) * 1000.0) + 17
 	_irregular = 0.009 if _zumbi else 0.0
+	if a.has("bizarro"):
+		_bizarro = CorpoBizarro.new(self)
 	_tronco()
 	_bracos()
 	_pernas()
 	_pescoco_e_cabeca()
 	_acessorios()
-	if _zumbi:
+	if _bizarro:
+		_bizarro.no_tronco()
+		_bizarro = null  # solta a referência circular
+	elif _zumbi:
 		_feridas_extras()
 	var malha := ArrayMesh.new()
 	for i in _sup.size():
@@ -466,6 +474,11 @@ func _tronco() -> void:
 		[ombro_y + 0.035, 0.2 * largura * porte, 0.124],
 		[_p("neck_01").y + 0.005, 0.09, 0.082],
 	]
+	var magreza := float(a.get("magreza", 1.0))
+	if magreza != 1.0:
+		for secao: Array in perfil:
+			secao[1] *= magreza
+			secao[2] *= lerpf(1.0, magreza, 0.6)
 	_perfil_do_tronco = perfil
 	var aneis: Array = []
 	var alturas: Array[float] = []
@@ -593,6 +606,9 @@ func _bracos() -> void:
 			# Braços de tamanhos diferentes: um esticado e fino, o outro curto.
 			esticar = _rng.randf_range(0.06, 0.12) if s == longo else _rng.randf_range(-0.04, 0.0)
 			grossura = 0.82 if s == longo else 1.06
+		if _bizarro:
+			esticar += float(a.get("braco_extra", 0.0)) * (1.0 if s == longo else 0.75)
+			grossura *= float(a.get("grossura_do_braco", 1.0))
 		var fim_braco := pulso + eixo * esticar
 		var up := "upperarm" + sufixo
 		var low := "lowerarm" + sufixo
@@ -633,7 +649,7 @@ func _bracos() -> void:
 			solido([anel(fim_braco - eixo * 0.02, 0.04, 0.042, COR_FERIDA, low), anel(fim_braco + eixo * 0.02, 0.03, 0.03, COR_OSSO, low)],
 				6, Vector3.BACK, {"tipo": FERIDA})
 			continue
-		_mao(fim_braco, eixo, s, cor_mao, mao, luvas)
+		_mao(fim_braco, eixo, s, cor_mao, low if esticar > 0.13 else mao, luvas)
 
 
 func _antebraco_de_pele(de: Vector3, ate: Vector3, pele: Color, osso: String, grossura: float) -> void:
@@ -760,6 +776,9 @@ func _tenis(s: float, tornozelo: Vector3, dedos: Vector3, pe: String, ponta: Str
 
 # --- Pescoço e cabeça --------------------------------------------------------------------------
 func _pescoco_e_cabeca() -> void:
+	if _bizarro:
+		_bizarro.pescoco_e_cabeca()
+		return
 	var pele := _pele()
 	var pescoco := _p("neck_01")
 	var cabeca := _p("Head")
