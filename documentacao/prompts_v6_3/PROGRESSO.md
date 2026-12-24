@@ -4,7 +4,7 @@ O pedido inteiro está em `PEDIDO.md`, nesta pasta. Tarefa sem `x` não está pr
 
 ## Onde parei
 
-Etapas 01 a 10 com código pronto; baterias e medição do Sufoco rodando. Próxima: etapa 11.
+Etapas 01 a 11 com código pronto; baterias e medição do Sufoco rodando. Próxima: etapa 12.
 
 ## Tarefas
 
@@ -56,21 +56,21 @@ Etapas 01 a 10 com código pronto; baterias e medição do Sufoco rodando. Próx
 - [x] Quatro corpos (`TralhaDosSkatistas`, `TampaDaBag`)
 - [x] Tudo que muda junto: seleção, silhueta, ficha, retratos e 10 expressões, loja, morte, filmadora, cutscenes, Malditas e melhorias presas ao corpo
 
-### [ ] 09 — Fominha
+### [x] 09 — Fominha
 - [x] Corpo, atributos e passiva No Ritmo
 - [x] Pião 540, Piões e Só Mais Uma
 - [x] Desbloqueio, shapes e história
 - [x] Nada mais supõe cinco skatistas
 
-### [ ] 10 — Trucks, rodas e partículas
+### [x] 10 — Trucks, rodas e partículas
 - [x] Dez trucks e dez rodas
 - [x] Forma das 14 atuais
 - [x] Partículas por raridade
 
-### [ ] 11 — Cutscenes
-- [ ] Sete principais
-- [ ] Cinco ligações
-- [ ] VERSÃO NOVA em rever
+### [x] 11 — Cutscenes
+- [x] Sete principais
+- [x] Cinco ligações
+- [x] VERSÃO NOVA em rever
 
 ### [ ] 12 — Balanceamento e fechamento
 - [ ] 1. Força
@@ -165,6 +165,12 @@ Etapas 01 a 10 com código pronto; baterias e medição do Sufoco rodando. Próx
 - **Efeito com recarga própria e orçamento único**: três peças épicas agem mais vezes, mas não causam mais que uma.
 - **Pistas bônus vencidas antes da 6.3 contam** para o Glub Efervescente: dá para saber pelas fitas que elas deram.
 - **O Olho na Garagem encara quem está olhando para ele**; na partida, o zumbi mais perto.
+
+### Etapa 11
+- **A latinha não passa pela esteira da usina**: a lata que a câmera segue é da fábrica; a do Bode continua fechada e com ele.
+- **O tempo-alvo é teto, com folga de 8%** para quem lê devagar; a abertura ficou em 47,6 s e as outras abaixo do alvo.
+- **VERSÃO NOVA vale para as doze** e some ao rever; quem assiste pela primeira vez não vê o selo.
+- **Placa de desafio da partida (cofre) some nas cutscenes.**
 
 ## Travado
 

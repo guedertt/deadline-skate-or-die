@@ -212,6 +212,11 @@ func sacode(quem: String, forca: float) -> Callable:
 	return func() -> void: c.ator(quem).tremer(forca)
 
 
+## A arma do chefe sai da mão e deita no chão (senão ela fica em pé sozinha quando ele cai).
+func larga_arma(quem: String) -> Callable:
+	return func() -> void: c.ator(quem).largar_arma()
+
+
 func pose_da_forma(quem: String, pose_nova: Dictionary) -> Callable:
 	return func() -> void: c.ator(quem).pose_da_forma = pose_nova
 

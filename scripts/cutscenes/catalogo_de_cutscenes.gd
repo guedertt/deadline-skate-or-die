@@ -24,6 +24,19 @@ const LISTA := [
 ]
 
 
+## Tempo-alvo em segundos e máximo de falas de cada principal (6.3); ligação tem 12 s e duas falas. A final conta sem os créditos.
+const RITMO := {"intro": [45, 7], "pizzaria": [45, 6], "metro": [40, 5], "glub_park": [40, 5], "usina": [42, 6], "marco_zero": [40, 5], "final": [45, 7]}
+
+
+static func ritmo(id: String) -> Array:
+	return RITMO.get(id, [12, 2])
+
+
+## O jogador viu a versão antiga desta e ainda não viu a refeita na 6.3.
+static func versao_nova(id: String) -> bool:
+	return Salvamento.cutscene_vista(id) and not id in (Salvamento.dados.get("cutscenes_refeitas_vistas", []) as Array)
+
+
 static func dados(id: String) -> Dictionary:
 	for c: Dictionary in LISTA:
 		if c["id"] == id:

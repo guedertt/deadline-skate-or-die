@@ -103,9 +103,12 @@ static func _calmo(p: Array, quantas: float) -> Array:
 
 func _emissor(p: Array, raio: float) -> void:
 	var e := RastroDoShape.montar_emissor(p, Vector3(raio, 0.22, raio * 0.6))
-	e.emitting = true
 	e.preprocess = 1.0
 	add_child(e)
+	if is_inside_tree():
+		e.emitting = true
+	else:
+		e.ready.connect(e.set_emitting.bind(true), CONNECT_ONE_SHOT)
 
 
 func _process(delta: float) -> void:

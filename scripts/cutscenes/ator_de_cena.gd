@@ -347,6 +347,21 @@ func acenar(duracao: float) -> void:
 
 
 ## Clipe de uma vez só (soco, dano, dança...): no fim volta sozinho ao clipe parado.
+## O que o chefe leva na mão direita cai ao lado dele, deitado.
+func largar_arma() -> void:
+	for no: MeshInstance3D in rig.anexo("hand_r", true).find_children("*", "MeshInstance3D", true, false):
+		if not no.visible:
+			continue
+		var caida := MeshInstance3D.new()
+		caida.mesh = no.mesh
+		caida.material_override = no.material_override
+		var tamanho := no.get_aabb()
+		caida.position = Vector3(-1.5, 0.06, 0.2) - tamanho.get_center() * rig.scale.x + Vector3(0, tamanho.size.y * 0.5 * rig.scale.x, 0)
+		caida.scale = rig.scale
+		add_child(caida)
+		no.visible = false
+
+
 func clipe(nome: StringName, velocidade := 1.0, em_ciclo := false) -> void:
 	if rig == null or not rig.tem_animacao(nome):
 		return

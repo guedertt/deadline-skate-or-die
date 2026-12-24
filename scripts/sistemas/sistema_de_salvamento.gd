@@ -67,6 +67,7 @@ func _dados_padrao() -> Dictionary:
 		## leva direto à Pista Velha com o Bode, sem seleção de skatista nem mapa.
 		"primeira_corrida_feita": false,
 		"cutscenes_vistas": [],
+		"cutscenes_refeitas_vistas": [],
 		## Trocas de forma já vistas inteiras ("zelador:1"): da segunda vez em diante a cena dura 1 s (6.3).
 		"formas_vistas": [],
 		## Cutscene que toca antes do próximo mapa (a ligação da fase que acabou de ser vencida), ou "".
@@ -817,7 +818,13 @@ func guardar_cutscene_pendente(id: String) -> void:
 func marcar_cutscene_vista(id: String) -> void:
 	if String(dados.get("cutscene_pendente", "")) == id:
 		dados["cutscene_pendente"] = ""
+	var refeitas: Array = dados.get_or_add("cutscenes_refeitas_vistas", [])
+	if cutscene_vista(id) and not id in refeitas:
+		refeitas.append(id)
+		salvar()
 	if not cutscene_vista(id):
+		if not id in refeitas:
+			refeitas.append(id)
 		if not dados.has("cutscenes_vistas"):
 			dados["cutscenes_vistas"] = []
 		dados["cutscenes_vistas"].append(id)

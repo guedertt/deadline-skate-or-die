@@ -345,7 +345,7 @@ func _initialize() -> void:
 		"medir_loja":  # SO=n: tempo de abertura e quadros por segundo da loja no estado n
 			passos = [["estado_da_loja", int(OS.get_environment("SO"))], ["cena", "res://cenas/menus/menu_principal.tscn"], ["medir_menu"], ["esperar", 1.0], ["medir", "loja"], ["sair"]]
 		"rever_cutscenes":
-			passos = [["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.0], ["rever_cutscenes", 5], ["esperar", 0.6], ["foto", "rever_poucas"],
+			passos = [["estado_da_loja", 3], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.0], ["rever_cutscenes", 5], ["esperar", 0.6], ["foto", "rever_poucas"],
 				["rever_cutscenes", 12], ["esperar", 0.6], ["foto", "rever_todas"], ["sair"]]
 		"cutscene":
 			# CUTSCENE=id (ver CatalogoDeCutscenes): toca inteira, com as falas avançando sozinhas, e tira uma

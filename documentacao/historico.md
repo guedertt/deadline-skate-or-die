@@ -59,6 +59,13 @@
 - De Épico para cima, efeito na luta, tudo dentro de **um orçamento de 8%** para o skate inteiro. Seis desafios novos e duas quedas de chefe.
 - **Partículas por raridade** em shape, trucks, rodas e lixa: a mais rara manda e as outras só dão um toque.
 
+### Cutscenes (etapa 11)
+- As doze foram reescritas: principais em 36 a 48 s (eram 59 a 86) e ligações em até 10 s, com 5 a 7 falas nas principais e 2 nas ligações.
+- Saiu a roda de conversa: as notícias vêm no meio da sessão, o refri é explicado pela esteira, o disfarce dá errado por causa de um shape solto.
+- Fominha atrás da grade na abertura e no meio da turma no final.
+- Rever marca VERSÃO NOVA em quem viu a antiga; a bateria cobra duração, número e tamanho das falas.
+- A vassoura do Zelador cai com ele; a barra do chefe voltou a deixar o meio da tela livre.
+
 ## Versão 6.2.0 — Fases cheias, pixo na parede, fitas e telas de objeto (dezembro de 2026)
 
 ### Fases e cutscenes (etapa 01)

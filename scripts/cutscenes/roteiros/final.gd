@@ -36,25 +36,23 @@ func escrever() -> void:
 
 
 func _o_pro() -> void:
+	# O Pro cai e, por um instante, volta a ser ele.
 	cena("cratera", [musica("", 0.3), poe("pro_z", Vector3(0, -6, -6), Vector3(0, -6, 6), {"pose": "engasga"}), sacode("pro_z", 1.6), poe("bode", Vector3(1.4, -6, 2.4), Vector3(0, -6, -6), {"estrago": 3, "cara": "CANSADO"}), segura("bode", "lata", "cintura"),
-		cam_de(Vector3(3.6, -4.4, 3.8), Vector3(0, -4.4, -6), Vector3(2.8, -4.5, 1.6), Vector3(0, -4.4, -6), 3.0, 54)], "preto")
-	acao(3.0, [som("chefe_rugido", -8.0, 0.6), em(1.4, pose("pro_z", "ajoelhado", 4.0)), em(1.7, som("chefe_pancada", -3.0)), em(1.7, treme(0.8)), em(1.7, efeito("poeira", Vector3(0, -5.9, -5.4), 2.0)), em(2.1, sacode("pro_z", 0.4))])
-	acao(3.4, [efeito("glub", Vector3(0, -4.6, -6), 1.6), clarao(Color(0.8, 1.0, 0.6), 1.6), som("bufada", -4.0, 0.6), tira("pro_z"), poe("pro", Vector3(0, -6, -6), Vector3(1.4, -6, 2.4), {"pose": "ajoelhado_shape", "cara": "DOR"}), segura("pro", "shape"), musica("amanhecer", 2.0), volume_da_musica(-10.0),
-		cam_de(Vector3(1.8, -4.9, -3.0), Vector3(0, -5.0, -6), Vector3(1.2, -4.8, -3.8), Vector3(0, -4.9, -6), 3.2, 46), em(1.4, cara("pro", "NORMAL"))])
-	fala("pro", "...que gosto horrível.", [cam(Vector3(0.9, -4.8, -4.2), Vector3(0, -4.95, -6), 0.0, 40), olha("pro", "bode")])
-	fala("bode", "Tu era o cara do cartaz.", [cam(Vector3(0.0, -4.5, 0.2), Vector3(1.4, -4.6, 2.4), 0.0, 44), pose("bode", "")])
-	fala("pro", "Eu era o cara do skate.", [cam(Vector3(0.9, -4.8, -4.2), Vector3(0, -4.95, -6), 0.0, 36), olha("pro", null), cara("pro", "FELIZ")])
-	acao(3.0, [em(0.5, poe_obj("shape", Vector3(0.6, -5.85, -5.0), Vector3(0, 40, 0))), em(0.55, leva("shape", Vector3(2.0, -5.85, -3.4), 2.2, {"facil": true})), em(0.5, pose("pro", "ajoelhado", 4.0)), em(1.5, pose("pro", "caido", 2.6)), cam_de(Vector3(2.0, -5.5, -2.4), Vector3(0.2, -5.4, -5.6), Vector3(1.8, -5.6, -2.8), Vector3(0.4, -5.7, -5.0), 2.8, 44), em(1.6, som("aterrissagem", -8.0, 0.6))])
+		cam_de(Vector3(3.6, -4.4, 3.8), Vector3(0, -4.4, -6), Vector3(2.8, -4.5, 1.6), Vector3(0, -4.4, -6), 2.2, 54)], "preto")
+	acao(2.2, [som("chefe_rugido", -8.0, 0.6), em(0.8, pose("pro_z", "ajoelhado", 4.0)), em(1.1, som("chefe_pancada", -3.0)), em(1.1, treme(0.8)), em(1.1, efeito("poeira", Vector3(0, -5.9, -5.4), 2.0)), em(1.5, sacode("pro_z", 0.4))])
+	fala("pro", "...que gosto horrível.", [efeito("glub", Vector3(0, -4.6, -6), 1.6), clarao(Color(0.8, 1.0, 0.6), 1.6), som("bufada", -4.0, 0.6), tira("pro_z"), poe("pro", Vector3(0, -6, -6), Vector3(1.4, -6, 2.4), {"pose": "ajoelhado_shape", "cara": "DOR"}), segura("pro", "shape"), musica("amanhecer", 2.0), volume_da_musica(-10.0),
+		cam_de(Vector3(1.8, -4.9, -3.0), Vector3(0, -5.0, -6), Vector3(1.0, -4.8, -4.0), Vector3(0, -4.95, -6), 2.4, 44), em(1.4, cara("pro", "NORMAL")), em(1.6, olha("pro", "shape"))])
+	fala("pro", "Eu era o cara do skate.", [cam(Vector3(0.9, -4.8, -4.2), Vector3(0, -4.95, -6), 0.0, 38), olha("pro", "bode"), em(0.3, cara("pro", "FELIZ")), vira("pro", "bode"), sacode("pro", 0.15)])
+	acao(2.6, [em(0.2, poe_obj("shape", Vector3(0.6, -5.85, -5.0), Vector3(0, 40, 0))), em(0.25, leva("shape", Vector3(1.3, -5.85, 1.6), 1.9, {"facil": true})), em(0.2, pose("pro", "ajoelhado", 4.0)), em(1.1, pose("pro", "caido", 2.6)), cam_de(Vector3(2.4, -5.3, -2.0), Vector3(0.2, -5.4, -5.6), Vector3(3.2, -5.3, -1.4), Vector3(0.9, -5.6, 0.4), 2.4, 50), em(1.3, som("aterrissagem", -8.0, 0.6))])
+	acao(1.8, [cam_de(Vector3(2.9, -4.5, 0.4), Vector3(1.4, -4.8, 2.4), Vector3(2.7, -4.6, 0.9), Vector3(1.4, -4.8, 2.4), 1.8, 46), pose("bode", ""), em(0.3, juntos([poe_obj("shape", Vector3(1.3, -5.85, 1.6), Vector3(0, 40, 0)), pose("bode", "agachado")])), cara("bode", "CANSADO")])
 
 
 func _a_beira() -> void:
-	cena("cratera", _sentados() + [poe("bode", Vector3(0, 0, BEIRA), Vector3.ZERO, {"pose": "sentado", "cara": "CANSADO", "estrago": 3})] + [segura("bode", "lata"), pose("bode", "sentado_lata"), segura("marrom", "guitarra", "costas"), cam_de(Vector3(0.6, 3.4, 27), Vector3(0, 1.2, 14), Vector3(0.2, 2.2, 25), Vector3(0, 1.4, 14), 4.0, 56), volume_da_musica(-4.0, 1.5)], "fusao", 1.93)
-	quadro("AMANHECEU", "", 2.2)
-	acao(3.4, [cam_de(Vector3(-4.6, 1.0, 16.4), Vector3(0, 0.6, 20.7), Vector3(-2.0, 1.1, 15.6), Vector3(0, 0.6, 20.7), 3.4, 50)])
-	fala("corre", "Entrega feita. Com um dia de atraso.", [cam(Vector3(1.0, 0.9, 18.2), Vector3(1.5, 0.75, 20.7), 0.0, 48)])
-	fala("tijolo", "Cinco estrelas.", [cam(Vector3(3.0, 1.0, 18.4), Vector3(2.4, 0.8, 20.7), 0.0, 44), vira("tijolo", Vector3(1.6, 0, 18.4))])
-	fala("marrom", "E essa lata aí? Tu carregou isso a noite inteira.", [cam(Vector3(-0.8, 0.95, 18.2), Vector3(-0.9, 0.75, 20.7), 0.0, 46), olha("marrom", "bode"), olha("bode", "marrom")])
-	fala("rata", "Abre. Ninguém vai julgar.", [cam(Vector3(-2.0, 0.95, 18.3), Vector3(-2.4, 0.75, 20.7), 0.0, 44), olha("rata", "bode"), cara("rata", "PROVOCANDO")])
+	cena("cratera", _sentados() + [poe("bode", Vector3(0, 0, BEIRA), Vector3.ZERO, {"pose": "sentado", "cara": "CANSADO", "estrago": 3})] + [segura("bode", "lata"), pose("bode", "sentado_lata"), segura("marrom", "guitarra", "costas"), cam_de(Vector3(0.6, 3.4, 27), Vector3(0, 1.2, 14), Vector3(0.2, 2.2, 25), Vector3(0, 1.4, 14), 5.0, 56), volume_da_musica(-4.0, 1.5)], "fusao", 1.93)
+	acao(3.4, [])
+	quadro("AMANHECEU", "", 1.8)
+	fala("corre", "Entrega feita. Com um dia de atraso.", [cam_de(Vector3(3.6, 1.0, 17.0), Vector3(1.6, 0.7, 20.7), Vector3(2.6, 1.0, 17.8), Vector3(1.9, 0.75, 20.7), 2.4, 48), pose("corre", "mao_na_cara"), em(1.0, pose("corre", "sentado")), em(1.0, olha("corre", "tijolo"))])
+	fala("tijolo", "Cinco estrelas.", [cam(Vector3(3.0, 1.0, 18.4), Vector3(2.3, 0.8, 20.7), 0.0, 46), olha("tijolo", "corre"), em(0.3, cara("corre", "FELIZ")), sacode("tijolo", 0.3)])
 
 
 ## Os quatro amigos na beira; o lugar do meio é do Bode.
@@ -67,16 +65,15 @@ func _sentados() -> Array:
 
 
 func _a_lata() -> void:
-	acao(3.4, [cam_de(Vector3(0.7, 0.9, 18.9), Vector3(0, 0.75, 20.7), Vector3(0.45, 0.85, 19.4), Vector3(0.0, 0.72, 20.7), 3.2, 38), olha("bode", null), cara("bode", "CONCENTRADO"), volume_da_musica(-16.0, 1.0)])
-	cena("cratera", _sentados() + [segura("marrom", "guitarra", "costas"), poe("bode", Vector3(0, 0, 23.4), Vector3(0, 0, 30), {"estrago": 3, "cara": "CONCENTRADO", "pose": "agachado"}), segura("bode", "lata"), cam_de(Vector3(0.9, 0.3, 26.6), Vector3(0.0, 0.5, 23.6), Vector3(0.7, 0.25, 26.2), Vector3(0.0, 0.35, 23.8), 2.0, 40)])
-	acao(2.0, [em(0.5, poe_obj("lata", Vector3(0.0, 0.1, 24.3)))])
-	acao(3.6, [poe("bode", Vector3(0, 0, 32.5), Vector3(0, 0, 20), {"skate": true, "estrago": 3, "cara": "CONCENTRADO"}), em(0.3, rola("bode", [Vector3(0, 0, 28), Vector3(0, 0, 24.3)], 1.9)), em(0.3, som("ollie", -8.0)), cam_de(Vector3(1.5, 0.18, 22.6), Vector3(0, 0.5, 27), Vector3(1.4, 0.2, 22.8), Vector3(0, 0.7, 25), 2.2, 56), em(1.45, manobra("bode", "ollie", 1.3, 0.75)), em(1.6, cara("bode", "GRITO")),
-		em(2.2, juntos([tira_obj("lata"), poe_obj("esmagada", Vector3(0.0, 0.01, 24.3)), som("lata_abrindo", 0.0, 0.7), som("impacto_forte", -2.0), treme(0.8), efeito("glub", Vector3(0, 0.2, 24.3), 1.8), rola("bode", [Vector3(0, 0, 22.6)], 0.8, {"facil": true})]))])
-	acao(1.6, [cam_de(Vector3(0.5, 0.35, 25.4), Vector3(0, 0.02, 24.3), Vector3(0.4, 0.3, 25.1), Vector3(0, 0.02, 24.3), 1.6, 36)])
-	fala("bode", "Nem com sede.", [cam(Vector3(1.0, 1.4, 25.0), Vector3(0, 1.35, 22.6), 0.0, 42), desce_do_skate("bode"), vira("bode", Vector3(0.6, 0, 26)), cara("bode", "PROVOCANDO")])
-	acao(2.8, [cam_de(Vector3(-3.4, 1.5, 17.6), Vector3(0, 1.0, 21), Vector3(-2.6, 1.6, 17.2), Vector3(0, 1.1, 21), 2.6, 52), cara(TURMA, "FELIZ"), pose("corre", "comemora"), em(0.3, pose("marrom", "comemora")), pose("rata", "aponta"), sacode("tijolo", 0.5), sacode("rata", 0.5), volume_da_musica(0.0, 1.0), som("vitoria", -14.0)])
-	fala("rata", "Amanhã cedo, Bode?", [cam(Vector3(-2.0, 0.95, 18.3), Vector3(-2.4, 0.75, 20.7), 0.0, 44), pose("rata", "sentado")])
-	fala("bode", "Já é amanhã.", [cam(Vector3(1.0, 1.4, 25.0), Vector3(0, 1.35, 22.6), 0.0, 38)])
+	# Todo mundo olha a lata. Ele olha a lata. Não abre: põe no chão e esmaga com um ollie.
+	acao(3.4, [cam_de(Vector3(0.7, 0.9, 18.6), Vector3(0, 0.75, 20.7), Vector3(0.45, 0.85, 19.3), Vector3(0.0, 0.72, 20.7), 3.3, 42), olha(["rata", "marrom", "corre", "tijolo"], "lata"), cara("bode", "CONCENTRADO"), volume_da_musica(-16.0, 1.0)])
+	cena("cratera", _sentados() + [segura("marrom", "guitarra", "costas"), poe("bode", Vector3(0, 0, 32.5), Vector3(0, 0, 20), {"skate": true, "estrago": 3, "cara": "CONCENTRADO"}), poe_obj("lata", Vector3(0.0, 0.1, 24.3)), cam_de(Vector3(1.5, 0.18, 22.6), Vector3(0, 0.35, 27), Vector3(1.4, 0.2, 22.8), Vector3(0, 0.7, 25), 2.6, 54)])
+	acao(3.6, [em(0.5, rola("bode", [Vector3(0, 0, 28), Vector3(0, 0, 24.3)], 1.9)), em(0.5, som("ollie", -8.0)), em(1.65, manobra("bode", "ollie", 1.3, 0.75)), em(1.8, cara("bode", "GRITO")),
+		em(2.4, juntos([tira_obj("lata"), poe_obj("esmagada", Vector3(0.0, 0.01, 24.3)), som("lata_abrindo", 0.0, 0.7), som("impacto_forte", -2.0), treme(0.8), efeito("glub", Vector3(0, 0.2, 24.3), 1.8), rola("bode", [Vector3(0, 0, 22.6)], 0.8, {"facil": true})])),
+		em(2.7, cam_de(Vector3(0.6, 0.4, 25.6), Vector3(0, 0.05, 24.3), Vector3(0.4, 0.3, 25.1), Vector3(0, 0.02, 24.3), 0.9, 38))])
+	acao(2.0, [cam_de(Vector3(-3.4, 1.5, 17.6), Vector3(0, 1.0, 21), Vector3(-2.6, 1.6, 17.2), Vector3(0, 1.1, 21), 2.0, 52), cara(TURMA, "FELIZ"), pose("corre", "comemora"), em(0.3, pose("marrom", "comemora")), pose("rata", "aponta"), sacode("tijolo", 0.5), sacode("rata", 0.5), volume_da_musica(0.0, 1.0), som("vitoria", -14.0)])
+	fala("rata", "Amanhã cedo, Bode?", [cam(Vector3(-2.0, 0.95, 18.3), Vector3(-2.4, 0.75, 20.7), 0.0, 44), pose("rata", "sentado"), cara("rata", "PROVOCANDO")])
+	fala("bode", "Já é amanhã.", [cam(Vector3(1.0, 1.4, 25.0), Vector3(0, 1.35, 22.6), 0.0, 38), desce_do_skate("bode", "mao"), vira("bode", Vector3(0.6, 0, 26)), cara("bode", "FELIZ")])
 
 
 func _a_sessao() -> void:
@@ -94,7 +91,7 @@ func _a_sessao() -> void:
 	fala("fominha", "Minha vez.", [cam(Vector3(0.2, 0.9, 16.6), Vector3(1.0, 0.8, 19.2), 0.0, 40), vira("fominha", Vector3(0, 0, 14)), cara("bode", "FELIZ")])
 	acao(1.5, [cam_segue("fominha", Vector3(1.6, 0.8, 2.6), Vector3(0, 0.7, 0), 60), rola("fominha", [Vector3(0, 0, 13), Vector3(-1, 0, 4)], 1.5), em(0.25, manobra("fominha", "piao_540", 1.3, 0.9)), olha(TURMA, null)])
 	cena("cratera", descem + [segura("marrom", "guitarra", "costas"), poe_obj("esmagada", Vector3(0, 0.01, 24.3)), cam_segue("bode", Vector3(-3.0, 1.4, -2.6), Vector3(0, 0.8, 0.4), 66)], "seco", 1.97)
-	acao(6.4, cruzam + [peixe(0.4), em(2.2, cam_segue("rata", Vector3(1.8, 0.6, -2.6), Vector3(0.6, 0.9, 1.0), 70)), em(3.9, peixe(0.0)), em(3.9, cam_de(Vector3(4, 3, 10), Vector3(0, -4, -8), Vector3(8, 22, 34), Vector3(0, -2, -8), 6.0, 56))])
+	acao(5.4, cruzam + [peixe(0.4), em(2.2, cam_segue("rata", Vector3(1.8, 0.6, -2.6), Vector3(0.6, 0.9, 1.0), 70)), em(3.9, peixe(0.0)), em(3.9, cam_de(Vector3(4, 3, 10), Vector3(0, -4, -8), Vector3(8, 22, 34), Vector3(0, -2, -8), 6.0, 56))])
 
 
 ## Os créditos: cada um com um pedaço da cidade acordando.
@@ -115,7 +112,7 @@ func _creditos() -> void:
 		em_fila.append(em(1.2 + i * 0.5, manobra(TURMA[i], ["pop_shove_it", "hardflip", "kickflip", "ollie", "ollie_180"][i], 0.9, 0.8)))
 	cena("cratera", [segura("marrom", "guitarra", "costas"), cam_segue("bode", Vector3(-3.4, 0.7, 4.4), Vector3(0, 0.9, 0), 64)], "fusao")
 	credito("BODE, RATA, TIJOLO, CORRE, MARROM E FOMINHA", "nenhum deles bebeu.", 4.2, em_fila)
-	credito("MÚSICA, SOM, DESENHO E CÓDIGO", "feitos em casa, no Godot.", 3.6, [cam_segue("bode", Vector3(0.6, 2.2, -5.4), Vector3(0, 0.9, 3.0), 60)])
+	credito("MÚSICA, SOM, DESENHO E CÓDIGO", "feitos em casa, no Godot.", 3.6, [cam_segue("bode", Vector3(-1.8, 2.4, -5.4), Vector3(0, 0.9, 3.0), 60)])
 	quadro("FIM", "beba água.", 3.2)
 
 

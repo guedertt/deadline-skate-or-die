@@ -2742,6 +2742,21 @@ func _historia_na_hora_certa() -> void:
 		verificar((tela.get_viewport().gui_get_focus_owner() in botoes), "Rever cutscenes: o foco começa num botão")
 		tela.queue_free()
 		await raiz.get_tree().process_frame
+	# Quem viu antes da 6.3 vê o selo VERSÃO NOVA até assistir de novo; quem vê a primeira vez já vê a nova.
+	Salvamento.dados = Salvamento._dados_padrao()
+	Salvamento.dados.erase("cutscenes_refeitas_vistas")
+	Salvamento.dados["cutscenes_vistas"] = ["intro", "pizzaria"]
+	verificar(CatalogoDeCutscenes.versao_nova("intro") and CatalogoDeCutscenes.versao_nova("pizzaria"), "Vista antes da 6.3 tem versão nova")
+	verificar(not CatalogoDeCutscenes.versao_nova("metro"), "A que ele nunca viu não leva selo")
+	Salvamento.marcar_cutscene_vista("intro")
+	Salvamento.marcar_cutscene_vista("metro")
+	verificar(not CatalogoDeCutscenes.versao_nova("intro"), "Rever tira o selo")
+	verificar(not CatalogoDeCutscenes.versao_nova("metro"), "Vista pela primeira vez já é a nova")
+	var com_selo := TelaDeCutscenes.new()
+	raiz.add_child(com_selo)
+	verificar(com_selo.find_children("Nova_*", "", true, false).size() == 1 and com_selo.find_child("Nova_pizzaria", true, false) != null, "Só a pizzaria leva o selo")
+	com_selo.queue_free()
+	await raiz.get_tree().process_frame
 	Salvamento.dados = Salvamento._dados_padrao()
 	Salvamento.dados["tutorial_concluido"] = true
 
@@ -2840,6 +2855,7 @@ func _assistir_cutscenes(ids: Array) -> void:
 		var cenas := 0
 		var quadros := 0
 		var falas := 0
+		var seguidas := 0
 		for p: Dictionary in passos:
 			cenas += int(p["tipo"] == "cena")
 			quadros += int(p["tipo"] == "quadro")
@@ -2848,8 +2864,15 @@ func _assistir_cutscenes(ids: Array) -> void:
 				if p.has(campo) and not (id == "final" and p["tipo"] == "credito"):
 					verificar(ingles.search(String(p[campo])) == null, "%s sem inglês: %s" % [id, p[campo]])
 			if p["tipo"] == "fala" or p["tipo"] == "narracao":
-				verificar(String(p["texto"]).length() <= 90, "%s: fala com até 90 letras: %s" % [id, p["texto"]])
+				verificar(String(p["texto"]).length() <= 60, "%s: fala com até 60 letras: %s" % [id, p["texto"]])
+				seguidas += 1
+				verificar(seguidas <= 2, "%s: no máximo duas falas seguidas sem ação: %s" % [id, p["texto"]])
+			elif p["tipo"] in ["acao", "quadro", "credito"]:
+				seguidas = 0
 		verificar(quadros <= 2, "%s: até 2 quadros de zine (%d)" % [id, quadros])
+		var ritmo := CatalogoDeCutscenes.ritmo(id)
+		verificar(falas <= ritmo[1], "%s: %d falas (máximo %d)" % [id, falas, ritmo[1]])
+		_falas_com_acao(id)
 		verificar(cenas >= (4 if principal else 1), "%s: %d cenas" % [id, cenas])
 		var tempo := 0.0
 		var leitura := 0.0
@@ -2863,7 +2886,8 @@ func _assistir_cutscenes(ids: Array) -> void:
 		while not cena.terminando and not cena.pergunta_aberta and parado < 4000:
 			parado += 1
 			cena.simular(PASSO)
-			tempo += PASSO
+			if cena.indice >= passos.size() or not (id == "final" and _ja_tem_credito(passos, cena.indice)):
+				tempo += PASSO
 			for chave: String in cena._objetos:
 				if chave.begins_with("lata") and (cena._objetos[chave] as Node3D).is_visible_in_tree():
 					lata = true
@@ -2907,8 +2931,8 @@ func _assistir_cutscenes(ids: Array) -> void:
 		verificar(raspadas >= 5 or not ("grinda(" in FileAccess.get_file_as_string(CenaDeCutscene.PASTA % id)), "%s: o grind foi medido (%d quadros)" % [id, raspadas])
 		var total := tempo + leitura
 		print("    %-22s %5.1f s | %2d falas | %4.1f s de skate" % [id, total, falas, de_skate])
-		verificar(total >= (45.0 if principal else 12.0) and total <= (135.0 if principal else 40.0), "%s dura %.0f s" % [id, total])
-		verificar(de_skate >= (10.0 if principal else 0.0), "%s: alguém anda de skate por %.0f s" % [id, de_skate])
+		verificar(total >= ritmo[0] * (0.8 if principal else 0.55) and total <= ritmo[0] * 1.08, "%s dura %.1f s (alvo %d)" % [id, total, ritmo[0]])
+		verificar(de_skate >= (8.0 if principal else 0.0), "%s: alguém anda de skate por %.0f s" % [id, de_skate])
 		if id == "intro":
 			verificar(cena.pergunta_aberta, "A intro termina perguntando se o jogador quer o tutorial")
 			cena.escolher_tutorial(false)
@@ -2918,6 +2942,21 @@ func _assistir_cutscenes(ids: Array) -> void:
 		cena.queue_free()
 		await _esperar(0.1)
 	_limpar_cutscenes()
+
+
+## Fala só com alguém fazendo algo: além de câmera, rosto e som, algum gesto mexe com o mundo.
+func _falas_com_acao(id: String) -> void:
+	var mexe := RegEx.create_from_string("\\b(vai|rola|pose|manobra|grinda|clipe|segura|vira|leva|passa|passa_ator|acena|sacode|poe|efeito|sobe_no_skate|desce_do_skate|tira_obj)\\(")
+	for linha in FileAccess.get_file_as_string(CenaDeCutscene.PASTA % id).split("\n"):
+		if linha.strip_edges().begins_with("fala("):
+			verificar(mexe.search(linha) != null, "%s: fala com ação: %s" % [id, linha.strip_edges().left(70)])
+
+
+func _ja_tem_credito(passos: Array[Dictionary], indice: int) -> bool:
+	for i in maxi(indice, 0) + 1:
+		if passos[i]["tipo"] == "credito":
+			return true
+	return false
 
 
 ## Quem fala aparece: a cabeça fica dentro do quadro (16:9, sem as faixas pretas).

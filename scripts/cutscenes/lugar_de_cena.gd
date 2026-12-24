@@ -31,6 +31,9 @@ func montar(nova: Dictionary) -> void:
 		pista = (load(fase.cena_pista) as PackedScene).instantiate() as ConstrutorDeCenario
 		add_child(pista)
 		randomize()
+		# Placa de desafio é coisa da partida, não da história.
+		for no in pista.find_children("*", "Cofre", true, false):
+			(no as Cofre)._placa.visible = false
 	_clima = SistemaDeClima.new()
 	_clima.name = "Clima"
 	_clima.hora_fixa = float(nova.get("hora", 0.5))

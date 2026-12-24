@@ -112,23 +112,23 @@ O fio é uma latinha de **Glub Cola**, um refrigerante verde que transforma quem
 ela aparece em todas as cutscenes. A turma segue o caminhão da pista até a fábrica embaixo da usina (o "ingrediente secreto" é lixo
 radioativo), a usina explode e o garoto-propaganda dos cartazes, o primeiro a beber, espera na cratera. O tom é engraçado e
 perigoso e bizarro, sem susto nem sangue. Vozes: Bode direto e teimoso; Rata esperta e impaciente; Tijolo seco; Corre ansioso (prazo e nota);
-Marrom debochada e brava. São sete cutscenes principais (cerca de 1 minuto) e cinco ligações (cerca de 15 s), com **bonecos 3D nos
+Marrom debochada e brava. São sete cutscenes principais (40 a 45 s) e cinco ligações (até 12 s), com **bonecos 3D nos
 lugares do jogo**, falas em papel com o nome em **fita Dymo** e no máximo dois quadros de zine cada. Cada uma toca **uma vez** e pode
 ser revista no menu do Esc da loja, uma a uma ou em sequência.
 
 | Cutscene | Quando toca | O que acontece |
 |---|---|---|
-| **A LATINHA** (intro) | primeiro JOGAR | fim de tarde: a turma anda de skate, o Seu Waldemar, zelador da pista, bebe uma Glub e muda; o Bode guarda uma latinha fechada |
+| **A LATINHA** (intro) | primeiro JOGAR | fim de tarde: cada um dá a sua notícia andando de skate; atrás do Bode sorrindo, o Seu Waldemar, zelador da pista, bebe uma Glub e muda; fuga pela rua, pelo caminhão e pelos telhados, com a latinha fechada |
 | ↳ Trezentas caixas | 1ª vitória na Pista Velha | uma lata vazia rola do bolso do Zelador; as caixas têm o endereço da pizzaria |
-| **ENTREGA ATRASADA** | 1ª vez na Pizzaria | perseguição ao caminhão da Glub com a Rata; o cliente do Corre dá uma estrela, bebe e vira zumbi |
+| **ENTREGA ATRASADA** | 1ª vez na Pizzaria | o caminhão quase bate no Bode, a Rata chega em velocidade; o cliente do Corre vira zumbi no meio da avaliação; a cozinha explode |
 | ↳ Carona | 1ª vitória na Pizzaria | o motorista zumbi arranca e a Rata se pendura atrás do caminhão |
-| **ÚLTIMA COMPOSIÇÃO** | 1ª vez no Metrô | luta em cima do caminhão, que cai na estação; o trem passa por cima da carga e a Mãe acorda |
+| **ÚLTIMA COMPOSIÇÃO** | 1ª vez no Metrô | metade é luta em cima do caminhão; ele cai na estação, o trem leva a carga, silêncio, "O trem já passou." e a Mãe aparece |
 | ↳ Nota de entrega | 1ª vitória no Metrô | a nota: "GLUB PARK, HOJE, FESTA DE LANÇAMENTO, TUDO DE GRAÇA" |
-| **GLUB DE GRAÇA** | 1ª vez no Glub Park | a Marrom toca, a plateia brinda e vira; ela sai na guitarrada e o Glubão enche |
+| **GLUB DE GRAÇA** | 1ª vez no Glub Park | o amplificador marrom falha e ela chuta; no brinde a música desafina e cada fileira muda; os olhos do Glubão acendem |
 | ↳ O ralo | 1ª vitória no Glub Park | o Glubão murcha e mostra o cano que tampava; a Marrom dropa primeiro |
-| **INGREDIENTE SECRETO** | 1ª vez na Usina | descem pelo cano até a Glub Química; o lixo da usina entra na latinha; era o bico do Tijolo |
+| **INGREDIENTE SECRETO** | 1ª vez na Usina | a esteira explica o refri sem fala; disfarce de zumbi estragado por um shape que rola até a bota do Tijolo; "Então pede as contas." |
 | ↳ Dez, nove | 1ª vitória na Usina | a Prensa cai em cima do painel e a contagem começa |
-| **O DIA SEGUINTE** | 1ª vez no Marco Zero | fogem pela passarela, clarão, a cidade acabou; o rosto do cartaz está no fundo da cratera |
+| **O DIA SEGUINTE** | 1ª vez no Marco Zero | fogem pela passarela, clarão e um plano longo e calado da cidade destruída; o rosto do cartaz está no fundo da cratera |
 | **AMANHECEU** (final) | 1ª vitória no Marco Zero | o Pro volta a ser ele por um instante; os cinco na beira; o Bode esmaga a lata com um ollie; sessão na cratera e créditos com os moradores |
 
 **Primeira vez no jogo**: o primeiro JOGAR não mostra seleção de skatista nem mapa. Toca a intro,

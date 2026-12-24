@@ -32,6 +32,13 @@ func _ready() -> void:
 		b.tooltip_text = String(c["resumo"])
 		b.position = Vector2(44 + (LARGURA_DA_COLUNA + 18) * (i / POR_COLUNA) + (0.0 if principal else 40.0), 134 + ALTURA_DA_LINHA * (i % POR_COLUNA))
 		folha.add_child(b)
+		if CatalogoDeCutscenes.versao_nova(vistas[i]):
+			var selo := TemaDaInterface.fita_dymo("VERSÃO NOVA", Constantes.COR_VERMELHO, 10)
+			selo.name = "Nova_" + vistas[i]
+			selo.position = b.position + Vector2(b.custom_minimum_size.x - 94, 30)
+			selo.rotation_degrees = -3.0
+			selo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			folha.add_child(selo)
 		if _primeiro == null:
 			_primeiro = b
 	var pe := HBoxContainer.new()
