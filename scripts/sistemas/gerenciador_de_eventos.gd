@@ -34,6 +34,8 @@ signal modo_alterado(no_skate: bool)
 signal xp_alterada(atual: float, necessaria: float, nivel: int)
 signal subiu_de_nivel(nivel: int)
 signal melhoria_escolhida(melhoria: DadosDaMelhoria, nivel: int)
+## Subiu sozinha, sem tela de cartas (muitos níveis de uma vez).
+signal melhoria_automatica(melhoria: DadosDaMelhoria, nivel: int)
 ## Uma tela que cobre a fase (cartas, mochila) abriu ou fechou: o HUD some enquanto ela está aberta.
 signal hud_coberto(coberto: bool)
 signal pontuacao_alterada(pontos: int, multiplicador: float)

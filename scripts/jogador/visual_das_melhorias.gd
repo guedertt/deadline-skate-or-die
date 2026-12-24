@@ -53,6 +53,9 @@ func _ready() -> void:
 		_reconstruir(String(id), false)
 	_atualizar_aura()
 	Eventos.melhoria_escolhida.connect(_ao_escolher)
+	Eventos.melhoria_automatica.connect(func(m: DadosDaMelhoria, _n: int) -> void:
+		_reconstruir(String(m.id), false)
+		_atualizar_aura())
 
 
 func _ao_escolher(melhoria: DadosDaMelhoria, _nivel: int) -> void:

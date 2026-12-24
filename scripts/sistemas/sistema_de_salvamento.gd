@@ -4,7 +4,7 @@ extends Node
 ## recordes, estrelas por fase e a corrida salva (para o botão "Continuar").
 
 ## Versão do arquivo. As migrações que não podem rodar duas vezes olham a versão lida (ver migrar()).
-const VERSAO := 9
+const VERSAO := 10
 const MAXIMO_RECORDES := 10
 ## Latinhas douradas escondidas no mapa da cidade (duas por ilha).
 const TOTAL_DE_DOURADAS := 12
@@ -146,6 +146,7 @@ static func migrar(conteudo: Dictionary) -> void:
 		_por_dificuldade_nos_recordes(conteudo)
 	if int(conteudo.get("versao", 0)) < 9:
 		_guardar_as_fitas(conteudo)
+	# Versão 10 (6.3): a corrida guarda o que falta escolher para a mochila; Corrida.restaurar() converte a antiga.
 	_separar_estrelas(conteudo)
 	# _mesclar() copia o que está aqui por cima do padrão: a versão nova precisa ir junto.
 	conteudo["versao"] = VERSAO

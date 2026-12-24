@@ -173,8 +173,8 @@ Manobra e golpe são **fitas** (`DadosDeMovimento`, base de `DadosDaManobra` e `
 - **Desafio** (`DesafiosDasFitas`, no Jogador): `acertar` (com combo mínimo), `zumbis` (tantos de uma vez), `seguidas` e `mesmo_combo`.
   Uma fita por vez, com 4 s de folga entre duas.
 - **Fita escondida** (`FitaEscondida`): uma por fase, no alto, girando com brilho fraco. Vale ao encostar, mesmo morrendo depois.
-- **Save** (versão 9): `fitas`, `fitas_a_mostrar`, `desafios` e `usos`. Quem vem da 6.1 mantém tudo que as conquistas já tinham liberado.
-- **Mostrar**: na hora, aviso "FITA NOVA" sem pausar; no resultado (ou no menu e no mapa, se sobrou), `FitasNovas` passa cada uma na
+- **Save** (versão 10): `fitas`, `fitas_a_mostrar`, `desafios` e `usos`. Quem vem da 6.1 mantém tudo que as conquistas já tinham liberado.
+- **Mostrar**: na hora, aviso "MANOBRA NOVA!" no alto, sem pausar; no próximo respiro entre ondas, no resultado ou na morte (ou no menu e no mapa, se sobrou), `FitasNovas` passa cada uma na
   filmadora e espera a pessoa confirmar. `BilheteDasFitas` mostra as próximas na pausa (2) e na estante (1), por `CaminhoDasFitas.proximas()`.
 - **Efeito próprio** (`EfeitosProprios`): uma ação pequena que só aquela fita tem. O que ela fere para em **8%** do que a própria
   manobra feriu na fase; medição em [tabela_de_forca.md](tabela_de_forca.md).
@@ -690,13 +690,22 @@ Sinais: `Eventos.tutorial_passo`, `tutorial_passo_concluido`, `tutorial_encerrad
 - **XP** vem das gemas deixadas pelos zumbis (atraídas pelo raio de coleta). XP para o próximo nível: (6 + 4·n) × 1,07ⁿ.
   As três primeiras melhorias chegam em até 90 s na Fase 1.
 - **Cada nível dá +4% de dano** (`dano_por_nivel`) e solta uma **explosão de 7 m** que mata comuns e corredores, empurra o
-  resto e cura 10%; chefe perde só 1% e nunca morre com ela. As cartas abrem 0,4 s depois.
+  resto e cura 10%; chefe perde só 1% e nunca morre com ela; no máximo uma a cada 3 s. As cartas abrem 0,4 s depois.
 - **Marcos** (`DadosDaMelhoria.marcos`, tabela em `ferramentas/marcos_das_melhorias.json`): toda melhoria e todo poder ganha um
   efeito novo no nível 3 e outro no máximo (nas curtas, no 2 e no 3). A carta avisa. Efeitos em `MarcosDeMelhoria`,
   `HabilidadesEspeciais`, `Derrapada` e `SistemaDePoderes`; `MarcosDeMelhoria.usos` conta quantas vezes cada um agiu.
 - **Força visível** (`AtributosDoJogador.forca`, 0 a 1, de dano, área e níveis): aumenta e esquenta a onda, joga os zumbis mais
   longe, engrossa o som, solta mais estilhaços e acende o shape.
 - **Subir de nível pausa o jogo** e oferece 3 melhorias em cartas (4 com baú) — teclas 1–4 ou clique.
+  Vindas de nível, são **no máximo 2 telas seguidas** (menos de 15 s de jogo entre elas). Do terceiro nível em diante a **melhoria é
+  automática**: sobe 1 nível de algo que a pessoa já tem (nunca poder novo nem fusão), sem pausar; `MelhoriasSozinhas` soma as etiquetas
+  na direita ("+2 LIXA AFIADA") e a ficha da mochila marca. Nada para melhorar: cura ou latinhas direto. Baú e fita sempre abrem a tela.
+- **Gemas e ímã**: com 260 gemas no chão, o XP novo soma na gema mais perto, até 25 cada, e depois na próxima. O ímã puxa num raio de
+  45 m, em 6 ondas ao longo de 6 s. Nenhum XP some.
+- **O QUE VAI NA MOCHILA?** (`TelaDaMochila.abrir_escolha`): depois do resultado de cada fase (e na virada de ciclo) a pessoa escolhe **3**
+  coisas, que seguem até o **nível 3**. Fusão conta como uma, vai inteira e leva as metades sem ocupar lugar. O skatista volta ao nível 1,
+  XP zero e vida cheia; os bônus do Sucateiro valem só na fase. Com 3 ou menos, só mostra. Pista bônus não muda nível nem melhorias, e o
+  prêmio dela soma às 3. `Corrida.escolha_pendente` fica no salvamento: quem fechou o jogo escolhe ao voltar, no mapa.
 - **Cartas** (`CartaDeMelhoria`, peças `CARTA_*` da `Sucata3D`): a raridade é o MATERIAL. Comum = papelão com silver tape;
   Rara = chapa roxa descascada com brilho que atravessa; Épica = tampa de bueiro rachada vazando Glub; Fusão (`evolucao_de`)
   = duas peças soldadas em chamas. Conteúdo em espaços fixos: tecla e raridade, ícone, nome, nível, até duas **fichas**
@@ -710,7 +719,7 @@ Sinais: `Eventos.tutorial_passo`, `tutorial_passo_concluido`, `tutorial_encerrad
   sujeira crescem com o nível. O escolhido levanta e gira; a ficha diz o efeito agora, o próximo nível, o próximo marco e a **dica de
   fusão** (só com uma das metades já pega). À direita, o skatista com as peças e sete atributos com quanto subiram.
   Não abre durante cartas, apresentação de chefe, cutscene nem depois de morrer.
-  **Rerrolagem** disponível via Oficina. Níveis acumulados abrem escolhas em sequência.
+  **Rerrolagem** disponível via Oficina.
 - **29 melhorias** em 5 categorias, todas com efeito real nos atributos ou habilidades:
 
 | Categoria | Melhorias |

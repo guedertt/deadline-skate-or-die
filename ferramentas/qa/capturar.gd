@@ -53,6 +53,11 @@ func _initialize() -> void:
 				passos.append_array([["encher_mochila", quantos], ["esperar", 0.4], ["abrir_mochila"], ["esperar", 0.7], ["foto", "mochila_%d" % quantos],
 					["item_da_mochila", quantos - 2], ["esperar", 0.5], ["foto", "mochila_%d_b" % quantos], ["abrir_mochila"], ["esperar", 0.2]])
 			passos.append_array([["foto", "mochila_hud"], ["pausar_jogo"], ["esperar", 0.7], ["foto", "mochila_pausa"], ["sair"]])
+		"o_que_vai":  # fim de fase: a escolha das 3, a manobra nova no topo, a filmadora no respiro e as etiquetas de melhoria sozinha
+			passos = [["tutorial_visto"], ["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["sem_xp"], ["dar_fita", "manobra:hardflip"], ["esperar", 0.7], ["foto", "ov_manobra"],
+				["dar_fita", "golpe:gancho"], ["melhorias_sozinhas", 7], ["esperar", 0.25], ["foto", "ov_sozinhas_voando"], ["esperar", 0.6], ["foto", "ov_sozinhas"], ["esperar", 3.0],
+				["respiro"], ["esperar", 4.0], ["foto", "ov_filmadora"], ["pular_fitas"], ["esperar", 0.5], ["encher_mochila", 14], ["mochila_da_escolha"], ["esperar", 0.7], ["foto", "ov_escolha_0"],
+				["marcar_da_escolha", [0, 3, 7]], ["esperar", 0.5], ["foto", "ov_escolha_3"], ["sair"]]
 		"forca":
 			# A mesma manobra com a corrida no começo e com a montagem pronta; depois a explosão de nível.
 			passos = [["tutorial_visto"], ["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["sem_xp"]]
@@ -1262,6 +1267,22 @@ func _executar(p: Array) -> void:
 		"depurar_nivel":
 			var tela = current_scene.tela_melhorias
 			print("nivel texto=", tela._nivel.get_node("Texto").text, " corrida=", root.get_node("Corrida").nivel, " pend=", tela._sistema.pendentes, " mais=", tela._mais.visible)
+		"melhorias_sozinhas":
+			var ms = current_scene.melhorias
+			root.get_node("Corrida").melhorias = {"lixa_afiada": 1, "joelheiras": 1, "roda_reserva": 1}
+			for k in int(p[1]):
+				ms.melhorar_sozinho()
+		"respiro":
+			current_scene._ao_iniciar_respiro(9.0)
+		"pular_fitas":
+			current_scene.get_node("FitasNovas").pular_todas()
+			current_scene._ao_terminar_respiro()
+		"mochila_da_escolha":
+			root.get_node("Corrida").melhorias["fusao_show_de_alta_tensao"] = 1
+			current_scene.mochila.abrir_escolha()
+		"marcar_da_escolha":
+			for k in p[1]:
+				current_scene.mochila.alternar(k)
 		"abrir_mochila":
 			var moc = current_scene.mochila
 			if moc.visible:

@@ -8,6 +8,12 @@
 - Guitarra na correia, bandeja nivelada, papel de pé na mão, e câmera que não atravessa parede nem carro.
 - Vida de chefe, metas e totais da documentação saem dos dados; a bateria reprova número velho.
 
+### Melhorias, passagem de fase e manobra liberada (etapa 02)
+- **Fim da chuva de cartas**: no máximo duas telas seguidas; o resto sobe sozinho, sem pausar. Ímã em ondas, gema com teto e uma explosão a cada 3 s.
+- **O QUE VAI NA MOCHILA?**: três coisas passam de fase, até o nível 3, e o skatista volta ao nível 1. Corrida antiga escolhe uma vez, no mapa.
+- **MANOBRA NOVA!** no alto da tela, com as teclas; a filmadora passa no respiro, no resultado ou na morte. Dá para pular todas.
+- Salvamento versão 10.
+
 ## Versão 6.2.0 — Fases cheias, pixo na parede, fitas e telas de objeto (dezembro de 2026)
 
 ### Fases e cutscenes (etapa 01)

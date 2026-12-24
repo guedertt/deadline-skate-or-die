@@ -130,6 +130,7 @@ void fragment() {
 	_conquistas = _lugar_na_direita(112.0)
 	_conquistas.name = "Conquistas"
 	perto.coluna_da_direita = _direita
+	add_child(MelhoriasSozinhas.new())
 	_montar_lista()
 
 

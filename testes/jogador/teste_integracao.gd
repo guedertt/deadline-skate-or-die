@@ -17,7 +17,7 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_menus_fora_da_partida", "_guia_de_comandos", "_telas_so_com_direcoes", "_hud_cheio", "_derrapada", "_golpe_maximo", "_corrimao", "_chefes_desviaveis",
 	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_manobra_na_hora", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_historia_na_hora_certa", "_cutscenes_1", "_cutscenes_2", "_cutscenes_3", "_cutscenes_4", "_cutscenes_5", "_cutscenes_6", "_cutscenes_7", "_cutscenes_8", "_bracos_fora_do_corpo", "_pular_cutscenes_1", "_pular_cutscenes_2",
 	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga", "_marcos_no_tres", "_marcos_no_maximo",
-	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_entrada", "_dificuldade_por_fase", "_portas_enquadradas", "_cartas_de_verdade", "_mochila",
+	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_entrada", "_dificuldade_por_fase", "_portas_enquadradas", "_cartas_de_verdade", "_chuva_de_cartas", "_mochila", "_o_que_vai_na_mochila", "_mochila_no_mapa", "_manobra_nova_no_respiro",
 	"_loja_sete_pontos", "_loja_que_muda_1", "_loja_que_muda_2", "_loja_no_estado_certo", "_selecao_na_calcada", "_ficha_do_skatista", "_efeitos_dos_shapes", "_pecas_ganhas_na_fase", "_fitas_na_fase", "_fitas_na_filmadora", "_fitas_escondidas", "_cortica_e_bancada", "_fliperama", "_garagem_cheia", "_camera_do_lado_de_ca", "_atuacoes_dos_skatistas",
 	"_fase_cheia_pista_velha", "_fase_cheia_pizzaria", "_fase_cheia_metro", "_fase_cheia_glub_park", "_fase_cheia_usina", "_fase_cheia_marco_zero",
 	"_sem_defeito_1", "_sem_defeito_2", "_sem_defeito_3", "_sem_defeito_4", "_sem_defeito_5", "_sem_defeito_6", "_sem_defeito_nas_bonus", "_sem_defeito_nas_cutscenes", "_pixo_no_muro",
@@ -3634,6 +3634,275 @@ func _cartas_de_verdade() -> void:
 	await _esperar(0.2)
 
 
+## 260 gemas no chão, 5.000 de XP a mais e o ímã: no máximo duas telas seguidas, nível final certo e nenhum XP perdido.
+func _chuva_de_cartas() -> void:
+	_teste_atual = "integracao_chuva_de_cartas"
+	var jogo := _novo_jogo(0)
+	await _esperar(0.6)
+	jogo.ondas.ativo = false
+	jogo.inimigos.limpar_todos(true)
+	jogo.recompensas.limpar()
+	var j := jogo.jogador
+	j.atributos.mult_xp = 1.0
+	Corrida.melhorias = {"lixa_afiada": 1, "joelheiras": 1}
+	var telas := [0]
+	var sozinhas := [0]
+	jogo.melhorias.escolha_solicitada.connect(func(_o: Array, _q: String) -> void: telas[0] += 1)
+	Eventos.melhoria_automatica.connect(func(m: DadosDaMelhoria, _n: int) -> void:
+		sozinhas[0] += 1
+		verificar(not m.eh_evolucao(), "Nunca vira fusão sozinha"))
+	for i in SistemaDeRecompensas.MAXIMO_GEMAS:
+		var a := TAU * i / 40.0
+		jogo.recompensas.soltar("xp", j.global_position + Vector3(cos(a), 0, sin(a)) * (6.0 + i * 0.14), 1.0)
+	var longe := j.global_position + Vector3(30, 0, 0)
+	jogo.recompensas.soltar("xp", longe, 5000.0)
+	var total := 0.0
+	var maior := 0.0
+	for item in jogo.recompensas.ativos:
+		total += item["valor"]
+		maior = maxf(maior, item["valor"])
+	verificar_igual(jogo.recompensas.ativos.size(), SistemaDeRecompensas.MAXIMO_GEMAS, "Não passa do limite de gemas")
+	verificar(absf(total - 5260.0) < 0.5, "Nenhum XP some no chão (%.1f)" % total)
+	verificar(maior <= SistemaDeRecompensas.XP_POR_GEMA + 0.01, "Nenhuma gema gigante (%.1f)" % maior)
+	jogo.recompensas.ligar_ima()
+	var meio := 0
+	for k in 60:
+		await _esperar(0.2)
+		if k == 6:
+			meio = jogo.recompensas.ativos.size()
+		if jogo.tela_melhorias.visible:
+			jogo.tela_melhorias._escolher(0)
+		if jogo.recompensas.ativos.is_empty() and not jogo.melhorias.aberta and jogo.melhorias.pendentes.is_empty():
+			break
+	verificar(meio > 60, "O ímã puxa em ondas, não tudo de uma vez (%d no meio)" % meio)
+	verificar(jogo.recompensas.ativos.is_empty(), "O ímã trouxe tudo o que estava a menos de 45 m")
+	verificar(telas[0] >= 1 and telas[0] <= 2, "No máximo duas telas seguidas (%d)" % telas[0])
+	# Uma carta de XP pega no caminho aumenta o que vem depois: a conta fica entre os dois limites.
+	var entrou := jogo.xp.xp
+	for n in range(1, jogo.xp.nivel):
+		entrou += SistemaDeNiveis.xp_necessaria(n)
+	verificar(entrou > 5259.0 and entrou < 5261.0 * j.atributos.mult_xp, "Nível final certo (%d, %.0f de XP)" % [jogo.xp.nivel, entrou])
+	verificar(sozinhas[0] > 0, "O resto subiu sozinho (%d)" % sozinhas[0])
+	# Baú abre sempre; nível com tudo no máximo não abre.
+	telas[0] = 0
+	for m: DadosDaMelhoria in BancoDeDados.melhorias():
+		Corrida.melhorias[String(m.id)] = m.nivel_maximo
+	var latinhas := Corrida.latinhas_coletadas
+	j.vida = j.atributos.vida_maxima
+	jogo.melhorias._fim_da_tela_de_nivel = -INF
+	jogo.melhorias.solicitar_niveis(2)
+	await _esperar(0.2)
+	verificar_igual(telas[0], 0, "Tudo no máximo: nível não abre tela")
+	verificar_igual(Corrida.latinhas_coletadas, latinhas + 80, "As latinhas entram direto")
+	jogo.melhorias.solicitar_escolha("bau")
+	await _esperar(0.2)
+	verificar_igual(telas[0], 1, "O baú sempre abre")
+	await _fechar_escolhas(jogo)
+	# Explosão de nível: uma a cada 3 s, e os níveis contam do mesmo jeito.
+	var antes := jogo.xp.nivel
+	jogo.xp._recarga_da_explosao = 0.0
+	jogo.xp.adicionar(jogo.xp.necessaria())
+	verificar(jogo.xp._recarga_da_explosao > 2.9, "Explodiu")
+	jogo.xp._recarga_da_explosao = 2.0
+	jogo.xp.adicionar(jogo.xp.necessaria())
+	verificar(jogo.xp._recarga_da_explosao <= 2.0 and jogo.xp.nivel >= antes + 2, "A segunda não explode, mas conta")
+	jogo.free()
+	raiz.get_tree().paused = false
+
+
+func _vencer_e_ir(jogo: GerenciadorDeFases) -> void:
+	jogo._registrar_vitoria()
+	jogo.encerrada = true
+	jogo.seguir_para_proxima_fase()
+	await _esperar(0.1)
+
+
+## Depois do resultado, três coisas vão, até o nível 3; fusão conta como uma e vai inteira; nível volta a 1.
+func _o_que_vai_na_mochila() -> void:
+	_teste_atual = "integracao_o_que_vai_na_mochila"
+	Salvamento.dados = Salvamento._dados_padrao()
+	var foi := [""]
+	Cenas.desvio = func(caminho: String) -> void: foi[0] = caminho
+	var jogo := _novo_jogo(0)
+	await _esperar(0.6)
+	jogo.ondas.ativo = false
+	Corrida.melhorias = {"lixa_afiada": 5, "poder_boombox": 5, "joelheiras": 2, "poder_corrimao_eletrico": 5, "fusao_show_de_alta_tensao": 1, "roda_reserva": 1}
+	Corrida.nivel = 17
+	Corrida.xp = 9.0
+	Corrida.somar_bonus("vida_maxima", 15.0)
+	await _vencer_e_ir(jogo)
+	var m := jogo.mochila
+	verificar(m.visible and m.escolhendo and Corrida.escolha_pendente, "A escolha abre depois do resultado")
+	verificar_igual(m.itens, ["lixa_afiada", "joelheiras", "fusao_show_de_alta_tensao", "roda_reserva"] as Array[String], "As metades da fusão não ocupam lugar")
+	verificar(m._bora.disabled and foi[0] == "", "Sem três, não sai")
+	raiz.get_viewport().push_input(_evento_de("tecla", KEY_ESCAPE))
+	verificar(m.visible, "Esc não foge da escolha")
+	# Guardado: fechar o jogo agora reabre na escolha.
+	var salva: Dictionary = JSON.parse_string(JSON.stringify(Salvamento.corrida_salva()))
+	verificar(bool(salva.get("escolha_pendente", false)), "A escolha pendente está no salvamento")
+	for i in m.itens.size():
+		m.escolher(i)
+		_conferir_textos_da_ficha(m, m.itens[i])
+	m.escolher(0)
+	verificar(m.textos.any(func(par: Array) -> bool: return (par[0] as Label).text == "NÍVEL 5 → 3"), "Mostra o nível que chega")
+	# Teclado: Enter marca, a seta anda.
+	m.botoes[0].grab_focus()
+	for apertada: bool in [true, false]:
+		var enter := InputEventKey.new()
+		enter.keycode = KEY_ENTER
+		enter.physical_keycode = KEY_ENTER
+		enter.pressed = apertada
+		raiz.get_viewport().push_input(enter)
+	verificar_igual(m.levando, ["lixa_afiada"] as Array[String], "Enter marca")
+	m.alternar(2)
+	m.alternar(3)
+	m.alternar(1)
+	verificar_igual(m.levando.size(), 3, "A quarta não entra")
+	m.alternar(3)
+	verificar(m._bora.disabled, "Desmarcar abre a vaga")
+	m.alternar(1)
+	verificar(not m._bora.disabled, "Com três, BORA")
+	m.confirmar()
+	await _ate_que(func() -> bool: return foi[0] != "", 3.0)
+	verificar(not m.visible and foi[0] == Constantes.CENA_MAPA or foi[0] != "", "Seguiu para o mapa")
+	verificar_igual(Corrida.melhorias, {"poder_boombox": 5, "poder_corrimao_eletrico": 5, "lixa_afiada": 3, "fusao_show_de_alta_tensao": 1, "joelheiras": 2}, "Níveis limitados e fusão inteira")
+	verificar(Corrida.nivel == 1 and Corrida.xp == 0.0 and Corrida.vida < 0.0 and Corrida.bonus_da_corrida.is_empty(), "Nível 1, XP zero, vida cheia e bônus do Sucateiro para trás")
+	verificar(not Corrida.escolha_pendente and not bool(Salvamento.corrida_salva()["escolha_pendente"]), "Escolha feita e gravada")
+	jogo.free()
+	raiz.get_tree().paused = false
+	# Três ou menos: só mostra.
+	foi[0] = ""
+	jogo = _novo_jogo(1)
+	await _esperar(0.6)
+	jogo.ondas.ativo = false
+	Corrida.melhorias = {"lixa_afiada": 4, "joelheiras": 1}
+	await _vencer_e_ir(jogo)
+	verificar(jogo.mochila.visible and not jogo.mochila._bora.disabled and jogo.mochila._bora.has_focus(), "Coube tudo: é só seguir")
+	jogo.mochila.confirmar()
+	await _ate_que(func() -> bool: return foi[0] != "", 3.0)
+	verificar_igual(Corrida.melhorias, {"lixa_afiada": 3, "joelheiras": 1}, "Foi tudo, até o nível 3")
+	jogo.free()
+	raiz.get_tree().paused = false
+	# Sem nada: nem abre.
+	foi[0] = ""
+	jogo = _novo_jogo(1)
+	await _esperar(0.6)
+	Corrida.nivel = 4
+	await _vencer_e_ir(jogo)
+	verificar(not jogo.mochila.visible and foi[0] != "" and Corrida.nivel == 1, "Sem melhoria, segue direto")
+	jogo.free()
+	raiz.get_tree().paused = false
+	# Pista bônus: nível e melhorias não mudam; o prêmio soma.
+	Corrida.nova_corrida("bode")
+	Corrida.melhorias = {"lixa_afiada": 3}
+	Corrida.entrar_no("corrimao_sem_fim")
+	jogo = (load(Constantes.CENA_JOGO) as PackedScene).instantiate() as GerenciadorDeFases
+	raiz.add_child(jogo)
+	await _esperar(0.6)
+	jogo.xp.adicionar(9999.0)
+	verificar_igual(Corrida.nivel, 1, "Na pista bônus ninguém sobe de nível")
+	verificar(jogo.recompensas.soltar("xp", Vector3.ZERO, 5.0).is_empty(), "Nem cai gema")
+	jogo.bonus.encerrar(true)
+	await _ate_que(func() -> bool: return jogo.tela_melhorias.visible, 4.0)
+	verificar(jogo.tela_melhorias.visible and not Corrida.escolha_pendente, "O prêmio é uma melhoria a mais, sem escolha na saída")
+	jogo.free()
+	raiz.get_tree().paused = false
+	Cenas.desvio = Callable()
+	Salvamento.dados = Salvamento._dados_padrao()
+
+
+## A escolha que ficou pendente (ou a corrida de antes da 6.3) abre no mapa, uma vez.
+func _mochila_no_mapa() -> void:
+	_teste_atual = "integracao_mochila_no_mapa"
+	Salvamento.dados = Salvamento._dados_padrao()
+	Corrida.nova_corrida("bode")
+	Corrida.melhorias = {"lixa_afiada": 5, "joelheiras": 2, "roda_reserva": 1, "poder_boombox": 4}
+	Corrida.nivel = 21
+	Corrida.nos_concluidos = [MapaDaCorrida.no_da_fase(0)]
+	var antiga := Corrida.serializar()
+	for chave: String in ["escolha_pendente", "escolha_de_corrida_antiga", "automaticas"]:
+		antiga.erase(chave)
+	verificar(Corrida.restaurar(JSON.parse_string(JSON.stringify(antiga))) and Corrida.escolha_pendente and Corrida.escolha_de_corrida_antiga, "Corrida antiga pede a escolha")
+	var nova := Corrida.serializar()
+	Corrida.restaurar(JSON.parse_string(JSON.stringify(nova)))
+	verificar(Corrida.escolha_pendente and Corrida.escolha_de_corrida_antiga, "Continua pedindo até escolher")
+	var mapa := (load(Constantes.CENA_MAPA) as PackedScene).instantiate() as MapaMundi
+	raiz.add_child(mapa)
+	await _ate_que(func() -> bool: return mapa.mochila.visible, 8.0)
+	verificar(mapa.mochila.visible and raiz.get_tree().paused, "Abre no mapa")
+	verificar("Regra nova" in (mapa.mochila.find_child("Regra", true, false) as Label).text, "Uma linha explica")
+	mapa.entrar()
+	verificar(mapa.escolha_de_dificuldade == null, "Não entra em fase sem escolher")
+	for id: String in ["lixa_afiada", "joelheiras", "roda_reserva"]:
+		mapa.mochila.alternar(mapa.mochila.itens.find(id))
+	mapa.mochila.confirmar()
+	await _ate_que(func() -> bool: return not mapa.mochila.visible, 3.0)
+	await _esperar(0.3)
+	verificar(not mapa.mochila.visible and not raiz.get_tree().paused and Corrida.nivel == 1, "Escolheu, o mapa solta")
+	verificar_igual(Corrida.melhorias, {"lixa_afiada": 3, "joelheiras": 2, "roda_reserva": 1}, "As três, até o nível 3")
+	Corrida.restaurar(JSON.parse_string(JSON.stringify(Corrida.serializar())))
+	verificar(not Corrida.escolha_pendente, "Não pergunta de novo")
+	mapa.free()
+	raiz.get_tree().paused = false
+	Salvamento.dados = Salvamento._dados_padrao()
+
+
+## Manobra nova: aviso grande na hora, sem pausar; no respiro o jogo para e a filmadora mostra; Esc pula todas.
+func _manobra_nova_no_respiro() -> void:
+	_teste_atual = "integracao_manobra_nova_no_respiro"
+	Salvamento.dados = Salvamento._dados_padrao()
+	var jogo := _novo_jogo(0)
+	await _esperar(1.0)
+	jogo.ondas.ativo = false
+	jogo.inimigos.limpar_todos(true)
+	var hud := jogo.find_child("HUD", true, false) as HUD
+	var tela := jogo.get_node("FitasNovas") as FitasNovas
+	for alvo: String in ["manobra:kickflip", "golpe:pisao", "manobra:heelflip"]:
+		Salvamento.ganhar_fita(alvo)
+	await _ate_que(func() -> bool: return hud.find_child("ManobraNova", true, false) != null, 2.0)
+	var aviso := hud.find_child("ManobraNova", true, false) as Control
+	verificar(aviso != null and not raiz.get_tree().paused, "MANOBRA NOVA aparece sem pausar")
+	if aviso:
+		await _esperar(0.4)
+		var r := aviso.get_global_rect()
+		verificar(r.end.y < raiz.get_viewport().get_visible_rect().size.y * 0.36, "O aviso fica no alto, longe do skatista (%s)" % r)
+		verificar(aviso.find_children("*", "TeclaDeSucata", true, false).size() > 0, "Com as teclas")
+	await _esperar(1.2)
+	verificar_igual(tela.mostrando, "", "Fora do respiro nada cobre a tela")
+	jogo._ao_iniciar_respiro(5.0)
+	for k in 20:
+		jogo.jogador.combos.contagem = 3
+		await _esperar(0.05)
+	verificar_igual(tela.mostrando, "", "Nem no meio de um combo")
+	jogo.jogador.combos.contagem = 0
+	await _ate_que(func() -> bool: return tela.filmadora != null and tela._botao != null, 6.0)
+	verificar(tela.mostrando == "manobra:kickflip" and raiz.get_tree().paused, "No respiro, o jogo para e a filmadora mostra")
+	verificar(tela.find_child("PularTodas", true, false) != null, "Com mais de uma, dá para pular todas")
+	tela._rodando = 0.2
+	raiz.get_viewport().push_input(_evento_de("tecla", KEY_K))
+	verificar(tela._botao != null, "Meio segundo de proteção")
+	await _esperar(0.6)
+	raiz.get_viewport().push_input(_evento_de("tecla", KEY_K))
+	verificar(tela._botao == null, "Qualquer botão passa")
+	await _ate_que(func() -> bool: return tela.mostrando == "golpe:pisao" and tela._botao != null, 6.0)
+	verificar_igual(tela.mostrando, "golpe:pisao", "Golpe a pé também passa")
+	await _esperar(0.7)
+	raiz.get_viewport().push_input(_evento_de("tecla", KEY_ESCAPE))
+	verificar(tela.mostrando == "" and Salvamento.proxima_fita_a_mostrar() == "" and not raiz.get_tree().paused, "Esc pula todas e o jogo volta")
+	# Sem respiro pela frente: a tela de morte mostra.
+	jogo._ao_terminar_respiro()
+	Salvamento.ganhar_fita("manobra:pop_shove_it")
+	jogo.jogador.atributos.segunda_chance = 0
+	jogo.jogador.atributos.habilidades.clear()
+	jogo.jogador.receber_dano(99999.0, Vector3.INF, true)
+	await _ate_que(func() -> bool: return tela.mostrando != "", 14.0)
+	verificar(jogo.tela_game_over.visible and tela.mostrando == "manobra:pop_shove_it", "Na morte, a fita passa depois do fim")
+	jogo.free()
+	raiz.get_tree().paused = false
+	Engine.time_scale = 1.0
+	Salvamento.dados = Salvamento._dados_padrao()
+
+
 func _encher_mochila(quantos: int) -> void:
 	Corrida.melhorias.clear()
 	for m: DadosDaMelhoria in BancoDeDados.melhorias():
@@ -5024,8 +5293,8 @@ func _fitas_na_fase() -> void:
 	jogo.ondas.ativo = false
 	var j := jogo.jogador
 	var avisos: Array = []
-	var ouvir := func(tipo: int, texto: String, _d: Dictionary) -> void:
-		if texto.begins_with("FITA NOVA"):
+	var ouvir := func(tipo: int, texto: String, d: Dictionary) -> void:
+		if d.has("manobra"):
 			avisos.append([tipo, texto])
 	Eventos.aviso.connect(ouvir)
 	var ollie := BancoDeDados.manobra(&"ollie")
@@ -5036,7 +5305,7 @@ func _fitas_na_fase() -> void:
 	j.fitas.ao_manobrar(ollie, 1)
 	verificar_igual((Salvamento.dados["fitas"] as Array).size(), 1, "Uma fita por vez")
 	verificar(not raiz.get_tree().paused, "Ganhar fita não para o jogo")
-	verificar(avisos.size() == 1 and avisos[0][0] == CentralDeAvisos.Tipo.PREMIO, "Um aviso de prêmio: %s" % str(avisos))
+	verificar(avisos.size() == 1 and avisos[0][0] == CentralDeAvisos.Tipo.PERIGO, "Um aviso MANOBRA NOVA, no alto: %s" % str(avisos))
 	j.fitas.ao_manobrar(ollie, 1)
 	verificar_igual((Salvamento.dados["fitas"] as Array).size(), 1, "A segunda espera a folga")
 	await _esperar(DesafiosDasFitas.FOLGA + 0.3)

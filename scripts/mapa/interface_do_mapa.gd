@@ -9,6 +9,7 @@ const VISITAS_COM_DICA := 3
 
 var botao_entrar: Button
 var _raiz: Control
+var _nivel: PanelContainer
 var _latinhas: Label
 var _douradas: Label
 var _linha_douradas: HBoxContainer
@@ -36,17 +37,20 @@ func _ready() -> void:
 	atualizar()
 
 
+func _texto_do_nivel() -> String:
+	var dados := BancoDeDados.personagem(StringName(Corrida.personagem_id))
+	var texto := "%s · NÍVEL %d" % [(dados.nome if dados else "?").to_upper(), Corrida.nivel]
+	return texto if Corrida.ciclo == 0 else texto + " · CICLO %d" % (Corrida.ciclo + 1)
+
+
 func _montar_topo() -> void:
 	var linha := HBoxContainer.new()
 	linha.position = Vector2(26, 20)
 	linha.add_theme_constant_override("separation", 12)
 	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_raiz.add_child(linha)
-	var dados := BancoDeDados.personagem(StringName(Corrida.personagem_id))
-	var nivel := "%s · NÍVEL %d" % [(dados.nome if dados else "?").to_upper(), Corrida.nivel]
-	if Corrida.ciclo > 0:
-		nivel += " · CICLO %d" % (Corrida.ciclo + 1)
-	linha.add_child(TemaDaInterface.fita(nivel, 15))
+	_nivel = TemaDaInterface.fita(_texto_do_nivel(), 15)
+	linha.add_child(_nivel)
 	linha.add_child(TemaDaInterface.icone_latinha(24))
 	_latinhas = TemaDaInterface.rotulo_xerox("0", 22, Constantes.COR_PAPEL, 3)
 	linha.add_child(_latinhas)
@@ -121,6 +125,7 @@ func _montar_balao() -> void:
 
 # --- Estado ------------------------------------------------------------------------------------------------
 func atualizar() -> void:
+	(_nivel.get_node("Texto") as Label).text = _texto_do_nivel()
 	_latinhas.text = FuncoesAuxiliares.formatar_numero(Corrida.latinhas_coletadas)
 	var achadas := Salvamento.latinhas_douradas()
 	_linha_douradas.visible = achadas > 0

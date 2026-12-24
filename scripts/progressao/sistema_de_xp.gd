@@ -2,10 +2,13 @@ class_name SistemaDeXP
 extends Node
 ## Experiência da corrida. XP vem das "gemas" deixadas pelos zumbis (SistemaDeRecompensas).
 ## Ao subir de nível, uma explosão limpa a área e logo depois o jogo pausa e oferece melhorias
-## (SistemaDeMelhorias). Vários níveis de uma vez geram várias escolhas em sequência.
+## (SistemaDeMelhorias). Vários níveis de uma vez: no máximo duas telas; o resto vira melhoria automática.
+## Na pista bônus ninguém sobe de nível.
 
 ## Entre a explosão e as cartas (o skatista fica protegido).
 const ATRASO_DAS_CARTAS := 0.4
+## No máximo uma explosão a cada tanto (s): ela solta gemas, que dão nível, que explodia de novo.
+const FOLGA_DA_EXPLOSAO := 3.0
 ## Quem morre na hora com a explosão (elites não).
 const MORREM_NA_EXPLOSAO: Array[StringName] = [&"comum", &"corredor"]
 
@@ -13,6 +16,7 @@ var nivel := 1
 var xp := 0.0
 var jogador: Jogador
 var _melhorias: SistemaDeMelhorias
+var _recarga_da_explosao := 0.0
 
 
 func _ready() -> void:
@@ -27,12 +31,16 @@ func configurar(novo_jogador: Jogador, melhorias: SistemaDeMelhorias) -> void:
 	_melhorias = melhorias
 
 
+func _physics_process(delta: float) -> void:
+	_recarga_da_explosao = maxf(_recarga_da_explosao - delta, 0.0)
+
+
 func necessaria() -> float:
 	return SistemaDeNiveis.xp_necessaria(nivel)
 
 
 func adicionar(quantidade: float) -> void:
-	if quantidade <= 0.0:
+	if quantidade <= 0.0 or Corrida.em_bonus():
 		return
 	var mult := jogador.atributos.mult_xp if jogador else 1.0
 	xp += quantidade * mult
@@ -49,11 +57,14 @@ func adicionar(quantidade: float) -> void:
 		Audio.tocar("nivel_acima")
 		if jogador:
 			jogador.recalcular_atributos()
-			explodir()
+			if _recarga_da_explosao <= 0.0:
+				_recarga_da_explosao = FOLGA_DA_EXPLOSAO
+				explodir()
+			elif jogador.pode_agir():
+				jogador.esquivar(ATRASO_DAS_CARTAS + 0.4)  # sem explosão, mas protegido até as cartas
 			EfeitosVisuais.texto_flutuante(jogador.global_position + Vector3(0, 1.0, 0), "NÍVEL %d!" % nivel, Constantes.COR_TOXICO, 48)
 		if _melhorias:
-			for i in subiu:
-				_melhorias.solicitar_escolha("nivel", ATRASO_DAS_CARTAS)
+			_melhorias.solicitar_niveis(subiu, ATRASO_DAS_CARTAS)
 
 
 ## Explosão de nível: mata comuns e corredores, empurra o resto e cura um pouco. O chefe só sente

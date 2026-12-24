@@ -32,8 +32,8 @@ func _ao_ganhar(alvo: String) -> void:
 	var m := CaminhoDasFitas.movimento(alvo)
 	if m == null:
 		return
-	Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "FITA NOVA: %s" % String(m.get("nome")).to_upper(),
-		{"fixo": true, "grande": true, "duracao": 3.0, "cor": FuncoesAuxiliares.cor_viva_da_classe(int(m.get("classe")))})
+	Eventos.aviso.emit(CentralDeAvisos.Tipo.PERIGO, String(m.get("nome")).to_upper(),
+		{"fixo": true, "manobra": m, "duracao": 2.5, "cor": FuncoesAuxiliares.cor_viva_da_classe(int(m.get("classe")))})
 	Audio.tocar("nivel_acima", -5.0, 0.0, 1.15)
 
 

@@ -8,7 +8,8 @@ extends Node
 ## - DICA: uma linha pequena no rodapé, acima das teclas.
 ## Fila: um PERIGO por vez, na frente dos outros; um PREMIO por vez; MANOBRA e DICA trocam a antiga.
 ## Quem esperou mais de 3 s é descartado, a não ser que `dados.fixo` seja verdadeiro.
-## Outros dados: "duracao", "cor", "icone" (ícone em pixel), "melhoria", "nivel" e "grande" (fita nova: letra maior e quase 3 s).
+## Outros dados: "duracao", "cor", "melhoria", "nivel" e "manobra" (DadosDeMovimento): MANOBRA NOVA ocupa o lugar do perigo, com nome em
+## pichação e as teclas, 2,5 s.
 
 enum Tipo { PERIGO, MANOBRA, PREMIO, ERRO, DICA }
 
@@ -93,10 +94,13 @@ func _chamar_proximos() -> void:
 func _mostrar(tipo: int) -> void:
 	var item: Dictionary = (fila[tipo] as Array).pop_front()
 	atual[tipo] = item
-	var duracao: float = minf(float(item["dados"].get("duracao", DURACAO[tipo])), DURACAO[tipo] * (1.6 if item["dados"].get("grande", false) else 1.0))
+	var duracao: float = float(item["dados"]["duracao"]) if item["dados"].has("manobra") else minf(float(item["dados"].get("duracao", DURACAO[tipo])), DURACAO[tipo])
 	_restante[tipo] = duracao
 	if tipo == Tipo.PERIGO and lugar_do_perigo:
-		_placa_de_perigo(item, duracao)
+		if item["dados"].has("manobra"):
+			_manobra_nova(item, duracao)
+		else:
+			_placa_de_perigo(item, duracao)
 	elif tipo == Tipo.PREMIO and lugar_do_premio:
 		_papelao_de_premio(item, duracao)
 
@@ -135,6 +139,44 @@ func _placa_de_perigo(item: Dictionary, duracao: float) -> void:
 	t.tween_callback(placa.queue_free)
 
 
+## MANOBRA NOVA! (ou GOLPE NOVO!): o nome pichado na cor da classe e as teclas, no topo. Não pausa.
+func _manobra_nova(item: Dictionary, duracao: float) -> void:
+	_limpar(lugar_do_perigo)
+	var m: DadosDeMovimento = item["dados"]["manobra"]
+	var cor: Color = item["dados"]["cor"]
+	var ficha := FichaDeMovimento.da_manobra(m) if m is DadosDaManobra else FichaDeMovimento.do_golpe(m)
+	var coluna := VBoxContainer.new()
+	coluna.name = "ManobraNova"
+	coluna.alignment = BoxContainer.ALIGNMENT_CENTER
+	coluna.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	coluna.add_theme_constant_override("separation", 0)
+	var aviso := TemaDaInterface.fita("MANOBRA NOVA!" if m is DadosDaManobra else "GOLPE NOVO!", 19, cor)
+	aviso.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	aviso.rotation = deg_to_rad(-2.0)
+	coluna.add_child(aviso)
+	var nome := TemaDaInterface.rotulo_com_fonte(item["texto"], TemaDaInterface.fonte_pixacao(), 50 if String(item["texto"]).length() < 15 else 36, cor, 12)
+	nome.name = "Texto"
+	nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	coluna.add_child(nome)
+	var teclas := TemaDaInterface.teclas_da_sequencia(ficha.tokens, 36)
+	teclas.alignment = BoxContainer.ALIGNMENT_CENTER
+	coluna.add_child(teclas)
+	lugar_do_perigo.add_child(coluna)
+	var medida := coluna.get_combined_minimum_size()
+	coluna.position = Vector2((lugar_do_perigo.size.x - medida.x) * 0.5, 0)
+	coluna.pivot_offset = medida * 0.5
+	coluna.modulate.a = 0.0
+	var t := coluna.create_tween()
+	if not Configuracoes.reduzir_efeitos:
+		coluna.scale = Vector2.ONE * 1.5
+		t.set_parallel(true).tween_property(coluna, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(coluna, "modulate:a", 1.0, 0.1)
+	t.set_parallel(false)
+	t.tween_interval(maxf(duracao - 0.45, 0.2))
+	t.tween_property(coluna, "modulate:a", 0.0, 0.25)
+	t.tween_callback(coluna.queue_free)
+
+
 func _papelao_de_premio(item: Dictionary, duracao: float) -> void:
 	_limpar(lugar_do_premio)
 	var dados: Dictionary = item["dados"]
@@ -147,7 +189,7 @@ func _papelao_de_premio(item: Dictionary, duracao: float) -> void:
 	peca.add_child(linha)
 	if dados.get("melhoria") is DadosDaMelhoria:
 		linha.add_child(TemaDaInterface.icone_de_melhoria(dados["melhoria"], 34))
-	var texto := TemaDaInterface.rotulo(item["texto"], (30 if String(item["texto"]).length() < 24 else 24) if dados.get("grande", false) else (19 if String(item["texto"]).length() < 28 else 15), Constantes.COR_PRETO, true, 0)
+	var texto := TemaDaInterface.rotulo(item["texto"], 19 if String(item["texto"]).length() < 28 else 15, Constantes.COR_PRETO, true, 0)
 	texto.name = "Texto"
 	linha.add_child(texto)
 	if int(dados.get("nivel", 1)) > 1:

@@ -5,6 +5,9 @@ extends Control
 ## objeto e abre a ficha de papelão (agora, próximo nível, marco e dica de fusão). À direita, o
 ## skatista com as peças e os atributos que importam, com quanto subiram desde o começo da corrida.
 ##
+## Depois de vencer uma fase ela abre como "O QUE VAI NA MOCHILA?" (`abrir_escolha`): três coisas entram, com o nível
+## limitado, e o resto fica na calçada. Só sai com a escolha feita.
+##
 ## Pausa o jogo. O 3D só existe enquanto ela está aberta.
 ## Câmera ortográfica: 100 pixels da base 1280×720 por metro, com a origem no meio da tela.
 
@@ -25,7 +28,12 @@ const TINTA := Color("1c130a")
 const ATRIBUTOS := [["mult_dano", "DANO"], ["chance_critico", "CRÍTICO"], ["raio_impacto_mult", "ÁREA"], ["velocidade_maxima", "VELOCIDADE"],
 	["vida_maxima", "VIDA"], ["reducao_dano", "DEFESA"], ["derrapadas", "DERRAPADAS"]]
 
+signal escolha_feita
+
 var jogador: Jogador
+## Escolhendo o que vai para a próxima fase; `levando` são os ids já marcados.
+var escolhendo := false
+var levando: Array[String] = []
 ## Ids na ordem em que foram pegos (a mesma dos objetos e botões).
 var itens: Array[String] = []
 var botoes: Array[Button] = []
@@ -39,6 +47,12 @@ var _objetos: Array[Node3D] = []
 var _boneco: BonecoNoSkate
 var _ficha: Control
 var _tempo := 0.0
+var _suportes: Array[Node3D] = []
+var _marcas: Array[Control] = []
+var _numeros: Array[Label] = []
+var _bora: Button
+var _conta: Label
+var _guardando := false
 
 
 func _init() -> void:
@@ -103,7 +117,7 @@ static func dica_de_fusao(id: String) -> String:
 func atributos_da_corrida() -> Array[Array]:
 	var dados := BancoDeDados.personagem(StringName(Corrida.personagem_id))
 	var base := AtributosDoJogador.calcular(dados, ConstrutorDeSkate.pecas_equipadas(), {}, true, {}, 1)
-	var agora := jogador.atributos if jogador and jogador.atributos else AtributosDoJogador.calcular(dados, ConstrutorDeSkate.pecas_equipadas(), Corrida.melhorias, true, Corrida.bonus_da_corrida, Corrida.nivel)
+	var agora := AtributosDoJogador.calcular(dados, ConstrutorDeSkate.pecas_equipadas(), Corrida.melhorias_levando(levando), true, {}, 1) if escolhendo else jogador.atributos if jogador and jogador.atributos else AtributosDoJogador.calcular(dados, ConstrutorDeSkate.pecas_equipadas(), Corrida.melhorias, true, Corrida.bonus_da_corrida, Corrida.nivel)
 	var lista: Array[Array] = []
 	for par: Array in ATRIBUTOS:
 		var de := 0.0
@@ -112,7 +126,7 @@ func atributos_da_corrida() -> Array[Array]:
 		if par[0] == "derrapadas":
 			formato = "%d"
 			de = BancoDeDados.balanceamento().derrapada_cargas
-			ate = de + Corrida.nivel_da_melhoria("roda_reserva")
+			ate = de + int((Corrida.melhorias_levando(levando) if escolhendo else Corrida.melhorias).get("roda_reserva", 0))
 		else:
 			de = float(base.get(par[0]))
 			ate = float(agora.get(par[0]))
@@ -134,6 +148,31 @@ func abrir() -> void:
 	for id in Corrida.melhorias:
 		if BancoDeDados.melhoria(StringName(id)) and Corrida.nivel_da_melhoria(id) > 0:
 			itens.append(String(id))
+	_mostrar()
+
+
+## A fase foi vencida: escolher o que vai junto. Sem nada para levar, segue direto. Espere por `escolha_feita`
+## se `Corrida.escolha_pendente` continuar verdadeira.
+func abrir_escolha() -> void:
+	if visible:
+		return
+	itens = Corrida.itens_da_mochila()
+	if itens.is_empty():
+		Corrida.fechar_mochila([])
+		return
+	escolhendo = true
+	levando.clear()
+	if so_mostra():
+		levando.assign(itens)
+	_mostrar()
+
+
+## Cabe tudo: não há o que escolher.
+func so_mostra() -> bool:
+	return itens.size() <= Corrida.CABEM_NA_MOCHILA
+
+
+func _mostrar() -> void:
 	visible = true
 	get_tree().paused = true
 	Eventos.pausa_alterada.emit(true)
@@ -150,6 +189,12 @@ func fechar() -> void:
 	_raiz = null
 	_boneco = null
 	_objetos.clear()
+	_suportes.clear()
+	_marcas.clear()
+	_numeros.clear()
+	_bora = null
+	_conta = null
+	_guardando = false
 	botoes.clear()
 	textos.clear()
 	escolhido = -1
@@ -157,9 +202,78 @@ func fechar() -> void:
 	Eventos.hud_coberto.emit(false)
 	Eventos.pausa_alterada.emit(false)
 	Audio.tocar("mochila_fecha", -5.0)
+	if escolhendo:
+		escolhendo = false
+		escolha_feita.emit()
+
+
+# --- O que vai na mochila -------------------------------------------------------------------------------
+func alternar(i: int) -> void:
+	if not escolhendo or _guardando or so_mostra():
+		return
+	escolher(i)
+	var id := itens[i]
+	if id in levando:
+		levando.erase(id)
+		Audio.tocar("clique", -6.0)
+	elif levando.size() >= Corrida.CABEM_NA_MOCHILA:
+		Audio.tocar("erro", -6.0)
+		_piscar_conta()
+		return
+	else:
+		levando.append(id)
+		Audio.tocar("mochila_abre", -8.0, 0.1, 1.3)
+	_atualizar_escolha()
+
+
+## Marca a giz o que vai, conta quantas faltam e refaz os números.
+func _atualizar_escolha() -> void:
+	for i in itens.size():
+		_marcas[i].visible = itens[i] in levando
+	var faltam := mini(Corrida.CABEM_NA_MOCHILA, itens.size()) - levando.size()
+	_bora.disabled = faltam > 0
+	_conta.text = "VAI TUDO" if so_mostra() else ("FALTA %d" % faltam if faltam > 0 else "FECHOU!")
+	_conta.add_theme_color_override("font_color", GIZ if faltam > 0 else Constantes.COR_VERDE_ACIDO)
+	for r in _numeros:
+		r.queue_free()
+	_numeros.clear()
+	_escrever_atributos()
+
+
+func _piscar_conta() -> void:
+	var t := _conta.create_tween()
+	for cor: Color in [Constantes.COR_VERMELHO, Constantes.COR_VERDE_ACIDO]:
+		t.tween_property(_conta, "theme_override_colors/font_color", cor, 0.12)
+
+
+## O que vai pula para dentro da mochila; o resto fica na calçada.
+func confirmar() -> void:
+	if not escolhendo or _guardando or _bora.disabled:
+		return
+	_guardando = true
+	if not Configuracoes.reduzir_efeitos:
+		Audio.tocar("mochila_fecha", -3.0)
+		var boca := no_chao(CANTO + CELULA * Vector2(5.0, 2.0)) + Vector3(0, 0.3, 0)
+		var t := create_tween().set_parallel(true)
+		for i in itens.size():
+			_marcas[i].visible = false
+			if itens[i] in levando:
+				var atraso := 0.07 * levando.find(itens[i])
+				t.tween_property(_suportes[i], "position", boca, 0.3).set_delay(atraso).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_BACK)
+				t.tween_property(_suportes[i], "scale", Vector3.ONE * 0.05, 0.3).set_delay(atraso)
+		await t.finished
+		await get_tree().create_timer(0.15, true, false, true).timeout
+	Corrida.fechar_mochila(levando.duplicate())
+	fechar()
 
 
 func _input(evento: InputEvent) -> void:
+	if visible and escolhendo:
+		# Só sai com a escolha feita.
+		if evento.is_action_pressed("mochila") or evento.is_action_pressed("pausar") or evento.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			_piscar_conta()
+		return
 	if visible and (evento.is_action_pressed("mochila") or evento.is_action_pressed("pausar") or evento.is_action_pressed("ui_cancel")):
 		get_viewport().set_input_as_handled()
 		fechar()
@@ -180,18 +294,22 @@ func _montar() -> void:
 	var pontos := lugares()
 	for i in itens.size():
 		_por_objeto(construtor, i, pontos[i % pontos.size()])
-	var titulo := TemaDaInterface.titulo_pixo("MEUS ITENS", 38, Constantes.COR_VERDE_SPRAY)
+	var titulo := TemaDaInterface.titulo_pixo("O QUE VAI NA MOCHILA?" if escolhendo else "MEUS ITENS", 38, Constantes.COR_VERDE_SPRAY)
 	titulo.position = Vector2(30, 8)
 	titulo.rotation = deg_to_rad(-1.5)
 	_raiz.add_child(titulo)
-	_escrever_atributos()
-	var fechar_botao := TemaDaInterface.botao("FECHAR", fechar, 18)
-	fechar_botao.name = "Fechar"
-	_raiz.add_child(fechar_botao)
-	fechar_botao.position = Vector2(1130, 660)
-	var tecla := TemaDaInterface.tecla("mochila", 34)
-	tecla.position = Vector2(1086, 667)
-	_raiz.add_child(tecla)
+	var fechar_botao: Button
+	if escolhendo:
+		fechar_botao = _montar_escolha()
+	else:
+		_escrever_atributos()
+		fechar_botao = TemaDaInterface.botao("FECHAR", fechar, 18)
+		fechar_botao.name = "Fechar"
+		_raiz.add_child(fechar_botao)
+		fechar_botao.position = Vector2(1130, 660)
+		var tecla := TemaDaInterface.tecla("mochila", 34)
+		tecla.position = Vector2(1086, 667)
+		_raiz.add_child(tecla)
 	if itens.is_empty():
 		_montar_vazia()
 		fechar_botao.grab_focus()
@@ -202,10 +320,55 @@ func _montar() -> void:
 		_ficha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_raiz.add_child(_ficha)
 		escolher(0)
-		botoes[0].grab_focus()
+		(fechar_botao if escolhendo and so_mostra() else botoes[0]).grab_focus()
 	if not Configuracoes.reduzir_efeitos:
 		_raiz.modulate.a = 0.0
 		_raiz.create_tween().tween_property(_raiz, "modulate:a", 1.0, 0.12)
+
+
+## Marcas de giz, a conta e o botão que fecha a mochila.
+func _montar_escolha() -> Button:
+	for b in botoes:
+		var marca := TemaDaInterface.rotulo_pixo("VAI", 24, Constantes.COR_VERDE_ACIDO, 8)
+		marca.position = b.position + Vector2(20, 48)
+		marca.rotation = deg_to_rad(-8.0)
+		marca.visible = false
+		var volta := Control.new()
+		volta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		volta.position = b.position + CELULA * 0.5
+		volta.draw.connect(_riscar_volta.bind(volta))
+		volta.visible = false
+		volta.add_child(marca)
+		marca.position -= volta.position
+		marca.visible = true
+		_raiz.add_child(volta)
+		_marcas.append(volta)
+	_conta = TemaDaInterface.rotulo_pixo("", 26, GIZ, 8)
+	_conta.name = "Conta"
+	_conta.position = Vector2(646, 18)
+	_raiz.add_child(_conta)
+	var regra := TemaDaInterface.rotulo_marcador("Cabem 3. O resto fica na calçada, e você volta ao nível 1." if not so_mostra() else "Coube tudo. Você volta ao nível 1.", 17, GIZ, 6)
+	if Corrida.escolha_de_corrida_antiga:
+		regra.text = "Regra nova: só 3 coisas passam de fase, até o nível 3. " + ("Escolha uma vez e siga a corrida." if not so_mostra() else "As suas couberam.")
+	regra.name = "Regra"
+	regra.position = Vector2(34, 474)
+	_raiz.add_child(regra)
+	_bora = TemaDaInterface.botao_principal("BORA", confirmar, 24)
+	_bora.name = "Bora"
+	_raiz.add_child(_bora)
+	_bora.position = Vector2(1040, 652)
+	_bora.custom_minimum_size.x = 200
+	_atualizar_escolha()
+	return _bora
+
+
+## Uma volta de giz em torno do que vai, meio torta.
+func _riscar_volta(no: Control) -> void:
+	var pontos := PackedVector2Array()
+	for k in 23:
+		var a := TAU * k / 20.0 + 0.4
+		pontos.append(Vector2(cos(a) * (39.0 + sin(a * 3.0) * 1.5), sin(a) * (40.0 + cos(a * 2.0) * 2.0)) * (1.0 + 0.004 * k))
+	no.draw_polyline(pontos, Constantes.COR_VERDE_ACIDO, 3.0)
 
 
 ## Uma janela 3D em baixa resolução, com luz de poste. Devolve a raiz do mundo dela.
@@ -352,6 +515,7 @@ func _por_objeto(construtor: PecasDasMelhorias, i: int, tela: Vector2) -> void:
 	suporte.name = "Item%d" % i
 	suporte.position = no_chao(tela + Vector2(0, 14))
 	_mundo.add_child(suporte)
+	_suportes.append(suporte)
 	# Mancha embaixo: quanto mais usado, mais sujo.
 	var mancha := MalhaLowPoly.new()
 	mancha.cilindro(Vector3(0.05, 0.004, 0.03), 0.2 + 0.16 * cheio, 0.006, 9, Color(0.25, 0.24, 0.26))
@@ -374,6 +538,8 @@ func _por_objeto(construtor: PecasDasMelhorias, i: int, tela: Vector2) -> void:
 	b.tooltip_text = ""
 	b.focus_entered.connect(escolher.bind(i))
 	b.mouse_entered.connect(b.grab_focus)
+	if escolhendo:
+		b.pressed.connect(alternar.bind(i))
 	_raiz.add_child(b)
 	botoes.append(b)
 
@@ -419,6 +585,7 @@ func _escrever_atributos() -> void:
 			r.size.y = passo
 			r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			_raiz.add_child(r)
+			_numeros.append(r)
 
 
 # --- Ficha ---------------------------------------------------------------------------------------------------
@@ -459,6 +626,7 @@ func _escrever_ficha() -> void:
 	textos.clear()
 	var m := BancoDeDados.melhoria(StringName(itens[escolhido]))
 	var nivel := Corrida.nivel_da_melhoria(m.id)
+	var sozinha := int(Corrida.automaticas.get(String(m.id), 0))
 	var papel := Panel.new()
 	papel.add_theme_stylebox_override("panel", Sucata3D.estilo(Sucata3D.Peca.CARTA_COMUM, "normal", 3))
 	papel.size = FICHA.size
@@ -474,8 +642,18 @@ func _escrever_ficha() -> void:
 	icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ficha.add_child(icone)
 	_escrever(m.nome, Rect2(102, 12, 178, 46), pixo, 24, 13, TINTA, 2)
-	_escrever("%s · NÍVEL %d DE %d" % [CartaDeMelhoria.NOMES[CartaDeMelhoria.tipo_da(m)], nivel, maxi(m.nivel_maximo, nivel)], Rect2(102, 58, 178, 24), titulo, 17, 11, Color("5a1c08"))
+	_escrever("%s · NÍVEL %d DE %d" % [CartaDeMelhoria.NOMES[CartaDeMelhoria.tipo_da(m)], nivel, maxi(m.nivel_maximo, nivel)], Rect2(102, 58, 178, 24 if sozinha == 0 else 16), titulo, 17, 11, Color("5a1c08"))
+	if sozinha > 0:
+		_escrever("%d SUBI%s SOZINHA%s" % [sozinha, "U" if sozinha == 1 else "RAM", "" if sozinha == 1 else "S"], Rect2(102, 72, 178, 16), marcador, 13, 10, Color("7a1206"))
 	_escrever(m.descricao, Rect2(30, 88, 250, 104), marcador, 16, 11, TINTA, 6)
+	if escolhendo:
+		var depois := Corrida.nivel_na_mochila(String(m.id))
+		_escrever("NÍVEL %d → %d" % [nivel, depois] if depois != nivel else "NÍVEL %d, VAI INTEIRA" % nivel, Rect2(302, 10, 500, 34), titulo, 26, 16, Color("5a1c08"))
+		_escrever("Hoje: " + efeito_no_nivel(m, nivel), Rect2(302, 48, 246, 100), marcador, 16, 11, TINTA, 6)
+		_escrever("Na próxima fase: " + efeito_no_nivel(m, depois), Rect2(570, 48, 252, 100), marcador, 16, 11, TINTA, 6)
+		if m.eh_evolucao():
+			_escrever("As duas metades vão junto e não ocupam lugar.", Rect2(302, 156, 470, 34), marcador, 17, 11, Color("35186b"))
+		return
 	var no_talo := nivel >= m.nivel_maximo
 	_escrever("AGORA", Rect2(302, 10, 246, 28), titulo, 20, 16, Color("5a1c08"))
 	_escrever(efeito_no_nivel(m, nivel), Rect2(302, 38, 246, 88), marcador, 16, 11, TINTA, 6)

@@ -146,7 +146,7 @@ Feito e testado (284 testes, 46.055 verificações, 0 falhas). O andamento de ca
   - Fases cheias do próprio tema, sem parede piscando (`testes/faces_sobrepostas.gd`) e Pista Velha de 131 m.
   - **Pixo** é Decal (`scripts/fases/pixo/`, texturas de `ferramentas/gerar_pixos.py`); muro de taguear com mini cutscene.
   - **Fitas**: cada manobra e golpe tem uma forma de conseguir e um efeito próprio (`ferramentas/fitas_e_efeitos.py`, `CaminhoDasFitas`,
-    `DesafiosDasFitas`, `EfeitosProprios` com teto de 8%). Salvamento versão 9.
+    `DesafiosDasFitas`, `EfeitosProprios` com teto de 8%). Salvamento versão 9 (10 na 6.3).
   - **Telas 3D** em cima do `Palco3D`: cortiça (`TelaDeConquistas`), bancada (`TelaDeDesbloqueios`) e fliperama (`TelaDeEstatisticas`). Objeto low poly se faz com
     `OficinaDeObjetos`; objeto no meio de texto é `MiniaturaDeObjeto`. Conquista ou melhoria nova precisa do objeto dela (o teste cobra).
 - **Interface de sucata**: botões de tábua 3D com letra pregada (`Madeira3D` + `Sucata3D`), teclas 3D que seguem teclado/controle (`TeclaDeSucata`), papel colado

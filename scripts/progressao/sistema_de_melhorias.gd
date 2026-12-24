@@ -5,7 +5,8 @@ extends Node
 ##   oferecer melhorias que já estão no nível máximo.
 ## - Baús de minichefe sorteiam com raridade melhor.
 ## - "Rerrolar" usa as rerrolagens compradas na Oficina (Sorte Grande).
-## - Se tudo estiver no máximo, oferece recompensas alternativas (cura e latinhas).
+## - Níveis abrem no máximo duas telas seguidas; do terceiro em diante, algo que a pessoa já tem sobe sozinho.
+## - Se tudo estiver no máximo, nível dá cura ou latinhas direto; baú e fita ainda abrem a tela.
 
 signal escolha_solicitada(opcoes: Array, origem: String)
 signal escolha_concluida
@@ -24,6 +25,10 @@ const BAUS_DO_SUFOCO := [
 	{"cartas": 4, "garantida": 3, "escolhas": 1},
 ]
 
+## Telas de nível seguidas (com menos de FOLGA_ENTRE_TELAS segundos de jogo entre elas).
+const TELAS_SEGUIDAS := 2
+const FOLGA_ENTRE_TELAS := 15.0
+
 var jogador: Jogador
 var pendentes: Array[String] = []
 var opcoes_atuais: Array = []
@@ -31,6 +36,9 @@ var origem_atual := ""
 var rerrolagens_usadas := 0
 var aberta := false
 var _rng := RandomNumberGenerator.new()
+var _tempo := 0.0
+var _telas_de_nivel := 0
+var _fim_da_tela_de_nivel := -INF
 
 
 func _ready() -> void:
@@ -40,6 +48,10 @@ func _ready() -> void:
 
 func configurar(novo_jogador: Jogador) -> void:
 	jogador = novo_jogador
+
+
+func _process(delta: float) -> void:
+	_tempo += delta
 
 
 ## Gera opções (DadosDaMelhoria) disponíveis.
@@ -118,6 +130,51 @@ func _alternativas() -> Array:
 	return [cura, latinhas]
 
 
+## Ainda existe carta de verdade para oferecer?
+func ha_o_que_melhorar() -> bool:
+	return BancoDeDados.melhorias().any(func(m: DadosDaMelhoria) -> bool:
+		return Corrida.nivel_da_melhoria(m.id) < m.nivel_maximo and m.disponivel_na_corrida())
+
+
+## Níveis ganhos de uma vez: até duas telas, o resto sobe sozinho.
+func solicitar_niveis(quantidade: int, atraso := 0.0) -> void:
+	for i in quantidade:
+		if not ha_o_que_melhorar():
+			_premio_direto()
+			continue
+		if not (aberta and origem_atual == "nivel") and not "nivel" in pendentes and _tempo - _fim_da_tela_de_nivel >= FOLGA_ENTRE_TELAS:
+			_telas_de_nivel = 0
+		if _telas_de_nivel < TELAS_SEGUIDAS:
+			_telas_de_nivel += 1
+			solicitar_escolha("nivel", atraso)
+		elif not melhorar_sozinho():
+			_premio_direto()
+
+
+## Sobe um nível de algo que a pessoa já tem (nunca poder novo nem fusão). Devolve false se tudo está no máximo.
+func melhorar_sozinho() -> bool:
+	var pesos := {}
+	for id: String in Corrida.melhorias:
+		var m := BancoDeDados.melhoria(StringName(id))
+		if m and not m.eh_evolucao() and Corrida.nivel_da_melhoria(id) < m.nivel_maximo:
+			pesos[m] = maxf(m.peso, 0.05)
+	if pesos.is_empty():
+		return false
+	var escolhida := FuncoesAuxiliares.escolher_ponderado(pesos, _rng) as DadosDaMelhoria
+	var nivel := Corrida.adicionar_melhoria(escolhida.id)
+	Corrida.automaticas[String(escolhida.id)] = int(Corrida.automaticas.get(String(escolhida.id), 0)) + 1
+	if jogador:
+		jogador.recalcular_atributos()
+	Eventos.melhoria_automatica.emit(escolhida, nivel)
+	return true
+
+
+## Nada mais para subir: cura se está machucado, latinhas se não.
+func _premio_direto() -> void:
+	var machucado := jogador != null and jogador.vida < jogador.atributos.vida_maxima * 0.7
+	_aplicar(_alternativas()[0 if machucado else 1])
+
+
 ## 1 a 6 para um baú do Sufoco; 0 para as outras origens.
 static func numero_do_bau(origem: String) -> int:
 	return clampi(origem.trim_prefix("sufoco_").to_int(), 0, BAUS_DO_SUFOCO.size()) if origem.begins_with("sufoco_") else 0
@@ -144,6 +201,12 @@ func _abrir_proxima() -> void:
 		pendentes.clear()
 		return
 	origem_atual = pendentes.pop_front()
+	if origem_atual == "nivel" and not ha_o_que_melhorar():
+		_premio_direto()
+		if pendentes.is_empty():
+			escolha_concluida.emit()
+		_abrir_proxima()
+		return
 	var quantidade := quantidade_de_cartas(origem_atual)
 	opcoes_atuais = gerar_opcoes(quantidade, origem_atual)
 	aberta = true
@@ -179,6 +242,17 @@ func rerrolar() -> Array:
 func escolher(melhoria: DadosDaMelhoria) -> void:
 	if melhoria == null:
 		return
+	_aplicar(melhoria)
+	if origem_atual == "nivel":
+		_fim_da_tela_de_nivel = _tempo
+	aberta = false
+	opcoes_atuais = []
+	escolha_concluida.emit()
+	if not pendentes.is_empty():
+		_abrir_proxima.call_deferred()
+
+
+func _aplicar(melhoria: DadosDaMelhoria) -> void:
 	match String(melhoria.id):
 		"_cura":
 			if jogador:
@@ -191,8 +265,3 @@ func escolher(melhoria: DadosDaMelhoria) -> void:
 			if jogador:
 				jogador.recalcular_atributos()
 			Eventos.melhoria_escolhida.emit(melhoria, nivel)
-	aberta = false
-	opcoes_atuais = []
-	escolha_concluida.emit()
-	if not pendentes.is_empty():
-		_abrir_proxima.call_deferred()

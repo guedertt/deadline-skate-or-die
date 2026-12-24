@@ -1,11 +1,15 @@
 class_name FitasNovas
 extends CanvasLayer
 ## Apresenta as fitas que o jogador acabou de ganhar, uma por vez: a fita cai na estante, entra na filmadora e o skatista
-## faz o movimento na telinha, com as teclas acendendo. Só sai quando a pessoa confirma; aí a fita vai para a estante e
-## vem a próxima. A fila mora no salvamento: se o jogo fechar no meio, ela aparece no menu ou no mapa.
+## faz o movimento na telinha, com as teclas acendendo e o que ela faz na luta. Qualquer botão manda a fita para a estante
+## e vem a próxima; Esc pula todas. Na fase, ela espera o respiro entre ondas; sem respiro, o resultado ou a morte. A fila mora no salvamento: se o jogo fechar no meio, ela aparece no menu ou no mapa.
 
 ## Deixa o resultado aparecer antes de cobrir a tela.
 const ESPERA := 2.2
+## No respiro da fase não há tela para ler antes.
+const ESPERA_NA_FASE := 0.5
+## A tecla que a pessoa já estava apertando não fecha a fita.
+const ESPERA_PARA_FECHAR := 0.5
 
 ## Devolve se agora pode cobrir a tela.
 var pode := Callable()
@@ -23,6 +27,7 @@ var _botao: Button
 var _papel: Control
 var _foco_de_antes: Control
 var _pausei := false
+var _rodando := 0.0
 
 
 static func criar(pai: Node, quando: Callable) -> FitasNovas:
@@ -45,9 +50,10 @@ func _process(delta: float) -> void:
 			_espera = 0.0
 			return
 		_espera += delta
-		if _espera > ESPERA:
+		if _espera > (ESPERA_NA_FASE if _na_fase() else ESPERA):
 			_abrir()
 		return
+	_rodando += delta
 	for nome: String in ["Placa", "Recado"]:
 		(_raiz.get_node(nome) as Control).visible = _estante.perto < 0.01
 	for i in _nomes.size():
@@ -63,9 +69,20 @@ func _input(evento: InputEvent) -> void:
 		if evento is InputEventKey or evento is InputEventJoypadButton or evento is InputEventJoypadMotion:
 			get_viewport().set_input_as_handled()
 		return
-	if evento.is_action_pressed("ui_cancel") or evento.is_action_pressed("pausar"):
+	var apertou: bool = (evento is InputEventKey or evento is InputEventJoypadButton) and evento.is_pressed() and not evento.is_echo()
+	if evento is InputEventKey or evento is InputEventJoypadButton or evento is InputEventJoypadMotion:
 		get_viewport().set_input_as_handled()
+	if not apertou or _rodando < ESPERA_PARA_FECHAR:
+		return
+	if evento.is_action_pressed("ui_cancel") or evento.is_action_pressed("pausar"):
+		pular_todas()
+	else:
 		confirmar()
+
+
+## No meio da partida (o jogo corria e foi esta tela que parou)?
+func _na_fase() -> bool:
+	return not get_tree().paused and get_parent() is GerenciadorDeFases
 
 
 func _abrir() -> void:
@@ -142,12 +159,22 @@ func _rodar() -> void:
 	titulo.position = Vector2(290, 8)
 	titulo.size = Vector2(700, 74)
 	_papel.add_child(titulo)
-	var efeito := TemaDaInterface.fita("SÓ DELA: " + m.efeito_texto, 21, Constantes.COR_PAPEL, Constantes.COR_PRETO, -0.04)
+	_rodando = 0.0
+	var efeito := TemaDaInterface.fita("NA LUTA: " + m.efeito_texto, 21, Constantes.COR_PAPEL, Constantes.COR_PRETO, -0.04)
 	efeito.position = Vector2(60, 652)
 	_papel.add_child(efeito)
 	_botao = TemaDaInterface.botao_principal("PRA ESTANTE", confirmar, 24)
 	_botao.position = Vector2(1000, 632)
 	_papel.add_child(_botao)
+	if _i < _fila.size() - 1:
+		var pular := TemaDaInterface.botao("PULAR TODAS", pular_todas, 18)
+		pular.name = "PularTodas"
+		pular.focus_mode = Control.FOCUS_NONE
+		pular.position = Vector2(1040, 20)
+		_papel.add_child(pular)
+		var tecla := TemaDaInterface.tecla("pausar", 34)
+		tecla.position = Vector2(994, 26)
+		_papel.add_child(tecla)
 	_botao.grab_focus.call_deferred()
 	Audio.tocar("combo_especial", -6.0, 0.0)
 
@@ -168,8 +195,17 @@ func confirmar() -> void:
 	t.tween_callback(_proxima)
 
 
+## Todas para a estante de uma vez: já valem, e a lista de golpes mostra cada uma quando a pessoa quiser.
+func pular_todas() -> void:
+	for alvo: String in _fila.slice(_i):
+		Salvamento.fita_mostrada(alvo)
+	Audio.tocar("clique", -6.0)
+	fechar()
+
+
 func fechar() -> void:
 	mostrando = ""
+	filmadora = null
 	_botao = null
 	_espera = 0.0
 	if _raiz:

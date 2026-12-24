@@ -83,6 +83,8 @@ var melhor_combo_da_fase := 0
 var feitos: Dictionary = {}
 ## Regras da pista bônus (null numa fase normal).
 var bonus: ModoBonus
+## Entre uma onda e outra (Eventos.respiro_iniciado).
+var em_respiro := false
 
 
 func _ready() -> void:
@@ -107,7 +109,7 @@ func _ready() -> void:
 	_configurar_sistemas()
 	Audio.tocar_musica(fase.musica, 2.0)
 	Eventos.fase_iniciada.emit(fase)
-	FitasNovas.criar(self, func() -> bool: return tela_fase_concluida.visible)
+	FitasNovas.criar(self, pode_mostrar_fita)
 	PecaNova.criar(self, func() -> bool: return tela_fase_concluida.visible,
 		func() -> bool: return pode_abrir_mochila() and entrada == null and Engine.time_scale > 0.99)
 	var nome := _por_nome_da_fase()
@@ -210,7 +212,7 @@ func _configurar_sistemas() -> void:
 	Eventos.chefe_surgiu.connect(_ao_surgir_chefe)
 	Eventos.horda_iniciada.connect(_ao_iniciar_horda)
 	Eventos.respiro_iniciado.connect(_ao_iniciar_respiro)
-	Eventos.respiro_terminado.connect(func() -> void: Audio.baixar_musica(0.0))
+	Eventos.respiro_terminado.connect(_ao_terminar_respiro)
 	Eventos.dano_causado.connect(_ao_causar_dano)
 	Eventos.combo_atualizado.connect(_ao_atualizar_combo)
 	Eventos.feito_da_fase.connect(func(id: String) -> void: feitos[id] = true)
@@ -276,10 +278,28 @@ func _ao_iniciar_horda() -> void:
 func _ao_iniciar_respiro(_duracao: float) -> void:
 	if encerrada:
 		return
+	em_respiro = true
 	_musica_horda = 0.0
 	Audio.tocar_musica(fase.musica, 1.5)
 	Audio.baixar_musica(-12.0)
 	recompensas.puxar_gemas(20.0)
+
+
+func _ao_terminar_respiro() -> void:
+	em_respiro = false
+	Audio.baixar_musica(0.0)
+
+
+## A fita nova passa na filmadora no resultado, na morte ou num respiro calmo entre ondas: nunca no meio de combo,
+## corrimão, carta, chefe ou de outra tela.
+func pode_mostrar_fita() -> bool:
+	if mochila.visible:
+		return false
+	if tela_fase_concluida.visible or tela_game_over.visible:
+		return true
+	return em_respiro and entrada == null and pode_abrir_mochila() and melhorias.pendentes.is_empty() and Engine.time_scale > 0.99 \
+		and not dificuldade.chefe_em_combate and jogador.combos.contagem == 0 and not jogador.corrimao.no_trilho() and jogador.is_on_floor() \
+		and (get_node("PecaNova") as PecaNova).mostrando == null
 
 
 func _atualizar_musica(delta: float) -> void:
@@ -549,6 +569,8 @@ func _registrar_vitoria() -> void:
 	_pago["secreta"] = Corrida.vencer_no(_resultado)
 	# Vida cheia na próxima fase (o amanhecer e a queda no sufoco renovam o skatista).
 	Corrida.vida = -1.0
+	# Daqui em diante, fechar o jogo reabre na escolha do que vai na mochila.
+	Corrida.escolha_pendente = true
 	if fase.indice == 0 and not Salvamento.tutorial_concluido():
 		Salvamento.marcar_tutorial_concluido()
 	Salvamento.marcar_primeira_corrida_feita()
@@ -608,6 +630,10 @@ func _concluir(tempo_final: float, como: String, latinhas_perdidas := 0) -> void
 ## Botão "Voltar ao mapa" da tela de conclusão. Na primeira vitória, a ligação da história (ou a final, com os
 ## créditos) toca antes do mapa.
 func seguir_para_proxima_fase() -> void:
+	if Corrida.escolha_pendente:
+		mochila.abrir_escolha()
+		if Corrida.escolha_pendente:
+			await mochila.escolha_feita
 	Cenas.ir_para_mapa()
 
 

@@ -31,8 +31,14 @@ var tempo_total: float = 0.0
 var melhorias: Dictionary = {}
 var segunda_chance_usada: int = 0
 var historico_fases: Array = []
-## Bônus de atributos comprados durante a corrida (sucateiro): {atributo: valor somado}.
+## Bônus de atributos comprados do sucateiro: {atributo: valor somado}. Valem só na fase da compra.
 var bonus_da_corrida: Dictionary = {}
+## Níveis que subiram sozinhos nesta fase: {id: quantos}.
+var automaticas: Dictionary = {}
+## Fase vencida: falta escolher o que vai na mochila (TelaDaMochila). Fica no salvamento até a pessoa escolher.
+var escolha_pendente := false
+## A escolha é de uma corrida salva antes da 6.3 (a tela explica a regra nova).
+var escolha_de_corrida_antiga := false
 # --- Mapa-múndi (ver MapaDaCorrida) ---
 ## Nó onde o skatista está no mapa.
 var no_do_mapa: String = MapaDaCorrida.INICIO
@@ -53,6 +59,9 @@ var latinhas_do_mapa: Array = []
 ## Se o jogo fechar entre os dois, CONTINUAR fecha o ciclo.
 var ciclo_a_fechar := false
 
+## Quantas coisas passam de fase, e até que nível.
+const CABEM_NA_MOCHILA := 3
+const NIVEL_NA_MOCHILA := 3
 ## Melhorias que saíram do jogo → a que ficou com o efeito delas (corridas salvas antigas).
 const MELHORIAS_ABSORVIDAS := {"freio_de_mao": "trucks_soltos", "asa_delta": "mola_no_shape"}
 
@@ -83,6 +92,9 @@ func nova_corrida(personagem: String, dificuldade := "") -> void:
 	segunda_chance_usada = 0
 	historico_fases = []
 	bonus_da_corrida = {}
+	automaticas = {}
+	escolha_pendente = false
+	escolha_de_corrida_antiga = false
 	_reiniciar_mapa()
 	Salvamento.incrementar("corridas")
 	Salvamento.apagar_corrida_salva()
@@ -200,6 +212,54 @@ func adicionar_melhoria(id) -> int:
 	return melhorias[chave]
 
 
+# --- O que vai na mochila -------------------------------------------------------------
+## O que ocupa lugar na escolha: as metades de uma fusão já feita vão junto dela.
+func itens_da_mochila() -> Array[String]:
+	var dentro := {}
+	for id: String in melhorias:
+		var m := BancoDeDados.melhoria(StringName(id))
+		if m and m.eh_evolucao() and nivel_da_melhoria(id) > 0:
+			for parte in m.evolucao_de:
+				dentro[parte] = true
+	var lista: Array[String] = []
+	for id: String in melhorias:
+		if nivel_da_melhoria(id) > 0 and BancoDeDados.melhoria(StringName(id)) and not dentro.has(id):
+			lista.append(id)
+	return lista
+
+
+## Nível com que uma melhoria chega na próxima fase. Fusão vai inteira.
+func nivel_na_mochila(id: String) -> int:
+	var m := BancoDeDados.melhoria(StringName(id))
+	return nivel_da_melhoria(id) if m and m.eh_evolucao() else mini(nivel_da_melhoria(id), NIVEL_NA_MOCHILA)
+
+
+## O que sobra levando só estes itens (com as metades das fusões, inteiras).
+func melhorias_levando(escolhidos: Array) -> Dictionary:
+	var ficam := {}
+	for id: String in escolhidos:
+		var m := BancoDeDados.melhoria(StringName(id))
+		if m.eh_evolucao():
+			for parte in m.evolucao_de:
+				ficam[parte] = nivel_da_melhoria(parte)
+	for id: String in escolhidos:
+		ficam[id] = nivel_na_mochila(id)
+	return ficam
+
+
+## Fecha a mochila: o resto fica na calçada e a próxima fase começa no nível 1, com vida cheia.
+func fechar_mochila(escolhidos: Array) -> void:
+	melhorias = melhorias_levando(escolhidos.slice(0, CABEM_NA_MOCHILA))
+	nivel = 1
+	xp = 0.0
+	vida = -1.0
+	bonus_da_corrida = {}
+	automaticas = {}
+	escolha_pendente = false
+	escolha_de_corrida_antiga = false
+	salvar_checkpoint()
+
+
 # --- Checkpoint (botão Continuar) -----------------------------------------------------
 func serializar() -> Dictionary:
 	return {
@@ -214,6 +274,7 @@ func serializar() -> Dictionary:
 		"no_do_mapa": no_do_mapa, "nos_concluidos": nos_concluidos.duplicate(), "saidas_secretas": saidas_secretas.duplicate(),
 		"caminhos_vistos": caminhos_vistos.duplicate(), "lugar_no_mapa": lugar_no_mapa.duplicate(),
 		"latinhas_do_mapa": latinhas_do_mapa.duplicate(), "ciclo_a_fechar": ciclo_a_fechar,
+		"automaticas": automaticas.duplicate(), "escolha_pendente": escolha_pendente, "escolha_de_corrida_antiga": escolha_de_corrida_antiga,
 	}
 
 
@@ -265,12 +326,16 @@ func restaurar(estado: Dictionary) -> bool:
 	lugar_no_mapa = (estado.get("lugar_no_mapa", []) as Array).duplicate()
 	latinhas_do_mapa = (estado.get("latinhas_do_mapa", []) as Array).duplicate()
 	ciclo_a_fechar = bool(estado.get("ciclo_a_fechar", false))
+	automaticas = (estado.get("automaticas", {}) as Dictionary).duplicate()
+	# Corrida salva antes da 6.3: nível e melhorias acumulados pedem a escolha uma vez.
+	escolha_de_corrida_antiga = bool(estado.get("escolha_de_corrida_antiga", not estado.has("escolha_pendente") and (nivel > 1 or not melhorias.is_empty())))
+	escolha_pendente = bool(estado.get("escolha_pendente", escolha_de_corrida_antiga))
 	no_em_jogo = ""
 	bonus_atual = ""
 	return true
 
 
-## Soma um bônus de atributo que vale até o fim da corrida.
+## Soma um bônus de atributo que vale até o fim da fase.
 func somar_bonus(atributo: String, valor: float) -> void:
 	bonus_da_corrida[atributo] = float(bonus_da_corrida.get(atributo, 0.0)) + valor
 

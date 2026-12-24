@@ -12,10 +12,10 @@ const MERCADORIAS := {
 	"marmita": ["MARMITA", "Cura 40% da vida.", 6, "suit_hearts", []],
 	"fita": ["FITA MISTERIOSA", "Escolha 1 de 3 melhorias.", 18, "cards_shuffle", []],
 	"fita_rara": ["FITA RARA", "Escolha 1 de 4, com chance maior de raras.", 30, "crown_a", [2, 3, 4]],
-	"ima": ["ÍMÃ DE GELADEIRA", "Puxa todo o XP do chão agora.", 4, "extra_ima", []],
+	"ima": ["ÍMÃ DE GELADEIRA", "Puxa o XP de até 45 m, em ondas.", 4, "extra_ima", []],
 	"energetico": ["ENERGÉTICO VENCIDO", "Turbo de velocidade por 12 s.", 5, "flask_full", [0, 1, 3]],
-	"rolamento": ["ROLAMENTO USADO", "+5% de velocidade máxima nesta corrida.", 12, "extra_roda", [0, 2, 4]],
-	"fita_isolante": ["FITA ISOLANTE", "+15 de vida máxima nesta corrida.", 12, "tag_shield", [1, 3, 4]],
+	"rolamento": ["ROLAMENTO USADO", "+5% de velocidade máxima nesta fase.", 12, "extra_roda", [0, 2, 4]],
+	"fita_isolante": ["FITA ISOLANTE", "+15 de vida máxima nesta fase.", 12, "tag_shield", [1, 3, 4]],
 	"bombinha": ["BOMBINHA", "Explode tudo em volta (8 m).", 8, "exploding", [1, 2, 4]],
 }
 
@@ -129,7 +129,7 @@ func vender(id: String, j: Jogador) -> bool:
 		"ima":
 			var recompensas := get_tree().get_first_node_in_group(Constantes.GRUPO_RECOMPENSAS) as SistemaDeRecompensas
 			if recompensas:
-				recompensas.atrair_tudo()
+				recompensas.ligar_ima()
 		"energetico":
 			j.skate.ativar_turbo(1.35, 12.0)
 		"rolamento":

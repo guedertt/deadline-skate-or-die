@@ -16,9 +16,9 @@ Etapa 01 fechando (fotos e bateria). Ramo `v6.3` criado a partir da `v6.2` (6aa2
 - [x] E. Números velhos em sistemas.md, com trava na bateria
 
 ### [ ] 02 — Melhorias, passagem de fase e manobra liberada
-- [ ] A. Chuva de cartas
-- [ ] B. O que vai na mochila
-- [ ] C. Manobra liberada
+- [x] A. Chuva de cartas
+- [x] B. O que vai na mochila
+- [x] C. Manobra liberada
 
 ### [ ] 03 — Vídeo
 - [ ] Três estilos (Lo-fi, PS1, Bonito)
@@ -94,6 +94,14 @@ Etapa 01 fechando (fotos e bateria). Ramo `v6.3` criado a partir da `v6.2` (6aa2
 - **Fica para a etapa 11** (as doze cutscenes são refeitas lá): vassoura do zelador em pé quando ele cai.
 - **Números da documentação**: `ferramentas/numeros_da_documentacao.py` escreve vida dos chefes, metas e totais; a bateria reprova se ficarem velhos.
 - **Base da 6.2**: medida numa cópia, com 4 processos de cada vez. Falharam só três medidas de tempo, com a máquina cheia.
+
+### Etapa 02
+- **Etiquetas de melhoria sozinha** ficam na direita, acima do rodapé (o canto do retrato já é cheio), até 4 e por 2,6 s.
+- **Duas telas seguidas** contam só as que vieram de nível; baú, fita, prêmio de bônus e baú do Sufoco não gastam a conta.
+- **Fusão na mochila** leva as metades inteiras escondidas: os poderes leem o nível delas para funcionar.
+- **Escolha pendente** reabre no mapa (fechar o jogo, SALVAR E SAIR ou corrida antiga). Sem melhoria nenhuma, não abre tela.
+- **Qualquer botão** fecha a fita depois de 0,5 s; Esc ou Start pula todas. O aviso MANOBRA NOVA usa o lugar do aviso de perigo, no alto.
+- **Salvamento versão 10**, a única subida da 6.3: o que as outras etapas guardarem entra nela.
 
 ## Travado
 

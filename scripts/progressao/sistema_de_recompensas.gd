@@ -6,6 +6,14 @@ extends Node3D
 
 const RAIO_COLETA_BASE := 3.2
 const MAXIMO_GEMAS := 260
+## Chão cheio: o XP novo entra na gema mais perto, até este valor por gema; depois, na próxima.
+const XP_POR_GEMA := 25.0
+## Ímã: puxa o XP de até este raio (m), em ondas cada vez maiores ao longo da duração (s).
+const RAIO_DO_IMA := 45.0
+const DURACAO_DO_IMA := 6.0
+const ONDAS_DO_IMA := 6
+## Na pista bônus nível e melhorias não mudam: nada disto cai lá.
+const FORA_DO_BONUS := ["xp", "fita", "bau"]
 ## Fita misteriosa: drop raro dos zumbis (mais comum nos elites) que abre uma escolha de 3 melhorias.
 const CHANCE_FITA := 0.006
 const CHANCE_FITA_ELITE := 0.18
@@ -132,13 +140,11 @@ func recompensa_de_chefe(posicao: Vector3, dados: DadosDoChefe) -> void:
 ## das pistas bônus, em cima dos corrimãos). `so_no_trilho`: só quem está deslizando pega.
 ## Devolve o item (vazio se o valor foi somado a uma gema que já existia).
 func soltar(tipo: String, posicao: Vector3, valor: float, parado := false, so_no_trilho := false) -> Dictionary:
+	if tipo in FORA_DO_BONUS and Corrida.em_bonus():
+		return {}
 	if tipo == "xp" and _contar("xp") >= MAXIMO_GEMAS:
-		# Muitas gemas no chão: o valor vai para a gema mais antiga (evita queda de desempenho).
-		for item in ativos:
-			if item["tipo"] == "xp":
-				item["valor"] += valor
-				_atualizar_material(item)
-				return {}
+		_somar_nas_gemas(posicao, valor)
+		return {}
 	var no := _obter_no(tipo)
 	var altura := 0.0 if parado else 0.55
 	var item := {"tipo": tipo, "valor": valor, "no": no, "atraido": false, "velocidade": Vector3.ZERO,
@@ -150,6 +156,31 @@ func soltar(tipo: String, posicao: Vector3, valor: float, parado := false, so_no
 	_atualizar_material(item)
 	ativos.append(item)
 	return item
+
+
+## Muitas gemas no chão (evita queda de desempenho): o valor se espalha pelas mais próximas. Com todas cheias, o
+## resto fica na mais perto: nenhum XP some.
+func _somar_nas_gemas(posicao: Vector3, valor: float) -> void:
+	while valor > 0.0001:
+		var perto: Dictionary = {}
+		var qualquer: Dictionary = {}
+		var menor := INF
+		var menor_de_todas := INF
+		for item in ativos:
+			if item["tipo"] != "xp":
+				continue
+			var d := (item["no"] as Node3D).position.distance_squared_to(posicao)
+			if d < menor_de_todas:
+				menor_de_todas = d
+				qualquer = item
+			if d < menor and float(item["valor"]) < XP_POR_GEMA:
+				menor = d
+				perto = item
+		var alvo := perto if not perto.is_empty() else qualquer
+		var cabe := minf(valor, XP_POR_GEMA - float(alvo["valor"])) if not perto.is_empty() else valor
+		alvo["valor"] += cabe
+		valor -= cabe
+		_atualizar_material(alvo)
 
 
 ## Tira um item do mundo sem dar nada (fileiras dos trilhos que ficaram longe).
@@ -228,9 +259,14 @@ func _devolver(item: Dictionary) -> void:
 # --- Atualização ----------------------------------------------------------------------------------
 func _physics_process(delta: float) -> void:
 	_tempo += delta
-	_ima_ativo = max(_ima_ativo - delta, 0.0)
+	var onda_de_antes := onda_do_ima()
+	_ima_ativo = maxf(_ima_ativo - delta, 0.0)
 	if jogador == null:
 		return
+	var onda := onda_do_ima()
+	if onda > 0 and onda != onda_de_antes:
+		puxar_gemas(RAIO_DO_IMA * onda / ONDAS_DO_IMA)
+		EfeitosVisuais.onda_de_impacto(jogador.global_position + Vector3(0, 0.1, 0), 3.0 + onda, Color(0.35, 0.9, 1.0), 0.5, 1.2)
 	var alvo := jogador.global_position + Vector3(0, 0.8, 0)
 	var raio := RAIO_COLETA_BASE * jogador.atributos.raio_coleta
 	var raio_quadrado := raio * raio
@@ -259,7 +295,7 @@ func _physics_process(delta: float) -> void:
 				if ima_de_latinha and item["tipo"] in ["latinha", "cura", "fita"] and d2 < raio_quadrado * 9.0 and not item["so_no_trilho"]:
 					item["atraido"] = true
 					jogador.marcos.usou("ima_de_latinha")
-				if d2 < raio_quadrado or (_ima_ativo > 0.0 and item["tipo"] == "xp"):
+				if d2 < raio_quadrado:
 					item["atraido"] = true
 			no.global_position = posicao
 		else:
@@ -271,6 +307,15 @@ func _physics_process(delta: float) -> void:
 				ativos.remove_at(i)
 				continue
 			no.global_position = posicao + para / distancia * min(rapidez * delta, distancia)
+
+
+func ligar_ima() -> void:
+	_ima_ativo = DURACAO_DO_IMA
+
+
+## 1 a ONDAS_DO_IMA enquanto ele puxa; 0 desligado.
+func onda_do_ima() -> int:
+	return clampi(int((DURACAO_DO_IMA - _ima_ativo) / DURACAO_DO_IMA * ONDAS_DO_IMA) + 1, 1, ONDAS_DO_IMA) if _ima_ativo > 0.0 and _ima_ativo < DURACAO_DO_IMA else 0
 
 
 func _coletar(item: Dictionary) -> void:
@@ -291,8 +336,8 @@ func _coletar(item: Dictionary) -> void:
 			jogador.curar(valor)
 			Audio.tocar("coleta_moeda", -4.0, 0.0, 0.7)
 		"ima":
-			_ima_ativo = 6.0
-			Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "ÍMÃ! Todo o XP vem até você.", {})
+			ligar_ima()
+			Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "ÍMÃ! O XP de perto vem até você.", {})
 			Audio.tocar("coleta_moeda", -2.0, 0.0, 1.4)
 		"bau":
 			# Valor 11 a 15 = baú 1 a 5 do Sufoco.

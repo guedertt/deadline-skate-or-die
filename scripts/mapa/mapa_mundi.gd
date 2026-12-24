@@ -43,6 +43,8 @@ var _falando_com: MoradorDoMapa
 var escolha_de_dificuldade: EscolhaDeDificuldade
 var _entrando := false
 var _em_cena := false
+## Só abre para a escolha que ficou pendente (jogo fechado antes de escolher, SALVAR E SAIR ou corrida antiga).
+var mochila: TelaDaMochila
 var _pular_cena := false
 var _tempo := 0.0
 var _material_dourado: StandardMaterial3D
@@ -71,6 +73,9 @@ func _ready() -> void:
 	FitasNovas.criar(self, pode_apresentar)
 	PecaNova.criar(self, pode_apresentar)
 	_abrir_novas()
+	mochila = TelaDaMochila.new()
+	interface.add_child(mochila)
+	mochila.escolha_feita.connect(interface.atualizar)
 	if Cenas.perguntar_dificuldade:
 		Cenas.perguntar_dificuldade = false
 		entrada_perto = MapaDaCorrida.INICIO
@@ -375,7 +380,7 @@ func em_cena() -> bool:
 
 ## Fita e peça novas esperam a ponte terminar de abrir e a porta da fase estar livre.
 func pode_apresentar() -> bool:
-	return not get_tree().paused and not _em_cena and escolha_de_dificuldade == null
+	return not get_tree().paused and not _em_cena and escolha_de_dificuldade == null and not Corrida.escolha_pendente
 
 
 # --- Quadro a quadro ---------------------------------------------------------------------------------------------
@@ -385,6 +390,11 @@ func _process(delta: float) -> void:
 	if _em_cena:
 		_avancar_cena(delta)
 	if _entrando:
+		return
+	if Corrida.escolha_pendente:
+		if not _em_cena and not mochila.visible:
+			mochila.abrir_escolha()
+		skatista.pedido = Vector2.ZERO
 		return
 	_ler_comandos(delta)
 	_conferir_entradas()
@@ -566,7 +576,7 @@ func _animar_vida(delta: float) -> void:
 
 # --- Entrada e saída ------------------------------------------------------------------------------------------------
 func _unhandled_input(evento: InputEvent) -> void:
-	if _entrando or _menu != null:
+	if _entrando or _menu != null or (Corrida.escolha_pendente and not _em_cena):
 		return
 	if _em_cena:
 		if evento.is_action_pressed("ui_accept") or evento.is_action_pressed("ui_cancel"):

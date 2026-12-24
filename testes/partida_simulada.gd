@@ -66,6 +66,11 @@ func _physics_process(delta: float) -> void:
 	if jogo.melhorias.aberta:
 		_escolher()
 		return
+	# Manobra nova no respiro: a tela espera alguém dispensar.
+	var fitas := jogo.get_node_or_null("FitasNovas") as FitasNovas
+	if fitas and fitas.mostrando != "":
+		fitas.pular_todas()
+		return
 	if get_tree().paused:
 		return
 	var j := jogo.jogador
