@@ -48,6 +48,7 @@ func ambiente(fundo: Color, claridade: Color, energia: float) -> void:
 	env.ambient_light_color = claridade
 	env.ambient_light_energy = energia
 	no.environment = env
+	EstiloVisual.vestir_ambiente(env)
 	vista.add_child(no)
 
 

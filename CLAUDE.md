@@ -67,6 +67,7 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 | Achar parede piscando (duas faces no mesmo lugar) | `"$GODOT" --headless --path . -s ferramentas/qa/faces_sobrepostas.gd` |
 | Em que ordem as fitas saem (robô em dois ciclos; demora) | `PERFIL=medio SEMENTE=1 "$GODOT" --headless --path . -s ferramentas/qa/ritmo_das_fitas.gd` |
 | Refazer as tabelas de fitas da documentação (depois de mudar dados) | `python -I ferramentas/tabelas_das_fitas.py` |
+| Refazer as texturas do estilo Bonito | `python -I ferramentas/gerar_texturas_bonitas.py` e depois `--import` |
 | Refazer os pixos | `python -I ferramentas/gerar_pixos.py` e depois `--import` |
 | Medir pontos por fase com três robôs (demora; `CONTINUAR=1` retoma) | `PARTIDAS=20 SAIDA=pontos.jsonl ferramentas/qa/medir_pontos.sh 11` e depois `python -I ferramentas/qa/tabela_de_pontos.py pontos.jsonl --sugerir` |
 | Vitrine dos bonecos | `VITRINE=humanos ferramentas/qa/vitrine.sh` (ou `zumbis`, `chefes`, `perto`) |
@@ -86,7 +87,7 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
   `intro_mini`, `hud`, `hud_v4`, `morte`, `luta`, `grind`, `queda`, `garagem`, `oficina`, `tutorial`,
   `policia`, `distribuicao`, `visual_melhorias`, `ceu` (com `FASE=n`), `panorama` (com `FASE=n`), `loja_sem_texto`,
   `loja_continuar`, `cutscene` (com `CUTSCENE=id` e `FOTOS="1.5,4,9"` em segundos), `rostos`, `fitas` (com `SO=id1,id2`), `telas`, `menus_da_loja`,
-  `cartas`, `garagem_shapes`, `peca_nova` (com `SO=id`), `segredos` (com `FASE=1` ou `3`), `shape_nas_telas` e `shape_em_acao` (com `SO=id`), `fichas`, `mochila`, `cortica`, `oficina`, `fliperama`, `fliperama_vazio`, `fitas_novas`, `fita_escondida` (com `FASE=n`), `visual_das_fitas` (com `SO=ids`), `pixos`, `muro` e `defeitos` (com `FASE=n`), `recheio` (com `FASE=n`), `fins`, `vazamento`, `peso_das_telas` e outros. Para um caso novo,
+  `cartas`, `garagem_shapes`, `peca_nova` (com `SO=id`), `segredos` (com `FASE=1` ou `3`), `shape_nas_telas` e `shape_em_acao` (com `SO=id`), `fichas`, `mochila`, `cortica`, `oficina`, `fliperama`, `fliperama_vazio`, `fitas_novas`, `o_que_vai`, `estilos` (com `FASE=n` e `NIVEL=0..3`), `aba_de_video`, `bonito` e `bonito_mapa` (com `ESTILO=0..2`), `fita_escondida` (com `FASE=n`), `visual_das_fitas` (com `SO=ids`), `pixos`, `muro` e `defeitos` (com `FASE=n`), `recheio` (com `FASE=n`), `fins`, `vazamento`, `peso_das_telas` e outros. Para um caso novo,
   acrescente um roteiro com os passos que já existem (`cena`, `fase`, `esperar`, `foto`, `pressionar`,
   `apertar`, `metodo_menu`, `no`, `zumbis`, `melhorias_visuais`...).
 

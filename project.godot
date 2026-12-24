@@ -71,6 +71,14 @@ textura_afim={
 "type": "float",
 "value": 0.0
 }
+detalhe_textura={
+"type": "float",
+"value": 1.0
+}
+molhado={
+"type": "float",
+"value": 0.0
+}
 
 [rendering]
 

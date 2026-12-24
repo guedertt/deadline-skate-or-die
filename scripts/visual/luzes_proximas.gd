@@ -30,6 +30,20 @@ func definir_intensidade(valor: float) -> void:
 			_luzes[j].light_energy = float(_pedidos[_alvos[j]][3]) * _intensidade
 
 
+## A opção Iluminação mudou no meio da fase.
+func mudar_orcamento_da_iluminacao() -> void:
+	var novo := mini(int(Configuracoes.nivel("luzes_extras", Configuracoes.iluminacao)), _pedidos.size())
+	if novo == _luzes.size():
+		return
+	for luz in _luzes:
+		luz.queue_free()
+	_luzes.clear()
+	_alvos.clear()
+	_tempo = 0.0
+	set_process(true)
+	preparar(novo)
+
+
 ## Cria as luzes do orçamento (chamado depois de registrar todos os pontos).
 func preparar(orcamento: int) -> void:
 	for i in mini(orcamento, _pedidos.size()):

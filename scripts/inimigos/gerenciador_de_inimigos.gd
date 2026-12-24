@@ -29,7 +29,7 @@ var _mapa: RID
 
 func _ready() -> void:
 	add_to_group(Constantes.GRUPO_GERENCIADOR_INIMIGOS)
-	limite = int(Configuracoes.valor_de_qualidade("max_inimigos"))
+	limite = BancoDeDados.balanceamento().max_inimigos
 	_mapa = get_world_3d().navigation_map
 
 

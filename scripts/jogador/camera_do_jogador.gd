@@ -7,6 +7,8 @@ extends Node3D
 const DISTANCIA := 6.2
 const DISTANCIA_CHEFE := 8.5
 const ALTURA := 1.7
+## Campo de visão (graus) em que o jogo foi feito; a opção soma ou tira dele.
+const CAMPO_PADRAO := 72.0
 const INCLINACAO_MIN := -65.0
 const INCLINACAO_MAX := 28.0
 
@@ -44,7 +46,8 @@ func _ready() -> void:
 	camera.name = "Camera"
 	camera.fov = 72.0
 	camera.near = 0.08
-	camera.far = 260.0
+	_seguir_opcoes()
+	Configuracoes.alterado.connect(_seguir_opcoes)
 	_braco.add_child(camera)
 	camera.current = true
 	_ruido.seed = randi()
@@ -60,6 +63,10 @@ func _ready() -> void:
 
 ## Tomada de vídeo de skate: câmera baixa e perto, lente aberta. `peso` 0–1 (0 = câmera normal).
 var tomada := 0.0
+
+
+func _seguir_opcoes() -> void:
+	camera.far = float(Configuracoes.nivel("distancia_de_visao", Configuracoes.distancia))
 
 
 func yaw() -> float:
@@ -102,7 +109,7 @@ func _process(delta: float) -> void:
 	_braco.spring_length = lerpf(_distancia_atual, 3.1, tomada)
 	var fov_alvo := 70.0 + clampf(velocidade / 13.0, 0.0, 1.4) * 11.0
 	_fov_atual = lerpf(_fov_atual, fov_alvo, 1.0 - exp(-4.0 * delta))
-	camera.fov = lerpf(_fov_atual, 98.0, tomada)
+	camera.fov = lerpf(_fov_atual, 98.0, tomada) + Configuracoes.campo_de_visao - CAMPO_PADRAO
 	_trauma = max(_trauma - delta * 1.7, 0.0)
 	var forca := _trauma * _trauma * Configuracoes.forca_do_tremor()
 	camera.h_offset = forca * 0.55 * _ruido.get_noise_2d(_tempo * 40.0, 0.0)

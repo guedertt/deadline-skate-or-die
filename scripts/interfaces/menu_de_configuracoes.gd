@@ -7,6 +7,7 @@ extends Control
 signal fechado
 
 var _abas: TabContainer
+var _video: AbaDeVideo
 var _lista_controles: VBoxContainer
 var _botoes_apertados: Array = []
 var _acao_capturando := ""
@@ -32,7 +33,8 @@ func _ready() -> void:
 	_abas.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	coluna.add_child(_abas)
 	_abas.add_child(_aba_audio())
-	_abas.add_child(_aba_video())
+	_video = AbaDeVideo.new()
+	_abas.add_child(_video)
 	_abas.add_child(_aba_jogabilidade())
 	_abas.add_child(_aba_controles())
 	_abas.add_child(_aba_manobras())
@@ -77,6 +79,9 @@ func _input(evento: InputEvent) -> void:
 		return
 	if evento.is_action_pressed("pausar") or evento.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
+		if _video.perguntando():
+			_video.responder(false)
+			return
 		if _lista and is_instance_valid(_lista):
 			_lista.voltar_pedido.emit()
 			return
@@ -102,17 +107,6 @@ func _aba_audio() -> Control:
 	caixa.add_child(_deslizante("Música", "volume_musica", 0.0, 1.0, 0.05, true))
 	caixa.add_child(_deslizante("Efeitos sonoros", "volume_efeitos", 0.0, 1.0, 0.05, true))
 	caixa.add_child(_alternador("Som lo-fi (abafado, com grão de fita)", "som_lofi"))
-	return caixa.get_parent()
-
-
-func _aba_video() -> Control:
-	var caixa := _nova_aba("Vídeo")
-	caixa.add_child(_alternador("Tela cheia", "tela_cheia"))
-	caixa.add_child(_alternador("Sincronização vertical (VSync)", "vsync"))
-	caixa.add_child(_seletor("Qualidade gráfica", "qualidade", ["Baixa", "Média", "Alta"]))
-	caixa.add_child(_alternador("Visual lo-fi (baixa resolução, vértices tremidos, pontilhado)", "filtro_retro"))
-	caixa.add_child(_deslizante("Intensidade do visual lo-fi", "intensidade_retro", 0.0, 1.0, 0.05, true))
-	caixa.add_child(TemaDaInterface.rotulo("A qualidade muda o limite de zumbis, sombras, partículas e luzes (vale a partir da próxima fase).", 15, Constantes.COR_CONCRETO_ESCURO, false, 0))
 	return caixa.get_parent()
 
 

@@ -20,11 +20,11 @@ Etapa 01 fechando (fotos e bateria). Ramo `v6.3` criado a partir da `v6.2` (6aa2
 - [x] B. O que vai na mochila
 - [x] C. Manobra liberada
 
-### [ ] 03 — Vídeo
-- [ ] Três estilos (Lo-fi, PS1, Bonito)
-- [ ] Opções separadas e predefinições
-- [ ] Quantidade de zumbis igual para todos
-- [ ] Tela, detectar, "FICOU BOM?", migração
+### [x] 03 — Vídeo
+- [x] Três estilos (Lo-fi, PS1, Bonito)
+- [x] Opções separadas e predefinições
+- [x] Quantidade de zumbis igual para todos
+- [x] Tela, detectar, "FICOU BOM?", migração
 
 ### [ ] 04 — Música
 - [ ] 1. Quatro etapas por fase
@@ -102,6 +102,14 @@ Etapa 01 fechando (fotos e bateria). Ramo `v6.3` criado a partir da `v6.2` (6aa2
 - **Escolha pendente** reabre no mapa (fechar o jogo, SALVAR E SAIR ou corrida antiga). Sem melhoria nenhuma, não abre tela.
 - **Qualquer botão** fecha a fita depois de 0,5 s; Esc ou Start pula todas. O aviso MANOBRA NOVA usa o lugar do aviso de perigo, no alto.
 - **Salvamento versão 10**, a única subida da 6.3: o que as outras etapas guardarem entra nela.
+
+### Etapa 03
+- **Trocar de estilo** troca o código dos shaders compartilhados: todos os materiais mudam juntos, sem recarregar a fase.
+- **PS1 idêntico**: a mesma cena parada, na 6.2 e agora, só difere na manga (12% mais escura desde a etapa 01, até 8 de 255 por ponto).
+- **Média** é exatamente o visual de antes; o antisserrilhado só entra na Ultra. Tela cheia antiga virou "Sem borda".
+- **Quantidade de zumbis**: teto único de 110 no balanceamento. Saiu também o alcance da IA, que mudava com a qualidade.
+- **Detectar** mede a placa e o processador numa rua cheia fora da tela; se nem a Baixa couber em 60 FPS, diz isso e baixa a escala do 3D para 75%.
+- **Fitas e peças novas** não abrem mais por cima das configurações do menu.
 
 ## Travado
 

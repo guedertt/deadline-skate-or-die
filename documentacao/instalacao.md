@@ -124,6 +124,6 @@ Para começar do zero, apague `salvamento.json` (as configurações são preserv
 | Sintoma | Solução |
 |---|---|
 | "Your video card drivers seem not to support Vulkan" | Atualize o driver de vídeo. Como alternativa, rode com `--rendering-method gl_compatibility` (alguns efeitos ficam mais simples). |
-| Desempenho baixo | **Configurações → Vídeo**: qualidade "Baixa" (menos zumbis simultâneos, sem sombras, menos partículas e luzes) e, se preciso, desligue o filtro retrô. |
+| Desempenho baixo | **Configurações → Vídeo**: **Detectar para mim**, ou a predefinição "Baixa" (sem sombras, menos partículas e luzes; a luta é a mesma). Se preciso, baixe a escala de imagem. |
 | Textos com fonte comum em vez da pixação | Os arquivos de `recursos/fontes/` não foram importados. Abra o projeto no editor (ou rode `--import`) uma vez. |
 | Mouse "preso" na janela | É o modo de câmera durante a partida. **ESC** pausa e libera o cursor. |

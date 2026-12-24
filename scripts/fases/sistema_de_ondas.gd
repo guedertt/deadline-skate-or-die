@@ -29,8 +29,8 @@ const INTERVALO_HORDA_CHEFE := 40.0
 const INTERVALO_HORDA_SUFOCO := 20.0
 ## Segundos iniciais sem surgimentos: tempo para o jogador se situar na pista.
 const CARENCIA_INICIAL := 4.0
-## Teto de zumbis vivos (qualidade média) antes do multiplicador da fase (max_inimigos_mult:
-## 0,7 na primeira até 1,18 na última → ~42 a ~71). Escala com a qualidade escolhida.
+## Teto de zumbis vivos antes do multiplicador da fase (max_inimigos_mult:
+## 0,7 na primeira até 1,18 na última → ~42 a ~71). As opções de vídeo não mudam nada aqui.
 const TETO_BASE := 60.0
 ## Parte da lotação reservada aos vagantes espalhados.
 const FRACAO_VAGANTES := 0.4
@@ -181,9 +181,9 @@ func _chance_de_elite() -> float:
 	return 0.0 if em_primeira_onda() else dificuldade.chance_elite()
 
 
-## Lotação de agora: teto da fase (escala com a qualidade e o ciclo) × crescimento com o tempo.
+## Lotação de agora: teto da fase (cresce com o ciclo) × crescimento com o tempo.
 func _limite_atual() -> int:
-	var teto := TETO_BASE * fase.max_inimigos_mult * gerenciador.limite / 110.0
+	var teto := TETO_BASE * fase.max_inimigos_mult
 	teto += Corrida.ciclo * 6
 	return mini(int(round(teto * dificuldade.fator_lotacao())), gerenciador.limite)
 

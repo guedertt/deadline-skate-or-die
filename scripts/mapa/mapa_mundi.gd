@@ -102,6 +102,7 @@ func _montar_ambiente() -> void:
 	env.glow_bloom = 0.04
 	mundo.environment = env
 	add_child(mundo)
+	EstiloVisual.vestir_ambiente(env)
 	var lua := DirectionalLight3D.new()
 	lua.light_color = Color(0.86, 0.84, 1.0)
 	lua.light_energy = 0.95

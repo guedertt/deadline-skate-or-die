@@ -46,6 +46,7 @@ static func kenney(original: Material) -> Material:
 			copia.roughness = 1.0
 			copia.metallic = 0.0
 			resultado = copia
+			_suavizar_um(chave, copia)
 		else:
 			resultado = com_textura(base.albedo_texture)
 	_cache[chave] = resultado
@@ -96,8 +97,46 @@ static func particula(aditivo: bool = false) -> StandardMaterial3D:
 			material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 		material.disable_receive_shadows = true
+		_suavizar_um(chave, material)
 		_cache[chave] = material
 	return _cache[chave]
+
+
+## Estilo Bonito: partícula redonda e macia, folha e grade sem serrilhado. Nos outros estilos, tudo quadrado como sempre.
+static var _macio := false
+
+
+static func suavizar(ligar: bool) -> void:
+	if ligar == _macio:
+		return
+	_macio = ligar
+	for chave: String in _cache:
+		_suavizar_um(chave, _cache[chave] as BaseMaterial3D)
+
+
+static func _suavizar_um(chave: String, material: BaseMaterial3D) -> void:
+	if material == null:
+		return
+	if chave.begins_with("particula_"):
+		material.albedo_texture = _bolinha() if _macio else null
+	elif chave.begins_with("kenney_"):
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if _macio else BaseMaterial3D.TEXTURE_FILTER_NEAREST
+
+
+static func _bolinha() -> Texture2D:
+	if not _cache.has("bolinha"):
+		var rampa := Gradient.new()
+		rampa.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+		rampa.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.9), Color(1, 1, 1, 0)])
+		var t := GradientTexture2D.new()
+		t.gradient = rampa
+		t.width = 32
+		t.height = 32
+		t.fill = GradientTexture2D.FILL_RADIAL
+		t.fill_from = Vector2(0.5, 0.5)
+		t.fill_to = Vector2(1.0, 0.5)
+		_cache["bolinha"] = t
+	return _cache["bolinha"]
 
 
 static func telegrafo(retangular: bool = false) -> ShaderMaterial:

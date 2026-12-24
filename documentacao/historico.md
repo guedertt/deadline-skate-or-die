@@ -14,6 +14,11 @@
 - **MANOBRA NOVA!** no alto da tela, com as teclas; a filmadora passa no respiro, no resultado ou na morte. Dá para pular todas.
 - Salvamento versão 10.
 
+### Vídeo (etapa 03)
+- **Três estilos na hora**: Lo-fi, PS1 (o de sempre, padrão) e **Bonito** (textura com relevo, sombra macia, chão molhado, gosma e mar de Glub que refletem).
+- Aba Vídeo nova, com miniatura 3D de cada estilo, predefinições até Ultra, "Detectar para mim" e "FICOU BOM?" que volta em 10 s.
+- **Vídeo não muda mais a luta**: o teto é de 110 zumbis para todo mundo (antes era 70, 110 ou 150 conforme a qualidade).
+
 ## Versão 6.2.0 — Fases cheias, pixo na parede, fitas e telas de objeto (dezembro de 2026)
 
 ### Fases e cutscenes (etapa 01)

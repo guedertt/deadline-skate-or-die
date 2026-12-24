@@ -366,8 +366,9 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
 
 ### Surgimento e lotação — `scripts/fases/sistema_de_ondas.gd`
 - **Lotação**: teto de zumbis vivos = 60 × `max_inimigos_mult` da fase (0,7 na Fase 1 até 1,18 na
-  Fase 5) × qualidade gráfica (Baixa 70 / Média 110 / Alta 150 ÷ 110) + 6 por ciclo, crescendo com o
-  tempo (35% no início, 100% aos ~2 min). Na qualidade média: ~42 vivos na Fase 1 e ~71 na Fase 5.
+  Fase 5) + 6 por ciclo, crescendo com o tempo (35% no início, 100% aos ~2 min): ~42 vivos na Fase 1 e
+  ~71 na Fase 5. O teto geral é `max_inimigos` (110) do balanceamento. **Nenhuma opção de vídeo muda a
+  quantidade de zumbis** (cenário `_video_nao_muda_a_luta`).
 - **Perseguidores (60%)**: fluxo contínuo pela taxa da dificuldade, num anel de 24–40 m em volta do
   jogador, **de preferência fora da visão da câmera**, em **grupinhos de 1 a 3**; nunca a menos de 16 m.
 - **Vagantes (40%)**: espalhados pelo bairro inteiro, a mais de 38 m do jogador e a mais de 9 m uns dos
@@ -935,8 +936,8 @@ aviso de área proibida, aviso de conquista e lista de golpes (TAB).
   botão do controle. Nunca escreva o nome da tecla à mão.
 - **Só com direções**: toda tela abre com um botão em foco, todos se alcançam pelas setas ou pelo direcional e as listas rolam
   junto com o foco (cenário `_telas_so_com_direcoes`).
-- **Configurações**: Áudio (volumes e **som lo-fi**), Vídeo (tela cheia, VSync, qualidade, **filtro lo-fi** e
-  intensidade), Jogo (sensibilidade, inverter Y, câmera automática, tremor, números de dano,
+- **Configurações**: Áudio (volumes e **som lo-fi**), Vídeo (`aba_de_video.gd`: estilo com
+  miniatura 3D, tela, predefinição e cada opção dela, "Detectar para mim", contador de FPS), Jogo (sensibilidade, inverter Y, câmera automática, tremor, números de dano,
   **grind automático**, tutorial), Controles (redefinição), Golpes (lista de manobras e golpes).
 
 ## 13. Áudio — `scripts/sistemas/gerenciador_de_audio.gd`
@@ -973,10 +974,15 @@ Tudo original, sintetizado por `ferramentas/gerar_audio.py` (sem amostras de ter
   mesma classe. Os dados ficam em `ferramentas/poses_das_manobras.py`. Conferir com `ferramentas/qa/folha_de_manobras.gd`.
 - **Rastro por família** (v6, `FitaDeRastro`): fita fina atrás do shape. Ollie branco, Flip amarelo, Giro azul, Pegada
   laranja, Grind vermelho, Manual verde; o som também muda de tom (`DadosDaManobra.TOM_DA_FAMILIA`).
-- **Estilo PS1** (`recursos/shaders/ps1.gdshader`): vértices presos a uma grade de baixa resolução,
+- **Três estilos** (`scripts/visual/estilo_visual.gd`), trocados na hora: o `EstiloVisual` troca o código dos
+  shaders compartilhados, então nada é recarregado. `comum_cenario.gdshaderinc` e `comum_boneco.gdshaderinc`
+  guardam o que vale para todos.
+- **Bonito** (`*_bonito.gdshader`): cor, relevo e rugosidade por ladrilho, sombra macia, oclusão, brilho só no que
+  emite luz, neblina com volume, chão molhado e gosma que refletem. Os níveis vêm de
+  `configuracoes/renderizacao/qualidade.cfg`.
+- **Estilo PS1** (padrão, `recursos/shaders/ps1.gdshader`): vértices presos a uma grade de baixa resolução,
   texturas sem filtro, cor por vértice e textura triplanar do atlas no cenário.
-- **Filtro lo-fi** (`filtro_retro.gdshader`, **desligado por padrão** desde a v4; ao ligar, começa em
-  intensidade 0,35): o mundo 3D em baixa resolução, redução de cores com pontilhado, grão, vinheta e leve aberração cromática — o HUD fica nítido
+- **Estilo Lo-fi** (`filtro_retro.gdshader`, intensidade ajustável): o mundo 3D em baixa resolução, redução de cores com pontilhado, grão, vinheta e leve aberração cromática — o HUD fica nítido
   por cima. Intensidade ajustável ou desligável; a mesma intensidade solta os vértices na grade
   (`grade_vertices`) e entorta as texturas (`textura_afim`).
 - **Gosma** cartunesca verde, roxa ou laranja no lugar de sangue.

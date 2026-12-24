@@ -287,7 +287,7 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
   se ele estiver rápido no skate, porque o barulho chama). Quem fica longe demais desiste.
 - Surgimento: 60% perseguidores em grupinhos de 1 a 3, de preferência fora da visão da câmera; 40%
   vagantes espalhados; **hordas** a cada ~55 s. Lotação de ~42 zumbis vivos na Fase 1 a ~71 na Fase 5
-  (qualidade média). Desempenho medido: 120 zumbis a ~4,5 ms de física por quadro.
+  (igual em toda predefinição de vídeo). Desempenho medido: 120 zumbis a ~4,5 ms de física por quadro.
 - Drops: gemas de XP, latinhas, cura, ímã e, raramente, uma **fita misteriosa** (abre uma escolha de melhoria).
 
 ### 11. Chefes
@@ -412,7 +412,7 @@ Cada um tem corpo, roupa, porte e animações próprios (parado, andar, comemora
   rua enferrujada. As teclas são de teclado velho e afundam. Nomes de personagem em **fita Dymo**.
 - **Mochila** (I): os itens da corrida viram objetos espalhados na calçada, com ficha e dica de fusão.
 - **Tutorial** de 8 passos com cartão no HUD (remar, ollie, grind, descer, soco, subir, lista, relógio).
-- **Configurações**: áudio (com som lo-fi), vídeo (qualidade, filtro lo-fi), jogo (sensibilidade,
+- **Configurações**: áudio (com som lo-fi), vídeo (estilos Lo-fi, PS1 e Bonito, predefinições), jogo (sensibilidade,
   câmera automática, tremor, números de dano, grind automático, tutorial) e controles redefiníveis.
 - **Fontes**: Rua Bode (original, pincel anguloso, para letreiros) e Pixo Bode (original, pixação),
   Anton, Rubik Dirt, Barlow Condensed, Sedgwick Ave Display (OFL) e Permanent Marker (Apache).

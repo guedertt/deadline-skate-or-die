@@ -49,8 +49,8 @@ func _ready() -> void:
 		_cenario.ponto_apontado.connect(_ao_apontar_ponto)
 		_cenario.fila.skatista_clicado.connect(_ao_clicar_skatista)
 		_cenario.fila.completa_terminou.connect(_trocar_de_cena)
-	FitasNovas.criar(self, func() -> bool: return _principal.visible and not get_tree().paused)
-	PecaNova.criar(self, func() -> bool: return _principal.visible and not get_tree().paused)
+	FitasNovas.criar(self, func() -> bool: return _principal.visible and _sobreposicao == null and not get_tree().paused)
+	PecaNova.criar(self, func() -> bool: return _principal.visible and _sobreposicao == null and not get_tree().paused)
 
 
 func _montar() -> void:

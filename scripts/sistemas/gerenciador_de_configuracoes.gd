@@ -16,10 +16,37 @@ var volume_efeitos: float = 0.85
 var sensibilidade_mouse: float = 1.0
 var inverter_y: bool = false
 var camera_automatica: bool = true
-var tela_cheia: bool = false
+## 0 = janela, 1 = sem borda (tela toda, troca rápida de programa), 2 = cheia.
+var modo_de_tela: int = 0
+## Tamanho da janela ("1600x900"); vazio = o que o jogo abriu. Nos modos de tela toda vale a do monitor.
+var resolucao: String = ""
+## Monitor escolhido; -1 = o que o sistema decidir.
+var monitor: int = -1
 var vsync: bool = true
-## Visual lo-fi (pixels grandes, vértices tremidos, pontilhado) e sua intensidade.
-var filtro_retro: bool = false
+## 0 = sem limite.
+var limite_de_fps: int = 0
+## 0 = não, 1 = número, 2 = detalhado.
+var mostrar_fps: int = 0
+var campo_de_visao: float = 72.0
+## Claridade da imagem (1 = como o jogo foi feito).
+var brilho: float = 1.0
+## EstiloVisual: 0 = Lo-fi, 1 = PS1, 2 = Bonito.
+var estilo: int = 1
+## Visual lo-fi (pixels grandes, vértices tremidos, pontilhado) ligado?
+var filtro_retro: bool:
+	get: return estilo == 0
+## Predefinição de qualidade: 0 a 3 = Baixa, Média, Alta, Ultra; 4 = Personalizada. Os níveis de cada opção vêm dela.
+var predefinicao: int = 1
+var textura: int = 1
+var iluminacao: int = 1
+var sombras: int = 1
+var reflexos: int = 1
+var efeitos: int = 1
+var distancia: int = 2
+## 0 = desligado, 1 = FXAA, 2 = MSAA 2×, 3 = MSAA 4×.
+var antisserrilhado: int = 0
+## Porcentagem da resolução em que o 3D é desenhado (50 a 100).
+var escala_de_resolucao: int = 100
 var intensidade_retro: float = 0.35
 ## Som lo-fi: abafado e granulado, como fita velha.
 var som_lofi: bool = true
@@ -28,7 +55,6 @@ var mostrar_numeros_dano: bool = true
 var mostrar_tutorial: bool = true
 ## Caindo em cima de um corrimão, o grind encaixa sozinho (sem apertar o botão de grind).
 var grind_automatico: bool = true
-var qualidade: int = 1
 ## Menos tremor, clarão, partícula, balanço e câmera lenta.
 var reduzir_efeitos: bool = false
 ## Avisos durante a fase: 0 = todos, 1 = só importantes (perigo, prêmio e erro).
@@ -140,7 +166,7 @@ func nome_da_acao(acao: String) -> String:
 
 
 func _mapeamento_atual(acao: String) -> PackedStringArray:
-	if _acoes_usuario.has(acao):
+	if _acoes_usuario.has(acao) or not _acoes_padrao.has(acao):
 		return _acoes_usuario[acao]
 	return _acoes_padrao.get(acao, PackedStringArray())
 
@@ -297,12 +323,51 @@ func aplicar_video() -> void:
 	var lofi := clampf(intensidade_retro, 0.0, 1.0) if filtro_retro else 0.0
 	RenderingServer.global_shader_parameter_set("grade_vertices", 0.0 if lofi < 0.05 else lerpf(320.0, 130.0, lofi))
 	RenderingServer.global_shader_parameter_set("textura_afim", lofi * 0.75)
-	if DisplayServer.get_name() == "headless":
+	EstiloVisual.aplicar()
+	Engine.max_fps = limite_de_fps
+	_aplicar_na_vista()
+	_mostrar_contador()
+	# Teste e captura abrem no tamanho pedido por eles, não no da pessoa.
+	if DisplayServer.get_name() == "headless" or FuncoesAuxiliares.aberto_por_ferramenta():
 		return
-	var modo := DisplayServer.WINDOW_MODE_FULLSCREEN if tela_cheia else DisplayServer.WINDOW_MODE_WINDOWED
-	if DisplayServer.window_get_mode() != modo:
-		DisplayServer.window_set_mode(modo)
+	_aplicar_janela()
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+
+
+## Escala e antisserrilhado da janela do jogo. As telas pequenas em 3D têm os próprios.
+func _aplicar_na_vista() -> void:
+	var janela := get_tree().root if is_inside_tree() else null
+	if janela == null:
+		return
+	janela.scaling_3d_scale = clampf(escala_de_resolucao / 100.0, 0.5, 1.0)
+	janela.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if antisserrilhado == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
+	janela.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][clampi(antisserrilhado, 0, 3)]
+
+
+func _mostrar_contador() -> void:
+	if not is_inside_tree():
+		return
+	var contador := get_node_or_null("ContadorDeFps")
+	if mostrar_fps > 0 and contador == null:
+		add_child(ContadorDeFps.new())
+	elif mostrar_fps == 0 and contador:
+		contador.free()
+
+
+func _aplicar_janela() -> void:
+	if monitor >= 0 and monitor < DisplayServer.get_screen_count() and DisplayServer.window_get_current_screen() != monitor:
+		DisplayServer.window_set_current_screen(monitor)
+	var modo: DisplayServer.WindowMode = [DisplayServer.WINDOW_MODE_WINDOWED, DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN][clampi(modo_de_tela, 0, 2)]
+	var atual := DisplayServer.window_get_mode()
+	# Janela maximizada pela pessoa continua como está.
+	if atual != modo and not (modo == DisplayServer.WINDOW_MODE_WINDOWED and atual == DisplayServer.WINDOW_MODE_MAXIMIZED and resolucao == ""):
+		DisplayServer.window_set_mode(modo)
+	if modo_de_tela == 0 and resolucao != "":
+		var tamanho := Vector2i(int(resolucao.get_slice("x", 0)), int(resolucao.get_slice("x", 1)))
+		if tamanho.x >= 640 and tamanho.y >= 360 and DisplayServer.window_get_size() != tamanho:
+			DisplayServer.window_set_size(tamanho)
+			var tela := DisplayServer.window_get_current_screen()
+			DisplayServer.window_set_position(DisplayServer.screen_get_position(tela) + (DisplayServer.screen_get_size(tela) - tamanho) / 2)
 
 
 func aplicar_audio() -> void:
@@ -323,14 +388,29 @@ func _definir_volume(barramento: String, valor: float) -> void:
 		AudioServer.set_bus_mute(indice, valor <= 0.001)
 
 
-## Valor de uma predefinição de qualidade (configuracoes/renderizacao/qualidade.cfg).
-func valor_de_qualidade(chave: String, padrao = null):
-	var secao: String = ["baixa", "media", "alta"][clampi(qualidade, 0, 2)]
-	return _qualidade_cfg.get_value(secao, chave, padrao)
+## O que o nível `indice` de uma opção liga (configuracoes/renderizacao/qualidade.cfg).
+func nivel(chave: String, indice: int):
+	var tabela: Array = _qualidade_cfg.get_value("niveis", chave, [0])
+	return tabela[clampi(indice, 0, tabela.size() - 1)]
 
 
+## Põe os níveis de uma predefinição (0 a 3) nas opções, sem aplicar nem salvar.
+func usar_predefinicao(qual: int) -> void:
+	predefinicao = clampi(qual, 0, 4)
+	if predefinicao == 4:
+		return
+	var valores: Array = _qualidade_cfg.get_value("predefinicoes", ["baixa", "media", "alta", "ultra"][predefinicao], [])
+	for i in mini(valores.size(), DA_PREDEFINICAO.size()):
+		set(DA_PREDEFINICAO[i], valores[i])
+
+
+## Muda uma opção na hora e grava. Mexer num item da qualidade vira "Personalizada".
 func definir(opcao: String, valor) -> void:
 	set(opcao, valor)
+	if opcao == "predefinicao":
+		usar_predefinicao(int(valor))
+	elif opcao in DA_PREDEFINICAO:
+		predefinicao = 4
 	aplicar_video()
 	aplicar_audio()
 	salvar()
@@ -339,12 +419,15 @@ func definir(opcao: String, valor) -> void:
 
 # --- Persistência --------------------------------------------------------------------
 const OPCOES := ["volume_geral", "volume_musica", "volume_efeitos", "sensibilidade_mouse", "inverter_y",
-	"camera_automatica", "tela_cheia", "vsync", "filtro_retro", "intensidade_retro", "som_lofi", "tremor_tela",
-	"mostrar_numeros_dano", "mostrar_tutorial", "grind_automatico", "qualidade",
+	"camera_automatica", "modo_de_tela", "resolucao", "monitor", "vsync", "limite_de_fps", "mostrar_fps", "campo_de_visao", "brilho",
+	"estilo", "intensidade_retro", "predefinicao", "textura", "iluminacao", "sombras", "reflexos", "efeitos", "distancia", "antisserrilhado", "escala_de_resolucao", "som_lofi", "tremor_tela",
+	"mostrar_numeros_dano", "mostrar_tutorial", "grind_automatico",
 	"reduzir_efeitos", "avisos_na_tela"]
 ## Versão do arquivo de opções. Na v3 o visual lo-fi ficou mais forte: arquivos antigos
 ## recebem a nova intensidade padrão.
-const VERSAO_OPCOES := 5
+const VERSAO_OPCOES := 6
+## O que uma predefinição decide, na ordem em que está no qualidade.cfg.
+const DA_PREDEFINICAO := ["textura", "iluminacao", "sombras", "reflexos", "efeitos", "distancia", "antisserrilhado", "escala_de_resolucao"]
 ## Ações que o jogador usa ao mesmo tempo na fase: duas com a mesma tecla é conflito.
 const JUNTAS_NA_FASE := ["mover_frente", "mover_tras", "mover_esquerda", "mover_direita", "pular", "acelerar", "frear", "derrapar", "interagir",
 	"alternar_skate", "manobra_flip", "manobra_giro", "manobra_grind", "manobra_maldita", "pausar", "lista_de_golpes", "mochila"]
@@ -371,8 +454,12 @@ func salvar() -> void:
 
 func carregar() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(Constantes.ARQUIVO_CONFIGURACOES) != OK:
-		return
+	if cfg.load(Constantes.ARQUIVO_CONFIGURACOES) == OK:
+		ler(cfg)
+
+
+## Lê um arquivo de opções de qualquer versão, com as migrações.
+func ler(cfg: ConfigFile) -> void:
 	for opcao in OPCOES:
 		if cfg.has_section_key("opcoes", opcao):
 			set(opcao, cfg.get_value("opcoes", opcao))
@@ -381,14 +468,23 @@ func carregar() -> void:
 		intensidade_retro = 0.75
 	if versao < 4:
 		# v4: o lo-fi passa a vir desligado (e mais leve ao ligar); quem quiser liga nas configurações.
-		filtro_retro = false
 		intensidade_retro = 0.35
+	if versao < 6:
+		_migrar_video(cfg, versao)
 	if cfg.has_section("controles"):
 		for acao in cfg.get_section_keys("controles"):
 			_acoes_usuario[acao] = PackedStringArray(cfg.get_value("controles", acao, []))
 	recados_de_controles = PackedStringArray(cfg.get_value("opcoes", "recados_de_controles", []))
 	if versao < 5:
 		_migrar_teclas_da_v6()
+
+
+## v6.3: quem usava o lo-fi vai para o estilo Lo-fi e o resto para o PS1; a qualidade antiga vira a predefinição de
+## mesmo nome; tela cheia continua sendo a mesma tela cheia (sem borda).
+func _migrar_video(cfg: ConfigFile, versao: int) -> void:
+	estilo = 0 if versao >= 4 and bool(cfg.get_value("opcoes", "filtro_retro", false)) else 1
+	modo_de_tela = 1 if bool(cfg.get_value("opcoes", "tela_cheia", false)) else 0
+	usar_predefinicao(clampi(int(cfg.get_value("opcoes", "qualidade", 1)), 0, 2))
 
 
 ## v6.1: a derrapada saiu do Ctrl para o Q e o skate foi para o R. Quem nunca mexeu recebe o novo; quem escolheu
@@ -403,7 +499,7 @@ func _migrar_teclas_da_v6() -> void:
 		var maldita: Array = Array(_acoes_usuario["manobra_maldita"]).map(func(d: String) -> String: return "joy_combo:9+10" if d == "joy_botao:10" else d)
 		_acoes_usuario["manobra_maldita"] = PackedStringArray(maldita)
 	for acao: String in ["derrapar", "alternar_skate"]:
-		if _acoes_usuario.has(acao):
+		if _acoes_usuario.has(acao) or not _acoes_padrao.has(acao):
 			continue
 		var dono := _dono_da_tecla(_acoes_padrao[acao][0], acao)
 		if dono == "":

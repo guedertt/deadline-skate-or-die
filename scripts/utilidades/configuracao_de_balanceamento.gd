@@ -3,6 +3,10 @@ extends Resource
 ## Parâmetros globais de balanceamento. O arquivo editável fica em
 ## configuracoes/balanceamento/balanceamento.tres — altere lá sem tocar no código.
 
+@export_group("Horda")
+## Zumbis vivos ao mesmo tempo, no máximo. Um valor só para todo computador: vídeo não muda a luta.
+@export var max_inimigos: int = 110
+
 @export_group("Dano das manobras")
 ## Dano-base por classe de manobra (índice 0 = classe 1).
 @export var dano_por_classe: PackedFloat32Array = PackedFloat32Array([10.0, 18.0, 32.0, 55.0, 95.0, 150.0])

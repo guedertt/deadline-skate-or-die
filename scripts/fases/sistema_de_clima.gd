@@ -49,6 +49,7 @@ func configurar(fase: DadosDaFase, clima_forcado: String = "") -> void:
 	_criar_particulas(fase.particulas)
 	if clima == "chuva":
 		_criar_chuva()
+	RenderingServer.global_shader_parameter_set("molhado", 1.0 if clima == "chuva" else 0.0)
 	tocar_som_ambiente(String(fase.id), clima)
 	aplicar_hora(maxf(hora_fixa, 0.0))
 
@@ -81,12 +82,25 @@ func _criar_ceu() -> void:
 func _criar_sol() -> void:
 	sol = DirectionalLight3D.new()
 	sol.name = "Sol"
-	sol.shadow_enabled = Configuracoes.valor_de_qualidade("sombras")
 	sol.shadow_bias = 0.18
 	sol.shadow_normal_bias = 3.0
-	sol.directional_shadow_max_distance = 55.0 if Configuracoes.qualidade >= 2 else 44.0
 	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	add_child(sol)
+	_seguir_opcoes()
+	Configuracoes.alterado.connect(_seguir_opcoes)
+
+
+## Sombra, partículas e chão molhado acompanham as opções de vídeo no meio da fase.
+func _seguir_opcoes() -> void:
+	var alcance := float(Configuracoes.nivel("alcance_das_sombras", Configuracoes.sombras))
+	sol.shadow_enabled = alcance > 0.0
+	if alcance > 0.0:
+		sol.directional_shadow_max_distance = alcance
+	var quantas := int(Configuracoes.nivel("particulas_clima", Configuracoes.efeitos))
+	if _particulas and _particulas.amount != maxi(int(quantas * 0.25), 40):
+		_particulas.amount = maxi(int(quantas * 0.25), 40)
+	if _chuva and _chuva.amount != quantas:
+		_chuva.amount = quantas
 
 
 func _criar_ambiente(fase: DadosDaFase) -> void:
@@ -114,6 +128,7 @@ func _criar_ambiente(fase: DadosDaFase) -> void:
 	ambiente.name = "Ambiente"
 	ambiente.environment = env
 	add_child(ambiente)
+	EstiloVisual.vestir_ambiente(env)
 
 
 ## Quadros-chave do dia. O fim de tarde vem dos dados da fase; o resto é a paleta da noite,
@@ -263,7 +278,7 @@ static func soltar_particulas(pai: Node, particulas: CPUParticles3D) -> void:
 
 
 func _criar_particulas(tipo: String) -> void:
-	var quantidade := int(Configuracoes.valor_de_qualidade("particulas_clima") * 0.25)
+	var quantidade := int(Configuracoes.nivel("particulas_clima", Configuracoes.efeitos) * 0.25)
 	_particulas = CPUParticles3D.new()
 	_particulas.name = "Atmosfera"
 	_particulas.amount = max(quantidade, 40)
@@ -309,7 +324,7 @@ func _criar_particulas(tipo: String) -> void:
 func _criar_chuva() -> void:
 	_chuva = CPUParticles3D.new()
 	_chuva.name = "Chuva"
-	_chuva.amount = int(Configuracoes.valor_de_qualidade("particulas_clima"))
+	_chuva.amount = int(Configuracoes.nivel("particulas_clima", Configuracoes.efeitos))
 	_chuva.lifetime = 0.9
 	_chuva.preprocess = 1.0
 	_chuva.local_coords = false
@@ -326,6 +341,10 @@ func _criar_chuva() -> void:
 	_chuva.mesh = gota
 	_chuva.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_chuva)
+
+
+func _exit_tree() -> void:
+	RenderingServer.global_shader_parameter_set("molhado", 0.0)
 
 
 func _process(delta: float) -> void:

@@ -17,7 +17,7 @@ const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pon
 	"_menus_fora_da_partida", "_guia_de_comandos", "_telas_so_com_direcoes", "_hud_cheio", "_derrapada", "_golpe_maximo", "_corrimao", "_chefes_desviaveis",
 	"_chefes_desviaveis_enfurecidos", "_transformar_no_ar", "_manobra_na_hora", "_malditas", "_malditas_erradas", "_efeitos_de_manobra", "_filmadora_golpes_e_combos", "_filmadora_manobras", "_historia_na_hora_certa", "_cutscenes_1", "_cutscenes_2", "_cutscenes_3", "_cutscenes_4", "_cutscenes_5", "_cutscenes_6", "_cutscenes_7", "_cutscenes_8", "_bracos_fora_do_corpo", "_pular_cutscenes_1", "_pular_cutscenes_2",
 	"_parque_onda_e_navegacao", "_parque_goela", "_parque_partida", "_parque_glubao", "_bonus_toboga", "_marcos_no_tres", "_marcos_no_maximo",
-	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_entrada", "_dificuldade_por_fase", "_portas_enquadradas", "_cartas_de_verdade", "_chuva_de_cartas", "_mochila", "_o_que_vai_na_mochila", "_mochila_no_mapa", "_manobra_nova_no_respiro",
+	"_explosao_de_nivel", "_ritmo_das_ondas", "_sufoco_saida", "_sufoco_queda", "_sufoco_amanhecer", "_dificuldade_na_entrada", "_dificuldade_por_fase", "_portas_enquadradas", "_cartas_de_verdade", "_chuva_de_cartas", "_mochila", "_o_que_vai_na_mochila", "_mochila_no_mapa", "_manobra_nova_no_respiro", "_video_nao_muda_a_luta", "_trocar_de_estilo", "_aba_de_video",
 	"_loja_sete_pontos", "_loja_que_muda_1", "_loja_que_muda_2", "_loja_no_estado_certo", "_selecao_na_calcada", "_ficha_do_skatista", "_efeitos_dos_shapes", "_pecas_ganhas_na_fase", "_fitas_na_fase", "_fitas_na_filmadora", "_fitas_escondidas", "_cortica_e_bancada", "_fliperama", "_garagem_cheia", "_camera_do_lado_de_ca", "_atuacoes_dos_skatistas",
 	"_fase_cheia_pista_velha", "_fase_cheia_pizzaria", "_fase_cheia_metro", "_fase_cheia_glub_park", "_fase_cheia_usina", "_fase_cheia_marco_zero",
 	"_sem_defeito_1", "_sem_defeito_2", "_sem_defeito_3", "_sem_defeito_4", "_sem_defeito_5", "_sem_defeito_6", "_sem_defeito_nas_bonus", "_sem_defeito_nas_cutscenes", "_pixo_no_muro",
@@ -1223,7 +1223,7 @@ func _distribuicao_de_zumbis() -> void:
 	var vivos := gerenciador.quantidade_viva()
 	var contagem := gerenciador.contar_por_estado()
 	verificar(vivos <= lotacao + 6, "Zumbis vivos (%d) não passam da lotação da fase (%d)" % [vivos, lotacao])
-	verificar(lotacao <= gerenciador.limite * 0.45, "A primeira fase tem lotação moderada (%d de %d da qualidade)" % [lotacao, gerenciador.limite])
+	verificar(lotacao <= gerenciador.limite * 0.45, "A primeira fase tem lotação moderada (%d de %d)" % [lotacao, gerenciador.limite])
 	verificar(contagem.y >= 4, "Há vagantes espalhados pelo bairro (%d)" % contagem.y)
 	verificar(contagem.x >= 4, "Há perseguidores perto do jogador (%d)" % contagem.x)
 	var vagantes: Array = []
@@ -3903,6 +3903,129 @@ func _manobra_nova_no_respiro() -> void:
 	Salvamento.dados = Salvamento._dados_padrao()
 
 
+## Mesma fase, mesmo tempo, mesma dificuldade: a lotação e o surgimento não dependem de nenhuma opção de vídeo.
+func _video_nao_muda_a_luta() -> void:
+	_teste_atual = "integracao_video_nao_muda_a_luta"
+	var antes := Configuracoes.predefinicao
+	var diarios: Array = []
+	for p in 4:
+		Configuracoes.usar_predefinicao(p)
+		Configuracoes.estilo = p % 3
+		Configuracoes.aplicar_video()
+		seed(63)
+		var jogo := _novo_jogo(2)
+		await _esperar(0.5)
+		jogo.process_mode = Node.PROCESS_MODE_DISABLED
+		jogo.inimigos.limpar_todos(true)
+		seed(63)
+		var ondas := jogo.ondas
+		ondas._rng.seed = 63
+		ondas.tempo = 0.0
+		var diario: Array = [jogo.inimigos.limite]
+		for passo in 300:
+			jogo.dificuldade.tempo = passo * 1.0
+			ondas._physics_process(1.0)
+			if passo % 30 == 0:
+				diario.append([ondas._limite_atual(), snappedf(jogo.dificuldade.taxa_de_surgimento() * ondas.fator_do_ritmo(), 0.001), jogo.inimigos.ativos.size()])
+		diario.append(ondas.surgidos_por_ciclo.duplicate())
+		diarios.append(diario)
+		jogo.free()
+		await _esperar(0.05)
+	for p in range(1, 4):
+		verificar_igual(diarios[p], diarios[0], "Lotação e surgimento iguais na predefinição %d" % p)
+	verificar(int(diarios[0][0]) == BancoDeDados.balanceamento().max_inimigos and int(diarios[0][-2][2]) > 5, "A horda encheu (%s)" % str(diarios[0]))
+	Configuracoes.usar_predefinicao(antes)
+	Configuracoes.estilo = EstiloVisual.PS1
+	Configuracoes.aplicar_video()
+	randomize()
+
+
+## Vinte trocas de estilo numa fase cheia: sem sobra de objeto, e o PS1 volta exatamente ao código dele.
+func _trocar_de_estilo() -> void:
+	_teste_atual = "integracao_trocar_de_estilo"
+	Configuracoes.estilo = EstiloVisual.PS1
+	Configuracoes.aplicar_video()
+	var original := FileAccess.get_file_as_string("res://recursos/shaders/ps1.gdshader")
+	var jogo := _novo_jogo(3)
+	await _esperar(0.6)
+	jogo.ondas.ativo = false
+	for i in 60:
+		jogo.inimigos.gerar(BancoDeDados.inimigo(&"comum"), jogo.jogador.global_position + Vector3(6 + i % 8, 0, i / 8 - 4), false, 1.0, 0.0)
+	var shader := load("res://recursos/shaders/ps1.gdshader") as Shader
+	verificar_igual(shader.code, original, "Começa no PS1")
+	# Uma volta completa antes de contar: o que fica guardado de propósito já nasceu.
+	for e in [2, 0, 1]:
+		Configuracoes.definir("estilo", e)
+		await raiz.get_tree().process_frame
+	jogo.process_mode = Node.PROCESS_MODE_DISABLED
+	await _esperar(0.3)
+	var antes := [Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)]
+	for k in 20:
+		Configuracoes.definir("estilo", [2, 1, 0][k % 3])
+		await raiz.get_tree().process_frame
+		verificar(("bonito_cor" in shader.code) == EstiloVisual.bonito(), "Troca %d vale na hora" % k)
+		verificar_igual(jogo.clima.ambiente.environment.adjustment_contrast > 1.12, EstiloVisual.bonito(), "O ambiente acompanha (%d)" % k)
+	Configuracoes.definir("estilo", EstiloVisual.PS1)
+	await _esperar(0.2)
+	var depois := [Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)]
+	verificar(depois[0] - antes[0] <= 12 and depois[1] <= antes[1] and depois[2] - antes[2] <= 4, "Sem vazamento em 20 trocas (%s → %s)" % [antes, depois])
+	verificar_igual(shader.code, original, "O PS1 volta idêntico")
+	verificar(Materiais.cenario().get_shader_parameter("bonito_cor") == null, "As texturas do Bonito saem da memória")
+	jogo.free()
+
+
+## A aba Vídeo: estilo, predefinição que vira Personalizada, "FICOU BOM?" e detectar.
+func _aba_de_video() -> void:
+	_teste_atual = "integracao_aba_de_video"
+	var guardado := {}
+	for opcao: String in Configuracoes.OPCOES:
+		guardado[opcao] = Configuracoes.get(opcao)
+	Configuracoes.modo_de_tela = 0
+	Configuracoes.definir("predefinicao", 1)
+	var menu := MenuDeConfiguracoes.new()
+	raiz.add_child(menu)
+	menu._abas.current_tab = 1
+	await _esperar(0.2)
+	var aba := menu._video
+	for opcao: String in aba.controles:
+		verificar(AbaDeVideo.EXPLICACOES.has(opcao), "%s tem explicação" % opcao)
+		aba.explicar(opcao)
+		var fonte := aba._explicacao.get_theme_font("font")
+		var largo := fonte.get_string_size(aba._explicacao.text, HORIZONTAL_ALIGNMENT_LEFT, -1, aba._explicacao.get_theme_font_size("font_size")).x
+		verificar(largo <= aba._explicacao.size.x, "%s: a explicação cabe numa linha (%d de %d)" % [opcao, largo, aba._explicacao.size.x])
+	verificar(not aba.controles.keys().any(func(o: String) -> bool: return "zumbi" in o or "inimigo" in o), "Nenhuma opção de quantidade de zumbis")
+	for e in [2, 0, 1]:
+		aba._cartoes[e].pressed.emit()
+		verificar(Configuracoes.estilo == e and aba._cartoes[e].button_pressed, "Escolher %s vale na hora" % EstiloVisual.NOMES[e])
+	aba._mudar("predefinicao", 3)
+	verificar(Configuracoes.sombras == 3 and (aba.controles["sombras"] as OptionButton).selected == 3, "Ultra muda as opções de baixo")
+	aba._mudar("sombras", 0)
+	verificar(Configuracoes.predefinicao == 4 and (aba.controles["predefinicao"] as OptionButton).get_item_text((aba.controles["predefinicao"] as OptionButton).selected) == "Personalizada", "Mexeu numa, vira Personalizada")
+	# FICOU BOM?
+	aba._mudar("resolucao", "1366x768")
+	verificar(aba.perguntando() and raiz.get_viewport().gui_get_focus_owner().name == "Ficou", "Trocar a resolução pergunta")
+	aba.responder(true)
+	verificar_igual(Configuracoes.resolucao, "1366x768", "FICOU mantém")
+	aba._mudar("modo_de_tela", 2)
+	raiz.get_viewport().push_input(_evento_de("tecla", KEY_ESCAPE))
+	verificar(not aba.perguntando() and Configuracoes.modo_de_tela == 0 and menu.is_inside_tree(), "Esc volta como era, sem fechar o menu")
+	aba._mudar("resolucao", "1600x900")
+	aba._resta = 0.15
+	await _esperar_real(0.4)
+	verificar(not aba.perguntando() and Configuracoes.resolucao == "1366x768", "Sem resposta, volta sozinho")
+	aba._mudar("mostrar_fps", 2)
+	verificar(Configuracoes.has_node("ContadorDeFps"), "O contador aparece")
+	aba._mudar("mostrar_fps", 0)
+	verificar(not Configuracoes.has_node("ContadorDeFps"), "E some")
+	aba.detectar()
+	await _ate_que(func() -> bool: return not aba._detectar.disabled, 25.0)
+	verificar(not aba._detectar.disabled and Configuracoes.predefinicao in [0, 1, 2, 3], "Detectar escolhe uma predefinição (%d)" % Configuracoes.predefinicao)
+	menu.free()
+	for opcao: String in guardado:
+		Configuracoes.set(opcao, guardado[opcao])
+	Configuracoes.aplicar_video()
+
+
 func _encher_mochila(quantos: int) -> void:
 	Corrida.melhorias.clear()
 	for m: DadosDaMelhoria in BancoDeDados.melhorias():
@@ -3982,6 +4105,7 @@ func _mochila() -> void:
 		verificar(not mochila.visible and not jogo.menu_pausa.visible, "%s %d fecha a mochila (e não abre a pausa)" % [par[0], par[2]])
 		await _esperar(0.05)
 	await hud.rodape.acionar("mochila")
+	await _ate_que(func() -> bool: return mochila.visible, 1.0)
 	verificar(mochila.visible, "Clicar em MEUS ITENS no rodapé abre a mochila")
 	(mochila.find_child("Fechar", true, false) as Button).pressed.emit()
 	verificar(not mochila.visible, "O botão FECHAR fecha")

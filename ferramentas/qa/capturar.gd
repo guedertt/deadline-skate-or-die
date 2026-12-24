@@ -58,6 +58,25 @@ func _initialize() -> void:
 				["dar_fita", "golpe:gancho"], ["melhorias_sozinhas", 7], ["esperar", 0.25], ["foto", "ov_sozinhas_voando"], ["esperar", 0.6], ["foto", "ov_sozinhas"], ["esperar", 3.0],
 				["respiro"], ["esperar", 4.0], ["foto", "ov_filmadora"], ["pular_fitas"], ["esperar", 0.5], ["encher_mochila", 14], ["mochila_da_escolha"], ["esperar", 0.7], ["foto", "ov_escolha_0"],
 				["marcar_da_escolha", [0, 3, 7]], ["esperar", 0.5], ["foto", "ov_escolha_3"], ["sair"]]
+		"bonito":  # o estilo ESTILO de perto: chuva de noite, zumbis, piscinas do Glub Park e o mar do mapa
+			passos = [["sem_fitas"], ["tutorial_visto"], ["qualidade", 3], ["video", "estilo", int(OS.get_environment("ESTILO"))], ["fase", 0], ["esperar", 2.5], ["sem_ondas"], ["zumbis", 5], ["esperar", 0.4], ["congelar"],
+				["camera_no_jogador", Vector3(1.6, 1.3, 2.6)], ["esperar", 0.4], ["foto", "bo_perto"], ["chover"], ["hora", 1.0], ["esperar", 1.0], ["foto", "bo_perto_noite"],
+				["camera", Vector3(-14, 2.2, 22), Vector3(4, 0.6, 4)], ["esperar", 0.6], ["foto", "bo_chuva"], ["hora", 0.25], ["esperar", 0.6], ["foto", "bo_chuva_dia"],
+				["fase", 3], ["esperar", 2.5], ["sem_ondas"], ["camera", Vector3(20, 12, -26), Vector3(-6, -1, -60)], ["esperar", 0.5], ["foto", "bo_piscina"], ["sair"]]
+		"bonito_mapa":  # o mar de Glub do mapa no estilo ESTILO
+			passos = [["sem_fitas"], ["qualidade", 3], ["video", "estilo", int(OS.get_environment("ESTILO"))], ["mapa_estado", "completo"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 2.0], ["foto", "bo_mapa"], ["sair"]]
+		"estilos":  # a FASE cheia nos três estilos, de tarde e de noite (NIVEL = predefinição)
+			passos = [["tutorial_visto"], ["qualidade", int(OS.get_environment("NIVEL"))], ["video", "intensidade_retro", 0.5], ["fase", int(OS.get_environment("FASE"))], ["esperar", 3.0], ["sem_ondas"], ["zumbis", 24], ["esperar", 0.6], ["congelar"]]
+			for hora_do_dia in [0.0, 1.0]:
+				passos.append(["hora", hora_do_dia])
+				for e in [1, 2, 0]:
+					passos.append_array([["video", "estilo", e], ["esperar", 0.8], ["foto", "es%s_%s_%d" % [OS.get_environment("FASE"), "dia" if hora_do_dia == 0.0 else "noite", e]]])
+			passos.append(["sair"])
+		"aba_de_video":  # os três cartões, as opções, a pergunta e o detectar
+			passos = [["sem_fitas"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0], ["metodo_menu", "_abrir_configuracoes"], ["esperar", 0.5], ["aba", 1], ["esperar", 1.2], ["foto", "av_estilo"],
+				["rolar_video", "brilho"], ["foto", "av_tela"], ["rolar_video", "antisserrilhado"], ["foto", "av_qualidade"], ["rolar_video", "mostrar_fps"], ["foto", "av_desempenho"],
+				["na_aba_de_video", "_perguntar"], ["esperar", 0.4], ["foto", "av_ficou_bom"], ["na_aba_de_video", "responder", true], ["video", "mostrar_fps", 2],
+				["na_aba_de_video", "detectar"], ["esperar", 9.0], ["foto", "av_detectou"], ["medidas_de_video"], ["sair"]]
 		"forca":
 			# A mesma manobra com a corrida no começo e com a montagem pronta; depois a explosão de nível.
 			passos = [["tutorial_visto"], ["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["sem_xp"]]
@@ -936,7 +955,9 @@ func _executar(p: Array) -> void:
 				Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),
 				Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0])
 		"qualidade":
-			root.get_node("Configuracoes").qualidade = p[1]
+			root.get_node("Configuracoes").definir("predefinicao", p[1])
+		"video":  # muda uma opção de vídeo na hora: ["video", "estilo", 2]
+			root.get_node("Configuracoes").definir(p[1], p[2])
 		"lotar":
 			var g_l = current_scene.inimigos
 			var tipos_l := ["comum", "corredor", "tanque", "cuspidor", "mutante"]
@@ -1250,7 +1271,7 @@ func _executar(p: Array) -> void:
 			current_scene.jogador.receber_dano(999999.0, current_scene.jogador.global_position, true)
 		"lofi":
 			var cfg = root.get_node("Configuracoes")
-			cfg.filtro_retro = p[1]
+			cfg.estilo = 0 if p[1] else 1
 			cfg.aplicar_video()
 			cfg.alterado.emit()
 		"linha_bloqueada":
@@ -1267,6 +1288,21 @@ func _executar(p: Array) -> void:
 		"depurar_nivel":
 			var tela = current_scene.tela_melhorias
 			print("nivel texto=", tela._nivel.get_node("Texto").text, " corrida=", root.get_node("Corrida").nivel, " pend=", tela._sistema.pendentes, " mais=", tela._mais.visible)
+		"congelar":  # para todo mundo; clima e câmera seguem
+			for no_c in [current_scene.jogador, current_scene.inimigos]:
+				no_c.process_mode = Node.PROCESS_MODE_DISABLED
+		"rolar_video":
+			root.find_child("Vídeo", true, false).controles[p[1]].grab_focus()
+			await create_timer(0.4).timeout
+		"na_aba_de_video":
+			root.find_child("Vídeo", true, false).callv(p[1], p.slice(2))
+		"medidas_de_video":
+			print("medida: predefinição %d" % root.get_node("Configuracoes").predefinicao)
+		"chover":
+			var cl = current_scene.clima
+			cl.clima = "chuva"
+			cl._criar_chuva()
+			RenderingServer.global_shader_parameter_set("molhado", 1.0)
 		"melhorias_sozinhas":
 			var ms = current_scene.melhorias
 			root.get_node("Corrida").melhorias = {"lixa_afiada": 1, "joelheiras": 1, "roda_reserva": 1}
@@ -1383,6 +1419,12 @@ func _executar(p: Array) -> void:
 				cc.look_at(current_scene.jogador.global_position + Vector3(0, 1.5, -6), Vector3.UP)
 				cc.current = true
 				set_meta("cam_chefe", cc)
+		"camera_no_jogador":  # câmera parada a tantos metros do skatista (lado, altura, frente)
+			var cj := Camera3D.new()
+			current_scene.add_child(cj)
+			cj.global_position = current_scene.jogador.global_position + p[1]
+			cj.look_at(current_scene.jogador.global_position + Vector3(0, 0.95, 0), Vector3.UP)
+			cj.current = true
 		"camera":
 			var cam := Camera3D.new()
 			cam.far = 600.0
@@ -1902,6 +1944,8 @@ func _executar(p: Array) -> void:
 			root.get_node("Salvamento").dados["usos"] = {"manobra:shove_it": 300, "manobra:kickflip": 800, "manobra:ollie": 90}
 		"sem_fitas":
 			root.get_node("Salvamento").dados["fitas"] = []
+			root.get_node("Salvamento").dados["fitas_a_mostrar"] = []
+			root.get_node("Salvamento").dados["pecas_a_mostrar"] = []
 		"dar_fita":
 			root.get_node("Salvamento").ganhar_fita(p[1])
 		"resultado_falso":

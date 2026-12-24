@@ -91,7 +91,7 @@ var paredes: Array = []
 
 func _ready() -> void:
 	rng.seed = hash(String(name)) + 1337
-	_luzes_disponiveis = int(Configuracoes.valor_de_qualidade("luzes_extras"))
+	_luzes_disponiveis = int(Configuracoes.nivel("luzes_extras", Configuracoes.iluminacao))
 	regiao = NavigationRegion3D.new()
 	regiao.name = "Navegacao"
 	add_child(regiao)
@@ -113,6 +113,7 @@ func _ready() -> void:
 	_paredes_invisiveis()
 	_finalizar_malhas()
 	luzes.preparar(_luzes_disponiveis)
+	Configuracoes.alterado.connect(luzes.mudar_orcamento_da_iluminacao)
 
 
 ## Sobrescrito por cada pista.
