@@ -70,15 +70,20 @@ func _montar_comandos() -> void:
 	_dicas.position = Vector2(26, 676)
 	_raiz.add_child(_dicas)
 	_com_dicas = Salvamento.contar_dica("mapa_da_cidade") <= VISITAS_COM_DICA
+	if Configuracoes.no_celular():
+		_com_dicas = false  # os botões já estão na tela
 	_dicas.visible = _com_dicas
 	_linha_entrar = _comando_da_vez("entrar_na_fase")
-	botao_entrar = TemaDaInterface.botao_principal("ENTRAR", entrar_pedido.emit, 24)
+	botao_entrar = TemaDaInterface.botao_principal("ENTRAR", entrar_pedido.emit, 34 if Configuracoes.no_celular() else 24)
 	botao_entrar.focus_mode = Control.FOCUS_NONE
 	_linha_entrar.add_child(botao_entrar)
 	_linha_falar = _comando_da_vez("interagir")
+	_linha_falar.modulate.a = 0.0 if Configuracoes.no_celular() else 1.0
 	_linha_falar.add_child(TemaDaInterface.rotulo("FALAR", 22, Constantes.COR_PAPEL, true, 7))
-	_pular = TemaDaInterface.linha_de_comandos([["ui_accept", "PULAR"]], 26.0, 16)
+	_pular = TemaDaInterface.linha_de_comandos([["ui_accept", "PULAR"]], 60.0 if Configuracoes.no_celular() else 26.0, 16)
 	_pular.position = Vector2(1130, 670)
+	if Configuracoes.no_celular():
+		_pular.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 40)
 	_pular.visible = false
 	_raiz.add_child(_pular)
 
@@ -90,7 +95,12 @@ func _comando_da_vez(acao: String) -> HBoxContainer:
 	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	linha.position = Vector2(340, 612)
 	linha.size = Vector2(600, 60)
-	linha.add_child(TemaDaInterface.tecla(acao, 40))
+	if Configuracoes.no_celular():
+		# O polegar direito alcança; FALAR é um botão da camada de toque.
+		linha.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		TemaDaInterface.posicionar_no_centro(linha, Vector2(-660, -210), Vector2(300, 90))
+	else:
+		linha.add_child(TemaDaInterface.tecla(acao, 40))
 	linha.visible = false
 	_raiz.add_child(linha)
 	return linha
@@ -118,9 +128,10 @@ func _montar_balao() -> void:
 	fita.position = Vector2(14, -12)
 	_balao.add_child(fita)
 	_nome_do_balao = fita.find_children("*", "Label", true, false)[0]
-	var tecla := TemaDaInterface.tecla("interagir", 26)
-	tecla.position = Vector2(290, 88)
-	_balao.add_child(tecla)
+	if not Configuracoes.no_celular():
+		var tecla := TemaDaInterface.tecla("interagir", 26)
+		tecla.position = Vector2(290, 88)
+		_balao.add_child(tecla)
 
 
 # --- Estado ------------------------------------------------------------------------------------------------
@@ -146,6 +157,21 @@ func oferecer(entrar: String, falar: bool) -> void:
 	if entrar != "" and botao_entrar.text != entrar:
 		botao_entrar.text = entrar
 	_linha_falar.visible = falar and entrar == "" and not _balao.visible
+
+
+## O que o botão de conversar diz no celular ("" = não há com quem falar).
+func oferta_do_toque() -> String:
+	if _balao.visible:
+		return "SEGUIR"
+	return "FALAR" if _linha_falar.visible else ""
+
+
+## No celular o dedo aciona ENTRAR direto. Devolve se o toque era nele.
+func entrar_com_o_dedo(ponto: Vector2) -> bool:
+	if not botao_entrar.is_visible_in_tree() or not botao_entrar.get_global_rect().grow(BotaoDeToque.FOLGA_DO_DEDO).has_point(ponto):
+		return false
+	entrar_pedido.emit()
+	return true
 
 
 func oferecendo_entrada() -> bool:
@@ -178,7 +204,7 @@ func seguir(camera: Camera3D, ponto: Vector3) -> void:
 	if camera.is_position_behind(ponto):
 		return
 	var p := camera.unproject_position(ponto) - Vector2(165, 128)
-	_balao.position = p.clamp(Vector2(16, 66), Vector2(1280 - 346, 720 - 150))
+	_balao.position = p.clamp(Vector2(16, 66), _raiz.size - Vector2(346, 150))
 
 
 ## Cena da ponte: só a dica de pular.

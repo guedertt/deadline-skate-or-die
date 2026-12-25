@@ -83,6 +83,13 @@ func _unhandled_input(evento: InputEvent) -> void:
 		_tempo_sem_mouse = 0.0
 
 
+## Arrasto do dedo na tela do celular, em radianos.
+func girar(quanto: Vector2) -> void:
+	_yaw -= quanto.x
+	_inclinacao = clampf(_inclinacao - quanto.y * (-1.0 if Configuracoes.inverter_y else 1.0), deg_to_rad(INCLINACAO_MIN), deg_to_rad(INCLINACAO_MAX))
+	_tempo_sem_mouse = 0.0
+
+
 func _process(delta: float) -> void:
 	if jogador == null:
 		return

@@ -24,6 +24,14 @@ const PASSOS := [
 	{"id": "relogio", "titulo": "ATÉ O AMANHECER", "acoes": [],
 		"texto": "O TEMPO corre do fim de tarde à madrugada. De noite chega um MINICHEFE; de madrugada, o CHEFE. Derrubou o chefe? Vem o SUFOCO: 3 minutos, baús cada vez melhores e um PORTÃO pra quem quiser sair com tudo. E não cruze a LINHA VERMELHA: a polícia vigia a avenida!"},
 ]
+## No celular, os passos que falam de tecla dizem onde pôr o dedo.
+const NO_TOQUE := {
+	"remar": "Encoste o dedo no lado ESQUERDO da tela e arraste para remar e virar. Até a BORDA do círculo, rema mais forte. DERRAPA: por um instante nada te acerta.",
+	"ollie": "O botão OLLIE pula. Toda manobra que você acerta solta uma ONDA DE DANO em volta. Mande 2 ollies.",
+	"descer": "Toque em DESCER para sair do skate. A pé você corre, sobe escada e sai na mão.",
+	"soco": "Um zumbi de treino apareceu: SOCO nele até derrubar! Para girar a câmera, arraste num lugar vazio da tela.",
+	"subir": "Toque em SKATE para SUBIR de novo. No skate você é rápido; a pé, você é forte.",
+}
 const TEMPO_MAXIMO_GRIND := 60.0
 const ATRASO_INICIAL := 0.8
 
@@ -71,7 +79,8 @@ func _avancar() -> void:
 		_encerrar(false)
 		return
 	var dados: Dictionary = PASSOS[passo]
-	Eventos.tutorial_passo.emit(passo, PASSOS.size(), dados["titulo"], dados["texto"], PackedStringArray(dados["acoes"]))
+	Eventos.tutorial_passo.emit(passo, PASSOS.size(), dados["titulo"], NO_TOQUE.get(dados["id"], dados["texto"]) if Configuracoes.usando_toque else dados["texto"],
+		PackedStringArray([] if Configuracoes.usando_toque else dados["acoes"]))
 	match dados["id"]:
 		"soco":
 			_gerar_boneco()

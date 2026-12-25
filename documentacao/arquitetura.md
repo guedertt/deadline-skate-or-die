@@ -12,7 +12,7 @@
 4. **Sem dependências circulares.** A direção é sempre: utilidades ← dados ← sistemas ← orquestrador
    (`GerenciadorDeFases`) ← interface. Filhos não acessam o pai por caminho de nó; recebem referências
    em `configurar(...)` ou emitem sinais.
-5. **Autoloads só para o que é global.** Seis no total (abaixo). Todo o resto vive dentro da cena da fase.
+5. **Autoloads só para o que é global.** Sete no total (abaixo). Todo o resto vive dentro da cena da fase.
 6. **Recursos livres + geração por código.** O esqueleto e as animações (UAL) e peças de cenário vêm de
    pacotes **CC0** (Quaternius e Kenney) e as fontes são **OFL/Apache**, com as licenças junto dos arquivos.
    Os corpos (bonecos geométricos dos humanos e zumbis assimétricos, `CorpoGeometrico`), skates, layout
@@ -29,6 +29,7 @@
 | `Audio` | `scripts/sistemas/gerenciador_de_audio.gd` | Pool de efeitos, loops (rodas, grind), a trilha em camadas e o relógio de batida (`TrilhaSonora`), som ambiente, barramentos |
 | `Corrida` | `scripts/sistemas/estado_da_corrida.gd` | Estado da corrida atual que sobrevive à troca de fase (vida, nível, melhorias, pontuação, ciclo) e o progresso no mapa (parada atual, paradas concluídas, saídas secretas, ligações já montadas, lugar exato do skatista, latinhas do mapa já pegas) |
 | `Cenas` | `scripts/sistemas/gerenciador_de_cenas.gd` | Troca de cenas com fade e atalhos do fluxo (menu, garagem, nova corrida → mapa, continuar → mapa, entrar numa parada do mapa, primeira corrida, tocar uma cutscene e voltar) |
+| `Toque` | `scripts/toque/controles_de_toque.gd` | Controles na tela do celular: um dono por dedo, botões conforme o momento (no skate, a pé, mapa), pausa ao sair do aplicativo. Parado no PC. Ver `celular.md` |
 
 ## Fluxo de cenas
 

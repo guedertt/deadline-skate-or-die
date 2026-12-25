@@ -190,7 +190,7 @@ func _provocar() -> void:
 func _unhandled_input(evento: InputEvent) -> void:
 	if _camera == null or _tempo > _duracao - VOLTA:
 		return
-	if evento.is_action_pressed("pular") or evento.is_action_pressed("ui_accept"):
+	if evento.is_action_pressed("pular") or evento.is_action_pressed("ui_accept") or (_tempo > 1.0 and FuncoesAuxiliares.tocou_na_tela(evento)):
 		get_viewport().set_input_as_handled()
 		if not _provocou:
 			_provocar()

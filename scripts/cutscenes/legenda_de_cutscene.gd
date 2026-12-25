@@ -96,7 +96,7 @@ func montar() -> void:
 	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_circulo.add_child(linha)
 	linha.add_child(TemaDaInterface.rotulo("SEGURE", 16, Constantes.COR_PAPEL, true, 5))
-	linha.add_child(TemaDaInterface.tecla("pausar", 28.0))
+	linha.add_child(TemaDaInterface.tecla("pausar", 60.0 if Configuracoes.no_celular() else 28.0))
 	linha.add_child(TemaDaInterface.rotulo("PARA PULAR", 16, Constantes.COR_PAPEL, true, 5))
 
 
@@ -376,7 +376,7 @@ func atualizar(delta: float, pode_avancar: bool) -> void:
 			_passagem.visible = false
 			_passagem.texture = null
 	_aviso = maxf(_aviso - delta, 0.0)
-	_circulo.modulate.a = move_toward(_circulo.modulate.a, 1.0 if pulando > 0.0 or _aviso > 0.0 else 0.0, delta * 6.0)
+	_circulo.modulate.a = move_toward(_circulo.modulate.a, 1.0 if pulando > 0.0 or _aviso > 0.0 or Configuracoes.usando_toque else 0.0, delta * 6.0)
 	_circulo.queue_redraw()
 
 

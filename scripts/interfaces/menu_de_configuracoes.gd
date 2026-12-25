@@ -36,7 +36,7 @@ func _ready() -> void:
 	_video = AbaDeVideo.new()
 	_abas.add_child(_video)
 	_abas.add_child(_aba_jogabilidade())
-	_abas.add_child(_aba_controles())
+	_abas.add_child(_aba_toque() if Configuracoes.no_celular() else _aba_controles())
 	_abas.add_child(_aba_manobras())
 	var voltar := TemaDaInterface.botao("VOLTAR", fechar, 22)
 	coluna.add_child(voltar)
@@ -112,7 +112,7 @@ func _aba_audio() -> Control:
 
 func _aba_jogabilidade() -> Control:
 	var caixa := _nova_aba("Jogo")
-	caixa.add_child(_deslizante("Sensibilidade do mouse", "sensibilidade_mouse", 0.2, 3.0, 0.05, false))
+	caixa.add_child(_deslizante("Sensibilidade da câmera" if Configuracoes.no_celular() else "Sensibilidade do mouse", "sensibilidade_mouse", 0.2, 3.0, 0.05, false))
 	caixa.add_child(_alternador("Inverter eixo Y da câmera", "inverter_y"))
 	caixa.add_child(_alternador("Câmera segue o skate automaticamente", "camera_automatica"))
 	caixa.add_child(_deslizante("Tremor de tela", "tremor_tela", 0.0, 1.5, 0.05, true))
@@ -121,6 +121,21 @@ func _aba_jogabilidade() -> Control:
 	caixa.add_child(_alternador("Grind automático (cair em cima do corrimão já encaixa)", "grind_automatico"))
 	caixa.add_child(_alternador("Reduzir efeitos (menos tremor, clarão e câmera lenta)", "reduzir_efeitos"))
 	caixa.add_child(_seletor("Avisos na tela", "avisos_na_tela", ["Todos", "Só importantes"]))
+	return caixa.get_parent()
+
+
+func _aba_toque() -> Control:
+	var caixa := _nova_aba("Toque")
+	caixa.add_child(_deslizante("Tamanho dos botões", "tamanho_do_toque", 0.8, 1.2, 0.05, true))
+	caixa.add_child(_deslizante("Quanto os botões aparecem", "opacidade_do_toque", 0.3, 1.0, 0.05, true))
+	for frase: String in ["MÃO ESQUERDA: encoste e arraste para andar. Até a borda, rema forte. Cada direção também vale para as manobras.",
+			"MÃO DIREITA: os botões. Arraste em qualquer lugar vazio para girar a câmera.",
+			"MANOBRA: direção na esquerda, botão na direita. Exemplo: dedo para a esquerda e FLIP = Kickflip.",
+			"CONTROLE BLUETOOTH: ligou, os botões da tela somem. Tocou na tela, eles voltam."]:
+		var r := TemaDaInterface.rotulo(frase, 18, Constantes.COR_PRETO, false, 0)
+		r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		r.custom_minimum_size.x = 860
+		caixa.add_child(r)
 	return caixa.get_parent()
 
 
@@ -138,7 +153,7 @@ func _aba_controles() -> Control:
 func _aba_manobras() -> Control:
 	var caixa := _nova_aba("Golpes")
 	caixa.add_child(TemaDaInterface.rotulo_pixo("COMO SAI NA MÃO E NO SHAPE", 28, Constantes.COR_PRETO, 0))
-	caixa.add_child(TemaDaInterface.rotulo("Toque as direções (WASD ou setas) e finalize no botão. O mesmo botão muda de função quando você desce do skate.", 17, Constantes.COR_CONCRETO_ESCURO, false, 0))
+	caixa.add_child(TemaDaInterface.rotulo(("Aponte as direções com a mão esquerda e finalize no botão." if Configuracoes.no_celular() else "Toque as direções (WASD ou setas) e finalize no botão.") + " O mesmo botão muda de função quando você desce do skate.", 17, Constantes.COR_CONCRETO_ESCURO, false, 0))
 	for par in [["manobra_flip", "FLIP", "SOCO"], ["manobra_giro", "GIRO", "CHUTE"], ["manobra_grind", "GRIND", "SHAPE NA MÃO"], ["pular", "OLLIE", "PULO"]]:
 		var linha := HBoxContainer.new()
 		linha.add_theme_constant_override("separation", 14)

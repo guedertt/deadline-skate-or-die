@@ -489,7 +489,10 @@ static func icone_de_melhoria(melhoria: DadosDaMelhoria, tamanho: float = 64.0) 
 
 ## Tecla 3D da ação (a configurada; vira o botão do controle quando ele está em uso).
 static func tecla(acao: String, tamanho: float = 44.0) -> TeclaDeSucata:
-	return TeclaDeSucata.criar(acao, tamanho)
+	var t := TeclaDeSucata.criar(acao, tamanho)
+	t.tocavel = true
+	t.atualizar()
+	return t
 
 
 static var _fonte_dymo: FontVariation
@@ -565,9 +568,18 @@ static func linha_de_comandos(comandos: Array, altura := 26.0, tamanho := 16) ->
 			vao.custom_minimum_size = Vector2(altura * 0.5, 0)
 			linha.add_child(vao)
 		var acoes: Array = comandos[i][0] if comandos[i][0] is Array else [comandos[i][0]]
+		var nome := rotulo(String(comandos[i][1]), tamanho, Constantes.COR_PAPEL, true, 6)
 		for acao: String in acoes:
-			linha.add_child(tecla(acao, altura))
-		linha.add_child(rotulo(String(comandos[i][1]), tamanho, Constantes.COR_PAPEL, true, 6))
+			var t := tecla(acao, altura)
+			if acoes.size() == 1:
+				t.texto_no_toque = nome.text
+				t.atualizar()
+			linha.add_child(t)
+		linha.add_child(nome)
+		if acoes.size() == 1:
+			# No celular o nome já está na tecla.
+			nome.visible = not Configuracoes.usando_toque
+			Eventos.dispositivo_alterado.connect(func(_c: bool) -> void: nome.visible = not Configuracoes.usando_toque)
 	return linha
 
 

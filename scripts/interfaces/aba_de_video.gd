@@ -26,9 +26,9 @@ const EXPLICACOES := {
 	"antisserrilhado": ["Alisa o serrilhado das bordas. FXAA borra um pouco; MSAA é mais limpo.", "FXAA pesa pouco; MSAA pesa bastante"],
 	"escala_de_resolucao": ["Resolução só do 3D: menos é mais borrado e bem mais leve. Letras e botões não mudam.", "É o que mais alivia"],
 	"vsync": ["Evita a imagem cortada ao meio. Prende o jogo no ritmo do monitor.", "Não pesa"],
-	"limite_de_fps": ["Teto de quadros por segundo. Menos quadros esquentam menos o computador.", "Alivia"],
+	"limite_de_fps": ["Teto de quadros por segundo. Menos quadros esquentam menos o aparelho.", "Alivia"],
 	"mostrar_fps": ["Mostra os quadros por segundo no alto da tela.", "Não pesa"],
-	"detectar": ["Mede este computador por alguns segundos e escolhe a predefinição que segura 60 FPS no estilo atual.", "Não muda a quantidade de zumbis"],
+	"detectar": ["Mede este aparelho por alguns segundos e escolhe a predefinição que segura 60 FPS no estilo atual.", "Não muda a quantidade de zumbis"],
 }
 
 var controles := {}
@@ -63,13 +63,8 @@ func _ready() -> void:
 	_montar_estilos()
 	_deslizante("Intensidade do Lo-fi", "intensidade_retro", 0.0, 1.0, 0.05, "%")
 	_grupo("TELA")
-	_seletor("Modo de tela", "modo_de_tela", ["Janela", "Sem borda", "Cheia"], [0, 1, 2])
-	var tamanhos := RESOLUCOES.filter(func(r: String) -> bool: return _cabe(r))
-	if Configuracoes.resolucao != "" and not Configuracoes.resolucao in tamanhos:
-		tamanhos.append(Configuracoes.resolucao)
-	_seletor("Resolução da janela", "resolucao", ["Automática"] + tamanhos.map(func(r: String) -> String: return r.replace("x", " × ")), [""] + tamanhos)
-	var telas := maxi(DisplayServer.get_screen_count(), 1)
-	_seletor("Monitor", "monitor", ["Automático"] + range(telas).map(func(i: int) -> String: return "Monitor %d" % (i + 1)), [-1] + range(telas))
+	if not Configuracoes.no_celular():
+		_opcoes_da_janela()
 	_deslizante("Brilho", "brilho", 0.7, 1.4, 0.05, "%")
 	_deslizante("Campo de visão", "campo_de_visao", 60.0, 100.0, 1.0, "°")
 	_grupo("QUALIDADE")
@@ -88,13 +83,25 @@ func _ready() -> void:
 	_ouvir(_detectar, "detectar")
 	_caixa.add_child(_detectar)
 	_deslizante("Escala de resolução", "escala_de_resolucao", 50.0, 100.0, 5.0, "p")
-	_alternador("Sincronização vertical (VSync)", "vsync")
+	if not Configuracoes.no_celular():
+		_alternador("Sincronização vertical (VSync)", "vsync")
 	_seletor("Limite de FPS", "limite_de_fps", LIMITES.map(func(n: int) -> String: return "Sem limite" if n == 0 else str(n)), LIMITES)
 	_seletor("Mostrar FPS", "mostrar_fps", ["Não", "Só o número", "Detalhado"], [0, 1, 2])
 	_montar_explicacao()
 	Configuracoes.alterado.connect(atualizar)
 	atualizar()
 	explicar("estilo")
+
+
+## Só no computador: no celular a janela é a tela.
+func _opcoes_da_janela() -> void:
+	_seletor("Modo de tela", "modo_de_tela", ["Janela", "Sem borda", "Cheia"], [0, 1, 2])
+	var tamanhos := RESOLUCOES.filter(func(r: String) -> bool: return _cabe(r))
+	if Configuracoes.resolucao != "" and not Configuracoes.resolucao in tamanhos:
+		tamanhos.append(Configuracoes.resolucao)
+	_seletor("Resolução da janela", "resolucao", ["Automática"] + tamanhos.map(func(r: String) -> String: return r.replace("x", " × ")), [""] + tamanhos)
+	var telas := maxi(DisplayServer.get_screen_count(), 1)
+	_seletor("Monitor", "monitor", ["Automático"] + range(telas).map(func(i: int) -> String: return "Monitor %d" % (i + 1)), [-1] + range(telas))
 
 
 # --- Montagem ------------------------------------------------------------------------------------
@@ -250,7 +257,8 @@ func atualizar() -> void:
 				"p": rotulo.text = "%d%%" % int(valor)
 				_: rotulo.text = "%d°" % roundi(valor)
 	(controles["intensidade_retro"] as HSlider).editable = Configuracoes.estilo == EstiloVisual.LOFI
-	(controles["resolucao"] as OptionButton).disabled = Configuracoes.modo_de_tela != 0
+	if controles.has("resolucao"):
+		(controles["resolucao"] as OptionButton).disabled = Configuracoes.modo_de_tela != 0
 	_pintar_cartoes()
 
 

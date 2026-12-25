@@ -21,6 +21,8 @@ var _ultima: PackedInt32Array = PackedInt32Array()
 
 
 func _ready() -> void:
+	add_to_group(Toque.ROLA_COM_O_DEDO)
+	BaseFixa.prender(self)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = TemaDaInterface.tema()
 	quadro = QuadroDeCortica.new()

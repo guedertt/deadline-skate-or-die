@@ -414,6 +414,11 @@ func _process(delta: float) -> void:
 		Corrida.no_do_mapa = aqui
 
 
+## O skatista obedece agora? (sem cena, menu nem escolha de dificuldade na frente)
+func livre_para_andar() -> bool:
+	return not _em_cena and not _entrando and _menu == null and not Corrida.escolha_pendente
+
+
 func _ler_comandos(delta: float) -> void:
 	var livre := not _em_cena and _menu == null
 	camera.no_alto = livre and Input.is_action_pressed("ver_mapa")

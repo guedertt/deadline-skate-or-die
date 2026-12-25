@@ -285,6 +285,7 @@ func _montar() -> void:
 	_raiz.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_raiz.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_raiz)
+	BaseFixa.prender(_raiz)
 	_mundo = _criar_vista(Rect2(0, 0, 1280, 720), false)
 	_montar_camera_de_cima(_mundo)
 	_montar_chao(_mundo)
@@ -309,6 +310,7 @@ func _montar() -> void:
 		fechar_botao.position = Vector2(1130, 660)
 		var tecla := TemaDaInterface.tecla("mochila", 34)
 		tecla.position = Vector2(1086, 667)
+		tecla.visible = not Configuracoes.no_celular()
 		_raiz.add_child(tecla)
 	if itens.is_empty():
 		_montar_vazia()

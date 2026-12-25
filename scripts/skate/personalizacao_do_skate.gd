@@ -74,7 +74,7 @@ func _montar() -> void:
 	var titulo := TemaDaInterface.titulo_pixo("GARAGEM", 54, Constantes.COR_VERMELHO)
 	titulo.rotation = deg_to_rad(-2.5)
 	topo.add_child(titulo)
-	var dica := TemaDaInterface.rotulo_marcador("escolhe a peça • arrasta pra girar • roda do mouse = zoom", 15, Constantes.COR_TEXTO, 4)
+	var dica := TemaDaInterface.rotulo_marcador("escolhe a peça • arrasta pra girar • " + ("dois dedos = zoom" if Configuracoes.no_celular() else "roda do mouse = zoom"), 15, Constantes.COR_TEXTO, 4)
 	dica.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	dica.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topo.add_child(dica)

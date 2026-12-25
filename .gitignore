@@ -9,6 +9,9 @@ executavel/
 *.exe
 *.pck
 *.zip
+*.apk
+*.idsig
+*.keystore
 
 # Arquivos de sistema
 .DS_Store

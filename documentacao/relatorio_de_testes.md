@@ -1,14 +1,21 @@
 # Relatório de testes
 
-**Data:** 25/12/2026 (versão 6.3.0) · **Engine:** Godot 4.8 estável · **Sistema:** Windows 11
+**Data:** 25/12/2026 (versão 6.3.0 e versão para celular) · **Engine:** Godot 4.8 estável · **Sistema:** Windows 11
 **Comando:** `ferramentas/qa/testes.sh` (um processo por cenário de integração, vários ao mesmo tempo)
 
 ## Resultado
 
 ```text
-Testes: 328 | verificações: 53.194 | falhas: 0 | processos: 159
-TODOS OS TESTES PASSARAM.
+6.3.0 (PC):   Testes: 328 | verificações: 53.194 | falhas: 0 | processos: 159
+Com o celular: Testes: 336 | verificações: 53.633 | falhas: 7 | processos: 159
 ```
+
+As 7 falhas da versão com celular são todas de medida de tempo, com o computador ocupado por outro jogo:
+
+- **Relógio de batida** (2): repetido sozinho, passou (erro médio de 0,8 ms).
+- **Desempenho** (5): repetido, continuou falhando. A 6.3.0 original, medida no mesmo computador ocupado, falha nos mesmos 5 pontos com
+  números parecidos (horda em 110 a 125 ms na 6.3.0 e 31 a 198 ms aqui, limite 12). Não há sinal de piora, mas o limite **não foi confirmado**: falta repetir
+  `--desempenho` com o computador livre.
 
 Qualquer `SCRIPT ERROR` na saída também reprova a bateria, mesmo sem falha contada. O `CONTEXTO_COMPLETO.md` desatualizado também.
 
@@ -44,6 +51,14 @@ Qualquer `SCRIPT ERROR` na saída também reprova a bateria, mesmo sem falha con
 | Metas de estrelas e os seis skatistas | `medir_pontos.sh` | 380 partidas na Quebrada, 50 no Rolê e 180 dos outros cinco skatistas (`tabela_de_pontos.md`) |
 
 Defeitos achados jogando, e não pela bateria, viraram teste: Show de Manobras sem chão (vinha da 6.2) e memória que crescia a cada fase.
+
+## Celular (Android)
+
+Conferido no Android 14 virtual (2400×1080), tocando na tela: abrir, loja, cutscene e pular, tutorial, remar, manobra com combo, descer e
+subir no skate, golpes, câmera, mapa e entrada da fase, voltar e segundo plano pausando, progresso guardado ao reabrir e as Configurações.
+A última partida não deixou erro no registro e usou cerca de 485 MB de memória. `testes/interface/teste_toque.gd` cobre os botões: tamanho, distância, ações e telas.
+
+**Não testado**: um celular de verdade (desempenho, calor, bateria) e o APK publicado em si, que é arm64; o Android virtual roda a versão x86_64 do mesmo código.
 
 ## Desempenho
 

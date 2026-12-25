@@ -58,6 +58,8 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 | Refazer a tabela de força | `"$GODOT" --headless --path . -s ferramentas/qa/tabela_de_forca.gd` |
 | Pesar telas e fases, procurar vazamento | `ROTEIRO=peso_das_telas`, `peso_da_fase` (com `FASE=n`) ou `vazamento` no `foto_jogo.sh` |
 | Exportar o `.exe` (Windows) | `rm -rf .godot/exported && "$GODOT" --headless --path . --export-release "Windows Desktop" "executavel/DEADLINE - SKATE OR DIE 6.3.exe"` |
+| Exportar o APK (Android; ver `documentacao/celular.md`) | `ferramentas/exportar_celular.sh` |
+| Fotos como se fosse celular | `TOQUE=1 RES=1600x720 ROTEIRO=toque ferramentas/qa/foto_jogo.sh` |
 | Capturas de QA de um roteiro | `ROTEIRO=loja ferramentas/qa/foto_jogo.sh` (fotos em `fotos_qa/`) |
 | Juntar capturas numa folha | `python -I ferramentas/qa/folha.py fotos_qa/folha.png 3 2 fotos_qa/a.png fotos_qa/b.png` |
 | Folha com todas as manobras em 6 quadros | `PERSONAGEM=bode MANOBRAS=kickflip,heelflip "$GODOT" --path . -s ferramentas/qa/folha_de_manobras.gd --resolution 1920x1080` |
@@ -97,7 +99,8 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 
 ## Repositório (git)
 
-- **Público (é aqui que o trabalho continua)**: `https://github.com/oudbreno/deadline-skate-or-die-publico`, ramo `main`, a partir da 6.1.0.
+- **Público, do dono (é aqui que o trabalho continua)**: `https://github.com/guedertt/deadline-skate-or-die` (remoto `guedertt`). Ramos `v6.3` e `celular` (o mesmo jogo com toque e exportação Android).
+- Público anterior: `https://github.com/oudbreno/deadline-skate-or-die-publico`, ramo `main`, a partir da 6.1.0. Só leitura.
 - Privado e antigo: `https://github.com/oudbreno/deadline-skate-or-die` (até a 5.0.0). Os históricos têm os mesmos commits, mas com identificadores diferentes: no
   público o e-mail do autor foi trocado pelo anônimo do GitHub. **Não misture os dois** e não faça push do repositório antigo no público.
 - O público é visível para qualquer pessoa: nunca comite e-mail, senha, salvamento do jogador nem caminho de pasta pessoal. Antes do primeiro commit numa máquina
@@ -134,6 +137,9 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 
 ## Armadilhas conhecidas (GDScript / Godot 4.8)
 
+- **Celular**: toda tela nova precisa funcionar com o dedo (`Configuracoes.no_celular()`, `documentacao/celular.md`). Botão que fica na tela junto com os controles de toque
+  não recebe o clique: o dedo tem de acioná-lo direto, como `InterfaceDoMapa.entrar_com_o_dedo`. A chave do APK mora fora do projeto e nunca vai para o git.
+
 - Evite lambdas de várias linhas dentro de argumentos de chamada; use um método.
 - `var x := [a, b][i]` não infere tipo: declare o tipo.
 - `"%d" % texto` com String dá erro "a number is required": use `%s`.
@@ -145,7 +151,7 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 
 ## Estado atual (v6.3.0, dezembro de 2026)
 
-Feito e testado (328 testes, 53.194 verificações, 0 falhas). O andamento de cada etapa, com as decisões tomadas, está em
+6.3.0 no PC: 328 testes, 53.194 verificações, 0 falhas. Com o celular: 336 testes, 53.633 verificações; falta só repetir `--desempenho` com o computador livre (ver `relatorio_de_testes.md`). O andamento de cada etapa, com as decisões tomadas, está em
 `documentacao/prompts_v6_1/PROGRESSO.md` (e o da 6.0 em `documentacao/prompts_v6/PROGRESSO.md`):
 - **6.3, em uma linha cada** (ver `documentacao/prompts_v6_3/PROGRESSO.md`):
   - **Toda fase começa no nível 1** com até três melhorias (nível 3) escolhidas na `TelaDaMochila`; no máximo duas telas de cartas seguidas (`MelhoriasSozinhas`).

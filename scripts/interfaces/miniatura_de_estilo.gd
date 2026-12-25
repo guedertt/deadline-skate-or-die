@@ -51,6 +51,11 @@ func _ready() -> void:
 	camera.current = true
 	_ambiente(mundo)
 	vestir(mundo, estilo == EstiloVisual.BONITO)
+	# Antes do primeiro quadro a textura é lixo de memória (no celular ele demora): só aparece pronta.
+	self_modulate.a = 0.0
+	for i in 3:
+		await RenderingServer.frame_post_draw
+	self_modulate.a = 1.0
 
 
 ## Calçada, muro, poça de gosma, caixote e um zumbi parado: um pouco de cada material.

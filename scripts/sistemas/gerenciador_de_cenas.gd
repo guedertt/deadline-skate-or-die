@@ -4,6 +4,7 @@ extends Node
 
 var _camada: CanvasLayer
 var _cortina: ColorRect
+var _carregando: Label
 var _trocando := false
 var _cena_trocada := false
 var _proxima := ""
@@ -21,6 +22,14 @@ func _ready() -> void:
 	_cortina.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_cortina.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_camada.add_child(_cortina)
+	if Configuracoes.no_celular():
+		# O celular leva mais tempo montando a cena: tela preta e calada parece travamento.
+		_carregando = TemaDaInterface.rotulo("CARREGANDO...", 30, Constantes.COR_PAPEL, true, 0)
+		_carregando.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		_carregando.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_carregando.grow_vertical = Control.GROW_DIRECTION_BOTH
+		_carregando.visible = false
+		_camada.add_child(_carregando)
 	# Fechar a janela passa pelo mesmo caminho do botão SAIR (salva e solta o áudio antes).
 	get_tree().auto_accept_quit = false
 
@@ -57,6 +66,11 @@ func trocar_para(caminho: String, duracao: float = 0.35) -> void:
 	var entrada := create_tween()
 	entrada.tween_property(_cortina, "color:a", 1.0, duracao)
 	await entrada.finished
+	if _carregando:
+		# Um quadro com o aviso na tela antes de a montagem travar o desenho.
+		_carregando.visible = true
+		await get_tree().process_frame
+		await get_tree().process_frame
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	Audio.parar_todos_os_loops()
@@ -68,6 +82,8 @@ func trocar_para(caminho: String, duracao: float = 0.35) -> void:
 	_cena_trocada = true
 	await get_tree().process_frame
 	await get_tree().process_frame
+	if _carregando:
+		_carregando.visible = false
 	var saida := create_tween()
 	saida.tween_property(_cortina, "color:a", 0.0, duracao)
 	await saida.finished

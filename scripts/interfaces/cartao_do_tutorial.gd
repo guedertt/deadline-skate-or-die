@@ -18,6 +18,10 @@ var _frase := ""
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_CENTER_LEFT)
 	TemaDaInterface.posicionar_no_centro(self, Vector2(22, -74), Vector2(400, 0))
+	if Configuracoes.no_celular():
+		# A mão esquerda fica onde o cartão ficava: ele sobe para o lado do planeta.
+		set_anchors_preset(Control.PRESET_TOP_LEFT)
+		position = Vector2(Toque.margens().x + 312.0, 96)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 	_montar()
@@ -63,8 +67,9 @@ func _montar() -> void:
 	rodape.add_theme_constant_override("separation", 6)
 	rodape.size_flags_vertical = Control.SIZE_SHRINK_END
 	linha.add_child(rodape)
-	rodape.add_child(TemaDaInterface.tecla("pular_tutorial", 26.0))
+	rodape.add_child(TemaDaInterface.tecla("pular_tutorial", 44.0 if Configuracoes.no_celular() else 26.0))
 	var pular := TemaDaInterface.rotulo_marcador("pular tutorial", 15, Constantes.COR_CONCRETO_ESCURO, 0)
+	pular.visible = not Configuracoes.no_celular()
 	pular.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rodape.add_child(pular)
 	_carimbo = TemaDaInterface.selo("BOA!", Constantes.COR_VERDE_ACIDO, 40, Constantes.COR_TINTA, -0.2)

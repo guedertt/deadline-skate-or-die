@@ -13,6 +13,10 @@ extends Control
 ##   digitadas e adesivo de manobra ao lado do corpo): o terço central da tela fica livre;
 ## - avisos de conquista deslizando pela direita; TAB abre a lista de golpes (pausa o jogo).
 
+## Largura da coluna da direita (nível, abates, latinhas) no celular, já encolhida.
+const LARGURA_DA_DIREITA_NO_TOQUE := 236.0
+const ESCALA_DA_DIREITA_NO_TOQUE := 0.76
+
 var planeta: MiniPlaneta
 var tempo: BarraDeTempo
 var nivel: PainelDeNivel
@@ -64,6 +68,9 @@ func _ready() -> void:
 	theme = TemaDaInterface.tema()
 	_montar()
 	_conectar()
+	if Configuracoes.no_celular():
+		_dar_lugar_aos_dedos()
+		resized.connect(_dar_lugar_aos_dedos)
 
 
 func _conectar() -> void:
@@ -307,6 +314,28 @@ func _montar_lista() -> void:
 	_guia.visible = false
 	add_child(_guia)
 	_guia.add_child(TemaDaInterface.fundo_pixo(0.9, 31))
+
+
+## No celular os cantos de baixo são das mãos: a vida sobe para baixo do planeta, a coluna da direita encolhe e os
+## atalhos do rodapé viram os botões do alto (ControlesDeToque).
+func _dar_lugar_aos_dedos() -> void:
+	var m := Toque.margens()
+	planeta.scale = Vector2.ONE * 0.72
+	planeta.position = Vector2(m.x + 4.0, m.y)
+	_nome_fase.scale = Vector2.ONE * 0.85
+	_nome_fase.position = Vector2(m.x + 8.0, m.y + 132.0)
+	tempo.scale = Vector2.ONE * 0.8
+	tempo.position = Vector2(m.x + 4.0, m.y + 154.0)
+	retrato.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	retrato.scale = Vector2.ONE * 0.62
+	retrato.position = Vector2(m.x + 4.0, m.y + 200.0)
+	_direita.scale = Vector2.ONE * ESCALA_DA_DIREITA_NO_TOQUE
+	_direita.position = Vector2(size.x - m.z - 310.0 * ESCALA_DA_DIREITA_NO_TOQUE, m.y)
+	rodape.visible = false
+	_interacao.modulate.a = 0.0  # vira botão, perto do polegar
+	_dica.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	TemaDaInterface.posicionar_no_centro(_dica, Vector2(-230, -30), Vector2(460, 24))
+	_dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 # --- Lista de golpes (TAB) --------------------------------------------------------------------------

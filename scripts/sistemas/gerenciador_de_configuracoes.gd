@@ -59,9 +59,14 @@ var grind_automatico: bool = true
 var reduzir_efeitos: bool = false
 ## Avisos durante a fase: 0 = todos, 1 = só importantes (perigo, prêmio e erro).
 var avisos_na_tela: int = 0
+## Controles na tela do celular: tamanho dos botões (0,8 a 1,2) e quanto eles aparecem (0,3 a 1).
+var tamanho_do_toque: float = 1.0
+var opacidade_do_toque: float = 0.8
 
 ## A última entrada veio do controle? (muda as teclas mostradas na tela)
 var usando_controle := false
+## A pessoa joga com o dedo na tela? Só no celular (ou no computador com TOQUE=1, para conferir as telas).
+var usando_toque := false
 
 var _acoes_padrao: Dictionary = {}
 var _nomes_acoes: Dictionary = {}
@@ -77,7 +82,10 @@ var _qualidade_cfg := ConfigFile.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	usando_toque = no_celular()
 	_carregar_padroes()
+	if no_celular():
+		_padrao_do_celular()
 	carregar()
 	aplicar_controles()
 	aplicar_video()
@@ -88,13 +96,33 @@ func _input(evento: InputEvent) -> void:
 	if evento is InputEventJoypadButton:
 		_ler_combos(evento as InputEventJoypadButton)
 	var controle := usando_controle
-	if evento is InputEventJoypadButton or (evento is InputEventJoypadMotion and absf((evento as InputEventJoypadMotion).axis_value) > 0.5):
+	var toque := usando_toque
+	if evento is InputEventScreenTouch and no_celular():
+		controle = false
+		toque = true
+	elif evento is InputEventJoypadButton or (evento is InputEventJoypadMotion and absf((evento as InputEventJoypadMotion).axis_value) > 0.5):
 		controle = true
+		toque = false
 	elif evento is InputEventKey or evento is InputEventMouseButton or (evento is InputEventMouseMotion and (evento as InputEventMouseMotion).relative.length() > 4.0):
 		controle = false
-	if controle != usando_controle:
+	if controle != usando_controle or toque != usando_toque:
 		usando_controle = controle
+		usando_toque = toque
 		Eventos.dispositivo_alterado.emit(controle)
+
+
+## Rodando num celular ou tablet? TOQUE=1 imita um no computador.
+static func no_celular() -> bool:
+	return OS.has_feature("mobile") or OS.has_environment("TOQUE")
+
+
+## Ponto de partida no celular: a imagem leve. Quem quiser aumenta em Configurações > Vídeo.
+func _padrao_do_celular() -> void:
+	usar_predefinicao(0)
+	predefinicao = 4
+	distancia = 1
+	escala_de_resolucao = 75
+	limite_de_fps = 60
 
 
 ## Quanto do tremor de tela vale agora (opção de tremor e "reduzir efeitos").
@@ -185,6 +213,9 @@ func aplicar_controles() -> void:
 				var botoes: Array = Array(descricao.get_slice(":", 1).split("+")).map(func(b: String) -> int: return int(b))
 				_combos.append({"acao": acao, "botoes": botoes, "ativo": false})
 				continue
+			# No celular o dedo na tela também vira clique: sem isto, tocar em qualquer lugar seria um soco.
+			if no_celular() and descricao.begins_with("mouse:"):
+				continue
 			var evento := _criar_evento(descricao)
 			if evento:
 				InputMap.action_add_event(acao, evento)
@@ -248,6 +279,8 @@ func texto_do_controle(acao: String) -> String:
 
 ## Texto da tecla principal de uma ação, para exibir na interface ("W", "Espaço", "Mouse Esq.").
 func texto_da_acao(acao: String) -> String:
+	if usando_toque:
+		return TeclaDeSucata.nome_da_tecla(acao)
 	for d in _mapeamento_atual(acao):
 		if not d.begins_with("joy_"):
 			return _texto_da_descricao(d)
@@ -328,7 +361,7 @@ func aplicar_video() -> void:
 	_aplicar_na_vista()
 	_mostrar_contador()
 	# Teste e captura abrem no tamanho pedido por eles, não no da pessoa.
-	if DisplayServer.get_name() == "headless" or FuncoesAuxiliares.aberto_por_ferramenta():
+	if DisplayServer.get_name() == "headless" or FuncoesAuxiliares.aberto_por_ferramenta() or OS.has_feature("mobile"):
 		return
 	_aplicar_janela()
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
@@ -422,7 +455,7 @@ const OPCOES := ["volume_geral", "volume_musica", "volume_efeitos", "sensibilida
 	"camera_automatica", "modo_de_tela", "resolucao", "monitor", "vsync", "limite_de_fps", "mostrar_fps", "campo_de_visao", "brilho",
 	"estilo", "intensidade_retro", "predefinicao", "textura", "iluminacao", "sombras", "reflexos", "efeitos", "distancia", "antisserrilhado", "escala_de_resolucao", "som_lofi", "tremor_tela",
 	"mostrar_numeros_dano", "mostrar_tutorial", "grind_automatico",
-	"reduzir_efeitos", "avisos_na_tela"]
+	"reduzir_efeitos", "avisos_na_tela", "tamanho_do_toque", "opacidade_do_toque"]
 ## Versão do arquivo de opções. Na v3 o visual lo-fi ficou mais forte: arquivos antigos
 ## recebem a nova intensidade padrão.
 const VERSAO_OPCOES := 6

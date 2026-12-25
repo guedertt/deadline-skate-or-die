@@ -187,7 +187,7 @@ func _trocar() -> void:
 func _unhandled_input(evento: InputEvent) -> void:
 	if _t < 0.05 or _t > VOLTA:
 		return
-	if evento.is_action_pressed("pular") or evento.is_action_pressed("ui_accept"):
+	if evento.is_action_pressed("pular") or evento.is_action_pressed("ui_accept") or (_t > 1.0 and FuncoesAuxiliares.tocou_na_tela(evento)):
 		get_viewport().set_input_as_handled()
 		_t = VOLTA
 

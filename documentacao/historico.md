@@ -1,5 +1,14 @@
 # Histórico de desenvolvimento
 
+## Versão 6.3.0 para celular (25/12/2026)
+
+- **O mesmo jogo no Android**, do mesmo projeto: direcional flutuante na mão esquerda, manobras na direita, câmera arrastando na área vazia. Guia em `celular.md`.
+- Botões mudam sozinhos (skate, a pé, mapa) e os de ocasião só aparecem na hora. Tamanho e transparência na aba **Toque**.
+- Voltar do Android = ESC; sair do aplicativo pausa e salva; controle Bluetooth esconde os botões.
+- Tutorial, dicas e teclas desenhadas falam de toque. Cutscene mostra sempre o botão de pular. CARREGANDO na troca de cena.
+- Telas sobre cena 3D (golpes, conquistas, oficina, recordes, mochila) ficam em 16:9: em tela mais larga os botões caíam fora do desenho. Vale no PC também.
+- Corrigido: sinal ligado duas vezes em `PecaViva` e miniaturas de estilo que mostravam lixo antes do primeiro quadro.
+
 ## Versão 6.3.0 (dezembro de 2026)
 
 ### Conferência da 6.2 e correções (etapa 01)

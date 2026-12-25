@@ -53,6 +53,10 @@ tecla livre e a tela de Controles avisa.
 Na **Garagem**, as setas andam pelo mural, pelos tipos e pelos filtros; **VER EM AÇÃO** abre a filmadora com a peça olhada (Esc fecha). Arraste com o mouse (ou use o analógico direito) para girar a peça e use a roda do
 mouse (ou os gatilhos) para aproximar.
 
+## Celular
+
+Botões na tela, um dedo para andar e outro para as manobras. Tabela completa em [celular.md](celular.md).
+
 ## Menus e mapa da cidade
 
 - **Abertura**: qualquer tecla (ou clique) pula o bode girando.

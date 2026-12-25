@@ -98,6 +98,7 @@ func _abrir() -> void:
 	_raiz = Control.new()
 	_raiz.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_raiz.theme = TemaDaInterface.tema()
+	_raiz.ready.connect(func() -> void: BaseFixa.prender(_raiz), CONNECT_ONE_SHOT)
 	_raiz.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_raiz)
 	_estante = PrateleiraDeFitas.new()

@@ -475,7 +475,7 @@ impactos, explosão, zumbis, viatura...), sons ambientes por lugar e 8 sons de i
 
 - Executor próprio (`testes/executar_testes.tscn`): carrega **todos** os scripts, cenas e recursos do
   projeto (pega referência quebrada e script que não compila), roda as suítes unitárias e, no fim,
-  partidas simuladas na cena real (integração). Hoje: **328 testes, 53.194 verificações, 0 falhas**
+  partidas simuladas na cena real (integração). Hoje: **336 testes, 53.633 verificações**; resultado em `relatorio_de_testes.md`
   (~3 min em processos simultâneos; há um modo rápido sem a integração, ~10 s).
 - `Validacoes` confere a integridade de todos os dados (sequências duplicadas, referências que não
   existem, valores fora de faixa).

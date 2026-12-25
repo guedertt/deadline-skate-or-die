@@ -163,3 +163,8 @@ static func aberto_por_ferramenta() -> bool:
 		if argumento in ["-s", "--script"] or argumento.ends_with(".tscn") or argumento.ends_with(".gd"):
 			return true
 	return false
+
+
+## No celular: a pessoa encostou o dedo na tela? (o primeiro dedo chega como clique)
+static func tocou_na_tela(evento: InputEvent) -> bool:
+	return Configuracoes.usando_toque and evento is InputEventMouseButton and evento.is_pressed()

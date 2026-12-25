@@ -21,7 +21,7 @@ static func criar(comandos: Array) -> GuiaDeComandos:
 	g.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	g.offset_top = -10
 	g.offset_bottom = -10
-	var linha := TemaDaInterface.linha_de_comandos(comandos, 34.0, 21)
+	var linha := TemaDaInterface.linha_de_comandos(comandos, 56.0 if Configuracoes.no_celular() else 34.0, 21)
 	for t in linha.find_children("*", "TeclaDeSucata", true, false):
 		(t as TeclaDeSucata).com_som = true
 	# Pintado na tábua: sem contorno, só uma sombra curta.
@@ -42,6 +42,8 @@ func escondida() -> bool:
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
+	if Configuracoes.usando_toque:
+		return  # aqui a tábua não é lembrete, são os botões
 	_parado += delta
 	if _usou and not _escondida and _parado > 0.25:
 		_mover(true)

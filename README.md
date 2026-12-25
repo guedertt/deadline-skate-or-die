@@ -8,7 +8,7 @@ A pé, você luta com golpes e sequências no estilo jogo de luta. A história s
 parque aquático, a usina nuclear e, no fim, o que sobrou da cidade.
 
 - **Engine:** Godot 4.8 (GDScript, renderizador Forward+, física Jolt)
-- **Plataforma alvo:** Windows (roda também em Linux/macOS pelo editor)
+- **Plataformas:** Windows e **celular Android** (roda também em Linux/macOS pelo editor)
 - **Visual:** 3D low-poly com bonecos geométricos (humanos organizados, zumbis tortos e
   assimétricos), filtro lo-fi opcional e interface zine punk / xerox com tipografia de **pixação** e **pixo de verdade** pintado nas paredes
 - **Idioma:** todo o jogo, a documentação e o código em português do Brasil
@@ -20,11 +20,18 @@ parque aquático, a usina nuclear e, no fim, o que sobrou da cidade.
 | ![Fase da pizzaria](documentacao/capturas/fase.png) | ![Mapa em ilhas](documentacao/capturas/mapa.png) |
 | ![Escolha da dificuldade](documentacao/capturas/dificuldade.png) | ![Garagem](documentacao/capturas/garagem.png) |
 
+## Jogar no celular
+
+![O jogo no Android](documentacao/capturas/celular.png)
+
+Baixe o `.apk` na página **[Releases](https://github.com/guedertt/deadline-skate-or-die/releases)** e abra no celular Android. É o mesmo jogo, com botões na tela.
+Passo a passo e controles: [documentacao/celular.md](documentacao/celular.md).
+
 ---
 
 ## Continuar o desenvolvimento (com outro Claude ou outra pessoa)
 
-1. Clone o repositório: `git clone https://github.com/oudbreno/deadline-skate-or-die-publico bode` e entre na pasta `bode/`.
+1. Clone o repositório: `git clone https://github.com/guedertt/deadline-skate-or-die bode` e entre na pasta `bode/`.
 2. Leia o **[CLAUDE.md](CLAUDE.md)**: regras do dono do projeto, comandos (testes, exportação, QA visual),
    estado atual, pendências e decisões de cada versão. O Claude Code lê esse arquivo sozinho ao abrir a pasta. Outra IA deve
    receber o [CONTEXTO_COMPLETO.md](documentacao/CONTEXTO_COMPLETO.md).
@@ -46,8 +53,8 @@ parque aquático, a usina nuclear e, no fim, o que sobrou da cidade.
 godot --path .
 ```
 
-- Jogo pronto para baixar: na página **Releases** do repositório no GitHub (`.zip` com o `.exe` e o `.pck`).
-- Pelo executável: `executavel/DEADLINE - SKATE OR DIE 6.3.exe` (precisa do `.pck` de mesmo nome
+- No celular Android: `.apk` na página [Releases](https://github.com/guedertt/deadline-skate-or-die/releases).
+- No PC, pelo executável: `executavel/DEADLINE - SKATE OR DIE 6.3.exe` (precisa do `.pck` de mesmo nome
   ao lado). Como gerar de novo: [documentacao/instalacao.md](documentacao/instalacao.md#5-gerar-um-executável-para-windows-opcional).
 
 ## Como executar os testes

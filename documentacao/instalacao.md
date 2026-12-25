@@ -85,6 +85,10 @@ do `.pck` ao lado: ele funciona como lançador (maior, com ícone do Godot e ver
 
 O jogo exportado usa o mesmo salvamento do editor (veja abaixo).
 
+## 5b. Gerar o APK para Android (opcional)
+
+`ferramentas/exportar_celular.sh`. O que precisa estar instalado e onde fica a chave: [celular.md](celular.md#gerar-o-apk).
+
 ## 6. Regenerar conteúdo (opcional, Python)
 
 Os dados, as cenas, o áudio, o atlas de texturas, os ícones extras e a fonte Pixo Bode são produzidos

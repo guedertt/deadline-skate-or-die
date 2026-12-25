@@ -59,7 +59,8 @@ func assumir(b: Control) -> void:
 	render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	set_process(true)
 	_empurrar()
-	RenderingServer.frame_post_draw.connect(_primeiro_quadro, CONNECT_ONE_SHOT)
+	if not RenderingServer.frame_post_draw.is_connected(_primeiro_quadro):
+		RenderingServer.frame_post_draw.connect(_primeiro_quadro, CONNECT_ONE_SHOT)
 
 
 func _primeiro_quadro() -> void:

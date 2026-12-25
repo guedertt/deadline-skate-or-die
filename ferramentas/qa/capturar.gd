@@ -46,6 +46,13 @@ func _initialize() -> void:
 				["carta", ["aterrissagem_sismica", "rolamentos_turbinados", "folego_de_combo", "corrente_de_combos"]], ["esperar", 1.6], ["foto", "cartas_marcos"],
 				["carta", ["poder_trilha_de_gasolina", "joelheiras", "poder_chuva_de_tijolos", "fusao_show_de_alta_tensao"]], ["esperar", 1.6], ["foto", "cartas_nomes"],
 				["carta", ["_cura", "_latinhas"]], ["esperar", 1.4], ["foto", "cartas_bonus"], ["sair"]])
+		"toque":  # celular (rode com TOQUE=1): na fase, no skate, a pé, com dedos de verdade, o mapa e a pausa
+			passos = [["tutorial_visto"], ["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["sem_xp"], ["foto", "tq_fase"],
+				["dedo", 0, Vector2(0.12, 0.8), true], ["mexer", 0, Vector2(0.12, 0.62)], ["esperar", 1.4], ["dedo", 1, Vector2(-98, -98), true], ["esperar", 0.12], ["foto", "tq_ollie"],
+				["dedo", 1, Vector2(-98, -98), false], ["dedo", 0, Vector2(0.12, 0.62), false], ["esperar", 1.5], ["escolher"], ["esperar", 1.2], ["metodo_toque", "_oferta", "ABRIR O BAÚ"], ["metodo_toque", "_tem_maldita", true], ["metodo_toque", "_combo", 12],
+				["esperar", 0.4], ["foto", "tq_tudo"], ["metodo_toque", "_oferta", ""], ["metodo_toque", "_combo", 0],
+				["dedo", 2, Vector2(-306, -290), true], ["esperar", 0.1], ["dedo", 2, Vector2(-306, -290), false], ["esperar", 1.0], ["foto", "tq_a_pe"],
+				["mapa_estado", "meio"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 3.0], ["foto", "tq_mapa"], ["sair"]]
 		"mochila":
 			# Vazia, com 12 e com 25 itens (e todos os que existem).
 			passos = [["tutorial_visto"], ["fase", 0], ["esperar", 3.0], ["sem_ondas"], ["sem_xp"], ["abrir_mochila"], ["esperar", 0.6], ["foto", "mochila_0"], ["abrir_mochila"]]
@@ -832,6 +839,15 @@ func _executar(p: Array) -> void:
 			menu.call(p[1])
 		"metodo_menu_arg":
 			current_scene.get_node("Interface/Menu").call(p[1], p[2])
+		"dedo":  # [_, dedo, lugar, encostou]: fração da tela, ou pixels a partir do canto de baixo à direita
+			_toque(p[1], _na_tela(p[2]), p[3])
+		"mexer":
+			var arrasto := InputEventScreenDrag.new()
+			arrasto.index = p[1]
+			arrasto.position = _na_tela(p[2])
+			Input.parse_input_event(arrasto)
+		"metodo_toque":
+			root.get_node("Toque").set(p[1], p[2])
 		"pressionar":
 			Input.action_press(p[1])
 		"soltar":
@@ -2410,3 +2426,19 @@ func _medir_tela(n: int) -> float:
 		tempos.append((Time.get_ticks_usec() - t0) / 1000.0)
 	tempos.sort()
 	return tempos[n / 2]
+
+
+## Pixels da janela: o evento de toque ainda não passou pela escala da interface.
+func _na_tela(lugar: Vector2) -> Vector2:
+	var tela := Vector2(root.size)
+	if lugar.x >= 0.0:
+		return lugar * tela
+	return tela + lugar * (tela.y / 720.0)
+
+
+func _toque(dedo: int, onde: Vector2, encostou: bool) -> void:
+	var t := InputEventScreenTouch.new()
+	t.index = dedo
+	t.position = onde
+	t.pressed = encostou
+	Input.parse_input_event(t)

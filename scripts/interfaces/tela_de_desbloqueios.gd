@@ -19,6 +19,7 @@ var _comprar_botao: Button
 
 
 func _ready() -> void:
+	BaseFixa.prender(self)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = TemaDaInterface.tema()
 	bancada = BancadaDaOficina.new()

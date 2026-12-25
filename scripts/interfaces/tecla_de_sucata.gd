@@ -18,6 +18,11 @@ var apertada := false
 ## Apaga a tecla (comando que ainda falta digitar).
 var acesa := true
 var _rotulo: Label
+## No celular a tecla da tela é o próprio botão: tocar nela aperta a ação. As de uma sequência digitada, não.
+var tocavel := false
+## O que a tecla diz no celular, quando ela vale pela tecla e pelo texto ao lado ("ENTRAR").
+var texto_no_toque := ""
+var _tocada := false
 
 static var _quadro_do_som := -1
 
@@ -44,6 +49,8 @@ static func criar(nova_acao: String, nova_altura := 44.0, novo_simbolo := {}) ->
 func _ready() -> void:
 	Eventos.dispositivo_alterado.connect(func(_c): atualizar())
 	Configuracoes.alterado.connect(atualizar)
+	visibility_changed.connect(_largar)
+	tree_exiting.connect(_largar)
 	Configuracoes.combo_do_controle.connect(func(qual: String, agora: bool) -> void:
 		if qual == acao and is_visible_in_tree():
 			definir_apertada(agora))
@@ -52,6 +59,9 @@ func _ready() -> void:
 func atualizar() -> void:
 	if acao != "":
 		simbolo = simbolo_da_acao(acao, Configuracoes.usando_controle)
+		if Configuracoes.usando_toque and texto_no_toque != "":
+			simbolo = {"texto": texto_no_toque, "largura": 0.8 + texto_no_toque.length() * 0.22}
+	mouse_filter = Control.MOUSE_FILTER_STOP if tocavel and Configuracoes.usando_toque else Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size = Vector2(roundf(altura * float(simbolo.get("largura", 1.0))), altura)
 	size = custom_minimum_size
 	var texto := String(simbolo.get("texto", ""))
@@ -83,6 +93,29 @@ func acender(valor: bool) -> void:
 	acesa = valor
 	_posicionar()
 	queue_redraw()
+
+
+## Dedo não é mouse: o alvo passa um pouco da tecla.
+func _has_point(ponto: Vector2) -> bool:
+	return Rect2(Vector2.ZERO, size).grow(14.0 if Configuracoes.usando_toque else 0.0).has_point(ponto)
+
+
+func _gui_input(evento: InputEvent) -> void:
+	var clique := evento as InputEventMouseButton
+	if not tocavel or not Configuracoes.usando_toque or clique == null or clique.button_index != MOUSE_BUTTON_LEFT:
+		return
+	accept_event()
+	if clique.pressed:
+		_tocada = true
+		BotaoDeToque.enviar(acao, true)
+	else:
+		_largar()
+
+
+func _largar() -> void:
+	if _tocada:
+		_tocada = false
+		BotaoDeToque.enviar(acao, false)
 
 
 func _input(evento: InputEvent) -> void:
@@ -124,6 +157,8 @@ func _draw() -> void:
 # --- O que cada ação mostra ------------------------------------------------------------------------
 ## Símbolo da primeira tecla (ou do botão do controle) configurada para a ação.
 static func simbolo_da_acao(nome_da_acao: String, controle: bool) -> Dictionary:
+	if Configuracoes.usando_toque and not controle:
+		return _do_toque(nome_da_acao)
 	var combo := Configuracoes.combo_da_acao(nome_da_acao)
 	if controle and not combo.is_empty():
 		return {"texto": "+".join(combo.map(func(b: int) -> String: return Configuracoes.nome_do_botao(b))), "largura": 0.5 + combo.size() * 0.95}
@@ -138,6 +173,27 @@ static func simbolo_da_acao(nome_da_acao: String, controle: bool) -> Dictionary:
 		if not s.is_empty():
 			return s
 	return {"texto": "?", "largura": 1.0}
+
+
+## O nome que o botão tem na tela do celular (ControlesDeToque).
+const NO_TOQUE := {
+	"pular": "OLLIE", "manobra_flip": "FLIP", "manobra_giro": "GIRO", "manobra_grind": "GRIND", "manobra_maldita": "MALDITA", "derrapar": "DERRAPA",
+	"frear": "FREIO", "alternar_skate": "SKATE", "interagir": "PEGAR", "ver_mapa": "MAPA", "mochila": "ITENS", "lista_de_golpes": "GOLPES",
+	"ui_accept": "OK", "ui_cancel": "VOLTAR", "entrar_na_fase": "ENTRAR", "pular_tutorial": "PULAR", "detalhes": "VER MAIS",
+	"acelerar": "ATÉ A BORDA",
+}
+
+
+static func _do_toque(nome_da_acao: String) -> Dictionary:
+	for lado: String in SETAS:
+		if nome_da_acao in ["manobra_" + lado, DirecionalDeToque.MOVER[lado], "camera_" + lado]:
+			return {"seta": lado, "analogico": true}
+	if nome_da_acao.begins_with("escolha_"):
+		return {"texto": nome_da_acao.get_slice("_", 1)}
+	if nome_da_acao == "pausar":
+		return {"sinal": "menu", "largura": 1.2}
+	var texto := String(NO_TOQUE.get(nome_da_acao, nome_da_acao.to_upper()))
+	return {"texto": texto, "largura": 0.75 + texto.length() * 0.21}
 
 
 static func _do_teclado(evento: InputEvent) -> Dictionary:
@@ -210,4 +266,6 @@ static func nome_da_tecla(nome_da_acao: String) -> String:
 		return s["texto"]
 	if s.has("seta"):
 		return {"cima": "↑", "baixo": "↓", "esquerda": "←", "direita": "→"}[s["seta"]]
+	if Configuracoes.usando_toque:
+		return "MENU"
 	return "START" if s.get("sinal") == "menu" else "SELECT"
