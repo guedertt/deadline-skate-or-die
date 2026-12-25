@@ -91,6 +91,7 @@ static func nome_do_shader(material: Material) -> String:
 static func vestir_ambiente(env: Environment) -> void:
 	env.set_meta("de_fabrica", {"limiar": env.glow_hdr_threshold, "bloom": env.glow_bloom, "ajuste": env.adjustment_enabled, "reflexo": env.reflected_light_source,
 		"contraste": env.adjustment_contrast, "saturacao": env.adjustment_saturation})
+	_ambientes = _ambientes.filter(func(a: WeakRef) -> bool: return a.get_ref() != null)
 	_ambientes.append(weakref(env))
 	_vestir(env)
 

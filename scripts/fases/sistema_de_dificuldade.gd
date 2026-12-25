@@ -25,9 +25,16 @@ const ATOS := [
 ## ninguém cair por azar no primeiro minuto, e sobe cada vez mais depressa.
 ## Medido com ferramentas/qa/medir_sufoco.sh (que experimenta outros valores com PESOS="...").
 static var pesos_do_sufoco := {
-	"role": [0.85, 1.05, 1.7, 2.9],
-	"quebrada": [0.85, 1.2, 2.3, 4.2],
-	"deadline": [0.9, 1.35, 2.9, 5.4],
+	"role": [0.7, 1.35, 3.15, 6.0],
+	"quebrada": [0.65, 2.0, 6.0, 14.5],
+	"deadline": [0.65, 2.2, 7.0, 16.5],
+}
+
+## Quanto a cura rende em cada ato do Sufoco: ela rareia, e quem aguenta até o fim aguenta porque não apanhou.
+static var cura_do_sufoco := {
+	"role": [0.62, 0.22, 0.02],
+	"quebrada": [0.36, 0.03, 0.0],
+	"deadline": [0.3, 0.0, 0.0],
 }
 
 
@@ -53,6 +60,10 @@ func _peso_sufoco() -> float:
 ## Ato do Sufoco: 1, 2 ou 3 (0 fora dele).
 func ato() -> int:
 	return clampi(1 + int(tempo_sufoco / DURACAO_DO_ATO), 1, 3) if sufoco else 0
+
+
+func mult_cura() -> float:
+	return float(cura_do_sufoco[String(Corrida.dificuldade().id)][ato() - 1]) if sufoco else 1.0
 
 
 func do_ato(chave: String) -> float:
@@ -96,8 +107,8 @@ func mult_vida() -> float:
 
 
 func mult_dano() -> float:
-	# No Sufoco o dano da fase pesa pela metade: nas últimas, dois golpes acabariam com tudo em segundos.
-	var da_fase := lerpf(1.0, fase.mult_dano, 0.5) if sufoco else fase.mult_dano
+	# No Sufoco o dano da fase pesa pouco: a pressão vem do relógio, e o amanhecer tem de ser possível também nas últimas.
+	var da_fase := lerpf(1.0, fase.mult_dano, 0.2) if sufoco else fase.mult_dano
 	var mult := da_fase * sqrt(multiplicador_ciclo()) * (1.0 + tempo / 600.0 * 0.3) * Corrida.dificuldade().mult_dano
 	return mult * 1.35 * _peso_sufoco() if sufoco else mult
 

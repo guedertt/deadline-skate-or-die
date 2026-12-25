@@ -45,8 +45,12 @@ printf '[autoload]\n\nRobo="*%s"\n' "$(cygpath -m "$COPIA/robo.gd")" > "$COPIA/o
 # As classes dos testes não vão no executável: o robô que joga leva as dele.
 {
 	cat "$PROJETO/testes/partida_simulada.gd"
-	printf '\nconst ReguaDeForca := preload("%s")\n' "$(cygpath -m "$PROJETO")/testes/regua_de_forca.gd"
+	printf '\nconst ReguaDeForca := preload("%s")\n' "$(cygpath -m "$COPIA")/regua_de_forca.gd"
 } > "$COPIA/partida_simulada.gd"
+{
+	sed -e '/^class_name /d' -e 's/PartidaSimulada\.//g' "$PROJETO/testes/regua_de_forca.gd"
+	sed -nE '/^const (COMBO|INTERVALO|RESPIRO)/p' "$PROJETO/testes/partida_simulada.gd"
+} > "$COPIA/regua_de_forca.gd"
 T="$(mktemp -d)/jornada_bode"
 PASTA="$T/Godot/app_userdata/DEADLINE- SKATE OR DIE"
 mkdir -p "$PASTA"

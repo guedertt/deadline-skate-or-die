@@ -4,6 +4,9 @@ extends RoboDePontos
 ## amanhecer. Entra com o nível e as cartas do fim da fase, como quem acabou de derrubar o chefe.
 ## Usado por ferramentas/qa/medir_sufoco.sh.
 
+## Distância (m) em que um zumbi já ameaça.
+const PERTO := 3.0
+
 var _comecou := false
 ## Dano recebido e golpes levados em cada ato.
 var _dano := [0.0, 0.0, 0.0]
@@ -11,6 +14,7 @@ var _golpes := [0, 0, 0]
 
 
 func preparar(qual: String, indice: int, semente: int) -> void:
+	bate_e_sai = true
 	perfil = qual
 	_p = PERFIS[qual]
 	politica = _p["cartas"]
@@ -59,6 +63,11 @@ func _ao_apanhar(dano: float, _origem: Vector3) -> void:
 	var ato := maxi(jogo.dificuldade.ato() - 1, 0)
 	_dano[ato] += dano
 	_golpes[ato] += 1
+
+
+## Cercado é mais difícil: ele precisa escapar de cada zumbi que está ao alcance, e não de um golpe só.
+func _chance_de_sair(j: Jogador) -> float:
+	return pow(_p["sai_da_frente"], maxi(jogo.inimigos.alvos_no_raio(j.global_position, PERTO).size(), 1))
 
 
 func _marcos() -> void:

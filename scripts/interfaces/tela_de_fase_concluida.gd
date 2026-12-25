@@ -33,7 +33,7 @@ func abrir(resultado: Dictionary) -> void:
 	carimbo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	carimbo.rotation = deg_to_rad(-4.0)
 	_conteudo.add_child(carimbo)
-	var nome := TemaDaInterface.titulo_pixo(String(resultado["nome"]), 70, Constantes.COR_AMARELO)
+	var nome := TemaDaInterface.titulo_pixo(String(resultado["nome"]), 70, Constantes.COR_AMARELO).caber_em(1120.0)
 	nome.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_conteudo.add_child(nome)
 	_carimbar(nome, 0.05)
@@ -102,7 +102,7 @@ func _abrir_bonus(resultado: Dictionary) -> void:
 	carimbo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	carimbo.rotation = deg_to_rad(-4.0)
 	_conteudo.add_child(carimbo)
-	var nome := TemaDaInterface.titulo_pixo(String(resultado["nome"]), 76, Constantes.COR_CIANO if sucesso else Constantes.COR_AMARELO)
+	var nome := TemaDaInterface.titulo_pixo(String(resultado["nome"]), 76, Constantes.COR_CIANO if sucesso else Constantes.COR_AMARELO).caber_em(1120.0)
 	nome.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_conteudo.add_child(nome)
 	_carimbar(nome, 0.05)

@@ -125,7 +125,8 @@ func _meia(x: float, z: float) -> Vector2:
 
 
 func _area_quarteirao() -> Rect2:
-	return Rect2(_zc.x - METADE_QUARTEIRAO, _zc.z - METADE_QUARTEIRAO, METADE_QUARTEIRAO * 2.0, METADE_QUARTEIRAO * 2.0)
+	var meia := 28.0 * _ze  # a pista bônus usa a zona em tamanho cheio
+	return Rect2(_zc.x - meia, _zc.z - meia, meia * 2.0, meia * 2.0)
 
 
 func _cor(chave: String) -> Color:

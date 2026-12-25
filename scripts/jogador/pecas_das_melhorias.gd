@@ -65,6 +65,8 @@ func construir(id: String, n: int) -> Array:
 			var m := MalhaLowPoly.new()
 			var cor := Color(0.94, 0.93, 0.88) if n < 5 else Color(0.85, 0.12, 0.16)
 			var raios := Vector3(r.x * 1.34, topo - testa + 0.05, r.z * 1.26)
+			if String(Corrida.personagem_id) == "fominha":  # o boné de aba em pé precisa caber embaixo
+				raios = Vector3(raios.x * 1.01, raios.y * 1.25, raios.z * 1.04)
 			var centro := Vector3(0, testa + 0.012, c.z - 0.008)
 			_cupula(m, centro, raios, cor, 12, 4)
 			m.base = Transform3D(Basis.from_scale(Vector3(raios.x, 1.0, raios.z)), Vector3(0, 0, centro.z))

@@ -47,7 +47,7 @@ godot --path .
 ```
 
 - Jogo pronto para baixar: na página **Releases** do repositório no GitHub (`.zip` com o `.exe` e o `.pck`).
-- Pelo executável: `executavel/DEADLINE - SKATE OR DIE 6.2.exe` (precisa do `.pck` de mesmo nome
+- Pelo executável: `executavel/DEADLINE - SKATE OR DIE 6.3.exe` (precisa do `.pck` de mesmo nome
   ao lado). Como gerar de novo: [documentacao/instalacao.md](documentacao/instalacao.md#5-gerar-um-executável-para-windows-opcional).
 
 ## Como executar os testes

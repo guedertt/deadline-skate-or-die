@@ -1,6 +1,6 @@
 # Histórico de desenvolvimento
 
-## Versão 6.3.0 — Em andamento (dezembro de 2026)
+## Versão 6.3.0 (dezembro de 2026)
 
 ### Conferência da 6.2 e correções (etapa 01)
 - **Grind das cutscenes no corrimão de verdade**: o Tijolo não desliza mais no ar na intro. Toda cena de grind procura o trilho do lugar.
@@ -65,6 +65,23 @@
 - Fominha atrás da grade na abertura e no meio da turma no final.
 - Rever marca VERSÃO NOVA em quem viu a antiga; a bateria cobra duração, número e tamanho das falas.
 - A vassoura do Zelador cai com ele; a barra do chefe voltou a deixar o meio da tela livre.
+
+### Força, metas e fechamento (etapa 12)
+- **A conta de força se repete em cada fase**: vida, dano, XP e chefes refeitos para quem começa no nível 1 com três melhorias. Entre uma fase e outra só o mundo
+  fica mais duro.
+- **Robô que pode morrer** (`robo_da_vitoria.gd`): bate, sai de perto, busca cura e mostra quantas vezes a fase é vencida de verdade. Antes todos os robôs eram imortais,
+  e a dificuldade real não aparecia.
+- Chefe final aguenta mais de um minuto até contra a montagem mais forte que existe.
+- **No Sufoco a cura rende menos a cada minuto**, mais ainda nas dificuldades altas: a pressão cresce até o amanhecer sem ninguém morrer de um golpe só.
+- Metas de estrelas, curva do Sufoco e skatistas medidos de novo. Números em `tabela_de_forca.md` e `tabela_de_pontos.md`.
+- O capacete de melhoria não é mais furado pelo boné do Fominha.
+- **Defeitos achados jogando a corrida inteira com teclas**:
+  - O **Show de Manobras não tinha chão** entre a pista e a moldura, e a plateia morta-viva não nascia (vinha da 6.2). A bateria agora procura buraco no chão das 11 pistas.
+  - Nível e melhorias da fase anterior podiam voltar na fase seguinte, se ainda houvesse XP voando na hora de sair.
+  - As cartas de nível abriam por cima da explicação do tutorial: a XP do tutorial fica guardada até ele acabar.
+  - A câmera da apresentação e da troca de forma dos chefes parava dentro de árvore ou prédio (`CameraDeChefe` escolhe um lugar limpo).
+  - Cada fase jogada deixava uns 65 objetos na memória; agora entrar e sair não soma nada.
+  - Erro ao trocar de aba depressa na Garagem, erro nos nomes do mapa, título comprido saindo da tela no resultado e aviso no muro da Pista Velha do ciclo 2.
 
 ## Versão 6.2.0 — Fases cheias, pixo na parede, fitas e telas de objeto (dezembro de 2026)
 

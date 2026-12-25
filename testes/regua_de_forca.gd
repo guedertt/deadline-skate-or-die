@@ -7,12 +7,12 @@ extends RefCounted
 const MOMENTOS := ["começo", "meio", "fim"]
 const MONTAGENS := ["fraca", "media", "boa"]
 const SEMENTES := 9
-## Fração dos zumbis que surgem e o jogador mediano derruba e coleta (medida com a PartidaSimulada).
-const APROVEITAMENTO := 0.62
+## Fração dos zumbis que surgem e o jogador mediano derruba e coleta (medida com o RoboDaVitoria).
+const APROVEITAMENTO := 0.5
 ## Teto de abates por segundo do jogador mediano no começo e com a montagem pronta.
 const TETO_ABATES := Vector2(1.1, 2.6)
 ## O chefe se mexe e ataca: só esta parte dos golpes do combo acerta.
-const ACERTO_NO_CHEFE := 0.48
+const ACERTO_NO_CHEFE := 0.66
 
 ## Surgimento médio de uma volta de ondas (aperta, pico com horda e respiro) em relação à taxa.
 const RITMO_MEDIO := 1.05
@@ -48,7 +48,22 @@ static func escolher(opcoes: Array, politica: String, rng: RandomNumberGenerator
 	return melhor
 
 
-## Monta uma corrida com `cartas` escolhas reais (SistemaDeMelhorias.gerar_opcoes), uma parte em cada fase.
+## O que a pessoa leva na mochila: até três, do jeito que ela monta.
+static func levar(politica: String, rng: RandomNumberGenerator) -> Dictionary:
+	var itens := Corrida.itens_da_mochila()
+	for i in range(itens.size() - 1, 0, -1):
+		var k := rng.randi() % (i + 1)
+		var troca := itens[i]
+		itens[i] = itens[k]
+		itens[k] = troca
+	if politica != "fraca":
+		itens.sort_custom(func(x: String, y: String) -> bool:
+			return valor(BancoDeDados.melhoria(StringName(x))) * Corrida.nivel_na_mochila(x) > valor(BancoDeDados.melhoria(StringName(y))) * Corrida.nivel_na_mochila(y))
+	return Corrida.melhorias_levando(itens.slice(0, Corrida.CABEM_NA_MOCHILA))
+
+
+## Monta uma corrida com escolhas reais (SistemaDeMelhorias.gerar_opcoes): `cartas_por_fase` diz quantas em cada fase,
+## e entre uma e outra só passa o que cabe na mochila.
 static func montar(politica: String, cartas_por_fase: Array, semente: int) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = semente
@@ -57,6 +72,8 @@ static func montar(politica: String, cartas_por_fase: Array, semente: int) -> Di
 	Corrida.melhorias = {}
 	for fase in cartas_por_fase.size():
 		Corrida.indice_fase = fase
+		if fase > 0:
+			Corrida.melhorias = levar(politica, rng)
 		for i in int(cartas_por_fase[fase]):
 			var opcoes := sistema.gerar_opcoes(3)
 			var carta := escolher(opcoes, politica, rng)
@@ -67,13 +84,13 @@ static func montar(politica: String, cartas_por_fase: Array, semente: int) -> Di
 
 
 # --- Nível do jogador ---------------------------------------------------------------------------
-## Curva de nível de uma corrida: [{"comeco", "meio", "fim"}] por fase, somando segundo a segundo
-## o surgimento e a XP reais. Inclui minichefe, chefe e 60% do Sufoco.
+## Curva de nível de cada fase: [{"comeco", "meio", "fim", "depois", "tres_cartas"}], somando segundo a segundo o surgimento e
+## a XP reais. Toda fase começa no nível 1. Inclui minichefe, chefe e 60% do Sufoco; tres_cartas = segundo da terceira.
 static func niveis() -> Array:
 	var saida: Array = []
-	var nivel := 1
-	var xp := 0.0
 	for indice in BancoDeDados.total_de_fases():
+		var nivel := 1
+		var xp := 0.0
 		var fase: DadosDaFase = BancoDeDados.fase(indice)
 		var d := SistemaDeDificuldade.new()
 		d.configurar(fase)
@@ -90,14 +107,16 @@ static func niveis() -> Array:
 			if d.sufoco:
 				d.tempo_sufoco = s - fase.duracao - 80
 			var teto := lerpf(TETO_ABATES.x, TETO_ABATES.y, clampf(nivel / 30.0, 0.0, 1.0))
-			xp += minf(d.taxa_de_surgimento() * (1.0 if d.sufoco or d.chefe_em_combate else RITMO_MEDIO) * APROVEITAMENTO, teto) * _xp_media(fase, s, d.chance_elite())
+			xp += minf(d.taxa_de_surgimento() * (1.0 if d.sufoco or d.chefe_em_combate else RITMO_MEDIO) * APROVEITAMENTO, teto) * _xp_media(fase, s, d.chance_elite()) * fase.mult_xp
 			if s == int(fase.duracao * fase.fracao_minichefe) + 40:
-				xp += BancoDeDados.chefe(StringName(fase.minichefes[0])).xp
+				xp += BancoDeDados.chefe(StringName(fase.minichefes[0])).xp * fase.mult_xp
 			if s == int(fase.duracao) + 79:
-				xp += BancoDeDados.chefe(fase.chefe).xp
+				xp += BancoDeDados.chefe(fase.chefe).xp * fase.mult_xp
 			while xp >= SistemaDeNiveis.xp_necessaria(nivel):
 				xp -= SistemaDeNiveis.xp_necessaria(nivel)
 				nivel += 1
+			if nivel >= 4 and not linha.has("tres_cartas"):
+				linha["tres_cartas"] = s
 			if s == int(fase.duracao * 0.5):
 				linha["meio"] = nivel
 			if s == int(fase.duracao):
@@ -325,7 +344,7 @@ static func calcular(dificuldade := "quebrada", sementes := SEMENTES) -> Diction
 			var linha := {"fase": fase.nome, "id": String(fase.id), "indice": indice, "momento": momento,
 				"nivel": nivel_em(curva, indice, momento), "montagens": {}}
 			for politica: String in MONTAGENS:
-				var amostras := {"facil": {}, "media": {}, "chefe": [], "mult": []}
+				var amostras := {"facil": {}, "media": {}, "chefe": [], "mini": [], "mult": []}
 				for semente in sementes:
 					var melhorias := montar(politica, cartas(curva, indice, momento), 100 + semente)
 					var a := atributos(melhorias, linha["nivel"])
@@ -335,12 +354,17 @@ static func calcular(dificuldade := "quebrada", sementes := SEMENTES) -> Diction
 						for conta: String in ["facil", "media"]:
 							var lista: Array = (amostras[conta] as Dictionary).get_or_add(id, [])
 							lista.append(golpes(vida, dano_da_manobra(FACIL if conta == "facil" else MEDIA, a)))
+					if momento == 1:
+						(amostras["mini"] as Array).append(vida_do_minichefe(fase) / dps_no_chefe(a))
 					if momento == 2:
 						(amostras["chefe"] as Array).append(vida_do_chefe(fase) / dps_no_chefe(a))
 				var resumo := {"facil": {}, "media": {}, "mult": mediana(amostras["mult"])}
 				for conta: String in ["facil", "media"]:
 					for id in amostras[conta]:
 						resumo[conta][id] = mediana(amostras[conta][id])
+				if momento == 1:
+					resumo["vida_do_mini"] = vida_do_minichefe(fase)
+					resumo["mini"] = mediana(amostras["mini"])
 				if momento == 2:
 					resumo["vida_do_chefe"] = vida_do_chefe(fase)
 					resumo["chefe"] = mediana(amostras["chefe"])
@@ -358,6 +382,10 @@ static func vida_do_chefe(fase: DadosDaFase) -> float:
 	return BancoDeDados.chefe(fase.chefe).vida * fase.mult_vida * Corrida.dificuldade().mult_vida
 
 
+static func vida_do_minichefe(fase: DadosDaFase) -> float:
+	return BancoDeDados.chefe(StringName(fase.minichefes[0])).vida * fase.mult_vida * Corrida.dificuldade().mult_vida
+
+
 static func mediana(lista: Array) -> float:
 	if lista.is_empty():
 		return 0.0
@@ -368,10 +396,10 @@ static func mediana(lista: Array) -> float:
 
 static func em_markdown(t: Dictionary, titulo: String, limites: Array = []) -> String:
 	var s := "## %s\n\n" % titulo
-	s += "Nível do jogador mediano (começo / meio / chefe / depois do Sufoco):\n\n| Fase | Começo | Meio | Chefe | Depois |\n|---|---|---|---|---|\n"
+	s += "Nível do jogador mediano (começo / meio / chefe / depois do Sufoco):\n\n| Fase | Começo | Meio | Chefe | Depois | Três cartas em |\n|---|---|---|---|---|---|\n"
 	for i in (t["niveis"] as Array).size():
 		var n: Dictionary = t["niveis"][i]
-		s += "| %d. %s | %d | %d | %d | %d |\n" % [i + 1, BancoDeDados.fase(i).nome, n["comeco"], n["meio"], n["fim"], n["depois"]]
+		s += "| %d. %s | %d | %d | %d | %d | %d s |\n" % [i + 1, BancoDeDados.fase(i).nome, n["comeco"], n["meio"], n["fim"], n["depois"], n["tres_cartas"]]
 	for conta: Array in [["facil", "Manobras fáceis (%s) para derrubar cada zumbi" % BancoDeDados.manobra(FACIL).nome], ["media", "Manobras médias (%s, no meio da onda)" % BancoDeDados.manobra(MEDIA).nome]]:
 		s += "\n%s, por montagem **fraca · média · boa**:\n\n| Fase | Momento | Dano ×| Comum | Corredor | Bombado | Cuspidor | Mutante | Tanque |\n|---|---|---|---|---|---|---|---|---|\n" % conta[1]
 		for linha: Dictionary in t["linhas"]:
@@ -384,12 +412,14 @@ static func em_markdown(t: Dictionary, titulo: String, limites: Array = []) -> S
 				else:
 					s += " %d · **%d** · %d |" % [m["fraca"][conta[0]][id], m["media"][conta[0]][id], m["boa"][conta[0]][id]]
 			s += "\n"
-	s += "\nSegundos para derrubar o chefe da fase:\n\n| Chefe | Vida | Fraca | Média | Boa |\n|---|---|---|---|---|\n"
-	for linha: Dictionary in t["linhas"]:
-		if linha["momento"] == 2:
-			var fase: DadosDaFase = BancoDeDados.fase(linha["indice"])
-			var m: Dictionary = linha["montagens"]
-			s += "| %s | %d | %d s | **%d s** | %d s |\n" % [BancoDeDados.chefe(fase.chefe).nome, m["media"]["vida_do_chefe"], m["fraca"]["chefe"], m["media"]["chefe"], m["boa"]["chefe"]]
+	for quem: Array in [["mini", 1, "o minichefe"], ["chefe", 2, "o chefe da fase"]]:
+		s += "\nSegundos para derrubar %s:\n\n| Quem | Vida | Fraca | Média | Boa |\n|---|---|---|---|---|\n" % quem[2]
+		for linha: Dictionary in t["linhas"]:
+			if linha["momento"] == quem[1]:
+				var fase: DadosDaFase = BancoDeDados.fase(linha["indice"])
+				var m: Dictionary = linha["montagens"]
+				s += "| %s (%s) | %d | %d s | **%d s** | %d s |\n" % [BancoDeDados.chefe(StringName(fase.minichefes[0]) if quem[0] == "mini" else fase.chefe).nome, fase.nome,
+					m["media"]["vida_do_" + quem[0]], m["fraca"][quem[0]], m["media"][quem[0]], m["boa"][quem[0]]]
 	if not limites.is_empty():
 		s += "\nO pior caso para o chefe: jogador impecável, montagem boa, só o que tem de mais forte (segundos, com a casca grossa de `TetoDeDanoDoChefe`):\n\n| Chefe | Só Lendárias | Lendárias e Malditas | Lendárias e corrimão turbinado |\n|---|---|---|---|\n"
 		for linha: Dictionary in limites:

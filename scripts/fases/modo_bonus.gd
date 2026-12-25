@@ -143,7 +143,7 @@ func _ao_coletar(tipo: String, _valor: float) -> void:
 # --- Show de manobras -----------------------------------------------------------------------------
 func _chamar_plateia() -> void:
 	var j := gerente.jogador
-	if j == null or gerente.inimigos.get_child_count() >= PLATEIA_MAXIMA:
+	if j == null or gerente.inimigos.quantidade_viva() >= PLATEIA_MAXIMA:
 		return
 	var dados := BancoDeDados.inimigo(&"comum")
 	if dados == null:

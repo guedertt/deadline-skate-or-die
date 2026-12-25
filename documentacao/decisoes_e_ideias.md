@@ -41,6 +41,12 @@ skate ser mais gostoso ou mais importante?*
 | Tela de abertura com nome do jogo e da engine | só um bode 3D low-poly |
 | Ctrl para derrapar e Q para descer do skate | Q derrapa, R sobe e desce, Ctrl só freia |
 | Pizzaria com mascotes robóticos | lugar próprio, sem lembrar jogo conhecido |
+| Zumbi só simpático (6.2) | bizarro e engraçado, mas sem susto |
+| Skatista genérico, com o mesmo corpo de todo mundo (6.2) | proporção, roupa, jeito de andar e atuação de cada um |
+| Chefe que só fica vermelho e mais rápido (6.2) | formas, com corpo, ataque e arena novos |
+| Conversa parada em cutscene (6.2) | cada fala com alguém fazendo alguma coisa |
+| Chuva de cartas: várias telas de melhoria seguidas (6.2) | no máximo duas seguidas; o resto entra sozinho, com etiqueta |
+| Levar todas as melhorias para a próxima fase (6.2) | três na mochila, até o nível 3 |
 | Fonte paga "Street" | fonte original feita por script |
 
 ## 4. Decisões por rodada
@@ -95,6 +101,15 @@ permanente. As cinco fases daquele texto e as estrelas por tempo foram **trocada
 - **Conquistas, Oficina e Recordes** são três lugares diferentes à primeira vista: cortiça, bancada e fliperama. Nada de ícone de pixel genérico.
 - **Pista Velha** é a menor das seis. Nenhuma fase com parede piscando, sala sem teto sem motivo ou chão sem nada do tema por perto.
 
+### v6.3 — cada fase conta a sua história
+- **Toda fase começa no nível 1**, só com o que cabe na mochila: três melhorias, até o nível 3. A força se sente dentro de cada fase, e a seguinte é mais difícil.
+- **Bizarro, sem susto**: zumbi e chefe podem ser estranhos e engraçados; nunca sustinho, sangue, víscera ou tortura.
+- **Chefe com formas**: muda de corpo, de ataque e de arena no meio da luta. Minichefe continua simples.
+- **Três estilos de vídeo** (Lo-fi, PS1 e Bonito) e opções separadas. O PS1 é o padrão e não muda. Vídeo nunca muda quantos zumbis aparecem.
+- **Trilha original que acelera** conforme a fase aperta e troca com a forma do chefe.
+- **Fominha**, o sexto da turma: a criança atrás da grade, que joga no ritmo da música.
+- **Cutscene curta**: até 45 s, todo plano muda alguma coisa, ninguém fala parado.
+
 As decisões miúdas que o Claude tomou no caminho estão na seção "Decisões tomadas" dos três `PROGRESSO.md`.
 
 ## 5. Como ele gosta do trabalho
@@ -109,8 +124,8 @@ As decisões miúdas que o Claude tomou no caminho estão na seção "Decisões 
 **Citadas pelo dono e ainda sem cenário próprio**: shopping abandonado, loja de conveniência, zona industrial com contêineres. São candidatas naturais a fase ou
 pista bônus novas.
 
-**Em aberto, esperando ele jogar a 6.2**: ritmo das fitas, força dos efeitos próprios, metas de estrelas, preços da Garagem, força dos efeitos dos shapes, derrapada, Malditas, ritmo das ondas e duração
-das cutscenes.
+**Em aberto, esperando ele jogar a 6.3**: ritmo das fitas, força dos efeitos próprios, metas de estrelas, preços da Garagem, força dos efeitos dos shapes, derrapada, Malditas, ritmo das ondas, Sufoco, força dentro de cada fase
+e as formas dos chefes.
 
 **Sugestões do Claude, que o dono ainda NÃO aprovou** (perguntar antes de fazer):
 - Aquário e Lava machucam muito pouco nas partidas medidas: hoje valem mais pelo visual. Dá para dar a eles um efeito de utilidade em vez de mais dano.

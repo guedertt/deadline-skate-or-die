@@ -8,7 +8,6 @@ class_name PecasDoSkate
 
 const METAL_ESCURO := Color(0.16, 0.16, 0.18)
 const METAL_CLARO := Color(0.78, 0.79, 0.82)
-const COR_BORRACHA := Color(1.0, 0.78, 0.16)
 
 
 ## Monta a peça `id` do `tipo`. `pecas` traz as outras peças equipadas: a roda mostra o rolamento no miolo, o

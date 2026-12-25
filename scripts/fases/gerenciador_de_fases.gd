@@ -152,7 +152,7 @@ func _por_nome_da_fase() -> NomeDaFase:
 	# O muro taparia a pista bônus: lá a Pista Velha usa a placa de rua.
 	if Corrida.em_bonus() and estilo == NomeDaFase.Estilo.MURO:
 		estilo = NomeDaFase.Estilo.ESTACAO
-	var nome := NomeDaFase.criar(estilo, "B" if Corrida.em_bonus() else str(fase.indice + 1), Corrida.nome_da_fase_atual().trim_prefix("A "))
+	var nome := NomeDaFase.criar(estilo, "B" if Corrida.em_bonus() else str(fase.indice + 1), Corrida.nome_da_fase_atual().get_slice(" (Ciclo", 0).trim_prefix("A "))
 	var onde: Array = pista.recheio.nome_em if pista.recheio else [pista.ponto_inicial * Vector3(1, 0, 1)
 		+ Vector3(sin(pista.rumo_inicial), 0, cos(pista.rumo_inicial)) * 11.0, rad_to_deg(pista.rumo_inicial) + 180.0]
 	nome.position = onde[0]
@@ -428,6 +428,7 @@ func _avancar_sufoco(delta: float) -> void:
 	tempo_sufoco += delta
 	dificuldade.tempo_sufoco = tempo_sufoco
 	inimigos.mult_velocidade = dificuldade.mult_velocidade()
+	jogador.mult_cura = dificuldade.mult_cura()
 	if dificuldade.ato() == 3 and not _minichefe_voltou:
 		_minichefe_voltou = true
 		chefes.trazer_minichefe_de_volta()
@@ -675,6 +676,8 @@ func seguir_para_proxima_fase() -> void:
 		mochila.abrir_escolha()
 		if Corrida.escolha_pendente:
 			await mochila.escolha_feita
+	# A fase velha para aqui: XP que ainda voasse enquanto a tela escurece devolveria o nível antigo à corrida.
+	get_tree().paused = true
 	Cenas.ir_para_mapa()
 
 

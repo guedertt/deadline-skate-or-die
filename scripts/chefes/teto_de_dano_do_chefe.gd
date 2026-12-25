@@ -1,12 +1,12 @@
 class_name TetoDeDanoDoChefe
 extends RefCounted
 ## Casca grossa: segura o dano que passaria do ritmo de uma luta de verdade, para nenhuma combinação derrubar
-## um chefe em menos de 25 s. Funciona como um balde: cabe um golpe enorme (FOLGA da vida), que volta a encher
-## aos poucos. Dentro dele o dano entra inteiro; o que transborda entra só um pouco. A montagem boa comum
-## (38 a 66 s de luta) nunca chega no fundo do balde.
+## um chefe em menos de 35 s. Funciona como um balde: cabe um golpe enorme (FOLGA da vida), que volta a encher
+## aos poucos. Dentro dele o dano entra inteiro; o que transborda entra só um pouco. A montagem média
+## (uns 110 s de luta ou mais) nunca chega no fundo do balde.
 
 const FOLGA := 0.18
-const SEGUNDOS := 37.0
+const SEGUNDOS := 110.0
 const O_QUE_TRANSBORDA := 0.05
 ## Mas nunca mais do que isto da vida por golpe.
 const MAXIMO_DO_TRANSBORDO := 0.002

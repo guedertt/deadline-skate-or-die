@@ -11,7 +11,7 @@ var tempos_medidos: Dictionary = {}
 
 ## Cenários independentes (cada um monta e desmonta o próprio jogo). Podem ser divididos entre
 ## processos com --parte=i/n; o de desempenho fica de fora da divisão e roda com --desempenho.
-const CENARIOS := ["_tutorial", "_partida_completa", "_patrulha_policial", "_pontos_do_mundo", "_poderes_em_acao",
+const CENARIOS := ["_tutorial", "_camera_do_chefe", "_chao_sem_furo", "_fases_sem_sobra", "_partida_completa", "_patrulha_policial", "_pontos_do_mundo", "_poderes_em_acao",
 	"_grind_e_queda", "_distribuicao_de_zumbis", "_visual_das_melhorias", "_queda_no_sufoco", "_morte_e_fim_de_jogo",
 	"_rolamento_e_interacao", "_todas_as_fases_carregam", "_mapa_da_corrida", "_mapa_entradas", "_mapa_bordas", "_mapa_achados", "_mapa_tapumes_e_moradores", "_bonus_grind", "_bonus_manobras", "_bonus_revanche", "_menus_da_partida",
 	"_menus_fora_da_partida", "_guia_de_comandos", "_telas_so_com_direcoes", "_hud_cheio", "_derrapada", "_golpe_maximo", "_corrimao", "_chefes_desviaveis",
@@ -107,6 +107,7 @@ func _partida_completa() -> void:
 		await _esperar(SistemaDeXP.ATRASO_DAS_CARTAS + 0.4)
 		await _fechar_escolhas(jogo)
 		await _esperar(0.6)
+	jogo.xp._melhorias._fim_da_tela_de_nivel = -INF  # duas telas seguidas é o teto: conta como se já fizesse tempo
 	jogo.xp.xp = 0.0
 	jogo.xp.adicionar(jogo.xp.necessaria() + 0.5)
 	verificar(not jogo.tela_melhorias.visible and jogador.esquivando(), "A explosão vem antes das cartas, com o skatista protegido")
@@ -309,6 +310,10 @@ func _tutorial() -> void:
 	Input.action_release("mover_frente")
 	Input.action_release("acelerar")
 	verificar(jogo.tutorial.passo >= 1, "Remar rápido deve concluir o primeiro passo")
+	# XP ganha agora (muro, máquina, linha) fica guardada: nenhuma carta por cima da explicação.
+	jogo.xp.adicionar(30.0)
+	await _esperar(0.3)
+	verificar(jogo.xp.nivel == 1 and not jogo.melhorias.aberta, "No tutorial ninguém sobe de nível")
 	# Pular.
 	Input.action_press("pular_tutorial")
 	await _esperar(0.1)
@@ -316,6 +321,7 @@ func _tutorial() -> void:
 	await _esperar(0.2)
 	verificar(not jogo.tutorial.ativo and jogo.tutorial.pulado, "Backspace deve pular o tutorial")
 	verificar(jogo.ondas.ativo, "Depois de pular, as hordas voltam")
+	verificar(jogo.xp.nivel > 1, "A XP guardada chega quando o tutorial acaba")
 	verificar(Salvamento.tutorial_concluido(), "Pular marca o tutorial como visto")
 	Configuracoes.mostrar_tutorial = mostrar
 	jogo.queue_free()
@@ -2209,6 +2215,14 @@ func _mapa_entradas() -> void:
 			verificar(ilha.esta_acesa() == abertos.has(id), "%s: luz errada com %d feitas" % [id, m[0].size()])
 			if chega:
 				verificar(porta.distance_to(ilha.no_mapa(ilha.entrada)) < MapaMundi.ALCANCE_DA_ENTRADA, "%s: da porta não dá para entrar" % id)
+		if m[0].is_empty():
+			# Uma ilha bônus que abre com o mapa na tela ganha o nome dela.
+			mapa._nomes_do_alto()
+			var antes: int = mapa.interface._nomes.size()
+			Corrida.nos_concluidos.assign(FASES_DO_MAPA)
+			Corrida.saidas_secretas.assign(SECRETAS_DO_MAPA)
+			mapa._nomes_do_alto()
+			verificar(mapa.interface._nomes.size() > antes, "Ilha bônus aberta agora entra nos nomes da vista de cima")
 		if m[0].size() == 5:
 			# E andando de verdade, uma porta atrás da outra.
 			for id: String in ["pista_velha", "corrimao_sem_fim", "pizzaria", "show_de_manobras", "metro", "trilho_energizado", "glub_park", "toboga_sem_fim", "usina", "revanche_do_rei", "marco_zero"]:
@@ -2455,7 +2469,7 @@ func _bonus_manobras() -> void:
 	var jogo := (load(Constantes.CENA_JOGO) as PackedScene).instantiate() as GerenciadorDeFases
 	raiz.add_child(jogo)
 	await _esperar(5.0)
-	verificar(jogo.inimigos.get_child_count() > 0, "A plateia morta-viva chega no show")
+	verificar(jogo.inimigos.quantidade_viva() > 0, "A plateia morta-viva chega no show")
 	Corrida.pontuacao += 1000
 	await _esperar(0.2)
 	verificar(jogo.bonus.progresso >= 1000, "Pontos feitos no show contam para a meta")
@@ -2487,6 +2501,8 @@ func _bonus_revanche() -> void:
 		jogo.tela_melhorias._escolher(0)
 		await _esperar(0.4)
 	verificar(jogo.bonus.sucesso and jogo.etapa != GerenciadorDeFases.Etapa.SUFOCO, "Derrubar o chefe vence a revanche (sem sufoco)")
+	for t: TituloPixo in jogo.tela_fase_concluida.find_children("*", "TituloPixo", true, false):
+		verificar(t.size.x <= 1200.0, "Título do resultado cabe na tela: %s" % t.texto)
 	raiz.get_tree().paused = false
 	jogo.queue_free()
 	Corrida.ativa = false
@@ -2639,7 +2655,7 @@ func _menus_fora_da_partida() -> void:
 			var permitidos: Array = esperado[tipo]
 			var so_a_peca := not nomes.is_empty()
 			for nome: String in nomes:
-				so_a_peca = so_a_peca and nome in permitidos
+				so_a_peca = so_a_peca and (nome in permitidos or (nome.begins_with("Viva") and tipo in ["trucks", "rodas"]))
 			verificar(vitrine.tipo_mostrado == tipo and so_a_peca, "Garagem: a vitrine mostra só a peça (%s), não o skate inteiro (%s)" % [tipo, nomes.keys()])
 		# Girar livre: a vista de baixo vira a peça de cabeça pra baixo.
 		personalizacao._vista("baixo")
@@ -3381,12 +3397,16 @@ func _sufoco_em_atos() -> void:
 	var d := jogo.dificuldade
 	var esperado := [[30.0, 1, 1.0, 20.0, 1], [90.0, 2, 1.15, 15.0, 2], [150.0, 3, 1.3, 10.0, 2]]
 	var antes := {"elite": 0.0, "taxa": 0.0, "vida": 0.0, "vermelho": 0.0}
+	var cura_antes := 1.0
+	verificar_igual(jogo.jogador.mult_cura, 1.0, "Antes do Sufoco a cura rende tudo")
 	for caso: Array in esperado:
 		jogo._proximo_bau = INF
 		jogo.tempo_sufoco = caso[0]
 		await _esperar(0.3)
 		verificar_igual(d.ato(), caso[1], "Ato aos %d s" % int(caso[0]))
 		verificar(is_equal_approx(jogo.inimigos.mult_velocidade, caso[2]), "Zumbis ×%.2f (%.2f)" % [caso[2], jogo.inimigos.mult_velocidade])
+		verificar(jogo.jogador.mult_cura == d.mult_cura() and d.mult_cura() < cura_antes, "A cura rende menos no ato %d (%.2f)" % [caso[1], d.mult_cura()])
+		cura_antes = d.mult_cura()
 		verificar(d.do_ato("horda") == caso[3] and d.do_ato("direcoes") == caso[4], "Hordas do ato %d" % caso[1])
 		var agora := {"elite": d.chance_elite(), "taxa": d.taxa_de_surgimento(), "vida": d.mult_vida(), "vermelho": jogo.vermelho_do_sufoco()}
 		for chave: String in agora:
@@ -4127,6 +4147,63 @@ func _chuva_de_cartas() -> void:
 	raiz.get_tree().paused = false
 
 
+## Nas onze pistas, todo ponto dentro do limite tem chão embaixo: no Show de Manobras faltava um anel inteiro (6.2).
+func _chao_sem_furo() -> void:
+	_teste_atual = "integracao_chao_sem_furo"
+	for id: String in ["corrimao_sem_fim", "show_de_manobras", "trilho_energizado", "toboga_sem_fim", "revanche_do_rei", "pista_velha", "pizzaria", "metro", "glub_park", "usina", "marco_zero"]:
+		Corrida.nova_corrida("bode")
+		Corrida.entrar_no(id)
+		Corrida.ciclo = 1
+		var jogo := (load(Constantes.CENA_JOGO) as PackedScene).instantiate() as GerenciadorDeFases
+		raiz.add_child(jogo)
+		await _esperar(0.4)
+		verificar(not (jogo.find_child("NomeDaFase", true, false) as NomeDaFase).nome.to_upper().contains("CICLO"), "%s: no ciclo 2 a parede mostra só o nome do lugar" % id)
+		var espaco := jogo.jogador.get_world_3d().direct_space_state
+		var limite := jogo.pista.limites.grow(-0.7)
+		var furos := 0
+		var z := limite.position.y
+		while z < limite.end.y:
+			var x := limite.position.x
+			while x < limite.end.x:
+				# O raio pode passar bem na emenda de dois triângulos: só é furo se o vizinho também for vazio.
+				var vazio := true
+				for d: Vector2 in [Vector2.ZERO, Vector2(0.13, 0.07)]:
+					var de := Vector3(x + d.x, 12.0, z + d.y)
+					if vazio and not espaco.intersect_ray(PhysicsRayQueryParameters3D.create(de, de - Vector3(0, 42, 0), Constantes.CAMADA_MUNDO)).is_empty():
+						vazio = false
+				furos += int(vazio)
+				x += 1.53
+			z += 1.47
+		verificar_igual(furos, 0, "%s: pontos sem chão" % id)
+		jogo.free()
+		raiz.get_tree().paused = false
+
+
+## Na apresentação e na troca de forma a lente procura um lado de onde o chefe aparece: nem parede nem copa na frente.
+func _camera_do_chefe() -> void:
+	_teste_atual = "integracao_camera_do_chefe"
+	for indice in 6:
+		var jogo := _novo_jogo(indice)
+		await _esperar(0.4)
+		jogo.ondas.ativo = false
+		jogo.chefes.invocar_chefe_final()
+		await _esperar(0.2)
+		var chefe: Chefe = jogo.chefes.chefes_vivos[0]
+		var e := maxf(chefe.dados.escala, 1.0)
+		var centro := chefe.global_position + Vector3(0, 1.35 * e, 0)
+		for k in 8:
+			var dir := Vector3.BACK.rotated(Vector3.UP, TAU * k / 8.0)
+			var olho := CameraDeChefe.olho(chefe, centro, dir, 2.8 * e + 1.5, 0.7 * e)
+			verificar(CameraDeChefe.ate_onde(chefe, centro, olho) >= 1.0, "%s: chefe tampado olhando do lado %d" % [jogo.fase.nome, k])
+		# Uma árvore bem no lado preferido: a lente vai para outro.
+		var na_frente := chefe.global_position + Vector3.BACK * (1.4 * e + 1.0)
+		jogo.pista.copas.append(Vector3(na_frente.x, na_frente.z, 1.0))
+		var desviou := CameraDeChefe.olho(chefe, centro, Vector3.BACK, 2.8 * e + 1.5, 0.7 * e)
+		verificar(FuncoesAuxiliares.achatar(desviou - chefe.global_position).normalized().dot(Vector3.BACK) < 0.95, "%s: a copa tampa e a lente não desvia" % jogo.fase.nome)
+		jogo.free()
+		raiz.get_tree().paused = false
+
+
 func _vencer_e_ir(jogo: GerenciadorDeFases) -> void:
 	jogo._registrar_vitoria()
 	jogo.encerrada = true
@@ -4138,6 +4215,7 @@ func _vencer_e_ir(jogo: GerenciadorDeFases) -> void:
 func _o_que_vai_na_mochila() -> void:
 	_teste_atual = "integracao_o_que_vai_na_mochila"
 	Salvamento.dados = Salvamento._dados_padrao()
+	Salvamento.dados["tutorial_concluido"] = true
 	var foi := [""]
 	Cenas.desvio = func(caminho: String) -> void: foi[0] = caminho
 	var jogo := _novo_jogo(0)
@@ -4146,6 +4224,7 @@ func _o_que_vai_na_mochila() -> void:
 	Corrida.melhorias = {"lixa_afiada": 5, "poder_boombox": 5, "joelheiras": 2, "poder_corrimao_eletrico": 5, "fusao_show_de_alta_tensao": 1, "roda_reserva": 1}
 	Corrida.nivel = 17
 	Corrida.xp = 9.0
+	Corrida.automaticas = {"lixa_afiada": 2, "joelheiras": 1}
 	Corrida.somar_bonus("vida_maxima", 15.0)
 	await _vencer_e_ir(jogo)
 	var m := jogo.mochila
@@ -4179,8 +4258,12 @@ func _o_que_vai_na_mochila() -> void:
 	verificar(m._bora.disabled, "Desmarcar abre a vaga")
 	m.alternar(1)
 	verificar(not m._bora.disabled, "Com três, BORA")
+	# XP que ainda voa na hora do BORA não pode devolver o nível velho enquanto a tela escurece.
+	jogo.recompensas.soltar("xp", jogo.jogador.global_position + Vector3(1.0, 0.5, 0), 400.0)
+	jogo.recompensas.atrair_tudo()
 	m.confirmar()
 	await _ate_que(func() -> bool: return foi[0] != "", 3.0)
+	await _esperar(1.2)
 	verificar(not m.visible and foi[0] == Constantes.CENA_MAPA or foi[0] != "", "Seguiu para o mapa")
 	verificar_igual(Corrida.melhorias, {"poder_boombox": 5, "poder_corrimao_eletrico": 5, "lixa_afiada": 3, "fusao_show_de_alta_tensao": 1, "joelheiras": 2}, "Níveis limitados e fusão inteira")
 	verificar(Corrida.nivel == 1 and Corrida.xp == 0.0 and Corrida.vida < 0.0 and Corrida.bonus_da_corrida.is_empty(), "Nível 1, XP zero, vida cheia e bônus do Sucateiro para trás")
@@ -4355,6 +4438,22 @@ func _video_nao_muda_a_luta() -> void:
 	Configuracoes.estilo = EstiloVisual.PS1
 	Configuracoes.aplicar_video()
 	randomize()
+
+
+## Entrar e sair das seis fases não deixa nada para trás: o recheio e o tema dele se seguravam um ao outro.
+func _fases_sem_sobra() -> void:
+	_teste_atual = "integracao_fases_sem_sobra"
+	var contas: Array[int] = []
+	for volta in 3:
+		for f in 6:
+			var jogo := _novo_jogo(f)
+			await _esperar(0.3)
+			jogo.free()
+			raiz.get_tree().paused = false
+		await _esperar(1.5)
+		contas.append(int(Performance.get_monitor(Performance.OBJECT_COUNT)))
+	# A primeira volta enche o que fica guardado de propósito; as outras não podem somar.
+	verificar(contas[2] - contas[1] <= 30, "Seis fases a mais não somam objetos (%s)" % str(contas))
 
 
 ## Vinte trocas de estilo numa fase cheia: sem sobra de objeto, e o PS1 volta exatamente ao código dele.
@@ -4892,7 +4991,7 @@ func _ficha_do_skatista() -> void:
 	var guardados := Salvamento.dados.duplicate(true)
 	var todos := ["bode", "rata", "tijolo", "corre", "marrom", "fominha"]
 	# (forte, fraco) de cada um; o Bode é igual em tudo.
-	var esperado := {"bode": Vector2i(-1, -1), "rata": Vector2i(2, 1), "tijolo": Vector2i(1, 0), "corre": Vector2i(4, 1), "marrom": Vector2i(3, -1), "fominha": Vector2i(2, 1)}
+	var esperado := {"bode": Vector2i(-1, -1), "rata": Vector2i(2, 1), "tijolo": Vector2i(1, 0), "corre": Vector2i(0, 1), "marrom": Vector2i(3, -1), "fominha": Vector2i(2, 1)}
 	var folha := Rect2(20, 20, 336, 530)
 	for lado: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
 		var tela := SubViewport.new()

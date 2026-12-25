@@ -192,7 +192,10 @@ func em_cena(ligada: bool) -> void:
 ## Nomes das ilhas na vista de cima. `lista` = [[nome, ponto no mundo, chegou?], ...].
 func mostrar_nomes(camera: Camera3D, lista: Array, quanto: float) -> void:
 	_dicas.modulate.a = 1.0 - quanto
-	if _nomes.is_empty():
+	if _nomes.size() != lista.size():  # uma ilha bônus abriu com o mapa na tela
+		for velho: Label in _nomes:
+			velho.queue_free()
+		_nomes.clear()
 		for item: Array in lista:
 			var r := TemaDaInterface.rotulo_pixo(item[0], 24 if item[3] == Constantes.COR_AMARELO else 18, item[3], 9)
 			r.mouse_filter = Control.MOUSE_FILTER_IGNORE

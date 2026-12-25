@@ -23,6 +23,9 @@ func _jogar() -> void:
 		salvamento.dados["equipados"]["deck"] = OS.get_environment("SHAPE")
 	load("res://scripts/chefes/apresentacao_de_chefe.gd").ativa = false
 	var robo = load("res://testes/robo_de_pontos.gd").new()
+	var skatista := OS.get_environment("SKATISTA")
+	if skatista != "":
+		robo.skatista = skatista
 	root.add_child(robo)
 	current_scene = robo
 	# O passo da física é 1/passos × relógio: 0,05 s de jogo por passo (com menos passos o trilho acaba num só).
@@ -35,7 +38,7 @@ func _jogar() -> void:
 	process_frame.connect(func() -> void: Engine.time_scale = RELOGIO if Engine.time_scale >= 1.0 else Engine.time_scale)
 	var m: Dictionary = await robo.terminou
 	m.merge({"perfil": OS.get_environment("PERFIL"), "fase": int(OS.get_environment("FASE")), "dificuldade": OS.get_environment("DIFICULDADE"), "semente": int(OS.get_environment("SEMENTE")),
-		"shape": OS.get_environment("SHAPE"),
+		"shape": OS.get_environment("SHAPE"), "skatista": skatista,
 		"segundos_reais": (Time.get_ticks_msec() - inicio) / 1000})
 	print("PONTOS ", JSON.stringify(m))
 	quit()

@@ -83,7 +83,7 @@ func puxar(centro: Vector3, raio: float, forca: float, maximo := 99) -> int:
 ## Repete algo daqui a pouco, no tempo do jogo (para na pausa).
 func depois(segundos: float, o_que: Callable) -> void:
 	get_tree().create_timer(segundos, false, true).timeout.connect(func() -> void:
-		if is_instance_valid(self) and is_instance_valid(jogador) and jogador.pode_agir():
+		if is_instance_valid(self) and is_inside_tree() and is_instance_valid(jogador) and jogador.pode_agir():
 			o_que.call())
 
 

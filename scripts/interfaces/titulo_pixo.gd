@@ -29,6 +29,14 @@ static func criar(novo_texto: String, novo_tamanho: int = 72, nova_cor: Color = 
 	return t
 
 
+## Diminui a letra até o texto caber em `largura`.
+func caber_em(largura: float) -> TituloPixo:
+	while custom_minimum_size.x > largura and tamanho > 24:
+		tamanho -= 2
+		_medir()
+	return self
+
+
 func _medir() -> void:
 	_fonte = TemaDaInterface.fonte_pixo()
 	var medida := _fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho)

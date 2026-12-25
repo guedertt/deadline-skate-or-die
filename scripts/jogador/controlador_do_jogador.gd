@@ -254,11 +254,15 @@ func receber_dano(quantidade: float, origem: Vector3 = Vector3.INF, ignorar_inve
 	return true
 
 
+## Quanto a cura rende agora: menos a cada ato do Sufoco (SistemaDeDificuldade.mult_cura).
+var mult_cura := 1.0
+
+
 func curar(quantidade: float, mostrar: bool = true) -> void:
 	if estado == Estado.MORTO:
 		return
 	var antes := vida
-	vida = min(vida + quantidade, atributos.vida_maxima)
+	vida = min(vida + quantidade * mult_cura, atributos.vida_maxima)
 	if mostrar and vida > antes:
 		EfeitosVisuais.texto_flutuante(global_position, "+%d" % int(vida - antes), Color(0.4, 1.0, 0.4), 36)
 		Eventos.vida_alterada.emit(vida, atributos.vida_maxima)

@@ -48,6 +48,7 @@ func iniciar(novo_jogador: Jogador) -> void:
 	Eventos.golpe_executado.connect(_ao_golpe)
 	Eventos.inimigo_morto.connect(_ao_matar)
 	_pausar_hordas(true)
+	_jogo.xp.segurar(true)
 	# Espera a apresentação da fase sair da tela antes do primeiro cartão.
 	await get_tree().create_timer(ATRASO_INICIAL, false).timeout
 	if ativo and passo == -1:
@@ -90,6 +91,7 @@ func pular() -> void:
 func _encerrar(foi_pulado: bool) -> void:
 	ativo = false
 	_pausar_hordas(false)
+	_jogo.xp.segurar(false)
 	Eventos.tutorial_encerrado.emit(foi_pulado)
 	if not foi_pulado:
 		Eventos.aviso.emit(CentralDeAvisos.Tipo.PREMIO, "TUTORIAL CONCLUÍDO! AGORA É COM VOCÊ.", {})

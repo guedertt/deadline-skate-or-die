@@ -7,21 +7,26 @@ extends PartidaSimulada
 ## cartas, Sufoco. O que é faz de conta: ele não morre (só se mede vitória), a manobra sai sem passar pelo
 ## teclado e o desvio é sorteado. Usado por ferramentas/qa/medir_pontos.sh.
 
+## sai_da_frente: a mesma coisa que o desvio, para o robô que pode morrer (acertado para o médio vencer a primeira fase em
+## 70 a 85% das vezes; as outras fases são medidas com ele parado nesse valor).
 ## classes: quantas vezes cada classe entra no sorteio (1 a 5). erro: queda por manobra. desvio: parte do tempo
 ## em que ele sai da frente. trilho: chance de o combo passar por um corrimão. reacao: segundos até responder à
 ## pendida; perdida: chance de errar o lado. sufoco: quando vai embora pelo portão.
-const PERFIS := {
-	"iniciante": {"classes": [5, 3, 0, 0, 0], "combo": [2, 4], "ritmo": 1.45, "respiro": 2.4, "erro": 0.14, "desvio": 0.15, "trilho": 0.15, "reacao": 0.7, "perdida": 0.3,
+static var PERFIS := {
+	"iniciante": {"classes": [5, 3, 0, 0, 0], "combo": [2, 4], "ritmo": 1.45, "respiro": 2.4, "erro": 0.14, "desvio": 0.15, "sai_da_frente": 0.75, "trilho": 0.15, "reacao": 0.7, "perdida": 0.3,
 		"sufoco": 60.0, "cartas": "fraca"},
-	"medio": {"classes": [2, 4, 3, 1, 0], "combo": [4, 7], "ritmo": 1.2, "respiro": 1.4, "erro": 0.08, "desvio": 0.4, "trilho": 0.4, "reacao": 0.45, "perdida": 0.12,
+	"medio": {"classes": [2, 4, 3, 1, 0], "combo": [4, 7], "ritmo": 1.2, "respiro": 1.4, "erro": 0.08, "desvio": 0.4, "sai_da_frente": 0.9, "trilho": 0.4, "reacao": 0.45, "perdida": 0.12,
 		"sufoco": 120.0, "cartas": "media"},
-	"bom": {"classes": [1, 2, 4, 3, 2], "combo": [7, 13], "ritmo": 1.0, "respiro": 0.7, "erro": 0.045, "desvio": 0.7, "trilho": 0.65, "reacao": 0.28, "perdida": 0.04,
+	"bom": {"classes": [1, 2, 4, 3, 2], "combo": [7, 13], "ritmo": 1.0, "respiro": 0.7, "erro": 0.045, "desvio": 0.7, "sai_da_frente": 0.95, "trilho": 0.65, "reacao": 0.28, "perdida": 0.04,
 		"sufoco": 180.0, "cartas": "boa"},
 }
 
 var perfil := "medio"
 ## Só usa as fitas que o salvamento tem (ferramentas/qa/ritmo_das_fitas.gd); normalmente ele conhece todas.
 var so_com_fita := false
+var skatista := "bode"
+## Quem pode morrer joga como gente: chega, manda a manobra e sai rolando para onde há menos zumbi.
+var bate_e_sai := false
 var _p: Dictionary
 var _faltam := 0
 var _com_trilho := false
@@ -50,7 +55,7 @@ func preparar(qual: String, indice: int, semente: int) -> void:
 		Corrida.personagem_id = "bode"
 		melhorias = ReguaDeForca.montar(politica, ReguaDeForca.cartas(curva, indice, 0), semente)
 	seed(semente)
-	iniciar(indice, melhorias, nivel)
+	iniciar(indice, melhorias, nivel, skatista)
 	_rng.seed = semente * 101 + indice
 	for m: DadosDaManobra in BancoDeDados.manobras():
 		if m.personagem == &"" and m.classe <= 5 and ((m.tipo == DadosDaManobra.Tipo.AEREA and m.id != &"ollie") or (so_com_fita and m.tipo != DadosDaManobra.Tipo.GRIND)):
@@ -94,6 +99,11 @@ func _physics_process(delta: float) -> void:
 	if jogo.melhorias.aberta:
 		_escolher()
 		return
+	# Manobra nova no respiro: a tela espera alguém dispensar.
+	var fitas := jogo.get_node_or_null("FitasNovas") as FitasNovas
+	if fitas and fitas.mostrando != "":
+		fitas.pular_todas()
+		return
 	if get_tree().paused:
 		return
 	var j := jogo.jogador
@@ -102,7 +112,7 @@ func _physics_process(delta: float) -> void:
 	_desvio -= delta
 	if _desvio <= 0.0:
 		_desvio = 0.5
-		if _rng.randf() < _p["desvio"]:
+		if _rng.randf() < (_chance_de_sair(j) if bate_e_sai else _p["desvio"]):
 			j.esquivar(0.5)
 	var no_skate_livre := j.skate.estado == ControladorDoSkate.EstadoSkate.ROLANDO or j.skate.estado == ControladorDoSkate.EstadoSkate.NO_AR
 	if j.skate.estado == ControladorDoSkate.EstadoSkate.GRIND:
@@ -114,6 +124,36 @@ func _physics_process(delta: float) -> void:
 		if _espera <= 0.0:
 			_manobrar(j)
 	_marcos()
+
+
+func _chance_de_sair(_j: Jogador) -> float:
+	return _p["sai_da_frente"]
+
+
+## De onde o robô quer distância: a média dos zumbis e chefes por perto, os mais próximos pesando mais.
+func _andar(j: Jogador, delta: float) -> void:
+	if not bate_e_sai or _espera < 0.45:
+		super(j, delta)
+		return
+	var fuga := Vector3.ZERO
+	for i in jogo.inimigos.alvos_no_raio(j.global_position, 9.0):
+		var para := FuncoesAuxiliares.achatar(j.global_position - (i as Node3D).global_position)
+		fuga += para.normalized() / maxf(para.length(), 0.6)
+	# Do chefe ele se afasta mais: os golpes dele alcançam longe.
+	for c in jogo.chefes.chefes_vivos:
+		if is_instance_valid(c) and c.esta_vivo():
+			var para := FuncoesAuxiliares.achatar(j.global_position - c.global_position)
+			if para.length() < 11.0:
+				fuga += para.normalized() * 1.5
+	if fuga.length() < 0.05:
+		super(j, delta)
+		return
+	# Sai em curva, como quem está em cima de um skate, e não bate na parede: segue pelo chão navegável.
+	var rumo := FuncoesAuxiliares.rumo_da_direcao(fuga)
+	j.rumo = lerp_angle(j.rumo, rumo, minf(delta * 5.0, 1.0))
+	var v := fuga.normalized() * 7.5
+	j.velocity.x = v.x
+	j.velocity.z = v.z
 
 
 ## O que entrou no combo desde o último quadro sem ser manobra: tempo no trilho ou extra.

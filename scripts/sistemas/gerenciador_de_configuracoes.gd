@@ -166,7 +166,7 @@ func nome_da_acao(acao: String) -> String:
 
 
 func _mapeamento_atual(acao: String) -> PackedStringArray:
-	if _acoes_usuario.has(acao) or not _acoes_padrao.has(acao):
+	if _acoes_usuario.has(acao):
 		return _acoes_usuario[acao]
 	return _acoes_padrao.get(acao, PackedStringArray())
 

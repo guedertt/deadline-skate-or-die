@@ -1,4 +1,4 @@
-# DEADLINE: SKATE OR DIE — contexto completo (versão 6.2.0)
+# DEADLINE: SKATE OR DIE — contexto completo (versão 6.3.0)
 
 Tudo o que o jogo tem, as regras, as decisões e as ideias, num arquivo só. **Arquivo gerado**: não edite aqui. Mude a fonte e rode
 `python -I ferramentas/gerar_contexto.py`.
@@ -39,7 +39,7 @@ Godot, com o jogo fechado, se quiser levar o progresso.
 # Parte 1 — O jogo explicado e as regras
 
 Você vai me ajudar a desenvolver o meu jogo, **DEADLINE: SKATE OR DIE** (eu chamo de "BODE").
-Abaixo está tudo o que você precisa saber: a ideia, como o jogo está hoje (versão 6.2.0, dezembro
+Abaixo está tudo o que você precisa saber: a ideia, como o jogo está hoje (versão 6.3.0, dezembro
 de 2026), como o código é organizado e as regras que valem para qualquer ajuda. Leia tudo antes de
 responder. Se alguma coisa não estiver aqui, pergunte: não invente arquivos, funções, classes ou
 sistemas que não foram descritos.
@@ -475,7 +475,7 @@ impactos, explosão, zumbis, viatura...), sons ambientes por lugar e 8 sons de i
 
 - Executor próprio (`testes/executar_testes.tscn`): carrega **todos** os scripts, cenas e recursos do
   projeto (pega referência quebrada e script que não compila), roda as suítes unitárias e, no fim,
-  partidas simuladas na cena real (integração). Hoje: **284 testes, 46.055 verificações, 0 falhas**
+  partidas simuladas na cena real (integração). Hoje: **328 testes, 53.194 verificações, 0 falhas**
   (~3 min em processos simultâneos; há um modo rápido sem a integração, ~10 s).
 - `Validacoes` confere a integridade de todos os dados (sequências duplicadas, referências que não
   existem, valores fora de faixa).
@@ -494,7 +494,7 @@ impactos, explosão, zumbis, viatura...), sons ambientes por lugar e 8 sons de i
 
 ### 20. Estado atual e onde a ajuda é útil
 
-Tudo descrito acima está **feito e testado** na versão 6.2.0. Histórico resumido:
+Tudo descrito acima está **feito e testado** na versão 6.3.0. Histórico resumido:
 - **v1**: base (skate com física, manobras como combate, inimigos, chefes, 5 fases, melhorias).
 - **v2**: modelos CC0 com visual PS1, conquistas permanentes, viatura, mapas 200 × 200 m, 5 skatistas,
   luta a pé, gosma no lugar de sangue.
@@ -512,10 +512,13 @@ Tudo descrito acima está **feito e testado** na versão 6.2.0. Histórico resum
   shapes novos com raridade, efeito e conjunto.
 - **v6.2**: fases cheias do próprio tema e sem defeito, Pista Velha menor, pixo de verdade, muro de taguear com mini cutscene,
   manobras e golpes em fita com efeito próprio e domínio, Conquistas em cortiça, Oficina em bancada e Recordes em fliperama.
+- **v6.3**: toda fase começa no nível 1 com três melhorias na mochila, três estilos de vídeo, trilha que acelera e muda com o chefe, Sufoco em três
+  atos, zumbis bizarros, chefes com formas, os quatro skatistas refeitos e o Fominha (o sexto), dez trucks e dez rodas novos, as doze cutscenes
+  refeitas em até 45 s e a força toda recalibrada.
 
 O que ainda **não** foi feito ou está em aberto:
-- Não houve **playtest humano extenso** da versão 6.2. Espere ajustes de balanceamento e de sensação: derrapada,
-  pendidas do corrimão, dificuldade das Malditas, ritmo das fitas e das ondas, metas de pontos e duração das cutscenes.
+- Não houve **playtest humano extenso** da versão 6.3. Espere ajustes de balanceamento e de sensação: derrapada,
+  pendidas do corrimão, dificuldade das Malditas, ritmo das fitas e das ondas, metas de pontos, Sufoco e formas dos chefes.
 
 Frentes em que você pode ajudar (quando eu pedir):
 - Balanceamento (dano, vida, curvas de XP, metas de estrelas, preços), com números e justificativa.
@@ -616,7 +619,7 @@ Direções e botões na ordem em que se aperta.
 ### Skatistas (6)
 
 - **Bode**, o equilibrado: "Cresceu nessa rua. Faz de tudo um pouco e não cai fácil." Skatista do bairro desde moleque. Equilibrado em tudo: anda, briga e manobra na média. Atributos: —. Passiva **Teimosia**: A cada 25 s, a primeira queda vira um "se segurou": não cai e o combo continua. Exclusivo: Chifrada. Poder: Berro do Bode. Como libera: liberado desde o começo.
-- **Corre**, o entregador: "O mundo acabou, mas o pedido ainda está no prazo." Faz entrega de app no meio do apocalipse. Muito rápido, e a bag térmica carrega mais coisa: pega itens de mais longe e acha mais caçambas. Atributos: velocidade máxima +0,15, aceleração +0,15, raio de coleta +0,5, chance de item extra +0,15, vida máxima −10. Passiva **Entrega Expressa**: Cada latinha pega dá +4% de velocidade por 4 s (acumula até 6 vezes). Exclusivo: Entrega 540. Poder: Marmitas-Bomba. Como libera: conquista Maratonista ou 1.200 latinhas.
+- **Corre**, o entregador: "O mundo acabou, mas o pedido ainda está no prazo." Faz entrega de app no meio do apocalipse. Muito rápido, e a bag térmica carrega mais coisa: pega itens de mais longe e acha mais caçambas. Atributos: velocidade máxima +0,15, aceleração +0,15, raio de coleta +0,2, chance de item extra +0,06, vida máxima −10. Passiva **Entrega Expressa**: Cada latinha pega dá +4% de velocidade por 4 s (acumula até 6 vezes). Exclusivo: Entrega 540. Poder: Marmitas-Bomba. Como libera: conquista Maratonista ou 1.200 latinhas.
 - **Fominha**, o moleque: "Só mais uma. Depois eu vou. Mentira." Tem uns 10 anos e não larga a pista pra ninguém. Leve e solto no ar; quem joga no ritmo da música vai longe com ele. Atributos: manuseio +0,12, controle aéreo +0,1, vida máxima −15, dano a pé −0,15. Passiva **No Ritmo**: Manobra que termina na batida vale +12% de dano e pontos, até +60%. Fora dela perde um degrau. O círculo no chão marca a hora. Exclusivo: Pião 540. Poder: Piões. Como libera: conquista Não Larga a Pista ou 1.600 latinhas.
 - **Marrom**, a punk: "Indígena, punk e barulhenta. Resolve no braço e pede bis." Guitarrista da cidade, debochada e brava. O apelido vem do primeiro amplificador, uma caixa marrom de feira. No braço ela é a melhor: socos e chutes doem muito mais. Atributos: dano a pé +0,35, chance crítico +0,08, dano +0,05, vida máxima +10. Passiva **Pogo**: Golpes a pé em sequência batem cada vez mais forte: +10% por acerto, até +60%. Exclusivo: Mosh. Poder: Microfonia. Como libera: conquista Brigona ou 2.000 latinhas.
 - **Rata**, a técnica: "Pequena, rápida e técnica. Ninguém pega, ninguém repete." Pequena, rápida e técnica. Aguenta pouco, mas ninguém a alcança e as manobras saem limpas. Atributos: velocidade máxima +0,12, manuseio +0,1, vida máxima −20. Passiva **Variedade**: Cada manobra DIFERENTE no combo vale +6% de pontos e dano (até +60%). Repetir não soma. Exclusivo: Rata Flip. Poder: Ratazanas. Como libera: conquista Manobreira ou 900 latinhas.
@@ -705,28 +708,28 @@ Vida antes dos multiplicadores de fase, dificuldade e ciclo.
 
 | Nome | Papel | Vida | Formas e golpes | Como é |
 |---|---|---|---|---|
-| O Açougueiro | minichefe | 1.800 | **Balcão aberto**: investida, giro cutelo, varrida<br>**Ganchos**: puxão, giro cutelo | Ainda usa o avental do mercadinho. E o cutelo. |
-| O Inchado | minichefe | 2.300 | **Cheio**: vômito em leque, poça tóxica<br>**A metade rápida**: investida, onda circular | Uma bolha ambulante de bile tóxica. |
-| O Vulto | minichefe | 2.800 | **Um**: teleporte, investida, varrida<br>**Três**: divisão, varrida | Uma sombra com garras. Some e reaparece onde você menos espera. |
-| Brutamontes | minichefe | 3.000 | **Na porta**: salto esmagador, pancada, onda circular<br>**Taco de poste**: varrida, salto esmagador | Ex-segurança de balada. Salta e esmaga. |
-| O Salva-Vidas | minichefe | 4.200 | **De plantão**: apito, boia, barrigada<br>**Nado no seco**: nado, barrigada | Nunca salvou ninguém. Continua de plantão, bronzeado e apitando. |
-| O Zelador | chefe | 8.000 | **O turno da noite**: varrida, pancada, invocar<br>**De quatro pelo corredor**: investida, salto esmagador, onda circular<br>**Os esfregões acordaram**: esfregoes vivos, giro cutelo, onda circular | Cuidou da pista por 30 anos. Agora cuida dela para sempre. Varre tudo com sua vassoura gigante. |
-| Rei do Trânsito | chefe | 11.400 | **Blindado de porta**: investida, chuva de destroços, varrida<br>**Farol alto**: sequência, onda circular, investida<br>**Perda total**: capotagem, salto esmagador, onda circular | Fundiu-se com as ferragens de um engavetamento. Usa portas de carro como armadura. |
-| Mãe do Metrô | chefe | 16.800 | **Atrás das pernas**: invocar, emergir, poça tóxica<br>**Leve demais**: bote da grade, vômito em leque, onda circular<br>**Linha final**: vagao sem fim, emergir, vômito em leque | Uma coisa de muitas pernas que vive nos túneis. Ela pariu metade da horda. |
-| A Prensa | chefe | 18.000 | **Operário padrão**: pancada em linha, onda circular, invocar<br>**O braço manda**: puxão, giro cutelo, pancada em linha<br>**Linha de montagem**: linha de montagem, poça tóxica, onda circular | Um operário mutado com um braço hidráulico. Esmaga tudo em linha reta. |
-| O Glubão | chefe | 18.200 | **Mascote cheio**: quicada, rolo, encher<br>**Furado**: jato de glub, quicada, poça tóxica<br>**Só a casca**: gêiser de Glub, onda circular, jato de glub | O mascote inflável do parque. Remendado, sorridente e cheio de Glub até a tampa. |
-| O Pro Morto | chefe | 22.900 | **Volta de aquecimento**: cópia da manobra, investida, onda circular, invocar<br>**Um só com o skate**: salto esmagador, varrida, investida<br>**O sorriso do cartaz**: sorriso, chuva de destroços, vômito em leque, onda circular | A lenda do skate local. Morreu fazendo o que amava. Voltou fazendo o que amava: destruindo. |
+| O Açougueiro | minichefe | 3.800 | **Balcão aberto**: investida, giro cutelo, varrida<br>**Ganchos**: puxão, giro cutelo | Ainda usa o avental do mercadinho. E o cutelo. |
+| O Inchado | minichefe | 5.000 | **Cheio**: vômito em leque, poça tóxica<br>**A metade rápida**: investida, onda circular | Uma bolha ambulante de bile tóxica. |
+| O Salva-Vidas | minichefe | 5.400 | **De plantão**: apito, boia, barrigada<br>**Nado no seco**: nado, barrigada | Nunca salvou ninguém. Continua de plantão, bronzeado e apitando. |
+| O Vulto | minichefe | 5.600 | **Um**: teleporte, investida, varrida<br>**Três**: divisão, varrida | Uma sombra com garras. Some e reaparece onde você menos espera. |
+| Brutamontes | minichefe | 5.700 | **Na porta**: salto esmagador, pancada, onda circular<br>**Taco de poste**: varrida, salto esmagador | Ex-segurança de balada. Salta e esmaga. |
+| O Zelador | chefe | 13.600 | **O turno da noite**: varrida, pancada, invocar<br>**De quatro pelo corredor**: investida, salto esmagador, onda circular<br>**Os esfregões acordaram**: esfregoes vivos, giro cutelo, onda circular | Cuidou da pista por 30 anos. Agora cuida dela para sempre. Varre tudo com sua vassoura gigante. |
+| Rei do Trânsito | chefe | 17.300 | **Blindado de porta**: investida, chuva de destroços, varrida<br>**Farol alto**: sequência, onda circular, investida<br>**Perda total**: capotagem, salto esmagador, onda circular | Fundiu-se com as ferragens de um engavetamento. Usa portas de carro como armadura. |
+| O Pro Morto | chefe | 17.600 | **Volta de aquecimento**: cópia da manobra, investida, onda circular, invocar<br>**Um só com o skate**: salto esmagador, varrida, investida<br>**O sorriso do cartaz**: sorriso, chuva de destroços, vômito em leque, onda circular | A lenda do skate local. Morreu fazendo o que amava. Voltou fazendo o que amava: destruindo. |
+| O Glubão | chefe | 18.600 | **Mascote cheio**: quicada, rolo, encher<br>**Furado**: jato de glub, quicada, poça tóxica<br>**Só a casca**: gêiser de Glub, onda circular, jato de glub | O mascote inflável do parque. Remendado, sorridente e cheio de Glub até a tampa. |
+| A Prensa | chefe | 19.000 | **Operário padrão**: pancada em linha, onda circular, invocar<br>**O braço manda**: puxão, giro cutelo, pancada em linha<br>**Linha de montagem**: linha de montagem, poça tóxica, onda circular | Um operário mutado com um braço hidráulico. Esmaga tudo em linha reta. |
+| Mãe do Metrô | chefe | 19.900 | **Atrás das pernas**: invocar, emergir, poça tóxica<br>**Leve demais**: bote da grade, vômito em leque, onda circular<br>**Linha final**: vagao sem fim, emergir, vômito em leque | Uma coisa de muitas pernas que vive nos túneis. Ela pariu metade da horda. |
 
 ### Fases (6)
 
 | # | Fase | Relógio | Minichefe | Chefe | Metas de estrelas | Como é |
 |---|---|---|---|---|---|---|
-| 1 | A Pista Velha | 6:00 | O Açougueiro | O Zelador | 30.000 / 120.000 / 900.000 | A pista abandonada do bairro, do fim de tarde até a madrugada. Rampas, corrimãos e muito zumbi. |
-| 2 | Pizzaria 24h | 7:00 | O Inchado | Rei do Trânsito | 65.000 / 200.000 / 980.000 | A maior pizzaria da cidade, aberta até o fim do mundo: cozinha gigante, fornos que lançam, balcões de inox, motos de entrega e a placa no telhado. |
-| 3 | Metrô Linha Final | 8:00 | Brutamontes | Mãe do Metrô | 110.000 / 265.000 / 1.300.000 | Estação a céu aberto em dois andares: escadas rolantes para grind, trens parados, um trem que passa sem parar, túneis escuros e o trilho energizado. |
-| 4 | Glub Park | 8:30 | O Salva-Vidas | O Glubão | 175.000 / 540.000 / 2.600.000 | O parque aquático da Glub Cola, fechado desde o recall: piscinas secas que viraram bowl, rio sem água, quatro tobogãs para descer no grind e uma onda verde que ninguém desligou. |
-| 5 | Usina Nuclear | 9:00 | O Vulto | A Prensa | 260.000 / 730.000 / 3.200.000 | A usina que fazia o ingrediente do refri: passarelas para ir pulando, tanques, esteiras, piscinas verdes e a torre de resfriamento que virou bowl. |
-| 6 | Marco Zero | 10:00 | Brutamontes | O Pro Morto | 430.000 / 1.150.000 / 4.800.000 | O que sobrou da cidade depois que a usina explodiu: prédios caídos viraram rampas, fogo por todo lado e a cratera que virou o último bowl. O Pro Morto espera lá no fundo. |
+| 1 | A Pista Velha | 6:00 | O Açougueiro | O Zelador | 33.000 / 140.000 / 850.000 | A pista abandonada do bairro, do fim de tarde até a madrugada. Rampas, corrimãos e muito zumbi. |
+| 2 | Pizzaria 24h | 7:00 | O Inchado | Rei do Trânsito | 45.000 / 180.000 / 900.000 | A maior pizzaria da cidade, aberta até o fim do mundo: cozinha gigante, fornos que lançam, balcões de inox, motos de entrega e a placa no telhado. |
+| 3 | Metrô Linha Final | 8:00 | Brutamontes | Mãe do Metrô | 65.000 / 225.000 / 905.000 | Estação a céu aberto em dois andares: escadas rolantes para grind, trens parados, um trem que passa sem parar, túneis escuros e o trilho energizado. |
+| 4 | Glub Park | 8:30 | O Salva-Vidas | O Glubão | 78.000 / 285.000 / 1.800.000 | O parque aquático da Glub Cola, fechado desde o recall: piscinas secas que viraram bowl, rio sem água, quatro tobogãs para descer no grind e uma onda verde que ninguém desligou. |
+| 5 | Usina Nuclear | 9:00 | O Vulto | A Prensa | 83.000 / 385.000 / 2.250.000 | A usina que fazia o ingrediente do refri: passarelas para ir pulando, tanques, esteiras, piscinas verdes e a torre de resfriamento que virou bowl. |
+| 6 | Marco Zero | 10:00 | Brutamontes | O Pro Morto | 110.000 / 570.000 / 2.500.000 | O que sobrou da cidade depois que a usina explodiu: prédios caídos viraram rampas, fogo por todo lado e a cratera que virou o último bowl. O Pro Morto espera lá no fundo. |
 
 ### Dificuldades (3)
 
@@ -973,6 +976,12 @@ skate ser mais gostoso ou mais importante?*
 | Tela de abertura com nome do jogo e da engine | só um bode 3D low-poly |
 | Ctrl para derrapar e Q para descer do skate | Q derrapa, R sobe e desce, Ctrl só freia |
 | Pizzaria com mascotes robóticos | lugar próprio, sem lembrar jogo conhecido |
+| Zumbi só simpático (6.2) | bizarro e engraçado, mas sem susto |
+| Skatista genérico, com o mesmo corpo de todo mundo (6.2) | proporção, roupa, jeito de andar e atuação de cada um |
+| Chefe que só fica vermelho e mais rápido (6.2) | formas, com corpo, ataque e arena novos |
+| Conversa parada em cutscene (6.2) | cada fala com alguém fazendo alguma coisa |
+| Chuva de cartas: várias telas de melhoria seguidas (6.2) | no máximo duas seguidas; o resto entra sozinho, com etiqueta |
+| Levar todas as melhorias para a próxima fase (6.2) | três na mochila, até o nível 3 |
 | Fonte paga "Street" | fonte original feita por script |
 
 ### 4. Decisões por rodada
@@ -1027,6 +1036,15 @@ permanente. As cinco fases daquele texto e as estrelas por tempo foram **trocada
 - **Conquistas, Oficina e Recordes** são três lugares diferentes à primeira vista: cortiça, bancada e fliperama. Nada de ícone de pixel genérico.
 - **Pista Velha** é a menor das seis. Nenhuma fase com parede piscando, sala sem teto sem motivo ou chão sem nada do tema por perto.
 
+#### v6.3 — cada fase conta a sua história
+- **Toda fase começa no nível 1**, só com o que cabe na mochila: três melhorias, até o nível 3. A força se sente dentro de cada fase, e a seguinte é mais difícil.
+- **Bizarro, sem susto**: zumbi e chefe podem ser estranhos e engraçados; nunca sustinho, sangue, víscera ou tortura.
+- **Chefe com formas**: muda de corpo, de ataque e de arena no meio da luta. Minichefe continua simples.
+- **Três estilos de vídeo** (Lo-fi, PS1 e Bonito) e opções separadas. O PS1 é o padrão e não muda. Vídeo nunca muda quantos zumbis aparecem.
+- **Trilha original que acelera** conforme a fase aperta e troca com a forma do chefe.
+- **Fominha**, o sexto da turma: a criança atrás da grade, que joga no ritmo da música.
+- **Cutscene curta**: até 45 s, todo plano muda alguma coisa, ninguém fala parado.
+
 As decisões miúdas que o Claude tomou no caminho estão na seção "Decisões tomadas" dos três `PROGRESSO.md`.
 
 ### 5. Como ele gosta do trabalho
@@ -1041,8 +1059,8 @@ As decisões miúdas que o Claude tomou no caminho estão na seção "Decisões 
 **Citadas pelo dono e ainda sem cenário próprio**: shopping abandonado, loja de conveniência, zona industrial com contêineres. São candidatas naturais a fase ou
 pista bônus novas.
 
-**Em aberto, esperando ele jogar a 6.2**: ritmo das fitas, força dos efeitos próprios, metas de estrelas, preços da Garagem, força dos efeitos dos shapes, derrapada, Malditas, ritmo das ondas e duração
-das cutscenes.
+**Em aberto, esperando ele jogar a 6.3**: ritmo das fitas, força dos efeitos próprios, metas de estrelas, preços da Garagem, força dos efeitos dos shapes, derrapada, Malditas, ritmo das ondas, Sufoco, força dentro de cada fase
+e as formas dos chefes.
 
 **Sugestões do Claude, que o dono ainda NÃO aprovou** (perguntar antes de fazer):
 - Aquário e Lava machucam muito pouco nas partidas medidas: hoje valem mais pelo visual. Dá para dar a eles um efeito de utilidade em vez de mais dano.

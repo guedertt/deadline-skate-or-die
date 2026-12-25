@@ -39,6 +39,8 @@ extends Resource
 ## Vazio (Pista Velha) = o sorteio normal.
 @export var primeira_onda: Dictionary = {}
 @export var mult_vida: float = 1.0
+## Quanto vale a XP desta fase: as últimas têm mais zumbis, e sem isto o nível no chefe passaria do combinado (13 a 20).
+@export var mult_xp: float = 1.0
 @export var mult_dano: float = 1.0
 @export var taxa_spawn_base: float = 1.0
 @export var taxa_spawn_crescimento: float = 0.012

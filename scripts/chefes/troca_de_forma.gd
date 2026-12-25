@@ -113,18 +113,7 @@ func _enquadramento() -> Transform3D:
 	var dir := FuncoesAuxiliares.achatar(_de.origin - chefe.global_position).normalized()
 	if dir.length() < 0.1:
 		dir = Vector3.BACK
-	var melhor := centro + dir * 3.0
-	var maior := 0.0
-	for graus: float in [14.0, -14.0, 40.0, -40.0, 70.0, -70.0, 110.0, -110.0, 180.0]:
-		var olho := chefe.global_position + dir.rotated(Vector3.UP, deg_to_rad(graus)) * (3.2 * alto * e + 1.0) + Vector3(0, 0.75 * e, 0)
-		var batida := chefe.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(centro, olho, Constantes.CAMADA_MUNDO))
-		if batida.is_empty():
-			melhor = olho
-			break
-		var livre := centro.distance_to(batida["position"])
-		if livre > maior:
-			maior = livre
-			melhor = centro.lerp(batida["position"], 0.92)
+	var melhor := CameraDeChefe.olho(chefe, centro, dir.rotated(Vector3.UP, deg_to_rad(14.0)), 3.2 * alto * e + 1.0, 0.75 * e)
 	_para = Transform3D(Basis.looking_at(centro - melhor, Vector3.UP), melhor)
 	return _para
 

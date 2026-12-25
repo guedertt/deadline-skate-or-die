@@ -2,6 +2,8 @@ extends SceneTree
 ## A jornada do jogador novo, do começo ao fim, com teclas de verdade e o salvamento gravando em disco:
 ## abertura → loja → JOGAR → intro → tutorial → Pista Velha → chefe → Sufoco → ligação → mapa → Pizzaria →
 ## cartas → mochila → morte → loja mudada → seleção → nova corrida. Uma foto por passo.
+## Com COMPLETA=1, em vez de morrer na Pizzaria joga a corrida inteira: as seis fases, a escolha das três melhorias pelo teclado,
+## as cinco pistas bônus, o final e a virada de ciclo.
 ## Só roda com APPDATA temporário (use ferramentas/qa/jornada.sh): nunca encosta no salvamento do jogador.
 
 var _pasta := ""
@@ -87,7 +89,7 @@ func _jornada() -> void:
 	await _jogar_ate(func() -> bool: return not current_scene.chefes.chefes_vivos.is_empty(), 120.0, "minichefe")
 	await _esperar(1.6)
 	await _foto("minichefe")
-	await _jogar_ate(func() -> bool: return current_scene.etapa == 1 or current_scene.tempo >= current_scene.fase.duracao - 2.0, 200.0, "relógio da fase")
+	await _jogar_ate(func() -> bool: return current_scene.etapa == 1 or current_scene.tempo >= current_scene.fase.duracao - 2.0, 900.0, "relógio da fase")
 	await _jogar_ate(func() -> bool: return _chefe_final() != null, 60.0, "chefe", true)
 	await _esperar(1.8)
 	await _foto("chefe_apresentacao")
@@ -100,7 +102,7 @@ func _jornada() -> void:
 	await _foto("sufoco")
 	await _jogar_ate(func() -> bool: return current_scene.saida_do_sufoco != null, 120.0, "portão do Sufoco")
 	await _foto("sufoco_portao")
-	await _jogar_ate(func() -> bool: return current_scene.tela_fase_concluida.visible, 200.0, "amanhecer")
+	await _jogar_ate(func() -> bool: return current_scene.tela_fase_concluida.visible, 900.0, "amanhecer")
 	_soltar_robo()
 	await _esperar(1.9)
 	await _foto("fase_concluida")
@@ -108,6 +110,7 @@ func _jornada() -> void:
 	await _esperar(2.0)
 	await _foto("resultado_depois_das_fitas")
 	await _tecla(KEY_ENTER)
+	await _escolher_a_mochila()
 	# --- ligação, mapa, Pizzaria
 	if not await _cena("cutscene"):
 		return
@@ -141,6 +144,9 @@ func _jornada() -> void:
 		return
 	await _esperar(1.4)
 	await _foto("entrada_da_pizzaria")
+	if OS.get_environment("COMPLETA") == "1":
+		await _corrida_inteira()
+		return
 	await _jogar_ate(func() -> bool: return current_scene.melhorias.aberta, 90.0, "cartas na Pizzaria", true)
 	await _esperar(1.4)
 	await _foto("cartas_pizzaria")
@@ -199,6 +205,155 @@ func _jornada() -> void:
 	print("fases vencidas: ", dados["fases_vencidas"], " cutscenes: ", dados["cutscenes_vistas"], " latinhas: ", dados["latinhas"], " conquistas: ", dados["conquistas"].size())
 
 
+# --- A corrida inteira ------------------------------------------------------------------------------
+func _corrida_inteira() -> void:
+	var corrida := root.get_node("Corrida")
+	# A Pizzaria já está aberta. Cada fase, e a pista bônus que sai dela.
+	var ordem := [["pizzaria", "corrimao_sem_fim"], ["metro", "show_de_manobras"], ["glub_park", "trilho_energizado"], ["usina", "toboga_sem_fim"], ["marco_zero", "revanche_do_rei"]]
+	for i in ordem.size():
+		var id: String = ordem[i][0]
+		if i > 0:
+			# As saídas secretas pedem três estrelas, combo de 20 e a Goela inteira: o robô não faz isso sempre.
+			for origem in ["pista_velha", "pizzaria", "metro", "glub_park"].slice(0, i):
+				if not corrida.saidas_secretas.has(origem):
+					corrida.saidas_secretas.append(origem)
+					print("saída secreta aberta à mão: ", origem)
+			await _pista_bonus(ordem[i - 1][1])
+			if i == ordem.size() - 1:
+				await _pista_bonus(ordem[i][1])
+			if not await _entrar_pelo_mapa(id):
+				return
+		if not await _fase_inteira(id):
+			return
+	print("ciclo depois do final: ", corrida.ciclo, "  no mapa: ", corrida.nos_concluidos, "  bônus vencidos: ", root.get_node("Salvamento").dados.get("bonus_vencidos", []))
+	if corrida.ciclo < 1:
+		_faltou += 1
+		print("NÃO CHEGOU: virada de ciclo")
+	await _esperar(2.0)
+	await _foto("mapa_ciclo_2")
+	if await _entrar_pelo_mapa("pista_velha"):
+		await _jogar_ate(func() -> bool: return current_scene.tempo > 30.0, 60.0, "ciclo 2 andando")
+		await _foto("ciclo_2_fase_1")
+
+
+func _entrar_pelo_mapa(id: String) -> bool:
+	if current_scene.scene_file_path.get_file() != "mapa_mundi.tscn" and not await _cena("mapa_mundi"):
+		return false
+	await _ate(func() -> bool: return not current_scene.em_cena(), 14.0, "ponte de " + id)
+	_ir_para_a_entrada(id)
+	if not await _ate(func() -> bool: return current_scene.entrada_perto == id, 6.0, "porta de " + id):
+		return false
+	await _esperar(0.6)
+	await _foto("porta_" + id)
+	await _tecla(KEY_ENTER)
+	await _esperar(1.0)
+	await _tecla(KEY_ENTER)
+	for i in 6:
+		await _ate(func() -> bool: return current_scene.scene_file_path.get_file() in ["cutscene.tscn", "jogo.tscn"], 15.0, "entrada de " + id)
+		if current_scene.scene_file_path.get_file() == "jogo.tscn":
+			break
+		await _esperar(3.0)
+		await _pular_cutscene()
+		await _esperar(1.5)
+	return await _cena("jogo")
+
+
+func _pista_bonus(id: String) -> void:
+	if not await _entrar_pelo_mapa(id):
+		return
+	await _jogar_ate(func() -> bool: return current_scene.tempo > 15.0, 60.0, id + " andando")
+	await _foto("bonus_" + id)
+	await _jogar_ate(func() -> bool: return current_scene.tela_fase_concluida.visible, 900.0, "fim de " + id)
+	print("bônus ", id, ": ", current_scene._resultado.get("progresso"), " de ", current_scene._resultado.get("meta"), "  venceu: ", current_scene._resultado.get("sucesso"))
+	await _do_resultado_ao_mapa(id)
+
+
+func _fase_inteira(id: String) -> bool:
+	var fase := current_scene
+	await _jogar_ate(func() -> bool: return current_scene.tempo > 60.0, 90.0, id + " um minuto")
+	await _foto("jogo_" + id)
+	await _jogar_ate(func() -> bool: return _chefe_final() != null, 400.0, "chefe de " + id, true)
+	await _esperar(1.8)
+	await _foto("chefe_" + id)
+	var inicio: float = fase.tempo
+	await _jogar_ate(func() -> bool: return current_scene.chefes.chefe_final_morto, 900.0, "chefe derrubado em " + id)
+	print("%s: chefe caiu em %.0f s, nível %d" % [id, fase.tempo - inicio, fase.xp.nivel])
+	await _jogar_ate(func() -> bool: return current_scene.tela_fase_concluida.visible, 900.0, "amanhecer em " + id)
+	await _do_resultado_ao_mapa(id)
+	var levou: Dictionary = root.get_node("Corrida").melhorias
+	print("%s: leva %s no nível %d" % [id, levou, root.get_node("Corrida").nivel])
+	if levou.size() > 3 or root.get_node("Corrida").nivel != 1:
+		_faltou += 1
+		print("RUIM: devia levar no máximo três coisas e voltar ao nível 1")
+	return current_scene.scene_file_path.get_file() == "mapa_mundi.tscn"
+
+
+func _do_resultado_ao_mapa(id: String) -> void:
+	_soltar_robo()
+	await _ate(func() -> bool: return current_scene.tela_fase_concluida.visible, 15.0, "resultado de " + id)
+	await _esperar(2.0)
+	await _foto("resultado_" + id)
+	await _fitas_novas()
+	await _esperar(1.5)
+	await _tecla(KEY_ENTER)
+	if not id in ["corrimao_sem_fim", "show_de_manobras", "trilho_energizado", "toboga_sem_fim", "revanche_do_rei"]:
+		await _escolher_a_mochila()
+	# Ligações, final, créditos: pula até o mapa.
+	for i in 12:
+		await _esperar(2.5)
+		var onde: String = current_scene.scene_file_path.get_file() if current_scene else ""
+		if onde == "mapa_mundi.tscn":
+			return
+		if i > 0:
+			print("  passando por ", onde)
+		if onde == "cutscene.tscn":
+			await _pular_cutscene()
+		else:
+			await _fitas_novas()
+			await _tecla(KEY_ENTER)
+	_faltou += 1
+	print("NÃO CHEGOU: mapa depois de ", id)
+
+
+## "O que vai na mochila?" só com o teclado: marca os três primeiros e anda até o BORA.
+func _escolher_a_mochila() -> void:
+	_soltar_robo()
+	var tela = current_scene.mochila
+	if not tela.escolhendo:
+		await _ate(func() -> bool: return not is_instance_valid(tela) or tela.escolhendo, 6.0, "")
+	if not is_instance_valid(tela) or not tela.escolhendo:
+		print("sem nada para escolher na mochila")
+		return
+	await _esperar(1.0)
+	await _foto("o_que_vai_na_mochila")
+	if not tela.so_mostra():
+		for i in 14:
+			if tela.levando.size() >= 3:
+				break
+			var antes: int = tela.levando.size()
+			await _tecla(KEY_ENTER)
+			await _esperar(0.15)
+			if tela.levando.size() < antes:  # desmarcou uma que já ia: marca de novo
+				await _tecla(KEY_ENTER)
+			await _tecla(KEY_RIGHT if i % 3 != 2 else KEY_DOWN)
+			await _esperar(0.12)
+	await _foto("tres_escolhidas")
+	for tecla: Key in [KEY_DOWN, KEY_RIGHT]:
+		for i in 12:
+			var foco := root.gui_get_focus_owner()
+			if foco != null and foco.name == "Bora":
+				break
+			await _tecla(tecla)
+	var no_bora := root.gui_get_focus_owner()
+	if no_bora == null or no_bora.name != "Bora":
+		_faltou += 1
+		print("RUIM: o teclado não chegou no BORA")
+		tela.confirmar()
+	else:
+		await _tecla(KEY_ENTER)
+	await _ate(func() -> bool: return not is_instance_valid(tela) or not tela.escolhendo, 5.0, "mochila fechada")
+
+
 # --- Ajudas -----------------------------------------------------------------------------------------
 func _esperar(segundos: float) -> void:
 	await create_timer(segundos, true, false, true).timeout
@@ -241,7 +396,7 @@ func _ate(condicao: Callable, limite: float, nome: String) -> bool:
 
 
 func _cena(nome: String) -> bool:
-	var chegou := await _ate(func() -> bool: return current_scene.scene_file_path.get_file() == nome + ".tscn", 15.0, "cena " + nome)
+	var chegou := await _ate(func() -> bool: return current_scene.scene_file_path.get_file() == nome + ".tscn", 90.0, "cena " + nome)
 	await _esperar(0.8)
 	if chegou and nome == "jogo":
 		await _ate(func() -> bool: return current_scene.jogador != null, 5.0, "jogador na fase")

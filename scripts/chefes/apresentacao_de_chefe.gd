@@ -40,6 +40,7 @@ var _cartao: Control
 var _hud: Control
 var _provocou := false
 var _tremor := 0.0
+var _lugar := Vector3.INF
 var _pausou := false
 
 
@@ -79,8 +80,11 @@ func _enquadramento() -> Transform3D:
 	var para_jogador := FuncoesAuxiliares.achatar(_camera_jogo.global_position - chefe.global_position).normalized()
 	if para_jogador.length() < 0.1:
 		para_jogador = Vector3.BACK
-	var lado := Vector3.UP.cross(para_jogador).normalized()
-	var olho := chefe.global_position + para_jogador * (2.6 * escala + 1.5) + lado * 0.9 * escala + Vector3(0, 0.7 * escala, 0)
+	# O lugar é escolhido uma vez só: a câmera não pula de lado no meio da cena.
+	if _lugar == Vector3.INF:
+		var dir := para_jogador.rotated(Vector3.UP, deg_to_rad(12.0))
+		_lugar = CameraDeChefe.olho(chefe, alvo, dir, 2.8 * escala + 1.5, 0.7 * escala) - chefe.global_position
+	var olho := chefe.global_position + _lugar
 	return Transform3D(Basis.looking_at(alvo - olho, Vector3.UP), olho)
 
 

@@ -155,6 +155,21 @@ static func liquido_toxico() -> ShaderMaterial:
 
 
 ## Malha simples (quadrado voltado para a câmera) para partículas, com cache.
+## Grão solto no ar em volta da câmera: some ao chegar perto da lente, para não virar um quadradão aceso no meio da tela.
+static func malha_do_ar(tamanho: float, aditivo: bool) -> QuadMesh:
+	var chave := "particula_do_ar_%s" % aditivo
+	if not _cache.has(chave):
+		var material: StandardMaterial3D = particula(aditivo).duplicate()
+		material.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+		material.distance_fade_min_distance = 1.0
+		material.distance_fade_max_distance = 2.4
+		_cache[chave] = material
+	var malha := QuadMesh.new()
+	malha.size = Vector2.ONE * tamanho
+	malha.material = _cache[chave]
+	return malha
+
+
 static func malha_particula(tamanho: float = 0.15, aditivo: bool = false) -> QuadMesh:
 	var chave := "malha_part_%.2f_%s" % [tamanho, aditivo]
 	if not _cache.has(chave):

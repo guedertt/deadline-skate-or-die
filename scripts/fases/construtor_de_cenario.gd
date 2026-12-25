@@ -87,6 +87,8 @@ var predios_do_horizonte: Array = []
 ## Paredes desenhadas (blocos altos): [centro, tamanho, rotação, faces com janela (1/-1 = ±Z, 2/-2 = ±X), altura
 ## da última janela, cor]. É onde o pixo pode ficar.
 var paredes: Array = []
+## Copas das árvores (x, z, raio): não têm colisão, mas tampam a câmera das cenas de chefe.
+var copas: Array[Vector3] = []
 
 
 func _ready() -> void:
@@ -189,6 +191,12 @@ func _malha_brilho(cor: Color, energia: float = 2.0) -> MalhaLowPoly:
 	if not malhas_brilho.has(chave):
 		malhas_brilho[chave] = [MalhaLowPoly.new(), cor, energia]
 	return malhas_brilho[chave][0]
+
+
+## O recheio e o tema dele apontam um para o outro: sem soltar aqui, cada visita à fase ficaria na memória.
+func _notification(o_que: int) -> void:
+	if o_que == NOTIFICATION_PREDELETE and recheio:
+		recheio.tema = null
 
 
 ## Pontos dos objetos em lote que quebram (ver Quebraveis).
@@ -929,9 +937,11 @@ func arvore(base: Vector3, tipo := "urbana", escala := 0.0) -> void:
 		"mato":
 			var nome: String = ARVORES_MATO[rng.randi() % ARVORES_MATO.size()]
 			peca(PecasKenney.PASTA_SOBREVIVENCIA + nome, base, rng.randf() * 360.0, escala if escala > 0.0 else rng.randf_range(4.6, 6.0))
+			copas.append(Vector3(base.x, base.z, 1.5))
 		_:
 			var nome: String = ARVORES_URBANAS[rng.randi() % ARVORES_URBANAS.size()]
 			peca(PecasKenney.PASTA_URBANO + nome, base, rng.randf() * 360.0, escala if escala > 0.0 else rng.randf_range(4.0, 5.2))
+			copas.append(Vector3(base.x, base.z, 0.6 * (escala if escala > 0.0 else 4.8)))
 	colisao_caixa(base + Vector3(0, 1.5, 0), Vector3(0.6, 3.0, 0.6))
 
 

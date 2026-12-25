@@ -4,18 +4,18 @@ O pedido inteiro está em `PEDIDO.md`, nesta pasta. Tarefa sem `x` não está pr
 
 ## Onde parei
 
-Etapas 01 a 11 com código pronto; baterias e medição do Sufoco rodando. Próxima: etapa 12.
+As 12 etapas estão prontas na versão 6.3.0, com commit local no ramo `v6.3`. Falta o dono jogar.
 
 ## Tarefas
 
-### [ ] 01 — Conferir a 6.2 e corrigir erros
+### [x] 01 — Conferir a 6.2 e corrigir erros
 - [x] A. Comparar 6.2 com v6.1.0 e completar documentação
 - [x] B. Manobra liberada funciona na hora (teste com teclas, inclusive Maldita)
 - [x] C. Grind das cutscenes no trilho de verdade
 - [x] D. Braços sumindo nas cutscenes
 - [x] E. Números velhos em sistemas.md, com trava na bateria
 
-### [ ] 02 — Melhorias, passagem de fase e manobra liberada
+### [x] 02 — Melhorias, passagem de fase e manobra liberada
 - [x] A. Chuva de cartas
 - [x] B. O que vai na mochila
 - [x] C. Manobra liberada
@@ -33,25 +33,25 @@ Etapas 01 a 11 com código pronto; baterias e medição do Sufoco rodando. Próx
 - [x] 4. Relógio de batida
 - [x] 5. Camadas, tamanho e amostras
 
-### [ ] 05 — Sufoco
+### [x] 05 — Sufoco
 - [x] Três atos
 - [x] Vermelho crescente
 - [x] Prêmio
-- [ ] Alvo medido
+- [x] Alvo medido (na etapa 12, com a curva final)
 
-### [ ] 06 — Zumbis bizarros
+### [x] 06 — Zumbis bizarros
 - [x] Seis tipos e roupas do lugar
 - [x] Movimento, olho, gosma e mortes
 - [x] Vozes
 - [x] Loja, mapa, cutscenes, estúdio e trilho
 
-### [ ] 07 — Chefes com formas
+### [x] 07 — Chefes com formas
 - [x] Lista de formas e troca
 - [x] Seis chefes
 - [x] Minichefes
 - [x] Perigo da arena e luta justa
 
-### [ ] 08 — Rata, Tijolo, Corre e Marrom
+### [x] 08 — Rata, Tijolo, Corre e Marrom
 - [x] Proporções por dado (`aparencia.proporcoes` → `ProporcoesDoCorpo`; `aparencia.jeito` → `JeitoDoCorpo`)
 - [x] Quatro corpos (`TralhaDosSkatistas`, `TampaDaBag`)
 - [x] Tudo que muda junto: seleção, silhueta, ficha, retratos e 10 expressões, loja, morte, filmadora, cutscenes, Malditas e melhorias presas ao corpo
@@ -72,11 +72,11 @@ Etapas 01 a 11 com código pronto; baterias e medição do Sufoco rodando. Próx
 - [x] Cinco ligações
 - [x] VERSÃO NOVA em rever
 
-### [ ] 12 — Balanceamento e fechamento
-- [ ] 1. Força
-- [ ] 2. Metas de estrelas e Sufoco
-- [ ] 3. Revisão
-- [ ] 4. Documentação, 6.3.0, exportação e commit
+### [x] 12 — Balanceamento e fechamento
+- [x] 1. Força
+- [x] 2. Metas de estrelas e Sufoco
+- [x] 3. Revisão
+- [x] 4. Documentação, 6.3.0, exportação e commit
 
 ## Decisões tomadas
 
@@ -172,8 +172,37 @@ Etapas 01 a 11 com código pronto; baterias e medição do Sufoco rodando. Próx
 - **VERSÃO NOVA vale para as doze** e some ao rever; quem assiste pela primeira vez não vê o selo.
 - **Placa de desafio da partida (cofre) some nas cutscenes.**
 
+### Etapa 12
+- **Preços ficam**: a renda foi conferida depois da força nova e não pediu mudança.
+- **Robôs que morrem**: a chance de escapar cai com cada zumbi a menos de 3 m. Sem isso o robô atravessava horda fechada como se estivesse sozinho.
+- **A cura rareia no Sufoco**: engordar zumbi quase não mudava quem aguentava, porque a cura segurava. Agora ela rende menos a cada ato, conforme a dificuldade.
+- **O dano da fase pesa 20% no Sufoco** (era metade, etapa 05): no Deadline, Glub Park e Usina davam 0 amanhecer em 20 partidas do robô bom.
+- **Curva do Sufoco antes das metas**: metade dos pontos do robô bom vem do Sufoco, então as metas foram medidas com a curva final.
+- **Metas de estrelas** desceram nas últimas fases, porque ninguém chega mais nelas com a força da corrida inteira. As três primeiras de 3 estrelas ficaram quase iguais
+  (o robô bom faz pontos parecidos nelas) e baixas o bastante para o Metrô ser possível no Rolê.
+- **Corre mais fraco**: estava 22% acima da média; ímã de +50% para +20% e item extra de 15% para 6%. Medido de novo: +12%.
+- **Casca grossa em 110 s**: deixa a combinação mais forte acima de 35 s sem encostar na montagem média.
+- **XP do tutorial fica guardada** até ele acabar, para as cartas não abrirem por cima da explicação.
+- **Câmera de chefe** procura um lugar limpo em volta em vez de um ponto fixo.
+- **Volta 20 vezes** virou teste da bateria (`_fases_sem_sobra`), com menos voltas, para não deixá-la lenta.
+
 ## Travado
 
 Nada.
 
 ## Resultado dos testes por etapa
+
+Cada etapa de 01 a 11 foi para o commit com os testes dela passando. No fechamento (25/12/2026), bateria completa numa cópia congelada:
+
+- 328 testes, 53.194 verificações, 159 processos. Duas falhas, do mesmo motivo: a ficha do Corre passou a mostrar velocidade como ponto forte (era coleta), por causa do
+  corte no ímã. A resposta esperada do teste foi atualizada e o cenário rodou de novo sem falha.
+- Desempenho contra a 6.2 na mesma máquina e na mesma janela: média igual (−0,1%); pior fase, −1,5%.
+- Medições: Sufoco, vitórias, metas de estrelas e skatistas em `sistemas.md`, `tabela_de_forca.md` e `tabela_de_pontos.md`.
+- Item por item do pedido: `CONFERENCIA.md`.
+
+## O que ainda é frágil
+
+- 3 estrelas do Metrô no Rolê: 1 em 20 partidas do robô bom.
+- A meta de 3 estrelas depende de um desconto do robô calculado com só duas partidas do dono.
+- Usina e Marco Zero, no robô médio: 38 e 44% de vitórias (o alvo era cair até 35 a 50%).
+- A trilha foi conferida por medida, não de ouvido. `horda.wav` ficou no projeto sem uso.

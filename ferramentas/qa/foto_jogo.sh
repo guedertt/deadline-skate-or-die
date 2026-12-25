@@ -13,5 +13,5 @@ PROJETO="$(cd "$AQUI/../.." && pwd)"
 export PASTA_FOTOS="${PASTA_FOTOS:-$PROJETO/fotos_qa}"
 mkdir -p "$PASTA_FOTOS" && touch "$PASTA_FOTOS/.gdignore"  # o Godot não importa as capturas (nem as põe no .pck)
 cd "$PROJETO" || exit 1
-timeout 180 "$GODOT" --path . --resolution "${RES:-1280x720}" -s "$AQUI/capturar.gd" 2>&1 \
-	| grep -iE "error|warn|foto:|folha:|medida|contagem" | grep -v "Unreferenced" | head -40
+timeout "${LIMITE:-180}" "$GODOT" --path . --resolution "${RES:-1280x720}" -s "$AQUI/capturar.gd" 2>&1 \
+	| grep -iE "error|warn|foto:|folha:|medida|contagem" | grep -v "Unreferenced" | head -"${LINHAS:-40}"

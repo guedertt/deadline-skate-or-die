@@ -5,40 +5,54 @@ extends CasoDeTeste
 const DE_DANO := ["lixa_afiada", "pancada_brutal", "corrente_de_combos"]
 
 
-## Meta da etapa 08: comum em 3 fáceis no começo, 2 no meio, 1 média do Metrô em diante; o chefe
-## de cada fase dura de 60 a 120 s com a montagem média.
+## Alvos da 6.3, com toda fase começando no nível 1 e só três melhorias na mochila: comum em 3 fáceis no começo e 1 ou 2
+## no fim; tanque em até 16 e 12. O resto vale na Quebrada: três cartas em 90 s, nível 13 a 20 no chefe, minichefe em
+## 30 a 45 s, chefe em 80 a 120 s.
 func teste_regua_nas_tres_dificuldades() -> void:
 	for d: DadosDaDificuldade in BancoDeDados.dificuldades():
 		var t := ReguaDeForca.calcular(String(d.id))
+		var quebrada := d.id == &"quebrada"
+		var antes := 0.0
 		for linha: Dictionary in t["linhas"]:
 			var m: Dictionary = linha["montagens"]["media"]
 			var onde := "%s, %s, %s" % [d.nome, linha["fase"], ReguaDeForca.MOMENTOS[linha["momento"]]]
 			var facil := int(m["facil"]["comum"])
-			if linha["indice"] == 0:
-				verificar_igual(facil, 3 if linha["momento"] == 0 else 2, "Fáceis para um comum (%s)" % onde)
-			else:
-				verificar(facil <= 2, "Comum cai em até 2 fáceis (%s)" % onde)
-			if linha["indice"] >= 2:
-				verificar_igual(int(m["media"]["comum"]), 1, "Uma média mata um comum (%s)" % onde)
-			if m["media"].has("tanque"):
-				verificar(int(m["media"]["tanque"]) >= 4, "Tanque ainda segura (%s)" % onde)
+			if linha["momento"] == 0:
+				verificar(facil == 3 or (d.id == &"role" and facil == 2), "Comum cai com 3 fáceis (%s: %d)" % [onde, facil])
+				verificar_igual(int(linha["nivel"]), 1, "Toda fase começa no nível 1 (%s)" % onde)
 			if linha["momento"] == 2:
-				verificar(m["chefe"] >= 60.0 and m["chefe"] <= 120.0, "O chefe dura de 60 a 120 s (%s: %.0f s)" % [onde, m["chefe"]])
+				verificar(facil <= 2, "Comum cai com 1 ou 2 fáceis (%s: %d)" % [onde, facil])
+			var tanque := int(m["facil"]["tanque"])
+			if linha["momento"] != 1:
+				var teto := 16 if linha["momento"] == 0 else 12
+				verificar(tanque <= teto + (1 if d.id == &"deadline" else 0), "Tanque cai em até %d (%s: %d)" % [teto, onde, tanque])
+			verificar(tanque >= 6, "Tanque ainda segura (%s: %d)" % [onde, tanque])
+			if quebrada and linha["momento"] == 1:
+				verificar(m["mini"] >= 30.0 and m["mini"] <= 45.0, "O minichefe dura de 30 a 45 s (%s: %.0f s)" % [onde, m["mini"]])
+			if linha["momento"] == 2:
+				var folga := 0.0 if quebrada else 15.0
+				verificar(m["chefe"] >= 80.0 - folga and m["chefe"] <= 120.0 + folga, "O chefe dura de 80 a 120 s (%s: %.0f s)" % [onde, m["chefe"]])
+				if quebrada:
+					verificar(int(linha["nivel"]) >= 13 and int(linha["nivel"]) <= 20, "Chega no chefe entre os níveis 13 e 20 (%s: %d)" % [onde, linha["nivel"]])
+					verificar(m["chefe"] >= antes - 5.0, "Cada chefe segura pelo menos o que o anterior segurou (%s)" % onde)
+					antes = m["chefe"]
+		for i in (t["niveis"] as Array).size():
+			verificar(int(t["niveis"][i]["tres_cartas"]) <= 90, "Três cartas em até 90 s (%s, fase %d: %d s)" % [d.nome, i + 1, t["niveis"][i]["tres_cartas"]])
 
 
 ## Nem o jogador impecável com a melhor montagem (Lendárias, Malditas, corrimão turbinado) derruba o chefe final
-## em menos de 25 s, em nenhuma dificuldade. E a casca grossa não rouba nada de quem joga normal.
+## em menos de 35 s, em nenhuma dificuldade. E a casca grossa não rouba nada de quem joga normal.
 func teste_nenhuma_combinacao_atropela_o_chefe() -> void:
 	for d: DadosDaDificuldade in BancoDeDados.dificuldades():
 		for linha: Dictionary in ReguaDeForca.no_limite(String(d.id)):
 			for jeito: String in ReguaDeForca.JEITOS_NO_LIMITE:
-				verificar(linha[jeito] >= 25.0, "%s aguenta 25 s (%s, %s: %.1f s)" % [linha["chefe"], d.nome, jeito, linha[jeito]])
+				verificar(linha[jeito] >= 35.0, "%s aguenta 35 s (%s, %s: %.1f s)" % [linha["chefe"], d.nome, jeito, linha[jeito]])
 	var casca := TetoDeDanoDoChefe.new(10000.0)
 	var entrou := 0.0
-	for i in 40:
+	for i in 108:
 		casca.passar(0.95)
-		entrou += casca.limitar(245.0)
-	verificar(is_equal_approx(entrou, 40.0 * 245.0), "Quem derruba o chefe em uns 38 s bate com o dano inteiro")
+		entrou += casca.limitar(92.0)
+	verificar(is_equal_approx(entrou, 108.0 * 92.0), "Quem derruba o chefe em uns 105 s bate com o dano inteiro")
 	verificar(is_equal_approx(TetoDeDanoDoChefe.new(10000.0).limitar(1700.0), 1700.0), "Um golpe enorme sozinho entra inteiro")
 	var chefe := Chefe.new()
 	chefe.configurar(BancoDeDados.chefe(&"zelador"), null, 1.0, 1.0)

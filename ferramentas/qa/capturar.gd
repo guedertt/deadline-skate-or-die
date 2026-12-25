@@ -176,11 +176,16 @@ func _initialize() -> void:
 		"sair_menu":
 			passos = [["cena", "res://cenas/principal/inicializacao.tscn"], ["esperar", 7.0], ["metodo_menu", "_sair"], ["esperar", 5.0], ["sair"]]
 		"vazamento":
-			# Menu, fase e menu outra vez, dez vezes: objetos, nós, órfãos e memória têm de ficar parados.
-			passos = [["tutorial_visto"]]
-			for volta in 10:
-				passos.append_array([["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 1.5], ["contar", "volta %d" % (volta + 1)], ["fase", volta % 6], ["esperar", 2.5]])
-			passos.append_array([["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 1.5], ["contar", "fim"], ["sair"]])
+			# Vinte voltas trocando de fase, de estilo e de tela: objetos, nós, órfãos e memória têm de ficar parados. A
+			# conta é sempre na loja em PS1, para comparar igual com igual. As seis primeiras voltas enchem os caches.
+			passos = [["tutorial_visto"], ["sem_fitas"]]
+			var telas_v := ["conquistas", "desbloqueios", "estatisticas", "cutscenes"]
+			for volta in 20:
+				passos.append_array([["video", "estilo", 1], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 1.2],
+					["abrir_menu", "res://scripts/interfaces/tela_de_%s.gd" % telas_v[volta % 4]], ["esperar", 0.5], ["fechar_sobre"], ["esperar", 0.4], ["contar", "volta %d" % (volta + 1)],
+					["cena", "res://cenas/menus/mapa_mundi.tscn"] if volta % 2 == 1 else ["esperar", 0.1], ["esperar", 0.6], ["fase", volta % 6], ["esperar", 1.0],
+					["video", "estilo", volta % 3], ["esperar", 0.6]])
+			passos.append_array([["video", "estilo", 1], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.0], ["contar", "fim"], ["sair"]])
 		"menus_da_loja":
 			# As telas que abrem dentro da loja.
 			passos = [["liberar_tudo"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 3.0]]
@@ -523,6 +528,11 @@ func _initialize() -> void:
 			passos = [["fase", fase_i], ["esperar", 3.0], ["chefe"], ["esperar", 0.35], ["foto", "intro_1"], ["esperar", 0.8], ["foto", "intro_2"],
 				["esperar", 0.9], ["foto", "intro_3"], ["esperar", 0.9], ["foto", "intro_4"], ["esperar", 1.2], ["foto", "intro_mini_fila"], ["esperar", 3.5], ["foto", "intro_arena"],
 				["camera", Vector3(0, 30, 40), Vector3(0, 0, 0)], ["esperar", 0.3], ["foto", "intro_arena_alto"], ["sair"]]
+		"apresentacoes":  # FASE=n: a apresentação do chefe com o skatista em seis lugares da fase
+			passos = [["fase", int(OS.get_environment("FASE"))], ["esperar", 2.0], ["sem_ondas"], ["imortal"]]
+			for k in 6:
+				passos += [["apresentar_de", k], ["esperar", 2.1], ["foto", "apr_%s_%d" % [OS.get_environment("FASE"), k]], ["esperar", 2.6]]
+			passos += [["sair"]]
 		"formas":  # FASE=n: as duas trocas do chefe, o perigo da arena e um golpe (GOLPE=id) da última forma
 			var f_i := int(OS.get_environment("FASE"))
 			var n_f := "forma_%d_" % f_i
@@ -576,8 +586,8 @@ func _initialize() -> void:
 		"escolha_primeira":  # a primeira vez no jogo: as tábuas logo depois da intro
 			passos = [["dificuldade_marcada", "quebrada"], ["mapa_estado", "comeco"], ["perguntar_dificuldade"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 1.8], ["foto", "escolha_primeira"], ["sair"]]
 		"recordes":  # a tela de Recordes com a dificuldade de cada um
-			passos = [["recordes_falsos"], ["recordes_de_foto"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.0],
-				["abrir_menu", "res://scripts/interfaces/tela_de_estatisticas.gd"], ["esperar", 0.8], ["foto", "recordes"], ["sair"]]
+			passos = [["recordes_falsos"], ["recordes_de_foto"], ["sem_fitas_novas"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.0],
+				["abrir_menu", "res://scripts/interfaces/tela_de_estatisticas.gd"], ["esperar", 3.0], ["foto", "recordes"], ["sair"]]
 		"mapa_vida":  # grind, pulo no vão, conversa e menu
 			passos = [["mapa_estado", "meio"], ["cena", "res://cenas/menus/mapa_mundi.tscn"], ["esperar", 0.6], ["mapa_embalo", "pista_velha", Vector3(1.4, 0, -2.4), Vector2(-1, 0.13)], ["esperar", 0.62], ["foto", "vida_grind"],
 				["mapa_em", "pista_velha", Vector3(-6.4, 0, 9.6), 0.4], ["esperar", 0.5], ["tecla", "interagir"], ["esperar", 0.5], ["foto", "vida_seu_ze"],
@@ -639,7 +649,7 @@ func _initialize() -> void:
 				["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.0], ["abrir_menu", "res://scripts/interfaces/tela_de_conquistas.gd"], ["esperar", 1.0], ["foto", "fc_conquistas"],
 				["rolar_ate_o_fim"], ["esperar", 0.5], ["foto", "fc_conquistas_fim"], ["sair"]]
 		"atuacoes":
-			# Quadros das animações (QUAL=completa, exclusivo ou curta) dos cinco.
+			# Quadros das animações (QUAL=completa, exclusivo ou curta) dos seis.
 			var qual := OS.get_environment("QUAL") if OS.has_environment("QUAL") else "completa"
 			passos = [["liberar_tudo"], ["cena", "res://cenas/menus/menu_principal.tscn"], ["esperar", 2.5], ["metodo_menu", "_abrir_selecao"], ["esperar", 2.6]]
 			for quem in ["bode", "corre", "fominha", "marrom", "rata", "tijolo"]:
@@ -695,6 +705,9 @@ func _quadro() -> void:
 func _executar(p: Array) -> void:
 	match p[0]:
 		"cena":
+			# A TV de fita nova abre por cima do menu quando o salvamento lido tem fita para mostrar.
+			if not OS.get_environment("ROTEIRO").begins_with("fita"):
+				await _executar(["sem_fitas_novas"])
 			change_scene_to_file(p[1])
 			espera = 0.5
 		"cutscene":
@@ -885,6 +898,13 @@ func _executar(p: Array) -> void:
 			while tela.visible:
 				tela._escolher(0)
 				await create_timer(0.5, true).timeout
+		"apresentar_de":
+			for c in root.get_tree().get_nodes_in_group("chefes"):
+				c.queue_free()
+			var onde := Vector2.from_angle(TAU * float(p[1]) / 6.0) * (14.0 + 9.0 * (int(p[1]) % 3))
+			current_scene.jogador.global_position = Vector3(onde.x, 0.6, onde.y)
+			current_scene.chefes.chefe_final_invocado = false
+			current_scene.chefes.invocar_chefe_final()
 		"chefe":
 			current_scene.tempo = current_scene.fase.duracao
 			current_scene.chefes.invocar_chefe_final()

@@ -135,3 +135,17 @@ func teste_ficha_da_marrom() -> void:
 	for palavra: String in ["tribo", "cocar", "pena ", "arco", "espírito", "ancestral", "guerreira"]:
 		verificar(not texto.contains(palavra), "A ficha da Marrom não usa '%s'" % palavra)
 	verificar("amplificador" in marrom.aparencia["acessorios"], "Ela leva o amplificador nas costas")
+
+
+## Trocar de aba na Garagem com uma foto no meio: a que está sendo tirada termina, o resto sai da fila.
+func teste_fila_de_fotos_esvazia_no_meio() -> void:
+	var foto := FotoDaPeca.new()
+	for i in 4:
+		foto._fila.append({"id": "peca_%d" % i})
+	foto._esperando = 1
+	foto.esvaziar()
+	verificar_igual(foto._fila.size(), 1, "A foto em curso fica")
+	foto._esperando = 0
+	foto.esvaziar()
+	verificar(foto._fila.is_empty(), "Sem foto em curso, esvazia tudo")
+	foto.free()

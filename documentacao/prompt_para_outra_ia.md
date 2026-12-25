@@ -1,14 +1,14 @@
 # Prompt de contexto para outra IA
 
 Texto pronto para colar numa outra IA (ChatGPT, Gemini, outro Claude...) que vá ajudar no jogo.
-Ele descreve a ideia, o estado atual (versão **6.2.0**) e as regras do projeto.
+Ele descreve a ideia, o estado atual (versão **6.3.0**) e as regras do projeto.
 **Copie tudo a partir da linha abaixo.** Atualize este arquivo a cada versão e rode `python -I ferramentas/gerar_contexto.py`: ele
 entra no `CONTEXTO_COMPLETO.md`, que traz também o catálogo inteiro e as decisões.
 
 ---
 
 Você vai me ajudar a desenvolver o meu jogo, **DEADLINE: SKATE OR DIE** (eu chamo de "BODE").
-Abaixo está tudo o que você precisa saber: a ideia, como o jogo está hoje (versão 6.2.0, dezembro
+Abaixo está tudo o que você precisa saber: a ideia, como o jogo está hoje (versão 6.3.0, dezembro
 de 2026), como o código é organizado e as regras que valem para qualquer ajuda. Leia tudo antes de
 responder. Se alguma coisa não estiver aqui, pergunte: não invente arquivos, funções, classes ou
 sistemas que não foram descritos.
@@ -444,7 +444,7 @@ impactos, explosão, zumbis, viatura...), sons ambientes por lugar e 8 sons de i
 
 - Executor próprio (`testes/executar_testes.tscn`): carrega **todos** os scripts, cenas e recursos do
   projeto (pega referência quebrada e script que não compila), roda as suítes unitárias e, no fim,
-  partidas simuladas na cena real (integração). Hoje: **284 testes, 46.055 verificações, 0 falhas**
+  partidas simuladas na cena real (integração). Hoje: **328 testes, 53.194 verificações, 0 falhas**
   (~3 min em processos simultâneos; há um modo rápido sem a integração, ~10 s).
 - `Validacoes` confere a integridade de todos os dados (sequências duplicadas, referências que não
   existem, valores fora de faixa).
@@ -463,7 +463,7 @@ impactos, explosão, zumbis, viatura...), sons ambientes por lugar e 8 sons de i
 
 ## 20. Estado atual e onde a ajuda é útil
 
-Tudo descrito acima está **feito e testado** na versão 6.2.0. Histórico resumido:
+Tudo descrito acima está **feito e testado** na versão 6.3.0. Histórico resumido:
 - **v1**: base (skate com física, manobras como combate, inimigos, chefes, 5 fases, melhorias).
 - **v2**: modelos CC0 com visual PS1, conquistas permanentes, viatura, mapas 200 × 200 m, 5 skatistas,
   luta a pé, gosma no lugar de sangue.
@@ -481,10 +481,13 @@ Tudo descrito acima está **feito e testado** na versão 6.2.0. Histórico resum
   shapes novos com raridade, efeito e conjunto.
 - **v6.2**: fases cheias do próprio tema e sem defeito, Pista Velha menor, pixo de verdade, muro de taguear com mini cutscene,
   manobras e golpes em fita com efeito próprio e domínio, Conquistas em cortiça, Oficina em bancada e Recordes em fliperama.
+- **v6.3**: toda fase começa no nível 1 com três melhorias na mochila, três estilos de vídeo, trilha que acelera e muda com o chefe, Sufoco em três
+  atos, zumbis bizarros, chefes com formas, os quatro skatistas refeitos e o Fominha (o sexto), dez trucks e dez rodas novos, as doze cutscenes
+  refeitas em até 45 s e a força toda recalibrada.
 
 O que ainda **não** foi feito ou está em aberto:
-- Não houve **playtest humano extenso** da versão 6.2. Espere ajustes de balanceamento e de sensação: derrapada,
-  pendidas do corrimão, dificuldade das Malditas, ritmo das fitas e das ondas, metas de pontos e duração das cutscenes.
+- Não houve **playtest humano extenso** da versão 6.3. Espere ajustes de balanceamento e de sensação: derrapada,
+  pendidas do corrimão, dificuldade das Malditas, ritmo das fitas e das ondas, metas de pontos, Sufoco e formas dos chefes.
 
 Frentes em que você pode ajudar (quando eu pedir):
 - Balanceamento (dano, vida, curvas de XP, metas de estrelas, preços), com números e justificativa.

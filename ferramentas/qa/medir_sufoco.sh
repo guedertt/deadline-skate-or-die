@@ -1,7 +1,7 @@
 #!/bin/bash
 # Quantas vezes o robô bom e o médio chegam ao amanhecer, por fase e dificuldade (alvos no fim da tabela).
 # Uso: GODOT=... PARTIDAS=20 DIFICULDADES="role quebrada deadline" FASES="0 1 2 3 4 5" PERFIS="bom medio" SAIDA=sufoco.jsonl ferramentas/qa/medir_sufoco.sh [simultâneas]
-# Com CONTINUAR=1 só joga o que falta.
+# Com CONTINUAR=1 só joga o que falta. PESOS="a,b,c,d" e CURA="a,b,c" trocam a curva só na medição (uma dificuldade por vez).
 export PROJETO="${PROJETO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 : "${GODOT:?defina GODOT com o caminho do Godot 4.8 (_console.exe)}"
 export GODOT SAIDA="${SAIDA:-/tmp/sufoco.jsonl}"

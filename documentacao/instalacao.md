@@ -62,7 +62,7 @@ O projeto já tem o preset **Windows Desktop** em `export_presets.cfg`. Ele expo
 e seriam esquecidos sem esse filtro.
 
 O executável em `executavel/` é a **exportação final** (modelo de exportação oficial *release* da 4.8):
-`DEADLINE - SKATE OR DIE 6.2.exe` + `DEADLINE - SKATE OR DIE 6.2.pck`, que precisam ficar juntos e com o mesmo nome.
+`DEADLINE - SKATE OR DIE 6.3.exe` + `DEADLINE - SKATE OR DIE 6.3.pck`, que precisam ficar juntos e com o mesmo nome.
 
 **Gerar de novo:**
 
@@ -71,7 +71,7 @@ O executável em `executavel/` é a **exportação final** (modelo de exportaç�
    arquivos `windows_release_x86_64.exe` e `windows_debug_x86_64.exe` e o `version.txt`).
 2. **Projeto → Exportar… → Windows Desktop → Exportar Projeto** (desmarque "Exportar com
    depuração"), ou pela linha de comando:
-   `godot --headless --path . --export-release "Windows Desktop" "executavel/DEADLINE - SKATE OR DIE 6.2.exe"`.
+   `godot --headless --path . --export-release "Windows Desktop" "executavel/DEADLINE - SKATE OR DIE 6.3.exe"`.
 
 Na exportação o Godot converte os `.tres` para binário e guarda a conversão em `.godot/exported/`.
 O jogo valida os dados ao abrir (`Validacoes.validar_tudo`, que inclui "toda manobra e golpe tem uma

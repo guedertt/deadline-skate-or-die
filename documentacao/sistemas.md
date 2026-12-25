@@ -415,18 +415,18 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
 
 | Fase | Minichefe (de noite, a 55% do relógio) | Chefe final (de madrugada) | Vida (minichefe / chefe) |
 |---|---|---|---|
-| A Pista Velha | O Açougueiro | **O Zelador** | 1.800 / 8.000 |
-| Pizzaria 24h | O Inchado | **Rei do Trânsito** | 2.300 / 11.400 |
-| Metrô Linha Final | Brutamontes | **Mãe do Metrô** | 3.000 / 16.800 |
-| Glub Park | O Salva-Vidas | **O Glubão** (mascote inflável) | 4.200 / 18.200 |
-| Usina Nuclear | O Vulto | **A Prensa** | 2.800 / 18.000 |
-| Marco Zero | Brutamontes | **O Pro Morto** | 3.000 / 22.900 |
+| A Pista Velha | O Açougueiro | **O Zelador** | 3.800 / 13.600 |
+| Pizzaria 24h | O Inchado | **Rei do Trânsito** | 5.000 / 17.300 |
+| Metrô Linha Final | Brutamontes | **Mãe do Metrô** | 5.700 / 19.900 |
+| Glub Park | O Salva-Vidas | **O Glubão** (mascote inflável) | 5.400 / 18.600 |
+| Usina Nuclear | O Vulto | **A Prensa** | 5.600 / 19.000 |
+| Marco Zero | Brutamontes | **O Pro Morto** | 5.700 / 17.600 |
 
 - Modelos humanoides com adereços próprios (`scripts/visual/construtor_de_chefes.gd`); a Mãe do Metrô
   é uma criatura montada por peças (`RigProcedural`) e o Glubão é um `RigDoGlubao`, que infla, murcha, estica e vira bola pela escala das juntas.
-- **Casca grossa** (v6, `TetoDeDanoDoChefe`): só no chefe final. Ele aceita o dano que o derrubaria em 37 s, com folga de 18% da
-  vida para um golpe grande valer; o que passa disso entra a 5%. Montagem média ou boa nem encosta no teto; só as combinações
-  mais fortes (que matavam em 4 s) esbarram nele e levam de 27 a 31 s.
+- **Casca grossa** (`TetoDeDanoDoChefe`): só no chefe final. Ele aceita o dano que o derrubaria em 110 s, com folga de 18% da vida para um golpe
+  grande valer; o que passa disso entra a 5%. Montagem média quase não encosta no teto; só as combinações mais fortes esbarram nele e levam mais de
+  um minuto (o combinado é nunca menos de 35 s).
 - **Golpe máximo**: um golpe só nunca tira mais de 70% da vida do skatista (`golpe_maximo` no balanceamento).
 - **12 ataques** reutilizáveis em `ataques_de_chefes.gd` (investida, pancada, pancada em linha, salto
   esmagador, giro de cutelo, vômito em leque, chuva de destroços, poça tóxica, onda circular, invocar,
@@ -471,12 +471,12 @@ um **movimento exclusivo** e um **poder exclusivo** (seção 9), além de conqui
 
 | # | Fase | Relógio (fim de tarde → madrugada) | Metas ★ / ★★ / ★★★ (pontos na fase) |
 |---|---|---|---|
-| 1 | A Pista Velha | 6:00 | 30.000 / 120.000 / 900.000 |
-| 2 | Pizzaria 24h | 7:00 | 65.000 / 200.000 / 980.000 |
-| 3 | Metrô Linha Final | 8:00 | 110.000 / 265.000 / 1.300.000 |
-| 4 | Glub Park | 8:30 | 175.000 / 540.000 / 2.600.000 |
-| 5 | Usina Nuclear | 9:00 | 260.000 / 730.000 / 3.200.000 |
-| 6 | Marco Zero | 10:00 | 430.000 / 1.150.000 / 4.800.000 |
+| 1 | A Pista Velha | 6:00 | 33.000 / 140.000 / 850.000 |
+| 2 | Pizzaria 24h | 7:00 | 45.000 / 180.000 / 900.000 |
+| 3 | Metrô Linha Final | 8:00 | 65.000 / 225.000 / 905.000 |
+| 4 | Glub Park | 8:30 | 78.000 / 285.000 / 1.800.000 |
+| 5 | Usina Nuclear | 9:00 | 83.000 / 385.000 / 2.250.000 |
+| 6 | Marco Zero | 10:00 | 110.000 / 570.000 / 2.500.000 |
 
 A história (v5) segue uma latinha de **Glub Cola**, um refrigerante verde: a Pista Velha (rua e
 skatepark) é o bairro do Bode; as outras cinco são lugares de verdade, cada um com o seu construtor
@@ -499,8 +499,18 @@ skatepark) é o bairro do Bode; as outras cinco são lugares de verdade, cada um
   | 3 | +30%, elites em metade das hordas, minichefe de volta (60% da vida, baú extra) | a cada 10 s, de dois lados | 3 |
 
   Nenhum zumbi passa de 93% da velocidade de cruzeiro do skate (`TETO_DA_PRESSA`). Lotação cheia troca comuns distantes por tipos mais fortes. O dano da fase
-  pesa pela metade. Um **baú a cada 30 s** (`BAUS_DO_SUFOCO`); os baús 4, 5 e do amanhecer pagam 60, 100 e 200 latinhas. O vermelho cresce sem parar
+  pesa só 20%, para o amanhecer ser possível também nas últimas. A **cura rende menos a cada ato** (`cura_do_sufoco`, por
+  dificuldade): sem isso, zumbi mais forte quase não mudava quem aguentava. Um **baú a cada 30 s** (`BAUS_DO_SUFOCO`); os baús 4, 5 e do amanhecer pagam 60, 100 e 200 latinhas. O vermelho cresce sem parar
   (céu, neblina, borda da tela, relógio rachando) e clareia em menos de 2 s ao amanhecer. O tapume da fase ganha o carimbo **SOBREVIVEU**.
+  Quantos chegam ao amanhecer (dezembro de 2026, `ferramentas/qa/medir_sufoco.sh`, 20 partidas por fase, 120 por casa):
+
+  | Dificuldade | Robô bom | Alvo | Robô médio | Alvo |
+  |---|---|---|---|---|
+  | Rolê | 31% | 30 a 40% | 7% | até 10% |
+  | Quebrada | 11% | 10 a 15% | 2%, com curva um pouco mais fácil que a final | até 2% |
+  | Deadline | 7,5% | 3 a 8% | 0% (119 partidas) | 0% |
+
+  Com 20 partidas por fase, uma fase sozinha varia bastante; no Deadline, Pizzaria e Marco Zero ficaram em 0 de 20 nessa medida.
   Aos 10 s sobe o **portão de SAÍDA** (`PortaoDoSufoco`) na borda da arena, sempre em lugar aberto:
   - segurar **interagir** por 1 s: sai com tudo (a tábua do portão mostra quantas latinhas);
   - amanhecer: tudo, mais o bônus e o sexto baú;
@@ -629,10 +639,13 @@ bônus dura 1,5 s; com "Reduzir efeitos" é um plano só. As metas de pontos fic
   e Estatísticas mostram o objeto dela); no ranking vale a **mais baixa** usada na corrida.
 - **Na porta** a câmera do mapa se ajeita (`CameraDoMapa.olhar_a_porta`) para o tapume e o nome da ilha caberem inteiros, em qualquer
   proporção de tela; girar a câmera com a mão solta o enquadramento.
-- **Vida dos zumbis**: `vida = base × (1 + (mult_vida − 1) × escala_vida)`. Comum e corredor quase não engordam (0,25); tanque
-  engorda por inteiro (1,0). Assim o skatista passa a atravessar a horda e só os pesados seguram.
+- **Vida dos zumbis**: `vida = base × (1 + (mult_vida − 1) × escala_vida)`. Quanto cada tipo engorda de uma fase para outra está em `escala_vida`.
+- **Força dentro de cada fase** (6.3): toda fase começa no nível 1 com três melhorias, então a conta se repete seis vezes. Na Quebrada, com montagem média: três
+  cartas em menos de 90 s, nível 13 a 20 no chefe, comum em 3 golpes fáceis no começo e 1 ou 2 no fim, minichefe em 30 a 45 s e chefe em 80 a 120 s. A fase
+  seguinte é mais dura por `mult_vida` e `mult_dano`; `mult_xp` segura o nível nas últimas, que têm mais zumbis.
 - **Régua**: `ferramentas/qa/tabela_de_forca.gd` conta golpes por zumbi e segundos por chefe com o código real e grava
-  `documentacao/tabela_de_forca.md`. Um robô (`testes/partida_simulada.gd`) joga a fase de verdade para conferir o ritmo.
+  `documentacao/tabela_de_forca.md`. Três robôs jogam a fase de verdade: `partida_simulada.gd` (ritmo), `robo_de_pontos.gd` (pontos) e `robo_da_vitoria.gd`, que
+  pode morrer e busca cura (`ferramentas/qa/medir_vitorias.sh`).
 - **Dificuldade da fase** (`sistema_de_dificuldade.gd`): taxa de surgimento, lotação, vida e dano crescem com o relógio
   da fase e com o nível do jogador; chance de elite por fase. Durante o chefe, a taxa cai; no sufoco, dispara.
 - **Céu e luz** (`sistema_de_clima.gd`): o céu procedural segue o relógio — sol baixo e laranja no fim de

@@ -17,6 +17,8 @@ var xp := 0.0
 var jogador: Jogador
 var _melhorias: SistemaDeMelhorias
 var _recarga_da_explosao := 0.0
+var _segurando := false
+var _guardada := 0.0
 
 
 func _ready() -> void:
@@ -39,10 +41,22 @@ func necessaria() -> float:
 	return SistemaDeNiveis.xp_necessaria(nivel)
 
 
+## No tutorial a XP fica guardada: carta de melhoria no meio da explicação só atrapalha.
+func segurar(sim: bool) -> void:
+	_segurando = sim
+	if not sim:
+		var guardada := _guardada
+		_guardada = 0.0
+		adicionar(guardada)
+
+
 func adicionar(quantidade: float) -> void:
 	if quantidade <= 0.0 or Corrida.em_bonus():
 		return
-	var mult := jogador.atributos.mult_xp if jogador else 1.0
+	if _segurando:
+		_guardada += quantidade
+		return
+	var mult := (jogador.atributos.mult_xp if jogador else 1.0) * _da_fase()
 	xp += quantidade * mult
 	var subiu := 0
 	while xp >= necessaria():
@@ -100,3 +114,8 @@ func explodir() -> void:
 
 func _emitir() -> void:
 	Eventos.xp_alterada.emit(xp, necessaria(), nivel)
+
+
+func _da_fase() -> float:
+	var fase := Corrida.dados_da_fase()
+	return fase.mult_xp if fase else 1.0

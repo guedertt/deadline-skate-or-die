@@ -87,9 +87,9 @@ extends Resource
 @export var raio_da_explosao_de_nivel: float = 7.0
 @export var dano_da_explosao_de_nivel: float = 25.0
 @export var cura_da_explosao_de_nivel: float = 0.1
-@export var xp_nivel_base: float = 6.0
-@export var xp_crescimento_linear: float = 4.0
-@export var xp_crescimento_exponencial: float = 1.07
+@export var xp_nivel_base: float = 4.0
+@export var xp_crescimento_linear: float = 1.5
+@export var xp_crescimento_exponencial: float = 1.16
 @export var opcoes_de_melhoria: int = 3
 
 @export_group("Domínio das fitas")

@@ -3,7 +3,6 @@ extends RefCounted
 ## Os clipes próprios dos zumbis (v6.3): cada tipo anda, para e cai do seu jeito errado. São poses do PoseProcedural
 ## assadas uma vez em animações comuns, então custam o mesmo que os clipes da biblioteca, mesmo com 120 na tela.
 
-const JUNTAS := ["quadril", "tronco", "cabeca", "braco_e", "antebraco_e", "braco_d", "antebraco_d", "perna_e", "canela_e", "perna_d", "canela_d"]
 ## nome: [duração, repete]
 const CLIPES := {
 	"bz_arrasta": [1.9, true], "bz_quatro": [0.62, true], "bz_quatro_parado": [2.4, true], "bz_mole": [1.3, true], "bz_ponta": [0.9, true],

@@ -40,7 +40,7 @@ func _comecar() -> void:
 	else:
 		for d: String in (OS.get_environment("DIFICULDADE") if OS.get_environment("DIFICULDADE") != "" else "quebrada,role,deadline").split(","):
 			var nome: String = {"role": "Rolê", "quebrada": "Quebrada", "deadline": "Deadline"}[d]
-			parte += regua.em_markdown(regua.calcular(d), "Depois (v6), dificuldade %s" % nome, regua.no_limite(d)) + "\n"
+			parte += regua.em_markdown(regua.calcular(d), "Depois (v6.3), dificuldade %s" % nome, regua.no_limite(d)) + "\n"
 	if OS.get_environment("SO_MOSTRAR") != "":
 		print(parte)
 		quit()

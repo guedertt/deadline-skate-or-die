@@ -641,8 +641,8 @@ func _escrever_ficha() -> void:
 	icone.size = Vector2(64, 64)
 	icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ficha.add_child(icone)
-	_escrever(m.nome, Rect2(102, 12, 178, 46), pixo, 24, 13, TINTA, 2)
-	_escrever("%s · NÍVEL %d DE %d" % [CartaDeMelhoria.NOMES[CartaDeMelhoria.tipo_da(m)], nivel, maxi(m.nivel_maximo, nivel)], Rect2(102, 58, 178, 24 if sozinha == 0 else 16), titulo, 17, 11, Color("5a1c08"))
+	_escrever(m.nome, Rect2(102, 12, 178, 46 if sozinha == 0 else 40), pixo, 24, 13, TINTA, 2)
+	_escrever("%s · NÍVEL %d DE %d" % [CartaDeMelhoria.NOMES[CartaDeMelhoria.tipo_da(m)], nivel, maxi(m.nivel_maximo, nivel)], Rect2(102, 58 if sozinha == 0 else 52, 178, 24 if sozinha == 0 else 21), titulo, 17, 11, Color("5a1c08"))
 	if sozinha > 0:
 		_escrever("%d SUBI%s SOZINHA%s" % [sozinha, "U" if sozinha == 1 else "RAM", "" if sozinha == 1 else "S"], Rect2(102, 72, 178, 16), marcador, 13, 10, Color("7a1206"))
 	_escrever(m.descricao, Rect2(30, 88, 250, 104), marcador, 16, 11, TINTA, 6)

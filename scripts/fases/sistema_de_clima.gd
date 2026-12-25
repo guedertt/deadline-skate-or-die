@@ -348,7 +348,7 @@ func _criar_particulas(tipo: String) -> void:
 		_:
 			_particulas.gravity = Vector3(0.15, -0.05, 0)
 	_particulas.color = cor
-	_particulas.mesh = Materiais.malha_particula(tamanho, aditivo)
+	_particulas.mesh = Materiais.malha_do_ar(tamanho, aditivo)
 	soltar_particulas(self, _particulas)
 
 

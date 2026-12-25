@@ -4,7 +4,6 @@ extends RefCounted
 ## ferramentas, amplificador, cabelo punk, remendos, faixas refletivas... Cada peça é um nome em `aparencia.acessorios`
 ## (ou `cabelo`) e serve em qualquer corpo. Tudo é desenhado no corpo-padrão pelas primitivas do CorpoGeometrico.
 
-const DA_CABECA := ["capuz_orelhas", "capacete_moto", "bone_aba_alta", "fone_de_latinhas"]
 ## Cobrem o cabelo desenhado por baixo.
 const COBRE_O_CABELO := ["capuz_orelhas", "capacete_moto"]
 ## Letras de fita adesiva e de adesivo: grade de 3 (ou 5) por 5; a primeira linha do acento é extra.

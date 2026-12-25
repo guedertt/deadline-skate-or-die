@@ -2,7 +2,7 @@
 
 Guia para quem (humano ou Claude) for continuar o **DEADLINE: SKATE OR DIE** (o dono chama de
 "BODE"): roguelite 3D de sobrevivência zumbi em que as manobras de skate são a arma, feito em
-**Godot 4.8 + GDScript**. Versão atual: **6.2.0**. Leia também o `README.md` e a pasta `documentacao/`.
+**Godot 4.8 + GDScript**. Versão atual: **6.3.0**. Leia também o `README.md` e a pasta `documentacao/`.
 
 ## Regras do dono do projeto (obrigatórias)
 
@@ -48,22 +48,23 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 | Reimportar (depois de criar um `class_name` novo ou PNG novo) | `"$GODOT" --headless --path . --import` |
 | Todos os testes, em processos simultâneos (~3 min) | `ferramentas/qa/testes.sh` |
 | Um cenário de integração só | `"$GODOT" --headless --path . res://testes/executar_testes.tscn -- --cenario=_tutorial` |
-| Testes rápidos, sem a partida simulada (~10 s) | `"$GODOT" --headless --path . res://testes/executar_testes.tscn -- --rapido` |
-| 30 partidas inteiras com robô (6 fases × 5 skatistas, 3 dificuldades, ciclo 2) | `ferramentas/qa/partidas.sh` |
+| Testes rápidos, sem a partida simulada (~4 min) | `"$GODOT" --headless --path . res://testes/executar_testes.tscn -- --rapido` |
+| Só uma pasta de testes rápidos (`carregar`, `manobras`, `combate`, `progressao`, `inimigos`, `fases`, `interface`) ou uma suíte | `... -- --pasta=combate` ou `... -- --suite=shapes` |
+| 30 partidas inteiras com robô (6 fases × 6 skatistas, 3 dificuldades, ciclo 2) | `ferramentas/qa/partidas.sh` |
 | Jornada do jogador novo, com teclas de verdade e salvamento temporário | `ferramentas/qa/jornada.sh` (fotos em `fotos_qa/jornada/`) |
 | Percorrer o caminho que abre cada ponte (fase até a travessia) | `ferramentas/qa/caminho_da_ponte.sh` (`JOGO="x.exe"` roda no exportado) |
 | Abrir cópias de salvamentos antigos e conferir que nada se perde | `ferramentas/qa/jogador_antigo.sh [a.json ...]` |
 | Jornada ou salvamento copiado, dentro do `.exe` exportado | `JOGO="x.exe" ferramentas/qa/no_executavel.sh jornada` (ou `jogador_antigo copia.json`) |
 | Refazer a tabela de força | `"$GODOT" --headless --path . -s ferramentas/qa/tabela_de_forca.gd` |
 | Pesar telas e fases, procurar vazamento | `ROTEIRO=peso_das_telas`, `peso_da_fase` (com `FASE=n`) ou `vazamento` no `foto_jogo.sh` |
-| Exportar o `.exe` (Windows) | `rm -rf .godot/exported && "$GODOT" --headless --path . --export-release "Windows Desktop" "executavel/DEADLINE - SKATE OR DIE 6.2.exe"` |
+| Exportar o `.exe` (Windows) | `rm -rf .godot/exported && "$GODOT" --headless --path . --export-release "Windows Desktop" "executavel/DEADLINE - SKATE OR DIE 6.3.exe"` |
 | Capturas de QA de um roteiro | `ROTEIRO=loja ferramentas/qa/foto_jogo.sh` (fotos em `fotos_qa/`) |
 | Juntar capturas numa folha | `python -I ferramentas/qa/folha.py fotos_qa/folha.png 3 2 fotos_qa/a.png fotos_qa/b.png` |
 | Folha com todas as manobras em 6 quadros | `PERSONAGEM=bode MANOBRAS=kickflip,heelflip "$GODOT" --path . -s ferramentas/qa/folha_de_manobras.gd --resolution 1920x1080` |
 | Os shapes em folha (`SO=ids`, `LADO=baixo/cima/montado/manobra/combo`, `TIPO=trucks/rodas`) | `SO=deck_lava LADO=manobra SAIDA=folha.png "$GODOT" --path . -s ferramentas/qa/folha_de_shapes.gd --resolution 1920x1080` |
-| As poses das cutscenes nos cinco corpos (`POSES=cruza,bebe`, `LADO=frente/tras/perfil`, `SEGURA=guitarra@correia`) | `SAIDA=folha.png "$GODOT" --path . -s ferramentas/qa/folha_de_poses.gd --resolution 1280x720` |
+| As poses das cutscenes nos seis corpos (`POSES=cruza,bebe`, `LADO=frente/tras/perfil`, `SEGURA=guitarra@correia`) | `SAIDA=folha.png "$GODOT" --path . -s ferramentas/qa/folha_de_poses.gd --resolution 1280x720` |
 | Vida dos chefes, metas e totais em `sistemas.md` (depois de mudar dados) | `python -I ferramentas/numeros_da_documentacao.py` |
-| Os 50 troféus ou as 8 peças da bancada em folha | `DE=trofeus SAIDA=folha.png "$GODOT" --path . -s ferramentas/qa/folha_de_objetos.gd --resolution 1920x1080` |
+| Os 60 troféus ou as 8 peças da bancada em folha | `DE=trofeus SAIDA=folha.png "$GODOT" --path . -s ferramentas/qa/folha_de_objetos.gd --resolution 1920x1080` |
 | Achar parede piscando (duas faces no mesmo lugar) | `"$GODOT" --headless --path . -s ferramentas/qa/faces_sobrepostas.gd` |
 | Em que ordem as fitas saem (robô em dois ciclos; demora) | `PERFIL=medio SEMENTE=1 "$GODOT" --headless --path . -s ferramentas/qa/ritmo_das_fitas.gd` |
 | Refazer as tabelas de fitas da documentação (depois de mudar dados) | `python -I ferramentas/tabelas_das_fitas.py` |
@@ -71,6 +72,8 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 | Refazer a trilha (ou só um nome) e conferir volume, emendas e tamanho | `python -I ferramentas/gerar_audio.py trilha [zelador]`, `python -I ferramentas/amostras_da_trilha.py gravar` e depois `--import` |
 | Refazer os pixos | `python -I ferramentas/gerar_pixos.py` e depois `--import` |
 | Medir pontos por fase com três robôs (demora; `CONTINUAR=1` retoma) | `PARTIDAS=20 SAIDA=pontos.jsonl ferramentas/qa/medir_pontos.sh 11` e depois `python -I ferramentas/qa/tabela_de_pontos.py pontos.jsonl --sugerir` |
+| Quantas vezes cada robô **vence** a fase morrendo de verdade (e nível, três cartas, tempo dos chefes) | `PARTIDAS=20 PERFIS="iniciante medio bom" SAIDA=vitorias.jsonl ferramentas/qa/medir_vitorias.sh 8` |
+| Quantas vezes o robô chega ao amanhecer no Sufoco | `PARTIDAS=20 SAIDA=sufoco.jsonl ferramentas/qa/medir_sufoco.sh 8` (`PESOS="0.85,1.2,2.3,4.2"` experimenta outra curva) |
 | Vitrine dos bonecos | `VITRINE=humanos ferramentas/qa/vitrine.sh` (ou `zumbis`, `chefes`, `perto`) |
 | Liberar tudo no save para testar (jogo fechado!) | `python -I ferramentas/qa/liberar_tudo.py . "<salvamento.json>" "<copia.json>"` |
 
@@ -140,10 +143,19 @@ export GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Mi
 - `grab_focus` adiado num controle que pode sair da árvore: use o `_focar(controle)` dos menus.
 - Escala da interface: base 1280×720 com `stretch canvas_items` (tamanhos de UI pensados nessa base).
 
-## Estado atual (v6.2.0, dezembro de 2026)
+## Estado atual (v6.3.0, dezembro de 2026)
 
-Feito e testado (284 testes, 46.055 verificações, 0 falhas). O andamento de cada etapa, com as decisões tomadas, está em
+Feito e testado (328 testes, 53.194 verificações, 0 falhas). O andamento de cada etapa, com as decisões tomadas, está em
 `documentacao/prompts_v6_1/PROGRESSO.md` (e o da 6.0 em `documentacao/prompts_v6/PROGRESSO.md`):
+- **6.3, em uma linha cada** (ver `documentacao/prompts_v6_3/PROGRESSO.md`):
+  - **Toda fase começa no nível 1** com até três melhorias (nível 3) escolhidas na `TelaDaMochila`; no máximo duas telas de cartas seguidas (`MelhoriasSozinhas`).
+  - **Vídeo**: três estilos (Lo-fi, PS1, Bonito) e opções separadas; nada disso muda a quantidade de zumbis.
+  - **Música**: `TrilhaSonora`, quatro etapas por fase e uma faixa por forma de chefe, com relógio de batida.
+  - **Sufoco** em três atos; curva e cura por dificuldade em `SistemaDeDificuldade` (`pesos_do_sufoco`, `cura_do_sufoco`), medidas com `medir_sufoco.sh`.
+  - **Zumbis bizarros, sem susto**; **chefes com formas** (`dados/chefes/*.formas`, `TrocaDeForma`, `AtaquesDeFormas`).
+  - **Seis skatistas**: corpo por dado (`ProporcoesDoCorpo`, `JeitoDoCorpo`, `TralhaDosSkatistas`); Fominha joga no ritmo da música.
+  - **Trucks e rodas** com forma própria e partícula por raridade (89 peças, 60 conquistas); teto de dano dos chefes: 35 s no pior caso.
+  - **Cutscenes** em até 45 s (`CatalogoDeCutscenes.RITMO`), com VERSÃO NOVA para quem viu a antiga.
 - **6.2, em uma linha cada** (ver `documentacao/prompts_v6_2/PROGRESSO.md`):
   - Fases cheias do próprio tema, sem parede piscando (`testes/faces_sobrepostas.gd`) e Pista Velha de 131 m.
   - **Pixo** é Decal (`scripts/fases/pixo/`, texturas de `ferramentas/gerar_pixos.py`); muro de taguear com mini cutscene.
@@ -165,17 +177,17 @@ Feito e testado (284 testes, 46.055 verificações, 0 falhas). O andamento de ca
   (`scripts/cutscenes/roteiros/`); **loja em 7 estados** conforme `fases_vencidas`.
 - **Vitória na queda do chefe**: fase, estrelas e latinhas são gravadas na hora; o Sufoco paga só o que render a mais. Pontes saem de `nos_concluidos`.
 - **Metas de estrelas** medidas com robôs (`documentacao/tabela_de_pontos.md`, `testes/medidas_de_pontos.json`); iguais nas três dificuldades.
-- **67 peças** em 5 raridades (`ferramentas/pecas_do_skate.py`): forma (`FormasDeShape`), estampa (`DesenhosDosShapes`), vida (`ShapeVivo`), rastro
+- **89 peças** (shapes, trucks e rodas) em 5 raridades (`ferramentas/pecas_do_skate.py`): forma (`FormasDeShape`), estampa (`DesenhosDosShapes`), vida (`ShapeVivo`), rastro
   (`RastroDoShape`), efeito com orçamento de 8% (`EfeitosDoShape`), conjuntos, segredos (`SegredoDeShape`) e queda de chefe.
 - **Dados**: rode `python ferramentas/gerar_dados.py` SEMPRE seguido de `python ferramentas/gerar_dados_v4.py` (o primeiro limpa as pastas).
 - Ferramentas e testes nascem **sem gravar** (`FuncoesAuxiliares.aberto_por_ferramenta`).
 - Modo de teste: `"mapa_liberado": true` no salvamento abre o mapa todo (`MapaDaCorrida.liberado()`).
 
 Pendências conhecidas:
-- O executável canônico é o `DEADLINE - SKATE OR DIE 6.2.exe`; os
+- O executável canônico é o `DEADLINE - SKATE OR DIE 6.3.exe`; os
   antigos ficam em `executavel/antigas/`.
 - O save do dono foi zerado a pedido dele em 22/12/2026, duas vezes. **Não zerar de novo sem ele pedir.**
-- Sem playtest humano da v6.1 nem da v6.2: espere ajustes no ritmo das fitas, na força dos efeitos próprios, nas metas de pontos, nos preços da Garagem, na força dos efeitos dos shapes, na derrapada,
+- Sem playtest humano da v6.1, da v6.2 nem da v6.3: espere ajustes no ritmo das fitas, na força dos efeitos próprios, nas metas de pontos, nos preços da Garagem, na força dos efeitos dos shapes, na derrapada,
   nas Malditas e no ritmo das ondas.
 
 ## Decisões do dono ao longo das versões (resumo)
@@ -215,3 +227,5 @@ Pendências conhecidas:
   absurdos com raridade, que se mexem e têm efeito pequeno (tempero, não obrigação).
 - **v6.2**: fases com cara do lugar e sem defeito; pixo pintado de verdade na parede; uma fita por vez, cada uma com o seu jeito de conseguir e um efeito
   pequeno só dela; domínio só visual; conquistas dão peça e skatista; cortiça, bancada e fliperama no lugar das listas de cartão.
+- **v6.3**: cada fase começa do nível 1 com três melhorias na mochila; bizarro, sem susto; chefe com formas; trilha que acelera; três estilos de vídeo;
+  Fominha; cutscene de até 45 s em que ninguém fala parado.

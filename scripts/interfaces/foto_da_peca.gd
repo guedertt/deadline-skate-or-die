@@ -74,7 +74,7 @@ func pedir_objeto(id: String, montar: Callable, giro := Vector2(12, 24), recorte
 ## Quem saiu da vista não precisa mais de foto.
 func esvaziar() -> void:
 	if not _fila.is_empty():
-		_fila = _fila.slice(0, 1) if _esperando > 0 else [] as Array[Dictionary]
+		_fila.resize(mini(_fila.size(), 1 if _esperando > 0 else 0))
 
 
 func _process(_delta: float) -> void:

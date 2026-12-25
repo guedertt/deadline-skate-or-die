@@ -77,6 +77,7 @@ func _parte(chave: String, onde: Vector3, desenho: Callable, brilho := 0.0) -> M
 	no.material_override = Materiais.personagem()
 	no.position = onde
 	add_child(no)
+	no.name = "Viva%d" % no.get_index()
 	if brilho > 0.0:
 		no.set_instance_shader_parameter("brilho_extra", brilho)
 	return no

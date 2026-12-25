@@ -740,6 +740,8 @@ func _microfonia() -> void:
 
 
 func _anel_de_microfonia(raio: float, dano: float) -> void:
+	if not is_inside_tree():
+		return
 	if not is_instance_valid(jogador) or not jogador.pode_agir():
 		return
 	var centro := jogador.global_position
@@ -863,6 +865,8 @@ func _chuva_de_tijolos() -> void:
 
 
 func _cair_tijolo(ponto: Vector3, n: int) -> void:
+	if not is_inside_tree():
+		return
 	if not is_instance_valid(jogador):
 		return
 	var malha := MalhaLowPoly.new()
